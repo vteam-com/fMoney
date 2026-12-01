@@ -12,6 +12,7 @@ import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/transactions/transaction_actions_helper.dart';
 import 'package:money/views/home/transactions/transactions_view.dart';
+
 import '../helpers/money_objects_view_test_helper.dart';
 import '../helpers/test_fixtures_helper.dart';
 

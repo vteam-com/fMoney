@@ -5,6 +5,7 @@ import 'package:money/helpers/string_helper.dart';
 import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_svg_widget.dart';
+import 'package:money/widgets/pure/scale_down_widget.dart';
 
 const double _headerPadding = 8.0;
 const double _headerSpacing = 16.0;
@@ -82,10 +83,8 @@ class ViewAiHeader extends StatelessWidget {
                           spacing: _modelItemSpacing,
                           children: <Widget>[
                             Expanded(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Text(
+                              child: scaleDown(
+                                Text(
                                   modelName,
                                   textAlign: TextAlign.left,
                                   style: TextStyle(
@@ -95,6 +94,7 @@ class ViewAiHeader extends StatelessWidget {
                                         : Theme.of(context).colorScheme.onSurface,
                                   ),
                                 ),
+                                Alignment.centerLeft,
                               ),
                             ),
                             if (isSelected)

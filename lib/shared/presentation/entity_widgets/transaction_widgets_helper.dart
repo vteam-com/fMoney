@@ -23,6 +23,7 @@ import 'package:money/widgets/pickers/edit_box_date_picker_widget.dart';
 import 'package:money/widgets/pickers/payee_or_transfer_picker_widget.dart';
 import 'package:money/widgets/pickers/picker_panel.dart';
 import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 import 'package:money/widgets/widgets_domain/data_object_widget_builders_model.dart';
@@ -171,12 +172,11 @@ Widget transactionBuildCategoryCellWidget(Transaction transaction) {
     return Row(
       children: <Widget>[
         Expanded(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: IntrinsicWidth(
+          child: scaleDown(
+            IntrinsicWidth(
               child: Tooltip(message: categoryName, child: categoryWidget),
             ),
+            Alignment.centerLeft,
           ),
         ),
       ],

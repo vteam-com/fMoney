@@ -8,6 +8,7 @@ import 'package:money/shared/domain/transaction_split_entity.dart';
 import 'package:money/shared/presentation/widgets/transaction_splits_list_view_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
 
 const int _unsetId = -1;
@@ -109,11 +110,7 @@ class _SuggestionApprovalState extends State<SuggestionApproval> with SingleTick
           mainAxisAlignment: MainAxisAlignment.start,
           children: <Widget>[
             Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: IntrinsicWidth(child: widget.child),
-              ),
+              child: scaleDown(IntrinsicWidth(child: widget.child), Alignment.centerLeft),
             ),
 
             /// Optional Accept Suggestion
