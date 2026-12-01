@@ -1,5 +1,16 @@
 # Change Log
 
+## [version 1.21.6] 2026-12-01
+
+- DRY: sort factories, import account field, Jump-to hook, single snackbar API
+- Refactor pairs_model import paths and migrate pairs_model to models directory
+- window_manager: 0.7.2
+- Add scaleDown widget to various components for improved layout handling
+- fix typo and narrow column header overflow
+- Remove the model-size alpha tint from the AI header widget's surface color.
+- Make private widget states: name the folder files and make the states private, add web storage guards, and clear the fcheck.svg warnings.
+- update packages
+
 ## [version 1.21.5] 2026-11-20
 
 - sign the macOS release bits
