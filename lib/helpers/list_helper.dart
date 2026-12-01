@@ -1,8 +1,8 @@
 // ignore: fcheck_dead_code
 import 'dart:math';
 
-import 'package:money/helpers/pairs_model.dart';
 import 'package:money/helpers/string_helper.dart';
+import 'package:money/models/pairs_model.dart';
 
 /// Returns the sort direction after the user taps the header of [tappedColumn]:
 /// tapping the column already sorted on ([sortedColumn]) flips [ascending],

@@ -2,7 +2,7 @@ import 'dart:ui' show Color;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
-import 'package:money/helpers/pairs_model.dart';
+import 'package:money/models/pairs_model.dart';
 import 'package:money/shared/domain/categories_collection.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';

@@ -5,7 +5,7 @@ import 'dart:math';
 import 'package:money/data/helpers/accumulator_helper.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/list_helper.dart';
-import 'package:money/helpers/pairs_model.dart';
+import 'package:money/models/pairs_model.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';

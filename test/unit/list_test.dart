@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/helpers/accumulator_helper.dart';
 import 'package:money/helpers/list_helper.dart';
-import 'package:money/helpers/pairs_model.dart';
+import 'package:money/models/pairs_model.dart';
 
 void main() {
   test('AccumulatorSum: empty map', () {

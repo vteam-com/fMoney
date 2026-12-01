@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/currency_helper.dart';
 import 'package:money/helpers/date_helper.dart';
-import 'package:money/helpers/pairs_model.dart';
+import 'package:money/models/pairs_model.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 import 'package:money/widgets/pure/vertical_line_with_tooltip_widget.dart';
 

@@ -10,9 +10,9 @@ import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/color_helper.dart' show getColorFromString;
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
-import 'package:money/helpers/pairs_model.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
+import 'package:money/models/pairs_model.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
 

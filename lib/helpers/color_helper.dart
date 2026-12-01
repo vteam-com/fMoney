@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:money/helpers/pairs_model.dart';
+import 'package:money/models/pairs_model.dart';
 
 // Exports
 export 'package:material_ui/material_ui.dart';
