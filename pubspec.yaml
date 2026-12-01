@@ -65,7 +65,7 @@ dependencies:
   universal_io: 2.3.1
   url_launcher: 6.3.3
   uuid: 4.6.0
-  window_manager: 0.7.1
+  window_manager: 0.7.2
 
 dev_dependencies:
   analyzer: 14.7.0
