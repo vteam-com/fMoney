@@ -15,7 +15,6 @@ const double _modelSelectedRadius = 4.0;
 const double _modelItemSpacing = 4.0;
 const double _modelSelectedIconSize = 16.0;
 const double _modelSizeFont = 10.0;
-const int _modelSizeAlpha = 200;
 const double _modelIconSize = 20.0;
 const double _dropdownIconSize = 16.0;
 const double _footerFontSize = 12.0;
@@ -113,7 +112,7 @@ class ViewAiHeader extends StatelessWidget {
                                   size,
                                   style: TextStyle(
                                     fontSize: _modelSizeFont,
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant.withAlpha(_modelSizeAlpha),
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ),
