@@ -55,7 +55,7 @@ Widget buildColumnHeaderButton({
   return Expanded(flex: flex, child: inner);
 }
 
-/// Builds the header content row with alignment and optional sort/filter adorners.
+/// Constrains the header label to the space left by its sort/filter adorners.
 Widget _buildTextAndSortAndFilter(
   BuildContext context,
   TextAlign align,
@@ -92,14 +92,16 @@ Widget _buildTextAndSortAndFilter(
       return Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: <Widget>[
-          Text(
-            text,
-            softWrap: false,
-            textAlign: TextAlign.left,
-            overflow: TextOverflow.clip,
-            style: getTextTheme(
-              context,
-            ).labelSmall!.copyWith(color: getColorTheme(context).secondary),
+          Flexible(
+            child: Text(
+              text,
+              softWrap: false,
+              textAlign: TextAlign.left,
+              overflow: TextOverflow.clip,
+              style: getTextTheme(
+                context,
+              ).labelSmall!.copyWith(color: getColorTheme(context).secondary),
+            ),
           ),
           adorner,
         ],

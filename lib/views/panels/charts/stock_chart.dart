@@ -279,7 +279,7 @@ class _StockChartWidgetState extends State<StockChartWidget> {
               _refreshing = true;
             });
             try {
-              final StockPriceHistoryCache priceResult = await loadFomBackendAndSaveToCache(widget.symbol);
+              final StockPriceHistoryCache priceResult = await loadFromBackendAndSaveToCache(widget.symbol);
               // Cache fresh price at module level so it survives widget recreation
               _recentlyFetchedPrices[widget.symbol.toLowerCase()] = priceResult;
               fromPriceHistoryToChartDataPoints(priceResult);

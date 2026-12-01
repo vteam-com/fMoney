@@ -12,7 +12,7 @@ void main() {
     await PreferenceController.to.init();
     addTearDown(() => PreferenceController.instance = null);
 
-    await loadFomBackendAndSaveToCache(Constants.mockStockSymbol.toUpperCase());
+    await loadFromBackendAndSaveToCache(Constants.mockStockSymbol.toUpperCase());
 
     // the startup path, getFromCacheOrBackend, reads 'stock-<lowercase symbol>'
     expect(PreferenceController.to.getString('stock-${Constants.mockStockSymbol}'), isNotEmpty);

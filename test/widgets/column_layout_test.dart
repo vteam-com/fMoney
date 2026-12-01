@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
+import 'package:money/widgets/columns/column_header_button.dart';
 import 'package:money/widgets/list/column_resize_handle_widget.dart';
 import 'package:money/widgets/list/column_widths_notifier.dart';
 import 'package:money/widgets/list/list_view.dart';
@@ -54,6 +55,57 @@ Future<void> _pumpBody(WidgetTester tester, FieldDefinitions fields, ScrollContr
 }
 
 void main() {
+  testWidgets('a narrow column header clips its label without overflowing or hiding its indicators', (
+    WidgetTester tester,
+  ) async {
+    int taps = 0;
+    int longPresses = 0;
+    const String label = 'Recipient account';
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 56.4,
+              height: 48,
+              child: Builder(
+                builder: (BuildContext context) => Row(
+                  children: <Widget>[
+                    buildColumnHeaderButton(
+                      context: context,
+                      text: label,
+                      sortIndicator: SortIndicator.sortAscending,
+                      hasFilters: true,
+                      onPressed: () => taps++,
+                      onLongPress: () => longPresses++,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    final Rect labelRect = tester.getRect(find.text(label));
+    final Rect sortRect = tester.getRect(find.byIcon(Icons.sort));
+    final Rect filterRect = tester.getRect(find.byIcon(Icons.filter_alt_outlined));
+    final Rect buttonRect = tester.getRect(find.byType(TextButton));
+    expect(labelRect.right, lessThanOrEqualTo(sortRect.left));
+    expect(sortRect.right, lessThanOrEqualTo(filterRect.left));
+    expect(filterRect.right, lessThanOrEqualTo(buttonRect.right));
+    expect(tester.widget<Tooltip>(find.byType(Tooltip)).message, startsWith(label));
+
+    await tester.tap(find.byType(TextButton));
+    await tester.pumpAndSettle();
+    await tester.longPress(find.byType(TextButton));
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+    expect(longPresses, 1);
+  });
+
   group('buildVisibleColumnCells', () {
     test('skips hidden columns, sizes cells by ratio and puts a gap between neighbours', () {
       final List<String> built = <String>[];

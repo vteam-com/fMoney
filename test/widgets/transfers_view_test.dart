@@ -41,7 +41,7 @@ class TransfersTestHost extends StatelessWidget {
         home: const Scaffold(
           body: SizedBox(
             height: 700,
-            width: 3200,
+            width: 1100,
             child: ViewTransfers(),
           ),
         ),
@@ -86,9 +86,6 @@ Future<void> _pumpTransfers(
   WidgetTester tester,
   AppServices services,
 ) async {
-  tester.view.physicalSize = const Size(3200, 900);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
   await tester.pumpWidget(TransfersTestHost(services: services));
   await tester.pumpAndSettle();
 }

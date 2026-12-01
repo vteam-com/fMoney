@@ -46,7 +46,7 @@ Future<StockPriceHistoryCache> getFromCacheOrBackend(String symbol) async {
 
   if (result.status != StockLookupStatus.foundInCache) {
     // Try to load from the cloud service
-    result = await loadFomBackendAndSaveToCache(normalizedSymbol);
+    result = await loadFromBackendAndSaveToCache(normalizedSymbol);
   }
 
   return result;
@@ -55,7 +55,7 @@ Future<StockPriceHistoryCache> getFromCacheOrBackend(String symbol) async {
 /// Loads stock price history from the backend and stores the results in the local cache.
 ///
 /// The cache is keyed by the lowercase symbol, the same key [getFromCacheOrBackend] reads.
-Future<StockPriceHistoryCache> loadFomBackendAndSaveToCache(
+Future<StockPriceHistoryCache> loadFromBackendAndSaveToCache(
   String symbolAsTyped,
 ) async {
   final String symbol = symbolAsTyped.toLowerCase();

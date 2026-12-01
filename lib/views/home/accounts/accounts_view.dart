@@ -369,7 +369,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
                       icon: Icons.refresh,
                       text: AppL10n.tr(AppTranslationKeys.getLatestPrice),
                       onPressed: () async {
-                        await loadFomBackendAndSaveToCache(summary.symbol);
+                        await loadFromBackendAndSaveToCache(summary.symbol);
                       },
                     ),
                     MenuEntry.customAction(
