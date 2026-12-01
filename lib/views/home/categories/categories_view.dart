@@ -99,15 +99,14 @@ class _ViewCategoriesState extends ViewForMoneyObjectsState with AddNewItemButto
           }),
         );
       }
-
-      // this can go last
-      final Category? category = getFirstSelectedItem() as Category?;
-      if (category != null) {
-        list.add(buildJumpToButton(context, <MenuEntry>[MenuEntry.toTransactionsOfCategory(category: category)]));
-      }
     }
     return list;
   }
+
+  @override
+  List<MenuEntry> getJumpToEntries(DataObject selected) => <MenuEntry>[
+    MenuEntry.toTransactionsOfCategory(category: selected as Category),
+  ];
 
   @override
   String getClassNamePlural() {

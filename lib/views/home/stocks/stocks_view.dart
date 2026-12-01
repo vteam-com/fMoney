@@ -94,20 +94,15 @@ class _ViewStocksState extends ViewForMoneyObjectsState {
           ]),
         );
       }
-    } else {
-      final Security? selectedSecurity = getFirstSelectedItem() as Security?;
-      // this can go last
-      if (selectedSecurity != null) {
-        list.add(
-          buildJumpToButton(context, <MenuEntry>[
-            // Jump to Investment view
-            MenuEntry.toInvestments(symbol: selectedSecurity.fieldSymbol.value),
-          ]),
-        );
-      }
     }
     return list;
   }
+
+  @override
+  List<MenuEntry> getJumpToEntries(DataObject selected) => <MenuEntry>[
+    // Jump to Investment view
+    MenuEntry.toInvestments(symbol: (selected as Security).fieldSymbol.value),
+  ];
 
   @override
   String getClassNamePlural() {

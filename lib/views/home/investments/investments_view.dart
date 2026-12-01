@@ -33,38 +33,28 @@ class _ViewInvestmentsState extends ViewForMoneyObjectsState {
 
   /// add more top level action buttons
   @override
-  List<Widget> getActionsButtons(bool forSidePanelTransactions) {
-    final List<Widget> list = super.getActionsButtons(forSidePanelTransactions);
-    if (!forSidePanelTransactions) {
-      final Investment? selectedInvestment = getFirstSelectedItem() as Investment?;
+  List<MenuEntry> getJumpToEntries(DataObject selected) {
+    final Investment selectedInvestment = selected as Investment;
+    final Transaction? relatedTransaction = Data().transactions.get(
+      selectedInvestment.uniqueId,
+    );
+    return <MenuEntry>[
+      // Jump to Account view
+      MenuEntry.toAccounts(
+        accountId: relatedTransaction!.fieldAccountId.value,
+      ),
 
-      // this can go last
-      if (selectedInvestment != null) {
-        final Transaction? relatedTransaction = Data().transactions.get(
-          selectedInvestment.uniqueId,
-        );
-        list.add(
-          buildJumpToButton(context, <MenuEntry>[
-            // Jump to Account view
-            MenuEntry.toAccounts(
-              accountId: relatedTransaction!.fieldAccountId.value,
-            ),
+      // Jump to Transaction view
+      MenuEntry.toTransactions(
+        transactionId: relatedTransaction.uniqueId,
+        filters: null,
+      ),
 
-            // Jump to Transaction view
-            MenuEntry.toTransactions(
-              transactionId: relatedTransaction.uniqueId,
-              filters: null,
-            ),
-
-            // Jump to Stock view
-            MenuEntry.toStocks(
-              symbol: selectedInvestment.fieldSecuritySymbol.getValueForDisplay(selectedInvestment) as String,
-            ),
-          ]),
-        );
-      }
-    }
-    return list;
+      // Jump to Stock view
+      MenuEntry.toStocks(
+        symbol: selectedInvestment.fieldSecuritySymbol.getValueForDisplay(selectedInvestment) as String,
+      ),
+    ];
   }
 
   @override

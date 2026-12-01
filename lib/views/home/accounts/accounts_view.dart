@@ -182,20 +182,18 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
           ),
         ]),
       );
-    } else {
-      // this can go last
-      final Account? account = getFirstSelectedItem() as Account?;
-      if (account != null) {
-        list.add(
-          buildJumpToButton(context, <MenuEntry>[
-            MenuEntry.toTransactionsOfAccount(account: account),
-            MenuEntry.toInvestments(accountName: account.fieldName.value),
-          ]),
-        );
-      }
     }
 
     return list;
+  }
+
+  @override
+  List<MenuEntry> getJumpToEntries(DataObject selected) {
+    final Account account = selected as Account;
+    return <MenuEntry>[
+      MenuEntry.toTransactionsOfAccount(account: account),
+      MenuEntry.toInvestments(accountName: account.fieldName.value),
+    ];
   }
 
   @override

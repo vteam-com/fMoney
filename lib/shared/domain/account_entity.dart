@@ -149,11 +149,7 @@ class Account extends DataObject {
     // save what was stored: a blank currency means "the default" and must stay blank
     getValueForSerialization: (DataInterface instance) => (instance as Account).fieldCurrency.value,
     setValue: (DataInterface instance, dynamic value) => (instance as Account).fieldCurrency.value = value as String,
-    sort: (DataInterface a, DataInterface b, bool ascending) => sortByString(
-      (a as Account).getAccountCurrencyAsText(),
-      (b as Account).getAccountCurrencyAsText(),
-      ascending,
-    ),
+    sort: sortOnString<Account>((Account a) => a.getAccountCurrencyAsText()),
   );
 
   // Description
@@ -221,11 +217,7 @@ class Account extends DataObject {
     getValueForDisplay: (DataInterface instance) => (instance as Account).fieldName.value,
     getValueForSerialization: (DataInterface instance) => (instance as Account).fieldName.value,
     setValue: (DataInterface instance, dynamic value) => (instance as Account).fieldName.value = value as String,
-    sort: (DataInterface a, DataInterface b, bool ascending) => sortByString(
-      (a as Account).fieldName.value,
-      (b as Account).fieldName.value,
-      ascending,
-    ),
+    sort: sortOnString<Account>((Account a) => a.fieldName.value),
   );
 
   // OFX Account Id

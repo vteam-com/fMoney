@@ -3,8 +3,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/widgets/dialogs/csv_column_mapper_dialog.dart';
+import 'package:money/widgets/pure/snack_bar_service.dart';
 
 void main() {
   // Sample data for testing
@@ -23,6 +25,8 @@ void main() {
   }) async {
     await tester.pumpWidget(
       MaterialApp(
+        navigatorKey: AppRouter.navigatorKey,
+        scaffoldMessengerKey: SnackBarService.scaffoldKey,
         home: Scaffold(
           body: Builder(
             builder: (BuildContext context) {

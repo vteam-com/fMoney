@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/date_helper.dart';
+import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
+import 'package:money/widgets/pickers/account_picker_widget.dart';
 import 'package:money/widgets/pickers/category_picker_widget.dart';
 import 'package:money/widgets/pickers/edit_box_date_picker_widget.dart';
 import 'package:money/widgets/pure/form_field_widget.dart';
@@ -60,6 +62,28 @@ Widget buildImportCategoryField({
       selectedName: category?.fieldName.value,
       onSelected: (String? name) {
         final Category? newSelection = name != null ? Data().categories.getByName(name) : null;
+        if (newSelection != null) {
+          onChanged(newSelection);
+        }
+      },
+    ),
+  );
+}
+
+/// Builds an account field titled [title] of a manual import form showing [account];
+/// [onChanged] receives each account picked by name.
+Widget buildImportAccountField({
+  required String title,
+  required Account account,
+  required void Function(Account account) onChanged,
+}) {
+  return myFormField(
+    title: title,
+    child: pickerAccount(
+      accountNames: Data().accounts.getSortedAccountNames(),
+      selectedName: account.fieldName.value,
+      onSelected: (String? name) {
+        final Account? newSelection = name != null ? Data().accounts.getByName(name) : null;
         if (newSelection != null) {
           onChanged(newSelection);
         }

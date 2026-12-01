@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:money/helpers/misc_helpers.dart';
+import 'package:money/widgets/pure/snack_bar_service.dart';
 
 /// A stateful widget for reveal content.
 class RevealContent extends StatefulWidget {

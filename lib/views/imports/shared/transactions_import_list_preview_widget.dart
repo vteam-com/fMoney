@@ -5,7 +5,6 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/list_helper.dart';
-import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/models/pairs_model.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -17,6 +16,7 @@ import 'package:money/widgets/components/semantic_text_widget.dart';
 import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/quantity_widget.dart';
+import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 const int _columnFlexDate = 1;

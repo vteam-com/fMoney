@@ -18,6 +18,7 @@ import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
 import 'package:money/shared/presentation/dialogs/delete_money_objects_dialog.dart';
 import 'package:money/shared/presentation/dialogs/mutate_money_object_dialog.dart';
+import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
 import 'package:money/shared/presentation/helpers/money_objects_filter_helper.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
@@ -37,6 +38,7 @@ import 'package:money/widgets/list/multiple_selection_context_model.dart';
 import 'package:money/widgets/list/view_header_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/pivot_toggle_row_widget.dart';
+import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/widgets_domain/footer_accumulators_helper.dart';
 
@@ -182,7 +184,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
               },
 
               /// Actions
-              getActionButtons: getActionsButtons,
+              getActionButtons: _buildActionButtons,
             ),
           );
         },
@@ -223,7 +225,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
       selectedItems: _selectedItemsByUniqueId,
       description: getDescription(),
       multipleSelection: multipleSelectionOptions,
-      getActionButtons: getActionsButtons,
+      getActionButtons: _buildActionButtons,
       textFilter: _filterByText,
       onTextFilterChanged: _onFilterTextChanged,
       onClearAllFilters: areFiltersOn()
@@ -444,6 +446,13 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
     List<int> selectedList,
   ) {
     return getMoneyObjectFromFirstSelectedId<DataObject>(selectedList, list);
+  }
+
+  /// Allowed to be override by derived classes: the Jump-to menu entries for the [selected] item of the main list.
+  /// No Jump-to button is shown when empty.
+  List<MenuEntry> getJumpToEntries(DataObject selected) {
+    keepUnused(selected);
+    return <MenuEntry>[];
   }
 
   /// Returns the list of data objects with optional filtering.
@@ -711,6 +720,19 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
       list = getList();
       clearSelection();
     });
+  }
+
+  /// Returns [getActionsButtons], followed on the main list by the Jump-to button built from [getJumpToEntries].
+  List<Widget> _buildActionButtons(bool forSidePanelTransactions) {
+    final List<Widget> widgets = getActionsButtons(forSidePanelTransactions);
+    final DataObject? selected = forSidePanelTransactions ? null : getFirstSelectedItem();
+    if (selected != null) {
+      final List<MenuEntry> entries = getJumpToEntries(selected);
+      if (entries.isNotEmpty) {
+        widgets.add(buildJumpToButton(context, entries));
+      }
+    }
+    return widgets;
   }
 
   /// Builds the empty-state UI for this view.

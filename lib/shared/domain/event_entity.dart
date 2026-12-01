@@ -76,11 +76,7 @@ class Event extends DataObject {
     defaultValue: -1,
     getValueForDisplay: (DataInterface instance) => (instance as Event).categoryName,
 
-    sort: (DataInterface a, DataInterface b, bool ascending) => sortByString(
-      (a as Event).categoryName,
-      (b as Event).categoryName,
-      ascending,
-    ),
+    sort: sortOnString<Event>((Event e) => e.categoryName),
 
     getValueForReading: (DataInterface instance) => (instance as Event).categoryName,
     getValueForSerialization: (DataInterface instance) => (instance as Event).fieldCategoryId.value,
@@ -106,11 +102,7 @@ class Event extends DataObject {
     align: TextAlign.center,
     columnWidth: ColumnWidth.small,
     getValueForDisplay: (DataInterface instance) => (instance as Event).durationAsString,
-    sort: (DataInterface a, DataInterface b, bool ascending) => sortByValue(
-      (a as Event).durationInDays,
-      (b as Event).durationInDays,
-      ascending,
-    ),
+    sort: sortOnValue<Event>((Event e) => e.durationInDays),
   );
 
   /// ID
@@ -132,11 +124,7 @@ class Event extends DataObject {
     getValueForDisplay: (DataInterface instance) => (instance as Event).eventName,
     getValueForSerialization: (DataInterface instance) => (instance as Event).fieldName.value,
     setValue: (DataInterface instance, dynamic value) => (instance as Event).fieldName.value = value as String,
-    sort: (DataInterface a, DataInterface b, bool ascending) => sortByString(
-      (a as Event).fieldName.value,
-      (b as Event).fieldName.value,
-      ascending,
-    ),
+    sort: sortOnString<Event>((Event e) => e.fieldName.value),
   );
 
   /// People

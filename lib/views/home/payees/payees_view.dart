@@ -56,15 +56,14 @@ class _ViewPayeesState extends ViewForMoneyObjectsState {
         );
         list.add(buildFindSimilarPayeesButton(() => showSimilarPayees(context, moneyObject as Payee)));
       }
-
-      // this can go last
-      final Payee? payee = getFirstSelectedItem() as Payee?;
-      if (payee != null) {
-        list.add(buildJumpToButton(context, <MenuEntry>[MenuEntry.toTransactionsOfPayee(payee: payee)]));
-      }
     }
     return list;
   }
+
+  @override
+  List<MenuEntry> getJumpToEntries(DataObject selected) => <MenuEntry>[
+    MenuEntry.toTransactionsOfPayee(payee: selected as Payee),
+  ];
 
   @override
   List<String> get sidePanelTransactionsColumns => sidePanelTransactionsColumnNamesWithoutPayee;

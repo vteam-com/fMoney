@@ -5,11 +5,11 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
 import 'package:money/helpers/date_helper.dart';
-import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/shared/domain/transactions_collection.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/snack_bar_service.dart';
 
 const int _lineFeedCodePoint = 10;
 

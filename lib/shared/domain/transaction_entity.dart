@@ -181,11 +181,7 @@ class Transaction extends DataObject implements MergeableItem {
     getValueForSerialization: (DataInterface instance) => (instance as Transaction).fieldAmount.value.asDouble(),
     setValue: (DataInterface instance, dynamic newValue) =>
         (instance as Transaction).fieldAmount.value.setAmount(newValue),
-    sort: (DataInterface a, DataInterface b, bool ascending) => sortByValue(
-      (a as Transaction).fieldAmount.value.asDouble(),
-      (b as Transaction).fieldAmount.value.asDouble(),
-      ascending,
-    ),
+    sort: sortOnValue<Transaction>((Transaction t) => t.fieldAmount.value.asDouble()),
   );
 
   //------------------------------------------------------------------------
@@ -203,11 +199,7 @@ class Transaction extends DataObject implements MergeableItem {
       ),
       iso4217: Constants.defaultCurrency,
     ),
-    sort: (DataInterface a, DataInterface b, bool ascending) => sortByValue(
-      (a as Transaction).fieldAmount.value.asDouble(),
-      (b as Transaction).fieldAmount.value.asDouble(),
-      ascending,
-    ),
+    sort: sortOnValue<Transaction>((Transaction t) => t.fieldAmount.value.asDouble()),
   );
 
   /// Balance native
@@ -234,11 +226,7 @@ class Transaction extends DataObject implements MergeableItem {
       ),
       iso4217: Constants.defaultCurrency,
     ),
-    sort: (DataInterface a, DataInterface b, bool ascending) => sortByValue(
-      (a as Transaction).balance,
-      (b as Transaction).balance,
-      ascending,
-    ),
+    sort: sortOnValue<Transaction>((Transaction t) => t.balance),
   );
 
   /// Budget Balance Date
@@ -265,11 +253,7 @@ class Transaction extends DataObject implements MergeableItem {
     getValueForReading: (DataInterface instance) => (instance as Transaction).categoryName,
     getJumpBarText: (DataInterface instance) => (instance as Transaction).categoryName,
     getValueForSerialization: (DataInterface instance) => (instance as Transaction).fieldCategoryId.value,
-    sort: (DataInterface a, DataInterface b, bool ascending) => sortByString(
-      (a as Transaction).categoryName,
-      (b as Transaction).categoryName,
-      ascending,
-    ),
+    sort: sortOnString<Transaction>((Transaction t) => t.categoryName),
     setValue: (DataInterface instance, dynamic newValue) =>
         (instance as Transaction).fieldCategoryId.value = newValue as int,
   );
@@ -376,11 +360,7 @@ class Transaction extends DataObject implements MergeableItem {
     footer: FooterType.count,
     align: TextAlign.left,
     columnWidth: ColumnWidth.largest,
-    sort: (DataInterface a, DataInterface b, bool ascending) => sortByString(
-      (a as Transaction).payeeName,
-      (b as Transaction).payeeName,
-      ascending,
-    ),
+    sort: sortOnString<Transaction>((Transaction t) => t.payeeName),
     getValueForDisplay: (DataInterface instance) => (instance as Transaction).getPayeeOrTransferCaption(),
     getValueForReading: (DataInterface instance) => (instance as Transaction).getPayeeOrTransferCaption(),
     // Matches [sort]: transfers have no payee name, so they file under no letter.
@@ -426,11 +406,7 @@ class Transaction extends DataObject implements MergeableItem {
     serializeName: SharedDomainStrings.domainString121,
     getValueForDisplay: (DataInterface instance) => (instance as Transaction).fieldSalesTax.value,
     getValueForSerialization: (DataInterface instance) => (instance as Transaction).fieldSalesTax.value.asDouble(),
-    sort: (DataInterface a, DataInterface b, bool ascending) => sortByValue(
-      (a as Transaction).fieldSalesTax.value.asDouble(),
-      (b as Transaction).fieldSalesTax.value.asDouble(),
-      ascending,
-    ),
+    sort: sortOnValue<Transaction>((Transaction t) => t.fieldSalesTax.value.asDouble()),
   );
 
   /// Status N | E | C | R

@@ -3,12 +3,9 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
-import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/views/imports/shared/import_form_helper.dart';
 import 'package:money/views/imports/shared/import_number_input_helper.dart';
 import 'package:money/views/imports/transfer/transfer_import_fields_model.dart';
-import 'package:money/widgets/pickers/account_picker_widget.dart';
-import 'package:money/widgets/pure/form_field_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
@@ -66,39 +63,19 @@ class _ImportFieldsForTransferPanelState extends State<ImportFieldsForTransferPa
             ),
 
             // From Account
-            myFormField(
+            buildImportAccountField(
               title: AppL10n.tr(AppTranslationKeys.fromAccount),
-              child: pickerAccount(
-                accountNames: Data().accounts.getSortedAccountNames(),
-                selectedName: widget.inputFields.accountFrom.fieldName.value,
-                onSelected: (String? name) {
-                  final Account? selectedAccount = name != null ? Data().accounts.getByName(name) : null;
-                  setState(() {
-                    if (selectedAccount != null) {
-                      widget.inputFields.accountFrom = selectedAccount;
-                    }
-                  });
-                },
-              ),
+              account: widget.inputFields.accountFrom,
+              onChanged: (Account account) => setState(() => widget.inputFields.accountFrom = account),
             ),
             // Display balance of the account
             WidgetFromData.fromDouble(widget.inputFields.accountFrom.balance),
             gapMedium(),
             // To Account
-            myFormField(
+            buildImportAccountField(
               title: AppL10n.tr(AppTranslationKeys.toAccount),
-              child: pickerAccount(
-                accountNames: Data().accounts.getSortedAccountNames(),
-                selectedName: widget.inputFields.accountTo.fieldName.value,
-                onSelected: (String? name) {
-                  final Account? selectedAccount = name != null ? Data().accounts.getByName(name) : null;
-                  setState(() {
-                    if (selectedAccount != null) {
-                      widget.inputFields.accountTo = selectedAccount;
-                    }
-                  });
-                },
-              ),
+              account: widget.inputFields.accountTo,
+              onChanged: (Account account) => setState(() => widget.inputFields.accountTo = account),
             ),
             // Display balance of the account
             WidgetFromData.fromDouble(widget.inputFields.accountTo.balance),

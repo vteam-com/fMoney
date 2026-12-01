@@ -168,6 +168,14 @@ int sortByValue(num a, num b, bool ascending) {
   }
 }
 
+/// Returns a sort callback comparing items of type [T] by the string produced by [key].
+int Function(Object, Object, bool) sortOnString<T>(Object? Function(T item) key) =>
+    (Object a, Object b, bool ascending) => sortByString(key(a as T), key(b as T), ascending);
+
+/// Returns a sort callback comparing items of type [T] by the number produced by [key].
+int Function(Object, Object, bool) sortOnValue<T>(num Function(T item) key) =>
+    (Object a, Object b, bool ascending) => sortByValue(key(a as T), key(b as T), ascending);
+
 /// Converts enum values to list of strings.
 List<String> enumToStringList<T>(List<T> enumValues) {
   return enumValues.map((T e) => e.toString().split('.').last).toList();

@@ -4,11 +4,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:logger/logger.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:money/helpers/app_l10n_service.dart';
-import 'package:money/helpers/app_translation_keys.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 Logger logger = Logger(
@@ -20,7 +16,6 @@ const double _defaultEpsilon = 0.009;
 const int _zeroInt = 0;
 const int _oneInt = 1;
 const int _notFoundIndex = -1;
-const int _snackBarDurationSeconds = 1;
 const int _defaultDebounceSeconds = 1;
 const List<int> _naturalFitDivisors = <int>[
   1000000,
@@ -119,26 +114,6 @@ double? attemptToGetDoubleFromText(String text) {
   return double.tryParse(trimmedText) ?? parseAmountFlexible(trimmedText);
 }
 
-/// Copies the provided text to the system clipboard and displays a snackbar to inform the user.
-///
-/// This function is a utility for quickly copying text to the clipboard and providing feedback to the user.
-///
-/// @param context The [BuildContext] used to display the snackbar.
-/// @param textToCopy The text to be copied to the clipboard.
-void copyToClipboardAndInformUser(
-  BuildContext context,
-  String textToCopy,
-) {
-  Clipboard.setData(ClipboardData(text: textToCopy)).then((_) {
-    if (context.mounted) {
-      showSnackBar(
-        context,
-        AppL10n.tr(AppTranslationKeys.copiedToClipboard),
-      );
-    }
-  });
-}
-
 /// Checks if value is strictly between min and max (exclusive).
 bool isBetween(num value, num min, num max) {
   return value > min && value < max;
@@ -179,16 +154,6 @@ int roundToTheNextNaturalFit(int value) {
     }
   }
   return _naturalFitDivisors.last;
-}
-
-/// Shows a snackbar with the specified message.
-void showSnackBar(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(message),
-      duration: const Duration(seconds: _snackBarDurationSeconds),
-    ),
-  );
 }
 
 /// Represents debouncer.

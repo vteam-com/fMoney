@@ -4,11 +4,9 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
-import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/investment_import_fields_helper.dart';
 import 'package:money/views/imports/shared/import_form_helper.dart';
 import 'package:money/views/imports/shared/import_number_input_helper.dart';
-import 'package:money/widgets/pickers/account_picker_widget.dart';
 import 'package:money/widgets/pickers/picker_investment_type.dart';
 import 'package:money/widgets/pure/form_field_widget.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
@@ -81,20 +79,10 @@ class _ImportInvestmentPanelState extends State<ImportInvestmentPanel> {
             ),
 
             // Account
-            myFormField(
+            buildImportAccountField(
               title: AppL10n.tr(AppTranslationKeys.toAccount),
-              child: pickerAccount(
-                accountNames: Data().accounts.getSortedAccountNames(),
-                selectedName: widget.inputFields.account.fieldName.value,
-                onSelected: (String? name) {
-                  final Account? selectedAccount = name != null ? Data().accounts.getByName(name) : null;
-                  setState(() {
-                    if (selectedAccount != null) {
-                      widget.inputFields.account = selectedAccount;
-                    }
-                  });
-                },
-              ),
+              account: widget.inputFields.account,
+              onChanged: (Account account) => setState(() => widget.inputFields.account = account),
             ),
 
             // Date

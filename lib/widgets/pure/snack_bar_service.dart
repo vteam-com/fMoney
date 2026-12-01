@@ -1,5 +1,6 @@
 // ignore: fcheck_dead_code
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -305,4 +306,21 @@ class SnackBarService {
 class _QueuedSnackBar {
   const _QueuedSnackBar(this.snackBar);
   final SnackBar snackBar;
+}
+
+/// Copies the provided text to the system clipboard and displays a snackbar to inform the user.
+///
+/// This function is a utility for quickly copying text to the clipboard and providing feedback to the user.
+///
+/// @param context The [BuildContext] used to display the snackbar.
+/// @param textToCopy The text to be copied to the clipboard.
+void copyToClipboardAndInformUser(
+  BuildContext context,
+  String textToCopy,
+) {
+  Clipboard.setData(ClipboardData(text: textToCopy)).then((_) {
+    if (context.mounted) {
+      SnackBarService.displayInfo(message: AppL10n.tr(AppTranslationKeys.copiedToClipboard));
+    }
+  });
 }

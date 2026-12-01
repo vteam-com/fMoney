@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
-import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/widgets/components/info_banner_widget.dart';
 import 'package:money/widgets/pickers/category_picker_widget.dart';
 import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/snack_bar_service.dart';
 
 const double _categoryLabelWidth = 100.0;
 const double _actionPadding = 8.0;
@@ -128,14 +128,11 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
             OutlinedButton(
               onPressed: () {
                 if (_categoryPicked == widget.categoryToMove) {
-                  showSnackBar(
-                    context,
-                    AppL10n.tr(AppTranslationKeys.noNeedToMergeCategoryToItself),
-                  );
+                  SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.noNeedToMergeCategoryToItself));
                 } else if (Data().categories.reparentCategory(widget.categoryToMove, _categoryPicked)) {
                   Navigator.pop(context);
                 } else {
-                  showSnackBar(context, AppL10n.tr(AppTranslationKeys.cannotMoveCategoryUnderItself));
+                  SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.cannotMoveCategoryUnderItself));
                 }
               },
               child: Text(AppL10n.tr(AppTranslationKeys.append)),
@@ -154,14 +151,11 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
             OutlinedButton(
               onPressed: () {
                 if (_categoryPicked == widget.categoryToMove) {
-                  showSnackBar(
-                    context,
-                    AppL10n.tr(AppTranslationKeys.noNeedToMergeCategoryToItself),
-                  );
+                  SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.noNeedToMergeCategoryToItself));
                 } else if (Data().mergeCategoryInto(widget.categoryToMove, _categoryPicked)) {
                   Navigator.pop(context);
                 } else {
-                  showSnackBar(context, AppL10n.tr(AppTranslationKeys.cannotMoveCategoryUnderItself));
+                  SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.cannotMoveCategoryUnderItself));
                 }
               },
               child: Text(AppL10n.tr(AppTranslationKeys.merge)),

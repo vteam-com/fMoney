@@ -74,30 +74,20 @@ class _ViewTransactionsState extends ViewForMoneyObjectsState {
   bool balanceDone = false;
 
   @override
-  List<Widget> getActionsButtons(bool forSidePanelTransactions) {
-    final List<Widget> list = super.getActionsButtons(forSidePanelTransactions);
-
-    final Transaction? transaction = getFirstSelectedItem() as Transaction?;
-    if (!forSidePanelTransactions && transaction != null) {
-      final Category? category = Data().categories.get(transaction.fieldCategoryId.value);
-
-      // this can go last
-      list.add(
-        buildJumpToButton(context, <MenuEntry>[
-          MenuEntry.toAccounts(accountId: transaction.fieldAccountId.value),
-          if (category != null) MenuEntry.toCategory(category: category),
-          MenuEntry.toPayee(payeeId: transaction.fieldPayee.value),
-          // Search Payee
-          MenuEntry(
-            icon: Icons.person_search_outlined,
-            title: AppL10n.tr(AppTranslationKeys.searchForPayee),
-            onPressed: () => launchGoogleSearch(transaction.getPayeeOrTransferCaption()),
-          ),
-        ]),
-      );
-    }
-
-    return list;
+  List<MenuEntry> getJumpToEntries(DataObject selected) {
+    final Transaction transaction = selected as Transaction;
+    final Category? category = Data().categories.get(transaction.fieldCategoryId.value);
+    return <MenuEntry>[
+      MenuEntry.toAccounts(accountId: transaction.fieldAccountId.value),
+      if (category != null) MenuEntry.toCategory(category: category),
+      MenuEntry.toPayee(payeeId: transaction.fieldPayee.value),
+      // Search Payee
+      MenuEntry(
+        icon: Icons.person_search_outlined,
+        title: AppL10n.tr(AppTranslationKeys.searchForPayee),
+        onPressed: () => launchGoogleSearch(transaction.getPayeeOrTransferCaption()),
+      ),
+    ];
   }
 
   @override

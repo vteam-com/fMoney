@@ -99,11 +99,7 @@ class Category extends DataObject {
     setValue: (DataInterface instance, dynamic value) {
       (instance as Category).fieldColor.value = value as String;
     },
-    sort: (DataInterface a, DataInterface b, bool ascending) => sortByValue(
-      (a as Category).getColorOrAncestorsColor().computeLuminance(),
-      (b as Category).getColorOrAncestorsColor().computeLuminance(),
-      ascending,
-    ),
+    sort: sortOnValue<Category>((Category c) => c.getColorOrAncestorsColor().computeLuminance()),
   );
 
   /// Description
@@ -152,11 +148,7 @@ class Category extends DataObject {
     getValueForDisplay: (DataInterface instance) => (instance as Category).fieldName.value,
     getValueForSerialization: (DataInterface instance) => (instance as Category).fieldName.value,
     setValue: (DataInterface instance, dynamic value) => (instance as Category).fieldName.value = value as String,
-    sort: (DataInterface a, DataInterface b, bool ascending) => sortByString(
-      (a as Category).fieldName.value,
-      (b as Category).fieldName.value,
-      ascending,
-    ),
+    sort: sortOnString<Category>((Category c) => c.fieldName.value),
   );
 
   /// 1|ParentId|INT|0||0
