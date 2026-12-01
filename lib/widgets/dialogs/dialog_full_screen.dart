@@ -15,11 +15,11 @@ class FullScreenDialog extends StatefulWidget {
   final String title;
 
   @override
-  FullScreenDialogState createState() => FullScreenDialogState();
+  State<FullScreenDialog> createState() => _FullScreenDialogState();
 }
 
 /// State for full screen dialog.
-class FullScreenDialogState extends State<FullScreenDialog> {
+class _FullScreenDialogState extends State<FullScreenDialog> {
   @override
   Widget build(BuildContext context) {
     return myScaffold(

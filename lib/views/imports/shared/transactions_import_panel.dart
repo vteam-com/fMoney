@@ -41,11 +41,11 @@ class ImportTransactionsPanel extends StatefulWidget {
   /// Optional ISO-4217 currency code used to initialize the import amount format toggle.
   final String? preferredCurrencyCode;
   @override
-  ImportTransactionsPanelState createState() => ImportTransactionsPanelState();
+  State<ImportTransactionsPanel> createState() => _ImportTransactionsPanelState();
 }
 
 /// State for import transactions panel.
-class ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
+class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
   late Account _account;
   bool _allowCurrencyAutoDetection = true;
   final List<String> _possibleDateFormats = <String>[

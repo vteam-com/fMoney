@@ -44,11 +44,11 @@ class MyListItem extends StatefulWidget {
   final bool showRightAdornmentBottomCap;
   final bool showRightAdornmentTopCap;
   @override
-  State<MyListItem> createState() => MyListItemState();
+  State<MyListItem> createState() => _MyListItemState();
 }
 
 /// State for my list item.
-class MyListItemState extends State<MyListItem> {
+class _MyListItemState extends State<MyListItem> {
   bool _hovering = false;
 
   bool isSelected = false;

@@ -14,9 +14,9 @@ import 'package:money/shared/presentation/entity_widgets/alias_pattern_editor_wi
 import 'package:money/shared/presentation/entity_widgets/alias_widgets_helper.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/aliases/aliases_view.dart';
-import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/widgets/pickers/edit_box_picker_widget.dart';
 
+import '../helpers/money_objects_view_test_helper.dart';
 import '../helpers/test_fixtures_helper.dart';
 
 /// Returns the picker built for [field] of [alias], with an [onEdited] that records it was called.
@@ -53,8 +53,7 @@ void main() {
     await pumpTestApp(tester, services, const ViewAliases());
     expect(find.byKey(Constants.keyApplyAliasButton), findsNothing);
 
-    tester.state<ViewForMoneyObjectsState>(find.byType(ViewAliases)).updateListAndSelect(alias.uniqueId);
-    await tester.pumpAndSettle();
+    await tester.selectMoneyObject<ViewAliases>(alias.uniqueId);
     await tester.tap(find.byKey(Constants.keyApplyAliasButton));
     await tester.pump();
 
@@ -71,8 +70,7 @@ void main() {
     final Alias alias = createTestAlias('NOTHING', att);
     final Transaction transaction = createTestTransaction(createTestAccount(), 'ATT*BILL');
     await pumpTestApp(tester, services, const ViewAliases());
-    tester.state<ViewForMoneyObjectsState>(find.byType(ViewAliases)).updateListAndSelect(alias.uniqueId);
-    await tester.pumpAndSettle();
+    await tester.selectMoneyObject<ViewAliases>(alias.uniqueId);
 
     await tester.tap(find.byKey(Constants.keyEditSelectedItems));
     await tester.pumpAndSettle();
@@ -191,16 +189,15 @@ void main() {
       addAlias('AT&T', 'A');
       addAlias('Grocer', 'G');
       await pumpTestApp(tester, services, const ViewAliases());
-      final ViewForMoneyObjectsState state = tester.state<ViewForMoneyObjectsState>(find.byType(ViewAliases));
-      expect(state.list.length, 3);
+      expect(tester.listLength<ViewAliases>(), 3);
 
       await tester.tap(find.byKey(const Key('key_toggle_alias_rows')));
       await tester.pumpAndSettle();
-      expect(state.list.length, 2);
+      expect(tester.listLength<ViewAliases>(), 2);
 
       await tester.tap(find.byKey(const Key('key_toggle_alias_rows')));
       await tester.pumpAndSettle();
-      expect(state.list.length, 3);
+      expect(tester.listLength<ViewAliases>(), 3);
     });
   });
 }

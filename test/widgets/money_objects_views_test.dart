@@ -1,5 +1,5 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -21,16 +21,14 @@ import 'package:money/views/home/events/events_view.dart';
 import 'package:money/views/home/payees/payees_view.dart';
 import 'package:money/views/home/rentals/rentals_view.dart';
 import 'package:money/views/home/stocks/stocks_view.dart';
-import 'package:money/views/panels/list/money_objects_view.dart';
-import 'package:money/views/panels/list/side_panel_lists_helper.dart';
+import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
+import 'package:money/widgets/list/view_header_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helpers/money_objects_view_test_helper.dart';
 import '../helpers/test_fixtures_helper.dart';
-
-/// Returns the state of the list view of type [T] pumped in [tester].
-ViewForMoneyObjectsState _stateOf<T>(WidgetTester tester) => tester.state<ViewForMoneyObjectsState>(find.byType(T));
 
 /// Appends a security with [symbol].
 Security _createSecurity(String symbol) => Data().securities.appendNewMoneyObject(
@@ -69,12 +67,22 @@ void main() {
 
   testWidgets('the events view keeps its own preferences', (WidgetTester tester) async {
     await pumpTestApp(tester, services, const ViewEvents());
-    expect(_stateOf<ViewEvents>(tester).viewId, ViewId.viewEvents);
+    tester.widget<ViewHeader>(find.byType(ViewHeader)).onTextFilterChanged!('holiday');
+    await tester.pumpAndSettle();
+    expect(
+      services.preferenceController.getString(ViewId.viewEvents.getViewPreferenceId(settingKeyFilterText)),
+      'holiday',
+    );
+    expect(
+      services.preferenceController.getString(ViewId.viewRentals.getViewPreferenceId(settingKeyFilterText)),
+      isEmpty,
+    );
   });
 
   testWidgets('the side panel transactions tab asks for a selection instead of failing', (WidgetTester tester) async {
+    Data().rentBuildings.appendNewMoneyObject(RentBuilding()..fieldName.value = 'Duplex', fireNotification: false);
     await pumpTestApp(tester, services, const ViewRentals());
-    final Widget tab = _stateOf<ViewRentals>(tester).getSidePanelSupport().onTransactions!(
+    final Widget tab = tester.getSidePanelSupport<ViewRentals>().onTransactions!(
       selectedIds: <int>[],
       showAsNativeCurrency: true,
     );
@@ -89,21 +97,28 @@ void main() {
     final Transaction first = createTestTransaction(checking, 'Grocer')..fieldMemo.value = 'first';
     final Payee grocer = Data().payees.getByName('Grocer')!;
     await pumpTestApp(tester, services, const ViewPayees());
-    final ViewForMoneyObjectsState state = _stateOf<ViewPayees>(tester);
-    state.updateListAndSelect(grocer.uniqueId);
-    await tester.pumpAndSettle();
+    await tester.selectMoneyObject<ViewPayees>(grocer.uniqueId);
+
+    final SidePanelSupport sidePanelSupport = tester.getSidePanelSupport<ViewPayees>();
 
     await pumpTestApp(
       tester,
       services,
-      state.getSidePanelSupport().onTransactions!(selectedIds: <int>[grocer.uniqueId], showAsNativeCurrency: true),
+      sidePanelSupport.onTransactions!(selectedIds: <int>[grocer.uniqueId], showAsNativeCurrency: true),
     );
     expect(find.text(grocer.fieldName.value), findsNothing, reason: 'the payee view leaves the payee column out');
     await tester.tap(find.text('first'));
     await tester.tap(find.text(columnIdDate));
     await tester.pump();
 
-    expect(state.getSidePanelLastSelectedItemId(), first.uniqueId);
+    expect(
+      services.preferenceController.getInt(
+        ViewId.viewPayees.getViewPreferenceId(settingKeySidePanel + settingKeySelectedListItemId),
+        -1,
+      ),
+      first.uniqueId,
+    );
+
     // Tapping the sorted Date column flips it to descending, for the payees only
     final String sidePanelSortAscending = '$settingKeySidePanel$settingKeySortAscending';
     expect(
@@ -124,13 +139,12 @@ void main() {
       ..fieldType.value = AccountType.credit
       ..isOpen = true;
     await pumpTestApp(tester, services, const ViewAccounts());
-    final ViewForMoneyObjectsState state = _stateOf<ViewAccounts>(tester);
 
     checking.balance = 250;
     await tester.tap(find.byKey(const Key('key_toggle_show_bank')));
     await tester.pumpAndSettle();
 
-    expect(state.list, <Account>[checking]);
+    expect(tester.listItems<ViewAccounts>(), <Account>[checking]);
     expect(
       find.descendant(
         of: find.byKey(const Key('key_toggle_show_bank')),
@@ -153,8 +167,7 @@ void main() {
   testWidgets('the category add button adds the new category under the selected one', (WidgetTester tester) async {
     final Category food = Data().categories.addNewCategory(name: 'Food');
     await pumpTestApp(tester, services, const ViewCategories());
-    _stateOf<ViewCategories>(tester).updateListAndSelect(food.uniqueId);
-    await tester.pumpAndSettle();
+    await tester.selectMoneyObject<ViewCategories>(food.uniqueId);
 
     await tester.tap(find.byKey(Constants.keyAddNewItem));
     await tester.pumpAndSettle();
@@ -168,8 +181,20 @@ void main() {
     WidgetTester tester,
   ) async {
     _createSecurity('ACME');
+    services.preferenceController.selectedSidePanelTabId = SidePanelSubViewEnum.transactions;
+    String? copiedText;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (MethodCall call) async {
+      if (call.method == 'Clipboard.setData') {
+        copiedText = (call.arguments as Map<dynamic, dynamic>)['text'] as String;
+      }
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
     await pumpTestApp(tester, services, const ViewStocks());
-    expect(_stateOf<ViewStocks>(tester).getSidePanelTransactions(), isEmpty);
+    await tester.tap(find.byKey(Constants.keyCopyListToClipboardHeaderSidePanel));
+    await tester.pump();
+    expect(copiedText, '\uFEFF');
+    await dismissSnackBars(tester);
   });
 
   testWidgets('the stock details add the splits and dividends to the editable card', (WidgetTester tester) async {
@@ -179,7 +204,7 @@ void main() {
     await pumpTestApp(
       tester,
       services,
-      _stateOf<ViewStocks>(tester).getSidePanelSupport().onDetails!(selectedIds: <int>[acme.uniqueId]),
+      tester.getSidePanelSupport<ViewStocks>().onDetails!(selectedIds: <int>[acme.uniqueId]),
     );
 
     expect(find.text(_noItems(AppTranslationKeys.splits)), findsOneWidget);
@@ -206,7 +231,7 @@ void main() {
     await pumpTestApp(
       tester,
       services,
-      _stateOf<ViewRentals>(tester).getSidePanelSupport().onDetails!(selectedIds: <int>[building.uniqueId]),
+      tester.getSidePanelSupport<ViewRentals>().onDetails!(selectedIds: <int>[building.uniqueId]),
     );
 
     expect(find.text('Upstairs'), findsOneWidget);

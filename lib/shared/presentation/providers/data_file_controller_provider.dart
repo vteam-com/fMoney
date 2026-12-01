@@ -15,7 +15,8 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/file_systems_service.dart';
 import 'package:money/helpers/misc_helpers.dart';
-import 'package:money/helpers/page_unload_guard_helper.dart' if (dart.library.html) 'package:money/helpers/page_unload_guard_web_helper.dart';
+import 'package:money/helpers/page_unload_guard_helper.dart'
+    if (dart.library.html) 'package:money/helpers/page_unload_guard_web_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/window_manager_service.dart';
 import 'package:money/shared/domain/account_entity.dart';

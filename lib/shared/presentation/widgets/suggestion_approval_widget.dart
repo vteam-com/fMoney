@@ -54,11 +54,11 @@ class SuggestionApproval extends StatefulWidget {
   final int uniqueId;
 
   @override
-  SuggestionApprovalState createState() => SuggestionApprovalState();
+  State<SuggestionApproval> createState() => _SuggestionApprovalState();
 }
 
 /// State for suggestion approval.
-class SuggestionApprovalState extends State<SuggestionApproval> with SingleTickerProviderStateMixin {
+class _SuggestionApprovalState extends State<SuggestionApproval> with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
 
   late Animation<double> _opacityAnimation;

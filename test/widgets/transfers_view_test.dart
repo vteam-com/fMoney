@@ -14,10 +14,11 @@ import 'package:money/shared/presentation/providers/data_file_controller_provide
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/transfers/transfers_view.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
-import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
+
+import '../helpers/money_objects_view_test_helper.dart';
 
 /// Hosts [ViewTransfers] with app-scope services required by list views.
 class TransfersTestHost extends StatelessWidget {
@@ -40,7 +41,7 @@ class TransfersTestHost extends StatelessWidget {
         home: const Scaffold(
           body: SizedBox(
             height: 700,
-            width: 1100,
+            width: 3200,
             child: ViewTransfers(),
           ),
         ),
@@ -80,14 +81,16 @@ Transaction _createTransaction({
   return transaction;
 }
 
-/// Pumps the transfers view and returns its state.
-Future<ViewForMoneyObjectsState> _pumpTransfers(
+/// Pumps the transfers view.
+Future<void> _pumpTransfers(
   WidgetTester tester,
   AppServices services,
 ) async {
+  tester.view.physicalSize = const Size(3200, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(TransfersTestHost(services: services));
   await tester.pumpAndSettle();
-  return tester.state<ViewForMoneyObjectsState>(find.byType(ViewTransfers));
 }
 
 void main() {
@@ -127,7 +130,6 @@ void main() {
   testWidgets('getList skips a receiver whose sender transaction is missing instead of crashing', (
     WidgetTester tester,
   ) async {
-    final ViewForMoneyObjectsState state = await _pumpTransfers(tester, services);
     final Account receiverAccount = _createAccount(name: 'Savings', isOpen: true);
     final Transaction receiver = _createTransaction(
       account: receiverAccount,
@@ -136,12 +138,11 @@ void main() {
     );
     receiver.fieldTransfer.value = 987654; // no such transaction
 
-    expect(state.getList(applyFilter: false), isEmpty);
+    await _pumpTransfers(tester, services);
+    expect(tester.listItems<ViewTransfers>(), isEmpty);
   });
 
   testWidgets('getList returns one transfer for a valid sender/receiver pair', (WidgetTester tester) async {
-    final ViewForMoneyObjectsState state = await _pumpTransfers(tester, services);
-
     final Account senderAccount = _createAccount(name: 'Checking', isOpen: true);
     final Account receiverAccount = _createAccount(name: 'Savings', isOpen: true);
 
@@ -158,7 +159,8 @@ void main() {
     sender.fieldTransfer.value = receiver.uniqueId;
     receiver.fieldTransfer.value = sender.uniqueId;
 
-    final List<Transfer> transfers = state.getList(applyFilter: false).cast<Transfer>();
+    await _pumpTransfers(tester, services);
+    final List<Transfer> transfers = tester.listItems<ViewTransfers>().cast<Transfer>();
 
     expect(transfers, hasLength(1));
     expect(transfers.first.isOrphan, isFalse);
@@ -169,8 +171,6 @@ void main() {
   testWidgets('getList excludes closed account transfers unless includeClosedAccounts is enabled', (
     WidgetTester tester,
   ) async {
-    final ViewForMoneyObjectsState state = await _pumpTransfers(tester, services);
-
     final Account senderAccount = _createAccount(name: 'Closed A', isOpen: false);
     final Account receiverAccount = _createAccount(name: 'Closed B', isOpen: false);
 
@@ -188,17 +188,18 @@ void main() {
     receiver.fieldTransfer.value = sender.uniqueId;
 
     preferenceController.includeClosedAccounts = false;
-    expect(state.getList(applyFilter: false), isEmpty);
+    await _pumpTransfers(tester, services);
+    expect(tester.listItems<ViewTransfers>(), isEmpty);
 
     preferenceController.includeClosedAccounts = true;
-    expect(state.getList(applyFilter: false), hasLength(1));
+    await tester.pumpWidget(const SizedBox());
+    await _pumpTransfers(tester, services);
+    expect(tester.listItems<ViewTransfers>(), hasLength(1));
   });
 
   testWidgets('side panel details returns empty message and transfer details widget for selection', (
     WidgetTester tester,
   ) async {
-    final ViewForMoneyObjectsState state = await _pumpTransfers(tester, services);
-
     final Account senderAccount = _createAccount(name: 'Wallet', isOpen: true);
     final Account receiverAccount = _createAccount(name: 'Brokerage', isOpen: true);
 
@@ -215,10 +216,10 @@ void main() {
     sender.fieldTransfer.value = receiver.uniqueId;
     receiver.fieldTransfer.value = sender.uniqueId;
 
-    final List<Transfer> transfers = state.getList(applyFilter: false).cast<Transfer>();
-    state.list = transfers;
+    await _pumpTransfers(tester, services);
+    final List<Transfer> transfers = tester.listItems<ViewTransfers>().cast<Transfer>();
 
-    final SidePanelSupport support = state.getSidePanelSupport();
+    final SidePanelSupport support = tester.getSidePanelSupport<ViewTransfers>();
 
     expect(
       support.onDetails!(selectedIds: <int>[]),

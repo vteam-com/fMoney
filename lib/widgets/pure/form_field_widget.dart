@@ -45,11 +45,11 @@ class MyFormFieldForWidget extends StatefulWidget {
   final String valueAsText;
 
   @override
-  MyFormFieldForWidgetState createState() => MyFormFieldForWidgetState();
+  State<MyFormFieldForWidget> createState() => _MyFormFieldForWidgetState();
 }
 
 /// State for my form field for widget.
-class MyFormFieldForWidgetState extends State<MyFormFieldForWidget> {
+class _MyFormFieldForWidgetState extends State<MyFormFieldForWidget> {
   TextEditingController controller = TextEditingController();
   late Color selectedColor;
 

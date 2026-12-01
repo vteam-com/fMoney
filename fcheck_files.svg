@@ -336,15 +336,11 @@
 <rect x="758.0" y="930.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/home/aliases/aliases_view.dart</title></rect>
 <rect x="758.0" y="1000.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/home/rentals/rentals_view.dart</title></rect>
 <rect x="758.0" y="1070.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/shell/navigation_bar_widget.dart</title></rect>
-<rect x="758.0" y="1140.0" width="220" height="50" class="fileNode fileNodeWarning"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pure/drop_zone_widget.dart
-
-1 Widget States warning</title></rect>
+<rect x="758.0" y="1140.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pure/drop_zone_widget.dart</title></rect>
 <rect x="1734.0" y="90.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/panels/list/side_panel_lists_helper.dart</title></rect>
 <rect x="1734.0" y="160.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/panels/list/add_new_item_button_mixin.dart</title></rect>
 <rect x="1734.0" y="230.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/imports/import_wizard_view.dart</title></rect>
-<rect x="1734.0" y="300.0" width="220" height="50" class="fileNode fileNodeWarning"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/panels/charts/net_worth_chart.dart
-
-1 Widget States warning</title></rect>
+<rect x="1734.0" y="300.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/panels/charts/net_worth_chart.dart</title></rect>
 <rect x="1734.0" y="370.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/panels/charts/transaction_timeline_chart.dart</title></rect>
 <rect x="1734.0" y="440.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/components/app_update_banner_widget.dart</title></rect>
 <rect x="1734.0" y="510.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/panels/cards/transfer_sender_receiver_card.dart</title></rect>
@@ -369,9 +365,7 @@
 <rect x="1734.0" y="1840.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/home/ai/ai_change_confirm_dialog.dart</title></rect>
 <rect x="1734.0" y="1910.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/home/ai/tools/ai_tool_prompt_helper.dart</title></rect>
 <rect x="1734.0" y="1980.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pure/chat_input_area_widget.dart</title></rect>
-<rect x="1734.0" y="2050.0" width="220" height="50" class="fileNode fileNodeWarning"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/timeline/years_range_selector.dart
-
-1 Widget States warning</title></rect>
+<rect x="1734.0" y="2050.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/timeline/years_range_selector.dart</title></rect>
 <rect x="1734.0" y="2120.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/home/ai/tools/ai_tool_chat_service.dart</title></rect>
 <rect x="1734.0" y="2190.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/components/label_and_quantity_widget.dart</title></rect>
 <rect x="1734.0" y="2260.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pure/view_widget.dart</title></rect>
@@ -402,9 +396,7 @@
 <rect x="3192.0" y="1630.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/panels/cards/money_transaction_card.dart</title></rect>
 <rect x="3192.0" y="1700.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/components/wizard_choice_widget.dart</title></rect>
 <rect x="3192.0" y="1770.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/components/info_banner_widget.dart</title></rect>
-<rect x="3192.0" y="1840.0" width="220" height="50" class="fileNode fileNodeWarning"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/components/reveal_content_widget.dart
-
-1 Widget States warning</title></rect>
+<rect x="3192.0" y="1840.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/components/reveal_content_widget.dart</title></rect>
 <rect x="4976.0" y="90.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/presentation/services/app_scope_service.dart</title></rect>
 <rect x="4976.0" y="160.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/presentation/widgets/money_object_card_widget.dart</title></rect>
 <rect x="4976.0" y="230.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/home/ai/tools/ai_transaction_query_model.dart</title></rect>
@@ -493,9 +485,7 @@
 <rect x="11558.0" y="440.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/simulation/data_simulator_investments_helper.dart</title></rect>
 <rect x="11558.0" y="510.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/simulation/data_simulator_transactions_helper.dart</title></rect>
 <rect x="11558.0" y="580.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/simulation/data_simulator_reference_data_helper.dart</title></rect>
-<rect x="11558.0" y="650.0" width="220" height="50" class="fileNode fileNodeWarning"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/presentation/widgets/suggestion_approval_widget.dart
-
-1 Widget States warning</title></rect>
+<rect x="11558.0" y="650.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/presentation/widgets/suggestion_approval_widget.dart</title></rect>
 <rect x="11558.0" y="720.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/simulation/data_simulator_accounts_helper.dart</title></rect>
 <rect x="11558.0" y="790.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/simulation/data_simulator_categories_helper.dart</title></rect>
 <rect x="11558.0" y="860.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/data/storages/database_storage.dart</title></rect>
@@ -506,9 +496,7 @@
 <rect x="13972.0" y="300.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/presentation/helpers/account_selection_helper.dart</title></rect>
 <rect x="13972.0" y="370.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/simulation/data_simulator_callbacks_helper.dart</title></rect>
 <rect x="13972.0" y="440.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/presentation/widgets/transaction_splits_list_view_widget.dart</title></rect>
-<rect x="13972.0" y="510.0" width="220" height="50" class="fileNode fileNodeWarning"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/imports/shared/transactions_import_panel.dart
-
-1 Widget States warning</title></rect>
+<rect x="13972.0" y="510.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/imports/shared/transactions_import_panel.dart</title></rect>
 <rect x="13972.0" y="580.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/views/imports/shared/ai_pdf_import_service.dart</title></rect>
 <rect x="13972.0" y="650.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/data/storages/database_web_storage.dart</title></rect>
 <rect x="13972.0" y="720.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/data/storages/database_sql_storage.dart</title></rect>
@@ -558,18 +546,14 @@
 <rect x="26848.0" y="860.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/presentation/entity_widgets/loan_payment_widgets_helper.dart</title></rect>
 <rect x="26848.0" y="930.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/presentation/entity_widgets/transaction_split_widgets_helper.dart</title></rect>
 <rect x="26848.0" y="1000.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/columns/column_footer_button.dart</title></rect>
-<rect x="26848.0" y="1070.0" width="220" height="50" class="fileNode fileNodeWarning"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/list/list_item.dart
-
-1 Widget States warning</title></rect>
+<rect x="26848.0" y="1070.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/list/list_item.dart</title></rect>
 <rect x="29700.0" y="90.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pure/snack_bar_service.dart</title></rect>
 <rect x="29700.0" y="160.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pickers/category_picker_widget.dart</title></rect>
 <rect x="29700.0" y="230.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/presentation/entity_widgets/category_widgets_helper.dart</title></rect>
 <rect x="29700.0" y="300.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/list/column_widths_notifier.dart</title></rect>
 <rect x="29700.0" y="370.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/widgets_domain/data_object_widgets_helper.dart</title></rect>
 <rect x="29700.0" y="440.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/presentation/entity_widgets/payee_widgets_helper.dart</title></rect>
-<rect x="29700.0" y="510.0" width="220" height="50" class="fileNode fileNodeWarning"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pickers/edit_box_date_picker_widget.dart
-
-1 Widget States warning</title></rect>
+<rect x="29700.0" y="510.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pickers/edit_box_date_picker_widget.dart</title></rect>
 <rect x="29700.0" y="580.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/presentation/entity_widgets/potential_transfer_sheet_helper.dart</title></rect>
 <rect x="29700.0" y="650.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/presentation/entity_widgets/entity_widget_providers_model.dart</title></rect>
 <rect x="29700.0" y="720.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/presentation/entity_widgets/alias_pattern_editor_widget.dart</title></rect>
@@ -579,14 +563,10 @@
 <rect x="29700.0" y="1000.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/columns/column_content_center_widget.dart</title></rect>
 <rect x="32610.0" y="90.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/list/list_item_card.dart</title></rect>
 <rect x="32610.0" y="160.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/components/my_segment_widget.dart</title></rect>
-<rect x="32610.0" y="230.0" width="220" height="50" class="fileNode fileNodeWarning"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pure/icon_button.dart
-
-1 Widget States warning</title></rect>
+<rect x="32610.0" y="230.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pure/icon_button.dart</title></rect>
 <rect x="32610.0" y="300.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/widgets_domain/field_widgets_helper.dart</title></rect>
 <rect x="32610.0" y="370.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pickers/account_picker_widget.dart</title></rect>
-<rect x="32610.0" y="440.0" width="220" height="50" class="fileNode fileNodeWarning"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pure/form_field_widget.dart
-
-1 Widget States warning</title></rect>
+<rect x="32610.0" y="440.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pure/form_field_widget.dart</title></rect>
 <rect x="32610.0" y="510.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/domain/alias_pattern_suggestion_helper.dart</title></rect>
 <rect x="32610.0" y="580.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/presentation/entity_widgets/merge_payee_provider_interface.dart</title></rect>
 <rect x="32610.0" y="650.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/presentation/entity_widgets/category_suggestion_provider_interface.dart</title></rect>
@@ -596,9 +576,7 @@
 <rect x="32610.0" y="930.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pure/form_field_switch_widget.dart</title></rect>
 <rect x="35534.0" y="90.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/domain/data_facade.dart</title></rect>
 <rect x="35534.0" y="160.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/widgets_domain/widget_from_data.dart</title></rect>
-<rect x="35534.0" y="230.0" width="220" height="50" class="fileNode fileNodeWarning"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pickers/edit_box_picker_widget.dart
-
-1 Widget States warning</title></rect>
+<rect x="35534.0" y="230.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pickers/edit_box_picker_widget.dart</title></rect>
 <rect x="35534.0" y="300.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/widgets_domain/data_object_widget_builders_model.dart</title></rect>
 <rect x="35534.0" y="370.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pure/quantity_widget.dart</title></rect>
 <rect x="35534.0" y="440.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pure/display_date.dart</title></rect>
@@ -607,9 +585,7 @@
 <rect x="35534.0" y="650.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pickers/color_picker.dart</title></rect>
 <rect x="35534.0" y="720.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/domain/alias_pattern_optimizer_helper.dart</title></rect>
 <rect x="38344.0" y="90.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pure/theme_custom_model.dart</title></rect>
-<rect x="38344.0" y="160.0" width="220" height="50" class="fileNode fileNodeWarning"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pickers/picker_panel.dart
-
-1 Widget States warning</title></rect>
+<rect x="38344.0" y="160.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pickers/picker_panel.dart</title></rect>
 <rect x="38344.0" y="230.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/domain/transfer_linkage_service.dart</title></rect>
 <rect x="38344.0" y="300.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pure/currency_label_widget.dart</title></rect>
 <rect x="38344.0" y="370.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pure/rectangle_widget.dart</title></rect>
@@ -634,9 +610,7 @@
 <rect x="43958.0" y="930.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/domain/online_accounts_collection.dart</title></rect>
 <rect x="43958.0" y="1000.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/domain/rental_units_collection.dart</title></rect>
 <rect x="43958.0" y="1070.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/domain/transaction_extras_collection.dart</title></rect>
-<rect x="43958.0" y="1140.0" width="220" height="50" class="fileNode fileNodeWarning"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/dialogs/dialog_full_screen.dart
-
-1 Widget States warning</title></rect>
+<rect x="43958.0" y="1140.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/dialogs/dialog_full_screen.dart</title></rect>
 <rect x="46798.0" y="90.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/widgets/pure/gaps_helper.dart</title></rect>
 <rect x="46798.0" y="160.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/domain/payee_entity.dart</title></rect>
 <rect x="46798.0" y="230.0" width="220" height="50" class="fileNode"><title>File: /Users/jp/src/github/vteam/fMoney/lib/shared/domain/alias_entity.dart</title></rect>

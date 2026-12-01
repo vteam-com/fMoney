@@ -38,11 +38,11 @@ class YearRangeSlider extends StatefulWidget {
   final NumRange yearRange;
 
   @override
-  YearRangeSliderState createState() => YearRangeSliderState();
+  State<YearRangeSlider> createState() => _YearRangeSliderState();
 }
 
 /// State for year range slider.
-class YearRangeSliderState extends State<YearRangeSlider> {
+class _YearRangeSliderState extends State<YearRangeSlider> {
   double _dragBottomWidth = 0;
 
   double _dragGesturePosition = 0;

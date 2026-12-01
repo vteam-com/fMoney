@@ -18,11 +18,11 @@ class PickerEditBoxDate extends StatefulWidget {
   final void Function(String) onChanged;
 
   @override
-  PickerEditBoxDateState createState() => PickerEditBoxDateState();
+  State<PickerEditBoxDate> createState() => _PickerEditBoxDateState();
 }
 
 /// State for picker edit box date.
-class PickerEditBoxDateState extends State<PickerEditBoxDate> {
+class _PickerEditBoxDateState extends State<PickerEditBoxDate> {
   final TextEditingController _textController = TextEditingController();
 
   @override

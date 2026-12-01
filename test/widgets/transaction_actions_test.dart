@@ -12,8 +12,7 @@ import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/transactions/transaction_actions_helper.dart';
 import 'package:money/views/home/transactions/transactions_view.dart';
-import 'package:money/views/panels/list/money_objects_view.dart';
-
+import '../helpers/money_objects_view_test_helper.dart';
 import '../helpers/test_fixtures_helper.dart';
 
 void main() {
@@ -28,20 +27,19 @@ void main() {
 
   tearDown(() => disposeTestServices(services));
 
-  /// Pumps the transactions view and returns its state.
-  Future<ViewForMoneyObjectsState> pumpTransactions(WidgetTester tester) async {
+  /// Pumps the transactions view.
+  Future<void> pumpTransactions(WidgetTester tester) async {
     await pumpTestApp(tester, services, const ViewTransactions());
-    return tester.state<ViewForMoneyObjectsState>(find.byType(ViewTransactions));
   }
 
   testWidgets('right-click selects the row and offers every action with its shortcut', (WidgetTester tester) async {
     final Transaction t = createTestTransaction(checking, 'Grocer');
-    final ViewForMoneyObjectsState state = await pumpTransactions(tester);
+    await pumpTransactions(tester);
 
     await tester.tap(find.text('Grocer').first, buttons: kSecondaryButton);
     await tester.pumpAndSettle();
 
-    expect(state.selectedIds, <int>[t.uniqueId]);
+    expect(tester.selectedIds<ViewTransactions>(), <int>[t.uniqueId]);
     for (final TransactionAction action in transactionActions) {
       expect(find.text(action.label), findsOneWidget);
     }
@@ -73,10 +71,10 @@ void main() {
 
   testWidgets('a keyboard shortcut opens the action on the selection', (WidgetTester tester) async {
     final Transaction t = createTestTransaction(checking, 'Grocer');
-    final ViewForMoneyObjectsState state = await pumpTransactions(tester);
+    await pumpTransactions(tester);
     await tester.tap(find.text('Grocer').first);
     await tester.pumpAndSettle();
-    expect(state.selectedIds, <int>[t.uniqueId]);
+    expect(tester.selectedIds<ViewTransactions>(), <int>[t.uniqueId]);
 
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
@@ -90,10 +88,9 @@ void main() {
 
   testWidgets('create alias keeps the alias on apply and discards it on cancel', (WidgetTester tester) async {
     final Transaction t = createTestTransaction(checking, 'ATT*BILL');
-    final ViewForMoneyObjectsState state = await pumpTransactions(tester);
-    state.updateListAndSelect(t.uniqueId);
-    await tester.pumpAndSettle();
+    await pumpTransactions(tester);
 
+    /// Opens the alias action from the row's context menu.
     Future<void> openCreateAlias() async {
       await tester.tap(find.text('ATT*BILL').first, buttons: kSecondaryButton);
       await tester.pumpAndSettle();

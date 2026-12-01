@@ -26,11 +26,11 @@ class NetWorthChart extends StatefulWidget {
   final int minYear;
 
   @override
-  NetWorthChartState createState() => NetWorthChartState();
+  State<NetWorthChart> createState() => _NetWorthChartState();
 }
 
 /// State for net worth chart.
-class NetWorthChartState extends State<NetWorthChart> {
+class _NetWorthChartState extends State<NetWorthChart> {
   List<ChartEvent> _milestoneTransactions = <ChartEvent>[];
 
   List<Transaction> _transactions = <Transaction>[];

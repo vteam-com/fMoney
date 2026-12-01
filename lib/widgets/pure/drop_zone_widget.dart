@@ -18,11 +18,11 @@ class DropZone extends StatefulWidget {
   final void Function(List<String> filePaths) onFilesDropped;
 
   @override
-  DropZoneState createState() => DropZoneState();
+  State<DropZone> createState() => _DropZoneState();
 }
 
 /// State for drop zone.
-class DropZoneState extends State<DropZone> {
+class _DropZoneState extends State<DropZone> {
   bool _dragging = false;
 
   @override

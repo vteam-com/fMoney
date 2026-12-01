@@ -13,11 +13,11 @@ class RevealContent extends StatefulWidget {
   final List<Widget> widgets;
 
   @override
-  RevealContentState createState() => RevealContentState();
+  State<RevealContent> createState() => _RevealContentState();
 }
 
 /// State for reveal content.
-class RevealContentState extends State<RevealContent> {
+class _RevealContentState extends State<RevealContent> {
   int _showItem = 0;
 
   @override

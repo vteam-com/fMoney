@@ -75,11 +75,11 @@ class PickerEditBox extends StatefulWidget {
   final String title;
 
   @override
-  PickerEditBoxState createState() => PickerEditBoxState();
+  State<PickerEditBox> createState() => _PickerEditBoxState();
 }
 
 /// State for picker edit box.
-class PickerEditBoxState extends State<PickerEditBox> {
+class _PickerEditBoxState extends State<PickerEditBox> {
   final TextEditingController _textController = TextEditingController();
   @override
   void initState() {

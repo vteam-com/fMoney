@@ -72,11 +72,11 @@ class PickerPanel extends StatefulWidget {
   final double? width;
 
   @override
-  PickerPanelState createState() => PickerPanelState();
+  State<PickerPanel> createState() => _PickerPanelState();
 }
 
 /// State for picker panel.
-class PickerPanelState extends State<PickerPanel> {
+class _PickerPanelState extends State<PickerPanel> {
   String _filterByTextAnywhere = '';
 
   String _filterStartWith = '';

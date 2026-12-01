@@ -66,8 +66,6 @@
 <text x="676.8" y="34.0" font-size="18.0" font-weight="700" fill="#666">&gt;</text>
 <rect x="692.8" y="17.0" width="215.64" height="20.0" rx="5.00" ry="5.00" fill="#2e8b57" fill-opacity="0.85"/>
 <text x="700.8" y="32.0" font-size="14.0" font-weight="700" fill="#fff">2,783 Functions/Methods</text>
-<rect x="3072.52" y="17.0" width="111.48" height="20.0" rx="5.00" ry="5.00" fill="#f2a23a" fill-opacity="0.85"/>
-<text x="3080.52" y="32.0" font-size="14.0" font-weight="700" fill="#fff">26 Warnings</text>
 <g>
   <rect x="19.0" y="59.0" width="3161.932663081599" height="1882.0" rx="5.00" ry="5.00" fill="#8fa4ba" fill-opacity="0.78"/>
   <rect x="19.0" y="59.0" width="3161.932663081599" height="1882.0" rx="5.00" ry="5.00" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
@@ -11297,35 +11295,31 @@ File: lib/shared/presentation/widgets/adaptable_list_view_widget.dart</title>
 </g>
 </g>
 <g>
-  <rect x="358.8160901755855" y="1339.420640782412" width="161.11327254524332" height="92.36846592425358" fill="#f2a23a" fill-opacity="0.46"/>
+  <rect x="358.8160901755855" y="1339.420640782412" width="161.11327254524332" height="92.36846592425358" fill="#1f6f8b" fill-opacity="0.46"/>
   <rect x="358.8160901755855" y="1339.420640782412" width="161.11327254524332" height="92.36846592425358" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="358.8160901755855" y="1339.420640782412" width="161.11327254524332" height="92.36846592425358" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="358.8160901755855" y="1339.420640782412" width="161.11327254524332" height="92.36846592425358" fill="transparent" pointer-events="all">
-    <title>183 LOC File: lib/shared/presentation/widgets/suggestion_approval_widget.dart
-
-1 Widget States warning</title>
+    <title>183 LOC File: lib/shared/presentation/widgets/suggestion_approval_widget.dart</title>
   </rect>
   <text x="366.8160901755855" y="1354.420640782412" text-anchor="start" font-size="4.27" fill="#000" font-weight="700">suggestion_approval_widget.dart</text>
   <text x="511.92936272082875" y="1354.420640782412" text-anchor="end" font-size="4.27" fill="#000" font-weight="700">183 LOC</text>
 <g>
-  <rect x="366.8160901755855" y="1363.420640782412" width="115.77343055522145" height="60.368465924253584" rx="5.00" ry="5.00" fill="#f2a23a" fill-opacity="0.78"/>
+  <rect x="366.8160901755855" y="1363.420640782412" width="115.77343055522145" height="60.368465924253584" rx="5.00" ry="5.00" fill="#9eb89a" fill-opacity="0.78"/>
   <rect x="366.8160901755855" y="1363.420640782412" width="115.77343055522145" height="60.368465924253584" rx="5.00" ry="5.00" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="366.8160901755855" y="1363.420640782412" width="115.77343055522145" height="60.368465924253584" rx="5.00" ry="5.00" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="366.8160901755855" y="1363.420640782412" width="115.77343055522145" height="60.368465924253584" rx="5.00" ry="5.00" fill="transparent" pointer-events="all">
-    <title>146 LOC in Class: SuggestionApprovalState
+    <title>146 LOC in Class: _SuggestionApprovalState
 
-File: lib/shared/presentation/widgets/suggestion_approval_widget.dart
-
-1 Widget States warning</title>
+File: lib/shared/presentation/widgets/suggestion_approval_widget.dart</title>
   </rect>
-  <text x="374.8160901755855" y="1378.420640782412" text-anchor="start" font-size="3.67" fill="#000" font-weight="700">SuggestionApprovalState</text>
-  <text x="474.58952073080695" y="1378.420640782412" text-anchor="end" font-size="3.67" fill="#000" font-weight="700">146 LOC</text>
+  <text x="374.8160901755855" y="1378.420640782412" text-anchor="start" font-size="3.47" fill="#000" font-weight="700">_SuggestionApprovalState</text>
+  <text x="474.58952073080695" y="1378.420640782412" text-anchor="end" font-size="3.47" fill="#000" font-weight="700">146 LOC</text>
 <g>
   <rect x="451.071497814219" y="1387.420640782412" width="23.518022916587924" height="12.035106755743945" fill="#2e8b57" fill-opacity="0.72"/>
   <rect x="451.071497814219" y="1387.420640782412" width="23.518022916587924" height="12.035106755743945" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="451.071497814219" y="1387.420640782412" width="23.518022916587924" height="12.035106755743945" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="451.071497814219" y="1387.420640782412" width="23.518022916587924" height="12.035106755743945" fill="transparent" pointer-events="all">
-    <title>14 LOC in Method: SuggestionApprovalState.initState()
+    <title>14 LOC in Method: _SuggestionApprovalState.initState()
 
 File: lib/shared/presentation/widgets/suggestion_approval_widget.dart</title>
   </rect>
@@ -11339,7 +11333,7 @@ File: lib/shared/presentation/widgets/suggestion_approval_widget.dart</title>
   <rect x="451.071497814219" y="1411.4908542939" width="23.518022916587924" height="4.298252412765695" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="451.071497814219" y="1411.4908542939" width="23.518022916587924" height="4.298252412765695" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="451.071497814219" y="1411.4908542939" width="23.518022916587924" height="4.298252412765695" fill="transparent" pointer-events="all">
-    <title>5 LOC in Method: SuggestionApprovalState.dispose()
+    <title>5 LOC in Method: _SuggestionApprovalState.dispose()
 
 File: lib/shared/presentation/widgets/suggestion_approval_widget.dart</title>
   </rect>
@@ -11353,7 +11347,7 @@ File: lib/shared/presentation/widgets/suggestion_approval_widget.dart</title>
   <rect x="414.72546239767405" y="1387.420640782412" width="36.34603541654496" height="28.368465924253584" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="414.72546239767405" y="1387.420640782412" width="36.34603541654496" height="28.368465924253584" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="414.72546239767405" y="1387.420640782412" width="36.34603541654496" height="28.368465924253584" fill="transparent" pointer-events="all">
-    <title>51 LOC in Method: SuggestionApprovalState.build()
+    <title>51 LOC in Method: _SuggestionApprovalState.build()
 
 File: lib/shared/presentation/widgets/suggestion_approval_widget.dart</title>
   </rect>
@@ -11367,7 +11361,7 @@ File: lib/shared/presentation/widgets/suggestion_approval_widget.dart</title>
   <rect x="451.071497814219" y="1399.455747538156" width="23.518022916587924" height="12.035106755743945" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="451.071497814219" y="1399.455747538156" width="23.518022916587924" height="12.035106755743945" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="451.071497814219" y="1399.455747538156" width="23.518022916587924" height="12.035106755743945" fill="transparent" pointer-events="all">
-    <title>14 LOC in Method: SuggestionApprovalState._fadeOutAndApproved()
+    <title>14 LOC in Method: _SuggestionApprovalState._fadeOutAndApproved()
 
 File: lib/shared/presentation/widgets/suggestion_approval_widget.dart</title>
   </rect>
@@ -11381,7 +11375,7 @@ File: lib/shared/presentation/widgets/suggestion_approval_widget.dart</title>
   <rect x="374.8160901755855" y="1387.420640782412" width="39.90937222208857" height="28.368465924253584" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="374.8160901755855" y="1387.420640782412" width="39.90937222208857" height="28.368465924253584" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="374.8160901755855" y="1387.420640782412" width="39.90937222208857" height="28.368465924253584" fill="transparent" pointer-events="all">
-    <title>56 LOC in Method: SuggestionApprovalState._showTransactionSplits()
+    <title>56 LOC in Method: _SuggestionApprovalState._showTransactionSplits()
 
 File: lib/shared/presentation/widgets/suggestion_approval_widget.dart</title>
   </rect>
@@ -15449,13 +15443,11 @@ File: lib/views/panels/charts/distribution_bar_chart.dart</title>
 </g>
 </g>
 <g>
-  <rect x="1396.9974628269927" y="165.0" width="68.21402169672595" height="141.17865822951794" fill="#f2a23a" fill-opacity="0.46"/>
+  <rect x="1396.9974628269927" y="165.0" width="68.21402169672595" height="141.17865822951794" fill="#1f6f8b" fill-opacity="0.46"/>
   <rect x="1396.9974628269927" y="165.0" width="68.21402169672595" height="141.17865822951794" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1396.9974628269927" y="165.0" width="68.21402169672595" height="141.17865822951794" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1396.9974628269927" y="165.0" width="68.21402169672595" height="141.17865822951794" fill="transparent" pointer-events="all">
-    <title>116 LOC File: lib/views/panels/charts/net_worth_chart.dart
-
-1 Widget States warning</title>
+    <title>116 LOC File: lib/views/panels/charts/net_worth_chart.dart</title>
   </rect>
   <text x="1404.9974628269927" y="180.0" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">net_worth_chart.dart</text>
   <text x="1457.2114845237186" y="180.0" text-anchor="end" font-size="3.00" fill="#000" font-weight="700">116 LOC</text>
@@ -15500,24 +15492,22 @@ File: lib/views/panels/charts/net_worth_chart.dart</title>
 </g>
 </g>
 <g>
-  <rect x="1404.9974628269927" y="244.53052444432376" width="52.21402169672595" height="42.353789830416446" rx="5.00" ry="5.00" fill="#f2a23a" fill-opacity="0.78"/>
+  <rect x="1404.9974628269927" y="244.53052444432376" width="52.21402169672595" height="42.353789830416446" rx="5.00" ry="5.00" fill="#9eb89a" fill-opacity="0.78"/>
   <rect x="1404.9974628269927" y="244.53052444432376" width="52.21402169672595" height="42.353789830416446" rx="5.00" ry="5.00" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1404.9974628269927" y="244.53052444432376" width="52.21402169672595" height="42.353789830416446" rx="5.00" ry="5.00" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1404.9974628269927" y="244.53052444432376" width="52.21402169672595" height="42.353789830416446" rx="5.00" ry="5.00" fill="transparent" pointer-events="all">
-    <title>45 LOC in Class: NetWorthChartState
+    <title>45 LOC in Class: _NetWorthChartState
 
-File: lib/views/panels/charts/net_worth_chart.dart
-
-1 Widget States warning</title>
+File: lib/views/panels/charts/net_worth_chart.dart</title>
   </rect>
-  <text x="1412.9974628269927" y="259.53052444432376" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">NetWorthChartState</text>
+  <text x="1412.9974628269927" y="259.53052444432376" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">_NetWorthChartState</text>
   <text x="1449.2114845237186" y="259.53052444432376" text-anchor="end" font-size="3.00" fill="#000" font-weight="700">45 LOC</text>
 <g>
   <rect x="1435.2830146403626" y="268.53052444432376" width="13.928469883356133" height="10.353789830416446" fill="#2e8b57" fill-opacity="0.72"/>
   <rect x="1435.2830146403626" y="268.53052444432376" width="13.928469883356133" height="10.353789830416446" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1435.2830146403626" y="268.53052444432376" width="13.928469883356133" height="10.353789830416446" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1435.2830146403626" y="268.53052444432376" width="13.928469883356133" height="10.353789830416446" fill="transparent" pointer-events="all">
-    <title>15 LOC in Method: NetWorthChartState.initState()
+    <title>15 LOC in Method: _NetWorthChartState.initState()
 
 File: lib/views/panels/charts/net_worth_chart.dart</title>
   </rect>
@@ -15531,7 +15521,7 @@ File: lib/views/panels/charts/net_worth_chart.dart</title>
   <rect x="1412.9974628269927" y="268.53052444432376" width="22.285551813369818" height="10.353789830416446" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1412.9974628269927" y="268.53052444432376" width="22.285551813369818" height="10.353789830416446" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1412.9974628269927" y="268.53052444432376" width="22.285551813369818" height="10.353789830416446" fill="transparent" pointer-events="all">
-    <title>24 LOC in Method: NetWorthChartState.build()
+    <title>24 LOC in Method: _NetWorthChartState.build()
 
 File: lib/views/panels/charts/net_worth_chart.dart</title>
   </rect>
@@ -22653,35 +22643,31 @@ File: lib/views/imports/shared/transactions_text_import_view.dart</title>
 </g>
 </g>
 <g>
-  <rect x="1037.1047460789623" y="1699.099990454466" width="151.54688790899547" height="191.90000954553403" fill="#f2a23a" fill-opacity="0.46"/>
+  <rect x="1037.1047460789623" y="1699.099990454466" width="151.54688790899547" height="191.90000954553403" fill="#1f6f8b" fill-opacity="0.46"/>
   <rect x="1037.1047460789623" y="1699.099990454466" width="151.54688790899547" height="191.90000954553403" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1037.1047460789623" y="1699.099990454466" width="151.54688790899547" height="191.90000954553403" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1037.1047460789623" y="1699.099990454466" width="151.54688790899547" height="191.90000954553403" fill="transparent" pointer-events="all">
-    <title>326 LOC File: lib/views/imports/shared/transactions_import_panel.dart
-
-1 Widget States warning</title>
+    <title>326 LOC File: lib/views/imports/shared/transactions_import_panel.dart</title>
   </rect>
   <text x="1045.1047460789623" y="1714.099990454466" text-anchor="start" font-size="4.10" fill="#000" font-weight="700">transactions_import_panel.dart</text>
   <text x="1180.6516339879577" y="1714.099990454466" text-anchor="end" font-size="4.10" fill="#000" font-weight="700">326 LOC</text>
 <g>
-  <rect x="1045.1047460789623" y="1723.099990454466" width="135.54688790899547" height="150.580683835825" rx="5.00" ry="5.00" fill="#f2a23a" fill-opacity="0.78"/>
+  <rect x="1045.1047460789623" y="1723.099990454466" width="135.54688790899547" height="150.580683835825" rx="5.00" ry="5.00" fill="#9eb89a" fill-opacity="0.78"/>
   <rect x="1045.1047460789623" y="1723.099990454466" width="135.54688790899547" height="150.580683835825" rx="5.00" ry="5.00" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1045.1047460789623" y="1723.099990454466" width="135.54688790899547" height="150.580683835825" rx="5.00" ry="5.00" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1045.1047460789623" y="1723.099990454466" width="135.54688790899547" height="150.580683835825" rx="5.00" ry="5.00" fill="transparent" pointer-events="all">
-    <title>307 LOC in Class: ImportTransactionsPanelState
+    <title>307 LOC in Class: _ImportTransactionsPanelState
 
-File: lib/views/imports/shared/transactions_import_panel.dart
-
-1 Widget States warning</title>
+File: lib/views/imports/shared/transactions_import_panel.dart</title>
   </rect>
-  <text x="1053.1047460789623" y="1738.099990454466" text-anchor="start" font-size="3.75" fill="#000" font-weight="700">ImportTransactionsPanelState</text>
-  <text x="1172.6516339879577" y="1738.099990454466" text-anchor="end" font-size="3.75" fill="#000" font-weight="700">307 LOC</text>
+  <text x="1053.1047460789623" y="1738.099990454466" text-anchor="start" font-size="3.59" fill="#000" font-weight="700">_ImportTransactionsPanelState</text>
+  <text x="1172.6516339879577" y="1738.099990454466" text-anchor="end" font-size="3.59" fill="#000" font-weight="700">307 LOC</text>
 <g>
   <rect x="1123.8834089564903" y="1816.3595049072487" width="24.384112515733733" height="25.185277982830087" fill="#2e8b57" fill-opacity="0.72"/>
   <rect x="1123.8834089564903" y="1816.3595049072487" width="24.384112515733733" height="25.185277982830087" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1123.8834089564903" y="1816.3595049072487" width="24.384112515733733" height="25.185277982830087" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1123.8834089564903" y="1816.3595049072487" width="24.384112515733733" height="25.185277982830087" fill="transparent" pointer-events="all">
-    <title>12 LOC in Method: ImportTransactionsPanelState.initState()
+    <title>12 LOC in Method: _ImportTransactionsPanelState.initState()
 
 File: lib/views/imports/shared/transactions_import_panel.dart</title>
   </rect>
@@ -22695,7 +22681,7 @@ File: lib/views/imports/shared/transactions_import_panel.dart</title>
   <rect x="1164.1702035477026" y="1841.5447828900787" width="8.48143044025521" height="24.135891400212174" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1164.1702035477026" y="1841.5447828900787" width="8.48143044025521" height="24.135891400212174" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1164.1702035477026" y="1841.5447828900787" width="8.48143044025521" height="24.135891400212174" fill="transparent" pointer-events="all">
-    <title>4 LOC in Method: ImportTransactionsPanelState.dispose()
+    <title>4 LOC in Method: _ImportTransactionsPanelState.dispose()
 
 File: lib/views/imports/shared/transactions_import_panel.dart</title>
   </rect>
@@ -22709,7 +22695,7 @@ File: lib/views/imports/shared/transactions_import_panel.dart</title>
   <rect x="1053.1047460789623" y="1747.099990454466" width="70.778662877528" height="40.49096521223293" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1053.1047460789623" y="1747.099990454466" width="70.778662877528" height="40.49096521223293" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1053.1047460789623" y="1747.099990454466" width="70.778662877528" height="40.49096521223293" fill="transparent" pointer-events="all">
-    <title>56 LOC in Method: ImportTransactionsPanelState.build()
+    <title>56 LOC in Method: _ImportTransactionsPanelState.build()
 
 File: lib/views/imports/shared/transactions_import_panel.dart</title>
   </rect>
@@ -22723,7 +22709,7 @@ File: lib/views/imports/shared/transactions_import_panel.dart</title>
   <rect x="1123.8834089564903" y="1777.5322013503858" width="48.768225031467466" height="20.987731652358406" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1123.8834089564903" y="1777.5322013503858" width="48.768225031467466" height="20.987731652358406" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1123.8834089564903" y="1777.5322013503858" width="48.768225031467466" height="20.987731652358406" fill="transparent" pointer-events="all">
-    <title>20 LOC in Method: ImportTransactionsPanelState.convertAndNotify()
+    <title>20 LOC in Method: _ImportTransactionsPanelState.convertAndNotify()
 
 File: lib/views/imports/shared/transactions_import_panel.dart</title>
   </rect>
@@ -22737,7 +22723,7 @@ File: lib/views/imports/shared/transactions_import_panel.dart</title>
   <rect x="1089.0742304921323" y="1821.574444326966" width="34.809178464358034" height="44.10622996332515" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1089.0742304921323" y="1821.574444326966" width="34.809178464358034" height="44.10622996332515" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1089.0742304921323" y="1821.574444326966" width="34.809178464358034" height="44.10622996332515" fill="transparent" pointer-events="all">
-    <title>30 LOC in Method: ImportTransactionsPanelState.detectCurrencyFormat()
+    <title>30 LOC in Method: _ImportTransactionsPanelState.detectCurrencyFormat()
 
 File: lib/views/imports/shared/transactions_import_panel.dart</title>
   </rect>
@@ -22751,7 +22737,7 @@ File: lib/views/imports/shared/transactions_import_panel.dart</title>
   <rect x="1123.8834089564903" y="1747.099990454466" width="48.768225031467466" height="30.432210895919688" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1123.8834089564903" y="1747.099990454466" width="48.768225031467466" height="30.432210895919688" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1123.8834089564903" y="1747.099990454466" width="48.768225031467466" height="30.432210895919688" fill="transparent" pointer-events="all">
-    <title>29 LOC in Method: ImportTransactionsPanelState._buildChoiceOfAmountFormat()
+    <title>29 LOC in Method: _ImportTransactionsPanelState._buildChoiceOfAmountFormat()
 
 File: lib/views/imports/shared/transactions_import_panel.dart</title>
   </rect>
@@ -22765,7 +22751,7 @@ File: lib/views/imports/shared/transactions_import_panel.dart</title>
   <rect x="1053.1047460789623" y="1787.5909556666988" width="70.778662877528" height="33.98348866026692" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1053.1047460789623" y="1787.5909556666988" width="70.778662877528" height="33.98348866026692" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1053.1047460789623" y="1787.5909556666988" width="70.778662877528" height="33.98348866026692" fill="transparent" pointer-events="all">
-    <title>47 LOC in Method: ImportTransactionsPanelState._buildChoiceOfDateFormat()
+    <title>47 LOC in Method: _ImportTransactionsPanelState._buildChoiceOfDateFormat()
 
 File: lib/views/imports/shared/transactions_import_panel.dart</title>
   </rect>
@@ -22779,7 +22765,7 @@ File: lib/views/imports/shared/transactions_import_panel.dart</title>
   <rect x="1123.8834089564903" y="1798.5199330027442" width="48.768225031467466" height="17.839571904504645" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1123.8834089564903" y="1798.5199330027442" width="48.768225031467466" height="17.839571904504645" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1123.8834089564903" y="1798.5199330027442" width="48.768225031467466" height="17.839571904504645" fill="transparent" pointer-events="all">
-    <title>17 LOC in Method: ImportTransactionsPanelState._buildChoiceOfDebitVsCredit()
+    <title>17 LOC in Method: _ImportTransactionsPanelState._buildChoiceOfDebitVsCredit()
 
 File: lib/views/imports/shared/transactions_import_panel.dart</title>
   </rect>
@@ -22793,7 +22779,7 @@ File: lib/views/imports/shared/transactions_import_panel.dart</title>
   <rect x="1053.1047460789623" y="1821.574444326966" width="35.96948441316997" height="44.10622996332515" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1053.1047460789623" y="1821.574444326966" width="35.96948441316997" height="44.10622996332515" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1053.1047460789623" y="1821.574444326966" width="35.96948441316997" height="44.10622996332515" fill="transparent" pointer-events="all">
-    <title>31 LOC in Method: ImportTransactionsPanelState._buildHeaderAndAccountPicker()
+    <title>31 LOC in Method: _ImportTransactionsPanelState._buildHeaderAndAccountPicker()
 
 File: lib/views/imports/shared/transactions_import_panel.dart</title>
   </rect>
@@ -22807,7 +22793,7 @@ File: lib/views/imports/shared/transactions_import_panel.dart</title>
   <rect x="1147.207342667192" y="1841.5447828900787" width="16.962860880510423" height="24.135891400212174" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1147.207342667192" y="1841.5447828900787" width="16.962860880510423" height="24.135891400212174" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1147.207342667192" y="1841.5447828900787" width="16.962860880510423" height="24.135891400212174" fill="transparent" pointer-events="all">
-    <title>8 LOC in Method: ImportTransactionsPanelState._getValidDateFormats()
+    <title>8 LOC in Method: _ImportTransactionsPanelState._getValidDateFormats()
 
 File: lib/views/imports/shared/transactions_import_panel.dart</title>
   </rect>
@@ -22821,7 +22807,7 @@ File: lib/views/imports/shared/transactions_import_panel.dart</title>
   <rect x="1148.267521472224" y="1816.3595049072487" width="24.384112515733733" height="25.185277982830087" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1148.267521472224" y="1816.3595049072487" width="24.384112515733733" height="25.185277982830087" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1148.267521472224" y="1816.3595049072487" width="24.384112515733733" height="25.185277982830087" fill="transparent" pointer-events="all">
-    <title>12 LOC in Method: ImportTransactionsPanelState._parseWithCurrentChoices()
+    <title>12 LOC in Method: _ImportTransactionsPanelState._parseWithCurrentChoices()
 
 File: lib/views/imports/shared/transactions_import_panel.dart</title>
   </rect>
@@ -22835,7 +22821,7 @@ File: lib/views/imports/shared/transactions_import_panel.dart</title>
   <rect x="1123.8834089564903" y="1841.5447828900787" width="23.323933710701834" height="24.135891400212174" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="1123.8834089564903" y="1841.5447828900787" width="23.323933710701834" height="24.135891400212174" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="1123.8834089564903" y="1841.5447828900787" width="23.323933710701834" height="24.135891400212174" fill="transparent" pointer-events="all">
-    <title>11 LOC in Method: ImportTransactionsPanelState._resolvePreferredCurrencyFormat()
+    <title>11 LOC in Method: _ImportTransactionsPanelState._resolvePreferredCurrencyFormat()
 
 File: lib/views/imports/shared/transactions_import_panel.dart</title>
   </rect>
@@ -25694,35 +25680,31 @@ File: lib/widgets/list/view_header_widget.dart</title>
 </g>
 </g>
 <g>
-  <rect x="2181.74685062929" y="293.55551322569147" width="105.39845312801029" height="128.55552002870533" fill="#f2a23a" fill-opacity="0.54"/>
+  <rect x="2181.74685062929" y="293.55551322569147" width="105.39845312801029" height="128.55552002870533" fill="#1f6f8b" fill-opacity="0.54"/>
   <rect x="2181.74685062929" y="293.55551322569147" width="105.39845312801029" height="128.55552002870533" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2181.74685062929" y="293.55551322569147" width="105.39845312801029" height="128.55552002870533" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2181.74685062929" y="293.55551322569147" width="105.39845312801029" height="128.55552002870533" fill="transparent" pointer-events="all">
-    <title>141 LOC File: lib/widgets/list/list_item.dart
-
-1 Widget States warning</title>
+    <title>141 LOC File: lib/widgets/list/list_item.dart</title>
   </rect>
   <text x="2189.74685062929" y="308.55551322569147" text-anchor="start" font-size="5.77" fill="#000" font-weight="700">list_item.dart</text>
   <text x="2279.1453037573" y="308.55551322569147" text-anchor="end" font-size="5.77" fill="#000" font-weight="700">141 LOC</text>
 <g>
-  <rect x="2189.74685062929" y="317.55551322569147" width="89.39845312801029" height="73.95741959645515" rx="5.00" ry="5.00" fill="#f2a23a" fill-opacity="0.78"/>
+  <rect x="2189.74685062929" y="317.55551322569147" width="89.39845312801029" height="73.95741959645515" rx="5.00" ry="5.00" fill="#9eb89a" fill-opacity="0.78"/>
   <rect x="2189.74685062929" y="317.55551322569147" width="89.39845312801029" height="73.95741959645515" rx="5.00" ry="5.00" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2189.74685062929" y="317.55551322569147" width="89.39845312801029" height="73.95741959645515" rx="5.00" ry="5.00" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2189.74685062929" y="317.55551322569147" width="89.39845312801029" height="73.95741959645515" rx="5.00" ry="5.00" fill="transparent" pointer-events="all">
-    <title>108 LOC in Class: MyListItemState
+    <title>108 LOC in Class: _MyListItemState
 
-File: lib/widgets/list/list_item.dart
-
-1 Widget States warning</title>
+File: lib/widgets/list/list_item.dart</title>
   </rect>
-  <text x="2197.74685062929" y="332.55551322569147" text-anchor="start" font-size="3.77" fill="#000" font-weight="700">MyListItemState</text>
-  <text x="2271.1453037573" y="332.55551322569147" text-anchor="end" font-size="3.77" fill="#000" font-weight="700">108 LOC</text>
+  <text x="2197.74685062929" y="332.55551322569147" text-anchor="start" font-size="3.48" fill="#000" font-weight="700">_MyListItemState</text>
+  <text x="2271.1453037573" y="332.55551322569147" text-anchor="end" font-size="3.48" fill="#000" font-weight="700">108 LOC</text>
 <g>
   <rect x="2264.0192403468136" y="341.55551322569147" width="7.126063410486438" height="20.978709798227577" fill="#2e8b57" fill-opacity="0.72"/>
   <rect x="2264.0192403468136" y="341.55551322569147" width="7.126063410486438" height="20.978709798227577" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2264.0192403468136" y="341.55551322569147" width="7.126063410486438" height="20.978709798227577" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2264.0192403468136" y="341.55551322569147" width="7.126063410486438" height="20.978709798227577" fill="transparent" pointer-events="all">
-    <title>5 LOC in Method: MyListItemState.initState()
+    <title>5 LOC in Method: _MyListItemState.initState()
 
 File: lib/widgets/list/list_item.dart</title>
   </rect>
@@ -25736,7 +25718,7 @@ File: lib/widgets/list/list_item.dart</title>
   <rect x="2264.0192403468136" y="362.534223023919" width="7.126063410486438" height="20.978709798227577" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2264.0192403468136" y="362.534223023919" width="7.126063410486438" height="20.978709798227577" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2264.0192403468136" y="362.534223023919" width="7.126063410486438" height="20.978709798227577" fill="transparent" pointer-events="all">
-    <title>5 LOC in Method: MyListItemState.didUpdateWidget()
+    <title>5 LOC in Method: _MyListItemState.didUpdateWidget()
 
 File: lib/widgets/list/list_item.dart</title>
   </rect>
@@ -25750,7 +25732,7 @@ File: lib/widgets/list/list_item.dart</title>
   <rect x="2197.74685062929" y="341.55551322569147" width="66.27238971752385" height="41.95741959645515" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2197.74685062929" y="341.55551322569147" width="66.27238971752385" height="41.95741959645515" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2197.74685062929" y="341.55551322569147" width="66.27238971752385" height="41.95741959645515" fill="transparent" pointer-events="all">
-    <title>93 LOC in Method: MyListItemState.build()
+    <title>93 LOC in Method: _MyListItemState.build()
 
 File: lib/widgets/list/list_item.dart</title>
   </rect>
@@ -27096,28 +27078,24 @@ File: lib/widgets/pure/ocr_widget.dart</title>
 </g>
 </g>
 <g>
-  <rect x="2315.1453037573" y="501.4673037949826" width="112.64144816333936" height="60.91528399997924" fill="#f2a23a" fill-opacity="0.54"/>
+  <rect x="2315.1453037573" y="501.4673037949826" width="112.64144816333936" height="60.91528399997924" fill="#1f6f8b" fill-opacity="0.54"/>
   <rect x="2315.1453037573" y="501.4673037949826" width="112.64144816333936" height="60.91528399997924" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2315.1453037573" y="501.4673037949826" width="112.64144816333936" height="60.91528399997924" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2315.1453037573" y="501.4673037949826" width="112.64144816333936" height="60.91528399997924" fill="transparent" pointer-events="all">
-    <title>73 LOC File: lib/widgets/pure/form_field_widget.dart
-
-1 Widget States warning</title>
+    <title>73 LOC File: lib/widgets/pure/form_field_widget.dart</title>
   </rect>
   <text x="2323.1453037573" y="516.4673037949826" text-anchor="start" font-size="3.84" fill="#000" font-weight="700">form_field_widget.dart</text>
   <text x="2419.7867519206393" y="516.4673037949826" text-anchor="end" font-size="3.84" fill="#000" font-weight="700">73 LOC</text>
 <g>
-  <rect x="2323.1453037573" y="525.4673037949826" width="45.011085445938875" height="28.915283999979238" rx="5.00" ry="5.00" fill="#f2a23a" fill-opacity="0.78"/>
+  <rect x="2323.1453037573" y="525.4673037949826" width="45.011085445938875" height="28.915283999979238" rx="5.00" ry="5.00" fill="#9eb89a" fill-opacity="0.78"/>
   <rect x="2323.1453037573" y="525.4673037949826" width="45.011085445938875" height="28.915283999979238" rx="5.00" ry="5.00" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2323.1453037573" y="525.4673037949826" width="45.011085445938875" height="28.915283999979238" rx="5.00" ry="5.00" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2323.1453037573" y="525.4673037949826" width="45.011085445938875" height="28.915283999979238" rx="5.00" ry="5.00" fill="transparent" pointer-events="all">
-    <title>34 LOC in Class: MyFormFieldForWidgetState
+    <title>34 LOC in Class: _MyFormFieldForWidgetState
 
-File: lib/widgets/pure/form_field_widget.dart
-
-1 Widget States warning</title>
+File: lib/widgets/pure/form_field_widget.dart</title>
   </rect>
-  <text x="2331.1453037573" y="540.4673037949826" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">MyFormFieldForWidgetState</text>
+  <text x="2331.1453037573" y="540.4673037949826" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">_MyFormFieldForWidgetState</text>
   <text x="2360.156389203239" y="540.4673037949826" text-anchor="end" font-size="3.00" fill="#000" font-weight="700">34 LOC</text>
 </g>
 <g>
@@ -27146,35 +27124,31 @@ File: lib/widgets/pure/form_field_widget.dart</title>
 </g>
 </g>
 <g>
-  <rect x="2429.7867519206393" y="431.65719415117" width="42.66549928441793" height="130.72539364379182" fill="#f2a23a" fill-opacity="0.54"/>
+  <rect x="2429.7867519206393" y="431.65719415117" width="42.66549928441793" height="130.72539364379182" fill="#1f6f8b" fill-opacity="0.54"/>
   <rect x="2429.7867519206393" y="431.65719415117" width="42.66549928441793" height="130.72539364379182" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2429.7867519206393" y="431.65719415117" width="42.66549928441793" height="130.72539364379182" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2429.7867519206393" y="431.65719415117" width="42.66549928441793" height="130.72539364379182" fill="transparent" pointer-events="all">
-    <title>60 LOC File: lib/widgets/pure/drop_zone_widget.dart
-
-1 Widget States warning</title>
+    <title>60 LOC File: lib/widgets/pure/drop_zone_widget.dart</title>
   </rect>
   <text x="2437.7867519206393" y="446.65719415117" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">drop_zone_widget.dart</text>
   <text x="2464.452251205057" y="446.65719415117" text-anchor="end" font-size="3.00" fill="#000" font-weight="700">60 LOC</text>
 <g>
-  <rect x="2437.7867519206393" y="455.65719415117" width="26.665499284417933" height="78.98031491503346" rx="5.00" ry="5.00" fill="#f2a23a" fill-opacity="0.78"/>
+  <rect x="2437.7867519206393" y="455.65719415117" width="26.665499284417933" height="78.98031491503346" rx="5.00" ry="5.00" fill="#9eb89a" fill-opacity="0.78"/>
   <rect x="2437.7867519206393" y="455.65719415117" width="26.665499284417933" height="78.98031491503346" rx="5.00" ry="5.00" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2437.7867519206393" y="455.65719415117" width="26.665499284417933" height="78.98031491503346" rx="5.00" ry="5.00" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2437.7867519206393" y="455.65719415117" width="26.665499284417933" height="78.98031491503346" rx="5.00" ry="5.00" fill="transparent" pointer-events="all">
-    <title>48 LOC in Class: DropZoneState
+    <title>48 LOC in Class: _DropZoneState
 
-File: lib/widgets/pure/drop_zone_widget.dart
-
-1 Widget States warning</title>
+File: lib/widgets/pure/drop_zone_widget.dart</title>
   </rect>
-  <text x="2445.7867519206393" y="470.65719415117" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">DropZoneState</text>
+  <text x="2445.7867519206393" y="470.65719415117" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">_DropZoneState</text>
   <text x="2456.452251205057" y="470.65719415117" text-anchor="end" font-size="3.00" fill="#000" font-weight="700">48 LOC</text>
 <g>
   <rect x="2445.7867519206393" y="479.65719415117" width="10.665499284417933" height="46.98031491503346" fill="#2e8b57" fill-opacity="0.72"/>
   <rect x="2445.7867519206393" y="479.65719415117" width="10.665499284417933" height="46.98031491503346" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2445.7867519206393" y="479.65719415117" width="10.665499284417933" height="46.98031491503346" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2445.7867519206393" y="479.65719415117" width="10.665499284417933" height="46.98031491503346" fill="transparent" pointer-events="all">
-    <title>44 LOC in Method: DropZoneState.build()
+    <title>44 LOC in Method: _DropZoneState.build()
 
 File: lib/widgets/pure/drop_zone_widget.dart</title>
   </rect>
@@ -27242,28 +27216,24 @@ File: lib/widgets/pure/my_text_input_widget.dart</title>
 </g>
 </g>
 <g>
-  <rect x="2398.443054056781" y="564.3825877949619" width="74.00919714827636" height="48.69596875384111" fill="#f2a23a" fill-opacity="0.54"/>
+  <rect x="2398.443054056781" y="564.3825877949619" width="74.00919714827636" height="48.69596875384111" fill="#1f6f8b" fill-opacity="0.54"/>
   <rect x="2398.443054056781" y="564.3825877949619" width="74.00919714827636" height="48.69596875384111" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2398.443054056781" y="564.3825877949619" width="74.00919714827636" height="48.69596875384111" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2398.443054056781" y="564.3825877949619" width="74.00919714827636" height="48.69596875384111" fill="transparent" pointer-events="all">
-    <title>39 LOC File: lib/widgets/pure/icon_button.dart
-
-1 Widget States warning</title>
+    <title>39 LOC File: lib/widgets/pure/icon_button.dart</title>
   </rect>
   <text x="2406.443054056781" y="579.3825877949619" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">icon_button.dart</text>
   <text x="2464.452251205057" y="579.3825877949619" text-anchor="end" font-size="3.00" fill="#000" font-weight="700">39 LOC</text>
 <g>
-  <rect x="2406.443054056781" y="588.3825877949619" width="31.235721541379576" height="16.695968753841107" rx="5.00" ry="5.00" fill="#f2a23a" fill-opacity="0.78"/>
+  <rect x="2406.443054056781" y="588.3825877949619" width="31.235721541379576" height="16.695968753841107" rx="5.00" ry="5.00" fill="#9eb89a" fill-opacity="0.78"/>
   <rect x="2406.443054056781" y="588.3825877949619" width="31.235721541379576" height="16.695968753841107" rx="5.00" ry="5.00" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2406.443054056781" y="588.3825877949619" width="31.235721541379576" height="16.695968753841107" rx="5.00" ry="5.00" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2406.443054056781" y="588.3825877949619" width="31.235721541379576" height="16.695968753841107" rx="5.00" ry="5.00" fill="transparent" pointer-events="all">
-    <title>21 LOC in Class: MyIconButtonState
+    <title>21 LOC in Class: _MyIconButtonState
 
-File: lib/widgets/pure/icon_button.dart
-
-1 Widget States warning</title>
+File: lib/widgets/pure/icon_button.dart</title>
   </rect>
-  <text x="2414.443054056781" y="603.3825877949619" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">MyIconButtonState</text>
+  <text x="2414.443054056781" y="603.3825877949619" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">_MyIconButtonState</text>
   <text x="2429.6787755981604" y="603.3825877949619" text-anchor="end" font-size="3.00" fill="#000" font-weight="700">21 LOC</text>
 </g>
 <g>
@@ -28106,28 +28076,24 @@ File: lib/widgets/dialogs/unsaved_changes_dialog.dart</title>
 </g>
 </g>
 <g>
-  <rect x="2248.915843543958" y="871.4346841716552" width="28.452036333715583" height="91.48784990614584" fill="#f2a23a" fill-opacity="0.54"/>
+  <rect x="2248.915843543958" y="871.4346841716552" width="28.452036333715583" height="91.48784990614584" fill="#1f6f8b" fill-opacity="0.54"/>
   <rect x="2248.915843543958" y="871.4346841716552" width="28.452036333715583" height="91.48784990614584" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2248.915843543958" y="871.4346841716552" width="28.452036333715583" height="91.48784990614584" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2248.915843543958" y="871.4346841716552" width="28.452036333715583" height="91.48784990614584" fill="transparent" pointer-events="all">
-    <title>30 LOC File: lib/widgets/dialogs/dialog_full_screen.dart
-
-1 Widget States warning</title>
+    <title>30 LOC File: lib/widgets/dialogs/dialog_full_screen.dart</title>
   </rect>
   <text x="2256.915843543958" y="886.4346841716552" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">dialog_full_screen.dart</text>
   <text x="2269.3678798776737" y="886.4346841716552" text-anchor="end" font-size="3.00" fill="#000" font-weight="700">30 LOC</text>
 <g>
-  <rect x="2256.915843543958" y="895.4346841716552" width="12.452036333715583" height="31.72685328327778" rx="5.00" ry="5.00" fill="#f2a23a" fill-opacity="0.78"/>
+  <rect x="2256.915843543958" y="895.4346841716552" width="12.452036333715583" height="31.72685328327778" rx="5.00" ry="5.00" fill="#9eb89a" fill-opacity="0.78"/>
   <rect x="2256.915843543958" y="895.4346841716552" width="12.452036333715583" height="31.72685328327778" rx="5.00" ry="5.00" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2256.915843543958" y="895.4346841716552" width="12.452036333715583" height="31.72685328327778" rx="5.00" ry="5.00" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2256.915843543958" y="895.4346841716552" width="12.452036333715583" height="31.72685328327778" rx="5.00" ry="5.00" fill="transparent" pointer-events="all">
-    <title>16 LOC in Class: FullScreenDialogState
+    <title>16 LOC in Class: _FullScreenDialogState
 
-File: lib/widgets/dialogs/dialog_full_screen.dart
-
-1 Widget States warning</title>
+File: lib/widgets/dialogs/dialog_full_screen.dart</title>
   </rect>
-  <text x="2264.915843543958" y="910.4346841716552" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">FullScreenDialogState</text>
+  <text x="2264.915843543958" y="910.4346841716552" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">_FullScreenDialogState</text>
   <text x="2261.3678798776737" y="910.4346841716552" text-anchor="end" font-size="3.00" fill="#000" font-weight="700">16 LOC</text>
 </g>
 <g>
@@ -28232,35 +28198,31 @@ File: lib/widgets/dialogs/mutation_type_display_helper.dart</title>
   <text x="2302.3678798776737" y="689.2750421290747" text-anchor="start" font-size="9.00" fill="#000" font-weight="700">pickers</text>
   <text x="2610.884860479445" y="689.2750421290747" text-anchor="end" font-size="9.00" fill="#000" font-weight="700">1,023 LOC</text>
 <g>
-  <rect x="2305.3678798776737" y="699.2750421290747" width="127.41971675575272" height="159.80852372430493" fill="#f2a23a" fill-opacity="0.54"/>
+  <rect x="2305.3678798776737" y="699.2750421290747" width="127.41971675575272" height="159.80852372430493" fill="#1f6f8b" fill-opacity="0.54"/>
   <rect x="2305.3678798776737" y="699.2750421290747" width="127.41971675575272" height="159.80852372430493" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2305.3678798776737" y="699.2750421290747" width="127.41971675575272" height="159.80852372430493" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2305.3678798776737" y="699.2750421290747" width="127.41971675575272" height="159.80852372430493" fill="transparent" pointer-events="all">
-    <title>221 LOC File: lib/widgets/pickers/picker_panel.dart
-
-1 Widget States warning</title>
+    <title>221 LOC File: lib/widgets/pickers/picker_panel.dart</title>
   </rect>
   <text x="2313.3678798776737" y="714.2750421290747" text-anchor="start" font-size="5.90" fill="#000" font-weight="700">picker_panel.dart</text>
   <text x="2424.7875966334263" y="714.2750421290747" text-anchor="end" font-size="5.90" fill="#000" font-weight="700">221 LOC</text>
 <g>
-  <rect x="2313.3678798776737" y="723.2750421290747" width="111.41971675575272" height="96.57929168307206" rx="5.00" ry="5.00" fill="#f2a23a" fill-opacity="0.78"/>
+  <rect x="2313.3678798776737" y="723.2750421290747" width="111.41971675575272" height="96.57929168307206" rx="5.00" ry="5.00" fill="#9eb89a" fill-opacity="0.78"/>
   <rect x="2313.3678798776737" y="723.2750421290747" width="111.41971675575272" height="96.57929168307206" rx="5.00" ry="5.00" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2313.3678798776737" y="723.2750421290747" width="111.41971675575272" height="96.57929168307206" rx="5.00" ry="5.00" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2313.3678798776737" y="723.2750421290747" width="111.41971675575272" height="96.57929168307206" rx="5.00" ry="5.00" fill="transparent" pointer-events="all">
-    <title>167 LOC in Class: PickerPanelState
+    <title>167 LOC in Class: _PickerPanelState
 
-File: lib/widgets/pickers/picker_panel.dart
-
-1 Widget States warning</title>
+File: lib/widgets/pickers/picker_panel.dart</title>
   </rect>
-  <text x="2321.3678798776737" y="738.2750421290747" text-anchor="start" font-size="5.01" fill="#000" font-weight="700">PickerPanelState</text>
-  <text x="2416.7875966334263" y="738.2750421290747" text-anchor="end" font-size="5.01" fill="#000" font-weight="700">167 LOC</text>
+  <text x="2321.3678798776737" y="738.2750421290747" text-anchor="start" font-size="4.65" fill="#000" font-weight="700">_PickerPanelState</text>
+  <text x="2416.7875966334263" y="738.2750421290747" text-anchor="end" font-size="4.65" fill="#000" font-weight="700">167 LOC</text>
 <g>
   <rect x="2399.8960740853713" y="781.8386066918456" width="16.891522548055185" height="16.162314603239054" fill="#2e8b57" fill-opacity="0.72"/>
   <rect x="2399.8960740853713" y="781.8386066918456" width="16.891522548055185" height="16.162314603239054" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2399.8960740853713" y="781.8386066918456" width="16.891522548055185" height="16.162314603239054" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2399.8960740853713" y="781.8386066918456" width="16.891522548055185" height="16.162314603239054" fill="transparent" pointer-events="all">
-    <title>7 LOC in Method: PickerPanelState.initState()
+    <title>7 LOC in Method: _PickerPanelState.initState()
 
 File: lib/widgets/pickers/picker_panel.dart</title>
   </rect>
@@ -28274,7 +28236,7 @@ File: lib/widgets/pickers/picker_panel.dart</title>
   <rect x="2321.3678798776737" y="790.3279032511227" width="27.176501607651094" height="21.52643056102402" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2321.3678798776737" y="790.3279032511227" width="27.176501607651094" height="21.52643056102402" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2321.3678798776737" y="790.3279032511227" width="27.176501607651094" height="21.52643056102402" fill="transparent" pointer-events="all">
-    <title>15 LOC in Method: PickerPanelState.build()
+    <title>15 LOC in Method: _PickerPanelState.build()
 
 File: lib/widgets/pickers/picker_panel.dart</title>
   </rect>
@@ -28288,7 +28250,7 @@ File: lib/widgets/pickers/picker_panel.dart</title>
   <rect x="2348.5443814853247" y="790.3279032511227" width="25.364734833807685" height="21.52643056102402" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2348.5443814853247" y="790.3279032511227" width="25.364734833807685" height="21.52643056102402" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2348.5443814853247" y="790.3279032511227" width="25.364734833807685" height="21.52643056102402" fill="transparent" pointer-events="all">
-    <title>14 LOC in Method: PickerPanelState._applyFilters()
+    <title>14 LOC in Method: _PickerPanelState._applyFilters()
 
 File: lib/widgets/pickers/picker_panel.dart</title>
   </rect>
@@ -28302,7 +28264,7 @@ File: lib/widgets/pickers/picker_panel.dart</title>
   <rect x="2373.9091163191324" y="747.2750421290747" width="29.337907583464276" height="17.28178228138548" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2373.9091163191324" y="747.2750421290747" width="29.337907583464276" height="17.28178228138548" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2373.9091163191324" y="747.2750421290747" width="29.337907583464276" height="17.28178228138548" fill="transparent" pointer-events="all">
-    <title>13 LOC in Method: PickerPanelState._buildFilterTextField()
+    <title>13 LOC in Method: _PickerPanelState._buildFilterTextField()
 
 File: lib/widgets/pickers/picker_panel.dart</title>
   </rect>
@@ -28316,7 +28278,7 @@ File: lib/widgets/pickers/picker_panel.dart</title>
   <rect x="2373.9091163191324" y="764.5568244104602" width="29.337907583464276" height="17.28178228138548" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2373.9091163191324" y="764.5568244104602" width="29.337907583464276" height="17.28178228138548" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2373.9091163191324" y="764.5568244104602" width="29.337907583464276" height="17.28178228138548" fill="transparent" pointer-events="all">
-    <title>13 LOC in Method: PickerPanelState._buildFilteredList()
+    <title>13 LOC in Method: _PickerPanelState._buildFilteredList()
 
 File: lib/widgets/pickers/picker_panel.dart</title>
   </rect>
@@ -28330,7 +28292,7 @@ File: lib/widgets/pickers/picker_panel.dart</title>
   <rect x="2353.979681806855" y="747.2750421290747" width="19.929434512277467" height="43.052861122048036" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2353.979681806855" y="747.2750421290747" width="19.929434512277467" height="43.052861122048036" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2353.979681806855" y="747.2750421290747" width="19.929434512277467" height="43.052861122048036" fill="transparent" pointer-events="all">
-    <title>22 LOC in Method: PickerPanelState._buildLetterPicker()
+    <title>22 LOC in Method: _PickerPanelState._buildLetterPicker()
 
 File: lib/widgets/pickers/picker_panel.dart</title>
   </rect>
@@ -28344,7 +28306,7 @@ File: lib/widgets/pickers/picker_panel.dart</title>
   <rect x="2373.9091163191324" y="798.3472566080112" width="25.986957766238753" height="13.507077204135495" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2373.9091163191324" y="798.3472566080112" width="25.986957766238753" height="13.507077204135495" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2373.9091163191324" y="798.3472566080112" width="25.986957766238753" height="13.507077204135495" fill="transparent" pointer-events="all">
-    <title>9 LOC in Method: PickerPanelState._buildPickerContent()
+    <title>9 LOC in Method: _PickerPanelState._buildPickerContent()
 
 File: lib/widgets/pickers/picker_panel.dart</title>
   </rect>
@@ -28358,7 +28320,7 @@ File: lib/widgets/pickers/picker_panel.dart</title>
   <rect x="2321.3678798776737" y="747.2750421290747" width="32.61180192918131" height="43.052861122048036" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2321.3678798776737" y="747.2750421290747" width="32.61180192918131" height="43.052861122048036" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2321.3678798776737" y="747.2750421290747" width="32.61180192918131" height="43.052861122048036" fill="transparent" pointer-events="all">
-    <title>36 LOC in Method: PickerPanelState._buildPickerItem()
+    <title>36 LOC in Method: _PickerPanelState._buildPickerItem()
 
 File: lib/widgets/pickers/picker_panel.dart</title>
   </rect>
@@ -28372,7 +28334,7 @@ File: lib/widgets/pickers/picker_panel.dart</title>
   <rect x="2399.8960740853713" y="798.0009212950847" width="16.891522548055185" height="13.853412517062047" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2399.8960740853713" y="798.0009212950847" width="16.891522548055185" height="13.853412517062047" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2399.8960740853713" y="798.0009212950847" width="16.891522548055185" height="13.853412517062047" fill="transparent" pointer-events="all">
-    <title>6 LOC in Method: PickerPanelState._initializeFilters()
+    <title>6 LOC in Method: _PickerPanelState._initializeFilters()
 
 File: lib/widgets/pickers/picker_panel.dart</title>
   </rect>
@@ -28386,7 +28348,7 @@ File: lib/widgets/pickers/picker_panel.dart</title>
   <rect x="2373.9091163191324" y="781.8386066918456" width="25.986957766238753" height="16.508649916165606" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2373.9091163191324" y="781.8386066918456" width="25.986957766238753" height="16.508649916165606" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2373.9091163191324" y="781.8386066918456" width="25.986957766238753" height="16.508649916165606" fill="transparent" pointer-events="all">
-    <title>11 LOC in Method: PickerPanelState._populateUniqueLetters()
+    <title>11 LOC in Method: _PickerPanelState._populateUniqueLetters()
 
 File: lib/widgets/pickers/picker_panel.dart</title>
   </rect>
@@ -28400,7 +28362,7 @@ File: lib/widgets/pickers/picker_panel.dart</title>
   <rect x="2403.2470239025965" y="747.2750421290747" width="13.540572730829663" height="34.56356456277096" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2403.2470239025965" y="747.2750421290747" width="13.540572730829663" height="34.56356456277096" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2403.2470239025965" y="747.2750421290747" width="13.540572730829663" height="34.56356456277096" fill="transparent" pointer-events="all">
-    <title>12 LOC in Method: PickerPanelState._scheduleScrollToSelectedItem()
+    <title>12 LOC in Method: _PickerPanelState._scheduleScrollToSelectedItem()
 
 File: lib/widgets/pickers/picker_panel.dart</title>
   </rect>
@@ -28436,35 +28398,31 @@ File: lib/widgets/pickers/picker_panel.dart</title>
 </g>
 </g>
 <g>
-  <rect x="2434.7875966334263" y="699.2750421290747" width="85.84143671204939" height="159.80852372430493" fill="#f2a23a" fill-opacity="0.54"/>
+  <rect x="2434.7875966334263" y="699.2750421290747" width="85.84143671204939" height="159.80852372430493" fill="#1f6f8b" fill-opacity="0.54"/>
   <rect x="2434.7875966334263" y="699.2750421290747" width="85.84143671204939" height="159.80852372430493" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2434.7875966334263" y="699.2750421290747" width="85.84143671204939" height="159.80852372430493" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2434.7875966334263" y="699.2750421290747" width="85.84143671204939" height="159.80852372430493" fill="transparent" pointer-events="all">
-    <title>150 LOC File: lib/widgets/pickers/edit_box_picker_widget.dart
-
-1 Widget States warning</title>
+    <title>150 LOC File: lib/widgets/pickers/edit_box_picker_widget.dart</title>
   </rect>
   <text x="2442.7875966334263" y="714.2750421290747" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">edit_box_picker_widget.dart</text>
   <text x="2512.629033345476" y="714.2750421290747" text-anchor="end" font-size="3.00" fill="#000" font-weight="700">150 LOC</text>
 <g>
-  <rect x="2442.7875966334263" y="723.2750421290747" width="69.84143671204939" height="70.72071646078207" rx="5.00" ry="5.00" fill="#f2a23a" fill-opacity="0.78"/>
+  <rect x="2442.7875966334263" y="723.2750421290747" width="69.84143671204939" height="70.72071646078207" rx="5.00" ry="5.00" fill="#9eb89a" fill-opacity="0.78"/>
   <rect x="2442.7875966334263" y="723.2750421290747" width="69.84143671204939" height="70.72071646078207" rx="5.00" ry="5.00" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2442.7875966334263" y="723.2750421290747" width="69.84143671204939" height="70.72071646078207" rx="5.00" ry="5.00" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2442.7875966334263" y="723.2750421290747" width="69.84143671204939" height="70.72071646078207" rx="5.00" ry="5.00" fill="transparent" pointer-events="all">
-    <title>83 LOC in Class: PickerEditBoxState
+    <title>83 LOC in Class: _PickerEditBoxState
 
-File: lib/widgets/pickers/edit_box_picker_widget.dart
-
-1 Widget States warning</title>
+File: lib/widgets/pickers/edit_box_picker_widget.dart</title>
   </rect>
-  <text x="2450.7875966334263" y="738.2750421290747" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">PickerEditBoxState</text>
+  <text x="2450.7875966334263" y="738.2750421290747" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">_PickerEditBoxState</text>
   <text x="2504.629033345476" y="738.2750421290747" text-anchor="end" font-size="3.00" fill="#000" font-weight="700">83 LOC</text>
 <g>
   <rect x="2495.335344614972" y="771.7981625542367" width="9.293688730503346" height="14.197596035620094" fill="#2e8b57" fill-opacity="0.72"/>
   <rect x="2495.335344614972" y="771.7981625542367" width="9.293688730503346" height="14.197596035620094" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2495.335344614972" y="771.7981625542367" width="9.293688730503346" height="14.197596035620094" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2495.335344614972" y="771.7981625542367" width="9.293688730503346" height="14.197596035620094" fill="transparent" pointer-events="all">
-    <title>5 LOC in Method: PickerEditBoxState.initState()
+    <title>5 LOC in Method: _PickerEditBoxState.initState()
 
 File: lib/widgets/pickers/edit_box_picker_widget.dart</title>
   </rect>
@@ -28478,7 +28436,7 @@ File: lib/widgets/pickers/edit_box_picker_widget.dart</title>
   <rect x="2484.182918138368" y="764.0540192620803" width="20.44611520710736" height="7.744143292156412" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2484.182918138368" y="764.0540192620803" width="20.44611520710736" height="7.744143292156412" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2484.182918138368" y="764.0540192620803" width="20.44611520710736" height="7.744143292156412" fill="transparent" pointer-events="all">
-    <title>6 LOC in Method: PickerEditBoxState.dispose()
+    <title>6 LOC in Method: _PickerEditBoxState.dispose()
 
 File: lib/widgets/pickers/edit_box_picker_widget.dart</title>
   </rect>
@@ -28492,7 +28450,7 @@ File: lib/widgets/pickers/edit_box_picker_widget.dart</title>
   <rect x="2484.182918138368" y="771.7981625542367" width="11.152426476604015" height="14.197596035620094" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2484.182918138368" y="771.7981625542367" width="11.152426476604015" height="14.197596035620094" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2484.182918138368" y="771.7981625542367" width="11.152426476604015" height="14.197596035620094" fill="transparent" pointer-events="all">
-    <title>6 LOC in Method: PickerEditBoxState.didUpdateWidget()
+    <title>6 LOC in Method: _PickerEditBoxState.didUpdateWidget()
 
 File: lib/widgets/pickers/edit_box_picker_widget.dart</title>
   </rect>
@@ -28506,7 +28464,7 @@ File: lib/widgets/pickers/edit_box_picker_widget.dart</title>
   <rect x="2450.7875966334263" y="747.2750421290747" width="33.395321504942025" height="22.126123691875467" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2450.7875966334263" y="747.2750421290747" width="33.395321504942025" height="22.126123691875467" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2450.7875966334263" y="747.2750421290747" width="33.395321504942025" height="22.126123691875467" fill="transparent" pointer-events="all">
-    <title>28 LOC in Method: PickerEditBoxState.build()
+    <title>28 LOC in Method: _PickerEditBoxState.build()
 
 File: lib/widgets/pickers/edit_box_picker_widget.dart</title>
   </rect>
@@ -28520,7 +28478,7 @@ File: lib/widgets/pickers/edit_box_picker_widget.dart</title>
   <rect x="2484.182918138368" y="747.2750421290747" width="20.44611520710736" height="16.778977133005565" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2484.182918138368" y="747.2750421290747" width="20.44611520710736" height="16.778977133005565" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2484.182918138368" y="747.2750421290747" width="20.44611520710736" height="16.778977133005565" fill="transparent" pointer-events="all">
-    <title>13 LOC in Method: PickerEditBoxState._buildAddNew()
+    <title>13 LOC in Method: _PickerEditBoxState._buildAddNew()
 
 File: lib/widgets/pickers/edit_box_picker_widget.dart</title>
   </rect>
@@ -28534,7 +28492,7 @@ File: lib/widgets/pickers/edit_box_picker_widget.dart</title>
   <rect x="2450.7875966334263" y="769.4011658209502" width="33.395321504942025" height="16.594592768906605" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2450.7875966334263" y="769.4011658209502" width="33.395321504942025" height="16.594592768906605" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2450.7875966334263" y="769.4011658209502" width="33.395321504942025" height="16.594592768906605" fill="transparent" pointer-events="all">
-    <title>21 LOC in Method: PickerEditBoxState._buildDropDownButton()
+    <title>21 LOC in Method: _PickerEditBoxState._buildDropDownButton()
 
 File: lib/widgets/pickers/edit_box_picker_widget.dart</title>
   </rect>
@@ -28928,28 +28886,24 @@ File: lib/widgets/pickers/payee_or_transfer_picker_widget.dart</title>
 </g>
 </g>
 <g>
-  <rect x="2305.3678798776737" y="954.6544857704552" width="109.39388554816279" height="60.947709762396315" fill="#f2a23a" fill-opacity="0.54"/>
+  <rect x="2305.3678798776737" y="954.6544857704552" width="109.39388554816279" height="60.947709762396315" fill="#1f6f8b" fill-opacity="0.54"/>
   <rect x="2305.3678798776737" y="954.6544857704552" width="109.39388554816279" height="60.947709762396315" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2305.3678798776737" y="954.6544857704552" width="109.39388554816279" height="60.947709762396315" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2305.3678798776737" y="954.6544857704552" width="109.39388554816279" height="60.947709762396315" fill="transparent" pointer-events="all">
-    <title>74 LOC File: lib/widgets/pickers/edit_box_date_picker_widget.dart
-
-1 Widget States warning</title>
+    <title>74 LOC File: lib/widgets/pickers/edit_box_date_picker_widget.dart</title>
   </rect>
   <text x="2313.3678798776737" y="969.6544857704552" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">edit_box_date_picker_widget.dart</text>
   <text x="2406.7617654258365" y="969.6544857704552" text-anchor="end" font-size="3.00" fill="#000" font-weight="700">74 LOC</text>
 <g>
-  <rect x="2313.3678798776737" y="978.6544857704552" width="78.2489311349472" height="28.947709762396315" rx="5.00" ry="5.00" fill="#f2a23a" fill-opacity="0.78"/>
+  <rect x="2313.3678798776737" y="978.6544857704552" width="78.2489311349472" height="28.947709762396315" rx="5.00" ry="5.00" fill="#9eb89a" fill-opacity="0.78"/>
   <rect x="2313.3678798776737" y="978.6544857704552" width="78.2489311349472" height="28.947709762396315" rx="5.00" ry="5.00" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2313.3678798776737" y="978.6544857704552" width="78.2489311349472" height="28.947709762396315" rx="5.00" ry="5.00" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2313.3678798776737" y="978.6544857704552" width="78.2489311349472" height="28.947709762396315" rx="5.00" ry="5.00" fill="transparent" pointer-events="all">
-    <title>62 LOC in Class: PickerEditBoxDateState
+    <title>62 LOC in Class: _PickerEditBoxDateState
 
-File: lib/widgets/pickers/edit_box_date_picker_widget.dart
-
-1 Widget States warning</title>
+File: lib/widgets/pickers/edit_box_date_picker_widget.dart</title>
   </rect>
-  <text x="2321.3678798776737" y="993.6544857704552" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">PickerEditBoxDateState</text>
+  <text x="2321.3678798776737" y="993.6544857704552" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">_PickerEditBoxDateState</text>
   <text x="2383.616811012621" y="993.6544857704552" text-anchor="end" font-size="3.00" fill="#000" font-weight="700">62 LOC</text>
 </g>
 <g>
@@ -30934,28 +30888,24 @@ File: lib/widgets/components/wizard_choice_widget.dart</title>
 </g>
 </g>
 <g>
-  <rect x="3028.294349551401" y="433.8153935051346" width="78.11574800763476" height="38.515673769794105" fill="#f2a23a" fill-opacity="0.54"/>
+  <rect x="3028.294349551401" y="433.8153935051346" width="78.11574800763476" height="38.515673769794105" fill="#1f6f8b" fill-opacity="0.54"/>
   <rect x="3028.294349551401" y="433.8153935051346" width="78.11574800763476" height="38.515673769794105" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="3028.294349551401" y="433.8153935051346" width="78.11574800763476" height="38.515673769794105" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="3028.294349551401" y="433.8153935051346" width="78.11574800763476" height="38.515673769794105" fill="transparent" pointer-events="all">
-    <title>37 LOC File: lib/widgets/components/reveal_content_widget.dart
-
-1 Widget States warning</title>
+    <title>37 LOC File: lib/widgets/components/reveal_content_widget.dart</title>
   </rect>
   <text x="3036.294349551401" y="448.8153935051346" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">reveal_content_widget.dart</text>
   <text x="3098.410097559036" y="448.8153935051346" text-anchor="end" font-size="3.00" fill="#000" font-weight="700">37 LOC</text>
 <g>
-  <rect x="3036.294349551401" y="457.8153935051346" width="41.97010000515862" height="6.515673769794105" rx="5.00" ry="5.00" fill="#f2a23a" fill-opacity="0.78"/>
+  <rect x="3036.294349551401" y="457.8153935051346" width="41.97010000515862" height="6.515673769794105" rx="5.00" ry="5.00" fill="#9eb89a" fill-opacity="0.78"/>
   <rect x="3036.294349551401" y="457.8153935051346" width="41.97010000515862" height="6.515673769794105" rx="5.00" ry="5.00" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="3036.294349551401" y="457.8153935051346" width="41.97010000515862" height="6.515673769794105" rx="5.00" ry="5.00" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="3036.294349551401" y="457.8153935051346" width="41.97010000515862" height="6.515673769794105" rx="5.00" ry="5.00" fill="transparent" pointer-events="all">
-    <title>25 LOC in Class: RevealContentState
+    <title>25 LOC in Class: _RevealContentState
 
-File: lib/widgets/components/reveal_content_widget.dart
-
-1 Widget States warning</title>
+File: lib/widgets/components/reveal_content_widget.dart</title>
   </rect>
-  <text x="3044.294349551401" y="472.8153935051346" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">RevealContentState</text>
+  <text x="3044.294349551401" y="472.8153935051346" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">_RevealContentState</text>
   <text x="3070.2644495565596" y="472.8153935051346" text-anchor="end" font-size="3.00" fill="#000" font-weight="700">25 LOC</text>
 </g>
 <g>
@@ -32556,35 +32506,31 @@ File: lib/widgets/sankey/sankey_helper.dart</title>
   <text x="2963.5480555677395" y="663.1747864092076" text-anchor="start" font-size="9.00" fill="#000" font-weight="700">timeline</text>
   <text x="3146.9326630815985" y="663.1747864092076" text-anchor="end" font-size="9.00" fill="#000" font-weight="700">353 LOC</text>
 <g>
-  <rect x="2966.5480555677395" y="673.1747864092076" width="117.42034777834806" height="110.2992283011623" fill="#f2a23a" fill-opacity="0.54"/>
+  <rect x="2966.5480555677395" y="673.1747864092076" width="117.42034777834806" height="110.2992283011623" fill="#1f6f8b" fill-opacity="0.54"/>
   <rect x="2966.5480555677395" y="673.1747864092076" width="117.42034777834806" height="110.2992283011623" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2966.5480555677395" y="673.1747864092076" width="117.42034777834806" height="110.2992283011623" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2966.5480555677395" y="673.1747864092076" width="117.42034777834806" height="110.2992283011623" fill="transparent" pointer-events="all">
-    <title>166 LOC File: lib/widgets/timeline/years_range_selector.dart
-
-1 Widget States warning</title>
+    <title>166 LOC File: lib/widgets/timeline/years_range_selector.dart</title>
   </rect>
   <text x="2974.5480555677395" y="688.1747864092076" text-anchor="start" font-size="3.45" fill="#000" font-weight="700">years_range_selector.dart</text>
   <text x="3075.9684033460876" y="688.1747864092076" text-anchor="end" font-size="3.45" fill="#000" font-weight="700">166 LOC</text>
 <g>
-  <rect x="2974.5480555677395" y="697.1747864092076" width="87.97909686796459" height="78.2992283011623" rx="5.00" ry="5.00" fill="#f2a23a" fill-opacity="0.78"/>
+  <rect x="2974.5480555677395" y="697.1747864092076" width="87.97909686796459" height="78.2992283011623" rx="5.00" ry="5.00" fill="#9eb89a" fill-opacity="0.78"/>
   <rect x="2974.5480555677395" y="697.1747864092076" width="87.97909686796459" height="78.2992283011623" rx="5.00" ry="5.00" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2974.5480555677395" y="697.1747864092076" width="87.97909686796459" height="78.2992283011623" rx="5.00" ry="5.00" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2974.5480555677395" y="697.1747864092076" width="87.97909686796459" height="78.2992283011623" rx="5.00" ry="5.00" fill="transparent" pointer-events="all">
-    <title>144 LOC in Class: YearRangeSliderState
+    <title>144 LOC in Class: _YearRangeSliderState
 
-File: lib/widgets/timeline/years_range_selector.dart
-
-1 Widget States warning</title>
+File: lib/widgets/timeline/years_range_selector.dart</title>
   </rect>
-  <text x="2982.5480555677395" y="712.1747864092076" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">YearRangeSliderState</text>
+  <text x="2982.5480555677395" y="712.1747864092076" text-anchor="start" font-size="3.00" fill="#000" font-weight="700">_YearRangeSliderState</text>
   <text x="3054.527152435704" y="712.1747864092076" text-anchor="end" font-size="3.00" fill="#000" font-weight="700">144 LOC</text>
 <g>
   <rect x="2982.5480555677395" y="721.1747864092076" width="31.627178926832922" height="46.2992283011623" fill="#2e8b57" fill-opacity="0.72"/>
   <rect x="2982.5480555677395" y="721.1747864092076" width="31.627178926832922" height="46.2992283011623" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="2982.5480555677395" y="721.1747864092076" width="31.627178926832922" height="46.2992283011623" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="2982.5480555677395" y="721.1747864092076" width="31.627178926832922" height="46.2992283011623" fill="transparent" pointer-events="all">
-    <title>58 LOC in Method: YearRangeSliderState.build()
+    <title>58 LOC in Method: _YearRangeSliderState.build()
 
 File: lib/widgets/timeline/years_range_selector.dart</title>
   </rect>
@@ -32598,7 +32544,7 @@ File: lib/widgets/timeline/years_range_selector.dart</title>
   <rect x="3014.1752344945726" y="721.1747864092076" width="23.99303228932153" height="46.2992283011623" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="3014.1752344945726" y="721.1747864092076" width="23.99303228932153" height="46.2992283011623" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="3014.1752344945726" y="721.1747864092076" width="23.99303228932153" height="46.2992283011623" fill="transparent" pointer-events="all">
-    <title>44 LOC in Method: YearRangeSliderState._buildDragButton()
+    <title>44 LOC in Method: _YearRangeSliderState._buildDragButton()
 
 File: lib/widgets/timeline/years_range_selector.dart</title>
   </rect>
@@ -32612,7 +32558,7 @@ File: lib/widgets/timeline/years_range_selector.dart</title>
   <rect x="3038.168266783894" y="721.1747864092076" width="16.358885651810134" height="18.519691320464922" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="3038.168266783894" y="721.1747864092076" width="16.358885651810134" height="18.519691320464922" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="3038.168266783894" y="721.1747864092076" width="16.358885651810134" height="18.519691320464922" fill="transparent" pointer-events="all">
-    <title>12 LOC in Method: YearRangeSliderState._handleDragUpdate()
+    <title>12 LOC in Method: _YearRangeSliderState._handleDragUpdate()
 
 File: lib/widgets/timeline/years_range_selector.dart</title>
   </rect>
@@ -32626,7 +32572,7 @@ File: lib/widgets/timeline/years_range_selector.dart</title>
   <rect x="3038.168266783894" y="758.2141690501375" width="16.358885651810134" height="9.259845660232457" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="3038.168266783894" y="758.2141690501375" width="16.358885651810134" height="9.259845660232457" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="3038.168266783894" y="758.2141690501375" width="16.358885651810134" height="9.259845660232457" fill="transparent" pointer-events="all">
-    <title>6 LOC in Method: YearRangeSliderState._updateDragBottomWidth()
+    <title>6 LOC in Method: _YearRangeSliderState._updateDragBottomWidth()
 
 File: lib/widgets/timeline/years_range_selector.dart</title>
   </rect>
@@ -32640,7 +32586,7 @@ File: lib/widgets/timeline/years_range_selector.dart</title>
   <rect x="3038.168266783894" y="739.6944777296726" width="16.358885651810134" height="18.519691320464922" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="3038.168266783894" y="739.6944777296726" width="16.358885651810134" height="18.519691320464922" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="3038.168266783894" y="739.6944777296726" width="16.358885651810134" height="18.519691320464922" fill="transparent" pointer-events="all">
-    <title>12 LOC in Method: YearRangeSliderState._updateLeftMarginOfBottomText()
+    <title>12 LOC in Method: _YearRangeSliderState._updateLeftMarginOfBottomText()
 
 File: lib/widgets/timeline/years_range_selector.dart</title>
   </rect>

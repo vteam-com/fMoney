@@ -11,9 +11,9 @@ import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/transactions/transactions_view.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
-import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/views/panels/list/transaction_aliases_panel.dart';
 
+import '../helpers/money_objects_view_test_helper.dart';
 import '../helpers/test_fixtures_helper.dart';
 
 void main() {
@@ -58,9 +58,8 @@ void main() {
     createTestAlias('ATT.*', att);
     final Transaction t = createTestTransaction(checking, 'AT&T', originalPayee: 'ATT*BILL');
     await pumpTestApp(tester, services, const ViewTransactions());
-    final ViewForMoneyObjectsState state = tester.state<ViewForMoneyObjectsState>(find.byType(ViewTransactions));
 
-    final Widget panel = state.getSidePanelSupport().onAliases!(selectedIds: <int>[t.uniqueId]);
+    final Widget panel = tester.getSidePanelSupport<ViewTransactions>().onAliases!(selectedIds: <int>[t.uniqueId]);
     expect(panel, isA<TransactionAliasesPanel>());
 
     await pumpTestApp(tester, services, panel);

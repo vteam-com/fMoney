@@ -20,11 +20,11 @@ class MyIconButton extends StatefulWidget {
   final String tooltip;
 
   @override
-  MyIconButtonState createState() => MyIconButtonState();
+  State<MyIconButton> createState() => _MyIconButtonState();
 }
 
 /// State for my icon button.
-class MyIconButtonState extends State<MyIconButton> {
+class _MyIconButtonState extends State<MyIconButton> {
   bool _isHovered = false;
 
   @override

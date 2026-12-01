@@ -13,8 +13,8 @@ import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/payees/payees_view.dart';
 import 'package:money/views/home/transactions/transactions_view.dart';
-import 'package:money/views/panels/list/money_objects_view.dart';
 
+import '../helpers/money_objects_view_test_helper.dart';
 import '../helpers/test_fixtures_helper.dart';
 
 void main() {
@@ -40,14 +40,13 @@ void main() {
   bool isTicked(WidgetTester tester, String value) =>
       tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, value)).value!;
 
-  /// Opens the filter of [column] on [state], toggles each of [toggle], and applies it.
-  Future<void> filterColumn(
+  /// Opens the filter of [column] on [tester], toggles each of [toggle], and applies it.
+  Future<void> filterColumn<T extends Widget>(
     WidgetTester tester,
-    ViewForMoneyObjectsState state,
     Field<dynamic> column,
     List<String> toggle,
   ) async {
-    state.onCustomizeColumn(column);
+    tester.moneyObjectsList<T>().onColumnHeaderLongPress!(column);
     await tester.pumpAndSettle();
     for (final String value in toggle) {
       await tester.tap(find.widgetWithText(CheckboxListTile, value));
@@ -57,13 +56,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Returns the memos of the transactions [state] lists.
-  List<String> listedMemos(ViewForMoneyObjectsState state) =>
-      state.list.map((DataObject t) => (t as Transaction).fieldMemo.value).toList()..sort();
+  /// Returns the memos of the transactions currently listed.
+  List<String> listedMemos<T extends Widget>(WidgetTester tester) =>
+      tester.listItems<T>().map((DataObject t) => (t as Transaction).fieldMemo.value).toList()..sort();
 
   group('transactions column filter', () {
-    late ViewForMoneyObjectsState state;
-
     setUp(() {
       final Account checking = createTestAccount();
       final Account savings = createTestAccount('Savings');
@@ -77,10 +74,9 @@ void main() {
       }
     });
 
-    /// Pumps the transactions view and keeps its state in [state].
+    /// Pumps the transactions view and returns its state.
     Future<void> pumpTransactions(WidgetTester tester) async {
       await pumpTestApp(tester, services, const ViewTransactions());
-      state = tester.state<ViewForMoneyObjectsState>(find.byType(ViewTransactions));
     }
 
     testWidgets('filtering the same column again replaces its filter instead of narrowing it', (
@@ -89,19 +85,19 @@ void main() {
       await pumpTransactions(tester);
       final Field<dynamic> memo = transactionColumn(columnIdMemo);
 
-      await filterColumn(tester, state, memo, <String>['Beta']);
-      expect(listedMemos(state), <String>['Alpha', 'Alpha', 'Gamma']);
+      await filterColumn<ViewTransactions>(tester, memo, <String>['Beta']);
+      expect(listedMemos<ViewTransactions>(tester), <String>['Alpha', 'Alpha', 'Gamma']);
 
-      await filterColumn(tester, state, memo, <String>['Beta', 'Alpha']);
-      expect(listedMemos(state), <String>['Beta', 'Gamma']);
+      await filterColumn<ViewTransactions>(tester, memo, <String>['Beta', 'Alpha']);
+      expect(listedMemos<ViewTransactions>(tester), <String>['Beta', 'Gamma']);
     });
 
     testWidgets('the filter opens with the values the active filter keeps ticked', (WidgetTester tester) async {
       await pumpTransactions(tester);
       final Field<dynamic> memo = transactionColumn(columnIdMemo);
-      await filterColumn(tester, state, memo, <String>['Beta']);
+      await filterColumn<ViewTransactions>(tester, memo, <String>['Beta']);
 
-      state.onCustomizeColumn(memo);
+      tester.moneyObjectsList<ViewTransactions>().onColumnHeaderLongPress!(memo);
       await tester.pumpAndSettle();
 
       expect(isTicked(tester, 'Alpha'), isTrue);
@@ -116,13 +112,13 @@ void main() {
     ) async {
       await pumpTransactions(tester);
       final Field<dynamic> memo = transactionColumn(columnIdMemo);
-      await filterColumn(tester, state, transactionColumn(columnIdAccount), <String>['Savings']);
-      await filterColumn(tester, state, memo, <String>['Beta']);
-      expect(listedMemos(state), <String>['Alpha', 'Gamma']);
+      await filterColumn<ViewTransactions>(tester, transactionColumn(columnIdAccount), <String>['Savings']);
+      await filterColumn<ViewTransactions>(tester, memo, <String>['Beta']);
+      expect(listedMemos<ViewTransactions>(tester), <String>['Alpha', 'Gamma']);
 
-      await filterColumn(tester, state, memo, <String>['Beta']);
+      await filterColumn<ViewTransactions>(tester, memo, <String>['Beta']);
 
-      expect(listedMemos(state), <String>['Alpha', 'Beta', 'Gamma']);
+      expect(listedMemos<ViewTransactions>(tester), <String>['Alpha', 'Beta', 'Gamma']);
     });
   });
 
@@ -131,10 +127,11 @@ void main() {
       Data().payees.getOrCreate(name, fireNotification: false).fieldCount.value = count;
     }
     await pumpTestApp(tester, services, const ViewPayees());
-    final ViewForMoneyObjectsState state = tester.state<ViewForMoneyObjectsState>(find.byType(ViewPayees));
     final Payee nine = Data().payees.getByName('Nine')!;
 
-    state.onCustomizeColumn(Payee.fieldsForColumnView.getFieldByName(nine.fieldCount.name));
+    tester.moneyObjectsList<ViewPayees>().onColumnHeaderLongPress!(
+      Payee.fieldsForColumnView.getFieldByName(nine.fieldCount.name),
+    );
     await tester.pumpAndSettle();
 
     expect(shownValues(tester), <String>['9', '10', '100']);
