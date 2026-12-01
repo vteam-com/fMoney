@@ -290,6 +290,11 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
     saveLastUserChoicesOfView();
   }
 
+  /// Returns [items] as a list, keeping only those matching the current filters when [applyFilter] is true.
+  List<T> filterList<T extends DataInterface>(Iterable<T> items, {required bool applyFilter}) {
+    return items.where((T instance) => !applyFilter || isMatchingFilters(instance)).toList();
+  }
+
   /// Performs initial load and restores user preferences.
   Future<void> firstLoad() async {
     _fieldToDisplay = getFieldsForTable();

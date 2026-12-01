@@ -90,12 +90,10 @@ class _ViewPayeesState extends ViewForMoneyObjectsState {
 
   @override
   List<Payee> getList({bool includeDeleted = false, bool applyFilter = true}) {
-    final List<Payee> list = Data().payees
-        .iterableList(includeDeleted: includeDeleted)
-        .where(
-          (Payee instance) => applyFilter == false || isMatchingFilters(instance),
-        )
-        .toList();
+    final List<Payee> list = filterList(
+      Data().payees.iterableList(includeDeleted: includeDeleted),
+      applyFilter: applyFilter,
+    );
 
     return list;
   }

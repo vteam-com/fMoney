@@ -79,12 +79,7 @@ class _ViewEventsState extends ViewForMoneyObjectsState with AddNewItemButtonMix
   /// @return A list of Events matching the specified conditions.
   @override
   List<Event> getList({bool includeDeleted = false, bool applyFilter = true}) {
-    return Data().events
-        .iterableList(includeDeleted: includeDeleted)
-        .where(
-          (Event instance) => applyFilter == false || isMatchingFilters(instance),
-        )
-        .toList();
+    return filterList(Data().events.iterableList(includeDeleted: includeDeleted), applyFilter: applyFilter);
   }
 
   /// Returns the SidePanelSupport instance associated with this view.

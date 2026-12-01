@@ -54,12 +54,7 @@ class _ViewRentalsState extends ViewForMoneyObjectsState {
     bool includeDeleted = false,
     bool applyFilter = true,
   }) {
-    return Data().rentBuildings
-        .iterableList(includeDeleted: includeDeleted)
-        .where(
-          (RentBuilding instance) => applyFilter == false || isMatchingFilters(instance),
-        )
-        .toList();
+    return filterList(Data().rentBuildings.iterableList(includeDeleted: includeDeleted), applyFilter: applyFilter);
   }
 
   @override

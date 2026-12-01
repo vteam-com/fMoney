@@ -94,12 +94,10 @@ class _ViewAliasesState extends ViewForMoneyObjectsState with AddNewItemButtonMi
   @override
   List<Alias> getList({bool includeDeleted = false, bool applyFilter = true}) {
     Data().aliases.updatePatternCounts();
-    final List<Alias> aliases = Data().aliases
-        .iterableList(includeDeleted: includeDeleted)
-        .where(
-          (Alias instance) => applyFilter == false || isMatchingFilters(instance),
-        )
-        .toList();
+    final List<Alias> aliases = filterList(
+      Data().aliases.iterableList(includeDeleted: includeDeleted),
+      applyFilter: applyFilter,
+    );
     return _showOneRowPerPayee ? Aliases.firstPerPayee(aliases) : aliases;
   }
 

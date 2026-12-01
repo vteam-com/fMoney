@@ -115,12 +115,10 @@ class _ViewTransactionsState extends ViewForMoneyObjectsState {
     bool includeDeleted = false,
     bool applyFilter = true,
   }) {
-    final List<Transaction> list = Data().transactions
-        .iterableList(includeDeleted: includeDeleted)
-        .where(
-          (Transaction transaction) => applyFilter == false || isMatchingFilters(transaction),
-        )
-        .toList();
+    final List<Transaction> list = filterList(
+      Data().transactions.iterableList(includeDeleted: includeDeleted),
+      applyFilter: applyFilter,
+    );
 
     if (!balanceDone) {
       Transactions.applyRunningBalance(list);

@@ -134,15 +134,12 @@ class _ViewCategoriesState extends ViewForMoneyObjectsState with AddNewItemButto
     bool applyFilter = true,
   }) {
     final List<CategoryType> filterType = _getSelectedCategoryType();
-    final List<Category> list = Data().categories
-        .iterableList(includeDeleted: includeDeleted)
-        .where(
-          (Category instance) =>
-              (filterType.isEmpty || filterType.contains(instance.fieldType.value)) &&
-              (applyFilter == false || isMatchingFilters(instance)),
-        )
-        .toList();
-    return list;
+    return filterList(
+      Data().categories
+          .iterableList(includeDeleted: includeDeleted)
+          .where((Category instance) => filterType.isEmpty || filterType.contains(instance.fieldType.value)),
+      applyFilter: applyFilter,
+    );
   }
 
   @override

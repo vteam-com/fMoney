@@ -85,7 +85,7 @@ class _ViewInvestmentsState extends ViewForMoneyObjectsState {
     final List<Investment> all = Data().investments.iterableList(includeDeleted: includeDeleted).toList();
     // Holdings run over every trade of each position, so the filter can't change them.
     Investments.applyHoldingSharesPerPosition(all);
-    return all.where((Investment instance) => applyFilter == false || isMatchingFilters(instance)).toList();
+    return filterList(all, applyFilter: applyFilter);
   }
 
   @override
