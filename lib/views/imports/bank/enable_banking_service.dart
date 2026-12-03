@@ -6,6 +6,7 @@ import 'package:money/data/models/enable_banking_settings_model.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/views/imports/bank/enable_banking_api_exception.dart';
 import 'package:money/views/imports/shared/data_import_view.dart';
 import 'package:money/views/imports/shared/import_row_helper.dart';
 import 'package:uuid/uuid.dart';
@@ -164,7 +165,7 @@ class EnableBankingService {
   }
 
   /// Sends a request signed for [settings]' application and returns the decoded JSON answer;
-  /// throws an [http.ClientException] carrying the API's message when it answers with an error.
+  /// throws an [EnableBankingApiException] carrying the API's message when it answers with an error.
   static Future<Map<String, dynamic>> _send(
     EnableBankingSettings settings,
     String method,
@@ -185,7 +186,7 @@ class EnableBankingService {
         await client.send(request).timeout(Constants.httpRequestTimeout),
       );
       if (response.statusCode != Constants.httpStatusOk) {
-        throw http.ClientException('${response.statusCode} ${response.body}', request.url);
+        throw EnableBankingApiException('${response.statusCode} ${response.body}', request.url);
       }
       return json.decode(response.body) as Map<String, dynamic>;
     } finally {

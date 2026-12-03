@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/enable_banking_settings_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/views/imports/bank/enable_banking_api_exception.dart';
 import 'package:money/views/imports/bank/enable_banking_service.dart';
 import 'package:money/views/imports/bank/enable_banking_settings_dialog.dart';
 import 'package:money/views/imports/shared/data_import_view.dart';
@@ -56,8 +56,9 @@ Future<void> showImportFromEnableBanking(BuildContext context) async {
         AppL10n.tr(AppTranslationKeys.enableBankingDownloading),
         () => EnableBankingService.fetchTransactions(settings, account),
       );
-    } on http.ClientException {
-      // The bank access may have expired or been revoked: connect again on the next attempt.
+    } on EnableBankingApiException {
+      // The API refused: the bank access may have expired or been revoked, so connect again on the next attempt.
+      // A network failure keeps the session, since the access is likely still valid.
       settings.clearSession();
       await settings.save();
       rethrow;

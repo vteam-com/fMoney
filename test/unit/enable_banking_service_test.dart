@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:money/data/models/enable_banking_settings_model.dart';
+import 'package:money/views/imports/bank/enable_banking_api_exception.dart';
 import 'package:money/views/imports/bank/enable_banking_service.dart';
 import 'package:money/views/imports/shared/data_import_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -228,17 +229,33 @@ void main() {
       expect(transactions.map((Map<String, dynamic> t) => t['entry_reference']), <String>['ref-1', 'ref-2']);
     });
 
-    test('an error answer throws a ClientException carrying the API message', () async {
+    test('an error answer throws an EnableBankingApiException carrying the API message', () async {
       await expectLater(
         http.runWithClient(
           () => EnableBankingService.startAuthorization(_settings()),
           () => MockClient((http.Request request) async => http.Response('{"message":"Unknown ASPSP"}', 422)),
         ),
         throwsA(
-          isA<http.ClientException>().having(
+          isA<EnableBankingApiException>().having(
             (http.ClientException error) => error.message,
             'message',
             contains('Unknown ASPSP'),
+          ),
+        ),
+      );
+    });
+
+    test('a network failure is not an EnableBankingApiException, so the session is kept', () async {
+      await expectLater(
+        http.runWithClient(
+          () => EnableBankingService.startAuthorization(_settings()),
+          () => MockClient((http.Request request) async => throw http.ClientException('Connection failed')),
+        ),
+        throwsA(
+          isA<http.ClientException>().having(
+            (http.ClientException error) => error is EnableBankingApiException,
+            'is API error',
+            isFalse,
           ),
         ),
       );
