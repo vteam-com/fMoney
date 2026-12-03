@@ -1,5 +1,17 @@
 # Change Log
 
+## [version 1.22.0] 2026-12-03
+
+- DRY: one transfer-amount rule, guarded save list, quantity filters
+- DRY: one rule each for payee merge, inherited category, months, payee rows
+- DRY: route five diverged copies through one rule
+- fix integration tests
+- Payee merge: auto-dismiss banner, clear merged counts, inherit category
+- Transfer matching: require the same currency
+- AI find_related_transactions: match recurring amounts per currency
+- Lists: keep the scroll position after an edit
+- List views: show a filter caption as an accent info banner
+
 ## [version 1.21.6] 2026-12-01
 
 - DRY: sort factories, import account field, Jump-to hook, single snackbar API
