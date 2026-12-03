@@ -15,7 +15,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get about => 'À propos';
 
   @override
-  String get aboutMenuItem => 'A propos...';
+  String get aboutMenuItem => 'À propos...';
 
   @override
   String get account => 'Compte';
@@ -54,10 +54,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addNewAlias => 'Ajouter un nouvel alias';
 
   @override
-  String get addNewCategory => 'Ajouter une nouvelle categorie';
+  String get addNewCategory => 'Ajouter une nouvelle catégorie';
 
   @override
-  String get addNewEvent => 'Ajouter un nouvel evenement';
+  String get addNewEvent => 'Ajouter un nouvel événement';
 
   @override
   String get addNewTransactions => 'Ajouter de nouvelles transactions';
@@ -97,7 +97,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aiConfirmChangeTitle => 'Appliquer le changement de l\'IA ?';
 
   @override
-  String get aiDropPdfFileOnly => 'Veuillez deposer un fichier PDF.';
+  String get aiDropPdfFileOnly => 'Veuillez déposer un fichier PDF.';
 
   @override
   String aiLearnedAboutAccountsAndTransactions(String count) {
@@ -115,16 +115,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get aiNoMatchingAccountFound => 'Aucun compte correspondant trouve. Selectionnez un compte pour continuer.';
+  String get aiNoMatchingAccountFound => 'Aucun compte correspondant trouvé. Sélectionnez un compte pour continuer.';
 
   @override
   String get aiNoOpenAccountsAvailableForImport => 'Aucun compte ouvert n\'est disponible pour l\'importation.';
 
   @override
-  String get aiPdfNotBankStatement => 'Aucune transaction de releve bancaire n\'a ete detectee dans ce PDF.';
+  String get aiPdfNotBankStatement => 'Aucune transaction de relevé bancaire n\'a été détectée dans ce PDF.';
 
   @override
-  String get aiReadingPdfStatement => 'Lecture du releve PDF...';
+  String get aiReadingPdfStatement => 'Lecture du relevé PDF...';
 
   @override
   String aiShowFoundTransactions(String count) {
@@ -132,14 +132,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get aiStatementAccountFoundLabel => 'Compte trouve';
+  String get aiStatementAccountFoundLabel => 'Compte trouvé';
 
   @override
   String get aiStatementAccountNotFoundSelectDestinationAccount =>
-      'n\'a pas ete trouve dans vos comptes. Veuillez selectionner le compte de destination.';
+      'n\'a pas été trouvé dans vos comptes. Veuillez sélectionner le compte de destination.';
 
   @override
-  String get aiStatementBalance => 'Solde du releve';
+  String get aiStatementBalance => 'Solde du relevé';
 
   @override
   String get aiUnableToReadPdf => 'Impossible de lire ce fichier PDF.';
@@ -280,7 +280,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get allTime => 'Depuis toujours';
 
   @override
-  String get allYourMajorLifeEventsDescription => 'Tous vos evenements de vie majeurs';
+  String get allYourMajorLifeEventsDescription => 'Tous vos événements de vie majeurs';
 
   @override
   String get amount => 'Montant';
@@ -289,16 +289,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get amountIsMatching => 'Le montant correspond';
 
   @override
-  String get amountIsOffBy => 'Le montant differe de';
+  String get amountIsOffBy => 'Le montant diffère de';
 
   @override
-  String get amountPerUnit => 'Montant par unite';
+  String get amountPerUnit => 'Montant par unité';
 
   @override
-  String get analyzeSpending => 'Analyser les depenses';
+  String get analyzeSpending => 'Analyser les dépenses';
 
   @override
-  String get appCopyright => '© 2024 fMoney Team. Tous droits reserves.';
+  String get appCopyright => '© 2024 fMoney Team. Tous droits réservés.';
 
   @override
   String get appDescription => 'Application gratuite de gestion financière personnelle Flutter open-source';
@@ -325,7 +325,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appName => 'fMoney';
 
   @override
-  String get approveCategory => 'Approuver la categorie';
+  String get approveCategory => 'Approuver la catégorie';
 
   @override
   String get appTitle => 'fMoney par VTeam';
@@ -337,7 +337,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get availableOn => 'Disponible sur';
 
   @override
-  String get averageCost => 'Cout moyen';
+  String get averageCost => 'Coût moyen';
 
   @override
   String get averages => 'Moyennes';
@@ -355,21 +355,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get banks => 'Banques';
 
   @override
-  String get begin => 'Debut';
+  String get begin => 'Début';
 
   @override
   String get budget => 'Budget';
 
   @override
-  String get budgetAccuracyActualZero => 'Le montant reel est zero. Impossible de calculer des pourcentages.';
+  String get budgetAccuracyActualZero => 'Le montant réel est zéro. Impossible de calculer des pourcentages.';
 
   @override
   String get budgetAccuracyBothZero =>
-      'Les montants budgete et reel sont tous deux a zero. La precision est indefinie.';
+      'Les montants budgété et réel sont tous deux à zéro. La précision est indéfinie.';
 
   @override
   String budgetAccuracyPercent(String value) {
-    return 'Precision:    $value%';
+    return 'Précision :    $value%';
   }
 
   @override
@@ -380,14 +380,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String budgetVariancePercent(String value) {
-    return 'Variation:    $value%';
+    return 'Variation :    $value%';
   }
 
   @override
-  String get budgetVarianceUndefined => 'Le montant budgete est zero. La variation est indefinie.';
+  String get budgetVarianceUndefined => 'Le montant budgété est zéro. La variation est indéfinie.';
 
   @override
-  String get buildNumberLabel => 'Numero de build :';
+  String get buildNumberLabel => 'Numéro de build :';
 
   @override
   String get buySellDividend => 'Achat/Vente/Dividende.';
@@ -397,22 +397,27 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cannotMoveCategoryUnderItself =>
-      'Impossible de deplacer une categorie sous elle-meme ou sous une de ses sous-categories.';
+      'Impossible de déplacer une catégorie sous elle-même ou sous une de ses sous-catégories.';
 
   @override
-  String get cash => 'Liquidites';
+  String get cash => 'Liquidités';
 
   @override
-  String get cashFlow => 'Flux de tresorerie';
+  String get cashFlow => 'Flux de trésorerie';
 
   @override
-  String get categories => 'Categories financieres';
+  String get categories => 'Catégories financières';
+
+  @override
+  String categoriesCount(String count) {
+    return '$count catégories';
+  }
 
   @override
   String get categoriesDescription => 'Classification de vos transactions d\'argent.';
 
   @override
-  String get category => 'Categorie';
+  String get category => 'Catégorie';
 
   @override
   String get changeCategory => 'Changer la catégorie';
@@ -433,7 +438,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get checkForUpdatesMenuItem => 'Rechercher des mises à jour...';
 
   @override
-  String get checkingOllamaStatus => 'Verification du statut Ollama...';
+  String get checkingOllamaStatus => 'Vérification du statut Ollama...';
 
   @override
   String get chooseAnOptionToGetStarted => 'Choisissez une option pour commencer :';
@@ -457,13 +462,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get close => 'Fermer';
 
   @override
-  String get closedLabel => 'Ferme';
+  String get closedLabel => 'Fermé';
 
   @override
   String get closeFile => 'Fermer le fichier';
 
   @override
-  String get closePosition => 'Cloturer la position';
+  String get closePosition => 'Clôturer la position';
 
   @override
   String columnFilterName(String name) {
@@ -482,13 +487,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get content => 'Contenu :';
 
   @override
-  String get contentGoesHere => 'Le contenu apparait ici';
+  String get contentGoesHere => 'Le contenu apparaît ici';
 
   @override
   String get continueLabel => 'Continuer';
 
   @override
-  String get copiedToClipboard => 'Copie dans le presse-papiers';
+  String get copiedToClipboard => 'Copié dans le presse-papiers';
 
   @override
   String get copyListToClipboard => 'Copier la liste dans le presse-papiers';
@@ -503,8 +508,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get copyToClipboard => 'Copier dans le presse-papiers';
 
   @override
+  String couldNotOpenUrl(String url) {
+    return 'Impossible d\'ouvrir $url';
+  }
+
+  @override
   String countSelected(String count) {
-    return '$count selectionnes';
+    return '$count sélectionnés';
   }
 
   @override
@@ -522,13 +532,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get csvFileEmpty => 'Le fichier CSV est vide.';
 
   @override
-  String get csvHeadersAreMissingOrEmpty => 'Les en-tetes CSV sont manquants ou vides.';
+  String get csvHeadersAreMissingOrEmpty => 'Les en-têtes CSV sont manquants ou vides.';
 
   @override
-  String get csvImportCancelled => 'Import CSV annule.';
+  String get csvImportCancelled => 'Import CSV annulé.';
 
   @override
-  String get dataPreviewFirst5Rows => 'Apercu des donnees (5 premieres lignes) :';
+  String get danglingTransfers => 'Transferts orphelins';
+
+  @override
+  String danglingTransfersFound(String count) {
+    return '$count transferts orphelins ont été trouvés';
+  }
+
+  @override
+  String get dataPreviewFirst5Rows => 'Aperçu des données (5 premières lignes) :';
 
   @override
   String get date => 'Date d\'operation';
@@ -540,22 +558,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get debit => 'Débit';
 
   @override
-  String get defaultListOfItems => 'Liste par defaut des elements';
+  String get defaultListOfItems => 'Liste par défaut des éléments';
 
   @override
   String get delete => 'Supprimer';
 
   @override
   String deleteBlockedByReferences(String count) {
-    return 'Suppression impossible : encore utilise par $count enregistrement(s).';
+    return 'Suppression impossible : encore utilisé par $count enregistrement(s).';
   }
 
   @override
-  String get deleteSelectedItems => 'Supprimer les elements selectionnes';
+  String get deleteSelectedItems => 'Supprimer les éléments sélectionnés';
 
   @override
   String deleteSelectedItemsQuestion(String count, String items) {
-    return 'Voulez-vous vraiment supprimer les $count $items selectionnes ?';
+    return 'Voulez-vous vraiment supprimer les $count $items sélectionnés ?';
   }
 
   @override
@@ -564,10 +582,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get description => 'Libelle';
+  String get description => 'Libellé';
 
   @override
-  String get descriptionPayee => 'Description/Beneficiaire';
+  String get descriptionPayee => 'Description/Bénéficiaire';
 
   @override
   String get details => 'Détails';
@@ -593,7 +611,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get dropFilesHere => 'Deposez les fichiers ici';
+  String get dropFilesHere => 'Déposez les fichiers ici';
 
   @override
   String get duplicate => 'Dupliquer';
@@ -603,15 +621,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String editedElapsed(String elapsed) {
-    return 'Modifie $elapsed';
+    return 'Modifié $elapsed';
   }
 
   @override
-  String get editSelectedItems => 'Modifier les elements selectionnes';
+  String get editSelectedItems => 'Modifier les éléments sélectionnés';
 
   @override
   String elapsedElapsed(String elapsed) {
-    return 'Ecoule : $elapsed';
+    return 'Écoulé : $elapsed';
+  }
+
+  @override
+  String emptyListDueToFilters(String items) {
+    return 'Aucun élément de $items ne correspond à ces filtres :';
+  }
+
+  @override
+  String emptyListMessage(String items) {
+    return 'Rien à afficher dans $items';
   }
 
   @override
@@ -624,13 +652,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enableBankingChoosePrivateKey => 'Choisir le fichier de clé privée (.pem)';
 
   @override
-  String get enableBankingConnecting => 'Connexion à votre banque…';
+  String get enableBankingConnecting => 'Connexion à votre banque...';
 
   @override
   String get enableBankingCountry => 'Code pays de la banque (par exemple PT)';
 
   @override
-  String get enableBankingDownloading => 'Téléchargement des transactions de votre banque…';
+  String get enableBankingDownloading => 'Téléchargement des transactions de votre banque...';
 
   @override
   String enableBankingError(String error) {
@@ -680,8 +708,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get end => 'Fin';
 
   @override
+  String enterValueFor(String name) {
+    return 'Saisir $name';
+  }
+
+  @override
   String entriesCount(String count) {
-    return '$count entrees';
+    return '$count entrées';
   }
 
   @override
@@ -698,7 +731,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get errorInvalidResponseFromOllama => 'Erreur : reponse invalide d\'Ollama';
+  String get errorInvalidResponseFromOllama => 'Erreur : réponse invalide d\'Ollama';
 
   @override
   String errorWithReason(String reason) {
@@ -706,22 +739,25 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get event => 'Evenement';
+  String get event => 'Événement';
 
   @override
-  String get events => 'Evenements';
+  String get events => 'Événements';
 
   @override
-  String get eventTolerances => 'Tolerances d\'evenement';
+  String get eventTolerances => 'Tolérances d\'événement';
 
   @override
-  String get expenseLabel => 'Depense';
+  String get expenseLabel => 'Dépense';
 
   @override
-  String get expensePredictions => 'Previsions de depenses';
+  String get expensePredictions => 'Prévisions de dépenses';
 
   @override
-  String get expenses => 'Depenses';
+  String get expenses => 'Dépenses';
+
+  @override
+  String get failedToExtractTextFromImage => 'Impossible d\'extraire le texte de l\'image.';
 
   @override
   String fileChangedOnDisk(String fileName) {
@@ -759,7 +795,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fmoney => 'fMoney';
 
   @override
-  String get forAccessingTwelveData => 'pour acceder a https://twelvedata.com';
+  String get forAccessingTwelveData => 'pour accéder à https://twelvedata.com';
 
   @override
   String get forSpacer => ' pour ';
@@ -771,29 +807,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fromAccount => 'Du compte';
 
   @override
-  String get fromCategory => 'De la categorie';
+  String get fromCategory => 'De la catégorie';
 
   @override
-  String get fromPayee => 'Du beneficiaire';
+  String get fromPayee => 'Du bénéficiaire';
 
   @override
-  String get fullPromptSentToAi => 'Prompt complet envoye a l\'IA';
+  String get fullPromptSentToAi => 'Prompt complet envoyé à l\'IA';
 
   @override
   String get getLatestPrice => 'Obtenir le dernier prix';
 
   @override
-  String get helperForDebugging => 'Aide au debogage';
+  String get helperForDebugging => 'Aide au débogage';
 
   @override
-  String get hideClosedAccounts => 'Masquer les comptes fermes';
+  String get hideClosedAccounts => 'Masquer les comptes fermés';
 
   @override
   String get idLabel => 'ID : ';
 
   @override
   String importedTransactionsIntoAccount(String count, String account) {
-    return 'Importe - $count transactions dans \"$account\"';
+    return 'Importé - $count transactions dans \"$account\"';
   }
 
   @override
@@ -851,7 +887,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get includeAssetAccounts => 'Inclure les comptes d\'actifs';
 
   @override
-  String get includeClosedAccountsInFinder => 'Inclure les comptes fermes';
+  String get includeClosedAccountsInFinder => 'Inclure les comptes fermés';
 
   @override
   String get incomeLabel => 'Revenu';
@@ -872,7 +908,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get installOllamaNow => 'Installer Ollama maintenant';
 
   @override
-  String get interest => 'Interet';
+  String get interest => 'Intérêt';
 
   @override
   String get investment => 'Investissement';
@@ -887,14 +923,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get investmentType => 'Type d\'investissement';
 
   @override
-  String get item => 'Element';
+  String get item => 'Élément';
 
   @override
-  String get items => 'Elements';
+  String get items => 'Éléments';
 
   @override
   String get keepAllTransactionsToTheirCurrentCategories =>
-      'Conserver toutes les transactions dans leurs categories actuelles';
+      'Conserver toutes les transactions dans leurs catégories actuelles';
 
   @override
   String get language => 'Langue';
@@ -903,7 +939,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get languageFrench => 'Francais';
+  String get languageFrench => 'Français';
 
   @override
   String get languageSpanish => 'Español';
@@ -925,13 +961,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'fMoney est construit avec des logiciels open-source. Consultez les licences de tous les packages utilisés dans cette application.';
 
   @override
-  String get lifeTimePnl => 'P&L a vie';
+  String get lifeTimePnl => 'P&L à vie';
 
   @override
   String get list => 'Liste';
 
   @override
-  String get loanPayment => 'Paiement de pret';
+  String get loanPayment => 'Paiement de prêt';
 
   @override
   String get loss => 'Perte';
@@ -947,20 +983,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get manageTheExpensesAndRentalIncomeOfProperties =>
-      'Gerer les depenses et les revenus locatifs des proprietes.';
+      'Gérer les dépenses et les revenus locatifs des propriétés.';
 
   @override
   String get manualBulkTextInput => 'Saisie manuelle de texte en lot';
 
   @override
   String get manualBulkTextInputDescription =>
-      'Consultez vos releves en ligne, puis copiez-collez du texte ou utilisez OCR pour extraire [Dates | Memos | Montants].';
+      'Consultez vos relevés en ligne, puis copiez-collez du texte ou utilisez OCR pour extraire [Dates | Mémos | Montants].';
 
   @override
-  String get marketPrice => 'Prix du marche';
+  String get marketPrice => 'Prix du marché';
 
   @override
-  String get matchingTransaction => 'Transactions correspondantes trouvees';
+  String get matchingTransaction => 'Transactions correspondantes trouvées';
 
   @override
   String get maxLabel => 'Max : ';
@@ -972,7 +1008,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get merge => 'Fusionner';
 
   @override
-  String get mergeItems => 'Fusionner les elements';
+  String get mergeItems => 'Fusionner les éléments';
 
   @override
   String mergeTransactionsCount(String count) {
@@ -985,7 +1021,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get messageDetails => 'Details du message';
+  String get messageDetails => 'Détails du message';
 
   @override
   String get minLabel => 'Min : ';
@@ -997,32 +1033,32 @@ class AppLocalizationsFr extends AppLocalizations {
   String get month => 'Mois';
 
   @override
-  String get monthlyActual => 'Mensuel reel';
+  String get monthlyActual => 'Mensuel réel';
 
   @override
-  String get monthlyBudgeted => 'Mensuel budgete';
+  String get monthlyBudgeted => 'Mensuel budgété';
 
   @override
-  String get moveCategory => 'Deplacer la categorie';
+  String get moveCategory => 'Déplacer la catégorie';
 
   @override
   String moveCategoryAsChild(String from, String to) {
-    return 'Utilisez cette option pour deplacer \"$from\" comme sous-categorie de \"$to\".';
+    return 'Utilisez cette option pour déplacer \"$from\" comme sous-catégorie de \"$to\".';
   }
 
   @override
   String multipleSelectionCount(String count) {
-    return 'Selection multiple.($count)';
+    return 'Sélection multiple.($count)';
   }
 
   @override
-  String get mutationAdded => 'ajoute';
+  String get mutationAdded => 'ajouté';
 
   @override
-  String get mutationDeleted => 'supprime';
+  String get mutationDeleted => 'supprimé';
 
   @override
-  String get mutationModified => 'modifie';
+  String get mutationModified => 'modifié';
 
   @override
   String get navAccounts => 'Comptes';
@@ -1031,7 +1067,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navAccountsTooltip => 'Afficher les comptes';
 
   @override
-  String get navAiAssistantTooltip => 'Analyses financieres assistees par IA';
+  String get navAiAssistantTooltip => 'Analyses financières assistées par IA';
 
   @override
   String get navAliases => 'Alias';
@@ -1043,19 +1079,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navCashflow => 'Flux';
 
   @override
-  String get navCashflowTooltip => 'Afficher votre flux de tresorerie';
+  String get navCashflowTooltip => 'Afficher votre flux de trésorerie';
 
   @override
   String get navCategories => 'Catégories';
 
   @override
-  String get navCategoriesTooltip => 'Afficher les categories';
+  String get navCategoriesTooltip => 'Afficher les catégories';
 
   @override
-  String get navEvents => 'Evenements';
+  String get navEvents => 'Événements';
 
   @override
-  String get navEventsTooltip => 'Vos evenements de vie';
+  String get navEventsTooltip => 'Vos événements de vie';
 
   @override
   String get navInvestments => 'Investissements';
@@ -1064,10 +1100,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navInvestmentsTooltip => 'Transactions d\'investissement';
 
   @override
-  String get navPayees => 'Beneficiaires';
+  String get navPayees => 'Bénéficiaires';
 
   @override
-  String get navPayeesTooltip => 'Afficher les beneficiaires';
+  String get navPayeesTooltip => 'Afficher les bénéficiaires';
 
   @override
   String get navRentals => 'Locations';
@@ -1119,35 +1155,35 @@ class AppLocalizationsFr extends AppLocalizations {
   String get newMenuItem => 'Nouveau';
 
   @override
-  String get noAccountSelected => 'Aucun compte selectionne';
+  String get noAccountSelected => 'Aucun compte sélectionné';
 
   @override
-  String get noAccountSelectedPeriod => 'Aucun compte selectionne.';
+  String get noAccountSelectedPeriod => 'Aucun compte sélectionné.';
 
   @override
-  String get noBudgetIncomeCategoryFound => 'Aucune categorie de revenu budgete trouvee';
+  String get noBudgetIncomeCategoryFound => 'Aucune catégorie de revenu budgété trouvée';
 
   @override
-  String get noChartToDisplay => 'Aucun graphique a afficher';
+  String get noChartToDisplay => 'Aucun graphique à afficher';
 
   @override
-  String get noData => 'Aucune donnee';
+  String get noData => 'Aucune donnée';
 
   @override
-  String get noDataPoints => 'Aucun point de donnees';
+  String get noDataPoints => 'Aucun point de données';
 
   @override
-  String get noDataRowsToPreview => 'Aucune ligne de donnees a previsualiser.';
+  String get noDataRowsToPreview => 'Aucune ligne de données à prévisualiser.';
 
   @override
-  String get noDataToDisplay => 'Aucune donnee a afficher';
+  String get noDataToDisplay => 'Aucune donnée à afficher';
 
   @override
   String get noDateRangeYet => 'Pas encore de plage de dates';
 
   @override
   String noFieldsFoundForItem(String item) {
-    return 'Aucun champ trouve pour $item';
+    return 'Aucun champ trouvé pour $item';
   }
 
   @override
@@ -1156,17 +1192,20 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get noItems => 'Aucun element';
+  String get noImageFoundInClipboard => 'Aucune image dans le presse-papiers.';
 
   @override
-  String get noItemSelected => 'Aucun element selectionne.';
+  String get noItems => 'Aucun élément';
 
   @override
-  String get noItemsToDelete => 'Aucun element a supprimer';
+  String get noItemSelected => 'Aucun élément sélectionné.';
+
+  @override
+  String get noItemsToDelete => 'Aucun élément à supprimer';
 
   @override
   String noItemsWereTitle(String title) {
-    return 'Aucun element n\'a ete $title';
+    return 'Aucun élément n\'a été $title';
   }
 
   @override
@@ -1177,7 +1216,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noNeedToMergeCategoryToItself =>
-      'Pas besoin de fusionner une categorie avec elle-meme, selectionnez une categorie differente.';
+      'Pas besoin de fusionner une catégorie avec elle-même, sélectionnez une catégorie différente.';
 
   @override
   String get noneLabel => 'Aucun';
@@ -1188,31 +1227,31 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get noPicker => 'aucun selecteur';
+  String get noPicker => 'aucun sélecteur';
 
   @override
-  String get noRelatedTransactions => 'Aucune transaction associee';
+  String get noRelatedTransactions => 'Aucune transaction associée';
 
   @override
   String get noRowsFoundWith3OrMoreColumns => 'Aucune ligne avec 3 colonnes ou plus.';
 
   @override
-  String get noSecuritySelected => 'Aucun titre selectionne.';
+  String get noSecuritySelected => 'Aucun titre sélectionné.';
 
   @override
-  String get noSheetXmlFoundInXlsxFile => 'Aucun XML de feuille trouve dans le fichier XLSX.';
+  String get noSheetXmlFoundInXlsxFile => 'Aucun XML de feuille trouvé dans le fichier XLSX.';
 
   @override
   String get noSimilarPayeesFound => 'Aucun bénéficiaire similaire trouvé';
 
   @override
-  String get noStockSelected => 'Aucune action selectionnee';
+  String get noStockSelected => 'Aucune action sélectionnée';
 
   @override
   String get notFound => '- introuvable -';
 
   @override
-  String get nothingToImport => 'Rien a importer';
+  String get nothingToImport => 'Rien à importer';
 
   @override
   String get noTransactions => 'Aucune transaction';
@@ -1224,10 +1263,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noUi => 'pas d\'UI';
 
   @override
-  String get noValidEntriesFoundInCsvToImport => 'Aucune entree valide trouvee dans le CSV a importer.';
+  String get noValidEntriesFoundInCsvToImport => 'Aucune entrée valide trouvée dans le CSV à importer.';
 
   @override
-  String get noValidEntriesFoundInXlsxToImport => 'Aucune entree valide trouvee dans le XLSX a importer.';
+  String get noValidEntriesFoundInXlsxToImport => 'Aucune entrée valide trouvée dans le XLSX à importer.';
 
   @override
   String get ocr => 'OCR';
@@ -1249,7 +1288,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get optional => 'optionnel';
 
   @override
-  String get orChangeToCategory => 'ou changer vers la categorie';
+  String get orChangeToCategory => 'ou changer vers la catégorie';
 
   @override
   String get packageNameLabel => 'Nom du package :';
@@ -1258,16 +1297,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pauseSearch => 'Mettre en pause';
 
   @override
-  String get payee => 'Beneficiaire';
+  String get payee => 'Bénéficiaire';
 
   @override
-  String get payeeAliasesDescription => 'Alias de beneficiaire.';
+  String get payeeAliasesDescription => 'Alias de bénéficiaire.';
 
   @override
-  String get payeeMatch => 'Correspondance beneficiaire';
+  String get payeeMatch => 'Correspondance bénéficiaire';
 
   @override
-  String get payees => 'Beneficiaires';
+  String get payees => 'Bénéficiaires';
 
   @override
   String payeesSimilarTo(String payee) {
@@ -1282,7 +1321,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String pickDifferentCategoryThan(String category) {
-    return 'Choisissez une categorie differente de \"$category\".';
+    return 'Choisissez une catégorie différente de \"$category\".';
   }
 
   @override
@@ -1322,7 +1361,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pleaseMapAllFieldsDateDescriptionAmount => 'Veuillez mapper tous les champs (Date, Description, Montant).';
 
   @override
-  String get pleaseSelectDifferentAccounts => 'Veuillez selectionner des comptes differents';
+  String get pleaseSelectDifferentAccounts => 'Veuillez sélectionner des comptes différents';
 
   @override
   String get pnl => 'P&L';
@@ -1334,26 +1373,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get possibleTransferMatches => 'Correspondances possibles de transferts';
 
   @override
-  String get preview => 'Apercu';
+  String get preview => 'Aperçu';
 
   @override
   String get price => 'Prix';
 
   @override
-  String get privacyPolicy => 'Politique de confidentialite';
+  String get privacyPolicy => 'Politique de confidentialité';
 
   @override
   String get privacyPolicyMarkdown =>
-      '# Politique de confidentialite de l\'application fMoney\n\n## 1. Aucune information collectee :\nfMoney ne collecte aucune information personnelle de ses utilisateurs. Nous ne demandons pas aux utilisateurs de fournir des donnees personnelles telles que le nom, l\'adresse e-mail ou toute autre information d\'identification.\n\n## 2. Utilisation des informations :\nPuisque nous ne collectons aucune information personnelle, nous n\'utilisons ni ne partageons aucune information sur nos utilisateurs.\n\n## 3. Aucune donnee enregistree :\nfMoney n\'enregistre aucune donnee de ses utilisateurs.\n\n## 4. Nous contacter :\nSi vous avez des questions ou des suggestions concernant notre politique de confidentialite, n\'hesitez pas a nous contacter a questions@vteam.com.\n\n_________________\n\n\nEn utilisant fMoney, vous signifiez votre acceptation de cette politique de confidentialite. Si vous n\'acceptez pas cette politique, veuillez ne pas utiliser notre application. Votre utilisation continue de l\'application apres la publication des modifications de cette politique sera consideree comme votre acceptation de ces modifications.\n';
+      '# Politique de confidentialité de l\'application fMoney\n\n## 1. Aucune information collectée :\nfMoney ne collecte aucune information personnelle de ses utilisateurs. Nous ne demandons pas aux utilisateurs de fournir des données personnelles telles que le nom, l\'adresse e-mail ou toute autre information d\'identification.\n\n## 2. Utilisation des informations :\nPuisque nous ne collectons aucune information personnelle, nous n\'utilisons ni ne partageons aucune information sur nos utilisateurs.\n\n## 3. Aucune donnée enregistrée :\nfMoney n\'enregistre aucune donnée de ses utilisateurs.\n\n## 4. Nous contacter :\nSi vous avez des questions ou des suggestions concernant notre politique de confidentialité, n\'hésitez pas à nous contacter à questions@vteam.com.\n\n_________________\n\n\nEn utilisant fMoney, vous signifiez votre acceptation de cette politique de confidentialité. Si vous n\'acceptez pas cette politique, veuillez ne pas utiliser notre application. Votre utilisation continue de l\'application après la publication des modifications de cette politique sera considérée comme votre acceptation de ces modifications.\n';
 
   @override
   String get profit => 'Profit';
 
   @override
-  String get propertiesToRentDescription => 'Proprietes a louer.';
+  String get propertiesToRentDescription => 'Propriétés à louer.';
 
   @override
-  String get quantity => 'Quantite';
+  String get quantity => 'Quantité';
 
   @override
   String questionsQuestioncountTokensTokencount(String questionCount, String tokenCount) {
@@ -1370,13 +1409,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get readMore => 'Lire plus';
 
   @override
-  String get rebalanceMenuItem => 'Reequilibrer...';
+  String get rebalanceMenuItem => 'Rééquilibrer...';
 
   @override
   String get receiver => 'Destinataire';
 
   @override
+  String get recentFiles => 'Fichiers récents';
+
+  @override
   String get reconciledBalance => 'Solde rapproché';
+
+  @override
+  String get reconciledStatusLocked => 'Le statut d\'une transaction rapprochée ne peut pas être modifié.';
 
   @override
   String reconciledTransactionsCount(String count) {
@@ -1396,16 +1441,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recordTransfer => 'Enregistrer un transfert';
 
   @override
-  String get recurring => 'Recurrent';
+  String get recurring => 'Récurrent';
 
   @override
-  String get refreshList => 'Rafraichir la liste';
+  String get refreshList => 'Rafraîchir la liste';
 
   @override
   String get rental => 'Location';
 
   @override
-  String get rentalPropertyNotFound => 'Propriete locative introuvable';
+  String get rentalPropertyNotFound => 'Propriété locative introuvable';
 
   @override
   String get rentals => 'Locations';
@@ -1414,10 +1459,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get renters => 'Locataires';
 
   @override
-  String get repairs => 'Reparations';
+  String get repairs => 'Réparations';
 
   @override
-  String get requestWasCancelled => 'La requete a ete annulee.';
+  String get requestWasCancelled => 'La requête a été annulée.';
 
   @override
   String get resumeSearch => 'Reprendre';
@@ -1428,7 +1473,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get runOllama => 'Executer Ollama';
+  String get runOllama => 'Exécuter Ollama';
 
   @override
   String get sankey => 'Sankey';
@@ -1437,7 +1482,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get save => 'Enregistrer';
 
   @override
-  String get saveAs => 'Enregistrer sous…';
+  String get saveAs => 'Enregistrer sous...';
 
   @override
   String get saveToCsv => 'Enregistrer en CSV';
@@ -1446,10 +1491,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saveToSql => 'Enregistrer en SQL';
 
   @override
-  String get savingLabel => 'Epargne';
+  String get savingLabel => 'Épargne';
 
   @override
-  String get searchForPayee => 'Rechercher un beneficiaire';
+  String get searchForPayee => 'Rechercher un bénéficiaire';
 
   @override
   String get searchingTransferMatches => 'Recherche des correspondances de transferts...';
@@ -1465,35 +1510,41 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get selectARentalPropertyToSeeItsPL => 'Selectionnez une propriete locative pour voir son P&L';
+  String get selectARentalPropertyToSeeItsPL => 'Sélectionnez une propriété locative pour voir son P&L';
 
   @override
-  String get selectCategory => 'Selectionner une categorie';
+  String get selectCategory => 'Sélectionner une catégorie';
 
   @override
-  String get selectColumn => 'Selectionner une colonne';
+  String get selectColumn => 'Sélectionner une colonne';
 
   @override
-  String get selectHeaderRow => 'Selectionner la ligne d\'en-tete';
+  String get selectDate => 'Choisir une date';
+
+  @override
+  String get selectHeaderRow => 'Sélectionner la ligne d\'en-tête';
 
   @override
   String get selectTheRowThatContainsTheColumnHeadersAutomaticallySelectedBasedOnContent =>
-      'Selectionnez la ligne qui contient les en-tetes de colonnes (selection automatique selon le contenu) :';
+      'Sélectionnez la ligne qui contient les en-têtes de colonnes (sélection automatique selon le contenu) :';
 
   @override
-  String get selectValidAccounts => 'Selectionnez des comptes valides.';
+  String get selectValidAccounts => 'Sélectionnez des comptes valides.';
 
   @override
-  String get sender => 'Expediteur';
+  String get send => 'Envoyer';
 
   @override
-  String get setApiKey => 'Definir la cle API';
+  String get sender => 'Expéditeur';
 
   @override
-  String get settings => 'Parametres';
+  String get setApiKey => 'Définir la clé API';
 
   @override
-  String get settingsMenuItem => 'Parametres...';
+  String get settings => 'Paramètres';
+
+  @override
+  String get settingsMenuItem => 'Paramètres...';
 
   @override
   String get shares => 'Actions';
@@ -1520,35 +1571,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shortcutZoomReset => 'Commande/Ctrl 0';
 
   @override
-  String get showClosedAccounts => 'Afficher les comptes fermes';
+  String get showClosedAccounts => 'Afficher les comptes fermés';
 
   @override
   String get showEveryPattern => 'Afficher tous les motifs';
 
   @override
   String showingFirstMaxrowsOfRowcountEligibleRows(String maxRows, String rowCount) {
-    return 'Affichage des $maxRows premieres lignes sur $rowCount lignes eligibles';
+    return 'Affichage des $maxRows premières lignes sur $rowCount lignes éligibles';
   }
 
   @override
   String showingRowcountEligibleRowsExcludedRowsWith3Columns(String rowCount) {
-    return 'Affichage de $rowCount lignes eligibles (lignes < 3 colonnes exclues)';
+    return 'Affichage de $rowCount lignes éligibles (lignes < 3 colonnes exclues)';
   }
+
+  @override
+  String get showList => 'Afficher la liste';
 
   @override
   String get showOneRowPerPayee => 'Afficher une ligne par bénéficiaire';
 
   @override
-  String get sidePanelExpandCollapseTooltip => 'Developper/reduire le panneau';
+  String get showPayeeTransactions => 'Afficher les transactions de ce bénéficiaire';
 
   @override
-  String get skippingDuplicate => ' Doublon ignore ';
+  String get sidePanelExpandCollapseTooltip => 'Développer/réduire le panneau';
 
   @override
-  String get smallScreenContentGoesHere => 'Le contenu pour petit ecran apparait ici';
+  String get skippingDuplicate => ' Doublon ignoré ';
 
   @override
-  String get split => 'Repartition';
+  String get smallScreenContentGoesHere => 'Le contenu pour petit écran apparaît ici';
+
+  @override
+  String get split => 'Répartition';
 
   @override
   String splitRatio(String numerator, String denominator) {
@@ -1574,10 +1631,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stocksTrackingDescription => 'Suivi des actions.';
 
   @override
-  String get success => 'Succes';
+  String get stop => 'Arrêter';
+
+  @override
+  String get success => 'Succès';
 
   @override
   String get suggestion => 'Suggestion';
+
+  @override
+  String get switchView => 'Changer de vue';
 
   @override
   String get symbol => 'Symbole';
@@ -1586,11 +1649,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taxes => 'Taxes';
 
   @override
-  String get teachingCancelled => 'Apprentissage annule.';
+  String get teachingCancelled => 'Apprentissage annulé.';
 
   @override
   String get teachingFailedPartially =>
-      'L\'apprentissage a partiellement echoue - certains comptes peuvent ne pas etre appris.';
+      'L\'apprentissage a partiellement échoué - certains comptes peuvent ne pas être appris.';
 
   @override
   String get themeColorBlue => 'Bleu';
@@ -1614,7 +1677,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get themeColorYellow => 'Jaune';
 
   @override
-  String get thinking => 'Reflexion...';
+  String get thinking => 'Réflexion...';
 
   @override
   String get timeline => 'Chronologie';
@@ -1628,13 +1691,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get toAccount => 'Vers le compte';
 
   @override
-  String get toCategory => 'Vers la categorie';
+  String get toCategory => 'Vers la catégorie';
 
   @override
-  String get toggleBrightness => 'Basculer la luminosite';
+  String get toggleBrightness => 'Basculer la luminosité';
 
   @override
-  String get toPayee => 'Vers le beneficiaire';
+  String get toPayee => 'Vers le bénéficiaire';
 
   @override
   String get total => 'Total';
@@ -1646,14 +1709,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trackYourStockPortfolioDescription => 'Suivez votre portefeuille d\'actions.';
 
   @override
-  String get transaction => 'Operation';
+  String get transaction => 'Opération';
 
   @override
   String get transactions => 'Transactions';
 
   @override
   String transactionsAddedCount(String count) {
-    return '$count transactions ajoutees';
+    return '$count transactions ajoutées';
   }
 
   @override
@@ -1662,15 +1725,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get transactionsDescription => 'Detaille les actions de vos comptes.';
+  String get transactionsDescription => 'Détaille les actions de vos comptes.';
 
   @override
   String transactionsFoundInFileToImport(String count, String fileType, String account) {
-    return '$count transactions trouvees dans le fichier $fileType, a importer dans \"$account\"';
+    return '$count transactions trouvées dans le fichier $fileType, à importer dans \"$account\"';
   }
 
   @override
-  String get transactionSplit => 'Repartition de transaction';
+  String get transactionSplit => 'Répartition de transaction';
 
   @override
   String transactionsUpdatedCount(String count) {
@@ -1690,11 +1753,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get transferScanPaused => 'Recherche de transferts en pause';
 
   @override
-  String get transferScanReady => 'Demarrer la recherche de transferts quand vous etes pret';
+  String get transferScanReady => 'Démarrer la recherche de transferts quand vous êtes prêt';
 
   @override
   String transferScanSummary(String candidates, String accounts) {
-    return '$candidates transferts possibles trouves dans $accounts transactions';
+    return '$candidates transferts possibles trouvés dans $accounts transactions';
   }
 
   @override
@@ -1706,7 +1769,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get units => 'Unites';
+  String get units => 'Unités';
 
   @override
   String get unknown => 'Inconnu';
@@ -1722,6 +1785,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String unselectAllCount(String count) {
     return 'Tout désélectionner $count';
+  }
+
+  @override
+  String unsupportedFileType(String fileType) {
+    return 'Type de fichier non pris en charge : $fileType';
   }
 
   @override
@@ -1743,7 +1811,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get useDemoData => 'Utiliser des donnees de demonstration';
+  String get useDemoData => 'Utiliser des données de démonstration';
 
   @override
   String get value => 'Valeur';
@@ -1755,16 +1823,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get versionLabel => 'Version de l\'application :';
 
   @override
-  String get viewClosedAccounts => 'Voir les comptes fermes';
+  String get viewClosedAccounts => 'Voir les comptes fermés';
 
   @override
   String get viewLicenses => 'Voir les licences';
 
   @override
-  String get viewMessageDetails => 'Voir les details du message';
+  String get viewMessageDetails => 'Voir les détails du message';
 
   @override
-  String get viewPromptDetails => 'Voir les details du prompt';
+  String get viewPromptDetails => 'Voir les détails du prompt';
 
   @override
   String get warning => 'Avertissement';
@@ -1776,19 +1844,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get welcomeToYourAiAccountant => 'Bienvenue dans votre comptable IA';
 
   @override
-  String get whoIsGettingYourMoney => 'Qui recoit votre argent.';
+  String get whoIsGettingYourMoney => 'Qui reçoit votre argent.';
 
   @override
-  String get xlsxFileContainsNoDataRows => 'Le fichier XLSX ne contient aucune ligne de donnees.';
+  String get xlsxFileContainsNoDataRows => 'Le fichier XLSX ne contient aucune ligne de données.';
 
   @override
-  String get xlsxFileContainsNoValidData => 'Le fichier XLSX ne contient aucune donnee valide.';
+  String get xlsxFileContainsNoValidData => 'Le fichier XLSX ne contient aucune donnée valide.';
 
   @override
-  String get xlsxImportCancelled => 'Import XLSX annule.';
+  String get xlsxImportCancelled => 'Import XLSX annulé.';
 
   @override
-  String get year => 'Annee';
+  String get year => 'Année';
 
   @override
   String get yearsUnit => 'ans';

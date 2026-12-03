@@ -235,6 +235,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.cashFlow;
     case AppTranslationKeys.categories:
       return l10n.categories;
+    case AppTranslationKeys.categoriesCount:
+      return l10n.categoriesCount(p['count'] ?? '');
     case AppTranslationKeys.categoriesDescription:
       return l10n.categoriesDescription;
     case AppTranslationKeys.category:
@@ -295,6 +297,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.copyMessageToClipboard;
     case AppTranslationKeys.copyToClipboard:
       return l10n.copyToClipboard;
+    case AppTranslationKeys.couldNotOpenUrl:
+      return l10n.couldNotOpenUrl(p['url'] ?? '');
     case AppTranslationKeys.countSelected:
       return l10n.countSelected(p['count'] ?? '');
     case AppTranslationKeys.countYears:
@@ -309,6 +313,10 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.csvHeadersAreMissingOrEmpty;
     case AppTranslationKeys.csvImportCancelled:
       return l10n.csvImportCancelled;
+    case AppTranslationKeys.danglingTransfers:
+      return l10n.danglingTransfers;
+    case AppTranslationKeys.danglingTransfersFound:
+      return l10n.danglingTransfersFound(p['count'] ?? '');
     case AppTranslationKeys.dataPreviewFirst5Rows:
       return l10n.dataPreviewFirst5Rows;
     case AppTranslationKeys.date:
@@ -359,6 +367,10 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.editSelectedItems;
     case AppTranslationKeys.elapsedElapsed:
       return l10n.elapsedElapsed(p['elapsed'] ?? '');
+    case AppTranslationKeys.emptyListDueToFilters:
+      return l10n.emptyListDueToFilters(p['items'] ?? '');
+    case AppTranslationKeys.emptyListMessage:
+      return l10n.emptyListMessage(p['items'] ?? '');
     case AppTranslationKeys.enableBankingApplicationId:
       return l10n.enableBankingApplicationId;
     case AppTranslationKeys.enableBankingBankName:
@@ -397,6 +409,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.enableBankingSettingsIncomplete;
     case AppTranslationKeys.end:
       return l10n.end;
+    case AppTranslationKeys.enterValueFor:
+      return l10n.enterValueFor(p['name'] ?? '');
     case AppTranslationKeys.entriesCount:
       return l10n.entriesCount(p['count'] ?? '');
     case AppTranslationKeys.error:
@@ -421,6 +435,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.expensePredictions;
     case AppTranslationKeys.expenses:
       return l10n.expenses;
+    case AppTranslationKeys.failedToExtractTextFromImage:
+      return l10n.failedToExtractTextFromImage;
     case AppTranslationKeys.fileChangedOnDisk:
       return l10n.fileChangedOnDisk(p['fileName'] ?? '');
     case AppTranslationKeys.fileLocationMenuItem:
@@ -591,22 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.monthlyBudgeted;
     case AppTranslationKeys.moveCategory:
       return l10n.moveCategory;
-    case AppTranslationKeys.moveCategoryAsChild:
-      return l10n.moveCategoryAsChild(p['from'] ?? '', p['to'] ?? '');
-    case AppTranslationKeys.multipleSelectionCount:
-      return l10n.multipleSelectionCount(p['count'] ?? '');
-    case AppTranslationKeys.mutationAdded:
-      return l10n.mutationAdded;
-    case AppTranslationKeys.mutationDeleted:
-      return l10n.mutationDeleted;
-    case AppTranslationKeys.mutationModified:
-      return l10n.mutationModified;
-    case AppTranslationKeys.navAccounts:
-      return l10n.navAccounts;
-    case AppTranslationKeys.navAccountsTooltip:
-      return l10n.navAccountsTooltip;
-    case AppTranslationKeys.navAiAssistantTooltip:
-      return l10n.navAiAssistantTooltip;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

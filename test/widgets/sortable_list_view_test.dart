@@ -113,6 +113,9 @@ void main() {
     expect(find.text('row 0'), findsOneWidget);
     expect(find.text('row 1'), findsOneWidget);
     expect(find.byType(Divider), findsOneWidget);
-    expect(find.text('${AppL10n.tr(AppTranslationKeys.noItems)} Splits'), findsOneWidget);
+    expect(
+      find.text(AppL10n.tr(AppTranslationKeys.emptyListMessage, params: <String, String>{'items': 'Splits'})),
+      findsOneWidget,
+    );
   });
 }

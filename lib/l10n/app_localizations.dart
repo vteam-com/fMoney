@@ -778,6 +778,12 @@ abstract class AppLocalizations {
   /// **'Categories'**
   String get categories;
 
+  /// No description provided for @categoriesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} categories'**
+  String categoriesCount(String count);
+
   /// No description provided for @categoriesDescription.
   ///
   /// In en, this message translates to:
@@ -958,6 +964,12 @@ abstract class AppLocalizations {
   /// **'Copy to clipboard'**
   String get copyToClipboard;
 
+  /// No description provided for @couldNotOpenUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open {url}'**
+  String couldNotOpenUrl(String url);
+
   /// No description provided for @countSelected.
   ///
   /// In en, this message translates to:
@@ -999,6 +1011,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'CSV import cancelled.'**
   String get csvImportCancelled;
+
+  /// No description provided for @danglingTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Dangling transfers'**
+  String get danglingTransfers;
+
+  /// No description provided for @danglingTransfersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dangling transfers have been found'**
+  String danglingTransfersFound(String count);
 
   /// No description provided for @dataPreviewFirst5Rows.
   ///
@@ -1150,6 +1174,18 @@ abstract class AppLocalizations {
   /// **'Elapsed: {elapsed}'**
   String elapsedElapsed(String elapsed);
 
+  /// No description provided for @emptyListDueToFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in {items} matches these filters:'**
+  String emptyListDueToFilters(String items);
+
+  /// No description provided for @emptyListMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show in {items}'**
+  String emptyListMessage(String items);
+
   /// No description provided for @enableBankingApplicationId.
   ///
   /// In en, this message translates to:
@@ -1171,7 +1207,7 @@ abstract class AppLocalizations {
   /// No description provided for @enableBankingConnecting.
   ///
   /// In en, this message translates to:
-  /// **'Connecting to your bank…'**
+  /// **'Connecting to your bank...'**
   String get enableBankingConnecting;
 
   /// No description provided for @enableBankingCountry.
@@ -1183,7 +1219,7 @@ abstract class AppLocalizations {
   /// No description provided for @enableBankingDownloading.
   ///
   /// In en, this message translates to:
-  /// **'Downloading transactions from your bank…'**
+  /// **'Downloading transactions from your bank...'**
   String get enableBankingDownloading;
 
   /// No description provided for @enableBankingError.
@@ -1264,6 +1300,12 @@ abstract class AppLocalizations {
   /// **'End'**
   String get end;
 
+  /// No description provided for @enterValueFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter {name}'**
+  String enterValueFor(String name);
+
   /// No description provided for @entriesCount.
   ///
   /// In en, this message translates to:
@@ -1335,6 +1377,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expenses'**
   String get expenses;
+
+  /// No description provided for @failedToExtractTextFromImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to extract text from image.'**
+  String get failedToExtractTextFromImage;
 
   /// No description provided for @fileChangedOnDisk.
   ///
@@ -1657,7 +1705,7 @@ abstract class AppLocalizations {
   /// REVIEWED
   ///
   /// In en, this message translates to:
-  /// **'Francais'**
+  /// **'Français'**
   String get languageFrench;
 
   /// REVIEWED
@@ -2122,6 +2170,12 @@ abstract class AppLocalizations {
   /// **'No history information about \"{symbol}\"'**
   String noHistoryInformationAboutSymbol(String symbol);
 
+  /// No description provided for @noImageFoundInClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'No image found in clipboard.'**
+  String get noImageFoundInClipboard;
+
   /// No description provided for @noItems.
   ///
   /// In en, this message translates to:
@@ -2536,11 +2590,23 @@ abstract class AppLocalizations {
   /// **'Receiver'**
   String get receiver;
 
+  /// No description provided for @recentFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent files'**
+  String get recentFiles;
+
   /// No description provided for @reconciledBalance.
   ///
   /// In en, this message translates to:
   /// **'Reconciled balance'**
   String get reconciledBalance;
+
+  /// No description provided for @reconciledStatusLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconciled transactions cannot change status.'**
+  String get reconciledStatusLocked;
 
   /// No description provided for @reconciledTransactionsCount.
   ///
@@ -2653,7 +2719,7 @@ abstract class AppLocalizations {
   /// No description provided for @saveAs.
   ///
   /// In en, this message translates to:
-  /// **'Save As…'**
+  /// **'Save As...'**
   String get saveAs;
 
   /// No description provided for @saveToCsv.
@@ -2716,6 +2782,12 @@ abstract class AppLocalizations {
   /// **'Select column'**
   String get selectColumn;
 
+  /// No description provided for @selectDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get selectDate;
+
   /// No description provided for @selectHeaderRow.
   ///
   /// In en, this message translates to:
@@ -2733,6 +2805,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select valid accounts.'**
   String get selectValidAccounts;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
 
   /// No description provided for @sender.
   ///
@@ -2830,11 +2908,23 @@ abstract class AppLocalizations {
   /// **'Showing {rowCount} eligible rows (excluded rows with < 3 columns)'**
   String showingRowcountEligibleRowsExcludedRowsWith3Columns(String rowCount);
 
+  /// No description provided for @showList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show list'**
+  String get showList;
+
   /// No description provided for @showOneRowPerPayee.
   ///
   /// In en, this message translates to:
   /// **'Show one row per payee'**
   String get showOneRowPerPayee;
+
+  /// No description provided for @showPayeeTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Show transactions for this payee'**
+  String get showPayeeTransactions;
 
   /// No description provided for @sidePanelExpandCollapseTooltip.
   ///
@@ -2902,6 +2992,12 @@ abstract class AppLocalizations {
   /// **'Stocks tracking.'**
   String get stocksTrackingDescription;
 
+  /// No description provided for @stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stop;
+
   /// No description provided for @success.
   ///
   /// In en, this message translates to:
@@ -2913,6 +3009,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggestion'**
   String get suggestion;
+
+  /// No description provided for @switchView.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch view'**
+  String get switchView;
 
   /// No description provided for @symbol.
   ///
@@ -3165,6 +3267,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unselect all {count}'**
   String unselectAllCount(String count);
+
+  /// No description provided for @unsupportedFileType.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported file type {fileType}'**
+  String unsupportedFileType(String fileType);
 
   /// No description provided for @updateAvailableMessage.
   ///

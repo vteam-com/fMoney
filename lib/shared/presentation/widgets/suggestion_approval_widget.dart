@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -6,6 +5,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
 import 'package:money/shared/presentation/widgets/transaction_splits_list_view_widget.dart';
+import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
@@ -179,11 +179,12 @@ class _SuggestionApprovalState extends State<SuggestionApproval> with SingleTick
           ),
         ),
         actions: <Widget>[
-          TextButton(
+          DialogActionButton(
+            text: AppL10n.tr(AppTranslationKeys.close),
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(AppL10n.tr(AppTranslationKeys.close)),
           ),
-          TextButton(
+          DialogActionButton(
+            text: AppL10n.tr(AppTranslationKeys.add),
             onPressed: () {
               final TransactionSplit newSplit = TransactionSplit(
                 id: nextSplitIdForTransaction(Data().splits.iterableList(includeDeleted: true), widget.uniqueId),
@@ -198,14 +199,13 @@ class _SuggestionApprovalState extends State<SuggestionApproval> with SingleTick
                 data: Data(),
               );
               Data().splits.appendMoneyObject(newSplit);
-              // Count the new split as an unsaved insert, like appendNewMoneyObject does.
+
               DataObject.onMutationChanged?.call(
                 mutation: MutationType.inserted,
                 moneyObject: newSplit,
                 recalculateBalances: false,
               );
             },
-            child: Text(AppL10n.tr(AppTranslationKeys.add)),
           ),
         ],
       ),

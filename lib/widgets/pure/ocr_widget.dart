@@ -91,13 +91,13 @@ class _PasteImageOcrState extends State<PasteImageOcr> {
         // Handle potential errors
         logger.e('Error recognizing text: $e');
         SnackBarService.displayError(
-          message: SharedStrings.messageFailedToExtractTextFromImage,
+          message: AppL10n.tr(AppTranslationKeys.failedToExtractTextFromImage),
         );
       }
     } else {
       SnackBarService.displayError(
         title: AppL10n.tr(AppTranslationKeys.ocr),
-        message: SharedStrings.messageNoImageFoundInClipboard,
+        message: AppL10n.tr(AppTranslationKeys.noImageFoundInClipboard),
       );
     }
   }

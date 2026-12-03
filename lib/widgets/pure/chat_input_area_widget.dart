@@ -228,6 +228,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               if (widget.isProcessing)
                 IconButton(
                   onPressed: widget.onCancel,
+                  tooltip: AppL10n.tr(AppTranslationKeys.stop),
                   icon: Icon(Icons.cancel, color: getColorTheme(context).primary),
                 )
               else
@@ -238,6 +239,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                       widget.onSendPrompt(text);
                     }
                   },
+                  tooltip: AppL10n.tr(AppTranslationKeys.send),
                   icon: Icon(Icons.send, color: getColorTheme(context).primary),
                 ),
             ],

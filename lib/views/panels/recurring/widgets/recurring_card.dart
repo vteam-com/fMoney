@@ -212,6 +212,7 @@ class RecurringCard extends StatelessWidget {
                     MenuEntry.toTransactionsOfPayee(payee: payee).onPressed();
                   }
                 },
+                tooltip: AppL10n.tr(AppTranslationKeys.showPayeeTransactions),
                 icon: const Icon(Icons.open_in_new),
               ),
             ],

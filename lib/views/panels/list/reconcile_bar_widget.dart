@@ -52,7 +52,11 @@ class ReconcileBar extends StatelessWidget {
               _buildAmount(AppL10n.tr(AppTranslationKeys.difference), session.difference),
               DialogActionButton(text: AppL10n.tr(AppTranslationKeys.cancel), onPressed: onCancel),
               if (session.isBalanced)
-                DialogActionButton(text: AppL10n.tr(AppTranslationKeys.finish), onPressed: onFinish),
+                DialogActionButton(
+                  text: AppL10n.tr(AppTranslationKeys.finish),
+                  onPressed: onFinish,
+                  isPrimary: true,
+                ),
             ],
           ),
         );

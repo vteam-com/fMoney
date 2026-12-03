@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/widgets/pickers/edit_box_picker_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
@@ -82,6 +84,7 @@ class _PickerEditBoxDateState extends State<PickerEditBoxDate> {
             }
           },
           icon: Icons.edit_calendar,
+          tooltip: AppL10n.tr(AppTranslationKeys.selectDate),
         ),
       ],
     );

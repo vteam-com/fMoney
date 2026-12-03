@@ -318,11 +318,12 @@ Future<void> _showUnmatchedAccountDialog({
           ],
         ),
         actions: <Widget>[
-          TextButton(
+          DialogActionButton(
+            text: AppL10n.tr(AppTranslationKeys.continueLabel),
             onPressed: () {
               Navigator.of(dialogContext).pop();
             },
-            child: Text(AppL10n.tr(AppTranslationKeys.continueLabel)),
+            isPrimary: true,
           ),
         ],
       );
@@ -377,6 +378,7 @@ void showImportTransactionsFromTextInput(
           Navigator.of(context).pop(false);
         }
       },
+      isPrimary: true,
     ),
   ];
 

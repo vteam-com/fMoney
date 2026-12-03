@@ -604,9 +604,6 @@ abstract class SharedStrings {
   /// Label for "3 columns" tab.
   static const String threeColumnsLabel = '3 columns';
 
-  /// Label for date/description/amount combined text mode.
-  static const String labelDateDescriptionAmount = 'Date; Description; Amount';
-
   /// Suffix token appended to line counters.
   static const String suffixLines = ' lines';
 
@@ -622,23 +619,11 @@ abstract class SharedStrings {
   /// Placeholder shown when description text is empty.
   static const String placeholderNoDescription = '< no description >';
 
-  /// Generic close action label.
-  static const String labelClose = 'Close';
-
   /// Message shown when no items are available for edit.
   static const String messageNoItemsToEdit = 'No items to edit';
 
-  /// Label for MRU picker title.
-  static const String labelRecentFiles = 'Recent files';
-
   /// Menu label for the external finance website.
   static const String labelYahooFinance = 'Yahoo finance';
-
-  /// Prefix for failed URL-launch messages.
-  static const String messageCouldNotLaunch = 'Could not launch ';
-
-  /// Generic tooltip label for view-switch menus.
-  static const String labelSwitchView = 'Switch view';
 
   /// Keyboard shortcut hint for zoom reset.
   static const String shortcutZoomReset = 'Cmd/Ctrl 0';
@@ -667,26 +652,14 @@ abstract class SharedStrings {
   /// Default dialog title for single-text-input dialogs.
   static const String inputTitle = 'Input';
 
-  /// Prefix used by single-input dialog hints.
-  static const String enterPrefix = 'Enter ';
-
   /// Hint text shown in the AI chat prompt input.
   static const String aiAssistantHint = 'Ask the AI assistant...';
-
-  /// OCR extraction failure message.
-  static const String messageFailedToExtractTextFromImage = 'Failed to extract text from image.';
-
-  /// Clipboard-empty message for OCR action.
-  static const String messageNoImageFoundInClipboard = 'No image found in clipboard.';
 
   /// Assertion message when AppScope is missing in the widget tree.
   static const String messageAppScopeMissing = 'AppScope not found in widget tree.';
 
   /// Assertion message when AppScope instance is not ready.
   static const String messageAppScopeUnavailable = 'AppScope instance is not available yet.';
-
-  /// Prefix for unsupported file-type warning messages.
-  static const String messageUnsupportedFileTypePrefix = 'Unsupported file type ';
 
   /// Log level token used for debug entries.
   static const String logLevelDebug = 'DEBUG';

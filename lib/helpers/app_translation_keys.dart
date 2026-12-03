@@ -121,6 +121,7 @@ abstract class AppTranslationKeys {
   static const String cash = 'cash';
   static const String cashFlow = 'cashFlow';
   static const String categories = 'categories';
+  static const String categoriesCount = 'categoriesCount';
   static const String categoriesDescription = 'categoriesDescription';
   static const String category = 'category';
   static const String changeCategory = 'changeCategory';
@@ -151,6 +152,7 @@ abstract class AppTranslationKeys {
   static const String copyMessage = 'copyMessage';
   static const String copyMessageToClipboard = 'copyMessageToClipboard';
   static const String copyToClipboard = 'copyToClipboard';
+  static const String couldNotOpenUrl = 'couldNotOpenUrl';
   static const String countSelected = 'countSelected';
   static const String countYears = 'countYears';
   static const String createAlias = 'createAlias';
@@ -158,6 +160,8 @@ abstract class AppTranslationKeys {
   static const String csvFileEmpty = 'csvFileEmpty';
   static const String csvHeadersAreMissingOrEmpty = 'csvHeadersAreMissingOrEmpty';
   static const String csvImportCancelled = 'csvImportCancelled';
+  static const String danglingTransfers = 'danglingTransfers';
+  static const String danglingTransfersFound = 'danglingTransfersFound';
   static const String dataPreviewFirst5Rows = 'dataPreviewFirst5Rows';
   static const String date = 'date';
   static const String day = 'day';
@@ -183,6 +187,8 @@ abstract class AppTranslationKeys {
   static const String editedElapsed = 'editedElapsed';
   static const String editSelectedItems = 'editSelectedItems';
   static const String elapsedElapsed = 'elapsedElapsed';
+  static const String emptyListDueToFilters = 'emptyListDueToFilters';
+  static const String emptyListMessage = 'emptyListMessage';
   static const String enableBankingApplicationId = 'enableBankingApplicationId';
   static const String enableBankingBankName = 'enableBankingBankName';
   static const String enableBankingChoosePrivateKey = 'enableBankingChoosePrivateKey';
@@ -202,6 +208,7 @@ abstract class AppTranslationKeys {
   static const String enableBankingSettingsHelp = 'enableBankingSettingsHelp';
   static const String enableBankingSettingsIncomplete = 'enableBankingSettingsIncomplete';
   static const String end = 'end';
+  static const String enterValueFor = 'enterValueFor';
   static const String entriesCount = 'entriesCount';
   static const String error = 'error';
   static const String errorImportingCsvError = 'errorImportingCsvError';
@@ -214,6 +221,7 @@ abstract class AppTranslationKeys {
   static const String expenseLabel = 'expenseLabel';
   static const String expensePredictions = 'expensePredictions';
   static const String expenses = 'expenses';
+  static const String failedToExtractTextFromImage = 'failedToExtractTextFromImage';
   static const String fileChangedOnDisk = 'fileChangedOnDisk';
   static const String fileLocationMenuItem = 'fileLocationMenuItem';
   static const String fileLocationNotSupportedOnMobile = 'fileLocationNotSupportedOnMobile';
@@ -345,6 +353,7 @@ abstract class AppTranslationKeys {
   static const String noDateRangeYet = 'noDateRangeYet';
   static const String noFieldsFoundForItem = 'noFieldsFoundForItem';
   static const String noHistoryInformationAboutSymbol = 'noHistoryInformationAboutSymbol';
+  static const String noImageFoundInClipboard = 'noImageFoundInClipboard';
   static const String noItems = 'noItems';
   static const String noItemSelected = 'noItemSelected';
   static const String noItemsToDelete = 'noItemsToDelete';
@@ -415,7 +424,9 @@ abstract class AppTranslationKeys {
   static const String readMore = 'readMore';
   static const String rebalanceMenuItem = 'rebalanceMenuItem';
   static const String receiver = 'receiver';
+  static const String recentFiles = 'recentFiles';
   static const String reconciledBalance = 'reconciledBalance';
+  static const String reconciledStatusLocked = 'reconciledStatusLocked';
   static const String reconciledTransactionsCount = 'reconciledTransactionsCount';
   static const String reconcileInstructions = 'reconcileInstructions';
   static const String reconcileWithStatement = 'reconcileWithStatement';
@@ -445,10 +456,12 @@ abstract class AppTranslationKeys {
   static const String selectARentalPropertyToSeeItsPL = 'selectARentalPropertyToSeeItsPL';
   static const String selectCategory = 'selectCategory';
   static const String selectColumn = 'selectColumn';
+  static const String selectDate = 'selectDate';
   static const String selectHeaderRow = 'selectHeaderRow';
   static const String selectTheRowThatContainsTheColumnHeadersAutomaticallySelectedBasedOnContent =
       'selectTheRowThatContainsTheColumnHeadersAutomaticallySelectedBasedOnContent';
   static const String selectValidAccounts = 'selectValidAccounts';
+  static const String send = 'send';
   static const String sender = 'sender';
   static const String setApiKey = 'setApiKey';
   static const String settings = 'settings';
@@ -466,7 +479,9 @@ abstract class AppTranslationKeys {
   static const String showingFirstMaxrowsOfRowcountEligibleRows = 'showingFirstMaxrowsOfRowcountEligibleRows';
   static const String showingRowcountEligibleRowsExcludedRowsWith3Columns =
       'showingRowcountEligibleRowsExcludedRowsWith3Columns';
+  static const String showList = 'showList';
   static const String showOneRowPerPayee = 'showOneRowPerPayee';
+  static const String showPayeeTransactions = 'showPayeeTransactions';
   static const String sidePanelExpandCollapseTooltip = 'sidePanelExpandCollapseTooltip';
   static const String skippingDuplicate = 'skippingDuplicate';
   static const String smallScreenContentGoesHere = 'smallScreenContentGoesHere';
@@ -478,8 +493,10 @@ abstract class AppTranslationKeys {
   static const String stock = 'stock';
   static const String stocks = 'stocks';
   static const String stocksTrackingDescription = 'stocksTrackingDescription';
+  static const String stop = 'stop';
   static const String success = 'success';
   static const String suggestion = 'suggestion';
+  static const String switchView = 'switchView';
   static const String symbol = 'symbol';
   static const String taxes = 'taxes';
   static const String teachingCancelled = 'teachingCancelled';
@@ -522,6 +539,7 @@ abstract class AppTranslationKeys {
   static const String unsavedChanges = 'unsavedChanges';
   static const String unsavedChangesMessage = 'unsavedChangesMessage';
   static const String unselectAllCount = 'unselectAllCount';
+  static const String unsupportedFileType = 'unsupportedFileType';
   static const String updateAvailableMessage = 'updateAvailableMessage';
   static const String updateCannotInstallHere = 'updateCannotInstallHere';
   static const String updateCheckFailed = 'updateCheckFailed';

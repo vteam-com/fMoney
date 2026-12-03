@@ -653,6 +653,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
               list = getList();
             });
           },
+          isPrimary: true,
         ),
       ],
     );

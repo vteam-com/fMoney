@@ -1,11 +1,11 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/enable_banking_settings_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/views/imports/shared/import_file_reader_helper.dart';
+import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
@@ -37,13 +37,14 @@ Future<bool> showEnableBankingSettingsDialog(BuildContext context, EnableBanking
       builder: (BuildContext _, StateSetter setState) => MyAlertDialog(
         title: AppL10n.tr(AppTranslationKeys.enableBankingSettings),
         actions: <Widget>[
-          TextButton(
+          DialogActionButton(
+            text: AppL10n.tr(AppTranslationKeys.cancel),
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(AppL10n.tr(AppTranslationKeys.cancel)),
           ),
-          ElevatedButton(
+          DialogActionButton(
+            text: AppL10n.tr(AppTranslationKeys.continueLabel),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(AppL10n.tr(AppTranslationKeys.continueLabel)),
+            isPrimary: true,
           ),
         ],
         child: SizedBox(

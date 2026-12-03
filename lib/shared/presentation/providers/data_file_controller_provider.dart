@@ -469,8 +469,11 @@ class DataFileController extends ChangeNotifier {
     Timer(
       const Duration(milliseconds: DurationInMs.quick),
       () => SnackBarService.displayWarning(
-        message: '$danglingCount${SharedDomainStrings.domainString001}',
-        title: SharedDomainStrings.domainString043,
+        message: AppL10n.tr(
+          AppTranslationKeys.danglingTransfersFound,
+          params: <String, String>{'count': danglingCount.toString()},
+        ),
+        title: AppL10n.tr(AppTranslationKeys.danglingTransfers),
         autoDismiss: false,
       ),
     );

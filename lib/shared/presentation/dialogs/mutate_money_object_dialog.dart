@@ -60,7 +60,7 @@ void myShowDialogAndActionsForMoneyObjects({
   adaptiveScreenSizeDialog(
     context: context,
     title: moneyObjects.length == 1 ? title : '${getIntAsText(moneyObjects.length)} $title',
-    captionForClose: null, // this will hide the close button
+    showCloseButton: false,
     child: DialogMutateMoneyObject(
       moneyObject: rollup,
       isNew: isNew,
@@ -199,6 +199,7 @@ class _DialogMutateMoneyObjectState extends State<DialogMutateMoneyObject> {
             }
             Navigator.of(context).pop(true);
           },
+          isPrimary: true,
         ),
     ];
   }

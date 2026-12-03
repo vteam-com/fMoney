@@ -336,6 +336,14 @@
   "cash": "Cash",
   "cashFlow": "Cash Flow",
   "categories": "Categories",
+  "categoriesCount": "{count} categories",
+  "@categoriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "categoriesDescription": "Classification of your money transactions.",
   "category": "Category",
   "changeCategory": "Change category",
@@ -380,6 +388,14 @@
   "copyMessage": "Copy message",
   "copyMessageToClipboard": "Copy message to clipboard",
   "copyToClipboard": "Copy to clipboard",
+  "couldNotOpenUrl": "Could not open {url}",
+  "@couldNotOpenUrl": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
   "countSelected": "{count} selected",
   "@countSelected": {
     "placeholders": {
@@ -401,6 +417,15 @@
   "csvFileEmpty": "CSV file is empty.",
   "csvHeadersAreMissingOrEmpty": "CSV headers are missing or empty.",
   "csvImportCancelled": "CSV import cancelled.",
+  "danglingTransfers": "Dangling transfers",
+  "danglingTransfersFound": "{count} dangling transfers have been found",
+  "@danglingTransfersFound": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "dataPreviewFirst5Rows": "Data Preview (First 5 rows):",
   "date": "Date",
   "day": "Day",
@@ -474,12 +499,28 @@
       }
     }
   },
+  "emptyListDueToFilters": "Nothing in {items} matches these filters:",
+  "@emptyListDueToFilters": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyListMessage": "Nothing to show in {items}",
+  "@emptyListMessage": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "enableBankingApplicationId": "Application ID",
   "enableBankingBankName": "Bank name, as Enable Banking lists it (for example Activo Bank)",
   "enableBankingChoosePrivateKey": "Choose the private key file (.pem)",
-  "enableBankingConnecting": "Connecting to your bank…",
+  "enableBankingConnecting": "Connecting to your bank...",
   "enableBankingCountry": "Bank country code (for example PT)",
-  "enableBankingDownloading": "Downloading transactions from your bank…",
+  "enableBankingDownloading": "Downloading transactions from your bank...",
   "enableBankingError": "Enable Banking could not complete the request: {error}",
   "@enableBankingError": {
     "placeholders": {
@@ -500,6 +541,14 @@
   "enableBankingSettingsHelp": "1. Sign up at [enablebanking.com](https://enablebanking.com/sign-in/) and register a **Production** application. Save the private key file (`.pem`) it downloads.\n2. Add a redirect URL to the application, for example `https://localhost/`.\n3. Activate the application by linking your own bank accounts to it.\n4. Fill in the fields below with the same values.",
   "enableBankingSettingsIncomplete": "Fill in every field and choose the private key to connect to your bank.",
   "end": "End",
+  "enterValueFor": "Enter {name}",
+  "@enterValueFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "entriesCount": "{count} entries",
   "@entriesCount": {
     "placeholders": {
@@ -543,6 +592,7 @@
   "expenseLabel": "Expense",
   "expensePredictions": "Expense predictions",
   "expenses": "Expenses",
+  "failedToExtractTextFromImage": "Failed to extract text from image.",
   "fileChangedOnDisk": "{fileName} was changed by another app since it was opened. Use Save As to save your changes to a new file.",
   "@fileChangedOnDisk": {
     "placeholders": {
@@ -679,7 +729,7 @@
   "@languageEnglish": {
     "description": "REVIEWED"
   },
-  "languageFrench": "Francais",
+  "languageFrench": "Français",
   "@languageFrench": {
     "description": "REVIEWED"
   },
@@ -852,6 +902,7 @@
       }
     }
   },
+  "noImageFoundInClipboard": "No image found in clipboard.",
   "noItems": "No items",
   "noItemSelected": "No item selected.",
   "noItemsToDelete": "No items to delete",
@@ -992,7 +1043,9 @@
   "readMore": "Read More",
   "rebalanceMenuItem": "Rebalance...",
   "receiver": "Receiver",
+  "recentFiles": "Recent files",
   "reconciledBalance": "Reconciled balance",
+  "reconciledStatusLocked": "Reconciled transactions cannot change status.",
   "reconciledTransactionsCount": "{count} transactions reconciled",
   "@reconciledTransactionsCount": {
     "placeholders": {
@@ -1031,7 +1084,7 @@
     "description": "REVIEWED"
   },
   "save": "Save",
-  "saveAs": "Save As…",
+  "saveAs": "Save As...",
   "saveToCsv": "Save to CSV",
   "saveToSql": "Save to SQL",
   "savingLabel": "Saving",
@@ -1056,9 +1109,11 @@
   "selectARentalPropertyToSeeItsPL": "Select a Rental property to see its P&L",
   "selectCategory": "Select a category",
   "selectColumn": "Select column",
+  "selectDate": "Select date",
   "selectHeaderRow": "Select Header Row",
   "selectTheRowThatContainsTheColumnHeadersAutomaticallySelectedBasedOnContent": "Select the row that contains the column headers (automatically selected based on content):",
   "selectValidAccounts": "Select valid accounts.",
+  "send": "Send",
   "sender": "Sender",
   "setApiKey": "Set API Key",
   "settings": "Settings",
@@ -1104,7 +1159,9 @@
       }
     }
   },
+  "showList": "Show list",
   "showOneRowPerPayee": "Show one row per payee",
+  "showPayeeTransactions": "Show transactions for this payee",
   "sidePanelExpandCollapseTooltip": "Expand/collapse panel",
   "skippingDuplicate": " Skipping Duplicate ",
   "smallScreenContentGoesHere": "Small screen content goes here",
@@ -1126,11 +1183,13 @@
   "stock": "Stock",
   "stocks": "Stocks",
   "stocksTrackingDescription": "Stocks tracking.",
+  "stop": "Stop",
   "success": "Success",
   "suggestion": "Suggestion",
   "@suggestion": {
     "description": "REVIEWED"
   },
+  "switchView": "Switch view",
   "symbol": "Symbol",
   "taxes": "Taxes",
   "@taxes": {
@@ -1256,6 +1315,14 @@
   "@unselectAllCount": {
     "placeholders": {
       "count": {
+        "type": "String"
+      }
+    }
+  },
+  "unsupportedFileType": "Unsupported file type {fileType}",
+  "@unsupportedFileType": {
+    "placeholders": {
+      "fileType": {
         "type": "String"
       }
     }

@@ -168,6 +168,7 @@ void _changeCategory(BuildContext context, List<Transaction> transactions) {
           }
           Navigator.pop(context);
         },
+        isPrimary: true,
       ),
     ],
   );
@@ -198,6 +199,7 @@ void _changePayee(BuildContext context, List<Transaction> transactions) {
           }
           Navigator.pop(context);
         },
+        isPrimary: true,
       ),
     ],
   );

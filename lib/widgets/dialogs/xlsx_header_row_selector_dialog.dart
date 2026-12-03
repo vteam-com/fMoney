@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/widgets/dialogs/csv_column_mapper_dialog.dart';
+import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 
 const int _minHeaderColumnCount = 3;
@@ -70,13 +70,14 @@ class _XlsxHeaderRowSelectorDialogState extends State<XlsxHeaderRowSelectorDialo
     return MyAlertDialog(
       title: AppL10n.tr(AppTranslationKeys.selectHeaderRow),
       actions: <Widget>[
-        TextButton(
-          child: Text(AppL10n.tr(AppTranslationKeys.cancel)),
+        DialogActionButton(
+          text: AppL10n.tr(AppTranslationKeys.cancel),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        TextButton(
-          child: Text(AppL10n.tr(AppTranslationKeys.confirm)),
+        DialogActionButton(
+          text: AppL10n.tr(AppTranslationKeys.confirm),
           onPressed: () => Navigator.of(context).pop(_selectedRowIndex),
+          isPrimary: true,
         ),
       ],
       child: SingleChildScrollView(

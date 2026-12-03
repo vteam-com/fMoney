@@ -56,7 +56,10 @@ class MoneyDataIO {
         default:
           SnackBarService.displayWarning(
             autoDismiss: false,
-            message: '${SharedStrings.messageUnsupportedFileTypePrefix}$fileExtension',
+            message: AppL10n.tr(
+              AppTranslationKeys.unsupportedFileType,
+              params: <String, String>{'fileType': fileExtension},
+            ),
           );
           return false;
       }

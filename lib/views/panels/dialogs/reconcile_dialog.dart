@@ -28,7 +28,7 @@ void showReconcileDialog({
   adaptiveScreenSizeDialog(
     context: context,
     title: AppL10n.tr(AppTranslationKeys.reconcileWithStatement),
-    captionForClose: null, // the dialog has its own Cancel button
+    showCloseButton: false, // the dialog has its own Cancel button
     child: ReconcileDialog(account: account, data: data, onStart: onStart),
   );
 }
@@ -107,6 +107,7 @@ class _ReconcileDialogState extends State<ReconcileDialog> {
             DialogActionButton(
               text: AppL10n.tr(AppTranslationKeys.start),
               onPressed: _start,
+              isPrimary: true,
             ),
         ]),
       ],

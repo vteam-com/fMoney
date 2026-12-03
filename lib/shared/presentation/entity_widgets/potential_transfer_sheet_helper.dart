@@ -75,6 +75,7 @@ Widget buildPotentialTransferCard({
                 onConverted();
               }
             },
+            isPrimary: true,
           ),
           previewWidget,
         ],

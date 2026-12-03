@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
@@ -142,9 +142,10 @@ class _CsvColumnMapperDialogState extends State<CsvColumnMapperDialog> {
       return MyAlertDialog(
         title: AppL10n.tr(AppTranslationKeys.error),
         actions: <Widget>[
-          TextButton(
-            child: Text(AppL10n.tr(AppTranslationKeys.confirm)),
+          DialogActionButton(
+            text: AppL10n.tr(AppTranslationKeys.confirm),
             onPressed: () => Navigator.of(context).pop(),
+            isPrimary: true,
           ),
         ],
         child: Text(AppL10n.tr(AppTranslationKeys.csvHeadersAreMissingOrEmpty)),
@@ -154,28 +155,26 @@ class _CsvColumnMapperDialogState extends State<CsvColumnMapperDialog> {
     return MyAlertDialog(
       title: AppL10n.tr(AppTranslationKeys.chooseColumns),
       actions: <Widget>[
-        TextButton(
-          child: Text(AppL10n.tr(AppTranslationKeys.cancel)),
-          onPressed: () => Navigator.of(context).pop(), // No result means cancellation
+        DialogActionButton(
+          text: AppL10n.tr(AppTranslationKeys.cancel),
+          onPressed: () => Navigator.of(context).pop(),
         ),
-        TextButton(
-          child: Text(AppL10n.tr(AppTranslationKeys.confirm)),
+        DialogActionButton(
+          text: AppL10n.tr(AppTranslationKeys.confirm),
           onPressed: () {
-            // Validate selections (all are selected)
             if (_selectedDateColumn == null || _selectedDescriptionColumn == null || _selectedAmountColumn == null) {
               SnackBarService.displayWarning(
                 message: AppL10n.tr(AppTranslationKeys.pleaseMapAllFieldsDateDescriptionAmount),
               );
               return;
             }
-            // Return unique IDs (the header name unless duplicated); resolve them with [indexOfMappedColumn].
+
             final Map<String, String> mapping = <String, String>{
               'date': _selectedDateColumn!,
               'description': _selectedDescriptionColumn!,
               'amount': _selectedAmountColumn!,
             };
 
-            // Add optional fields if selected
             if (_selectedQuantityColumn != null) {
               mapping['quantity'] = _selectedQuantityColumn!;
             }
@@ -185,6 +184,7 @@ class _CsvColumnMapperDialogState extends State<CsvColumnMapperDialog> {
 
             Navigator.of(context).pop(mapping);
           },
+          isPrimary: true,
         ),
       ],
       child: SingleChildScrollView(

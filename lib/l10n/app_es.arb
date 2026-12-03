@@ -9,14 +9,14 @@
   "actualPerMonth": "Real/M",
   "actualPerYear": "Real/A",
   "add": "Agregar",
-  "addInvestment": "Agregar inversion",
+  "addInvestment": "Agregar inversión",
   "addInvestmentTransaction": "Agregar transacción de inversión",
   "addNewAccount": "Agregar nueva cuenta",
   "addNewAlias": "Agregar nuevo alias",
-  "addNewCategory": "Agregar nueva categoria",
+  "addNewCategory": "Agregar nueva categoría",
   "addNewEvent": "Agregar nuevo evento",
   "addNewTransactions": "Agregar nuevas transacciones",
-  "addTransactionBetweenTwoAccounts": "Agregar una transaccion entre dos cuentas.",
+  "addTransactionBetweenTwoAccounts": "Agregar una transacción entre dos cuentas.",
   "addTransactionsMenuItem": "Agregar transacciones...",
   "aiAssistant": "Asistente de IA",
   "aiChangeCreateAlias": "Crear el alias \"{pattern}\" para el beneficiario \"{payee}\". Transacciones que renombra ({count}):",
@@ -43,17 +43,17 @@
       }
     }
   },
-  "aiNoMatchingAccountFound": "No se encontro una cuenta coincidente. Selecciona una cuenta para continuar.",
+  "aiNoMatchingAccountFound": "No se encontró una cuenta coincidente. Selecciona una cuenta para continuar.",
   "aiNoOpenAccountsAvailableForImport": "No hay cuentas abiertas disponibles para importar.",
   "aiPdfNotBankStatement": "No se detectaron transacciones de estado de cuenta bancario en este PDF.",
   "aiReadingPdfStatement": "Leyendo estado de cuenta PDF...",
   "aiShowFoundTransactions": "Mostrar las {count} transacciones encontradas",
   "aiStatementAccountFoundLabel": "Cuenta encontrada",
-  "aiStatementAccountNotFoundSelectDestinationAccount": "no se encontro en tus cuentas. Selecciona la cuenta de destino.",
+  "aiStatementAccountNotFoundSelectDestinationAccount": "no se encontró en tus cuentas. Selecciona la cuenta de destino.",
   "aiStatementBalance": "Saldo del estado de cuenta",
   "aiUnableToReadPdf": "No se puede leer este archivo PDF.",
-  "alias": "Seudonimo",
-  "aliases": "Seudonimos",
+  "alias": "Seudónimo",
+  "aliases": "Seudónimos",
   "aliasPatternAnyCharacter": "Cualquier carácter",
   "aliasPatternAnyText": "Cualquier texto",
   "aliasPatternAnyTextOrNothing": "Cualquier texto, o nada",
@@ -234,7 +234,7 @@
   "@appName": {
     "description": "REVIEWED"
   },
-  "approveCategory": "Aprobar categoria",
+  "approveCategory": "Aprobar categoría",
   "appTitle": "fMoney de VTeam",
   "assets": "Activos",
   "availableOn": "Disponible en",
@@ -256,11 +256,11 @@
   "@budgetAccuracyActualZero": {
     "description": "REVIEWED"
   },
-  "budgetAccuracyBothZero": "Tanto el monto presupuestado como el real son cero. La precision no esta definida.",
+  "budgetAccuracyBothZero": "Tanto el monto presupuestado como el real son cero. La precisión no está definida.",
   "@budgetAccuracyBothZero": {
     "description": "REVIEWED"
   },
-  "budgetAccuracyPercent": "Precision:    {value}%",
+  "budgetAccuracyPercent": "Precisión:    {value}%",
   "@budgetAccuracyPercent": {
     "placeholders": {
       "value": {
@@ -270,7 +270,7 @@
   },
   "budgetedPerMonth": "Presup./M",
   "budgetedPerYear": "Presup./A",
-  "budgetVariancePercent": "Variacion:    {value}%",
+  "budgetVariancePercent": "Variación:    {value}%",
   "@budgetVariancePercent": {
     "placeholders": {
       "value": {
@@ -278,19 +278,20 @@
       }
     }
   },
-  "budgetVarianceUndefined": "El monto presupuestado es cero. La variacion no esta definida.",
+  "budgetVarianceUndefined": "El monto presupuestado es cero. La variación no está definida.",
   "@budgetVarianceUndefined": {
     "description": "REVIEWED"
   },
-  "buildNumberLabel": "Numero de compilacion:",
+  "buildNumberLabel": "Número de compilación:",
   "buySellDividend": "Compra/Venta/Dividendo.",
   "cancel": "Cancelar",
-  "cannotMoveCategoryUnderItself": "No se puede mover una categoria debajo de si misma o de una de sus subcategorias.",
+  "cannotMoveCategoryUnderItself": "No se puede mover una categoría debajo de sí misma o de una de sus subcategorías.",
   "cash": "Efectivo",
   "cashFlow": "Flujo de caja",
-  "categories": "Categorias",
-  "categoriesDescription": "Clasificacion de tus transacciones de dinero.",
-  "category": "Categoria",
+  "categories": "Categorías",
+  "categoriesCount": "{count} categorías",
+  "categoriesDescription": "Clasificación de tus transacciones de dinero.",
+  "category": "Categoría",
   "changeCategory": "Cambiar categoría",
   "changePayee": "Cambiar beneficiario",
   "chart": "Gráfico",
@@ -307,7 +308,7 @@
   "close": "Cerrar",
   "closedLabel": "Cerradas",
   "closeFile": "Cerrar archivo",
-  "closePosition": "Cerrar posicion",
+  "closePosition": "Cerrar posición",
   "columnFilterName": "Filtro de columna ({name})",
   "@columnFilterName": {
     "placeholders": {
@@ -333,6 +334,7 @@
   "copyMessage": "Copiar mensaje",
   "copyMessageToClipboard": "Copiar mensaje al portapapeles",
   "copyToClipboard": "Copiar al portapapeles",
+  "couldNotOpenUrl": "No se pudo abrir {url}",
   "countSelected": "{count} seleccionado(s)",
   "@countSelected": {
     "placeholders": {
@@ -354,16 +356,18 @@
   "csvFileEmpty": "El archivo CSV está vacío.",
   "csvHeadersAreMissingOrEmpty": "Los encabezados CSV faltan o están vacíos.",
   "csvImportCancelled": "Importación CSV cancelada.",
+  "danglingTransfers": "Transferencias huérfanas",
+  "danglingTransfersFound": "Se encontraron {count} transferencias huérfanas",
   "dataPreviewFirst5Rows": "Vista previa de datos (primeras 5 filas):",
   "date": "Fecha",
-  "day": "Dia",
+  "day": "Día",
   "@day": {
     "description": "REVIEWED"
   },
   "debit": "Débito",
   "defaultListOfItems": "Lista predeterminada de elementos",
   "delete": "Eliminar",
-  "deleteBlockedByReferences": "No se puede eliminar: todavia lo usan {count} registro(s).",
+  "deleteBlockedByReferences": "No se puede eliminar: todavía lo usan {count} registro(s).",
   "@deleteBlockedByReferences": {
     "placeholders": {
       "count": {
@@ -391,8 +395,8 @@
       }
     }
   },
-  "description": "Descripcion",
-  "descriptionPayee": "Descripcion/Beneficiario",
+  "description": "Descripción",
+  "descriptionPayee": "Descripción/Beneficiario",
   "details": "Detalles",
   "difference": "Diferencia",
   "discardChanges": "Descartar",
@@ -427,12 +431,14 @@
       }
     }
   },
+  "emptyListDueToFilters": "Ningún elemento de {items} coincide con estos filtros:",
+  "emptyListMessage": "Nada que mostrar en {items}",
   "enableBankingApplicationId": "ID de la aplicación",
   "enableBankingBankName": "Nombre del banco, como lo muestra Enable Banking (por ejemplo Activo Bank)",
   "enableBankingChoosePrivateKey": "Elegir el archivo de clave privada (.pem)",
-  "enableBankingConnecting": "Conectando con tu banco…",
+  "enableBankingConnecting": "Conectando con tu banco...",
   "enableBankingCountry": "Código de país del banco (por ejemplo PT)",
-  "enableBankingDownloading": "Descargando las transacciones de tu banco…",
+  "enableBankingDownloading": "Descargando las transacciones de tu banco...",
   "enableBankingError": "Enable Banking no pudo completar la solicitud: {error}",
   "enableBankingNoAccounts": "El banco no dio acceso a ninguna cuenta. Vincula tus cuentas a la aplicación en el panel de control de Enable Banking y vuelve a intentarlo.",
   "enableBankingNoAuthorizationCode": "Esa dirección no tiene código de autorización. Copia la dirección completa a la que te envió el banco.",
@@ -446,6 +452,7 @@
   "enableBankingSettingsHelp": "1. Regístrate en [enablebanking.com](https://enablebanking.com/sign-in/) y registra una aplicación de **Production**. Guarda el archivo de clave privada (`.pem`) que se descarga.\n2. Añade una URL de redirección a la aplicación, por ejemplo `https://localhost/`.\n3. Activa la aplicación vinculando tus propias cuentas bancarias.\n4. Completa los campos de abajo con los mismos valores.",
   "enableBankingSettingsIncomplete": "Completa todos los campos y elige la clave privada para conectarte a tu banco.",
   "end": "Fin",
+  "enterValueFor": "Introducir {name}",
   "entriesCount": "{count} entradas",
   "@entriesCount": {
     "placeholders": {
@@ -474,7 +481,7 @@
       }
     }
   },
-  "errorInvalidResponseFromOllama": "Error: respuesta invalida de Ollama",
+  "errorInvalidResponseFromOllama": "Error: respuesta inválida de Ollama",
   "errorWithReason": "Error de IA: {reason}",
   "@errorWithReason": {
     "placeholders": {
@@ -489,6 +496,7 @@
   "expenseLabel": "Gasto",
   "expensePredictions": "Predicciones de gastos",
   "expenses": "Gastos",
+  "failedToExtractTextFromImage": "No se pudo extraer el texto de la imagen.",
   "fileChangedOnDisk": "{fileName} fue modificado por otra aplicación desde que se abrió. Use Guardar como para guardar sus cambios en un archivo nuevo.",
   "@fileChangedOnDisk": {
     "placeholders": {
@@ -523,7 +531,7 @@
   "fromCategory": "De categoría",
   "fromPayee": "De beneficiario",
   "fullPromptSentToAi": "Prompt completo enviado a la IA",
-  "getLatestPrice": "Obtener ultimo precio",
+  "getLatestPrice": "Obtener último precio",
   "helperForDebugging": "Ayuda para depuración",
   "hideClosedAccounts": "Ocultar cuentas cerradas",
   "idLabel": "ID: ",
@@ -609,14 +617,14 @@
   "installAndRestart": "Instalar y reiniciar",
   "installAppMenuItem": "Instalar aplicación...",
   "installOllamaNow": "Instalar Ollama ahora",
-  "interest": "Interes",
+  "interest": "Interés",
   "@interest": {
     "description": "REVIEWED"
   },
-  "investment": "Inversion",
+  "investment": "Inversión",
   "investments": "Inversiones",
-  "investmentTransaction": "Transaccion de inversion",
-  "investmentType": "Tipo de inversion",
+  "investmentTransaction": "Transacción de inversión",
+  "investmentType": "Tipo de inversión",
   "item": "Elemento",
   "items": "Elementos",
   "keepAllTransactionsToTheirCurrentCategories": "Mantener todas las transacciones en sus categorías actuales",
@@ -625,7 +633,7 @@
   "@languageEnglish": {
     "description": "REVIEWED"
   },
-  "languageFrench": "Francais",
+  "languageFrench": "Français",
   "@languageFrench": {
     "description": "REVIEWED"
   },
@@ -643,23 +651,23 @@
     "description": "REVIEWED"
   },
   "list": "Lista",
-  "loanPayment": "Pago de prestamo",
-  "loss": "Perdida",
+  "loanPayment": "Pago de préstamo",
+  "loss": "Pérdida",
   "@loss": {
     "description": "REVIEWED"
   },
-  "magicWand": "Varita magica",
+  "magicWand": "Varita mágica",
   "maintenance": "Mantenimiento",
   "@maintenance": {
     "description": "REVIEWED"
   },
-  "management": "Gestion",
+  "management": "Gestión",
   "@management": {
     "description": "REVIEWED"
   },
   "manageTheExpensesAndRentalIncomeOfProperties": "Gestiona los gastos e ingresos de alquiler de propiedades.",
   "manualBulkTextInput": "Entrada manual de texto masivo",
-  "manualBulkTextInputDescription": "Consulta tus estados en linea, luego copia y pega texto o usa OCR para extraer [Fechas | Memos | Montos].",
+  "manualBulkTextInputDescription": "Consulta tus estados en línea, luego copia y pega texto o usa OCR para extraer [Fechas | Memos | Montos].",
   "marketPrice": "Precio de mercado",
   "matchingTransaction": "Transacciones coincidentes encontradas",
   "maxLabel": "Máx: ",
@@ -674,7 +682,7 @@
       }
     }
   },
-  "mergeTransactionsIntoCategory": "Usa esta opcion para combinar transacciones de \"{from}\" en \"{to}\".",
+  "mergeTransactionsIntoCategory": "Usa esta opción para combinar transacciones de \"{from}\" en \"{to}\".",
   "@mergeTransactionsIntoCategory": {
     "placeholders": {
       "from": {
@@ -694,8 +702,8 @@
   },
   "monthlyActual": "Real mensual",
   "monthlyBudgeted": "Presupuestado mensual",
-  "moveCategory": "Mover categoria",
-  "moveCategoryAsChild": "Usa esta opcion para mover \"{from}\" como categoria hija de \"{to}\".",
+  "moveCategory": "Mover categoría",
+  "moveCategoryAsChild": "Usa esta opción para mover \"{from}\" como categoría hija de \"{to}\".",
   "@moveCategoryAsChild": {
     "placeholders": {
       "from": {
@@ -706,7 +714,7 @@
       }
     }
   },
-  "multipleSelectionCount": "Seleccion multiple.({count})",
+  "multipleSelectionCount": "Selección múltiple.({count})",
   "@multipleSelectionCount": {
     "placeholders": {
       "count": {
@@ -790,7 +798,7 @@
       }
     }
   },
-  "noHistoryInformationAboutSymbol": "No hay informacion historica sobre \"{symbol}\"",
+  "noHistoryInformationAboutSymbol": "No hay información histórica sobre \"{symbol}\"",
   "@noHistoryInformationAboutSymbol": {
     "placeholders": {
       "symbol": {
@@ -798,6 +806,7 @@
       }
     }
   },
+  "noImageFoundInClipboard": "No hay ninguna imagen en el portapapeles.",
   "noItems": "Sin elementos",
   "noItemSelected": "Ningún elemento seleccionado.",
   "noItemsToDelete": "No hay elementos para eliminar",
@@ -811,7 +820,7 @@
   },
   "noMatchingAliases": "Ningún alias coincide con las transacciones seleccionadas",
   "noMatchingTransactions": "No hay transacciones coincidentes",
-  "noNeedToMergeCategoryToItself": "No es necesario combinar una categoria consigo misma, selecciona una categoria diferente.",
+  "noNeedToMergeCategoryToItself": "No es necesario combinar una categoría consigo misma, selecciona una categoría diferente.",
   "@noNeedToMergeCategoryToItself": {
     "description": "REVIEWED"
   },
@@ -867,7 +876,7 @@
     "description": "REVIEWED"
   },
   "pickAccountToImportTo": "Elige cuenta para importar",
-  "pickDifferentCategoryThan": "Elige una categoria diferente de \"{category}\".",
+  "pickDifferentCategoryThan": "Elige una categoría diferente de \"{category}\".",
   "@pickDifferentCategoryThan": {
     "placeholders": {
       "category": {
@@ -894,8 +903,8 @@
   "@platformMacos": {
     "description": "REVIEWED"
   },
-  "platformMobileApp": "Aplicacion movil.",
-  "platformRunOnAnyOsWithMostBrowsers": "Funciona en cualquier SO con la mayoria de navegadores.",
+  "platformMobileApp": "Aplicación móvil.",
+  "platformRunOnAnyOsWithMostBrowsers": "Funciona en cualquier SO con la mayoría de navegadores.",
   "platformWebBrowser": "Navegador web",
   "platformWindows": "Windows",
   "@platformWindows": {
@@ -912,7 +921,7 @@
   "preview": "Vista previa",
   "price": "Precio",
   "privacyPolicy": "Política de privacidad",
-  "privacyPolicyMarkdown": "# Politica de privacidad de la aplicacion fMoney\n\n## 1. No se recopila informacion:\nfMoney no recopila ninguna informacion personal de sus usuarios. No requerimos que los usuarios proporcionen datos personales como nombre, direccion de correo electronico u otra informacion identificativa.\n\n## 2. Uso de la informacion:\nComo no recopilamos informacion personal, no usamos ni compartimos informacion sobre nuestros usuarios.\n\n## 3. No se registran datos:\nfMoney no registra ningun dato de sus usuarios.\n\n## 4. Contacto:\nSi tienes preguntas o sugerencias sobre nuestra politica de privacidad, no dudes en contactarnos en questions@vteam.com.\n\n_________________\n\n\nAl usar fMoney, aceptas esta politica de privacidad. Si no estas de acuerdo con esta politica, no utilices nuestra aplicacion. El uso continuado de la aplicacion despues de publicar cambios en esta politica se considerara como aceptacion de dichos cambios.\n",
+  "privacyPolicyMarkdown": "# Política de privacidad de la aplicación fMoney\n\n## 1. No se recopila información:\nfMoney no recopila ninguna información personal de sus usuarios. No requerimos que los usuarios proporcionen datos personales como nombre, dirección de correo electrónico u otra información identificativa.\n\n## 2. Uso de la información:\nComo no recopilamos información personal, no usamos ni compartimos información sobre nuestros usuarios.\n\n## 3. No se registran datos:\nfMoney no registra ningún dato de sus usuarios.\n\n## 4. Contacto:\nSi tienes preguntas o sugerencias sobre nuestra política de privacidad, no dudes en contactarnos en questions@vteam.com.\n\n_________________\n\n\nAl usar fMoney, aceptas esta política de privacidad. Si no estás de acuerdo con esta política, no utilices nuestra aplicación. El uso continuado de la aplicación después de publicar cambios en esta política se considerará como aceptación de dichos cambios.\n",
   "profit": "Ganancia",
   "@profit": {
     "description": "REVIEWED"
@@ -935,10 +944,12 @@
     "description": "REVIEWED"
   },
   "readLess": "Leer menos",
-  "readMore": "Leer mas",
+  "readMore": "Leer más",
   "rebalanceMenuItem": "Reequilibrar...",
   "receiver": "Receptor",
+  "recentFiles": "Archivos recientes",
   "reconciledBalance": "Saldo conciliado",
+  "reconciledStatusLocked": "El estado de una transacción conciliada no se puede cambiar.",
   "reconciledTransactionsCount": "{count} transacciones conciliadas",
   "@reconciledTransactionsCount": {
     "placeholders": {
@@ -977,13 +988,13 @@
     "description": "REVIEWED"
   },
   "save": "Guardar",
-  "saveAs": "Guardar como…",
+  "saveAs": "Guardar como...",
   "saveToCsv": "Guardar en CSV",
   "saveToSql": "Guardar en SQL",
   "savingLabel": "Ahorro",
   "searchForPayee": "Buscar beneficiario",
   "searchingTransferMatches": "Buscando coincidencias de transferencias...",
-  "securitySymbolInvalid": "El simbolo \"{symbol}\" no es valido",
+  "securitySymbolInvalid": "El símbolo \"{symbol}\" no es válido",
   "@securitySymbolInvalid": {
     "placeholders": {
       "symbol": {
@@ -1000,11 +1011,13 @@
     }
   },
   "selectARentalPropertyToSeeItsPL": "Selecciona una propiedad de alquiler para ver su P&L",
-  "selectCategory": "Seleccionar una categoria",
+  "selectCategory": "Seleccionar una categoría",
   "selectColumn": "Seleccionar columna",
+  "selectDate": "Seleccionar fecha",
   "selectHeaderRow": "Seleccionar fila de encabezado",
   "selectTheRowThatContainsTheColumnHeadersAutomaticallySelectedBasedOnContent": "Selecciona la fila que contiene los encabezados de columna (seleccionada automáticamente según el contenido):",
-  "selectValidAccounts": "Selecciona cuentas validas.",
+  "selectValidAccounts": "Selecciona cuentas válidas.",
+  "send": "Enviar",
   "sender": "Emisor",
   "setApiKey": "Establecer clave API",
   "settings": "Configuración",
@@ -1050,7 +1063,9 @@
       }
     }
   },
+  "showList": "Mostrar lista",
   "showOneRowPerPayee": "Mostrar una fila por beneficiario",
+  "showPayeeTransactions": "Mostrar las transacciones de este beneficiario",
   "sidePanelExpandCollapseTooltip": "Expandir/contraer panel",
   "skippingDuplicate": " Omitiendo duplicado ",
   "smallScreenContentGoesHere": "El contenido de pantalla pequeña va aquí",
@@ -1069,21 +1084,23 @@
   "splits": "Desdoblamientos",
   "start": "Comenzar",
   "statementDate": "Fecha del extracto",
-  "stock": "Accion",
+  "stock": "Acción",
   "stocks": "Acciones",
   "stocksTrackingDescription": "Seguimiento de acciones.",
+  "stop": "Detener",
   "success": "Éxito",
   "suggestion": "Sugerencia",
   "@suggestion": {
     "description": "REVIEWED"
   },
-  "symbol": "Simbolo",
+  "switchView": "Cambiar de vista",
+  "symbol": "Símbolo",
   "taxes": "Impuestos",
   "@taxes": {
     "description": "REVIEWED"
   },
   "teachingCancelled": "Entrenamiento cancelado.",
-  "teachingFailedPartially": "El entrenamiento fallo parcialmente; es posible que algunas cuentas no se hayan aprendido.",
+  "teachingFailedPartially": "El entrenamiento falló parcialmente; es posible que algunas cuentas no se hayan aprendido.",
   "themeColorBlue": "Azul",
   "themeColorGreen": "Verde",
   "themeColorOrange": "Naranja",
@@ -1095,7 +1112,7 @@
   "themeColorTeal": "Verde azulado",
   "themeColorYellow": "Amarillo",
   "thinking": "Pensando...",
-  "timeline": "Linea de tiempo",
+  "timeline": "Línea de tiempo",
   "@timeline": {
     "description": "REVIEWED"
   },
@@ -1115,9 +1132,9 @@
   "@total": {
     "description": "REVIEWED"
   },
-  "totalTransactionAmount": "Monto total de la transaccion",
+  "totalTransactionAmount": "Monto total de la transacción",
   "trackYourStockPortfolioDescription": "Sigue tu cartera de acciones.",
-  "transaction": "Transaccion",
+  "transaction": "Transacción",
   "transactions": "Transacciones",
   "@transactions": {
     "description": "REVIEWED"
@@ -1165,8 +1182,8 @@
   "transfer": "Transferencia",
   "transfers": "Transferencias",
   "transfersBetweenAccountsDescription": "Transferencias entre cuentas.",
-  "transferScanPaused": "Busqueda de transferencias en pausa",
-  "transferScanReady": "Inicia la busqueda de transferencias cuando estes listo",
+  "transferScanPaused": "Búsqueda de transferencias en pausa",
+  "transferScanReady": "Inicia la búsqueda de transferencias cuando estés listo",
   "transferScanSummary": "Se encontraron {candidates} posibles transferencias en {accounts} transacciones",
   "@transferScanSummary": {
     "placeholders": {
@@ -1206,6 +1223,7 @@
       }
     }
   },
+  "unsupportedFileType": "Tipo de archivo no compatible: {fileType}",
   "updateAvailableMessage": "fMoney {version} está disponible (versión actual: {currentVersion}).",
   "@updateAvailableMessage": {
     "placeholders": {
@@ -1230,7 +1248,7 @@
   "useDemoData": "Usar datos de demostración",
   "value": "Valor",
   "versionInformation": "Información de Versión",
-  "versionLabel": "Version de la app:",
+  "versionLabel": "Versión de la app:",
   "viewClosedAccounts": "Ver cuentas cerradas",
   "viewLicenses": "Ver Licencias",
   "viewMessageDetails": "Ver detalles del mensaje",
@@ -1238,11 +1256,11 @@
   "warning": "Advertencia",
   "welcomeToFmoney": "Bienvenido a fMoney",
   "welcomeToYourAiAccountant": "Bienvenido a tu contador con IA",
-  "whoIsGettingYourMoney": "Quien recibe tu dinero.",
+  "whoIsGettingYourMoney": "Quién recibe tu dinero.",
   "xlsxFileContainsNoDataRows": "El archivo XLSX no contiene filas de datos.",
   "xlsxFileContainsNoValidData": "El archivo XLSX no contiene datos válidos.",
   "xlsxImportCancelled": "Importación XLSX cancelada.",
-  "year": "Ano",
+  "year": "Año",
   "@year": {
     "description": "REVIEWED"
   },

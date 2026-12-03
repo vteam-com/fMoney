@@ -4,12 +4,6 @@ abstract class SharedDomainStrings {
   SharedDomainStrings._();
 
   /// Domain string token.
-  static const String domainString001 = ' Dangling transfers have been found';
-
-  /// Domain string token.
-  static const String domainString002 = ' categories';
-
-  /// Domain string token.
   static const String domainString003 = ' days';
 
   /// Domain string token.
@@ -119,9 +113,6 @@ abstract class SharedDomainStrings {
 
   /// Domain string token.
   static const String domainString042 = 'Currency';
-
-  /// Domain string token.
-  static const String domainString043 = 'Dangling Transfers';
 
   /// Domain string token.
   static const String domainString044 = 'Date';
@@ -314,9 +305,6 @@ abstract class SharedDomainStrings {
 
   /// Domain string token.
   static const String domainString113 = 'Ratio';
-
-  /// Domain string token.
-  static const String domainString114 = 'Reconcile Transaction Status are prevented from changed.';
 
   /// Domain string token.
   static const String domainString115 = 'ReconcileWarning';

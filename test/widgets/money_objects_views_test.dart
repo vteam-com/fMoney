@@ -51,7 +51,8 @@ String _newItemTitle(String itemKey) =>
     AppL10n.tr(AppTranslationKeys.newItemLabel, params: <String, String>{'item': AppL10n.tr(itemKey)});
 
 /// Returns the message of an empty details box titled by [titleKey].
-String _noItems(String titleKey) => '${AppL10n.tr(AppTranslationKeys.noItems)} ${AppL10n.tr(titleKey)}';
+String _noItems(String titleKey) =>
+    AppL10n.tr(AppTranslationKeys.emptyListMessage, params: <String, String>{'items': AppL10n.tr(titleKey)});
 
 void main() {
   late AppServices services;

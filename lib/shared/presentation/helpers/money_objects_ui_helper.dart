@@ -16,7 +16,7 @@ Widget buildCenterMessageForEmptyListUi({
 }) {
   return CenterMessage(
     key: key,
-    message: '${AppL10n.tr(AppTranslationKeys.noItems)} $classNamePlural',
+    message: AppL10n.tr(AppTranslationKeys.emptyListMessage, params: <String, String>{'items': classNamePlural}),
   );
 }
 
@@ -47,7 +47,7 @@ Widget buildCenterMessageForEmptyListDueToFiltersUi({
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             TextTitle(
-              '${AppL10n.tr(AppTranslationKeys.noItems)} $classNamePlural ${AppL10n.tr(AppTranslationKeys.filter)}:',
+              AppL10n.tr(AppTranslationKeys.emptyListDueToFilters, params: <String, String>{'items': classNamePlural}),
             ),
             gapLarge(),
             SelectableText(activeFilterValues.join('\n')),

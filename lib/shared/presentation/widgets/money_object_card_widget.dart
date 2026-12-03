@@ -105,7 +105,9 @@ Widget buildAdaptiveBox({
     footer: footer,
     padding: SizeForPadding.huge,
     child: count == 0
-        ? CenterMessage(message: '${AppL10n.tr(AppTranslationKeys.noItems)} $title')
+        ? CenterMessage(
+            message: AppL10n.tr(AppTranslationKeys.emptyListMessage, params: <String, String>{'items': title}),
+          )
         : ListView.separated(
             itemCount: count,
             itemBuilder: itemBuilder,

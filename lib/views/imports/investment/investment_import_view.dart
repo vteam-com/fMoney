@@ -98,6 +98,7 @@ List<Widget> _buildInvestmentActionButtons(
         Data().updateAll();
         Navigator.of(context).pop(false);
       },
+      isPrimary: true,
     ),
   ];
   return actionButtons;

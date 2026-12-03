@@ -1,6 +1,7 @@
+import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
-import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_full_screen.dart';
@@ -95,24 +96,27 @@ class MyAlertDialog extends StatelessWidget {
 }
 
 /// Shows a responsive dialog with adaptive sizing and optional actions; completes when it closes.
+///
+/// A close button captioned [captionForClose] (default: localized "Close") is added unless [showCloseButton] is false.
 Future<void> adaptiveScreenSizeDialog({
   required BuildContext context,
   String title = '',
   required Widget child,
   List<Widget>? actionButtons,
-  String? captionForClose = SharedStrings.labelClose,
+  bool showCloseButton = true,
+  String? captionForClose,
 }) {
   actionButtons ??= <Widget>[];
 
   // in modal always offer a close button
-  if (captionForClose != null) {
+  if (showCloseButton) {
     // Cancel and close are inserted on the left side of other buttons
     // so place it first on the list
     actionButtons.insert(
       _actionButtonInsertIndex,
       DialogActionButton(
         key: Constants.keyButtonCancel,
-        text: captionForClose,
+        text: captionForClose ?? AppL10n.tr(AppTranslationKeys.close),
         onPressed: () {
           Navigator.of(context).pop(false);
         },

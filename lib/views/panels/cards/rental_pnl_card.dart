@@ -42,6 +42,7 @@ class RentalPnLCard extends StatelessWidget {
                 copyToClipboardAndInformUser(context, pnl.toString());
               },
               iconSize: SizeForIcon.small,
+              tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
               icon: const Icon(Icons.copy),
             ),
           ],

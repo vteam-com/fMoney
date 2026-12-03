@@ -31,6 +31,7 @@ Future<UnsavedChangesChoice> showUnsavedChangesDialog(BuildContext context, int 
             text: AppL10n.tr(AppTranslationKeys.save),
             icon: Icons.save,
             onPressed: () => close(UnsavedChangesChoice.save),
+            isPrimary: true,
           ),
         ],
         child: Text(

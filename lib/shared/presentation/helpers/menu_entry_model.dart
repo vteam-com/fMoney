@@ -218,7 +218,12 @@ class MenuEntry {
         if (await canLaunchUrl(urlWebSite)) {
           await launchUrl(urlWebSite);
         } else {
-          SnackBarService.displayError(message: '${SharedStrings.messageCouldNotLaunch}$urlWebSite');
+          SnackBarService.displayError(
+            message: AppL10n.tr(
+              AppTranslationKeys.couldNotOpenUrl,
+              params: <String, String>{'url': urlWebSite.toString()},
+            ),
+          );
         }
       },
     );
@@ -239,12 +244,12 @@ FieldFilter transactionsOfCategoriesFilter(List<String> categoryNames) {
   return FieldFilter(fieldName: columnIdCategory, strings: categoryNames);
 }
 
-/// Builds a menu button with a dropdown of menu items.
+/// Builds a menu button with a dropdown of menu items; [tooltip] defaults to the localized "Switch view".
 Widget buildMenuButton(
   BuildContext context,
   List<MenuEntry> menuItems, {
   IconData icon = Icons.more_horiz,
-  String tooltip = SharedStrings.labelSwitchView,
+  String? tooltip,
 }) {
   final List<PopupMenuItem<int>> list = <PopupMenuItem<int>>[];
   for (int i = 0; i < menuItems.length; i++) {
@@ -265,7 +270,7 @@ Widget buildMenuButton(
   return myPopupMenuIconButton(
     context: context,
     icon: icon,
-    tooltip: tooltip,
+    tooltip: tooltip ?? AppL10n.tr(AppTranslationKeys.switchView),
     list: list,
     onSelected: (int index) {
       menuItems[index].onPressed();
@@ -282,6 +287,6 @@ Widget buildJumpToButton(
     context,
     listOfViewToJumpTo,
     icon: Icons.open_in_new_outlined,
-    tooltip: SharedStrings.labelSwitchView,
+    tooltip: AppL10n.tr(AppTranslationKeys.switchView),
   );
 }

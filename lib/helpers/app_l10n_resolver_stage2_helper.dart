@@ -6,6 +6,22 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 2; returns [key] when unknown.
 String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.moveCategoryAsChild:
+      return l10n.moveCategoryAsChild(p['from'] ?? '', p['to'] ?? '');
+    case AppTranslationKeys.multipleSelectionCount:
+      return l10n.multipleSelectionCount(p['count'] ?? '');
+    case AppTranslationKeys.mutationAdded:
+      return l10n.mutationAdded;
+    case AppTranslationKeys.mutationDeleted:
+      return l10n.mutationDeleted;
+    case AppTranslationKeys.mutationModified:
+      return l10n.mutationModified;
+    case AppTranslationKeys.navAccounts:
+      return l10n.navAccounts;
+    case AppTranslationKeys.navAccountsTooltip:
+      return l10n.navAccountsTooltip;
+    case AppTranslationKeys.navAiAssistantTooltip:
+      return l10n.navAiAssistantTooltip;
     case AppTranslationKeys.navAliases:
       return l10n.navAliases;
     case AppTranslationKeys.navAliasesTooltip:
@@ -82,6 +98,8 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.noFieldsFoundForItem(p['item'] ?? '');
     case AppTranslationKeys.noHistoryInformationAboutSymbol:
       return l10n.noHistoryInformationAboutSymbol(p['symbol'] ?? '');
+    case AppTranslationKeys.noImageFoundInClipboard:
+      return l10n.noImageFoundInClipboard;
     case AppTranslationKeys.noItems:
       return l10n.noItems;
     case AppTranslationKeys.noItemSelected:
@@ -220,8 +238,12 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.rebalanceMenuItem;
     case AppTranslationKeys.receiver:
       return l10n.receiver;
+    case AppTranslationKeys.recentFiles:
+      return l10n.recentFiles;
     case AppTranslationKeys.reconciledBalance:
       return l10n.reconciledBalance;
+    case AppTranslationKeys.reconciledStatusLocked:
+      return l10n.reconciledStatusLocked;
     case AppTranslationKeys.reconciledTransactionsCount:
       return l10n.reconciledTransactionsCount(p['count'] ?? '');
     case AppTranslationKeys.reconcileInstructions:
@@ -280,12 +302,16 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.selectCategory;
     case AppTranslationKeys.selectColumn:
       return l10n.selectColumn;
+    case AppTranslationKeys.selectDate:
+      return l10n.selectDate;
     case AppTranslationKeys.selectHeaderRow:
       return l10n.selectHeaderRow;
     case AppTranslationKeys.selectTheRowThatContainsTheColumnHeadersAutomaticallySelectedBasedOnContent:
       return l10n.selectTheRowThatContainsTheColumnHeadersAutomaticallySelectedBasedOnContent;
     case AppTranslationKeys.selectValidAccounts:
       return l10n.selectValidAccounts;
+    case AppTranslationKeys.send:
+      return l10n.send;
     case AppTranslationKeys.sender:
       return l10n.sender;
     case AppTranslationKeys.setApiKey:
@@ -318,8 +344,12 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.showingFirstMaxrowsOfRowcountEligibleRows(p['maxRows'] ?? '', p['rowCount'] ?? '');
     case AppTranslationKeys.showingRowcountEligibleRowsExcludedRowsWith3Columns:
       return l10n.showingRowcountEligibleRowsExcludedRowsWith3Columns(p['rowCount'] ?? '');
+    case AppTranslationKeys.showList:
+      return l10n.showList;
     case AppTranslationKeys.showOneRowPerPayee:
       return l10n.showOneRowPerPayee;
+    case AppTranslationKeys.showPayeeTransactions:
+      return l10n.showPayeeTransactions;
     case AppTranslationKeys.sidePanelExpandCollapseTooltip:
       return l10n.sidePanelExpandCollapseTooltip;
     case AppTranslationKeys.skippingDuplicate:
@@ -342,10 +372,14 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.stocks;
     case AppTranslationKeys.stocksTrackingDescription:
       return l10n.stocksTrackingDescription;
+    case AppTranslationKeys.stop:
+      return l10n.stop;
     case AppTranslationKeys.success:
       return l10n.success;
     case AppTranslationKeys.suggestion:
       return l10n.suggestion;
+    case AppTranslationKeys.switchView:
+      return l10n.switchView;
     case AppTranslationKeys.symbol:
       return l10n.symbol;
     case AppTranslationKeys.taxes:
@@ -430,6 +464,8 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.unsavedChangesMessage(p['count'] ?? '');
     case AppTranslationKeys.unselectAllCount:
       return l10n.unselectAllCount(p['count'] ?? '');
+    case AppTranslationKeys.unsupportedFileType:
+      return l10n.unsupportedFileType(p['fileType'] ?? '');
     case AppTranslationKeys.updateAvailableMessage:
       return l10n.updateAvailableMessage(p['version'] ?? '', p['currentVersion'] ?? '');
     case AppTranslationKeys.updateCannotInstallHere:

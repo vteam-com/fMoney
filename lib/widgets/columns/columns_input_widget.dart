@@ -134,7 +134,11 @@ class _InputByColumnsOrFreeStyleState extends State<InputByColumnsOrFreeStyle> {
     return Center(
       child: InputValues(
         key: const Key('key_input_value'),
-        title: SharedStrings.labelDateDescriptionAmount,
+        title: <String>[
+          AppL10n.tr(AppTranslationKeys.date),
+          AppL10n.tr(AppTranslationKeys.description),
+          AppL10n.tr(AppTranslationKeys.amount),
+        ].join('; '),
         controller: _controllerSingleColumn,
         allowedCharacters: _dateAllowedCharacters,
         expectAmountAsInputValues: false,

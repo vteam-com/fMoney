@@ -1,8 +1,8 @@
 import 'package:flutter_markdown/flutter_markdown.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
@@ -28,20 +28,21 @@ Future<void> showTextInputDialog({
       return MyAlertDialog(
         title: title,
         actions: <Widget>[
-          TextButton(
+          DialogActionButton(
+            text: AppL10n.tr(AppTranslationKeys.cancel),
             onPressed: () {
               Navigator.pop(context);
               onCancel?.call();
             },
-            child: Text(AppL10n.tr(AppTranslationKeys.cancel)),
           ),
-          ElevatedButton(
+          DialogActionButton(
+            text: AppL10n.tr(AppTranslationKeys.continueLabel),
             onPressed: () {
               final String text = textEditingController.text;
               Navigator.pop(context);
               onContinue(text);
             },
-            child: Text(AppL10n.tr(AppTranslationKeys.continueLabel)),
+            isPrimary: true,
           ),
         ],
         child: SizedBox(
@@ -67,7 +68,7 @@ Future<void> showTextInputDialog({
                 child: MyTextInput(
                   key: const Key('key_single_input_dialog'),
                   controller: textEditingController,
-                  hintText: '${SharedStrings.enterPrefix}$title',
+                  hintText: AppL10n.tr(AppTranslationKeys.enterValueFor, params: <String, String>{'name': title}),
                 ),
               ),
             ],

@@ -36,7 +36,7 @@ void showMergePayee<T extends MergeableItem>(
         'count': getIntAsText(transactions.length),
       },
     ),
-    captionForClose: null, // this will hide the close button
+    showCloseButton: false,
     child: MergeTransactionsDialog<T>(
       currentPayee: payee,
       transactions: transactions.toList(),
@@ -132,6 +132,7 @@ class _MergeTransactionsDialogState<T extends MergeableItem> extends State<Merge
                   );
                   Navigator.pop(context);
                 },
+                isPrimary: true,
               ),
           ]),
         ],

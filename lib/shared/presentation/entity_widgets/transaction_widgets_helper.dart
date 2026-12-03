@@ -120,7 +120,7 @@ Widget transactionBuildStatusButtonToggle(dynamic transaction) {
     onPressed: () {
       if (transaction.fieldStatus.value == TransactionStatus.reconciled) {
         SnackBarService.displayWarning(
-          message: SharedDomainStrings.domainString114,
+          message: AppL10n.tr(AppTranslationKeys.reconciledStatusLocked),
         );
         return;
       }
@@ -196,7 +196,7 @@ Widget transactionBuildCategoryCellWidget(Transaction transaction) {
         ? (BuildContext context) {
             transaction.possibleMatchingCategoryId = _transactionUnsetId;
             showPopupSelection(
-              title: SharedDomainStrings.domainString029,
+              title: AppL10n.tr(AppTranslationKeys.category),
               context: context,
               items: DataAbstract.instance.getCategoriesAsStrings(),
               selectedItem: '',

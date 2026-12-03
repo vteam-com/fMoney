@@ -1,6 +1,8 @@
 import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
+import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
@@ -103,7 +105,10 @@ class Payee extends DataObject {
     if (categories.length == _doubleCategoryCount) {
       return categories.join('; ');
     }
-    return '${getIntAsText(categories.length)}${SharedDomainStrings.domainString002}';
+    return AppL10n.tr(
+      AppTranslationKeys.categoriesCount,
+      params: <String, String>{'count': getIntAsText(categories.length)},
+    );
   }
 
   /// Returns the name of the [Payee] object, or an empty string if the [Payee] is null.

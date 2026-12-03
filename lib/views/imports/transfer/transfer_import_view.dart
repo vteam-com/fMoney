@@ -84,6 +84,7 @@ List<Widget> _buildTransferActionButtons(
           Navigator.of(context).pop(false);
         }
       },
+      isPrimary: true,
     ),
   ];
   return actionButtons;

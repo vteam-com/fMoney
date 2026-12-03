@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/widgets/pickers/picker_panel.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
 
@@ -141,6 +143,7 @@ class _PickerEditBoxState extends State<PickerEditBox> {
       onPressed: () {
         widget.onAddNew?.call(_textController.text.trim());
       },
+      tooltip: AppL10n.tr(AppTranslationKeys.add),
       icon: const Icon(Icons.add_circle_outline),
     );
   }
@@ -149,6 +152,7 @@ class _PickerEditBoxState extends State<PickerEditBox> {
   Widget _buildDropDownButton() {
     return IconButton(
       key: const Key('key_dropdown'),
+      tooltip: AppL10n.tr(AppTranslationKeys.showList),
       onPressed: () {
         showPopupSelection(
           title: widget.title,

@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_source_model.dart';
+import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/file_systems_service.dart';
-import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/widgets/pickers/picker_panel.dart';
@@ -49,7 +50,7 @@ class MruDropdown extends StatelessWidget {
                 onTap: () {
                   showPopupSelection(
                     context: context,
-                    title: SharedStrings.labelRecentFiles,
+                    title: AppL10n.tr(AppTranslationKeys.recentFiles),
                     showLetterPicker: false,
                     tokenTextStyle: tokenStyle,
                     rightAligned: true,

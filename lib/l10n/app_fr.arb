@@ -1,6 +1,6 @@
 {
   "about": "À propos",
-  "aboutMenuItem": "A propos...",
+  "aboutMenuItem": "À propos...",
   "account": "Compte",
   "accountNames": "Noms des comptes",
   "accounts": "Comptes",
@@ -13,8 +13,8 @@
   "addInvestmentTransaction": "Ajouter une transaction d'investissement",
   "addNewAccount": "Ajouter un nouveau compte",
   "addNewAlias": "Ajouter un nouvel alias",
-  "addNewCategory": "Ajouter une nouvelle categorie",
-  "addNewEvent": "Ajouter un nouvel evenement",
+  "addNewCategory": "Ajouter une nouvelle catégorie",
+  "addNewEvent": "Ajouter un nouvel événement",
   "addNewTransactions": "Ajouter de nouvelles transactions",
   "addTransactionBetweenTwoAccounts": "Ajouter une transaction entre deux comptes.",
   "addTransactionsMenuItem": "Ajouter des transactions...",
@@ -25,7 +25,7 @@
   "aiChangeSetCategory": "Mettre la catégorie « {category} » sur ces transactions ({count}) :",
   "aiConfirmChangePendingNote": "Rien n'est enregistré : le changement reste en attente jusqu'à ce que vous enregistriez, et vous pouvez encore l'annuler.",
   "aiConfirmChangeTitle": "Appliquer le changement de l'IA ?",
-  "aiDropPdfFileOnly": "Veuillez deposer un fichier PDF.",
+  "aiDropPdfFileOnly": "Veuillez déposer un fichier PDF.",
   "aiLearnedAboutAccountsAndTransactions": "L'IA a appris {count} comptes et leurs transactions.",
   "@aiLearnedAboutAccountsAndTransactions": {
     "placeholders": {
@@ -43,14 +43,14 @@
       }
     }
   },
-  "aiNoMatchingAccountFound": "Aucun compte correspondant trouve. Selectionnez un compte pour continuer.",
+  "aiNoMatchingAccountFound": "Aucun compte correspondant trouvé. Sélectionnez un compte pour continuer.",
   "aiNoOpenAccountsAvailableForImport": "Aucun compte ouvert n'est disponible pour l'importation.",
-  "aiPdfNotBankStatement": "Aucune transaction de releve bancaire n'a ete detectee dans ce PDF.",
-  "aiReadingPdfStatement": "Lecture du releve PDF...",
+  "aiPdfNotBankStatement": "Aucune transaction de relevé bancaire n'a été détectée dans ce PDF.",
+  "aiReadingPdfStatement": "Lecture du relevé PDF...",
   "aiShowFoundTransactions": "Afficher les {count} transactions trouvées",
-  "aiStatementAccountFoundLabel": "Compte trouve",
-  "aiStatementAccountNotFoundSelectDestinationAccount": "n'a pas ete trouve dans vos comptes. Veuillez selectionner le compte de destination.",
-  "aiStatementBalance": "Solde du releve",
+  "aiStatementAccountFoundLabel": "Compte trouvé",
+  "aiStatementAccountNotFoundSelectDestinationAccount": "n'a pas été trouvé dans vos comptes. Veuillez sélectionner le compte de destination.",
+  "aiStatementBalance": "Solde du relevé",
   "aiUnableToReadPdf": "Impossible de lire ce fichier PDF.",
   "alias": "Surnom",
   "aliases": "Alias",
@@ -210,13 +210,13 @@
   "@allTime": {
     "description": "REVIEWED"
   },
-  "allYourMajorLifeEventsDescription": "Tous vos evenements de vie majeurs",
+  "allYourMajorLifeEventsDescription": "Tous vos événements de vie majeurs",
   "amount": "Montant",
   "amountIsMatching": "Le montant correspond",
-  "amountIsOffBy": "Le montant differe de",
-  "amountPerUnit": "Montant par unite",
-  "analyzeSpending": "Analyser les depenses",
-  "appCopyright": "© 2024 fMoney Team. Tous droits reserves.",
+  "amountIsOffBy": "Le montant diffère de",
+  "amountPerUnit": "Montant par unité",
+  "analyzeSpending": "Analyser les dépenses",
+  "appCopyright": "© 2024 fMoney Team. Tous droits réservés.",
   "appDescription": "Application gratuite de gestion financière personnelle Flutter open-source",
   "append": "Ajouter",
   "appIsUpToDate": "fMoney est à jour (version {version}).",
@@ -234,11 +234,11 @@
   "@appName": {
     "description": "REVIEWED"
   },
-  "approveCategory": "Approuver la categorie",
+  "approveCategory": "Approuver la catégorie",
   "appTitle": "fMoney par VTeam",
   "assets": "Actifs",
   "availableOn": "Disponible sur",
-  "averageCost": "Cout moyen",
+  "averageCost": "Coût moyen",
   "averages": "Moyennes",
   "@averages": {
     "description": "REVIEWED"
@@ -247,20 +247,20 @@
   "badDateFormat": "Format de date invalide",
   "bankaccounts": "Comptes bancaires",
   "banks": "Banques",
-  "begin": "Debut",
+  "begin": "Début",
   "budget": "Budget",
   "@budget": {
     "description": "REVIEWED"
   },
-  "budgetAccuracyActualZero": "Le montant reel est zero. Impossible de calculer des pourcentages.",
+  "budgetAccuracyActualZero": "Le montant réel est zéro. Impossible de calculer des pourcentages.",
   "@budgetAccuracyActualZero": {
     "description": "REVIEWED"
   },
-  "budgetAccuracyBothZero": "Les montants budgete et reel sont tous deux a zero. La precision est indefinie.",
+  "budgetAccuracyBothZero": "Les montants budgété et réel sont tous deux à zéro. La précision est indéfinie.",
   "@budgetAccuracyBothZero": {
     "description": "REVIEWED"
   },
-  "budgetAccuracyPercent": "Precision:    {value}%",
+  "budgetAccuracyPercent": "Précision :    {value}%",
   "@budgetAccuracyPercent": {
     "placeholders": {
       "value": {
@@ -270,7 +270,7 @@
   },
   "budgetedPerMonth": "Budgété/M",
   "budgetedPerYear": "Budgété/A",
-  "budgetVariancePercent": "Variation:    {value}%",
+  "budgetVariancePercent": "Variation :    {value}%",
   "@budgetVariancePercent": {
     "placeholders": {
       "value": {
@@ -278,26 +278,27 @@
       }
     }
   },
-  "budgetVarianceUndefined": "Le montant budgete est zero. La variation est indefinie.",
+  "budgetVarianceUndefined": "Le montant budgété est zéro. La variation est indéfinie.",
   "@budgetVarianceUndefined": {
     "description": "REVIEWED"
   },
-  "buildNumberLabel": "Numero de build :",
+  "buildNumberLabel": "Numéro de build :",
   "buySellDividend": "Achat/Vente/Dividende.",
   "cancel": "Annuler",
-  "cannotMoveCategoryUnderItself": "Impossible de deplacer une categorie sous elle-meme ou sous une de ses sous-categories.",
-  "cash": "Liquidites",
-  "cashFlow": "Flux de tresorerie",
-  "categories": "Categories financieres",
+  "cannotMoveCategoryUnderItself": "Impossible de déplacer une catégorie sous elle-même ou sous une de ses sous-catégories.",
+  "cash": "Liquidités",
+  "cashFlow": "Flux de trésorerie",
+  "categories": "Catégories financières",
+  "categoriesCount": "{count} catégories",
   "categoriesDescription": "Classification de vos transactions d'argent.",
-  "category": "Categorie",
+  "category": "Catégorie",
   "changeCategory": "Changer la catégorie",
   "changePayee": "Changer le bénéficiaire",
   "chart": "Graphique",
   "chartUpperSpacer": "GRAPHIQUE ",
   "chatTruncatedSuffix": "\n(suite...)",
   "checkForUpdatesMenuItem": "Rechercher des mises à jour...",
-  "checkingOllamaStatus": "Verification du statut Ollama...",
+  "checkingOllamaStatus": "Vérification du statut Ollama...",
   "chooseAnOptionToGetStarted": "Choisissez une option pour commencer :",
   "chooseColumns": "Choisir les colonnes",
   "clearConversation": "Effacer la conversation",
@@ -305,9 +306,9 @@
   "clearedBalance": "Solde pointé",
   "clearFilters": "Effacer les filtres",
   "close": "Fermer",
-  "closedLabel": "Ferme",
+  "closedLabel": "Fermé",
   "closeFile": "Fermer le fichier",
-  "closePosition": "Cloturer la position",
+  "closePosition": "Clôturer la position",
   "columnFilterName": "Filtre de colonne ({name})",
   "@columnFilterName": {
     "placeholders": {
@@ -326,14 +327,15 @@
   },
   "confirm": "Confirmer",
   "content": "Contenu :",
-  "contentGoesHere": "Le contenu apparait ici",
+  "contentGoesHere": "Le contenu apparaît ici",
   "continueLabel": "Continuer",
-  "copiedToClipboard": "Copie dans le presse-papiers",
+  "copiedToClipboard": "Copié dans le presse-papiers",
   "copyListToClipboard": "Copier la liste dans le presse-papiers",
   "copyMessage": "Copier le message",
   "copyMessageToClipboard": "Copier le message dans le presse-papiers",
   "copyToClipboard": "Copier dans le presse-papiers",
-  "countSelected": "{count} selectionnes",
+  "couldNotOpenUrl": "Impossible d'ouvrir {url}",
+  "countSelected": "{count} sélectionnés",
   "@countSelected": {
     "placeholders": {
       "count": {
@@ -352,18 +354,20 @@
   "createAlias": "Créer un alias",
   "credit": "Crédit",
   "csvFileEmpty": "Le fichier CSV est vide.",
-  "csvHeadersAreMissingOrEmpty": "Les en-tetes CSV sont manquants ou vides.",
-  "csvImportCancelled": "Import CSV annule.",
-  "dataPreviewFirst5Rows": "Apercu des donnees (5 premieres lignes) :",
+  "csvHeadersAreMissingOrEmpty": "Les en-têtes CSV sont manquants ou vides.",
+  "csvImportCancelled": "Import CSV annulé.",
+  "danglingTransfers": "Transferts orphelins",
+  "danglingTransfersFound": "{count} transferts orphelins ont été trouvés",
+  "dataPreviewFirst5Rows": "Aperçu des données (5 premières lignes) :",
   "date": "Date d'operation",
   "day": "Jour",
   "@day": {
     "description": "REVIEWED"
   },
   "debit": "Débit",
-  "defaultListOfItems": "Liste par defaut des elements",
+  "defaultListOfItems": "Liste par défaut des éléments",
   "delete": "Supprimer",
-  "deleteBlockedByReferences": "Suppression impossible : encore utilise par {count} enregistrement(s).",
+  "deleteBlockedByReferences": "Suppression impossible : encore utilisé par {count} enregistrement(s).",
   "@deleteBlockedByReferences": {
     "placeholders": {
       "count": {
@@ -371,8 +375,8 @@
       }
     }
   },
-  "deleteSelectedItems": "Supprimer les elements selectionnes",
-  "deleteSelectedItemsQuestion": "Voulez-vous vraiment supprimer les {count} {items} selectionnes ?",
+  "deleteSelectedItems": "Supprimer les éléments sélectionnés",
+  "deleteSelectedItemsQuestion": "Voulez-vous vraiment supprimer les {count} {items} sélectionnés ?",
   "@deleteSelectedItemsQuestion": {
     "placeholders": {
       "count": {
@@ -391,8 +395,8 @@
       }
     }
   },
-  "description": "Libelle",
-  "descriptionPayee": "Description/Beneficiaire",
+  "description": "Libellé",
+  "descriptionPayee": "Description/Bénéficiaire",
   "details": "Détails",
   "difference": "Écart",
   "discardChanges": "Ignorer",
@@ -407,10 +411,10 @@
       }
     }
   },
-  "dropFilesHere": "Deposez les fichiers ici",
+  "dropFilesHere": "Déposez les fichiers ici",
   "duplicate": "Dupliquer",
   "edit": "Modifier",
-  "editedElapsed": "Modifie {elapsed}",
+  "editedElapsed": "Modifié {elapsed}",
   "@editedElapsed": {
     "placeholders": {
       "elapsed": {
@@ -418,8 +422,8 @@
       }
     }
   },
-  "editSelectedItems": "Modifier les elements selectionnes",
-  "elapsedElapsed": "Ecoule : {elapsed}",
+  "editSelectedItems": "Modifier les éléments sélectionnés",
+  "elapsedElapsed": "Écoulé : {elapsed}",
   "@elapsedElapsed": {
     "placeholders": {
       "elapsed": {
@@ -427,12 +431,14 @@
       }
     }
   },
+  "emptyListDueToFilters": "Aucun élément de {items} ne correspond à ces filtres :",
+  "emptyListMessage": "Rien à afficher dans {items}",
   "enableBankingApplicationId": "ID de l'application",
   "enableBankingBankName": "Nom de la banque, tel qu'Enable Banking l'affiche (par exemple Activo Bank)",
   "enableBankingChoosePrivateKey": "Choisir le fichier de clé privée (.pem)",
-  "enableBankingConnecting": "Connexion à votre banque…",
+  "enableBankingConnecting": "Connexion à votre banque...",
   "enableBankingCountry": "Code pays de la banque (par exemple PT)",
-  "enableBankingDownloading": "Téléchargement des transactions de votre banque…",
+  "enableBankingDownloading": "Téléchargement des transactions de votre banque...",
   "enableBankingError": "Enable Banking n'a pas pu traiter la demande : {error}",
   "enableBankingNoAccounts": "La banque n'a donné accès à aucun compte. Liez vos comptes à l'application dans le panneau de contrôle Enable Banking, puis réessayez.",
   "enableBankingNoAuthorizationCode": "Cette adresse ne contient pas de code d'autorisation. Copiez l'adresse complète vers laquelle la banque vous a renvoyé.",
@@ -446,7 +452,8 @@
   "enableBankingSettingsHelp": "1. Inscrivez-vous sur [enablebanking.com](https://enablebanking.com/sign-in/) et enregistrez une application **Production**. Conservez le fichier de clé privée (`.pem`) téléchargé.\n2. Ajoutez une URL de redirection à l'application, par exemple `https://localhost/`.\n3. Activez l'application en y liant vos propres comptes bancaires.\n4. Remplissez les champs ci-dessous avec les mêmes valeurs.",
   "enableBankingSettingsIncomplete": "Remplissez tous les champs et choisissez la clé privée pour vous connecter à votre banque.",
   "end": "Fin",
-  "entriesCount": "{count} entrees",
+  "enterValueFor": "Saisir {name}",
+  "entriesCount": "{count} entrées",
   "@entriesCount": {
     "placeholders": {
       "count": {
@@ -474,7 +481,7 @@
       }
     }
   },
-  "errorInvalidResponseFromOllama": "Erreur : reponse invalide d'Ollama",
+  "errorInvalidResponseFromOllama": "Erreur : réponse invalide d'Ollama",
   "errorWithReason": "Erreur : {reason}",
   "@errorWithReason": {
     "placeholders": {
@@ -483,12 +490,13 @@
       }
     }
   },
-  "event": "Evenement",
-  "events": "Evenements",
-  "eventTolerances": "Tolerances d'evenement",
-  "expenseLabel": "Depense",
-  "expensePredictions": "Previsions de depenses",
-  "expenses": "Depenses",
+  "event": "Événement",
+  "events": "Événements",
+  "eventTolerances": "Tolérances d'événement",
+  "expenseLabel": "Dépense",
+  "expensePredictions": "Prévisions de dépenses",
+  "expenses": "Dépenses",
+  "failedToExtractTextFromImage": "Impossible d'extraire le texte de l'image.",
   "fileChangedOnDisk": "{fileName} a été modifié par une autre application depuis son ouverture. Utilisez Enregistrer sous pour enregistrer vos modifications dans un nouveau fichier.",
   "@fileChangedOnDisk": {
     "placeholders": {
@@ -516,21 +524,21 @@
   "@fmoney": {
     "description": "REVIEWED"
   },
-  "forAccessingTwelveData": "pour acceder a https://twelvedata.com",
+  "forAccessingTwelveData": "pour accéder à https://twelvedata.com",
   "forSpacer": " pour ",
   "freeStyle": "Style libre",
   "fromAccount": "Du compte",
-  "fromCategory": "De la categorie",
-  "fromPayee": "Du beneficiaire",
-  "fullPromptSentToAi": "Prompt complet envoye a l'IA",
+  "fromCategory": "De la catégorie",
+  "fromPayee": "Du bénéficiaire",
+  "fullPromptSentToAi": "Prompt complet envoyé à l'IA",
   "getLatestPrice": "Obtenir le dernier prix",
-  "helperForDebugging": "Aide au debogage",
-  "hideClosedAccounts": "Masquer les comptes fermes",
+  "helperForDebugging": "Aide au débogage",
+  "hideClosedAccounts": "Masquer les comptes fermés",
   "idLabel": "ID : ",
   "@idLabel": {
     "description": "REVIEWED"
   },
-  "importedTransactionsIntoAccount": "Importe - {count} transactions dans \"{account}\"",
+  "importedTransactionsIntoAccount": "Importé - {count} transactions dans \"{account}\"",
   "@importedTransactionsIntoAccount": {
     "placeholders": {
       "count": {
@@ -602,14 +610,14 @@
   },
   "importWord": "Importer",
   "includeAssetAccounts": "Inclure les comptes d'actifs",
-  "includeClosedAccountsInFinder": "Inclure les comptes fermes",
+  "includeClosedAccountsInFinder": "Inclure les comptes fermés",
   "incomeLabel": "Revenu",
   "incomes": "Revenus",
   "info": "Infos",
   "installAndRestart": "Installer et redémarrer",
   "installAppMenuItem": "Installer l'application...",
   "installOllamaNow": "Installer Ollama maintenant",
-  "interest": "Interet",
+  "interest": "Intérêt",
   "@interest": {
     "description": "REVIEWED"
   },
@@ -617,15 +625,15 @@
   "investments": "Investissements",
   "investmentTransaction": "Transaction d'investissement",
   "investmentType": "Type d'investissement",
-  "item": "Element",
-  "items": "Elements",
-  "keepAllTransactionsToTheirCurrentCategories": "Conserver toutes les transactions dans leurs categories actuelles",
+  "item": "Élément",
+  "items": "Éléments",
+  "keepAllTransactionsToTheirCurrentCategories": "Conserver toutes les transactions dans leurs catégories actuelles",
   "language": "Langue",
   "languageEnglish": "English",
   "@languageEnglish": {
     "description": "REVIEWED"
   },
-  "languageFrench": "Francais",
+  "languageFrench": "Français",
   "@languageFrench": {
     "description": "REVIEWED"
   },
@@ -638,12 +646,12 @@
   "later": "Plus tard",
   "licenses": "Licences",
   "licensesDescription": "fMoney est construit avec des logiciels open-source. Consultez les licences de tous les packages utilisés dans cette application.",
-  "lifeTimePnl": "P&L a vie",
+  "lifeTimePnl": "P&L à vie",
   "@lifeTimePnl": {
     "description": "REVIEWED"
   },
   "list": "Liste",
-  "loanPayment": "Paiement de pret",
+  "loanPayment": "Paiement de prêt",
   "loss": "Perte",
   "@loss": {
     "description": "REVIEWED"
@@ -657,15 +665,15 @@
   "@management": {
     "description": "REVIEWED"
   },
-  "manageTheExpensesAndRentalIncomeOfProperties": "Gerer les depenses et les revenus locatifs des proprietes.",
+  "manageTheExpensesAndRentalIncomeOfProperties": "Gérer les dépenses et les revenus locatifs des propriétés.",
   "manualBulkTextInput": "Saisie manuelle de texte en lot",
-  "manualBulkTextInputDescription": "Consultez vos releves en ligne, puis copiez-collez du texte ou utilisez OCR pour extraire [Dates | Memos | Montants].",
-  "marketPrice": "Prix du marche",
-  "matchingTransaction": "Transactions correspondantes trouvees",
+  "manualBulkTextInputDescription": "Consultez vos relevés en ligne, puis copiez-collez du texte ou utilisez OCR pour extraire [Dates | Mémos | Montants].",
+  "marketPrice": "Prix du marché",
+  "matchingTransaction": "Transactions correspondantes trouvées",
   "maxLabel": "Max : ",
   "memo": "Mémo",
   "merge": "Fusionner",
-  "mergeItems": "Fusionner les elements",
+  "mergeItems": "Fusionner les éléments",
   "mergeTransactionsCount": "Fusionner {count} transactions",
   "@mergeTransactionsCount": {
     "placeholders": {
@@ -685,17 +693,17 @@
       }
     }
   },
-  "messageDetails": "Details du message",
+  "messageDetails": "Détails du message",
   "minLabel": "Min : ",
   "missingTransfer": "Transfert manquant",
   "month": "Mois",
   "@month": {
     "description": "REVIEWED"
   },
-  "monthlyActual": "Mensuel reel",
-  "monthlyBudgeted": "Mensuel budgete",
-  "moveCategory": "Deplacer la categorie",
-  "moveCategoryAsChild": "Utilisez cette option pour deplacer \"{from}\" comme sous-categorie de \"{to}\".",
+  "monthlyActual": "Mensuel réel",
+  "monthlyBudgeted": "Mensuel budgété",
+  "moveCategory": "Déplacer la catégorie",
+  "moveCategoryAsChild": "Utilisez cette option pour déplacer \"{from}\" comme sous-catégorie de \"{to}\".",
   "@moveCategoryAsChild": {
     "placeholders": {
       "from": {
@@ -706,7 +714,7 @@
       }
     }
   },
-  "multipleSelectionCount": "Selection multiple.({count})",
+  "multipleSelectionCount": "Sélection multiple.({count})",
   "@multipleSelectionCount": {
     "placeholders": {
       "count": {
@@ -714,33 +722,33 @@
       }
     }
   },
-  "mutationAdded": "ajoute",
+  "mutationAdded": "ajouté",
   "@mutationAdded": {
     "description": "REVIEWED"
   },
-  "mutationDeleted": "supprime",
+  "mutationDeleted": "supprimé",
   "@mutationDeleted": {
     "description": "REVIEWED"
   },
-  "mutationModified": "modifie",
+  "mutationModified": "modifié",
   "@mutationModified": {
     "description": "REVIEWED"
   },
   "navAccounts": "Comptes",
   "navAccountsTooltip": "Afficher les comptes",
-  "navAiAssistantTooltip": "Analyses financieres assistees par IA",
+  "navAiAssistantTooltip": "Analyses financières assistées par IA",
   "navAliases": "Alias",
   "navAliasesTooltip": "Afficher les alias",
   "navCashflow": "Flux",
-  "navCashflowTooltip": "Afficher votre flux de tresorerie",
+  "navCashflowTooltip": "Afficher votre flux de trésorerie",
   "navCategories": "Catégories",
-  "navCategoriesTooltip": "Afficher les categories",
-  "navEvents": "Evenements",
-  "navEventsTooltip": "Vos evenements de vie",
+  "navCategoriesTooltip": "Afficher les catégories",
+  "navEvents": "Événements",
+  "navEventsTooltip": "Vos événements de vie",
   "navInvestments": "Investissements",
   "navInvestmentsTooltip": "Transactions d'investissement",
-  "navPayees": "Beneficiaires",
-  "navPayeesTooltip": "Afficher les beneficiaires",
+  "navPayees": "Bénéficiaires",
+  "navPayeesTooltip": "Afficher les bénéficiaires",
   "navRentals": "Locations",
   "navRentalsTooltip": "Locations",
   "navShowLabel": "Afficher {label}",
@@ -773,16 +781,16 @@
     }
   },
   "newMenuItem": "Nouveau",
-  "noAccountSelected": "Aucun compte selectionne",
-  "noAccountSelectedPeriod": "Aucun compte selectionne.",
-  "noBudgetIncomeCategoryFound": "Aucune categorie de revenu budgete trouvee",
-  "noChartToDisplay": "Aucun graphique a afficher",
-  "noData": "Aucune donnee",
-  "noDataPoints": "Aucun point de donnees",
-  "noDataRowsToPreview": "Aucune ligne de donnees a previsualiser.",
-  "noDataToDisplay": "Aucune donnee a afficher",
+  "noAccountSelected": "Aucun compte sélectionné",
+  "noAccountSelectedPeriod": "Aucun compte sélectionné.",
+  "noBudgetIncomeCategoryFound": "Aucune catégorie de revenu budgété trouvée",
+  "noChartToDisplay": "Aucun graphique à afficher",
+  "noData": "Aucune donnée",
+  "noDataPoints": "Aucun point de données",
+  "noDataRowsToPreview": "Aucune ligne de données à prévisualiser.",
+  "noDataToDisplay": "Aucune donnée à afficher",
   "noDateRangeYet": "Pas encore de plage de dates",
-  "noFieldsFoundForItem": "Aucun champ trouve pour {item}",
+  "noFieldsFoundForItem": "Aucun champ trouvé pour {item}",
   "@noFieldsFoundForItem": {
     "placeholders": {
       "item": {
@@ -798,10 +806,11 @@
       }
     }
   },
-  "noItems": "Aucun element",
-  "noItemSelected": "Aucun element selectionne.",
-  "noItemsToDelete": "Aucun element a supprimer",
-  "noItemsWereTitle": "Aucun element n'a ete {title}",
+  "noImageFoundInClipboard": "Aucune image dans le presse-papiers.",
+  "noItems": "Aucun élément",
+  "noItemSelected": "Aucun élément sélectionné.",
+  "noItemsToDelete": "Aucun élément à supprimer",
+  "noItemsWereTitle": "Aucun élément n'a été {title}",
   "@noItemsWereTitle": {
     "placeholders": {
       "title": {
@@ -811,7 +820,7 @@
   },
   "noMatchingAliases": "Aucun alias ne correspond aux transactions sélectionnées",
   "noMatchingTransactions": "Aucune transaction correspondante",
-  "noNeedToMergeCategoryToItself": "Pas besoin de fusionner une categorie avec elle-meme, selectionnez une categorie differente.",
+  "noNeedToMergeCategoryToItself": "Pas besoin de fusionner une catégorie avec elle-même, sélectionnez une catégorie différente.",
   "@noNeedToMergeCategoryToItself": {
     "description": "REVIEWED"
   },
@@ -824,20 +833,20 @@
       }
     }
   },
-  "noPicker": "aucun selecteur",
-  "noRelatedTransactions": "Aucune transaction associee",
+  "noPicker": "aucun sélecteur",
+  "noRelatedTransactions": "Aucune transaction associée",
   "noRowsFoundWith3OrMoreColumns": "Aucune ligne avec 3 colonnes ou plus.",
-  "noSecuritySelected": "Aucun titre selectionne.",
-  "noSheetXmlFoundInXlsxFile": "Aucun XML de feuille trouve dans le fichier XLSX.",
+  "noSecuritySelected": "Aucun titre sélectionné.",
+  "noSheetXmlFoundInXlsxFile": "Aucun XML de feuille trouvé dans le fichier XLSX.",
   "noSimilarPayeesFound": "Aucun bénéficiaire similaire trouvé",
-  "noStockSelected": "Aucune action selectionnee",
+  "noStockSelected": "Aucune action sélectionnée",
   "notFound": "- introuvable -",
-  "nothingToImport": "Rien a importer",
+  "nothingToImport": "Rien à importer",
   "noTransactions": "Aucune transaction",
   "noTransactionsPeriod": "Aucune transaction.",
   "noUi": "pas d'UI",
-  "noValidEntriesFoundInCsvToImport": "Aucune entree valide trouvee dans le CSV a importer.",
-  "noValidEntriesFoundInXlsxToImport": "Aucune entree valide trouvee dans le XLSX a importer.",
+  "noValidEntriesFoundInCsvToImport": "Aucune entrée valide trouvée dans le CSV à importer.",
+  "noValidEntriesFoundInXlsxToImport": "Aucune entrée valide trouvée dans le XLSX à importer.",
   "ocr": "OCR",
   "@ocr": {
     "description": "REVIEWED"
@@ -847,13 +856,13 @@
   "openFile": "Ouvrir un fichier ...",
   "openMenuItem": "Ouvrir...",
   "optional": "optionnel",
-  "orChangeToCategory": "ou changer vers la categorie",
+  "orChangeToCategory": "ou changer vers la catégorie",
   "packageNameLabel": "Nom du package :",
   "pauseSearch": "Mettre en pause",
-  "payee": "Beneficiaire",
-  "payeeAliasesDescription": "Alias de beneficiaire.",
-  "payeeMatch": "Correspondance beneficiaire",
-  "payees": "Beneficiaires",
+  "payee": "Bénéficiaire",
+  "payeeAliasesDescription": "Alias de bénéficiaire.",
+  "payeeMatch": "Correspondance bénéficiaire",
+  "payees": "Bénéficiaires",
   "payeesSimilarTo": "Bénéficiaires similaires à \"{payee}\"",
   "@payeesSimilarTo": {
     "placeholders": {
@@ -867,7 +876,7 @@
     "description": "REVIEWED"
   },
   "pickAccountToImportTo": "Choisir un compte pour importer",
-  "pickDifferentCategoryThan": "Choisissez une categorie differente de \"{category}\".",
+  "pickDifferentCategoryThan": "Choisissez une catégorie différente de \"{category}\".",
   "@pickDifferentCategoryThan": {
     "placeholders": {
       "category": {
@@ -902,23 +911,23 @@
     "description": "REVIEWED"
   },
   "pleaseMapAllFieldsDateDescriptionAmount": "Veuillez mapper tous les champs (Date, Description, Montant).",
-  "pleaseSelectDifferentAccounts": "Veuillez selectionner des comptes differents",
+  "pleaseSelectDifferentAccounts": "Veuillez sélectionner des comptes différents",
   "pnl": "P&L",
   "@pnl": {
     "description": "REVIEWED"
   },
   "policy": "Politique",
   "possibleTransferMatches": "Correspondances possibles de transferts",
-  "preview": "Apercu",
+  "preview": "Aperçu",
   "price": "Prix",
-  "privacyPolicy": "Politique de confidentialite",
-  "privacyPolicyMarkdown": "# Politique de confidentialite de l'application fMoney\n\n## 1. Aucune information collectee :\nfMoney ne collecte aucune information personnelle de ses utilisateurs. Nous ne demandons pas aux utilisateurs de fournir des donnees personnelles telles que le nom, l'adresse e-mail ou toute autre information d'identification.\n\n## 2. Utilisation des informations :\nPuisque nous ne collectons aucune information personnelle, nous n'utilisons ni ne partageons aucune information sur nos utilisateurs.\n\n## 3. Aucune donnee enregistree :\nfMoney n'enregistre aucune donnee de ses utilisateurs.\n\n## 4. Nous contacter :\nSi vous avez des questions ou des suggestions concernant notre politique de confidentialite, n'hesitez pas a nous contacter a questions@vteam.com.\n\n_________________\n\n\nEn utilisant fMoney, vous signifiez votre acceptation de cette politique de confidentialite. Si vous n'acceptez pas cette politique, veuillez ne pas utiliser notre application. Votre utilisation continue de l'application apres la publication des modifications de cette politique sera consideree comme votre acceptation de ces modifications.\n",
+  "privacyPolicy": "Politique de confidentialité",
+  "privacyPolicyMarkdown": "# Politique de confidentialité de l'application fMoney\n\n## 1. Aucune information collectée :\nfMoney ne collecte aucune information personnelle de ses utilisateurs. Nous ne demandons pas aux utilisateurs de fournir des données personnelles telles que le nom, l'adresse e-mail ou toute autre information d'identification.\n\n## 2. Utilisation des informations :\nPuisque nous ne collectons aucune information personnelle, nous n'utilisons ni ne partageons aucune information sur nos utilisateurs.\n\n## 3. Aucune donnée enregistrée :\nfMoney n'enregistre aucune donnée de ses utilisateurs.\n\n## 4. Nous contacter :\nSi vous avez des questions ou des suggestions concernant notre politique de confidentialité, n'hésitez pas à nous contacter à questions@vteam.com.\n\n_________________\n\n\nEn utilisant fMoney, vous signifiez votre acceptation de cette politique de confidentialité. Si vous n'acceptez pas cette politique, veuillez ne pas utiliser notre application. Votre utilisation continue de l'application après la publication des modifications de cette politique sera considérée comme votre acceptation de ces modifications.\n",
   "profit": "Profit",
   "@profit": {
     "description": "REVIEWED"
   },
-  "propertiesToRentDescription": "Proprietes a louer.",
-  "quantity": "Quantite",
+  "propertiesToRentDescription": "Propriétés à louer.",
+  "quantity": "Quantité",
   "questionsQuestioncountTokensTokencount": "Questions : {questionCount} | Tokens : {tokenCount}",
   "@questionsQuestioncountTokensTokencount": {
     "placeholders": {
@@ -936,9 +945,11 @@
   },
   "readLess": "Lire moins",
   "readMore": "Lire plus",
-  "rebalanceMenuItem": "Reequilibrer...",
+  "rebalanceMenuItem": "Rééquilibrer...",
   "receiver": "Destinataire",
+  "recentFiles": "Fichiers récents",
   "reconciledBalance": "Solde rapproché",
+  "reconciledStatusLocked": "Le statut d'une transaction rapprochée ne peut pas être modifié.",
   "reconciledTransactionsCount": "{count} transactions rapprochées",
   "@reconciledTransactionsCount": {
     "placeholders": {
@@ -951,17 +962,17 @@
   "reconcileWithStatement": "Rapprocher avec un relevé",
   "recordATransferBetweenTwoAccounts": "Convertir en transfert",
   "recordTransfer": "Enregistrer un transfert",
-  "recurring": "Recurrent",
-  "refreshList": "Rafraichir la liste",
+  "recurring": "Récurrent",
+  "refreshList": "Rafraîchir la liste",
   "rental": "Location",
-  "rentalPropertyNotFound": "Propriete locative introuvable",
+  "rentalPropertyNotFound": "Propriété locative introuvable",
   "rentals": "Locations",
   "renters": "Locataires",
-  "repairs": "Reparations",
+  "repairs": "Réparations",
   "@repairs": {
     "description": "REVIEWED"
   },
-  "requestWasCancelled": "La requete a ete annulee.",
+  "requestWasCancelled": "La requête a été annulée.",
   "resumeSearch": "Reprendre",
   "rowIndex": "Ligne {index}",
   "@rowIndex": {
@@ -971,17 +982,17 @@
       }
     }
   },
-  "runOllama": "Executer Ollama",
+  "runOllama": "Exécuter Ollama",
   "sankey": "Sankey",
   "@sankey": {
     "description": "REVIEWED"
   },
   "save": "Enregistrer",
-  "saveAs": "Enregistrer sous…",
+  "saveAs": "Enregistrer sous...",
   "saveToCsv": "Enregistrer en CSV",
   "saveToSql": "Enregistrer en SQL",
-  "savingLabel": "Epargne",
-  "searchForPayee": "Rechercher un beneficiaire",
+  "savingLabel": "Épargne",
+  "searchForPayee": "Rechercher un bénéficiaire",
   "searchingTransferMatches": "Recherche des correspondances de transferts...",
   "securitySymbolInvalid": "Le titre \"{symbol}\" n'est pas valide",
   "@securitySymbolInvalid": {
@@ -999,16 +1010,18 @@
       }
     }
   },
-  "selectARentalPropertyToSeeItsPL": "Selectionnez une propriete locative pour voir son P&L",
-  "selectCategory": "Selectionner une categorie",
-  "selectColumn": "Selectionner une colonne",
-  "selectHeaderRow": "Selectionner la ligne d'en-tete",
-  "selectTheRowThatContainsTheColumnHeadersAutomaticallySelectedBasedOnContent": "Selectionnez la ligne qui contient les en-tetes de colonnes (selection automatique selon le contenu) :",
-  "selectValidAccounts": "Selectionnez des comptes valides.",
-  "sender": "Expediteur",
-  "setApiKey": "Definir la cle API",
-  "settings": "Parametres",
-  "settingsMenuItem": "Parametres...",
+  "selectARentalPropertyToSeeItsPL": "Sélectionnez une propriété locative pour voir son P&L",
+  "selectCategory": "Sélectionner une catégorie",
+  "selectColumn": "Sélectionner une colonne",
+  "selectDate": "Choisir une date",
+  "selectHeaderRow": "Sélectionner la ligne d'en-tête",
+  "selectTheRowThatContainsTheColumnHeadersAutomaticallySelectedBasedOnContent": "Sélectionnez la ligne qui contient les en-têtes de colonnes (sélection automatique selon le contenu) :",
+  "selectValidAccounts": "Sélectionnez des comptes valides.",
+  "send": "Envoyer",
+  "sender": "Expéditeur",
+  "setApiKey": "Définir la clé API",
+  "settings": "Paramètres",
+  "settingsMenuItem": "Paramètres...",
   "shares": "Actions",
   "shortcutAddTransactions": "Ctrl+T",
   "@shortcutAddTransactions": {
@@ -1029,9 +1042,9 @@
   "shortcutZoomDecrease": "Commande/Ctrl -",
   "shortcutZoomIncrease": "Commande/Ctrl +",
   "shortcutZoomReset": "Commande/Ctrl 0",
-  "showClosedAccounts": "Afficher les comptes fermes",
+  "showClosedAccounts": "Afficher les comptes fermés",
   "showEveryPattern": "Afficher tous les motifs",
-  "showingFirstMaxrowsOfRowcountEligibleRows": "Affichage des {maxRows} premieres lignes sur {rowCount} lignes eligibles",
+  "showingFirstMaxrowsOfRowcountEligibleRows": "Affichage des {maxRows} premières lignes sur {rowCount} lignes éligibles",
   "@showingFirstMaxrowsOfRowcountEligibleRows": {
     "placeholders": {
       "maxRows": {
@@ -1042,7 +1055,7 @@
       }
     }
   },
-  "showingRowcountEligibleRowsExcludedRowsWith3Columns": "Affichage de {rowCount} lignes eligibles (lignes < 3 colonnes exclues)",
+  "showingRowcountEligibleRowsExcludedRowsWith3Columns": "Affichage de {rowCount} lignes éligibles (lignes < 3 colonnes exclues)",
   "@showingRowcountEligibleRowsExcludedRowsWith3Columns": {
     "placeholders": {
       "rowCount": {
@@ -1050,11 +1063,13 @@
       }
     }
   },
+  "showList": "Afficher la liste",
   "showOneRowPerPayee": "Afficher une ligne par bénéficiaire",
-  "sidePanelExpandCollapseTooltip": "Developper/reduire le panneau",
-  "skippingDuplicate": " Doublon ignore ",
-  "smallScreenContentGoesHere": "Le contenu pour petit ecran apparait ici",
-  "split": "Repartition",
+  "showPayeeTransactions": "Afficher les transactions de ce bénéficiaire",
+  "sidePanelExpandCollapseTooltip": "Développer/réduire le panneau",
+  "skippingDuplicate": " Doublon ignoré ",
+  "smallScreenContentGoesHere": "Le contenu pour petit écran apparaît ici",
+  "split": "Répartition",
   "splitRatio": "{numerator} pour {denominator}",
   "@splitRatio": {
     "placeholders": {
@@ -1072,18 +1087,20 @@
   "stock": "Action",
   "stocks": "Actions",
   "stocksTrackingDescription": "Suivi des actions.",
-  "success": "Succes",
+  "stop": "Arrêter",
+  "success": "Succès",
   "suggestion": "Suggestion",
   "@suggestion": {
     "description": "REVIEWED"
   },
+  "switchView": "Changer de vue",
   "symbol": "Symbole",
   "taxes": "Taxes",
   "@taxes": {
     "description": "REVIEWED"
   },
-  "teachingCancelled": "Apprentissage annule.",
-  "teachingFailedPartially": "L'apprentissage a partiellement echoue - certains comptes peuvent ne pas etre appris.",
+  "teachingCancelled": "Apprentissage annulé.",
+  "teachingFailedPartially": "L'apprentissage a partiellement échoué - certains comptes peuvent ne pas être appris.",
   "themeColorBlue": "Bleu",
   "themeColorGreen": "Vert",
   "themeColorOrange": "Orange",
@@ -1094,7 +1111,7 @@
   "themeColorPurple": "Violet",
   "themeColorTeal": "Sarcelle",
   "themeColorYellow": "Jaune",
-  "thinking": "Reflexion...",
+  "thinking": "Réflexion...",
   "timeline": "Chronologie",
   "@timeline": {
     "description": "REVIEWED"
@@ -1108,21 +1125,21 @@
     }
   },
   "toAccount": "Vers le compte",
-  "toCategory": "Vers la categorie",
-  "toggleBrightness": "Basculer la luminosite",
-  "toPayee": "Vers le beneficiaire",
+  "toCategory": "Vers la catégorie",
+  "toggleBrightness": "Basculer la luminosité",
+  "toPayee": "Vers le bénéficiaire",
   "total": "Total",
   "@total": {
     "description": "REVIEWED"
   },
   "totalTransactionAmount": "Montant total de la transaction",
   "trackYourStockPortfolioDescription": "Suivez votre portefeuille d'actions.",
-  "transaction": "Operation",
+  "transaction": "Opération",
   "transactions": "Transactions",
   "@transactions": {
     "description": "REVIEWED"
   },
-  "transactionsAddedCount": "{count} transactions ajoutees",
+  "transactionsAddedCount": "{count} transactions ajoutées",
   "@transactionsAddedCount": {
     "placeholders": {
       "count": {
@@ -1138,8 +1155,8 @@
       }
     }
   },
-  "transactionsDescription": "Detaille les actions de vos comptes.",
-  "transactionsFoundInFileToImport": "{count} transactions trouvees dans le fichier {fileType}, a importer dans \"{account}\"",
+  "transactionsDescription": "Détaille les actions de vos comptes.",
+  "transactionsFoundInFileToImport": "{count} transactions trouvées dans le fichier {fileType}, à importer dans \"{account}\"",
   "@transactionsFoundInFileToImport": {
     "placeholders": {
       "count": {
@@ -1153,7 +1170,7 @@
       }
     }
   },
-  "transactionSplit": "Repartition de transaction",
+  "transactionSplit": "Répartition de transaction",
   "transactionsUpdatedCount": "{count} transactions mises à jour",
   "@transactionsUpdatedCount": {
     "placeholders": {
@@ -1166,8 +1183,8 @@
   "transfers": "Transferts",
   "transfersBetweenAccountsDescription": "Transferts entre comptes.",
   "transferScanPaused": "Recherche de transferts en pause",
-  "transferScanReady": "Demarrer la recherche de transferts quand vous etes pret",
-  "transferScanSummary": "{candidates} transferts possibles trouves dans {accounts} transactions",
+  "transferScanReady": "Démarrer la recherche de transferts quand vous êtes prêt",
+  "transferScanSummary": "{candidates} transferts possibles trouvés dans {accounts} transactions",
   "@transferScanSummary": {
     "placeholders": {
       "candidates": {
@@ -1187,7 +1204,7 @@
       }
     }
   },
-  "units": "Unites",
+  "units": "Unités",
   "unknown": "Inconnu",
   "unsavedChanges": "Modifications non enregistrées",
   "unsavedChangesMessage": "Vous avez {count} modifications non enregistrées. Les enregistrer avant de continuer ?",
@@ -1206,6 +1223,7 @@
       }
     }
   },
+  "unsupportedFileType": "Type de fichier non pris en charge : {fileType}",
   "updateAvailableMessage": "fMoney {version} est disponible (version actuelle : {currentVersion}).",
   "@updateAvailableMessage": {
     "placeholders": {
@@ -1227,22 +1245,22 @@
       }
     }
   },
-  "useDemoData": "Utiliser des donnees de demonstration",
+  "useDemoData": "Utiliser des données de démonstration",
   "value": "Valeur",
   "versionInformation": "Informations de version",
   "versionLabel": "Version de l'application :",
-  "viewClosedAccounts": "Voir les comptes fermes",
+  "viewClosedAccounts": "Voir les comptes fermés",
   "viewLicenses": "Voir les licences",
-  "viewMessageDetails": "Voir les details du message",
-  "viewPromptDetails": "Voir les details du prompt",
+  "viewMessageDetails": "Voir les détails du message",
+  "viewPromptDetails": "Voir les détails du prompt",
   "warning": "Avertissement",
   "welcomeToFmoney": "Bienvenue sur fMoney",
   "welcomeToYourAiAccountant": "Bienvenue dans votre comptable IA",
-  "whoIsGettingYourMoney": "Qui recoit votre argent.",
-  "xlsxFileContainsNoDataRows": "Le fichier XLSX ne contient aucune ligne de donnees.",
-  "xlsxFileContainsNoValidData": "Le fichier XLSX ne contient aucune donnee valide.",
-  "xlsxImportCancelled": "Import XLSX annule.",
-  "year": "Annee",
+  "whoIsGettingYourMoney": "Qui reçoit votre argent.",
+  "xlsxFileContainsNoDataRows": "Le fichier XLSX ne contient aucune ligne de données.",
+  "xlsxFileContainsNoValidData": "Le fichier XLSX ne contient aucune donnée valide.",
+  "xlsxImportCancelled": "Import XLSX annulé.",
+  "year": "Année",
   "@year": {
     "description": "REVIEWED"
   },

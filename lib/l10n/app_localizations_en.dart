@@ -407,6 +407,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categories => 'Categories';
 
   @override
+  String categoriesCount(String count) {
+    return '$count categories';
+  }
+
+  @override
   String get categoriesDescription => 'Classification of your money transactions.';
 
   @override
@@ -501,6 +506,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyToClipboard => 'Copy to clipboard';
 
   @override
+  String couldNotOpenUrl(String url) {
+    return 'Could not open $url';
+  }
+
+  @override
   String countSelected(String count) {
     return '$count selected';
   }
@@ -524,6 +534,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get csvImportCancelled => 'CSV import cancelled.';
+
+  @override
+  String get danglingTransfers => 'Dangling transfers';
+
+  @override
+  String danglingTransfersFound(String count) {
+    return '$count dangling transfers have been found';
+  }
 
   @override
   String get dataPreviewFirst5Rows => 'Data Preview (First 5 rows):';
@@ -613,6 +631,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String emptyListDueToFilters(String items) {
+    return 'Nothing in $items matches these filters:';
+  }
+
+  @override
+  String emptyListMessage(String items) {
+    return 'Nothing to show in $items';
+  }
+
+  @override
   String get enableBankingApplicationId => 'Application ID';
 
   @override
@@ -622,13 +650,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enableBankingChoosePrivateKey => 'Choose the private key file (.pem)';
 
   @override
-  String get enableBankingConnecting => 'Connecting to your bank…';
+  String get enableBankingConnecting => 'Connecting to your bank...';
 
   @override
   String get enableBankingCountry => 'Bank country code (for example PT)';
 
   @override
-  String get enableBankingDownloading => 'Downloading transactions from your bank…';
+  String get enableBankingDownloading => 'Downloading transactions from your bank...';
 
   @override
   String enableBankingError(String error) {
@@ -677,6 +705,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get end => 'End';
 
   @override
+  String enterValueFor(String name) {
+    return 'Enter $name';
+  }
+
+  @override
   String entriesCount(String count) {
     return '$count entries';
   }
@@ -719,6 +752,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenses => 'Expenses';
+
+  @override
+  String get failedToExtractTextFromImage => 'Failed to extract text from image.';
 
   @override
   String fileChangedOnDisk(String fileName) {
@@ -897,7 +933,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get languageFrench => 'Francais';
+  String get languageFrench => 'Français';
 
   @override
   String get languageSpanish => 'Español';
@@ -1149,6 +1185,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get noImageFoundInClipboard => 'No image found in clipboard.';
+
+  @override
   String get noItems => 'No items';
 
   @override
@@ -1368,7 +1407,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiver => 'Receiver';
 
   @override
+  String get recentFiles => 'Recent files';
+
+  @override
   String get reconciledBalance => 'Reconciled balance';
+
+  @override
+  String get reconciledStatusLocked => 'Reconciled transactions cannot change status.';
 
   @override
   String reconciledTransactionsCount(String count) {
@@ -1429,7 +1474,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get save => 'Save';
 
   @override
-  String get saveAs => 'Save As…';
+  String get saveAs => 'Save As...';
 
   @override
   String get saveToCsv => 'Save to CSV';
@@ -1466,6 +1511,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectColumn => 'Select column';
 
   @override
+  String get selectDate => 'Select date';
+
+  @override
   String get selectHeaderRow => 'Select Header Row';
 
   @override
@@ -1474,6 +1522,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectValidAccounts => 'Select valid accounts.';
+
+  @override
+  String get send => 'Send';
 
   @override
   String get sender => 'Sender';
@@ -1528,7 +1579,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get showList => 'Show list';
+
+  @override
   String get showOneRowPerPayee => 'Show one row per payee';
+
+  @override
+  String get showPayeeTransactions => 'Show transactions for this payee';
 
   @override
   String get sidePanelExpandCollapseTooltip => 'Expand/collapse panel';
@@ -1566,10 +1623,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stocksTrackingDescription => 'Stocks tracking.';
 
   @override
+  String get stop => 'Stop';
+
+  @override
   String get success => 'Success';
 
   @override
   String get suggestion => 'Suggestion';
+
+  @override
+  String get switchView => 'Switch view';
 
   @override
   String get symbol => 'Symbol';
@@ -1713,6 +1776,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String unselectAllCount(String count) {
     return 'Unselect all $count';
+  }
+
+  @override
+  String unsupportedFileType(String fileType) {
+    return 'Unsupported file type $fileType';
   }
 
   @override

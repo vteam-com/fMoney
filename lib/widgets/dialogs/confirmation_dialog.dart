@@ -24,6 +24,7 @@ void showConfirmationDialog({
           onConfirmation();
           Navigator.of(context).pop();
         },
+        isPrimary: true,
       ),
     ], // this will hide the close button
     child: ConfirmationDialog(

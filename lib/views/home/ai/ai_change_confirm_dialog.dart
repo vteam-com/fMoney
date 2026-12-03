@@ -47,6 +47,7 @@ Future<bool> showAiChangeConfirmDialog(
         DialogActionButton(
           text: AppL10n.tr(AppTranslationKeys.apply),
           onPressed: () => Navigator.of(dialogContext).pop(true),
+          isPrimary: true,
         ),
       ],
     ),
