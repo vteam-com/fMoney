@@ -118,8 +118,7 @@ class _TransferMatchIndex {
     final DateTime? dateB = b.fieldDateTime.value;
     return a.uniqueId != b.uniqueId &&
         a.fieldAccountId.value != b.fieldAccountId.value &&
-        a.currency == b.currency &&
-        _isOppositeNonZeroAmount(a, b) &&
+        isOppositeTransferAmount(a, b) &&
         dateA != null &&
         dateB != null &&
         _daysBetween(dateA, dateB) <= maxDays &&
@@ -213,6 +212,11 @@ List<Transaction> findPotentialTransferMatchesForTransaction({
 bool isOppositeAmountWithinTolerance(double a, double b) {
   return (a + b).abs() < _amountTolerance && a.sign != b.sign;
 }
+
+/// Returns true when [a] and [b] could be the two amounts of one transfer: the same currency (the same number in
+/// two currencies is not the same amount) and non-zero opposite amounts within tolerance.
+bool isOppositeTransferAmount(Transaction a, Transaction b) =>
+    a.currency == b.currency && _isOppositeNonZeroAmount(a, b);
 
 /// Returns true when [transaction] can take part in transfer matching: not deleted, not already a transfer,
 /// not split, and in an open account unless [includeClosedAccounts].

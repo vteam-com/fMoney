@@ -36,10 +36,10 @@ List<String> collectUniqueNumericValues(
 ) {
   final Set<String> values = <String>{};
   for (final DataObject item in data) {
-    values.add(formatDoubleTrimZeros(field.getValueForDisplay(item) as double));
+    values.add(field.type.formatValue((field.getValueForDisplay(item) as num).toDouble()));
   }
   final List<String> uniqueValues = values.toList();
-  uniqueValues.sort((String a, String b) => compareStringsAsNumbers(a, b));
+  uniqueValues.sort(compareStringsAsAmount);
   return uniqueValues;
 }
 

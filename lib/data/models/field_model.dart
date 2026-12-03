@@ -12,7 +12,6 @@ import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
-import 'package:money/helpers/string_helper.dart';
 
 /// Default callback that returns an empty string.
 dynamic defaultCallbackValue(DataInterface _) => '';
@@ -501,7 +500,8 @@ class Fields<T> {
           objectInstance,
         );
         if (fieldValue is num) {
-          return formatDoubleTrimZeros(fieldValue.toDouble());
+          // Same text as the cell and the filter picker, so values that differ on screen never collapse.
+          return FieldType.quantity.formatValue(fieldValue.toDouble());
         } else {
           return fieldValue.toString();
         }

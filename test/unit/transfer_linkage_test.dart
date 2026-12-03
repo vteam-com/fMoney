@@ -141,6 +141,23 @@ void main() {
       expect(Data().convertDisconnectedTransactionsToTransfer(transaction: a, relatedTransaction: b), isFalse);
     });
 
+    test('rejects what transfer matching rejects: two currencies or zero amounts', () {
+      final Account euros = _createAccount('Euros')..fieldCurrency.value = 'EUR';
+      final Transaction dollars = _createTransaction(account: checking, amount: -25, date: DateTime(2024, 4, 1));
+      final Transaction sameNumberInEuros = _createTransaction(account: euros, amount: 25, date: DateTime(2024, 4, 1));
+      final Transaction zero = _createTransaction(account: checking, amount: 0, date: DateTime(2024, 4, 1));
+      final Transaction otherZero = _createTransaction(account: savings, amount: 0, date: DateTime(2024, 4, 1));
+
+      expect(
+        Data().convertDisconnectedTransactionsToTransfer(transaction: dollars, relatedTransaction: sameNumberInEuros),
+        isFalse,
+      );
+      expect(
+        Data().convertDisconnectedTransactionsToTransfer(transaction: zero, relatedTransaction: otherZero),
+        isFalse,
+      );
+    });
+
     test('rejects a transaction that is already a transfer', () {
       final Transaction a = _createTransaction(account: checking, amount: -25, date: DateTime(2024, 4, 1));
       final Transaction b = _createTransaction(account: savings, amount: 25, date: DateTime(2024, 4, 1));

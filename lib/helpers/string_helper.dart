@@ -315,14 +315,6 @@ int stringCompareIgnoreCasing(String textA, String textB) {
   return lengthA.compareTo(lengthB);
 }
 
-/// Compares two strings as numbers (by length first, then lexicographically).
-int compareStringsAsNumbers(String a, String b) {
-  if (a.length == b.length) {
-    return a.compareTo(b);
-  }
-  return a.length.compareTo(b.length);
-}
-
 /// Compares two strings as monetary amounts.
 int compareStringsAsAmount(String a, String b) {
   final double valueA = attemptToGetDoubleFromText(a) ?? _zeroDouble;

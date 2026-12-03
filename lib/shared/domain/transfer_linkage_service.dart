@@ -17,16 +17,15 @@ const int _noPayeeId = -1;
 /// Id meaning "none" for transactions and accounts.
 const int _unsetId = -1;
 
-/// Returns true when [a] and [b] can be linked as one transfer: two different live transactions,
-/// neither already a transfer, in different accounts, with opposite amounts.
+/// Returns true when [a] and [b] can be linked as one transfer: two different transactions that can take part in
+/// transfer matching ([isTransferMatchEligible], closed accounts included), in different accounts, with the
+/// amounts of one transfer ([isOppositeTransferAmount]).
 bool canLinkAsTransfer(Transaction a, Transaction b) {
   return a.uniqueId != b.uniqueId &&
-      !a.isDeleted &&
-      !b.isDeleted &&
-      !a.isTransfer &&
-      !b.isTransfer &&
+      isTransferMatchEligible(a, includeClosedAccounts: true) &&
+      isTransferMatchEligible(b, includeClosedAccounts: true) &&
       a.fieldAccountId.value != b.fieldAccountId.value &&
-      isOppositeAmountWithinTolerance(a.fieldAmount.value.asDouble(), b.fieldAmount.value.asDouble());
+      isOppositeTransferAmount(a, b);
 }
 
 /// Links transactions as transfers and answers "could this be a transfer?" queries.
@@ -77,7 +76,6 @@ class TransferLinkageService {
     Transaction? relatedTransaction = _findReusableCounterpart(
       transactionSource: transactionSource,
       accountId: destinationAccount.uniqueId,
-      amount: destinationAmount,
     );
 
     if (relatedTransaction == null) {
@@ -123,23 +121,20 @@ class TransferLinkageService {
   }
 
   /// Returns an existing row of account [accountId] that can become the other side of a new
-  /// transfer from [transactionSource]: same day, exactly [amount], and not deleted, not already
-  /// a transfer and not a split parent, so linking never hijacks a row that has its own meaning.
+  /// transfer from [transactionSource]: same day, the amounts of one transfer ([isOppositeTransferAmount]),
+  /// and eligible for matching ([isTransferMatchEligible]), so linking never hijacks a row that has its own meaning.
   Transaction? _findReusableCounterpart({
     required Transaction transactionSource,
     required int accountId,
-    required double amount,
   }) {
     final DateTime? date = transactionSource.fieldDateTime.value;
     if (date == null) {
       return null;
     }
     return collections.transactions.iterableList().firstWhereOrNull((Transaction candidate) {
-      return !candidate.isDeleted &&
-          !candidate.isTransfer &&
-          !candidate.isSplit &&
-          candidate.fieldAccountId.value == accountId &&
-          candidate.fieldAmount.value.asDouble() == amount &&
+      return candidate.fieldAccountId.value == accountId &&
+          isTransferMatchEligible(candidate, includeClosedAccounts: true) &&
+          isOppositeTransferAmount(transactionSource, candidate) &&
           isSameDateWithoutTime(candidate.fieldDateTime.value, date);
     });
   }

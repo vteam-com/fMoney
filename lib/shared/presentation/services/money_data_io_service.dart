@@ -315,8 +315,9 @@ typedef _Table = ({String tableName, String csvFileName, MoneyObjects<dynamic> c
 /// Returns every persisted table in load/save order, shared by SQL and CSV.
 ///
 /// Splits must come after transactions so they attach to loaded transactions.
+/// Lists the same collections as [Data.tables] (which keeps the recalculation order), so none goes unsaved.
 List<_Table> _tables(Data data) {
-  return <_Table>[
+  final List<_Table> tables = <_Table>[
     (tableName: SharedStrings.tableAccountAliases, csvFileName: 'account_aliases.csv', collection: data.accountAliases),
     (tableName: SharedStrings.tableAccounts, csvFileName: 'accounts.csv', collection: data.accounts),
     (tableName: SharedStrings.tableAliases, csvFileName: 'aliases.csv', collection: data.aliases),
@@ -339,6 +340,11 @@ List<_Table> _tables(Data data) {
     ),
     (tableName: SharedStrings.tableSplits, csvFileName: 'splits.csv', collection: data.splits),
   ];
+  assert(
+    tables.map((_Table table) => table.collection).toSet().containsAll(data.tables) &&
+        tables.length == data.tables.length,
+  );
+  return tables;
 }
 
 Future<List<Map<String, dynamic>>> _selectAll(MyDatabase db, String tableName) async {
