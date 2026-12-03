@@ -11,6 +11,7 @@ import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/helpers/scroll_end_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -415,6 +416,7 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
       _chatHistory = chatHistory;
       _lastPromptTokenCount = 0;
     });
+    jumpToScrollEnd(_scrollController);
   }
 
   /// Answers with a tool conversation over [messages]: the model looks up what it needs, adds to
