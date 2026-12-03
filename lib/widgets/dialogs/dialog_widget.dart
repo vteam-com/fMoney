@@ -94,8 +94,8 @@ class MyAlertDialog extends StatelessWidget {
   }
 }
 
-/// Shows a responsive dialog with adaptive sizing and optional actions.
-void adaptiveScreenSizeDialog({
+/// Shows a responsive dialog with adaptive sizing and optional actions; completes when it closes.
+Future<void> adaptiveScreenSizeDialog({
   required BuildContext context,
   String title = '',
   required Widget child,
@@ -122,7 +122,7 @@ void adaptiveScreenSizeDialog({
 
   if (context.isWidthSmall) {
     // Full screen also comes with a Close (X) button
-    showDialog<dynamic>(
+    return showDialog<dynamic>(
       context: context,
       builder: (BuildContext _) {
         return FullScreenDialog(
@@ -135,11 +135,10 @@ void adaptiveScreenSizeDialog({
         );
       },
     );
-    return;
   }
 
   // Large screen
-  showDialog<dynamic>(
+  return showDialog<dynamic>(
     context: context,
     barrierDismissible: false,
     builder: (BuildContext _) {

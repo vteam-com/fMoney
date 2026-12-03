@@ -136,13 +136,13 @@ Future<EnableBankingAccount?> _pickAccount(BuildContext context, List<EnableBank
   final Map<String, EnableBankingAccount> accountsByLabel = <String, EnableBankingAccount>{
     for (final EnableBankingAccount account in accounts) '${account.name} ${account.iban}'.trim(): account,
   };
-  final Completer<EnableBankingAccount?> picked = Completer<EnableBankingAccount?>();
-  showPopupSelection(
+  EnableBankingAccount? picked;
+  await showPopupSelection(
     context: context,
     title: AppL10n.tr(AppTranslationKeys.enableBankingPickAccount),
     items: accountsByLabel.keys.toList(),
     selectedItem: '',
-    onSelected: (String label) => picked.complete(accountsByLabel[label]),
+    onSelected: (String label) => picked = accountsByLabel[label],
   );
-  return picked.future;
+  return picked;
 }

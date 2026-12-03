@@ -57,7 +57,7 @@ void myShowDialogAndActionsForMoneyObjects({
   final DataObject rollup = moneyObjects[0].rollup(moneyObjects);
   final MyJson beforeEditing = rollup.getPersistableJSon();
 
-  return adaptiveScreenSizeDialog(
+  adaptiveScreenSizeDialog(
     context: context,
     title: moneyObjects.length == 1 ? title : '${getIntAsText(moneyObjects.length)} $title',
     captionForClose: null, // this will hide the close button

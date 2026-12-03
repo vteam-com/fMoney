@@ -17,8 +17,8 @@ const double _itemDividerAlpha = 0.2;
 const double _itemDividerWidth = 1;
 const int _scrollOffsetItems = 2;
 
-/// Shows a popup selection dialog with optional letter picker.
-void showPopupSelection({
+/// Shows a popup selection dialog with optional letter picker; completes when it closes, picked or not.
+Future<void> showPopupSelection({
   required BuildContext context,
   required String title,
   required List<String> items,
@@ -32,7 +32,7 @@ void showPopupSelection({
   bool rightAligned = false,
   double? width = _defaultPickerWidth,
 }) {
-  adaptiveScreenSizeDialog(
+  return adaptiveScreenSizeDialog(
     context: context,
     title: title,
     child: PickerPanel(
