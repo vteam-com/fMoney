@@ -109,14 +109,16 @@ class _TransferMatchIndex {
     return (a.isExpense && b.isIncome) || (a.isIncome && b.isExpense);
   }
 
-  /// The one rule deciding whether [a] and [b] could be the two legs of a transfer: different accounts, non-zero
-  /// opposite amounts within tolerance, dates at most [maxDays] days apart, not an income/expense pair, and not a
-  /// credit-card charge paired with a deposit.
+  /// The one rule deciding whether [a] and [b] could be the two legs of a transfer: different accounts in the same
+  /// currency (the same number in two currencies is not the same amount), non-zero opposite amounts within
+  /// tolerance, dates at most [maxDays] days apart, not an income/expense pair, and not a credit-card charge paired
+  /// with a deposit.
   bool _isCandidatePair(Transaction a, Transaction b) {
     final DateTime? dateA = a.fieldDateTime.value;
     final DateTime? dateB = b.fieldDateTime.value;
     return a.uniqueId != b.uniqueId &&
         a.fieldAccountId.value != b.fieldAccountId.value &&
+        a.currency == b.currency &&
         _isOppositeNonZeroAmount(a, b) &&
         dateA != null &&
         dateB != null &&

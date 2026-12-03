@@ -209,6 +209,32 @@ void main() {
       expect(Data().findPotentialTransferMatches(transaction: received), <Transaction>[payment]);
     });
 
+    test('never matches the same number in two currencies', () {
+      final Account dollars = _createAccount(AccountType.checking)..fieldCurrency.value = 'USD';
+      final Account canadian = _createAccount(AccountType.savings)..fieldCurrency.value = 'CAD';
+      final Account alsoCanadian = _createAccount(AccountType.moneyMarket)..fieldCurrency.value = 'CAD';
+      final Transaction sent = _createTransaction(
+        accountId: dollars.uniqueId,
+        amount: -420.0,
+        date: DateTime(2024, 9, 27),
+      );
+      final Transaction received = _createTransaction(
+        accountId: canadian.uniqueId,
+        amount: 420.0,
+        date: DateTime(2024, 9, 27),
+      );
+
+      expect(Data().hasPotentialTransferMatch(sent), isFalse);
+      expect(Data().findPotentialTransferMatches(transaction: received), isEmpty);
+
+      final Transaction sameCurrency = _createTransaction(
+        accountId: alsoCanadian.uniqueId,
+        amount: -420.0,
+        date: DateTime(2024, 9, 28),
+      );
+      expect(Data().findPotentialTransferMatches(transaction: received), <Transaction>[sameCurrency]);
+    });
+
     test('never matches zero amounts', () {
       final Transaction zero = _createTransaction(accountId: 1, amount: 0.0, date: DateTime(2024, 10, 1));
       _createTransaction(accountId: 2, amount: 0.004, date: DateTime(2024, 10, 1));
