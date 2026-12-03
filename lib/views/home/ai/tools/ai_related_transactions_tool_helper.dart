@@ -230,6 +230,12 @@ bool _isDistinctive(String word) =>
 /// Returns the amount of [t] in cents.
 int _centsOf(Transaction t) => (t.fieldAmount.value.asDouble() * _centsPerUnit).round();
 
+/// An amount in cents of one currency: the same number in another currency is a different amount.
+typedef _Amount = ({String currency, int cents});
+
+/// Returns the amount of [t] with its currency.
+_Amount _amountOf(Transaction t) => (currency: t.currency, cents: _centsOf(t));
+
 /// Returns how strongly [t], whose words are [transactionWords], points to the group described by [profile]
 /// and [words], with the reasons.
 _Candidate _score(Transaction t, Set<String> transactionWords, _GroupProfile profile, List<String> words) {
@@ -252,7 +258,7 @@ _Candidate _score(Transaction t, Set<String> transactionWords, _GroupProfile pro
     reasons.add('mentions "$word"');
   }
 
-  final int recurrences = profile.recurringAmounts[_centsOf(t)] ?? 0;
+  final int recurrences = profile.recurringAmounts[_amountOf(t)] ?? 0;
   if (recurrences > 0) {
     score += _recurringAmountWeight;
     reasons.add('same amount as $recurrences group transactions');
@@ -292,7 +298,7 @@ class _GroupProfile {
     required Map<Transaction, Set<String>> wordsByTransaction,
   }) {
     final Map<int, int> payeeInGroup = <int, int>{};
-    final Map<int, int> amountInGroup = <int, int>{};
+    final Map<_Amount, int> amountInGroup = <_Amount, int>{};
     final Map<String, int> wordInGroup = <String, int>{};
     for (final Transaction t in members) {
       for (final String word in wordsByTransaction[t]!.where(_isDistinctive)) {
@@ -305,7 +311,7 @@ class _GroupProfile {
         payeeInGroup[t.fieldPayee.value] = (payeeInGroup[t.fieldPayee.value] ?? 0) + 1;
       }
       if (_centsOf(t).abs() >= _minRecurringCents) {
-        amountInGroup[_centsOf(t)] = (amountInGroup[_centsOf(t)] ?? 0) + 1;
+        amountInGroup[_amountOf(t)] = (amountInGroup[_amountOf(t)] ?? 0) + 1;
       }
     }
     final Map<int, int> payeeTotal = <int, int>{};
@@ -335,8 +341,8 @@ class _GroupProfile {
           e.key: (inGroup: e.value, total: payeeTotal[e.key] ?? e.value),
       },
       words.take(_maxLearned).map((MapEntry<String, int> e) => e.key).toList(),
-      <int, int>{
-        for (final MapEntry<int, int> e in amountInGroup.entries)
+      <_Amount, int>{
+        for (final MapEntry<_Amount, int> e in amountInGroup.entries)
           if (e.value >= _minAmountRecurrences) e.key: e.value,
       },
     );
@@ -345,8 +351,8 @@ class _GroupProfile {
   /// For each payee id found in the group: how many of its transactions are in the group, out of its total.
   final Map<int, ({int inGroup, int total})> payeeCounts;
 
-  /// Amounts in cents found at least [_minAmountRecurrences] times in the group, with their count.
-  final Map<int, int> recurringAmounts;
+  /// Amounts, in their currency, found at least [_minAmountRecurrences] times in the group, with their count.
+  final Map<_Amount, int> recurringAmounts;
 
   /// Words that recur in the group, are mostly found in it, and also appear outside it; most frequent first.
   final List<String> words;

@@ -87,6 +87,12 @@ void main() {
 
     // Missed in another, closed account; unrelated; or outside the group's dates.
     missedElsewhere = createAiTestTransaction(other, payee: 'Ville', amount: -905, date: DateTime(2015, 6, 1));
+    // The group's recurring 1500 in another currency: a different amount, not a candidate.
+    final Account euros = createTestAccount('Euro Bank')
+      ..fieldType.value = AccountType.checking
+      ..fieldCurrency.value = 'EUR'
+      ..isOpen = true;
+    createAiTestTransaction(euros, payee: 'Shop', amount: 1500, date: DateTime(2015, 6, 12));
     createAiTestTransaction(mixed, payee: 'Grocer', amount: -80, date: DateTime(2015, 5), category: groceries);
     createAiTestTransaction(other, payee: 'Sherbrooke Inn', amount: -60, date: DateTime(2030, 1));
     for (int day = 1; day <= 21; day++) {
