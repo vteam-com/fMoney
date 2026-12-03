@@ -6,6 +6,46 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 2; returns [key] when unknown.
 String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.navCashflow:
+      return l10n.navCashflow;
+    case AppTranslationKeys.navCashflowTooltip:
+      return l10n.navCashflowTooltip;
+    case AppTranslationKeys.navCategories:
+      return l10n.navCategories;
+    case AppTranslationKeys.navCategoriesTooltip:
+      return l10n.navCategoriesTooltip;
+    case AppTranslationKeys.navEvents:
+      return l10n.navEvents;
+    case AppTranslationKeys.navEventsTooltip:
+      return l10n.navEventsTooltip;
+    case AppTranslationKeys.navInvestments:
+      return l10n.navInvestments;
+    case AppTranslationKeys.navInvestmentsTooltip:
+      return l10n.navInvestmentsTooltip;
+    case AppTranslationKeys.navPayees:
+      return l10n.navPayees;
+    case AppTranslationKeys.navPayeesTooltip:
+      return l10n.navPayeesTooltip;
+    case AppTranslationKeys.navRentals:
+      return l10n.navRentals;
+    case AppTranslationKeys.navRentalsTooltip:
+      return l10n.navRentalsTooltip;
+    case AppTranslationKeys.navShowLabel:
+      return l10n.navShowLabel(p['label'] ?? '');
+    case AppTranslationKeys.navStocks:
+      return l10n.navStocks;
+    case AppTranslationKeys.navStocksTooltip:
+      return l10n.navStocksTooltip;
+    case AppTranslationKeys.navTransactions:
+      return l10n.navTransactions;
+    case AppTranslationKeys.navTransactionsTooltip:
+      return l10n.navTransactionsTooltip;
+    case AppTranslationKeys.navTransfers:
+      return l10n.navTransfers;
+    case AppTranslationKeys.navTransfersTooltip:
+      return l10n.navTransfersTooltip;
+    case AppTranslationKeys.networth:
+      return l10n.networth;
     case AppTranslationKeys.never:
       return l10n.never;
     case AppTranslationKeys.newBankAccount:

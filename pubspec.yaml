@@ -38,6 +38,7 @@ dependencies:
   csv: 8.0.0
   cupertino_icons: 2.0.0
   cupertino_ui: 1.1.7
+  dart_jsonwebtoken: 3.4.1
   desktop_drop: 0.8.4
   dotted_border: 3.1.0
   file_picker: 13.4.1

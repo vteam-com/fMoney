@@ -425,6 +425,24 @@
       }
     }
   },
+  "enableBankingApplicationId": "ID de la aplicación",
+  "enableBankingBankName": "Nombre del banco, como lo muestra Enable Banking (por ejemplo Activo Bank)",
+  "enableBankingChoosePrivateKey": "Elegir el archivo de clave privada (.pem)",
+  "enableBankingConnecting": "Conectando con tu banco…",
+  "enableBankingCountry": "Código de país del banco (por ejemplo PT)",
+  "enableBankingDownloading": "Descargando las transacciones de tu banco…",
+  "enableBankingError": "Enable Banking no pudo completar la solicitud: {error}",
+  "enableBankingNoAccounts": "El banco no dio acceso a ninguna cuenta. Vincula tus cuentas a la aplicación en el panel de control de Enable Banking y vuelve a intentarlo.",
+  "enableBankingNoAuthorizationCode": "Esa dirección no tiene código de autorización. Copia la dirección completa a la que te envió el banco.",
+  "enableBankingNoTransactions": "El banco no devolvió ninguna transacción contabilizada de los últimos 90 días.",
+  "enableBankingPasteAddress": "Dirección tras la aprobación",
+  "enableBankingPasteAddressHelp": "Aprueba el acceso en la página del banco que se abrió en tu navegador. El banco te envía luego a tu URL de redirección: puede que la página no cargue, pero copia la dirección completa de la barra de direcciones y pégala aquí.",
+  "enableBankingPickAccount": "Elige la cuenta bancaria que quieres descargar",
+  "enableBankingPrivateKeyLoaded": "Clave privada cargada (elige otra vez para reemplazarla)",
+  "enableBankingRedirectUrl": "URL de redirección registrada para la aplicación",
+  "enableBankingSettings": "Conexión de Enable Banking",
+  "enableBankingSettingsHelp": "1. Regístrate en [enablebanking.com](https://enablebanking.com/sign-in/) y registra una aplicación de **Production**. Guarda el archivo de clave privada (`.pem`) que se descarga.\n2. Añade una URL de redirección a la aplicación, por ejemplo `https://localhost/`.\n3. Activa la aplicación vinculando tus propias cuentas bancarias.\n4. Completa los campos de abajo con los mismos valores.",
+  "enableBankingSettingsIncomplete": "Completa todos los campos y elige la clave privada para conectarte a tu banco.",
   "end": "Fin",
   "entriesCount": "{count} entradas",
   "@entriesCount": {
@@ -540,6 +558,8 @@
       }
     }
   },
+  "importFromBank": "Descargar de mi banco (Enable Banking)",
+  "importFromBankDescription": "Descargar los últimos 90 días de transacciones de un banco europeo, con tu propia aplicación gratuita de Enable Banking.",
   "importFromQfxQifXlsxCsvDescription": "Importar transacciones desde un archivo QFX, OFX, QIF, XLSX, CSV o PDF.",
   "importFromQfxQifXlsxCsvFile": "Desde archivo QFX|OFX|QIF|XLSX|CSV|PDF",
   "importInvalidNumberEntered": "Introduzca números válidos antes de registrar.",

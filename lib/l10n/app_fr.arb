@@ -425,6 +425,24 @@
       }
     }
   },
+  "enableBankingApplicationId": "ID de l'application",
+  "enableBankingBankName": "Nom de la banque, tel qu'Enable Banking l'affiche (par exemple Activo Bank)",
+  "enableBankingChoosePrivateKey": "Choisir le fichier de clé privée (.pem)",
+  "enableBankingConnecting": "Connexion à votre banque…",
+  "enableBankingCountry": "Code pays de la banque (par exemple PT)",
+  "enableBankingDownloading": "Téléchargement des transactions de votre banque…",
+  "enableBankingError": "Enable Banking n'a pas pu traiter la demande : {error}",
+  "enableBankingNoAccounts": "La banque n'a donné accès à aucun compte. Liez vos comptes à l'application dans le panneau de contrôle Enable Banking, puis réessayez.",
+  "enableBankingNoAuthorizationCode": "Cette adresse ne contient pas de code d'autorisation. Copiez l'adresse complète vers laquelle la banque vous a renvoyé.",
+  "enableBankingNoTransactions": "La banque n'a renvoyé aucune transaction comptabilisée pour les 90 derniers jours.",
+  "enableBankingPasteAddress": "Adresse après l'approbation",
+  "enableBankingPasteAddressHelp": "Approuvez l'accès dans la page de la banque ouverte dans votre navigateur. La banque vous renvoie ensuite vers votre URL de redirection : la page peut ne pas se charger, mais copiez l'adresse complète depuis la barre d'adresse et collez-la ici.",
+  "enableBankingPickAccount": "Choisissez le compte bancaire à télécharger",
+  "enableBankingPrivateKeyLoaded": "Clé privée chargée (choisir à nouveau pour la remplacer)",
+  "enableBankingRedirectUrl": "URL de redirection enregistrée pour l'application",
+  "enableBankingSettings": "Connexion Enable Banking",
+  "enableBankingSettingsHelp": "1. Inscrivez-vous sur [enablebanking.com](https://enablebanking.com/sign-in/) et enregistrez une application **Production**. Conservez le fichier de clé privée (`.pem`) téléchargé.\n2. Ajoutez une URL de redirection à l'application, par exemple `https://localhost/`.\n3. Activez l'application en y liant vos propres comptes bancaires.\n4. Remplissez les champs ci-dessous avec les mêmes valeurs.",
+  "enableBankingSettingsIncomplete": "Remplissez tous les champs et choisissez la clé privée pour vous connecter à votre banque.",
   "end": "Fin",
   "entriesCount": "{count} entrees",
   "@entriesCount": {
@@ -540,6 +558,8 @@
       }
     }
   },
+  "importFromBank": "Télécharger depuis ma banque (Enable Banking)",
+  "importFromBankDescription": "Télécharger les 90 derniers jours de transactions d'une banque européenne, avec votre propre application Enable Banking gratuite.",
   "importFromQfxQifXlsxCsvDescription": "Importer des transactions depuis un fichier QFX, OFX, QIF, XLSX, CSV ou PDF.",
   "importFromQfxQifXlsxCsvFile": "Depuis un fichier QFX|OFX|QIF|XLSX|CSV|PDF",
   "importInvalidNumberEntered": "Saisissez des nombres valides avant d'enregistrer.",

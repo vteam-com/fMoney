@@ -1138,6 +1138,114 @@ abstract class AppLocalizations {
   /// **'Elapsed: {elapsed}'**
   String elapsedElapsed(String elapsed);
 
+  /// No description provided for @enableBankingApplicationId.
+  ///
+  /// In en, this message translates to:
+  /// **'Application ID'**
+  String get enableBankingApplicationId;
+
+  /// No description provided for @enableBankingBankName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank name, as Enable Banking lists it (for example Activo Bank)'**
+  String get enableBankingBankName;
+
+  /// No description provided for @enableBankingChoosePrivateKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the private key file (.pem)'**
+  String get enableBankingChoosePrivateKey;
+
+  /// No description provided for @enableBankingConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to your bank…'**
+  String get enableBankingConnecting;
+
+  /// No description provided for @enableBankingCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank country code (for example PT)'**
+  String get enableBankingCountry;
+
+  /// No description provided for @enableBankingDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading transactions from your bank…'**
+  String get enableBankingDownloading;
+
+  /// No description provided for @enableBankingError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Banking could not complete the request: {error}'**
+  String enableBankingError(String error);
+
+  /// No description provided for @enableBankingNoAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'The bank gave access to no account. Link your accounts to the application in the Enable Banking control panel, then try again.'**
+  String get enableBankingNoAccounts;
+
+  /// No description provided for @enableBankingNoAuthorizationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That address has no authorization code. Copy the full address the bank sent you to.'**
+  String get enableBankingNoAuthorizationCode;
+
+  /// No description provided for @enableBankingNoTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'The bank returned no booked transaction for the last 90 days.'**
+  String get enableBankingNoTransactions;
+
+  /// No description provided for @enableBankingPasteAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address after approval'**
+  String get enableBankingPasteAddress;
+
+  /// No description provided for @enableBankingPasteAddressHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve the access in the bank page that just opened in your browser. The bank then sends you to your redirect URL: the page may not load, but copy the full address from the browser address bar and paste it here.'**
+  String get enableBankingPasteAddressHelp;
+
+  /// No description provided for @enableBankingPickAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the bank account to download'**
+  String get enableBankingPickAccount;
+
+  /// No description provided for @enableBankingPrivateKeyLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Private key loaded (choose again to replace it)'**
+  String get enableBankingPrivateKeyLoaded;
+
+  /// No description provided for @enableBankingRedirectUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Redirect URL registered for the application'**
+  String get enableBankingRedirectUrl;
+
+  /// No description provided for @enableBankingSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Banking connection'**
+  String get enableBankingSettings;
+
+  /// No description provided for @enableBankingSettingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Sign up at [enablebanking.com](https://enablebanking.com/sign-in/) and register a **Production** application. Save the private key file (`.pem`) it downloads.\n2. Add a redirect URL to the application, for example `https://localhost/`.\n3. Activate the application by linking your own bank accounts to it.\n4. Fill in the fields below with the same values.'**
+  String get enableBankingSettingsHelp;
+
+  /// No description provided for @enableBankingSettingsIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in every field and choose the private key to connect to your bank.'**
+  String get enableBankingSettingsIncomplete;
+
   /// No description provided for @end.
   ///
   /// In en, this message translates to:
@@ -1359,6 +1467,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import {fileType}'**
   String importFileType(String fileType);
+
+  /// No description provided for @importFromBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Download from my bank (Enable Banking)'**
+  String get importFromBank;
+
+  /// No description provided for @importFromBankDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the last 90 days of transactions from a European bank, through your own free Enable Banking application.'**
+  String get importFromBankDescription;
 
   /// No description provided for @importFromQfxQifXlsxCsvDescription.
   ///

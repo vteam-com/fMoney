@@ -355,6 +355,42 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.editSelectedItems;
     case AppTranslationKeys.elapsedElapsed:
       return l10n.elapsedElapsed(p['elapsed'] ?? '');
+    case AppTranslationKeys.enableBankingApplicationId:
+      return l10n.enableBankingApplicationId;
+    case AppTranslationKeys.enableBankingBankName:
+      return l10n.enableBankingBankName;
+    case AppTranslationKeys.enableBankingChoosePrivateKey:
+      return l10n.enableBankingChoosePrivateKey;
+    case AppTranslationKeys.enableBankingConnecting:
+      return l10n.enableBankingConnecting;
+    case AppTranslationKeys.enableBankingCountry:
+      return l10n.enableBankingCountry;
+    case AppTranslationKeys.enableBankingDownloading:
+      return l10n.enableBankingDownloading;
+    case AppTranslationKeys.enableBankingError:
+      return l10n.enableBankingError(p['error'] ?? '');
+    case AppTranslationKeys.enableBankingNoAccounts:
+      return l10n.enableBankingNoAccounts;
+    case AppTranslationKeys.enableBankingNoAuthorizationCode:
+      return l10n.enableBankingNoAuthorizationCode;
+    case AppTranslationKeys.enableBankingNoTransactions:
+      return l10n.enableBankingNoTransactions;
+    case AppTranslationKeys.enableBankingPasteAddress:
+      return l10n.enableBankingPasteAddress;
+    case AppTranslationKeys.enableBankingPasteAddressHelp:
+      return l10n.enableBankingPasteAddressHelp;
+    case AppTranslationKeys.enableBankingPickAccount:
+      return l10n.enableBankingPickAccount;
+    case AppTranslationKeys.enableBankingPrivateKeyLoaded:
+      return l10n.enableBankingPrivateKeyLoaded;
+    case AppTranslationKeys.enableBankingRedirectUrl:
+      return l10n.enableBankingRedirectUrl;
+    case AppTranslationKeys.enableBankingSettings:
+      return l10n.enableBankingSettings;
+    case AppTranslationKeys.enableBankingSettingsHelp:
+      return l10n.enableBankingSettingsHelp;
+    case AppTranslationKeys.enableBankingSettingsIncomplete:
+      return l10n.enableBankingSettingsIncomplete;
     case AppTranslationKeys.end:
       return l10n.end;
     case AppTranslationKeys.entriesCount:
@@ -429,6 +465,10 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.importFileHasMultipleAccounts(p['fileType'] ?? '', p['count'] ?? '');
     case AppTranslationKeys.importFileType:
       return l10n.importFileType(p['fileType'] ?? '');
+    case AppTranslationKeys.importFromBank:
+      return l10n.importFromBank;
+    case AppTranslationKeys.importFromBankDescription:
+      return l10n.importFromBankDescription;
     case AppTranslationKeys.importFromQfxQifXlsxCsvDescription:
       return l10n.importFromQfxQifXlsxCsvDescription;
     case AppTranslationKeys.importFromQfxQifXlsxCsvFile:
@@ -567,46 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.navAliases;
     case AppTranslationKeys.navAliasesTooltip:
       return l10n.navAliasesTooltip;
-    case AppTranslationKeys.navCashflow:
-      return l10n.navCashflow;
-    case AppTranslationKeys.navCashflowTooltip:
-      return l10n.navCashflowTooltip;
-    case AppTranslationKeys.navCategories:
-      return l10n.navCategories;
-    case AppTranslationKeys.navCategoriesTooltip:
-      return l10n.navCategoriesTooltip;
-    case AppTranslationKeys.navEvents:
-      return l10n.navEvents;
-    case AppTranslationKeys.navEventsTooltip:
-      return l10n.navEventsTooltip;
-    case AppTranslationKeys.navInvestments:
-      return l10n.navInvestments;
-    case AppTranslationKeys.navInvestmentsTooltip:
-      return l10n.navInvestmentsTooltip;
-    case AppTranslationKeys.navPayees:
-      return l10n.navPayees;
-    case AppTranslationKeys.navPayeesTooltip:
-      return l10n.navPayeesTooltip;
-    case AppTranslationKeys.navRentals:
-      return l10n.navRentals;
-    case AppTranslationKeys.navRentalsTooltip:
-      return l10n.navRentalsTooltip;
-    case AppTranslationKeys.navShowLabel:
-      return l10n.navShowLabel(p['label'] ?? '');
-    case AppTranslationKeys.navStocks:
-      return l10n.navStocks;
-    case AppTranslationKeys.navStocksTooltip:
-      return l10n.navStocksTooltip;
-    case AppTranslationKeys.navTransactions:
-      return l10n.navTransactions;
-    case AppTranslationKeys.navTransactionsTooltip:
-      return l10n.navTransactionsTooltip;
-    case AppTranslationKeys.navTransfers:
-      return l10n.navTransfers;
-    case AppTranslationKeys.navTransfersTooltip:
-      return l10n.navTransfersTooltip;
-    case AppTranslationKeys.networth:
-      return l10n.networth;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

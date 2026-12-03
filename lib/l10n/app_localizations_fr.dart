@@ -609,6 +609,68 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get enableBankingApplicationId => 'ID de l\'application';
+
+  @override
+  String get enableBankingBankName => 'Nom de la banque, tel qu\'Enable Banking l\'affiche (par exemple Activo Bank)';
+
+  @override
+  String get enableBankingChoosePrivateKey => 'Choisir le fichier de clé privée (.pem)';
+
+  @override
+  String get enableBankingConnecting => 'Connexion à votre banque…';
+
+  @override
+  String get enableBankingCountry => 'Code pays de la banque (par exemple PT)';
+
+  @override
+  String get enableBankingDownloading => 'Téléchargement des transactions de votre banque…';
+
+  @override
+  String enableBankingError(String error) {
+    return 'Enable Banking n\'a pas pu traiter la demande : $error';
+  }
+
+  @override
+  String get enableBankingNoAccounts =>
+      'La banque n\'a donné accès à aucun compte. Liez vos comptes à l\'application dans le panneau de contrôle Enable Banking, puis réessayez.';
+
+  @override
+  String get enableBankingNoAuthorizationCode =>
+      'Cette adresse ne contient pas de code d\'autorisation. Copiez l\'adresse complète vers laquelle la banque vous a renvoyé.';
+
+  @override
+  String get enableBankingNoTransactions =>
+      'La banque n\'a renvoyé aucune transaction comptabilisée pour les 90 derniers jours.';
+
+  @override
+  String get enableBankingPasteAddress => 'Adresse après l\'approbation';
+
+  @override
+  String get enableBankingPasteAddressHelp =>
+      'Approuvez l\'accès dans la page de la banque ouverte dans votre navigateur. La banque vous renvoie ensuite vers votre URL de redirection : la page peut ne pas se charger, mais copiez l\'adresse complète depuis la barre d\'adresse et collez-la ici.';
+
+  @override
+  String get enableBankingPickAccount => 'Choisissez le compte bancaire à télécharger';
+
+  @override
+  String get enableBankingPrivateKeyLoaded => 'Clé privée chargée (choisir à nouveau pour la remplacer)';
+
+  @override
+  String get enableBankingRedirectUrl => 'URL de redirection enregistrée pour l\'application';
+
+  @override
+  String get enableBankingSettings => 'Connexion Enable Banking';
+
+  @override
+  String get enableBankingSettingsHelp =>
+      '1. Inscrivez-vous sur [enablebanking.com](https://enablebanking.com/sign-in/) et enregistrez une application **Production**. Conservez le fichier de clé privée (`.pem`) téléchargé.\n2. Ajoutez une URL de redirection à l\'application, par exemple `https://localhost/`.\n3. Activez l\'application en y liant vos propres comptes bancaires.\n4. Remplissez les champs ci-dessous avec les mêmes valeurs.';
+
+  @override
+  String get enableBankingSettingsIncomplete =>
+      'Remplissez tous les champs et choisissez la clé privée pour vous connecter à votre banque.';
+
+  @override
   String get end => 'Fin';
 
   @override
@@ -737,6 +799,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String importFileType(String fileType) {
     return 'Importer $fileType';
   }
+
+  @override
+  String get importFromBank => 'Télécharger depuis ma banque (Enable Banking)';
+
+  @override
+  String get importFromBankDescription =>
+      'Télécharger les 90 derniers jours de transactions d\'une banque européenne, avec votre propre application Enable Banking gratuite.';
 
   @override
   String get importFromQfxQifXlsxCsvDescription =>

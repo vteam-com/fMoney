@@ -313,6 +313,9 @@ abstract class SharedStrings {
   /// Canonical file type label for CSV imports.
   static const String fileTypeCsv = 'CSV';
 
+  /// Source label for transactions downloaded through Enable Banking.
+  static const String fileTypeEnableBanking = 'Enable Banking';
+
   /// Canonical file type label for QFX imports.
   static const String fileTypeQfx = 'QFX';
 

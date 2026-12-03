@@ -607,6 +607,67 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get enableBankingApplicationId => 'Application ID';
+
+  @override
+  String get enableBankingBankName => 'Bank name, as Enable Banking lists it (for example Activo Bank)';
+
+  @override
+  String get enableBankingChoosePrivateKey => 'Choose the private key file (.pem)';
+
+  @override
+  String get enableBankingConnecting => 'Connecting to your bank…';
+
+  @override
+  String get enableBankingCountry => 'Bank country code (for example PT)';
+
+  @override
+  String get enableBankingDownloading => 'Downloading transactions from your bank…';
+
+  @override
+  String enableBankingError(String error) {
+    return 'Enable Banking could not complete the request: $error';
+  }
+
+  @override
+  String get enableBankingNoAccounts =>
+      'The bank gave access to no account. Link your accounts to the application in the Enable Banking control panel, then try again.';
+
+  @override
+  String get enableBankingNoAuthorizationCode =>
+      'That address has no authorization code. Copy the full address the bank sent you to.';
+
+  @override
+  String get enableBankingNoTransactions => 'The bank returned no booked transaction for the last 90 days.';
+
+  @override
+  String get enableBankingPasteAddress => 'Address after approval';
+
+  @override
+  String get enableBankingPasteAddressHelp =>
+      'Approve the access in the bank page that just opened in your browser. The bank then sends you to your redirect URL: the page may not load, but copy the full address from the browser address bar and paste it here.';
+
+  @override
+  String get enableBankingPickAccount => 'Pick the bank account to download';
+
+  @override
+  String get enableBankingPrivateKeyLoaded => 'Private key loaded (choose again to replace it)';
+
+  @override
+  String get enableBankingRedirectUrl => 'Redirect URL registered for the application';
+
+  @override
+  String get enableBankingSettings => 'Enable Banking connection';
+
+  @override
+  String get enableBankingSettingsHelp =>
+      '1. Sign up at [enablebanking.com](https://enablebanking.com/sign-in/) and register a **Production** application. Save the private key file (`.pem`) it downloads.\n2. Add a redirect URL to the application, for example `https://localhost/`.\n3. Activate the application by linking your own bank accounts to it.\n4. Fill in the fields below with the same values.';
+
+  @override
+  String get enableBankingSettingsIncomplete =>
+      'Fill in every field and choose the private key to connect to your bank.';
+
+  @override
   String get end => 'End';
 
   @override
@@ -734,6 +795,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String importFileType(String fileType) {
     return 'Import $fileType';
   }
+
+  @override
+  String get importFromBank => 'Download from my bank (Enable Banking)';
+
+  @override
+  String get importFromBankDescription =>
+      'Download the last 90 days of transactions from a European bank, through your own free Enable Banking application.';
 
   @override
   String get importFromQfxQifXlsxCsvDescription => 'Import transactions from a QFX, OFX, QIF, XLSX, CSV, or PDF file.';

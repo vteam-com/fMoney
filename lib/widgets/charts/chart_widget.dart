@@ -18,6 +18,9 @@ import 'package:money/widgets/pure/theme_custom_model.dart';
 const double _barBorderRadius = 2;
 const double _leftTitlesReservedSize = 80;
 const double _bottomTitlesReservedSize = 50;
+
+/// Below this height the bottom labels are hidden: they would leave the bars no room and overflow the chart.
+const double _minHeightForBottomTitles = _bottomTitlesReservedSize * 2;
 const double _bottomTitlesInterval = 1;
 const double _barWidthMargin = 80;
 const double _barWidthMargins = _barWidthMargin * 2;
@@ -110,7 +113,7 @@ class Chart extends StatelessWidget {
               ),
               bottomTitles: AxisTitles(
                 sideTitles: SideTitles(
-                  showTitles: true,
+                  showTitles: constraints.maxHeight >= _minHeightForBottomTitles,
                   reservedSize: _bottomTitlesReservedSize,
                   getTitlesWidget: _buildLegendBottom,
                   interval: _bottomTitlesInterval,

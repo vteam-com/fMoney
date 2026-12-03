@@ -1,9 +1,11 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/views/imports/bank/enable_banking_import_view.dart';
 import 'package:money/views/imports/import_file_dispatcher.dart';
 import 'package:money/views/imports/investment/investment_import_view.dart';
 import 'package:money/views/imports/shared/transactions_text_import_view.dart';
@@ -66,6 +68,16 @@ void showImportTransactionsWizard([BuildContext? context]) {
               onImportFromFile(originalContext); // Pass original, still-mounted context
             },
           ),
+          // The web build is left out: the bank API is not known to accept requests from a browser page.
+          if (!kIsWeb)
+            WizardChoice(
+              title: AppL10n.tr(AppTranslationKeys.importFromBank),
+              description: AppL10n.tr(AppTranslationKeys.importFromBankDescription),
+              onPressed: () {
+                Navigator.of(originalContext).pop(true);
+                showImportFromEnableBanking(originalContext);
+              },
+            ),
           WizardChoice(
             title: AppL10n.tr(AppTranslationKeys.manualBulkTextInput),
             description: AppL10n.tr(AppTranslationKeys.manualBulkTextInputDescription),
