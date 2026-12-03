@@ -86,6 +86,7 @@ class _AdaptiveListColumnsOrRowsState extends State<AdaptiveListColumnsOrRows> {
   void initState() {
     super.initState();
     _columnWidths = ColumnWidthsNotifier.fromFields(widget.fieldDefinitions);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _restoreScrollPosition());
   }
 
   @override
@@ -202,6 +203,24 @@ class _AdaptiveListColumnsOrRowsState extends State<AdaptiveListColumnsOrRows> {
       );
     }
     return _jumpLetterIndexes;
+  }
+
+  /// Puts a list recreated by a rebuild (an edit, a filter change) back where the user was, then brings the
+  /// first selected row into view, which a new sort order may have moved.
+  void _restoreScrollPosition() {
+    final ScrollController controller = widget.listController.scrollController;
+    if (!mounted || !controller.hasClients) {
+      return;
+    }
+    final ScrollPosition position = controller.position;
+    final double previousOffset = widget.listController.scrollPosition.value;
+    if (previousOffset > 0) {
+      controller.jumpTo(previousOffset.clamp(position.minScrollExtent, position.maxScrollExtent));
+    }
+    final List<int> selected = widget.selectedItemsByUniqueId.value;
+    if (selected.isNotEmpty) {
+      _listViewKey.currentState?.scrollToId(selected.first);
+    }
   }
 
   /// Returns the field the list is sorted on when it supports the jump bar: a text column, or one with [Field.getJumpBarText].
