@@ -6,6 +6,10 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 2; returns [key] when unknown.
 String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.navAliases:
+      return l10n.navAliases;
+    case AppTranslationKeys.navAliasesTooltip:
+      return l10n.navAliasesTooltip;
     case AppTranslationKeys.navCashflow:
       return l10n.navCashflow;
     case AppTranslationKeys.navCashflowTooltip:

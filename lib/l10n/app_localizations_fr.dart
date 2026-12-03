@@ -442,6 +442,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chooseColumns => 'Choisir les colonnes';
 
   @override
+  String get clearConversation => 'Effacer la conversation';
+
+  @override
+  String get clearConversationQuestion => 'Effacer toute la conversation ? Cette action est irréversible.';
+
+  @override
   String get clearedBalance => 'Solde pointé';
 
   @override

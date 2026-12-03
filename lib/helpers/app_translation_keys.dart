@@ -132,6 +132,8 @@ abstract class AppTranslationKeys {
   static const String checkingOllamaStatus = 'checkingOllamaStatus';
   static const String chooseAnOptionToGetStarted = 'chooseAnOptionToGetStarted';
   static const String chooseColumns = 'chooseColumns';
+  static const String clearConversation = 'clearConversation';
+  static const String clearConversationQuestion = 'clearConversationQuestion';
   static const String clearedBalance = 'clearedBalance';
   static const String clearFilters = 'clearFilters';
   static const String close = 'close';

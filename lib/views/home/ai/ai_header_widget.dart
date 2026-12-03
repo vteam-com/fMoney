@@ -153,6 +153,7 @@ class ViewAiHeader extends StatelessWidget {
             children: <Widget>[
               IconButton(
                 onPressed: onClearChat,
+                tooltip: AppL10n.tr(AppTranslationKeys.clearConversation),
                 icon: const Icon(Icons.delete_sweep_outlined),
               ),
               if (questionCount > 0 || contextTokensCount > 0)

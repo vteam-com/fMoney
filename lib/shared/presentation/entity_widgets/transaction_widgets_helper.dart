@@ -22,7 +22,6 @@ import 'package:money/widgets/pickers/category_picker_widget.dart';
 import 'package:money/widgets/pickers/edit_box_date_picker_widget.dart';
 import 'package:money/widgets/pickers/payee_or_transfer_picker_widget.dart';
 import 'package:money/widgets/pickers/picker_panel.dart';
-import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
@@ -255,7 +254,7 @@ Widget transactionBuildPayeeOrTransferWidget(Transaction transaction) {
   );
 }
 
-/// Builds the category picker editor, with a split shortcut when [transaction] is a split.
+/// Builds the category picker editor, with payee-based category suggestions below it.
 Widget _buildCategoryEditWidget(Transaction transaction, void Function(bool /* wasModified */) onEdited) {
   final List<String> suggestions = suggestedCategoryNamesForPayee(
     transaction.fieldPayee.value,
@@ -280,14 +279,6 @@ Widget _buildCategoryEditWidget(Transaction transaction, void Function(bool /* w
               },
             ),
           ),
-          if (DataAbstract.instance.isSplitCategoryId(transaction.fieldCategoryId.value))
-            MyIconButton(
-              icon: Icons.arrow_forward_ios,
-              onPressed: () {
-                // Split editing is now handled by SuggestionApproval widget
-                // when the category widget is tapped for split transactions
-              },
-            ),
         ],
       ),
       if (suggestions.isNotEmpty)

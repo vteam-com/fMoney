@@ -31,6 +31,7 @@ import 'package:money/views/home/ai/tools/ai_ui_hook_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_write_tools_helper.dart';
 import 'package:money/widgets/components/processing_indicator_widget.dart';
 import 'package:money/widgets/components/text_title_widget.dart';
+import 'package:money/widgets/dialogs/confirmation_dialog.dart';
 import 'package:money/widgets/pure/chat_input_area_widget.dart';
 import 'package:money/widgets/pure/my_svg_widget.dart';
 import 'package:money/widgets/pure/view_widget.dart';
@@ -246,6 +247,15 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
     });
   }
 
+  /// Clears the conversation on screen and its saved history.
+  Future<void> _clearChat() async {
+    setState(() {
+      _chatHistory.clear();
+      _lastPromptTokenCount = 0;
+    });
+    await OllamaService.saveChatHistory(<ChatMessage>[]);
+  }
+
   @override
   Widget buildHeader([Widget? child]) {
     final int questionCount = _chatHistory.where((ChatMessage message) => message.type == ChatFrom.user).length;
@@ -259,13 +269,13 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
         await OllamaService.saveSelectedModel(selectedModel);
         await _loadModelConversation();
       },
-      onClearChat: () async {
-        setState(() {
-          _chatHistory.clear();
-          _lastPromptTokenCount = 0;
-        });
-        await OllamaService.saveChatHistory(<ChatMessage>[]);
-      },
+      onClearChat: () => showConfirmationDialog(
+        context: context,
+        title: AppL10n.tr(AppTranslationKeys.clearConversation),
+        question: AppL10n.tr(AppTranslationKeys.clearConversationQuestion),
+        buttonText: AppL10n.tr(AppTranslationKeys.clearConversation),
+        onConfirmation: () => unawaited(_clearChat()),
+      ),
       questionCount: questionCount,
       contextTokensCount: _lastPromptTokenCount,
     );

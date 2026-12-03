@@ -257,6 +257,10 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.chooseAnOptionToGetStarted;
     case AppTranslationKeys.chooseColumns:
       return l10n.chooseColumns;
+    case AppTranslationKeys.clearConversation:
+      return l10n.clearConversation;
+    case AppTranslationKeys.clearConversationQuestion:
+      return l10n.clearConversationQuestion;
     case AppTranslationKeys.clearedBalance:
       return l10n.clearedBalance;
     case AppTranslationKeys.clearFilters:
@@ -603,10 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.navAccountsTooltip;
     case AppTranslationKeys.navAiAssistantTooltip:
       return l10n.navAiAssistantTooltip;
-    case AppTranslationKeys.navAliases:
-      return l10n.navAliases;
-    case AppTranslationKeys.navAliasesTooltip:
-      return l10n.navAliasesTooltip;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

@@ -844,6 +844,18 @@ abstract class AppLocalizations {
   /// **'Choose Columns'**
   String get chooseColumns;
 
+  /// No description provided for @clearConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear conversation'**
+  String get clearConversation;
+
+  /// No description provided for @clearConversationQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the whole conversation? This cannot be undone.'**
+  String get clearConversationQuestion;
+
   /// No description provided for @clearedBalance.
   ///
   /// In en, this message translates to:

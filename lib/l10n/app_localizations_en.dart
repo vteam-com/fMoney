@@ -440,6 +440,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseColumns => 'Choose Columns';
 
   @override
+  String get clearConversation => 'Clear conversation';
+
+  @override
+  String get clearConversationQuestion => 'Clear the whole conversation? This cannot be undone.';
+
+  @override
   String get clearedBalance => 'Cleared balance';
 
   @override

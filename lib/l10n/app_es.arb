@@ -300,6 +300,8 @@
   "checkingOllamaStatus": "Verificando estado de Ollama...",
   "chooseAnOptionToGetStarted": "Elige una opción para comenzar:",
   "chooseColumns": "Elegir columnas",
+  "clearConversation": "Borrar conversación",
+  "clearConversationQuestion": "¿Borrar toda la conversación? Esta acción no se puede deshacer.",
   "clearedBalance": "Saldo compensado",
   "clearFilters": "Limpiar filtros",
   "close": "Cerrar",

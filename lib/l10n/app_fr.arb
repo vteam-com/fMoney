@@ -300,6 +300,8 @@
   "checkingOllamaStatus": "Verification du statut Ollama...",
   "chooseAnOptionToGetStarted": "Choisissez une option pour commencer :",
   "chooseColumns": "Choisir les colonnes",
+  "clearConversation": "Effacer la conversation",
+  "clearConversationQuestion": "Effacer toute la conversation ? Cette action est irréversible.",
   "clearedBalance": "Solde pointé",
   "clearFilters": "Effacer les filtres",
   "close": "Fermer",

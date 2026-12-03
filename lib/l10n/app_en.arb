@@ -347,6 +347,8 @@
   "checkingOllamaStatus": "Checking Ollama status...",
   "chooseAnOptionToGetStarted": "Choose an option to get started:",
   "chooseColumns": "Choose Columns",
+  "clearConversation": "Clear conversation",
+  "clearConversationQuestion": "Clear the whole conversation? This cannot be undone.",
   "clearedBalance": "Cleared balance",
   "clearFilters": "Clear Filters",
   "close": "Close",
