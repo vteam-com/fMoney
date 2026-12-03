@@ -1006,7 +1006,7 @@
 </g>
 <g>
   <path d="M 809.0 9624.0 H 827.0 Q 833.0 9624.0 833.0 9630.0 V 10134.0 Q 833.0 10140.0 827.0 10140.0 H 529.0" class="edgeVertical"/>
-  <title>webdriver -> sync_http v0.3.1</title>
+  <title>webdriver -> sync_http v0.3.2</title>
 </g>
 <g>
   <path d="M 809.0 8792.0 H 830.0 Q 836.0 8792.0 836.0 8798.0 V 10006.0 Q 836.0 10012.0 830.0 10012.0 H 529.0" class="edgeVertical"/>
@@ -2588,10 +2588,10 @@
   <path d="M 803.0,10076.0 L 815.0,10069.0 Q 818.0,10069.0 818.0,10072.0 L 818.0,10080.0 Q 818.0,10083.0 815.0,10083.0 Z" fill="#3b82f6"/>
   <text x="813.32" y="10077.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. xml</title></g><g class="packageNode">
 <rect x="529.0" y="10114.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart &gt;=2.12.0 &lt;3.0.0</title><rect x="622.0" y="10153.0" width="94.0" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="669.0" y="10158" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=2.12.0 &lt;3.0.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK &gt;=2.12.0 &lt;3.0.0</title><rect x="655.0" y="10137.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="669.0" y="10143.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<g class="packageMetadataPill"><title>Dart ^3.7.0</title><rect x="640.45" y="10153.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="669.0" y="10158" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.7.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.7.0</title><rect x="655.0" y="10137.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="669.0" y="10143.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
 <text x="537.0" y="10132.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">sync_http</text>
-<text x="801.0" y="10132.0" class="packageLabelDerivedVersion" text-anchor="end">^0.3.1</text>
+<text x="801.0" y="10132.0" class="packageLabelDerivedVersion" text-anchor="end">^0.3.2</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 803.0,10140.0 L 815.0,10133.0 Q 818.0,10133.0 818.0,10136.0 L 818.0,10144.0 Q 818.0,10147.0 815.0,10147.0 Z" fill="#3b82f6"/>

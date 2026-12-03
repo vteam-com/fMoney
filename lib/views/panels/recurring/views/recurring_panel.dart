@@ -2,10 +2,10 @@ import 'package:money/data/helpers/accumulator_helper.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/monthly_recurrence_helper.dart';
 import 'package:money/shared/domain/transactions_collection.dart';
 import 'package:money/views/panels/recurring/widgets/recurring_card.dart';
 import 'package:money/views/panels/recurring/widgets/recurring_payment_widget.dart';
-import 'package:money/widgets/state/preferences_controller.dart';
 
 const double _recurringPanelPadding = 21.0;
 
@@ -71,31 +71,27 @@ class _PanelRecurringState extends State<PanelRecurring> {
     recurringPayments.clear();
 
     final AccumulatorList<int, Transaction> groupTransactionsByPayeeId = AccumulatorList<int, Transaction>();
-    final AccumulatorList<int, int> groupMonthsListByPayeeId = AccumulatorList<int, int>();
 
-    // Step 1: Group transactions by payeeId and record transaction months
+    // Step 1: Group transactions by payeeId
     for (final Transaction transaction in transactions) {
-      final int payeeId = transaction.fieldPayee.value;
-
-      groupTransactionsByPayeeId.cumulate(payeeId, transaction);
-      groupMonthsListByPayeeId.cumulate(
-        payeeId,
-        transaction.fieldDateTime.value!.month,
-      );
+      groupTransactionsByPayeeId.cumulate(transaction.fieldPayee.value, transaction);
     }
 
-    // Step 2: Calculate average amount and frequency for each payeeId
-    for (final int payeeId in groupMonthsListByPayeeId.getKeys()) {
-      final List<int> months = groupMonthsListByPayeeId.getList(payeeId);
-
-      // Check if the frequency indicates monthly recurrence
-      if (isMonthlyRecurrence(months)) {
-        // keep this payment
+    // Step 2: Keep the payees paid in most of the months that have transactions
+    final int monthsWithTransactions = countDistinctMonths(
+      transactions.map((Transaction t) => t.fieldDateTime.value!),
+    );
+    for (final int payeeId in groupTransactionsByPayeeId.getKeys()) {
+      final List<Transaction> payeeTransactions = groupTransactionsByPayeeId.getList(payeeId);
+      if (isMonthlyRecurrence(
+        dates: payeeTransactions.map((Transaction t) => t.fieldDateTime.value!),
+        monthsWithTransactions: monthsWithTransactions,
+      )) {
         recurringPayments.add(
           RecurringPayment(
             payeeId: payeeId,
             forIncomeTransaction: isIncomeTransaction,
-            transactions: groupTransactionsByPayeeId.getList(payeeId),
+            transactions: payeeTransactions,
           ),
         );
       }
@@ -113,14 +109,5 @@ class _PanelRecurringState extends State<PanelRecurring> {
 
     // get all transaction Income | Expenses
     findMonthlyRecurringPayments(flatTransactions, forIncome);
-  }
-
-  /// Returns true if the months list represents a monthly recurrence pattern.
-  bool isMonthlyRecurrence(List<int> months) {
-    if (widget.minYear == widget.maxYear) {
-      return true;
-    }
-    // we can conclude that if paid more than 'n' months its a recurring monthly event
-    return months.length == PreferenceController.to.cashflowRecurringOccurrences;
   }
 }

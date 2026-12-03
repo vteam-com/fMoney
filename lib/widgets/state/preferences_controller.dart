@@ -9,7 +9,6 @@ import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const int _defaultCashflowRecurringOccurrences = 12;
 const int _defaultNetWorthEventThreshold = 5;
 
 /// Preference key of [PreferenceController.netWorthEventThreshold].
@@ -38,7 +37,6 @@ class PreferenceController extends ChangeNotifier {
 
   BudgetViewAs budgetViewAsForExpenses = BudgetViewAs.list;
   BudgetViewAs budgetViewAsForIncomes = BudgetViewAs.list;
-  int cashflowRecurringOccurrences = _defaultCashflowRecurringOccurrences;
   CashflowViewAs cashflowViewAs = CashflowViewAs.sankey;
 
   ///---------------------------------
@@ -305,10 +303,6 @@ class PreferenceController extends ChangeNotifier {
     cashflowViewAs = _getEnum(settingKeyCashflowView, CashflowViewAs.values, CashflowViewAs.sankey);
     budgetViewAsForIncomes = _getEnum(settingKeyBudgetViewAsIncomes, BudgetViewAs.values, BudgetViewAs.list);
     budgetViewAsForExpenses = _getEnum(settingKeyBudgetViewAsExpenses, BudgetViewAs.values, BudgetViewAs.list);
-    cashflowRecurringOccurrences = getInt(
-      settingKeyCashflowRecurringOccurrences,
-      _defaultCashflowRecurringOccurrences,
-    );
     netWorthEventThreshold = getInt(_settingKeyNetWorthEventThreshold, _defaultNetWorthEventThreshold);
     trendIncludeAssetAccounts = getBool(_settingKeyTrendIncludeAssetAccounts, false);
   }
