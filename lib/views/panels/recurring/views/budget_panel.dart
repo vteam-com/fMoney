@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/field_filter_model.dart';
@@ -27,7 +25,6 @@ import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
-const int _minYears = 1;
 const int _defaultSortColumnIndex = 1;
 const double _positiveMultiplier = 1.0;
 const double _negativeMultiplier = -1.0;
@@ -72,9 +69,6 @@ class PanelBudget extends StatefulWidget {
 
   @override
   State<PanelBudget> createState() => _PanelBudgetState();
-
-  /// Returns the number of years covered by the budget panel; both [minYear] and [maxYear] are included.
-  int get numberOfYears => max(_minYears, maxYear - minYear + 1);
 }
 
 class _PanelBudgetState extends State<PanelBudget> {
@@ -86,6 +80,9 @@ class _PanelBudgetState extends State<PanelBudget> {
       ? PreferenceController.to.budgetViewAsForIncomes
       : PreferenceController.to.budgetViewAsForExpenses;
   double sumForAllCategories = _zeroDouble;
+
+  /// Sum of the rows' actual amounts per month, so the footer adds up its column.
+  double sumForAllCategoriesActual = _zeroDouble;
   double sumForAllCategoriesBudget = _zeroDouble;
   @override
   void initState() {
@@ -162,11 +159,13 @@ class _PanelBudgetState extends State<PanelBudget> {
 
     sumForAllCategories = _zeroDouble;
     sumForAllCategoriesBudget = _zeroDouble;
+    sumForAllCategoriesActual = _zeroDouble;
 
     final double adjustValue = isForIncome ? _positiveMultiplier : _negativeMultiplier;
 
     items.forEach((RecurringExpenses item) {
       sumForAllCategories += item.sumOfAllTransactions;
+      sumForAllCategoriesActual += item.sumPerMonth;
       sumForAllCategoriesBudget += item.category.fieldBudget.value.asDouble() * adjustValue;
     });
 
@@ -222,9 +221,6 @@ class _PanelBudgetState extends State<PanelBudget> {
       ],
     );
   }
-
-  /// Returns the sum of actual amounts across all categories per year.
-  double get sumForAllCategoriesActual => (sumForAllCategories / widget.numberOfYears) / _monthsPerYear;
 
   /// Builds a vertical line divider widget with specified color.
   Widget verticalLine(Color color) {
@@ -377,7 +373,7 @@ class _PanelBudgetState extends State<PanelBudget> {
         ),
         Expanded(
           child: WidgetFromData.fromDouble(
-            sumForAllCategories / widget.numberOfYears,
+            sumForAllCategoriesActual * _monthsPerYear,
             DataWidgetSize.title,
           ),
         ),
@@ -658,30 +654,17 @@ class _PanelBudgetState extends State<PanelBudget> {
       switch (_sortColumnIndex) {
         case _sortColumnCategory:
           return sortByString(a.category.name, b.category.name, _sortAscending);
-        case _sortColumnAllTime:
-          return sortByValue(
-            a.sumOfAllTransactions,
-            b.sumOfAllTransactions,
-            _sortAscending,
-          );
         case _sortColumnActualYear:
-          return sortByValue(
-            a.sumOfAllTransactions,
-            b.sumOfAllTransactions,
-            _sortAscending,
-          );
         case _sortColumnActualMonth:
-          return sortByValue(
-            a.sumOfAllTransactions,
-            b.sumOfAllTransactions,
-            _sortAscending,
-          );
+          // Both columns show sumPerMonth (the year one times 12), so they sort by it.
+          return sortByValue(a.sumPerMonth, b.sumPerMonth, _sortAscending);
         case _sortColumnBudget:
           return sortByValue(
             a.category.fieldBudget.value.asDouble(),
             b.category.fieldBudget.value.asDouble(),
             _sortAscending,
           );
+        case _sortColumnAllTime:
         default:
           return sortByValue(
             a.sumOfAllTransactions,

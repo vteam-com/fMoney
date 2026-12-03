@@ -34,4 +34,8 @@ abstract class CategoryOperations {
 
   /// Returns how many of [payeeId]'s non-transfer transactions use each category, most used first.
   Map<int, int> getCategoryCountsForPayee(int payeeId);
+
+  /// Returns the category a blank transaction of [payeeId] inherits: the one category every categorized
+  /// transaction of that payee uses, or null when they use none or several.
+  int? getInheritedCategoryIdForPayee(int payeeId);
 }

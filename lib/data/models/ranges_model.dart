@@ -17,7 +17,6 @@ const int _microsecondPadding = 1;
 const int _zeroInt = 0;
 const int _minDurationDays = 1;
 const int _minDurationMonths = 1;
-const int _daysPerMonthApprox = 30;
 const int _daysPerYear = 365;
 const int _compareLess = -1;
 const int _compareGreater = 1;
@@ -118,11 +117,17 @@ class DateRange {
     SharedStrings.durationDays,
   );
 
-  /// Returns the duration of the date range in months (approximate, 30-day months).
+  /// Returns the calendar months the date range touches, both ends included: Jan 1 to Mar 31 is 3.
   ///
   /// Never less than 1, so callers can divide by it to get a per-month average.
   int get durationInMonths {
-    return math.max(_minDurationMonths, durationInDays ~/ _daysPerMonthApprox);
+    if (hasNullDates) {
+      return _minDurationMonths;
+    }
+    return math.max(
+      _minDurationMonths,
+      (max!.year - min!.year) * DateTime.monthsPerYear + max!.month - min!.month + _rangeStep,
+    );
   }
 
   /// Returns the duration of the date range in years.

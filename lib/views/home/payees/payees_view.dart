@@ -48,10 +48,7 @@ class _ViewPayeesState extends ViewForMoneyObjectsState {
           buildMergeButton(() {
             // let the user pick another Payee and merge change the transaction of the current selected payee to the destination
             final Payee payee = moneyObject as Payee;
-            final Iterable<Transaction> transactions = Data().transactions
-                .iterableList(includeDeleted: true)
-                .where((Transaction t) => t.isForPayee(payee.uniqueId));
-            showMergePayee(context, payee, transactions, Data());
+            showMergePayee(context, payee, Data().transactions.ofPayees(<int>[payee.uniqueId]), Data());
           }),
         );
         list.add(buildFindSimilarPayeesButton(() => showSimilarPayees(context, moneyObject as Payee)));
@@ -111,10 +108,7 @@ class _ViewPayeesState extends ViewForMoneyObjectsState {
   List<DataObject> getSidePanelTransactions() {
     final Payee? payee = getFirstSelectedItem() as Payee?;
     if (payee != null && payee.fieldId.value > _unsetId) {
-      return getTransactions(
-        flattenSplits: true,
-        filter: (Transaction transaction) => transaction.isForPayee(payee.uniqueId),
-      );
+      return _linesOfPayee(payee.uniqueId);
     }
     return <DataObject>[];
   }
@@ -143,12 +137,11 @@ class _ViewPayeesState extends ViewForMoneyObjectsState {
       );
     }
 
-    final List<Transaction> flatTransactions = Transactions.flatTransactions(
-      Data().transactions.iterableList().where(
-        (Transaction t) => t.isForPayee(selectedIds.first),
-      ),
-    );
-
-    return TransactionTimelineChart(transactions: flatTransactions);
+    return TransactionTimelineChart(transactions: _linesOfPayee(selectedIds.first));
   }
+
+  /// Returns the lines paid to or from [payeeId], split transactions listed as their split lines so each line
+  /// counts for its own payee; transfers never count (see [Transaction.isForPayee]).
+  List<Transaction> _linesOfPayee(int payeeId) =>
+      getTransactions(flattenSplits: true, filter: (Transaction transaction) => transaction.isForPayee(payeeId));
 }

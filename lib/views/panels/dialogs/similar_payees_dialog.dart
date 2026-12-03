@@ -103,16 +103,6 @@ class _SimilarPayeesDialogState extends State<SimilarPayeesDialog> {
 
   /// Moves the checked payees' transactions to the dialog payee and removes the emptied payees.
   void _merge() {
-    final List<Transaction> transactions = Data().transactions
-        .iterableList(includeDeleted: true)
-        .where((Transaction t) => _checkedIds.any(t.isForPayee))
-        .toList();
-    final Set<int> payeeIdsWithTransactions = transactions.map((Transaction t) => t.fieldPayee.value).toSet();
-    mutateMergeableItemsToPayee<Transaction>(transactions, widget.payee.uniqueId, null, Data());
-    Data().mergePayeesWithNoTransactionsInto(
-      _checkedIds.where((int id) => !payeeIdsWithTransactions.contains(id)).toList(),
-      widget.payee.uniqueId,
-    );
-    _close(transactions.length);
+    _close(mergePayeesInto(_checkedIds.toList(), widget.payee.uniqueId));
   }
 }

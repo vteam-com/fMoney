@@ -477,7 +477,7 @@ class Data implements DataAbstract {
   void mergePayeesWithNoTransactionsInto(List<int> fromPayeeIds, int toPayeeId) {
     for (final int payeeId in fromPayeeIds) {
       final Payee? payee = payees.get(payeeId);
-      if (payee == null || payeeId == toPayeeId) {
+      if (payee == null || payee.isDeleted || payeeId == toPayeeId) {
         continue;
       }
       if (transactions.iterableList().any((Transaction t) => t.isForPayee(payeeId))) {
@@ -608,6 +608,12 @@ class Data implements DataAbstract {
 
   @override
   bool isSplitCategoryId(int id) => categories.isSplitCategoryId(id);
+
+  @override
+  int? getInheritedCategoryIdForPayee(int payeeId) {
+    final Map<int, int> categoryCounts = getCategoryCountsForPayee(payeeId);
+    return categoryCounts.length == 1 ? categoryCounts.keys.first : null;
+  }
 
   @override
   Map<int, int> getCategoryCountsForPayee(int payeeId) {

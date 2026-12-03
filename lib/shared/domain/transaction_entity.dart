@@ -737,11 +737,11 @@ class Transaction extends DataObject implements MergeableItem {
     if (fieldCategoryId.value != _unsetId) {
       return false;
     }
-    final Map<int, int> categoryCounts = data.getCategoryCountsForPayee(fieldPayee.value);
-    if (categoryCounts.length != _oneInt) {
+    final int? categoryId = data.getInheritedCategoryIdForPayee(fieldPayee.value);
+    if (categoryId == null) {
       return false;
     }
-    fieldCategoryId.value = categoryCounts.keys.first;
+    fieldCategoryId.value = categoryId;
     return true;
   }
 }

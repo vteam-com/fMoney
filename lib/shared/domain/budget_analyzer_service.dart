@@ -1,13 +1,13 @@
 // ignore: fcheck_one_class_per_file
 import 'dart:math';
 
+import 'package:money/data/models/ranges_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 
 const double _zeroDouble = 0.0;
 const int _zeroInt = 0;
 const int _oneInt = 1;
 const int _twoInt = 2;
-const int _monthsPerYear = 12;
 const double _minimumExpenseMultiplier = 0.9;
 const double _maximumExpenseMultiplier = 1.2;
 const double _trendNeutralMultiplier = 1.0;
@@ -204,10 +204,7 @@ class BudgetAnalyzer {
     final ({DateTime end, DateTime start}) dateRange = _calculateDateRange(
       transactions,
     );
-    final int monthsSpan = _calculateMonthsBetween(
-      dateRange.start,
-      dateRange.end,
-    );
+    final int monthsSpan = DateRange(min: dateRange.start, max: dateRange.end).durationInMonths;
 
     // Every frequency reduces to the same average: the total spread over the months it spans.
     return totalAmount / monthsSpan;
@@ -228,10 +225,6 @@ class BudgetAnalyzer {
     }
 
     return monthlyTotals;
-  }
-
-  int _calculateMonthsBetween(DateTime start, DateTime end) {
-    return (end.year - start.year) * _monthsPerYear + end.month - start.month + _oneInt;
   }
 
   /// Calculates an average savings rate using the intersection of income/expense months.

@@ -6,7 +6,9 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/payee_entity.dart';
+import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/entity_widgets/payee_widgets_helper.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
@@ -224,8 +226,8 @@ class _MergeTransactionsDialogState<T extends MergeableItem> extends State<Merge
 
 /// Mutates a list of mergeable items to assign them to a target payee.
 ///
-/// With no [categoryId], items without a category take the target payee's category
-/// when every one of the target payee's transactions uses that same category.
+/// With no [categoryId], items without a category take the category the target payee's
+/// transactions pass on (see [DataAbstract.getInheritedCategoryIdForPayee]).
 void mutateMergeableItemsToPayee<T extends MergeableItem>(
   List<T> items,
   int toPayeeId,
@@ -233,7 +235,7 @@ void mutateMergeableItemsToPayee<T extends MergeableItem>(
   DataAbstract data,
 ) {
   final Set<int> fromPayeeIds = <int>{};
-  final int? blankCategoryFill = categoryId == null ? _soleCategoryIdOfPayee(toPayeeId, data) : null;
+  final int? blankCategoryFill = categoryId == null ? data.getInheritedCategoryIdForPayee(toPayeeId) : null;
 
   for (final T item in items) {
     // keep track of the payeeIds that we remove transactions from
@@ -255,12 +257,12 @@ void mutateMergeableItemsToPayee<T extends MergeableItem>(
   data.updateAll();
 }
 
-/// Returns the category every transaction of [payeeId] uses, or null when they use none, several, or not all one.
-int? _soleCategoryIdOfPayee(int payeeId, DataAbstract data) {
-  final Map<int, int> categoryCounts = data.getCategoryCountsForPayee(payeeId);
-  final DataObject? payee = data.getPayee(payeeId);
-  if (categoryCounts.length != 1 || payee is! Payee || categoryCounts.values.first != payee.fieldCount.value) {
-    return null;
-  }
-  return categoryCounts.keys.first;
+/// Merges the payees in [fromPayeeIds] into [toPayeeId]: moves their transactions, deleted rows included, then
+/// removes each emptied payee after re-pointing its split lines and aliases. Returns how many transactions moved.
+int mergePayeesInto(List<int> fromPayeeIds, int toPayeeId) {
+  final List<Transaction> moved = Data().transactions.ofPayees(fromPayeeIds);
+  mutateMergeableItemsToPayee<Transaction>(moved, toPayeeId, null, Data());
+  // Payees with only split lines or aliases had no transaction to move.
+  Data().mergePayeesWithNoTransactionsInto(fromPayeeIds, toPayeeId);
+  return moved.length;
 }

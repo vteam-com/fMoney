@@ -306,6 +306,12 @@ class Transactions extends MoneyObjects<Transaction> {
     return dates;
   }
 
+  /// Returns the transactions of any payee in [payeeIds], deleted rows included, so a merge leaves none
+  /// pointing at a payee it removes.
+  List<Transaction> ofPayees(Iterable<int> payeeIds) => iterableList(
+    includeDeleted: true,
+  ).where((Transaction t) => payeeIds.any(t.isForPayee)).toList();
+
   /// Returns transactions with splits flattened; optional filter.
   List<Transaction> getListFlattenSplits({
     bool Function(Transaction)? whereClause,

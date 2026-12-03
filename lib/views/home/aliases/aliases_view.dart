@@ -116,7 +116,7 @@ class _ViewAliasesState extends ViewForMoneyObjectsState with AddNewItemButtonMi
     if (alias != null && alias.fieldId.value > -1) {
       return getTransactions(
         flattenSplits: true,
-        filter: (Transaction transaction) => transaction.fieldPayee.value == alias.fieldPayeeId.value,
+        filter: (Transaction transaction) => transaction.isForPayee(alias.fieldPayeeId.value),
       );
     }
     return <DataObject>[];

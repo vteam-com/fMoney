@@ -125,6 +125,22 @@ void main() {
     expect(from.mutation, MutationType.deleted);
   });
 
+  test('merge_payees also moves deleted transactions, so none points at the removed payee', () async {
+    createAiTestTransaction(bank, payee: 'AMZN Mktp', amount: -20, date: DateTime(2025));
+    final Transaction deleted = createAiTestTransaction(bank, payee: 'AMZN Mktp', amount: -5, date: DateTime(2025));
+    deleted.mutation = MutationType.deleted;
+    final Payee from = Data().payees.getByName('AMZN Mktp')!;
+    final Payee to = Data().getOrCreatePayee('Amazon', fireNotification: false);
+
+    await runAiTool(tools(apply: true), 'merge_payees', <String, dynamic>{
+      'from_payee_ids': <int>[from.uniqueId],
+      'to_payee_id': to.uniqueId,
+    });
+
+    expect(deleted.fieldPayee.value, to.uniqueId);
+    expect(from.mutation, MutationType.deleted);
+  });
+
   group('create_alias', () {
     test('adds the alias and renames the transactions whose bank text it matches', () async {
       final Transaction t = createAiTestTransaction(bank, payee: 'AMZN MKTP CA', amount: -20, date: DateTime(2025));

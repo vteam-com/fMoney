@@ -231,24 +231,18 @@ Future<Map<String, Object>> _mergePayees(Map<String, dynamic> args, AiConfirmCha
     throw ArgumentError('Give at least one payee id, other than $_argToPayeeId, in $_argFromPayeeIds.');
   }
   final List<int> fromIds = from.map((Payee p) => p.uniqueId).toList();
-  final List<Transaction> moved = Data().transactions
-      .iterableList()
-      .where((Transaction t) => fromIds.any(t.isForPayee))
-      .toList();
+  final int movedCount = Data().transactions.ofPayees(fromIds).length;
   final bool applied = await confirm(
     summary: AppL10n.tr(
       AppTranslationKeys.aiChangeMergePayees,
-      params: <String, String>{'payee': to.fieldName.value, 'count': '${moved.length}'},
+      params: <String, String>{'payee': to.fieldName.value, 'count': '$movedCount'},
     ),
     details: from.map((Payee p) => p.fieldName.value).toList(),
   );
   if (!applied) {
     return _outcome(false, 0);
   }
-  // Payees with only split lines or aliases merge first; the move below merges those with transactions.
-  Data().mergePayeesWithNoTransactionsInto(fromIds, to.uniqueId);
-  mutateMergeableItemsToPayee<Transaction>(moved, to.uniqueId, null, Data());
-  return _outcome(true, moved.length);
+  return _outcome(true, mergePayeesInto(fromIds, to.uniqueId));
 }
 
 /// Proposes, then makes, the category change [args] describes.
