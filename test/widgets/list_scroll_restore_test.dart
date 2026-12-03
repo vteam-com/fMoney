@@ -15,27 +15,31 @@ const int _rowCount = 120;
 /// Scroll offset the user left the list at.
 const double _userOffset = 600;
 
-/// Returns payees named `P000`..`P119`.
-List<DataObject> _payees() => <DataObject>[
-  for (int i = 0; i < _rowCount; i++)
+/// Rows left after a filter narrows the list: fewer than [_userOffset] can scroll to.
+const int _filteredRowCount = 20;
+
+/// Returns [count] payees named `P000`, `P001`, ...
+List<DataObject> _payees([int count = _rowCount]) => <DataObject>[
+  for (int i = 0; i < count; i++)
     Payee()
       ..uniqueId = i + 1
       ..fieldName.value = 'P${i.toString().padLeft(3, '0')}',
 ];
 
-/// Pumps the list under [key], as a view does when an edit or filter rebuilds it with a new key.
+/// Pumps [rowCount] rows under [key], as a view does when an edit or filter rebuilds it with a new key.
 Future<void> _pumpList(
   WidgetTester tester,
   Key key,
   ListController listController,
-  List<int> selectedIds,
-) async {
+  List<int> selectedIds, {
+  int rowCount = _rowCount,
+}) async {
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
         body: AdaptiveListColumnsOrRows(
           key: key,
-          list: _payees(),
+          list: _payees(rowCount),
           fieldDefinitions: Payee.fieldsForColumnView.definitions,
           filters: FieldFilters(),
           selectedItemsByUniqueId: ValueNotifier<List<int>>(selectedIds),
@@ -81,6 +85,19 @@ void main() {
     await _pumpList(tester, const Key('after edit'), listController, <int>[_rowCount]);
 
     expect(find.text('P119'), findsOneWidget);
+    listController.dispose();
+  });
+
+  testWidgets('a list narrowed below the scroll position starts at the top', (WidgetTester tester) async {
+    final ListController listController = ListController();
+    await _pumpList(tester, const Key('before filter'), listController, <int>[]);
+    listController.scrollController.jumpTo(_userOffset);
+    await tester.pump();
+
+    await _pumpList(tester, const Key('after filter'), listController, <int>[], rowCount: _filteredRowCount);
+
+    expect(listController.scrollController.offset, 0);
+    expect(find.text('P000').hitTestable(), findsOneWidget);
     listController.dispose();
   });
 }

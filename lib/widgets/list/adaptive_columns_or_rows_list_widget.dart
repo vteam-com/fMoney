@@ -207,6 +207,7 @@ class _AdaptiveListColumnsOrRowsState extends State<AdaptiveListColumnsOrRows> {
 
   /// Puts a list recreated by a rebuild (an edit, a filter change) back where the user was, then brings the
   /// first selected row into view, which a new sort order may have moved.
+  /// A list now too short to reach that offset, as after a narrowing filter, starts at the top instead.
   void _restoreScrollPosition() {
     final ScrollController controller = widget.listController.scrollController;
     if (!mounted || !controller.hasClients) {
@@ -214,8 +215,8 @@ class _AdaptiveListColumnsOrRowsState extends State<AdaptiveListColumnsOrRows> {
     }
     final ScrollPosition position = controller.position;
     final double previousOffset = widget.listController.scrollPosition.value;
-    if (previousOffset > 0) {
-      controller.jumpTo(previousOffset.clamp(position.minScrollExtent, position.maxScrollExtent));
+    if (previousOffset > 0 && previousOffset <= position.maxScrollExtent) {
+      controller.jumpTo(previousOffset);
     }
     final List<int> selected = widget.selectedItemsByUniqueId.value;
     if (selected.isNotEmpty) {
