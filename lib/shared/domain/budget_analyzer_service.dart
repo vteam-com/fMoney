@@ -248,7 +248,8 @@ class BudgetAnalyzer {
       final double expenses = monthlyExpenses[month] ?? _zeroDouble;
 
       if (income > _zeroDouble) {
-        totalSavingsRate += (income - expenses) / income;
+        // Expenses are stored as negative amounts, so adding them gives what is left of the income.
+        totalSavingsRate += (income + expenses) / income;
         monthCount++;
       }
     }
