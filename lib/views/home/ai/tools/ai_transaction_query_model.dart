@@ -4,6 +4,8 @@ import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/rent_building_entity.dart';
+import 'package:money/shared/domain/rental_category_role_enum.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
 import 'package:money/views/home/ai/tools/ai_tool_args_helper.dart';
@@ -42,6 +44,9 @@ const String aiArgUncategorized = 'uncategorized';
 /// Category id of a transaction without a category.
 const int _noCategoryId = -1;
 
+/// Splits text into words: anything that is not a letter or a digit separates them.
+final RegExp _wordSeparator = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+
 /// Added to the last included date so the whole day is included.
 const Duration _oneDay = Duration(days: 1);
 
@@ -57,9 +62,7 @@ class AiTransactionQuery {
       text = args.stringArg(aiArgText).toLowerCase(),
       payee = args.stringArg(aiArgPayee).toLowerCase(),
       category = args.stringArg(aiArgCategory).toLowerCase(),
-      _categoryIds = args.stringArg(aiArgCategory).isEmpty
-          ? null
-          : aiCategoriesNamed(args.stringArg(aiArgCategory)).map((Category c) => c.uniqueId).toList(),
+      _categoryIds = args.stringArg(aiArgCategory).isEmpty ? null : aiCategoryIdsNamed(args.stringArg(aiArgCategory)),
       dateFrom = args.dateArg(aiArgDateFrom),
       dateTo = args.dateArg(aiArgDateTo),
       minAmount = args.doubleArg(aiArgMinAmount),
@@ -108,7 +111,10 @@ class AiTransactionQuery {
       'split lines or transfer account name.',
     ),
     aiArgPayee: aiStringParam('Part of the payee name, or of the other account for transfers.'),
-    aiArgCategory: aiStringParam('Part of the category name, e.g. "Condo" or "Housing:Insurance".'),
+    aiArgCategory: aiStringParam(
+      'Part of the category name, e.g. "Condo" or "Housing:Insurance", or the name of a rental building '
+      '(its rental categories).',
+    ),
     aiArgDateFrom: aiStringParam('First date included, as YYYY-MM-DD.'),
     aiArgDateTo: aiStringParam('Last date included, as YYYY-MM-DD.'),
     aiArgMinAmount: aiNumberParam('Smallest amount kept, compared without its sign.'),
@@ -135,7 +141,7 @@ class AiTransactionQuery {
     if (_categoryIds != null && !t.isMatchingAnyOfTheseCategories(_categoryIds)) {
       return false;
     }
-    return text.isEmpty || _searchableTextsOf(t).any((String value) => value.toLowerCase().contains(text));
+    return text.isEmpty || searchableTextsOf(t).any((String value) => value.toLowerCase().contains(text));
   }
 
   /// Returns the live transactions passing every filter.
@@ -157,7 +163,7 @@ class AiTransactionQuery {
       (minAmount == null || absoluteAmount >= minAmount!) && (maxAmount == null || absoluteAmount <= maxAmount!);
 
   /// Returns the texts the free [text] filter looks in.
-  static Iterable<String> _searchableTextsOf(Transaction t) sync* {
+  static Iterable<String> searchableTextsOf(Transaction t) sync* {
     yield aiPayeeOrTransferName(t);
     yield t.fieldOriginalPayee.value;
     yield t.fieldMemo.value;
@@ -175,6 +181,22 @@ Iterable<Category> aiCategoriesNamed(String part) {
   final String lowerPart = part.toLowerCase();
   return Data().categories.iterableList().where((Category c) => c.name.toLowerCase().contains(lowerPart));
 }
+
+/// Returns the ids of the categories [name] designates: those whose full name contains it, ignoring case,
+/// and every category assigned to a rental building whose name words all appear in [name].
+List<int> aiCategoryIdsNamed(String name) {
+  final Set<String> nameWords = aiWordsOf(name).toSet();
+  return <int>{
+    ...aiCategoriesNamed(name).map((Category c) => c.uniqueId),
+    for (final RentBuilding building in Data().rentBuildings.iterableList())
+      if (aiWordsOf(building.fieldName.value).every(nameWords.contains))
+        for (final RentalCategoryRole role in RentalCategoryRole.values) ...building.categoryTreeIdsOf(role),
+  }.toList();
+}
+
+/// Returns the lowercase words of [text]: anything that is not a letter or a digit separates them.
+Iterable<String> aiWordsOf(String text) =>
+    text.toLowerCase().split(_wordSeparator).where((String word) => word.isNotEmpty);
 
 /// Returns the payee name of [t], or the name of the other account when [t] is a transfer.
 String aiPayeeOrTransferName(Transaction t) {

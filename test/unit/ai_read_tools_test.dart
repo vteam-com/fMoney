@@ -2,7 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/ai_chat_action_model.dart';
+import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_filter_model.dart';
+import 'package:money/data/models/field_filters_model.dart';
+import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
@@ -10,8 +13,10 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/views/home/ai/tools/ai_analysis_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_data_tools_helper.dart';
+import 'package:money/views/home/ai/tools/ai_found_transactions_model.dart';
 import 'package:money/views/home/ai/tools/ai_tool_model.dart';
 import 'package:money/views/home/ai/tools/ai_ui_hook_tools_helper.dart';
+import 'package:money/views/panels/list/money_objects_view_selection_helper.dart';
 
 import '../helpers/ai_tools_fixture_helper.dart';
 import '../helpers/test_fixtures_helper.dart';
@@ -150,6 +155,73 @@ void main() {
       expect(filters[columnIdCategory]!.strings, <String>['House:Utilities']);
       expect(filters[columnIdDate]!.byDateRange, isTrue);
       expect(filters[columnIdDate]!.strings.first, '2024-01-01');
+    });
+
+    test('show_transactions shows exactly the given transactions, and refuses a button that shows nothing', () async {
+      final List<AiChatAction> actions = <AiChatAction>[];
+      final List<AiTool> hooks = aiUiHookTools(actions);
+      await runAiTool(hooks, 'show_transactions', <String, dynamic>{
+        'label': 'Candidates',
+        'transaction_ids': <int>[hydro.uniqueId, purchase.uniqueId],
+        'text': 'Condo Quebec rental',
+      });
+
+      final AiChatAction action = actions.single;
+      expect(action.textFilter, isEmpty);
+      // Filtered as the Transactions view does: table columns for text, every field for column filters.
+      final List<Transaction> shown = Data().transactions
+          .iterableList()
+          .where(
+            (Transaction t) => isMoneyObjectMatchingFilters(
+              areFiltersOn: true,
+              fieldToDisplay: Transaction.fieldsForColumnView as Fields<DataObject>,
+              fieldsForColumnFilters: Transaction.fields as Fields<DataObject>,
+              instance: t,
+              filterByText: '',
+              filterByFieldsValue: action.columnFilters,
+            ),
+          )
+          .toList();
+      expect(shown, unorderedEquals(<Transaction>[hydro, purchase]));
+      // The hidden Id column has no header glyph: the clear filters tooltip names the filter.
+      expect(describeActiveFilters('', action.columnFilters), 'Id: ${hydro.uniqueId}, ${purchase.uniqueId}');
+      final FieldFilters many = FieldFilters(<FieldFilter>[
+        FieldFilter(fieldName: 'Id', strings: <String>[for (int id = 1; id <= 12; id++) '$id']),
+        FieldFilter(fieldName: 'Date', strings: <String>['2024-01-01', '2024-12-31'], byDateRange: true),
+      ]);
+      expect(
+        describeActiveFilters('rent', many),
+        '"rent"\nId: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, +2\nDate: 2024-01-01 - 2024-12-31',
+      );
+
+      expect(
+        () => runAiTool(hooks, 'show_transactions', <String, dynamic>{'label': 'x', 'text': 'Condo Quebec rental'}),
+        throwsArgumentError,
+      );
+      expect(
+        () => runAiTool(hooks, 'show_transactions', <String, dynamic>{
+          'label': 'x',
+          'transaction_ids': <int>[987654],
+        }),
+        throwsArgumentError,
+      );
+      expect(actions, hasLength(1));
+    });
+
+    test('show_transactions with last_found shows what the last search found, even in an earlier answer', () async {
+      final AiFoundTransactions found = AiFoundTransactions();
+      final List<AiChatAction> actions = <AiChatAction>[];
+      final List<AiTool> hooks = aiUiHookTools(actions, found);
+      expect(
+        () => runAiTool(hooks, 'show_transactions', <String, dynamic>{'label': 'x', 'last_found': true}),
+        throwsArgumentError,
+      );
+
+      await runAiTool(aiDataTools(found), 'search_transactions', <String, dynamic>{'text': 'hydro', 'limit': 1});
+      await runAiTool(hooks, 'show_transactions', <String, dynamic>{'label': 'Found', 'last_found': true});
+
+      expect(found.ids, <int>[hydro.uniqueId]);
+      expect(actions.single.columnFilters.list.single.strings, <String>['${hydro.uniqueId}']);
     });
 
     test('open_view adds a button for a known view and rejects others', () async {

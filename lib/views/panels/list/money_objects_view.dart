@@ -85,6 +85,12 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
   Fields<DataObject> _fieldToDisplay = Fields<DataObject>();
   FieldFilters _filterByFieldsValue = FieldFilters();
   String _filterByText = '';
+
+  /// Says what the current filters show, set by whoever opened the view with them; empty for none.
+  String _filterCaption = '';
+
+  /// The filters [_filterCaption] describes, as [_filtersSignature] returned them.
+  String _filtersOfCaption = '';
   final FooterAccumulators _footerAccumulators = FooterAccumulators();
   bool _isMultiSelectionOn = false;
   int _lastSelectedItemId = -1;
@@ -223,11 +229,13 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
       title: getClassNamePlural(),
       itemCount: list.length,
       selectedItems: _selectedItemsByUniqueId,
-      description: getDescription(),
+      description: _filterCaption.isEmpty ? getDescription() : _filterCaption,
+      highlightDescription: _filterCaption.isNotEmpty,
       multipleSelection: multipleSelectionOptions,
       getActionButtons: _buildActionButtons,
       textFilter: _filterByText,
       onTextFilterChanged: _onFilterTextChanged,
+      activeFilters: describeActiveFilters(_filterByText, _filterByFieldsValue),
       onClearAllFilters: areFiltersOn()
           ? () {
               // remove any filters from the view
@@ -332,6 +340,8 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
         debugPrintStack(stackTrace: stackTrace);
       }
     }
+    _filterCaption = preferenceController.getString(getPreferenceKey(settingKeyFilterCaption), '');
+    _filtersOfCaption = _filtersSignature();
 
     list = getList();
 
@@ -432,6 +442,10 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
   String getDescription() {
     return AppL10n.tr(AppTranslationKeys.defaultListOfItems);
   }
+
+  /// Derived class will override to match column filters against more fields than the table shows, such as a
+  /// hidden id column; null matches them against the table's fields.
+  Fields<DataObject>? getFieldsForColumnFilters() => null;
 
   /// Derived class will override to customize the fields to display in the Adaptive Table
   Fields<DataObject> getFieldsForTable() {
@@ -549,6 +563,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
     return isMoneyObjectMatchingFilters(
       areFiltersOn: areFiltersOn(),
       fieldToDisplay: _fieldToDisplay,
+      fieldsForColumnFilters: getFieldsForColumnFilters(),
       instance: instance,
       filterByText: _filterByText,
       filterByFieldsValue: _filterByFieldsValue,
@@ -670,6 +685,12 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
       serializedColumnFilters,
       true,
     );
+
+    // The caption no longer describes the list once the user changed its filters.
+    if (_filterCaption.isNotEmpty && _filtersSignature() != _filtersOfCaption) {
+      _filterCaption = '';
+      preferenceController.setString(getPreferenceKey(settingKeyFilterCaption), '', true);
+    }
   }
 
   /// Ids of the items selected in the main list.
@@ -775,6 +796,9 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
       _resetFiltersAndGetList();
     });
   }
+
+  /// Returns the text and column filters as one string, to tell whether they changed.
+  String _filtersSignature() => '$_filterByText\n${_filterByFieldsValue.toJsonString()}';
 
   /// Updates the free-text filter and refreshes the list.
   void _onFilterTextChanged(String text) {

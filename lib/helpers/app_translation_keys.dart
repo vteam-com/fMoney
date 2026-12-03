@@ -34,11 +34,13 @@ abstract class AppTranslationKeys {
   static const String aiConfirmChangeTitle = 'aiConfirmChangeTitle';
   static const String aiDropPdfFileOnly = 'aiDropPdfFileOnly';
   static const String aiLearnedAboutAccountsAndTransactions = 'aiLearnedAboutAccountsAndTransactions';
+  static const String aiListCaption = 'aiListCaption';
   static const String aiMatchedAccount = 'aiMatchedAccount';
   static const String aiNoMatchingAccountFound = 'aiNoMatchingAccountFound';
   static const String aiNoOpenAccountsAvailableForImport = 'aiNoOpenAccountsAvailableForImport';
   static const String aiPdfNotBankStatement = 'aiPdfNotBankStatement';
   static const String aiReadingPdfStatement = 'aiReadingPdfStatement';
+  static const String aiShowFoundTransactions = 'aiShowFoundTransactions';
   static const String aiStatementAccountFoundLabel = 'aiStatementAccountFoundLabel';
   static const String aiStatementAccountNotFoundSelectDestinationAccount =
       'aiStatementAccountNotFoundSelectDestinationAccount';

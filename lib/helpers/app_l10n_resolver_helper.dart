@@ -63,6 +63,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.aiDropPdfFileOnly;
     case AppTranslationKeys.aiLearnedAboutAccountsAndTransactions:
       return l10n.aiLearnedAboutAccountsAndTransactions(p['count'] ?? '');
+    case AppTranslationKeys.aiListCaption:
+      return l10n.aiListCaption(p['label'] ?? '');
     case AppTranslationKeys.aiMatchedAccount:
       return l10n.aiMatchedAccount(p['account'] ?? '');
     case AppTranslationKeys.aiNoMatchingAccountFound:
@@ -73,6 +75,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.aiPdfNotBankStatement;
     case AppTranslationKeys.aiReadingPdfStatement:
       return l10n.aiReadingPdfStatement;
+    case AppTranslationKeys.aiShowFoundTransactions:
+      return l10n.aiShowFoundTransactions(p['count'] ?? '');
     case AppTranslationKeys.aiStatementAccountFoundLabel:
       return l10n.aiStatementAccountFoundLabel;
     case AppTranslationKeys.aiStatementAccountNotFoundSelectDestinationAccount:
@@ -603,10 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.navTransfersTooltip;
     case AppTranslationKeys.networth:
       return l10n.networth;
-    case AppTranslationKeys.never:
-      return l10n.never;
-    case AppTranslationKeys.newBankAccount:
-      return l10n.newBankAccount;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

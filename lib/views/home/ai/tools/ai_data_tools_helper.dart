@@ -9,6 +9,7 @@ import 'package:money/shared/domain/money_objects_collection_base.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
+import 'package:money/views/home/ai/tools/ai_found_transactions_model.dart';
 import 'package:money/views/home/ai/tools/ai_tool_args_helper.dart';
 import 'package:money/views/home/ai/tools/ai_tool_model.dart';
 import 'package:money/views/home/ai/tools/ai_transaction_query_model.dart';
@@ -73,8 +74,9 @@ const String _groupPayee = 'payee';
 /// Group by account.
 const String _groupAccount = 'account';
 
-/// Returns the read-only tools that look up accounts, transactions, categories and payees.
-List<AiTool> aiDataTools() => <AiTool>[
+/// Returns the read-only tools that look up accounts, transactions, categories and payees; search_transactions
+/// remembers its matches in [found].
+List<AiTool> aiDataTools([AiFoundTransactions? found]) => <AiTool>[
   AiTool(
     name: 'list_accounts',
     description:
@@ -99,7 +101,7 @@ List<AiTool> aiDataTools() => <AiTool>[
       ),
       _argLimit: aiIntParam('Most rows to return, $_defaultRowLimit by default, at most $_maxRowLimit.'),
     },
-    run: (Map<String, dynamic> args) async => _searchTransactions(args),
+    run: (Map<String, dynamic> args) async => _searchTransactions(args, found),
   ),
   AiTool(
     name: 'summarize_transactions',
@@ -279,8 +281,8 @@ Map<String, Object> _listPayees(Map<String, dynamic> args) {
   return aiLimitedRows(payees.map(aiPayeeRow).toList(), _maxNamedItems);
 }
 
-/// Returns the transactions matching [args], sorted and capped as asked.
-Map<String, Object> _searchTransactions(Map<String, dynamic> args) {
+/// Returns the transactions matching [args], sorted and capped as asked, and remembers them all in [found].
+Map<String, Object> _searchTransactions(Map<String, dynamic> args, AiFoundTransactions? found) {
   final List<Transaction> matches = AiTransactionQuery.fromArgs(args).run();
   final String sort = args.stringArg(_argSort);
   matches.sort((Transaction a, Transaction b) {
@@ -291,6 +293,7 @@ Map<String, Object> _searchTransactions(Map<String, dynamic> args) {
     return sort == _sortDateAsc ? byDate : -byDate;
   });
   final int limit = (args.intArg(_argLimit) ?? _defaultRowLimit).clamp(1, _maxRowLimit);
+  found?.remember(matches.map((Transaction t) => t.uniqueId));
   return aiLimitedRows(matches.map(aiTransactionRow).toList(), limit);
 }
 

@@ -21,6 +21,7 @@ import 'package:money/views/home/ai/ai_header_widget.dart';
 import 'package:money/views/home/ai/ai_instructions_widget.dart';
 import 'package:money/views/home/ai/tools/ai_analysis_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_data_tools_helper.dart';
+import 'package:money/views/home/ai/tools/ai_found_transactions_model.dart';
 import 'package:money/views/home/ai/tools/ai_tool_chat_service.dart';
 import 'package:money/views/home/ai/tools/ai_tool_model.dart';
 import 'package:money/views/home/ai/tools/ai_tool_prompt_helper.dart';
@@ -99,6 +100,9 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
 
   /// Identifies the prompt being answered; Cancel and each new prompt bump it so a late reply is dropped.
   int _requestId = 0;
+
+  /// Transactions the last search or find tool found, kept between answers so the model can show them.
+  final AiFoundTransactions _found = AiFoundTransactions();
 
   /// Controller for the text input field used for manual queries.
   final TextEditingController _textController = TextEditingController();
@@ -414,22 +418,37 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
   }
 
   /// Answers with a tool conversation over [messages]: the model looks up what it needs, adds to
-  /// [actions] the views it offers to open, and proposes changes the user confirms. Returns null when
+  /// [actions] the views it offers to open, and proposes changes the user confirms. When the answer found
+  /// transactions but offers no Transactions view, adds a button that shows them. Returns null when
   /// [isCurrent] turns false (cancelled or left).
   Future<({String text, int promptTokens})?> _askWithTools(
     List<Map<String, dynamic>> messages,
     List<AiChatAction> actions,
     bool Function() isCurrent,
-  ) {
-    return AiToolChatService(
+  ) async {
+    final int foundBefore = _found.version;
+    final ({String text, int promptTokens})? answer = await AiToolChatService(
       tools: <AiTool>[
-        ...aiDataTools(),
-        ...aiAnalysisTools(),
-        ...aiUiHookTools(actions),
+        ...aiDataTools(_found),
+        ...aiAnalysisTools(_found),
+        ...aiUiHookTools(actions, _found),
         ...aiWriteTools(_confirmChange),
       ],
       isCancelled: () => !isCurrent(),
     ).answer(messages);
+    final bool foundNow = _found.version != foundBefore && _found.ids.isNotEmpty;
+    if (answer != null && foundNow && !actions.any((AiChatAction a) => a.viewId == ViewId.viewTransactions)) {
+      actions.add(
+        aiShowTransactionsAction(
+          _found.ids,
+          AppL10n.tr(
+            AppTranslationKeys.aiShowFoundTransactions,
+            params: <String, String>{'count': '${_found.ids.length}'},
+          ),
+        ),
+      );
+    }
+    return answer;
   }
 
   /// Answers with one prompt carrying the selected accounts' data, for models that cannot call tools.

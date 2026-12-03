@@ -262,6 +262,12 @@ abstract class AppLocalizations {
   /// **'AI has learned about {count} accounts and their transactions.'**
   String aiLearnedAboutAccountsAndTransactions(String count);
 
+  /// No description provided for @aiListCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'AI: {label}'**
+  String aiListCaption(String label);
+
   /// No description provided for @aiMatchedAccount.
   ///
   /// In en, this message translates to:
@@ -291,6 +297,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reading PDF statement...'**
   String get aiReadingPdfStatement;
+
+  /// No description provided for @aiShowFoundTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the {count} transactions found'**
+  String aiShowFoundTransactions(String count);
 
   /// No description provided for @aiStatementAccountFoundLabel.
   ///

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/ai_chat_action_model.dart';
+import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
@@ -32,6 +34,7 @@ class AiChatActions extends StatelessWidget {
                 selectedId: action.selectedId,
                 textFilter: action.textFilter,
                 columnFilters: action.columnFilters,
+                caption: AppL10n.tr(AppTranslationKeys.aiListCaption, params: <String, String>{'label': action.label}),
               ),
             ),
         ],

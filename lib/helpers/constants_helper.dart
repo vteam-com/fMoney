@@ -12,6 +12,9 @@ const String settingKeySidePanelHeight = 'sidePanelHeight';
 const String settingKeyDomainAccountsInfoTransactions = 'accountDetailsTransactions';
 const String settingKeyFilterText = 'filterText';
 const String settingKeyFiltersColumns = 'filtersColumns';
+
+/// Preference suffix: a caption shown as a view's subtitle while the filters it was set with are unchanged.
+const String settingKeyFilterCaption = 'filterCaption';
 const String settingKeyIncludeClosedAccounts = 'includeClosedAccounts';
 const String settingKeyMRU = 'mru';
 const String settingKeyLocale = 'locale';

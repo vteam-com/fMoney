@@ -248,11 +248,13 @@ class PreferenceController extends ChangeNotifier {
 
   /// Navigates to [viewId] with [selectedId] selected, replacing its text and column filters with
   /// [textFilter] and [columnFilters] (none when null), so a stale filter can't hide the item jumped to.
+  /// A non-empty [caption] says what these filters show; the view displays it as its subtitle until they change.
   Future<void> jumpToView({
     required ViewId viewId,
     required int selectedId,
     String textFilter = '',
     FieldFilters? columnFilters,
+    String caption = '',
   }) async {
     // First set all filters on the destination view
     await setString(
@@ -263,6 +265,7 @@ class PreferenceController extends ChangeNotifier {
       viewId.getViewPreferenceId(settingKeyFiltersColumns),
       columnFilters?.toJsonString() ?? '',
     );
+    await setString(viewId.getViewPreferenceId(settingKeyFilterCaption), caption);
 
     // Set the last selected item, in order to have it selected when the view changes
     if (selectedId != -1) {

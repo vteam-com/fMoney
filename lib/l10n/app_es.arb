@@ -34,6 +34,7 @@
       }
     }
   },
+  "aiListCaption": "IA: {label}",
   "aiMatchedAccount": "Cuenta coincidente: {account}",
   "@aiMatchedAccount": {
     "placeholders": {
@@ -46,6 +47,7 @@
   "aiNoOpenAccountsAvailableForImport": "No hay cuentas abiertas disponibles para importar.",
   "aiPdfNotBankStatement": "No se detectaron transacciones de estado de cuenta bancario en este PDF.",
   "aiReadingPdfStatement": "Leyendo estado de cuenta PDF...",
+  "aiShowFoundTransactions": "Mostrar las {count} transacciones encontradas",
   "aiStatementAccountFoundLabel": "Cuenta encontrada",
   "aiStatementAccountNotFoundSelectDestinationAccount": "no se encontro en tus cuentas. Selecciona la cuenta de destino.",
   "aiStatementBalance": "Saldo del estado de cuenta",

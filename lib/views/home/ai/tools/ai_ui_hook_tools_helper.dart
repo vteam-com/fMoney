@@ -6,10 +6,12 @@ import 'package:money/data/models/field_filter_model.dart';
 import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
+import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
+import 'package:money/views/home/ai/tools/ai_found_transactions_model.dart';
 import 'package:money/views/home/ai/tools/ai_tool_args_helper.dart';
 import 'package:money/views/home/ai/tools/ai_tool_model.dart';
 import 'package:money/views/home/ai/tools/ai_transaction_query_model.dart';
@@ -22,6 +24,12 @@ const String _argView = 'view';
 
 /// Argument: id of the row to select.
 const String _argSelectId = 'select_id';
+
+/// Argument: show exactly these transactions.
+const String _argTransactionIds = 'transaction_ids';
+
+/// Argument: show the transactions the last search or find tool found.
+const String _argLastFound = 'last_found';
 
 /// Year before any transaction, starting a date range the model left open.
 const int _earliestYear = 1900;
@@ -57,25 +65,32 @@ const String _buttonAddedNote =
 
 /// Returns the UI hook tools, which add to [actions] buttons that open a view of the app from the
 /// answer. They never navigate on their own: the user decides whether to click.
-List<AiTool> aiUiHookTools(List<AiChatAction> actions) => <AiTool>[
+List<AiTool> aiUiHookTools(List<AiChatAction> actions, [AiFoundTransactions? found]) => <AiTool>[
   AiTool(
     name: 'show_transactions',
     description:
         'Adds a button under your answer that opens the Transactions view filtered to these accounts, '
-        'categories, dates and text, so the user can review or edit the rows there. Prefer it to listing '
-        'many rows in your answer.',
+        'categories, dates and text, or to exactly the transactions of transaction_ids, so the user can review or '
+        'edit the rows there. Prefer it to listing many rows in your answer.',
     parameters: <String, Map<String, Object>>{
       _argLabel: aiStringParam('Short button text saying what will be shown, e.g. "Condo transfers 2014".'),
       aiArgAccountIds: AiTransactionQuery.parameters[aiArgAccountIds]!,
       aiArgCategory: AiTransactionQuery.parameters[aiArgCategory]!,
       aiArgDateFrom: AiTransactionQuery.parameters[aiArgDateFrom]!,
       aiArgDateTo: AiTransactionQuery.parameters[aiArgDateTo]!,
-      aiArgText: aiStringParam('Text the view keeps rows containing, in any column (payee, memo, category...).'),
+      aiArgText: aiStringParam(
+        'Words written in the transactions themselves (payee, memo...), never a label or a group name.',
+      ),
+      _argLastFound: aiBoolParam(
+        'true to show every transaction the last search_transactions or find_related_transactions found, even in '
+        'an earlier answer; the other filters are then not used.',
+      ),
+      _argTransactionIds: aiIntListParam('Show exactly these transaction ids; the other filters are then not used.'),
       _argSelectId: aiIntParam('Transaction id to select in the view.'),
     },
     required: <String>[_argLabel],
     run: (Map<String, dynamic> args) async {
-      actions.add(_transactionsAction(args));
+      actions.add(_transactionsAction(args, found));
       return <String, String>{'status': _buttonAddedNote};
     },
   ),
@@ -108,11 +123,38 @@ List<AiTool> aiUiHookTools(List<AiChatAction> actions) => <AiTool>[
   ),
 ];
 
-/// Returns the Transactions view action [args] describes, with the account and category names and
-/// dates as column filters.
-AiChatAction _transactionsAction(Map<String, dynamic> args) {
+/// Returns an action, shown as [label], that opens the Transactions view on exactly the transactions [ids],
+/// selecting [selectedId].
+AiChatAction aiShowTransactionsAction(List<int> ids, String label, {int selectedId = -1}) => AiChatAction(
+  label: label,
+  viewId: ViewId.viewTransactions,
+  selectedId: selectedId,
+  columnFilters: FieldFilters()
+    ..add(FieldFilter(fieldName: SharedStrings.fieldId, strings: ids.map((int id) => '$id').toList())),
+);
+
+/// Returns the Transactions view action [args] describes: the transactions last [found], exactly those of its
+/// ids, or its account and category names and dates as column filters. Throws when it would show no transaction.
+AiChatAction _transactionsAction(Map<String, dynamic> args, AiFoundTransactions? found) {
   final AiTransactionQuery query = AiTransactionQuery.fromArgs(args);
   final FieldFilters filters = FieldFilters();
+  final bool lastFound = args.boolArg(_argLastFound) ?? false;
+  final List<int> ids = lastFound ? (found?.ids ?? <int>[]) : args.intListArg(_argTransactionIds);
+  if (lastFound && ids.isEmpty) {
+    throw ArgumentError('No transaction was found yet; call search_transactions or find_related_transactions first.');
+  }
+  if (ids.isNotEmpty) {
+    if (!ids.any((int id) => Data().transactions.get(id) != null)) {
+      throw ArgumentError('None of these transaction ids exists; use the ids the tools returned.');
+    }
+    return aiShowTransactionsAction(ids, args.stringArg(_argLabel), selectedId: args.intArg(_argSelectId) ?? -1);
+  }
+  if (query.run().isEmpty) {
+    throw ArgumentError(
+      'No transaction matches these filters, so the button would open an empty list. text must be words written '
+      'in the transactions; to show specific rows, give transaction_ids.',
+    );
+  }
   final List<String> accountNames = query.accountIds
       .map((int id) => Data().accounts.get(id))
       .whereType<Account>()
@@ -122,7 +164,15 @@ AiChatAction _transactionsAction(Map<String, dynamic> args) {
     filters.add(FieldFilter(fieldName: columnIdAccount, strings: accountNames));
   }
   if (query.category.isNotEmpty) {
-    filters.add(transactionsOfCategoriesFilter(aiCategoriesNamed(query.category).map((Category c) => c.name).toList()));
+    filters.add(
+      transactionsOfCategoriesFilter(
+        aiCategoryIdsNamed(query.category)
+            .map((int id) => Data().categories.get(id))
+            .whereType<Category>()
+            .map((Category c) => c.name)
+            .toList(),
+      ),
+    );
   }
   if (query.dateFrom != null || query.dateTo != null) {
     filters.add(

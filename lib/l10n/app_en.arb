@@ -67,6 +67,14 @@
       }
     }
   },
+  "aiListCaption": "AI: {label}",
+  "@aiListCaption": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "aiMatchedAccount": "Matched account: {account}",
   "@aiMatchedAccount": {
     "placeholders": {
@@ -79,6 +87,14 @@
   "aiNoOpenAccountsAvailableForImport": "No open accounts are available for import.",
   "aiPdfNotBankStatement": "No bank statement transactions were detected in this PDF.",
   "aiReadingPdfStatement": "Reading PDF statement...",
+  "aiShowFoundTransactions": "Show the {count} transactions found",
+  "@aiShowFoundTransactions": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "aiStatementAccountFoundLabel": "Account found",
   "aiStatementAccountNotFoundSelectDestinationAccount": "was not found in your accounts. Please select the destination account.",
   "aiStatementBalance": "Statement balance",

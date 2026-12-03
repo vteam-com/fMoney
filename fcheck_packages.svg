@@ -347,7 +347,7 @@
     font-weight: 900;
   }
 </style>
-<text x="660.0" y="28.0" class="packageLabelTitle" text-anchor="middle">money v1.21.5</text>
+<text x="660.0" y="28.0" class="packageLabelTitle" text-anchor="middle">money v1.21.6</text>
 <g class="packageMetadataPill"><title>Dart &gt;=3.14.0</title><rect x="585.55" y="36.0" width="65.3" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="618.1999999999999" y="41" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.14.0</text></g>
 <g class="packageMetadataPill"><title>Flutter &gt;=3.50.0</title><rect x="656.8499999999999" y="36.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="695.6499999999999" y="41" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.50.0</text></g>
 <text x="340.0" y="70.0" class="packageLabelSection">dependencies (31 items)</text>
@@ -990,7 +990,7 @@
 </g>
 <g>
   <path d="M 800.0 9664.0 H 815.0 Q 821.0 9664.0 821.0 9670.0 V 9918.0 Q 821.0 9924.0 815.0 9924.0 H 520.0" class="edgeVertical"/>
-  <title>xml -> petitparser v7.1.0</title>
+  <title>xml -> petitparser v7.2.0</title>
 </g>
 <g>
   <path d="M 800.0 9472.0 H 818.0 Q 824.0 9472.0 824.0 9478.0 V 9982.0 Q 824.0 9988.0 818.0 9988.0 H 520.0" class="edgeVertical"/>
@@ -2544,10 +2544,10 @@
   <path d="M 794.0,9860.0 L 806.0,9853.0 Q 809.0,9853.0 809.0,9856.0 L 809.0,9864.0 Q 809.0,9867.0 806.0,9867.0 Z" fill="#3b82f6"/>
   <text x="804.32" y="9861.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. jni</title></g><g class="packageNode">
 <rect x="520.0" y="9898.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Dart ^3.13.0</title><rect x="629.4" y="9937.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="660.0" y="9942" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.13.0</text></g>
-<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.13.0</title><rect x="646.0" y="9921.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="660.0" y="9927.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<g class="packageMetadataPill"><title>Dart ^3.14.0</title><rect x="629.4" y="9937.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="660.0" y="9942" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.14.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.14.0</title><rect x="646.0" y="9921.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="660.0" y="9927.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
 <text x="528.0" y="9916.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">petitparser</text>
-<text x="792.0" y="9916.0" class="packageLabelDerivedVersion" text-anchor="end">^7.1.0</text>
+<text x="792.0" y="9916.0" class="packageLabelDerivedVersion" text-anchor="end">^7.2.0</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 794.0,9924.0 L 806.0,9917.0 Q 809.0,9917.0 809.0,9920.0 L 809.0,9928.0 Q 809.0,9931.0 806.0,9931.0 Z" fill="#3b82f6"/>

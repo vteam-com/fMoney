@@ -11,6 +11,8 @@ import 'package:money/shared/domain/rental_pnl_model.dart';
 import 'package:money/shared/domain/similar_payees_helper.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/views/home/ai/tools/ai_data_tools_helper.dart';
+import 'package:money/views/home/ai/tools/ai_found_transactions_model.dart';
+import 'package:money/views/home/ai/tools/ai_related_transactions_tool_helper.dart';
 import 'package:money/views/home/ai/tools/ai_tool_args_helper.dart';
 import 'package:money/views/home/ai/tools/ai_tool_model.dart';
 import 'package:money/views/home/ai/tools/ai_transaction_query_model.dart';
@@ -43,8 +45,8 @@ const int _defaultBudgetYears = 3;
 const int _maxBudgetCategories = 30;
 
 /// Returns the read-only tools that run the app's own analyses: transfer matching, similar payees,
-/// budget, rental profit and loss, and reconciled balances.
-List<AiTool> aiAnalysisTools() => <AiTool>[
+/// budget, rental profit and loss, related transactions (remembered in [found]) and reconciled balances.
+List<AiTool> aiAnalysisTools([AiFoundTransactions? found]) => <AiTool>[
   AiTool(
     name: 'find_transfer_matches',
     description:
@@ -83,6 +85,7 @@ List<AiTool> aiAnalysisTools() => <AiTool>[
     },
     run: (Map<String, dynamic> args) async => _rentalPnl(args),
   ),
+  aiRelatedTransactionsTool(found),
   AiTool(
     name: 'reconciled_balance',
     description:

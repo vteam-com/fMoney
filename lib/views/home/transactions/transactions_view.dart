@@ -110,6 +110,11 @@ class _ViewTransactionsState extends ViewForMoneyObjectsState {
     return Transaction.fieldsForColumnView as Fields<DataObject>;
   }
 
+  /// Matches column filters against every transaction field, so a filter on hidden ids (from the AI's
+  /// show_transactions) keeps exactly those transactions.
+  @override
+  Fields<DataObject>? getFieldsForColumnFilters() => Transaction.fields as Fields<DataObject>;
+
   @override
   List<Transaction> getList({
     bool includeDeleted = false,

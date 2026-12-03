@@ -27,6 +27,7 @@ void main() {
     resetTestData();
     SharedPreferences.setMockInitialValues(<String, Object>{
       ViewId.viewTransactions.getViewPreferenceId(settingKeyFilterText): 'left over',
+      ViewId.viewTransactions.getViewPreferenceId(settingKeyFilterCaption): 'left over caption',
     });
     preferences = PreferenceController();
     await preferences.init();
@@ -49,6 +50,7 @@ void main() {
     await pumpEventQueue();
     expect(preferences.currentView, ViewId.viewTransactions);
     expect(preferences.getString(ViewId.viewTransactions.getViewPreferenceId(settingKeyFilterText)), isEmpty);
+    expect(preferences.getString(ViewId.viewTransactions.getViewPreferenceId(settingKeyFilterCaption)), isEmpty);
     final FieldFilters filters = FieldFilters.fromJsonString(
       preferences.getString(ViewId.viewTransactions.getViewPreferenceId(settingKeyFiltersColumns)),
     );
@@ -83,5 +85,13 @@ void main() {
     await pumpEventQueue();
     expect(preferences.currentView, ViewId.viewPayees);
     expect(preferences.getInt(ViewId.viewPayees.getViewPreferenceId(settingKeySelectedListItemId)), grocer.uniqueId);
+  });
+
+  test('a jump with a caption keeps it for the destination view subtitle', () async {
+    await preferences.jumpToView(viewId: ViewId.viewTransactions, selectedId: -1, caption: 'AI: Possible rentals');
+    expect(
+      preferences.getString(ViewId.viewTransactions.getViewPreferenceId(settingKeyFilterCaption)),
+      'AI: Possible rentals',
+    );
   });
 }

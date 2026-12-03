@@ -105,6 +105,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String aiListCaption(String label) {
+    return 'IA : $label';
+  }
+
+  @override
   String aiMatchedAccount(String account) {
     return 'Compte correspondant : $account';
   }
@@ -120,6 +125,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aiReadingPdfStatement => 'Lecture du releve PDF...';
+
+  @override
+  String aiShowFoundTransactions(String count) {
+    return 'Afficher les $count transactions trouvées';
+  }
 
   @override
   String get aiStatementAccountFoundLabel => 'Compte trouve';

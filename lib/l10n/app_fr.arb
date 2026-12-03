@@ -34,6 +34,7 @@
       }
     }
   },
+  "aiListCaption": "IA : {label}",
   "aiMatchedAccount": "Compte correspondant : {account}",
   "@aiMatchedAccount": {
     "placeholders": {
@@ -46,6 +47,7 @@
   "aiNoOpenAccountsAvailableForImport": "Aucun compte ouvert n'est disponible pour l'importation.",
   "aiPdfNotBankStatement": "Aucune transaction de releve bancaire n'a ete detectee dans ce PDF.",
   "aiReadingPdfStatement": "Lecture du releve PDF...",
+  "aiShowFoundTransactions": "Afficher les {count} transactions trouvées",
   "aiStatementAccountFoundLabel": "Compte trouve",
   "aiStatementAccountNotFoundSelectDestinationAccount": "n'a pas ete trouve dans vos comptes. Veuillez selectionner le compte de destination.",
   "aiStatementBalance": "Solde du releve",

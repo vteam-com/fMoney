@@ -19,6 +19,18 @@ const double _filterWidth = 200.0;
 const double _headerPadding = 8.0;
 const double _headerSpacing = 10.0;
 
+/// Corner radius of the banner that highlights the description.
+const double _bannerRadius = 6.0;
+
+/// Horizontal padding inside the description banner.
+const double _bannerPaddingHorizontal = 8.0;
+
+/// Vertical padding inside the description banner.
+const double _bannerPaddingVertical = 2.0;
+
+/// Gap between the banner's icon and its text.
+const double _bannerIconGap = 4.0;
+
 /// A widget that displays a header for a view.
 ///
 /// This widget can display a title, description, item count, filter input,
@@ -32,9 +44,11 @@ class ViewHeader extends StatelessWidget {
     required this.itemCount, // The number of items in the view.
     required this.selectedItems, // A list of selected item indices.
     required this.description, // A description of the view.
+    this.highlightDescription = false, // Shows the description as an info banner.
     this.textFilter = '', // The initial text for the filter input.
     this.onTextFilterChanged, // A callback for when the filter text changes.
     this.onClearAllFilters, // A callback for when the clear filters button is pressed.
+    this.activeFilters = '', // The active filters, shown in the clear filters button tooltip.
     this.multipleSelection, // A flag indicating whether multiple selection is enabled.
     this.getActionButtons, // A callback that returns a list of action buttons.
     this.onScrollToTop, // scroll action - top
@@ -43,33 +57,26 @@ class ViewHeader extends StatelessWidget {
     this.child, // An optional child widget to display in the header.
   });
 
+  /// The active filters, one per line, listed under the clear filters button tooltip.
+  final String activeFilters;
   final Widget? child;
-
   final String description;
 
   /// Creates a new instance of [ViewHeader].
   final List<Widget> Function(bool)? getActionButtons;
 
+  /// Whether [description] says what a non-default list shows, and is shown as an info banner in the accent color.
+  final bool highlightDescription;
   final num itemCount;
-
   final ViewHeaderMultipleSelection? multipleSelection;
-
   final void Function()? onClearAllFilters;
-
   final VoidCallback? onScrollToBottom;
-
   final VoidCallback? onScrollToSelection;
-
   final VoidCallback? onScrollToTop;
-
   final void Function(String)? onTextFilterChanged;
-
   final ValueNotifier<List<int>> selectedItems;
-
   final String textFilter;
-
   final String title;
-
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<List<int>>(
@@ -132,12 +139,14 @@ class ViewHeader extends StatelessWidget {
             ),
           ),
           IntrinsicWidth(
-            child: Text(
-              description,
-              style: getTextTheme(context).bodySmall!.copyWith(
-                color: getColorTheme(context).onSurfaceVariant,
-              ),
-            ),
+            child: highlightDescription
+                ? _buildDescriptionBanner(context)
+                : Text(
+                    description,
+                    style: getTextTheme(context).bodySmall!.copyWith(
+                      color: getColorTheme(context).onSurfaceVariant,
+                    ),
+                  ),
           ),
         ],
       ),
@@ -191,7 +200,7 @@ class ViewHeader extends StatelessWidget {
       widgets.add(
         IconButton(
           icon: const Icon(Icons.filter_alt_off_outlined),
-          tooltip: AppL10n.tr(AppTranslationKeys.clearFilters),
+          tooltip: '${AppL10n.tr(AppTranslationKeys.clearFilters)}${SharedStrings.lineFeed}$activeFilters'.trim(),
           onPressed: onClearAllFilters,
         ),
       );
@@ -208,6 +217,26 @@ class ViewHeader extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  /// Builds [description] as an info banner in the accent color.
+  Widget _buildDescriptionBanner(BuildContext context) {
+    final ColorScheme colors = getColorTheme(context);
+    final TextStyle style = getTextTheme(context).bodySmall!.copyWith(color: colors.onPrimaryContainer);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: _bannerPaddingHorizontal, vertical: _bannerPaddingVertical),
+      decoration: BoxDecoration(
+        color: colors.primaryContainer,
+        borderRadius: BorderRadius.circular(_bannerRadius),
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.info_outline, size: style.fontSize, color: colors.onPrimaryContainer),
+          const SizedBox(width: _bannerIconGap),
+          Text(description, style: style),
+        ],
+      ),
     );
   }
 }
