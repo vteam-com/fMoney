@@ -15,6 +15,7 @@ import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 
 const int _zeroIndex = 0;
+const int _noCategoryId = -1;
 const double _payeeLabelWidth = 100.0;
 const double _categoryChoicesHeight = 400.0;
 
@@ -222,6 +223,9 @@ class _MergeTransactionsDialogState<T extends MergeableItem> extends State<Merge
 }
 
 /// Mutates a list of mergeable items to assign them to a target payee.
+///
+/// With no [categoryId], items without a category take the target payee's category
+/// when every one of the target payee's transactions uses that same category.
 void mutateMergeableItemsToPayee<T extends MergeableItem>(
   List<T> items,
   int toPayeeId,
@@ -229,6 +233,7 @@ void mutateMergeableItemsToPayee<T extends MergeableItem>(
   DataAbstract data,
 ) {
   final Set<int> fromPayeeIds = <int>{};
+  final int? blankCategoryFill = categoryId == null ? _soleCategoryIdOfPayee(toPayeeId, data) : null;
 
   for (final T item in items) {
     // keep track of the payeeIds that we remove transactions from
@@ -239,6 +244,8 @@ void mutateMergeableItemsToPayee<T extends MergeableItem>(
     item.payeeId = toPayeeId;
     if (categoryId != null) {
       item.categoryId = categoryId;
+    } else if (blankCategoryFill != null && item.categoryId == _noCategoryId) {
+      item.categoryId = blankCategoryFill;
     }
     if (row != null) {
       data.notifyMutationChanged(mutation: MutationType.changed, moneyObject: row, recalculateBalances: false);
@@ -246,4 +253,14 @@ void mutateMergeableItemsToPayee<T extends MergeableItem>(
   }
   data.mergePayeesWithNoTransactionsInto(fromPayeeIds.toList(), toPayeeId);
   data.updateAll();
+}
+
+/// Returns the category every transaction of [payeeId] uses, or null when they use none, several, or not all one.
+int? _soleCategoryIdOfPayee(int payeeId, DataAbstract data) {
+  final Map<int, int> categoryCounts = data.getCategoryCountsForPayee(payeeId);
+  final DataObject? payee = data.getPayee(payeeId);
+  if (categoryCounts.length != 1 || payee is! Payee || categoryCounts.values.first != payee.fieldCount.value) {
+    return null;
+  }
+  return categoryCounts.keys.first;
 }

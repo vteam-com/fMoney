@@ -13,6 +13,8 @@ const double _titleFontSize = 14;
 const double _messageFontSize = 13;
 const double _contentSpacing = 4;
 const double _snackBarMargin = 8;
+const double _snackBarMinWidth = 480;
+const double _snackBarWidthFactor = 0.4;
 const double _snackBarBorderRadius = 8;
 const double _snackBarElevation = 6;
 const int _retryDelayMs = 100;
@@ -135,6 +137,8 @@ class SnackBarService {
       ),
       backgroundColor: bgColor,
       duration: autoDismiss ? Duration(seconds: duration) : const Duration(days: _persistDurationDays),
+      // A snackbar with an action persists by default; honor autoDismiss instead.
+      persist: !autoDismiss,
       action:
           action ??
           SnackBarAction(
@@ -150,7 +154,7 @@ class SnackBarService {
             },
           ),
       behavior: SnackBarBehavior.floating,
-      margin: const EdgeInsets.all(_snackBarMargin),
+      width: _snackBarWidth(),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(_snackBarBorderRadius),
       ),
@@ -159,6 +163,21 @@ class SnackBarService {
     );
 
     _showSnackBar(snackBar);
+  }
+
+  /// Returns the floating snackbar width: a fraction of the screen, at least
+  /// [_snackBarMinWidth], never wider than the screen minus side margins.
+  static double _snackBarWidth() {
+    final BuildContext? context = scaffoldKey.currentContext;
+    final Size? screenSize = context == null ? null : MediaQuery.maybeSizeOf(context);
+    if (screenSize == null) {
+      return _snackBarMinWidth;
+    }
+    final double maxWidth = screenSize.width - 2 * _snackBarMargin;
+    final double preferredWidth = screenSize.width * _snackBarWidthFactor;
+    return preferredWidth < _snackBarMinWidth
+        ? (_snackBarMinWidth < maxWidth ? _snackBarMinWidth : maxWidth)
+        : preferredWidth;
   }
 
   /// Internal method to show snackbar, handling queue and test mode

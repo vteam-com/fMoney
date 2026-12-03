@@ -39,7 +39,8 @@ class Payees extends MoneyObjects<Payee> with NamedMoneyObjects<Payee> {
 
   @override
   void onAllDataLoaded() {
-    for (final Payee payee in iterableList()) {
+    // Deleted payees too, so a payee merged away shows no stale count.
+    for (final Payee payee in iterableList(includeDeleted: true)) {
       payee.fieldCount.value = 0;
       payee.fieldSum.value.setAmount(0);
       payee.categories.clear();

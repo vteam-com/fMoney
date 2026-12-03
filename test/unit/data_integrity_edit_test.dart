@@ -338,6 +338,31 @@ void main() {
       expect(from.isDeleted, isTrue);
     });
 
+    test('payee merge fills blank categories only when the target uses a single category', () {
+      final Payee from = _createPayee('From');
+      final Payee to = _createPayee('To');
+      final Category groceries = _createCategory('Groceries');
+      final Category dining = _createCategory('Dining');
+      final Transaction existing = _createTransaction(account: checking, amount: -1);
+      existing.fieldPayee.value = to.uniqueId;
+      existing.fieldCategoryId.value = groceries.uniqueId;
+      final Transaction blank = _createTransaction(account: checking, amount: -2);
+      blank.fieldPayee.value = from.uniqueId;
+      blank.fieldCategoryId.value = -1;
+      final Transaction categorized = _createTransaction(account: checking, amount: -3);
+      categorized.fieldPayee.value = from.uniqueId;
+      categorized.fieldCategoryId.value = dining.uniqueId;
+      _markLoaded(<DataObject>[from, to, groceries, dining, existing, blank, categorized]);
+      Data().updateAll();
+
+      mutateMergeableItemsToPayee<Transaction>(<Transaction>[blank, categorized], to.uniqueId, null, Data());
+
+      expect(blank.fieldCategoryId.value, groceries.uniqueId);
+      expect(categorized.fieldCategoryId.value, dining.uniqueId);
+      expect(from.isDeleted, isTrue);
+      expect(from.fieldCount.value, 0);
+    });
+
     test('category merge moves splits and child categories', () {
       final Category from = _createCategory('Auto');
       final Category child = _createCategory('Auto:Fuel', parentId: from.uniqueId);
