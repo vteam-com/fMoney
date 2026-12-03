@@ -45,4 +45,32 @@ void main() {
       expect(BudgetAnalyzer(transactions).calculateMonthlyBudget().savingsRate, closeTo(-0.5, 1e-9));
     });
   });
+
+  group('projectedIncome', () {
+    test('follows the trend in date order, whatever order the transactions come in', () {
+      // Income doubles from January-February to March-April; the transactions are stored out of date order.
+      final List<Transaction> transactions = <Transaction>[
+        add(salary, 200, DateTime(2025, 3, 1)),
+        add(salary, 200, DateTime(2025, 4, 1)),
+        add(salary, 100, DateTime(2025, 1, 1)),
+        add(salary, 100, DateTime(2025, 2, 1)),
+      ];
+
+      // Average 150, trend +100%.
+      expect(BudgetAnalyzer(transactions).calculateMonthlyBudget().projectedIncome, closeTo(300, 1e-9));
+    });
+
+    test('leaves the incomplete current month out of the trend', () {
+      final DateTime now = DateTime.now();
+      final List<Transaction> transactions = <Transaction>[
+        add(salary, 100, DateTime(now.year, now.month - 3, 1)),
+        add(salary, 100, DateTime(now.year, now.month - 2, 1)),
+        add(salary, 100, DateTime(now.year, now.month - 1, 1)),
+        add(salary, 10, DateTime(now.year, now.month, 1)),
+      ];
+
+      // Average 77.5 over the four months, with a flat trend over the three complete ones.
+      expect(BudgetAnalyzer(transactions).calculateMonthlyBudget().projectedIncome, closeTo(77.5, 1e-9));
+    });
+  });
 }

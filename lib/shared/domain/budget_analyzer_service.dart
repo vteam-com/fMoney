@@ -79,10 +79,14 @@ class BudgetAnalyzer {
     );
   }
 
-  /// Computes average, standard deviation, and a simple trend metric for [values].
+  /// Computes the average and standard deviation of the [monthlyTotals], and their trend:
+  /// how the last two months compare with the first two, in date order.
+  ///
+  /// The current month is left out of the trend, since its total is still incomplete.
   ({double average, double stdDev, double trend}) _calculateStatistics(
-    List<double> values,
+    Map<DateTime, double> monthlyTotals,
   ) {
+    final List<double> values = monthlyTotals.values.toList();
     if (values.isEmpty) {
       return (average: _zeroDouble, stdDev: _zeroDouble, trend: _zeroDouble);
     }
@@ -95,10 +99,17 @@ class BudgetAnalyzer {
     final double variance = squaredDiffs.reduce((double a, double b) => a + b) / values.length;
     final double stdDev = sqrt(variance);
 
+    final DateTime now = DateTime.now();
+    final DateTime currentMonth = DateTime(now.year, now.month, _oneInt);
+    final List<DateTime> completeMonths = monthlyTotals.keys.where((DateTime month) => month != currentMonth).toList()
+      ..sort();
+    final List<double> trendValues = completeMonths.map((DateTime month) => monthlyTotals[month]!).toList();
+
     double trend = _zeroDouble;
-    if (values.length > _oneInt) {
-      final double firstAvg = values.take(_twoInt).reduce((double a, double b) => a + b) / _twoInt;
-      final double lastAvg = values.skip(values.length - _twoInt).reduce((double a, double b) => a + b) / _twoInt;
+    if (trendValues.length > _oneInt) {
+      final double firstAvg = trendValues.take(_twoInt).reduce((double a, double b) => a + b) / _twoInt;
+      final double lastAvg =
+          trendValues.skip(trendValues.length - _twoInt).reduce((double a, double b) => a + b) / _twoInt;
       trend = firstAvg != _zeroDouble ? (lastAvg - firstAvg) / firstAvg : _zeroDouble;
     }
 
@@ -117,12 +128,8 @@ class BudgetAnalyzer {
       expenseTransactions,
     );
 
-    final ({double average, double stdDev, double trend}) incomeStats = _calculateStatistics(
-      monthlyIncome.values.toList(),
-    );
-    final ({double average, double stdDev, double trend}) expenseStats = _calculateStatistics(
-      monthlyExpenses.values.toList(),
-    );
+    final ({double average, double stdDev, double trend}) incomeStats = _calculateStatistics(monthlyIncome);
+    final ({double average, double stdDev, double trend}) expenseStats = _calculateStatistics(monthlyExpenses);
 
     final Map<String, BudgetCumulator> categoryBudgetsIncomes = _calculateCategoryBudgets(incomeTransactions);
     final Map<String, BudgetCumulator> categoryBudgetsExpenses = _calculateCategoryBudgets(expenseTransactions);
