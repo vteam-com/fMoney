@@ -13,6 +13,9 @@ import 'package:money/widgets/pure/snack_bar_service.dart';
 
 const int _lineFeedCodePoint = 10;
 
+/// Digits of a zero-padded month number.
+const int _monthDigits = 2;
+
 /// Widget to display a timeline chart of transactions.
 class TransactionTimelineChart extends StatefulWidget {
   const TransactionTimelineChart({super.key, required this.transactions});
@@ -24,6 +27,20 @@ class TransactionTimelineChart extends StatefulWidget {
 }
 
 enum TimelineScale { daily, weekly, monthly, yearly }
+
+/// Returns the period key of [date] for [scale]; keys sort as text in date order, so months are zero-padded.
+String timelineKeyOf(TimelineScale scale, DateTime date) {
+  switch (scale) {
+    case TimelineScale.daily:
+      return dateToString(DateTime(date.year, date.month, date.day));
+    case TimelineScale.weekly:
+      return dateToString(date.subtract(Duration(days: date.weekday)));
+    case TimelineScale.monthly:
+      return '${date.year}${String.fromCharCode(_lineFeedCodePoint)}${date.month.toString().padLeft(_monthDigits, '0')}';
+    case TimelineScale.yearly:
+      return date.year.toString();
+  }
+}
 
 class _TransactionTimelineChartState extends State<TransactionTimelineChart> {
   TimelineScale _selectedScale = TimelineScale.yearly;
@@ -73,38 +90,10 @@ class _TransactionTimelineChartState extends State<TransactionTimelineChart> {
 
   /// Aggregates transactions into sums by the currently selected [TimelineScale].
   List<PairXYY> _calculateSumByPeriod() {
-    switch (_selectedScale) {
-      // DAILY
-      case TimelineScale.daily:
-        return Transactions.transactionSumBy(
-          widget.transactions,
-          (DateTime date) => dateToString(DateTime(date.year, date.month, date.day)),
-        );
-
-      // WEEKLY
-      case TimelineScale.weekly:
-        return Transactions.transactionSumBy(
-          widget.transactions,
-          (DateTime date) => dateToString(date.subtract(Duration(days: date.weekday))),
-        );
-
-      // MONTHLY
-      case TimelineScale.monthly:
-        return Transactions.transactionSumBy(
-          widget.transactions,
-          (DateTime date) {
-            final String lineFeed = String.fromCharCode(_lineFeedCodePoint);
-            return '${date.year}$lineFeed${date.month}';
-          },
-        );
-
-      // YEARLY
-      case TimelineScale.yearly:
-        return Transactions.transactionSumBy(
-          widget.transactions,
-          (DateTime date) => date.year.toString(),
-        );
-    }
+    return Transactions.transactionSumBy(
+      widget.transactions,
+      (DateTime date) => timelineKeyOf(_selectedScale, date),
+    );
   }
 
   /// Copies the aggregated timeline data to the system clipboard and tells the user.

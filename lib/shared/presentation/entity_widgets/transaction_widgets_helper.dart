@@ -280,7 +280,7 @@ Widget _buildCategoryEditWidget(Transaction transaction, void Function(bool /* w
               },
             ),
           ),
-          if (transaction.fieldCategoryId.value == DataAbstract.instance.getSplitCategoryId())
+          if (DataAbstract.instance.isSplitCategoryId(transaction.fieldCategoryId.value))
             MyIconButton(
               icon: Icons.arrow_forward_ios,
               onPressed: () {

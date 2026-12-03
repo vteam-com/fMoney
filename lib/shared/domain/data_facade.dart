@@ -271,6 +271,9 @@ class Data implements DataAbstract {
         account.fieldCategoryIdForInterest.value,
       ]);
     }
+    for (final Event event in events.iterableList()) {
+      tally(event, categoryIds, <int>[event.fieldCategoryId.value]);
+    }
     for (final RentBuilding building in rentBuildings.iterableList()) {
       tally(
         building,
@@ -604,7 +607,7 @@ class Data implements DataAbstract {
   List<String> getCategoriesAsStrings() => categories.getCategoriesAsStrings();
 
   @override
-  int getSplitCategoryId() => categories.splitCategoryId();
+  bool isSplitCategoryId(int id) => categories.isSplitCategoryId(id);
 
   @override
   Map<int, int> getCategoryCountsForPayee(int payeeId) {
@@ -612,10 +615,9 @@ class Data implements DataAbstract {
     if (payeeId == -1) {
       return countByCategoryId;
     }
-    final int splitCategoryId = categories.splitCategoryId();
     for (final Transaction t in transactions.iterableList()) {
       final int categoryId = t.fieldCategoryId.value;
-      if (t.isForPayee(payeeId) && categoryId != -1 && categoryId != splitCategoryId) {
+      if (t.isForPayee(payeeId) && categoryId != -1 && !categories.isSplitCategoryId(categoryId)) {
         countByCategoryId[categoryId] = (countByCategoryId[categoryId] ?? 0) + 1;
       }
     }

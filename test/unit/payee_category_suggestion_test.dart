@@ -42,6 +42,14 @@ void main() {
     expect(Data().getCategoryCountsForPayee(-1), isEmpty);
   });
 
+  test('ranking a payee\'s categories never creates the Split category', () {
+    transactionFor(grocer, food);
+
+    expect(Data().getCategoryCountsForPayee(grocer.uniqueId), <int, int>{food.uniqueId: 1});
+    expect(Data().isSplitCategoryId(-1), isFalse);
+    expect(Data().categories.getByName('Split'), isNull);
+  });
+
   group('applyCategoryFromPayeeHistory', () {
     test('applies the only category the payee uses', () {
       transactionFor(grocer, food);

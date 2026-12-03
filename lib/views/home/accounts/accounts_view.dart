@@ -48,9 +48,6 @@ import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 const int _zeroInt = 0;
 const int _oneInt = 1;
 const double _zeroDouble = 0.0;
-const double _negativeMultiplier = -1.0;
-const int _accountTypeIndexAll = -1;
-const int _approxDateOffsetDays = 1;
 const double _stockPanelHeight = 180.0;
 const double _summaryPanelHeight = 150.0;
 const int _chartMaxPointsLarge = 100;
@@ -147,23 +144,10 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
               final Transaction? selectedInfoTransaction = getSidePanelLastSelectedTransaction();
 
               if (selectedInfoTransaction != null) {
-                // Look for transaction matching -1 to +1 date from this transaction
-                final DateRange approximationDates = DateRange(
-                  min: selectedInfoTransaction.fieldDateTime.value!
-                      .add(const Duration(days: -_approxDateOffsetDays))
-                      .startOfDay,
-                  max: selectedInfoTransaction.fieldDateTime.value!
-                      .add(const Duration(days: _approxDateOffsetDays))
-                      .endOfDay,
-                );
-                // we are looking for the reverse transaction
-                final double amountToFind = selectedInfoTransaction.fieldAmount.value.asDouble() * _negativeMultiplier;
-
-                final Transaction? matchingTransaction = Data().transactions.findExistingTransaction(
-                  accountId: _accountTypeIndexAll,
-                  dateRange: approximationDates,
-                  amount: amountToFind,
-                );
+                // A linked transfer jumps to its other leg; otherwise the shared transfer matcher picks the best candidate.
+                final Transaction? matchingTransaction = selectedInfoTransaction.isTransfer
+                    ? selectedInfoTransaction.instanceOfTransfer?.relatedTransaction as Transaction?
+                    : Data().findPotentialTransferMatches(transaction: selectedInfoTransaction).firstOrNull;
                 // Switch view
                 if (matchingTransaction != null) {
                   PreferenceController.to.jumpToView(

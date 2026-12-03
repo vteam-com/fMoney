@@ -121,8 +121,18 @@ void main() {
   });
 
   testWidgets('a footer number that is not finite shows a placeholder', (WidgetTester tester) async {
-    await _pumpFooter(tester, () => getFooterForInt(double.nan));
+    await _pumpFooter(tester, () => getFooterForNumber(double.nan));
 
     expect(_shownTexts(tester), contains('---'));
+  });
+
+  testWidgets('a quantity sum footer keeps the decimals', (WidgetTester tester) async {
+    final Field<dynamic> field = _column(FieldType.quantity, FooterType.sum);
+    final FooterAccumulators footer = FooterAccumulators()
+      ..recompute(items: <DataObject>[_Item(1.5), _Item(2.25)], definitions: <Field<dynamic>>[field]);
+
+    await _pumpFooter(tester, () => footer.buildWidget(field));
+
+    expect(_shownTexts(tester), contains('3.75'));
   });
 }

@@ -133,7 +133,7 @@ Widget buildCategoryWidgetFromId(int id) {
     return const Text('?');
   }
 
-  if (id == DataAbstract.instance.getSplitCategoryId()) {
+  if (DataAbstract.instance.isSplitCategoryId(id)) {
     return _buildSplitCategoryWidget();
   }
 

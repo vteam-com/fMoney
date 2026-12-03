@@ -69,7 +69,7 @@ class FooterAccumulators {
           );
           return Tooltip(
             message: '$countLabel${SharedStrings.lineFeed}$samples',
-            child: getFooterForInt(count, applyColorBasedOnValue: false),
+            child: getFooterForNumber(count, applyColorBasedOnValue: false),
           );
         }
 
@@ -82,8 +82,9 @@ class FooterAccumulators {
           );
         } else {
           if (accumulatorSumNumber.containsKey(field)) {
-            widget = getFooterForInt(
+            widget = getFooterForNumber(
               accumulatorSumNumber.getValue(field) as num,
+              fieldType: field.type,
             );
           }
         }
@@ -99,7 +100,7 @@ class FooterAccumulators {
           final String averagePrefix = AppL10n.tr(AppTranslationKeys.avgLabel);
           final Widget widget = field.type == FieldType.amount
               ? getFooterForAmount(value, prefix: averagePrefix, iso4217code: _currencyOf(field))
-              : getFooterForInt(value, prefix: averagePrefix);
+              : getFooterForNumber(value, prefix: averagePrefix, fieldType: field.type);
           return Tooltip(
             message: field.type == FieldType.amount ? range.descriptionAsMoney : range.descriptionAsInt,
             child: widget,

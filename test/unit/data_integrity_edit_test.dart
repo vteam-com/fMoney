@@ -273,6 +273,26 @@ void main() {
       expect(parent.isDeleted, isFalse);
     });
 
+    test('category used by an event', () {
+      final Category category = _createCategory('Travel');
+      Data().events.appendNewMoneyObject(
+        Event(
+          id: -1,
+          name: 'Trip',
+          categoryId: category.uniqueId,
+          dateBegin: null,
+          dateEnd: null,
+          people: '',
+          memo: '',
+          data: Data(),
+        ),
+        fireNotification: false,
+      );
+
+      expect(Data().deleteItems(<DataObject>[category]), 1);
+      expect(category.isDeleted, isFalse);
+    });
+
     test('payee used by an alias, security used by an investment and a stock split', () {
       final Payee payee = _createPayee('Store');
       Data().aliases.appendNewMoneyObject(

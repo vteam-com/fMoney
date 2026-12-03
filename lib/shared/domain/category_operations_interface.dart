@@ -29,8 +29,8 @@ abstract class CategoryOperations {
   /// Appends a new category.
   void appendNewCategory(DataObject category);
 
-  /// Returns the split category ID.
-  int getSplitCategoryId();
+  /// Returns whether [id] is the Split category; only finds it, never creates it.
+  bool isSplitCategoryId(int id);
 
   /// Returns how many of [payeeId]'s non-transfer transactions use each category, most used first.
   Map<int, int> getCategoryCountsForPayee(int payeeId);

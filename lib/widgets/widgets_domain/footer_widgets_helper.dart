@@ -67,15 +67,16 @@ Widget getFooterForAmount(
   );
 }
 
-/// Builds a footer widget for an integer-like numeric [value].
-Widget getFooterForInt(
+/// Builds a footer widget for a numeric [value], formatted as [fieldType] (a quantity keeps its decimals).
+Widget getFooterForNumber(
   num value, {
   bool applyColorBasedOnValue = true,
   String prefix = '',
+  FieldType fieldType = FieldType.numeric,
 }) {
   return scaleDown(
     Text(
-      prefix + _formatValue(value.toDouble(), FieldType.numeric),
+      prefix + _formatValue(value.toDouble(), fieldType),
       style: TextStyle(
         color: applyColorBasedOnValue ? AppRouter.context!.colorTheme.colorBasedOnValue(value) : null,
         fontFamily: 'RobotoMono',

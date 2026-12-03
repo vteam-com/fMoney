@@ -201,11 +201,16 @@ class Categories extends MoneyObjects<Category> with NamedMoneyObjects<Category>
   /// Only finds the Split category, never creates it, so naming a category has no side effect.
   @override
   String getNameFromId(int id) {
-    final Category? category = get(id);
-    if (category != null && category == (_split ??= getByName(SharedDomainStrings.domainString126))) {
+    if (isSplitCategoryId(id)) {
       return SharedDomainStrings.domainString008;
     }
     return super.getNameFromId(id);
+  }
+
+  /// Returns whether [id] is the special SharedDomainStrings.domainString126 category; only finds it, never creates it.
+  bool isSplitCategoryId(int id) {
+    final Category? split = _split ??= getByName(SharedDomainStrings.domainString126);
+    return split != null && split.uniqueId == id;
   }
 
   /// Gets or creates a category by [name] and [type]; restores if deleted.
