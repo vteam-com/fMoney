@@ -207,6 +207,26 @@ void main() {
       expect(restored.isExpanded, original.isExpanded);
       expect(restored.payloadSentToOllama, isEmpty);
     });
+
+    test('keeps only the latest messages of a long conversation', () async {
+      OllamaService.selectedModel = 'test-model';
+      final List<ChatMessage> longHistory = <ChatMessage>[
+        for (int i = 0; i < ollamaMaxSavedChatMessages + 5; i++)
+          ChatMessage(
+            message: 'm$i',
+            type: ChatFrom.user,
+            timestamp: testDateTime,
+            payloadSentToOllama: <String, dynamic>{},
+          ),
+      ];
+
+      await OllamaService.saveChatHistory(longHistory);
+      final List<ChatMessage> loaded = await OllamaService.loadChatHistory();
+
+      expect(loaded.length, ollamaMaxSavedChatMessages);
+      expect(loaded.first.message, 'm5');
+      expect(loaded.last.message, 'm${ollamaMaxSavedChatMessages + 4}');
+    });
   });
 
   group('OllamaService.compactSavedConversations', () {

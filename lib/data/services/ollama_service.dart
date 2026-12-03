@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:money/data/models/ai_chat_model.dart';
 import 'package:money/helpers/app_logger_helper.dart';
@@ -22,6 +23,10 @@ const Duration _healthCheckTimeout = Duration(seconds: 10);
 
 /// Preference key prefix of each model's saved chat history; the model name follows it.
 const String _chatHistoryKeyPrefix = 'ollama_chat_history_';
+
+/// The most chat messages kept per model when a conversation is saved; older ones are dropped,
+/// since every save rewrites the whole conversation in the preferences.
+const int ollamaMaxSavedChatMessages = 200;
 
 /// Preference key prefix of the conversation tokens older versions saved per model and re-sent with
 /// every question; no longer used.
@@ -320,9 +325,10 @@ class OllamaService {
     }
   }
 
-  /// Serializes [chatHistory] to the JSON text stored in preferences.
+  /// Serializes the latest [ollamaMaxSavedChatMessages] of [chatHistory] to the JSON text stored in preferences.
   static String _encodeChatHistory(List<ChatMessage> chatHistory) {
-    return jsonEncode(chatHistory.map((ChatMessage msg) => msg.toJson()).toList());
+    final int firstKept = max(0, chatHistory.length - ollamaMaxSavedChatMessages);
+    return jsonEncode(chatHistory.skip(firstKept).map((ChatMessage msg) => msg.toJson()).toList());
   }
 
   /// Parses chat history JSON text stored in preferences.

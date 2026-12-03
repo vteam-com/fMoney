@@ -60,7 +60,7 @@ void main() {
       expect(BudgetAnalyzer(transactions).calculateMonthlyBudget().projectedIncome, closeTo(300, 1e-9));
     });
 
-    test('leaves the incomplete current month out of the trend', () {
+    test('leaves the incomplete current month out of the average and the trend', () {
       final DateTime now = DateTime.now();
       final List<Transaction> transactions = <Transaction>[
         add(salary, 100, DateTime(now.year, now.month - 3, 1)),
@@ -69,8 +69,15 @@ void main() {
         add(salary, 10, DateTime(now.year, now.month, 1)),
       ];
 
-      // Average 77.5 over the four months, with a flat trend over the three complete ones.
-      expect(BudgetAnalyzer(transactions).calculateMonthlyBudget().projectedIncome, closeTo(77.5, 1e-9));
+      // Average 100 and a flat trend over the three complete months.
+      expect(BudgetAnalyzer(transactions).calculateMonthlyBudget().projectedIncome, closeTo(100, 1e-9));
+    });
+
+    test('uses the current month when it is the only one', () {
+      final DateTime now = DateTime.now();
+      final List<Transaction> transactions = <Transaction>[add(salary, 10, DateTime(now.year, now.month, 1))];
+
+      expect(BudgetAnalyzer(transactions).calculateMonthlyBudget().projectedIncome, closeTo(10, 1e-9));
     });
   });
 }

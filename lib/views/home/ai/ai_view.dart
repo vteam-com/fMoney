@@ -11,6 +11,7 @@ import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/scroll_end_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -123,8 +124,14 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
   /// Explicitly selected account ids when [_allAccountsSelected] is false.
   final Set<int> _selectedAccountIds = <int>{};
 
-  /// Persists prompt draft text changes as the user types.
-  void _onPromptDraftChanged() {
+  /// Delays saving the prompt draft until typing pauses, so each keystroke does not write the preferences.
+  final Debouncer _promptDraftDebouncer = Debouncer();
+
+  /// Saves the prompt draft once the user pauses typing.
+  void _onPromptDraftChanged() => _promptDraftDebouncer.run(_savePromptDraft);
+
+  /// Persists the prompt draft text to preferences.
+  void _savePromptDraft() {
     unawaited(
       PreferenceController.to.setString(
         _aiPromptDraftPreferenceKey,
@@ -218,6 +225,9 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
   @override
   void dispose() {
     _textController.removeListener(_onPromptDraftChanged);
+    // Save what is still waiting for a pause in typing.
+    _promptDraftDebouncer.cancel();
+    _savePromptDraft();
     _textController.dispose();
     _scrollController.dispose();
     super.dispose();
