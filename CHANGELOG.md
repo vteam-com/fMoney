@@ -1,5 +1,14 @@
 # Change Log
 
+## [version 1.23.1] 2026-12-04
+
+- Charts: no overflow in narrow side panels
+- Chart tab: Bar | Pie | Sankey for a selected account, category or payee
+- Assistant: aligned suggestion headers and a category chooser for Apply category
+- Assistant: don't flag recurring large payments as wealth movements
+- Fix: crash when hovering a bar chart while its bar count changes
+- fix color of trend tooltip
+
 ## [version 1.23.0] 2026-12-04
 
 - Fix: report save errors instead of crashing; detect European amounts with a thousands dot
