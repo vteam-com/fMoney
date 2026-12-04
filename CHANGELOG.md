@@ -1,5 +1,11 @@
 # Change Log
 
+## [version 1.23.0] 2026-12-04
+
+- Fix: report save errors instead of crashing; detect European amounts with a thousands dot
+- Tests: raise coverage of AI, import, data file controller and component code
+- UI: use theme colors instead of hardcoded Colors.\*
+
 ## [version 1.22.0] 2026-12-03
 
 - DRY: one transfer-amount rule, guarded save list, quantity filters
