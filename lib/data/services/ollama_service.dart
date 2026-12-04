@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:money/data/models/ai_chat_model.dart';
 import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/list_helper.dart';
@@ -471,8 +472,16 @@ class OllamaService {
     }
   }
 
+  /// Replaces [checkOllamaStatus] when set, so tests neither run `which`/`ollama serve` nor need Ollama.
+  @visibleForTesting
+  static Future<OllamaStatus> Function()? statusCheckOverride;
+
   /// Checks if Ollama is installed/running and loads models if available.
   static Future<OllamaStatus> checkOllamaStatus() async {
+    final Future<OllamaStatus> Function()? override = statusCheckOverride;
+    if (override != null) {
+      return override();
+    }
     final bool isInstalled = await checkIfOllamaInstalled();
     bool isRunning = false;
 

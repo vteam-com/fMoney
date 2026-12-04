@@ -442,4 +442,57 @@ void main() {
       expect(result.entries[1].stockPrice, 0.48);
     });
   });
+  group('loadCSV action fallback', () {
+    /// Maps the Date, Description and Amount columns.
+    const Map<String, String> mapping = <String, String>{
+      'date': 'Date',
+      'description': 'Description',
+      'amount': 'Amount',
+    };
+
+    test('uses an action-like column next to a placeholder description', () {
+      final ImportData result = loadCSV(
+        <String>['Date', 'Action Type', 'Ref', 'Description', 'Amount'],
+        <List<String>>[
+          <String>['2024-02-01', 'Dividend Received', '77', '', '12.00'],
+        ],
+        mapping,
+      );
+
+      expect(result.entries.single.name, 'Dividend Received');
+      expect(result.entries.single.memo, 'Dividend Received');
+    });
+
+    test('falls back to any action-like column when none is next to the description', () {
+      final ImportData result = loadCSV(
+        <String>['Activity Notes', 'Date', 'Ref', 'Description', 'Amount'],
+        <List<String>>[
+          <String>['Wire In', '2024-02-01', '77', 'No Description', '12.00'],
+        ],
+        mapping,
+      );
+
+      expect(result.entries.single.name, 'Wire In');
+    });
+
+    test('skips every row when a required column is not mapped', () {
+      final ImportData result = loadCSV(
+        <String>['Date', 'Description', 'Amount'],
+        <List<String>>[
+          <String>['2024-02-01', 'Coffee', '-3.00'],
+        ],
+        <String, String>{'date': 'Date', 'description': 'Description'},
+      );
+
+      expect(result.entries, isEmpty);
+      expect(result.diagnostics.skippedByReason, <String, int>{'missingRequiredMapping': 1});
+    });
+
+    test('parseCsvContent returns no headers and no rows for empty content', () {
+      final CsvRowsData parsed = parseCsvContent('');
+
+      expect(parsed.headers, isEmpty);
+      expect(parsed.dataRows, isEmpty);
+    });
+  });
 }

@@ -340,6 +340,54 @@ Card number: 450619XXXXXXX633
       expect(result.transactions[2].amount, '-2,50');
     });
 
+    group('account hints', () {
+      test('keeps account numbers without separators, plus their last 4 digits', () {
+        const BankStatementPdfService service = BankStatementPdfService();
+
+        final BankStatementParseResult result = service.parseExtractedText(
+          rawText: '''
+Account Number: 1234-5678-9012
+Acct # xx*4321
+Card ending in 987654
+''',
+          filePath: '/tmp/statement.pdf',
+        );
+
+        expect(
+          result.accountHints,
+          unorderedEquals(<String>['123456789012', '9012', 'XX*4321', '4321', '987654', '7654']),
+        );
+      });
+
+      test('ignores account tokens with fewer than 4 digits for the last-4 hint', () {
+        const BankStatementPdfService service = BankStatementPdfService();
+
+        final BankStatementParseResult result = service.parseExtractedText(
+          rawText: 'Account: SAVINGS-12',
+          filePath: '/tmp/statement.pdf',
+        );
+
+        expect(result.accountHints, <String>['SAVINGS12']);
+      });
+
+      test('makes a single dated row a bank statement when an account number is present', () {
+        const BankStatementPdfService service = BankStatementPdfService();
+
+        final BankStatementParseResult withAccount = service.parseExtractedText(
+          rawText: 'Account Number: 1234-5678\n03/02/2025 COFFEE SHOP 4.50',
+          filePath: '/tmp/statement.pdf',
+        );
+        final BankStatementParseResult withoutAccount = service.parseExtractedText(
+          rawText: 'Receipt\n03/02/2025 COFFEE SHOP 4.50',
+          filePath: '/tmp/statement.pdf',
+        );
+
+        expect(withAccount.isBankStatement, isTrue);
+        expect(withoutAccount.transactions, hasLength(1));
+        expect(withoutAccount.isBankStatement, isFalse);
+      });
+    });
+
     group('signAmountsByColumn', () {
       /// Lays out [text] as a monospaced page (10pt per character) and returns one rect per character.
       List<PdfRect> monospacedCharRects(String text) {

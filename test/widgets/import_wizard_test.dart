@@ -3,8 +3,17 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/imports/import_wizard_view.dart';
+import 'package:money/views/imports/investment/investment_import_panel.dart';
+import 'package:money/views/imports/shared/transactions_import_panel.dart';
+import 'package:money/views/imports/transfer/transfer_import_panel.dart';
 import 'package:money/widgets/components/wizard_choice_widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/test_fixtures_helper.dart';
 
 /// A fake picked file used in tests, backed only by a name and a local path.
 final class TestPlatformFile extends PlatformFile {
@@ -30,6 +39,15 @@ final class TestPlatformFile extends PlatformFile {
 
   @override
   Stream<Uint8List> readAsByteStream() => const Stream<Uint8List>.empty();
+}
+
+/// A picked file that is not on the local disk, so it has no path.
+final class _RemotePlatformFile extends TestPlatformFile {
+  /// Creates a remote file named [name].
+  _RemotePlatformFile({required super.name}) : super(path: '/unused');
+
+  @override
+  Uri get uri => Uri.parse('https://example.com/$name');
 }
 
 /// A mock used in tests for test mock file picker.
@@ -213,6 +231,114 @@ void main() {
     // then importCSV -> showCsvColumnMapperDialog pushes.
     // This part is more complex and depends on how many routes are involved.
     // For now, finding 'Choose Columns' is a good indicator.
+  });
+
+  group('wizard choices', () {
+    late AppServices services;
+
+    setUp(() {
+      resetTestData();
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      services = createTestServices();
+      createTestAccount('Checking');
+    });
+
+    tearDown(() => disposeTestServices(services));
+
+    /// Opens the wizard in an app with a root navigator and taps the choice titled [titleKey].
+    Future<void> pickChoice(WidgetTester tester, String titleKey) async {
+      await pumpTestApp(
+        tester,
+        services,
+        Builder(
+          builder: (BuildContext context) =>
+              ElevatedButton(onPressed: () => showImportTransactionsWizard(context), child: const Text('Show Wizard')),
+        ),
+      );
+      await tester.tap(find.text('Show Wizard'));
+      await tester.pumpAndSettle();
+      final Finder choice = find.widgetWithText(WizardChoice, AppL10n.tr(titleKey));
+      await tester.ensureVisible(choice);
+      await tester.pumpAndSettle();
+      await tester.tap(choice);
+      await tester.pumpAndSettle();
+      expect(find.text(AppL10n.tr(AppTranslationKeys.importTransactions)), findsNothing);
+    }
+
+    testWidgets('opens on the app navigator when no context is given', (WidgetTester tester) async {
+      await pumpTestApp(tester, services, const SizedBox());
+
+      showImportTransactionsWizard();
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppL10n.tr(AppTranslationKeys.importTransactions)), findsOneWidget);
+    });
+
+    testWidgets('manual bulk text opens the text import panel', (WidgetTester tester) async {
+      await pickChoice(tester, AppTranslationKeys.manualBulkTextInput);
+
+      expect(find.byType(ImportTransactionsPanel), findsOneWidget);
+    });
+
+    testWidgets('record transfer opens the transfer panel', (WidgetTester tester) async {
+      await pickChoice(tester, AppTranslationKeys.recordTransfer);
+
+      expect(find.byType(ImportFieldsForTransferPanel), findsOneWidget);
+    });
+
+    testWidgets('investment transaction opens the investment panel', (WidgetTester tester) async {
+      await pickChoice(tester, AppTranslationKeys.investmentTransaction);
+
+      expect(find.byType(ImportInvestmentPanel), findsOneWidget);
+    });
+
+    testWidgets('from bank opens the bank settings', (WidgetTester tester) async {
+      await pickChoice(tester, AppTranslationKeys.importFromBank);
+
+      expect(find.text(AppL10n.tr(AppTranslationKeys.enableBankingSettings)), findsOneWidget);
+    });
+
+    testWidgets('a picked file without extension in its name is imported by its path extension', (
+      WidgetTester tester,
+    ) async {
+      mockFilePicker.setPickedFile(TestPlatformFile(name: 'statement', path: '/missing/statement.QIF'));
+
+      await tester.runAsync(() async {
+        await pickChoice(tester, AppTranslationKeys.importFromQfxQifXlsxCsvFile);
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await tester.pumpAndSettle();
+
+      // The QIF importer ran and reported the missing file.
+      expect(
+        find.textContaining(
+          AppL10n.tr(AppTranslationKeys.importUnableToReadFile, params: <String, String>{'error': ''}).trim(),
+        ),
+        findsOneWidget,
+      );
+      await dismissSnackBars(tester);
+    });
+
+    testWidgets('a picked file without any extension, or without a path, is ignored', (WidgetTester tester) async {
+      mockFilePicker.setPickedFile(TestPlatformFile(name: 'statement', path: '/missing/statement'));
+      await pickChoice(tester, AppTranslationKeys.importFromQfxQifXlsxCsvFile);
+      expect(find.byType(SnackBar), findsNothing);
+
+      mockFilePicker.setPickedFile(_RemotePlatformFile(name: 'statement.qif'));
+      await tester.tap(find.text('Show Wizard'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(WizardChoice, AppL10n.tr(AppTranslationKeys.importFromQfxQifXlsxCsvFile)));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('a picked file whose name and path have no extension is ignored', (WidgetTester tester) async {
+      mockFilePicker.setPickedFile(_RemotePlatformFile(name: 'statement'));
+      await pickChoice(tester, AppTranslationKeys.importFromQfxQifXlsxCsvFile);
+
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(Dialog), findsNothing);
+    });
   });
 }
 

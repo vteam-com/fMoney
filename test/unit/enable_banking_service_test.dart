@@ -229,6 +229,25 @@ void main() {
       expect(transactions.map((Map<String, dynamic> t) => t['entry_reference']), <String>['ref-1', 'ref-2']);
     });
 
+    test('startAuthorization asks for the configured bank and returns its approval page', () async {
+      late http.Request sent;
+      final Uri bankPage = await http.runWithClient(
+        () => EnableBankingService.startAuthorization(_settings()),
+        () => MockClient((http.Request request) async {
+          sent = request;
+          return http.Response('{"url":"https://bank.example/approve?id=1"}', 200);
+        }),
+      );
+
+      expect(bankPage, Uri.parse('https://bank.example/approve?id=1'));
+      expect(sent.method, 'POST');
+      expect(sent.url.toString(), 'https://api.enablebanking.com/auth');
+      final Map<String, dynamic> body = json.decode(sent.body) as Map<String, dynamic>;
+      expect(body['aspsp'], <String, String>{'name': 'Activo Bank', 'country': 'PT'});
+      expect(body['redirect_url'], 'https://localhost/');
+      expect(body['psu_type'], 'personal');
+    });
+
     test('an error answer throws an EnableBankingApiException carrying the API message', () async {
       await expectLater(
         http.runWithClient(
