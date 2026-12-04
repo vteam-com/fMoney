@@ -13,6 +13,8 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
+import 'package:money/views/panels/charts/trend_tooltip_entry_model.dart';
+import 'package:money/views/panels/charts/trend_tooltip_widget.dart';
 import 'package:money/views/panels/models/recurring_expenses_model.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
@@ -22,11 +24,7 @@ import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 const int _unsetId = -1;
 const int _oneInt = 1;
 const double _zeroDouble = 0.0;
-const double _tooltipPadding = 8.0;
 const double _tooltipMargin = 16.0;
-const double _tooltipMaxWidth = 300.0;
-const double _tooltipTitleFontSize = 20.0;
-const double _tooltipBodyFontSize = 16.0;
 const double _profitScale = 1.1;
 const double _axisLabelFontSize = 10.0;
 const double _axisReservedWidth = 120.0;
@@ -35,8 +33,6 @@ const double _barWidthWide = 20.0;
 const double _barWidthNarrow = 10.0;
 const double _barRadius = 8.0;
 const int _barAlpha = 120;
-const int _lineFeedCodePoint = 10;
-const int _tabCodePoint = 9;
 
 /// Widget that displays recurring cashflow trends over time as a bar chart.
 /// Shows income, expenses and profit/loss for each time period.
@@ -63,14 +59,15 @@ class PanelTrend extends StatefulWidget {
 /// State management for the PanelTrend widget.
 /// Handles data preparation and chart rendering.
 class _PanelTrendState extends State<PanelTrend> {
+  /// Pointer position in the chart, where the tooltip is anchored.
+  Offset? _hoverPosition;
+
+  /// Bar group under the pointer, or null when no tooltip is shown.
+  int? _hoveredGroupIndex;
   double maxY = _zeroDouble;
-
   double minY = _zeroDouble;
-
   Map<int, RecurringExpenses> yearCategoryIncomeExpenseSums = <int, RecurringExpenses>{};
-
   List<int> years = <int>[];
-
   @override
   void initState() {
     super.initState();
@@ -91,72 +88,78 @@ class _PanelTrendState extends State<PanelTrend> {
 
   @override
   Widget build(BuildContext context) {
+    final int? hoveredIndex = _hoveredGroupIndex;
+    final Offset? hoverPosition = _hoverPosition;
+    return Stack(
+      children: <Widget>[
+        _buildChart(),
+        if (hoveredIndex != null && hoverPosition != null && hoveredIndex < years.length)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomSingleChildLayout(
+                delegate: _TooltipLayoutDelegate(hoverPosition),
+                child: _buildTooltip(years[hoveredIndex]),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Color of the income or expense bar for [amount].
+  Color _amountBarColor(double amount) => context.colorTheme.getTextColorToUse(amount)!.withAlpha(_barAlpha);
+
+  /// Builds grouped bar chart data for each year using income, expense, and profit rods.
+  List<BarChartGroupData> _buildBarGroups() {
+    return List<BarChartGroupData>.generate(years.length, (int index) {
+      final int year = years[index];
+      final RecurringExpenses yearData = yearCategoryIncomeExpenseSums[year]!;
+      final double profit = yearData.sumIncome + yearData.sumExpense;
+      return BarChartGroupData(
+        groupVertically: true,
+        x: index,
+        barRods: <BarChartRodData>[
+          // Negative Bar
+          BarChartRodData(
+            fromY: _zeroDouble,
+            toY: yearData.sumIncome,
+            color: _amountBarColor(yearData.sumIncome),
+            width: _barWidthWide,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(_barRadius),
+              topRight: Radius.circular(_barRadius),
+            ),
+          ),
+          BarChartRodData(
+            fromY: _zeroDouble,
+            toY: yearData.sumExpense,
+            color: _amountBarColor(yearData.sumExpense),
+            width: _barWidthWide,
+            borderRadius: const BorderRadius.only(
+              bottomLeft: Radius.circular(_barRadius),
+              bottomRight: Radius.circular(_barRadius),
+            ),
+          ),
+          BarChartRodData(
+            fromY: _zeroDouble,
+            toY: profit,
+            color: _profitBarColor(profit),
+            width: _barWidthNarrow,
+            borderRadius: const BorderRadius.only(topLeft: Radius.circular(_zeroDouble)),
+          ),
+        ],
+        barsSpace: _zeroDouble,
+      );
+    });
+  }
+
+  /// Builds the bar chart; its tooltip is drawn by [build] instead of fl_chart.
+  Widget _buildChart() {
     return BarChart(
       BarChartData(
         barTouchData: BarTouchData(
-          touchTooltipData: BarTouchTooltipData(
-            tooltipPadding: const EdgeInsets.all(_tooltipPadding),
-            tooltipMargin: _tooltipMargin, // Increased margin to prevent clipping
-            fitInsideHorizontally: true,
-            fitInsideVertically: true,
-            maxContentWidth: _tooltipMaxWidth,
-            getTooltipColor: (BarChartGroupData _) => Colors.black,
-            getTooltipItem:
-                (
-                  BarChartGroupData _,
-                  int groupIndex,
-                  BarChartRodData _,
-                  int rodIndex,
-                ) {
-                  keepUnused(rodIndex);
-                  final String lineFeed = String.fromCharCode(_lineFeedCodePoint);
-                  final String tab = String.fromCharCode(_tabCodePoint);
-                  final int year = years[groupIndex];
-                  final RecurringExpenses yearData = yearCategoryIncomeExpenseSums[year]!;
-                  final double profit = yearData.sumIncome + yearData.sumExpense;
-                  final String profitOrLossLabel = profit > _zeroDouble
-                      ? AppL10n.tr(AppTranslationKeys.profit)
-                      : AppL10n.tr(AppTranslationKeys.loss);
-                  return BarTooltipItem(
-                    year.toString(),
-                    textAlign: TextAlign.end,
-                    const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: _tooltipTitleFontSize,
-                    ),
-                    children: <TextSpan>[
-                      TextSpan(
-                        text:
-                            '$lineFeed${AppL10n.tr(AppTranslationKeys.incomeLabel)}$tab${AmountModel(amount: yearData.sumIncome).toShortHand()}',
-                        style: const TextStyle(
-                          color: Colors.green,
-                          fontWeight: FontWeight.normal,
-                          fontSize: _tooltipBodyFontSize,
-                        ),
-                      ),
-                      TextSpan(
-                        text:
-                            '$lineFeed${AppL10n.tr(AppTranslationKeys.expenseLabel)}$tab${AmountModel(amount: yearData.sumExpense).toShortHand()}',
-                        style: TextStyle(
-                          color: Colors.red.shade100,
-                          fontWeight: FontWeight.normal,
-                          fontSize: _tooltipBodyFontSize,
-                        ),
-                      ),
-                      TextSpan(
-                        text: '$lineFeed$profitOrLossLabel$tab${AmountModel(amount: profit).toShortHand()}',
-                        style: TextStyle(
-                          color: profit > _zeroDouble ? Colors.blue : Colors.orange,
-                          fontWeight: FontWeight.normal,
-                          fontSize: _tooltipBodyFontSize,
-                        ),
-                      ),
-                    ],
-                  );
-                },
-          ),
           touchCallback: (FlTouchEvent event, BarTouchResponse? response) {
+            _trackHover(event, response);
             if (event is FlTapUpEvent && response != null && response.spot != null) {
               final int year = years[response.spot!.touchedBarGroupIndex];
 
@@ -194,7 +197,7 @@ class _PanelTrendState extends State<PanelTrend> {
               );
             }
           },
-          handleBuiltInTouches: true,
+          handleBuiltInTouches: false,
         ),
         barGroups: _buildBarGroups(),
         alignment: BarChartAlignment.spaceEvenly,
@@ -206,50 +209,6 @@ class _PanelTrendState extends State<PanelTrend> {
         gridData: Chart.getChartGridData(),
       ),
     );
-  }
-
-  /// Builds grouped bar chart data for each year using income, expense, and profit rods.
-  List<BarChartGroupData> _buildBarGroups() {
-    return List<BarChartGroupData>.generate(years.length, (int index) {
-      final int year = years[index];
-      final RecurringExpenses yearData = yearCategoryIncomeExpenseSums[year]!;
-      final double profit = yearData.sumIncome + yearData.sumExpense;
-      return BarChartGroupData(
-        groupVertically: true,
-        x: index,
-        barRods: <BarChartRodData>[
-          // Negative Bar
-          BarChartRodData(
-            fromY: _zeroDouble,
-            toY: yearData.sumIncome,
-            color: context.colorTheme.getTextColorToUse(yearData.sumIncome)!.withAlpha(_barAlpha),
-            width: _barWidthWide,
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(_barRadius),
-              topRight: Radius.circular(_barRadius),
-            ),
-          ),
-          BarChartRodData(
-            fromY: _zeroDouble,
-            toY: yearData.sumExpense,
-            color: context.colorTheme.getTextColorToUse(yearData.sumExpense)!.withAlpha(_barAlpha),
-            width: _barWidthWide,
-            borderRadius: const BorderRadius.only(
-              bottomLeft: Radius.circular(_barRadius),
-              bottomRight: Radius.circular(_barRadius),
-            ),
-          ),
-          BarChartRodData(
-            fromY: _zeroDouble,
-            toY: profit,
-            color: profit > _zeroDouble ? context.colorTheme.quantityPositive : context.colorTheme.quantityNegative,
-            width: _barWidthNarrow,
-            borderRadius: const BorderRadius.only(topLeft: Radius.circular(_zeroDouble)),
-          ),
-        ],
-        barsSpace: _zeroDouble,
-      );
-    });
   }
 
   /// Builds axis title configuration for the bar chart.
@@ -286,6 +245,32 @@ class _PanelTrendState extends State<PanelTrend> {
     );
   }
 
+  /// Builds the tooltip for [year], with a color key matching each of its bars.
+  Widget _buildTooltip(int year) {
+    final RecurringExpenses yearData = yearCategoryIncomeExpenseSums[year]!;
+    final double profit = yearData.sumIncome + yearData.sumExpense;
+    return TrendTooltipWidget(
+      title: year.toString(),
+      entries: <TrendTooltipEntry>[
+        TrendTooltipEntry(
+          color: _amountBarColor(yearData.sumIncome),
+          label: AppL10n.tr(AppTranslationKeys.incomeLabel),
+          value: AmountModel(amount: yearData.sumIncome).toShortHand(),
+        ),
+        TrendTooltipEntry(
+          color: _amountBarColor(yearData.sumExpense),
+          label: AppL10n.tr(AppTranslationKeys.expenseLabel),
+          value: AmountModel(amount: yearData.sumExpense).toShortHand(),
+        ),
+        TrendTooltipEntry(
+          color: _profitBarColor(profit),
+          label: profit > _zeroDouble ? AppL10n.tr(AppTranslationKeys.profit) : AppL10n.tr(AppTranslationKeys.loss),
+          value: AmountModel(amount: profit).toShortHand(),
+        ),
+      ],
+    );
+  }
+
   /// Generates yearly aggregates and chart bounds for the current configuration.
   void _generateList() {
     yearCategoryIncomeExpenseSums = RecurringExpenses.getSumByIncomeExpenseByYears(
@@ -304,4 +289,51 @@ class _PanelTrendState extends State<PanelTrend> {
       minY = min(min(minY, yearData.sumExpense), yearData.sumIncome);
     }
   }
+
+  /// Color of the profit/loss bar for [profit].
+  Color _profitBarColor(double profit) =>
+      profit > _zeroDouble ? context.colorTheme.quantityPositive : context.colorTheme.quantityNegative;
+
+  /// Tracks which bar group the pointer is over so [build] can show its tooltip.
+  void _trackHover(FlTouchEvent event, BarTouchResponse? response) {
+    final int? groupIndex = event.isInterestedForInteractions ? response?.spot?.touchedBarGroupIndex : null;
+    final Offset? position = groupIndex == null ? null : event.localPosition;
+    if (groupIndex != _hoveredGroupIndex || position != _hoverPosition) {
+      setState(() {
+        _hoveredGroupIndex = groupIndex;
+        _hoverPosition = position;
+      });
+    }
+  }
+}
+
+/// Places the trend tooltip beside the pointer, flipping sides so it stays inside the chart.
+class _TooltipLayoutDelegate extends SingleChildLayoutDelegate {
+  /// Creates a delegate anchoring the tooltip at [anchor].
+  _TooltipLayoutDelegate(this.anchor);
+
+  /// Pointer position in the chart.
+  final Offset anchor;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) => constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    double dx = anchor.dx + _tooltipMargin;
+    if (dx + childSize.width > size.width) {
+      dx = anchor.dx - _tooltipMargin - childSize.width;
+    }
+    double dy = anchor.dy - _tooltipMargin - childSize.height;
+    if (dy < _zeroDouble) {
+      dy = anchor.dy + _tooltipMargin;
+    }
+    return Offset(
+      dx.clamp(_zeroDouble, max(_zeroDouble, size.width - childSize.width)),
+      dy.clamp(_zeroDouble, max(_zeroDouble, size.height - childSize.height)),
+    );
+  }
+
+  @override
+  bool shouldRelayout(_TooltipLayoutDelegate oldDelegate) => oldDelegate.anchor != anchor;
 }
