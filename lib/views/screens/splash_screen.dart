@@ -3,6 +3,7 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/working_indicator_widget.dart';
 
 const double _splashHeight = 300.0;
 
@@ -26,7 +27,7 @@ class SplashScreen extends StatelessWidget {
             children: <Widget>[
               TextTitle(AppL10n.tr(AppTranslationKeys.fmoney)),
               gapHuge(),
-              const CircularProgressIndicator(),
+              const WorkingIndicator(),
             ],
           ),
         ),

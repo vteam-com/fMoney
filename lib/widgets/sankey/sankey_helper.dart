@@ -1,8 +1,8 @@
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/constants_helper.dart';
 
-const double _defaultFontSize = 12;
 const double _defaultRotation = 0;
 const double _centerFraction = 0.5;
 const double _channelHeight = 100;
@@ -26,7 +26,7 @@ void drawTextInRect(
   Rect rect, {
   TextAlign textAlign = TextAlign.left,
   Color color = Colors.black,
-  double fontSize = _defaultFontSize,
+  double fontSize = SizeForText.small,
   double angleRotationInRadians = _defaultRotation,
 }) {
   context.save();

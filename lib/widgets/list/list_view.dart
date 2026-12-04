@@ -6,6 +6,7 @@ import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/widgets/dialogs/mutation_type_display_helper.dart';
@@ -17,7 +18,6 @@ import 'package:money/widgets/widgets_domain/field_widgets_helper.dart';
 
 const double _rowHeightColumn = 30;
 const double _rowHeightCard = 85;
-const double _rowHorizontalPadding = 8;
 
 /// Called when the user right-clicks the row of [uniqueId] at [globalPosition], after it got selected.
 typedef ListItemContextMenuCallback = void Function(BuildContext context, int uniqueId, Offset globalPosition);
@@ -108,7 +108,7 @@ class MyListViewState<T> extends State<MyListView<T>> {
 
     if (widget.displayAsColumn) {
       _rowHeight = _rowHeightColumn;
-      padding = _rowHorizontalPadding;
+      padding = SizeForPadding.normal;
     } else {
       _rowHeight = _rowHeightCard;
       padding = 0;
@@ -413,7 +413,7 @@ class MyListViewState<T> extends State<MyListView<T>> {
     return widget.displayAsColumn
         ? _buildResizableColumnsRow(itemInstance, maxRowWidth)
         : Container(
-            padding: const EdgeInsets.all(_rowHorizontalPadding),
+            padding: const EdgeInsets.all(SizeForPadding.normal),
             decoration: BoxDecoration(
               color: isSelected ? getColorTheme(context).primaryContainer : getColorTheme(context).surface,
               border: Border(
@@ -441,7 +441,7 @@ class MyListViewState<T> extends State<MyListView<T>> {
         buildCell: (int fieldIndex, double width) => SizedBox(
           width: width,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: _rowHorizontalPadding),
+            padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.normal),
             child: buildFieldCellWidget(itemInstance, widget.fields[fieldIndex], widget.widgetBuilders),
           ),
         ),

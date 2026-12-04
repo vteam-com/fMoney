@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -19,8 +20,6 @@ const double _dialogWidth = 600.0;
 const double _dialogHeight = 900.0;
 const int _zeroIndex = 0;
 const double _segmentLabelWidth = 120.0;
-const double _groupPaddingBottom = 4.0;
-const double _groupSpacing = 10.0;
 
 /// Displays a dialog showing pending changes (added, modified, deleted items).
 ///
@@ -172,7 +171,7 @@ class _PendingChangesDialogState extends State<PendingChangesDialog> {
     for (int i = _zeroIndex; i < mutations.mutationGroups.length; i++) {
       final MutationGroup group = mutations.mutationGroups[i];
       final Container w = Container(
-        padding: const EdgeInsets.only(bottom: _groupPaddingBottom),
+        padding: const EdgeInsets.only(bottom: SizeForPadding.medium),
         child: Badge(
           backgroundColor: mutations.typeOfMutation.getColor(context),
           label: Text(getIntAsText(group.whatWasMutated.length)),
@@ -191,7 +190,7 @@ class _PendingChangesDialogState extends State<PendingChangesDialog> {
       groupSelectors.add(w);
     }
 
-    return Wrap(spacing: _groupSpacing, runSpacing: _groupSpacing, children: groupSelectors);
+    return Wrap(spacing: SizeForPadding.normal, runSpacing: SizeForPadding.normal, children: groupSelectors);
   }
 
   /// Loads the mutation data.

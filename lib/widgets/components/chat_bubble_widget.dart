@@ -1,9 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-
-const double _bubbleVerticalMargin = 4.0;
-const double _bubblePadding = 12.0;
-const double _bubbleRadius = 16.0;
-const double _bubbleTailRadius = 3.0;
+import 'package:money/helpers/constants_helper.dart';
 
 /// A rounded chat bubble whose bottom corner on the sender's side is drawn as a small tail.
 class ChatBubble extends StatelessWidget {
@@ -27,11 +23,11 @@ class ChatBubble extends StatelessWidget {
   /// Builds the padded, rounded bubble.
   @override
   Widget build(BuildContext context) {
-    const Radius round = Radius.circular(_bubbleRadius);
-    const Radius tail = Radius.circular(_bubbleTailRadius);
+    const Radius round = Radius.circular(SizeForRadius.large);
+    const Radius tail = Radius.circular(SizeForRadius.small);
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: _bubbleVerticalMargin),
-      padding: const EdgeInsets.all(_bubblePadding),
+      margin: const EdgeInsets.symmetric(vertical: SizeForPadding.medium),
+      padding: const EdgeInsets.all(SizeForPadding.large),
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.only(

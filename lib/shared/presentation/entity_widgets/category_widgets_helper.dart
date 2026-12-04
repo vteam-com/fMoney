@@ -119,7 +119,7 @@ Widget buildCategoryColorWidget(Category category) {
           if (category.fieldColor.value.isNotEmpty && category.fieldLevel.getValueForDisplay(category) != '1')
             Text(
               '#',
-              style: TextStyle(fontSize: SizeForText.small, color: textColor),
+              style: TextStyle(fontSize: SizeForText.nano, color: textColor),
             ),
         ],
       );

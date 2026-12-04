@@ -4,7 +4,6 @@ import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 
 const double _segmentVisualDensity = -4.0;
-const double _segmentHorizontalPadding = 12.0;
 
 /// Builds a segmented control with customizable direction and icons.
 Widget mySegmentSelector({
@@ -60,7 +59,7 @@ Widget mySegmentSelector({
             ),
             padding: const WidgetStatePropertyAll<EdgeInsetsGeometry?>(
               EdgeInsets.symmetric(
-                horizontal: _segmentHorizontalPadding,
+                horizontal: SizeForPadding.large,
                 vertical: SizeForPadding.normal,
               ),
             ),

@@ -43,7 +43,7 @@ List<Widget> buildWhatWasMutatedWidgets(List<DataObject> objects) {
       // Field Name
       final Widget instanceName = Text(
         key,
-        style: const TextStyle(fontSize: SizeForText.small),
+        style: const TextStyle(fontSize: SizeForText.nano),
       );
 
       switch (moneyObject.mutation) {
@@ -101,7 +101,7 @@ List<Widget> buildWhatWasMutatedWidgets(List<DataObject> objects) {
                 opacity: _diffIdOpacity,
                 child: SelectableText(
                   moneyObject.uniqueId.toString(),
-                  style: const TextStyle(fontSize: SizeForText.small),
+                  style: const TextStyle(fontSize: SizeForText.nano),
                 ),
               ),
             ],

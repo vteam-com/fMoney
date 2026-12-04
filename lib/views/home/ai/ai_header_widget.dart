@@ -1,24 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_svg_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 
-const double _headerPadding = 8.0;
-const double _headerSpacing = 16.0;
 const double _modelMenuMinWidth = 400.0;
-const double _modelItemPadding = 8.0;
 const int _modelSelectedAlpha = 100;
-const double _modelSelectedRadius = 4.0;
-const double _modelItemSpacing = 4.0;
-const double _modelSelectedIconSize = 16.0;
 const double _modelSizeFont = 10.0;
-const double _modelIconSize = 20.0;
-const double _dropdownIconSize = 16.0;
-const double _footerFontSize = 12.0;
 
 /// A stateless widget for view ai header.
 class ViewAiHeader extends StatelessWidget {
@@ -47,13 +39,13 @@ class ViewAiHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(_headerPadding),
+      padding: const EdgeInsets.all(SizeForPadding.normal),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            spacing: _headerSpacing,
+            spacing: SizeForPadding.large,
             children: <Widget>[
               TextTitle(AppL10n.tr(AppTranslationKeys.aiAssistant)),
               if (availableModels.isNotEmpty)
@@ -70,17 +62,17 @@ class ViewAiHeader extends StatelessWidget {
                     return PopupMenuItem<String>(
                       value: modelName,
                       child: Container(
-                        padding: const EdgeInsets.all(_modelItemPadding),
+                        padding: const EdgeInsets.all(SizeForPadding.normal),
                         decoration: isSelected
                             ? BoxDecoration(
                                 color: Theme.of(context).colorScheme.primaryContainer.withAlpha(_modelSelectedAlpha),
-                                borderRadius: BorderRadius.circular(_modelSelectedRadius),
+                                borderRadius: BorderRadius.circular(SizeForRadius.small),
                               )
                             : null,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.center,
-                          spacing: _modelItemSpacing,
+                          spacing: SizeForPadding.medium,
                           children: <Widget>[
                             Expanded(
                               child: scaleDown(
@@ -100,11 +92,11 @@ class ViewAiHeader extends StatelessWidget {
                             if (isSelected)
                               Icon(
                                 Icons.check,
-                                size: _modelSelectedIconSize,
+                                size: SizeForIcon.small,
                                 color: Theme.of(context).colorScheme.primary,
                               ),
                             Padding(
-                              padding: const EdgeInsets.only(left: _modelItemPadding),
+                              padding: const EdgeInsets.only(left: SizeForPadding.normal),
                               child: Chip(
                                 padding: const EdgeInsets.all(0),
                                 backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
@@ -128,7 +120,7 @@ class ViewAiHeader extends StatelessWidget {
                     children: <Widget>[
                       MySvg(
                         assetName: 'ollama.svg',
-                        size: _modelIconSize,
+                        size: SizeForIcon.medium,
                         color: Theme.of(context).colorScheme.primary,
                       ),
                       gapSmall(),
@@ -141,7 +133,7 @@ class ViewAiHeader extends StatelessWidget {
                       Icon(
                         Icons.arrow_drop_down,
                         color: Theme.of(context).colorScheme.primary,
-                        size: _dropdownIconSize,
+                        size: SizeForIcon.small,
                       ),
                     ],
                   ),
@@ -166,7 +158,7 @@ class ViewAiHeader extends StatelessWidget {
                     },
                   ),
                   style: TextStyle(
-                    fontSize: _footerFontSize,
+                    fontSize: SizeForText.small,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),

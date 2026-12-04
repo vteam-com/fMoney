@@ -1,11 +1,10 @@
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/models/pairs_model.dart';
 
 const double _maxHue = 359.7;
 const double _hueMin = 0;
-const double _colorPickerRadius = 8;
-const double _colorPickerInnerRadius = 7;
 const double _borderAlpha = 0.5;
 const double _borderWidth = 1;
 const double _sliderHeight = 30;
@@ -57,7 +56,7 @@ class _ColorPickerState extends State<ColorPicker> {
     }
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(_colorPickerRadius),
+        borderRadius: BorderRadius.circular(SizeForRadius.normal),
         border: Border.all(
           color: getColorTheme(context).onSurface.withValues(alpha: _borderAlpha),
           width: _borderWidth,
@@ -65,7 +64,7 @@ class _ColorPickerState extends State<ColorPicker> {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(
-          _colorPickerInnerRadius,
+          SizeForRadius.normal - 1,
         ), // Same radius as container
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

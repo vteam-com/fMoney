@@ -14,15 +14,14 @@ import 'package:money/views/panels/charts/sankey_panel.dart';
 import 'package:money/views/panels/charts/trend_panel.dart';
 import 'package:money/views/panels/recurring/views/budget_panel.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
+import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/list/view_header_widget.dart';
 import 'package:money/widgets/pickers/number_picker_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/timeline/years_range_selector.dart';
 
-const double _headerPadding = 8.0;
 const double _zeroDouble = 0.0;
-const double _defaultPadding = 10.0;
 const int _eventToleranceMin = 0;
 const int _eventToleranceMax = 12;
 
@@ -41,7 +40,7 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
   late DateRange dateRangeTransactions;
   Map<Category, double> mapOfExpenses = <Category, double>{};
   Map<Category, double> mapOfIncomes = <Category, double>{};
-  double padding = _defaultPadding;
+  double padding = SizeForPadding.normal;
   late int selectedYearEnd;
   late int selectedYearStart;
   double totalExpenses = _zeroDouble;
@@ -106,11 +105,7 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
           runSpacing: SizeForPadding.medium,
           spacing: SizeForPadding.large,
           children: <Widget>[
-            Text(
-              AppL10n.tr(AppTranslationKeys.cashFlow),
-              style: getTextTheme(context).titleLarge,
-              textAlign: TextAlign.start,
-            ),
+            TextTitle.section(AppL10n.tr(AppTranslationKeys.cashFlow)),
 
             //
             // Select a view
@@ -138,7 +133,7 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
         ),
         if (Data().transactions.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: _headerPadding),
+            padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.normal),
             child: YearRangeSlider(
               yearRange: NumRange(
                 min: dateRangeTransactions.min!.year,

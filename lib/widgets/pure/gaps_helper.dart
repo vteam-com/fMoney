@@ -1,8 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:money/helpers/constants_helper.dart';
 
-const double _gapSmall = 5;
-const double _gapMedium = 8;
-const double _gapLarge = 21;
 const double _gapHuge = 55;
 
 /// Returns a SizedBox square of the given [size].
@@ -12,17 +10,17 @@ Widget gap(double size) {
 
 /// Returns a small gap widget.
 Widget gapSmall() {
-  return gap(_gapSmall);
+  return gap(SizeForPadding.medium);
 }
 
 /// Returns a medium gap widget.
 Widget gapMedium() {
-  return gap(_gapMedium);
+  return gap(SizeForPadding.normal);
 }
 
 /// Returns a large gap widget.
 Widget gapLarge() {
-  return gap(_gapLarge);
+  return gap(SizeForPadding.huge);
 }
 
 /// Returns a huge gap widget.

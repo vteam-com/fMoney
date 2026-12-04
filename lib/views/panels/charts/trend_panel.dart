@@ -24,14 +24,11 @@ import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 const int _unsetId = -1;
 const int _oneInt = 1;
 const double _zeroDouble = 0.0;
-const double _tooltipMargin = 16.0;
 const double _profitScale = 1.1;
-const double _axisLabelFontSize = 10.0;
 const double _axisReservedWidth = 120.0;
 const double _axisReservedBottom = 30.0;
 const double _barWidthWide = 20.0;
 const double _barWidthNarrow = 10.0;
-const double _barRadius = 8.0;
 const int _barAlpha = 120;
 
 /// Widget that displays recurring cashflow trends over time as a bar chart.
@@ -126,8 +123,8 @@ class _PanelTrendState extends State<PanelTrend> {
             color: _amountBarColor(yearData.sumIncome),
             width: _barWidthWide,
             borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(_barRadius),
-              topRight: Radius.circular(_barRadius),
+              topLeft: Radius.circular(SizeForRadius.normal),
+              topRight: Radius.circular(SizeForRadius.normal),
             ),
           ),
           BarChartRodData(
@@ -136,8 +133,8 @@ class _PanelTrendState extends State<PanelTrend> {
             color: _amountBarColor(yearData.sumExpense),
             width: _barWidthWide,
             borderRadius: const BorderRadius.only(
-              bottomLeft: Radius.circular(_barRadius),
-              bottomRight: Radius.circular(_barRadius),
+              bottomLeft: Radius.circular(SizeForRadius.normal),
+              bottomRight: Radius.circular(SizeForRadius.normal),
             ),
           ),
           BarChartRodData(
@@ -236,7 +233,7 @@ class _PanelTrendState extends State<PanelTrend> {
             }
             return Text(
               years[index].toString(),
-              style: const TextStyle(fontSize: _axisLabelFontSize),
+              style: const TextStyle(fontSize: SizeForText.tiny),
             );
           },
           interval: _oneInt.toDouble(),
@@ -322,13 +319,13 @@ class _TooltipLayoutDelegate extends SingleChildLayoutDelegate {
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
-    double dx = anchor.dx + _tooltipMargin;
+    double dx = anchor.dx + SizeForPadding.large;
     if (dx + childSize.width > size.width) {
-      dx = anchor.dx - _tooltipMargin - childSize.width;
+      dx = anchor.dx - SizeForPadding.large - childSize.width;
     }
-    double dy = anchor.dy - _tooltipMargin - childSize.height;
+    double dy = anchor.dy - SizeForPadding.large - childSize.height;
     if (dy < _zeroDouble) {
-      dy = anchor.dy + _tooltipMargin;
+      dy = anchor.dy + SizeForPadding.large;
     }
     return Offset(
       dx.clamp(_zeroDouble, max(_zeroDouble, size.width - childSize.width)),

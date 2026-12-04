@@ -21,7 +21,6 @@ const double _percentNonZeroOpacity = 1.0;
 const double _percentSymbolOpacity = 0.8;
 const int _percentValueScale = 100;
 const int _percentDecimalPlaces = 3;
-const double _percentSymbolFontSize = 9;
 
 /// Returns the generic widget for [field] on [instance], based on the field type only.
 Widget buildFieldValueWidget(DataInterface instance, Field<dynamic> field) {
@@ -239,7 +238,7 @@ Widget buildFieldWidgetForPercentage({double value = 0}) {
       ),
       const Opacity(
         opacity: _percentSymbolOpacity,
-        child: Text(' %', style: TextStyle(fontSize: _percentSymbolFontSize)),
+        child: Text(' %', style: TextStyle(fontSize: SizeForText.tiny)),
       ),
     ],
   );

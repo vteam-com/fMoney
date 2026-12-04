@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 
 const double _diffBackgroundAlpha = 0.3;
-const double _diffPadding = 2;
-const double _diffFontSize = 10;
 
 /// Wraps text in the theme's error tint to indicate an old value.
 Widget diffTextOldValue(String text) {
@@ -33,8 +32,8 @@ Widget diffText(
   bool _, // lineTrough,
 ) {
   return Container(
-    padding: const EdgeInsets.all(_diffPadding),
+    padding: const EdgeInsets.all(SizeForPadding.nano),
     color: backgroundColor,
-    child: Text(text, style: const TextStyle(fontSize: _diffFontSize)),
+    child: Text(text, style: const TextStyle(fontSize: SizeForText.tiny)),
   );
 }

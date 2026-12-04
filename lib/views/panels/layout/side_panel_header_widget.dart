@@ -10,7 +10,6 @@ import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
-const double _headerHorizontalPadding = 4.0;
 const double _smallDeviceMaxWidth = 500.0;
 const int _currencyIndexPrimary = 0;
 const int _currencyIndexSecondary = 1;
@@ -58,7 +57,7 @@ class SidePanelHeader extends StatelessWidget {
             onExpanded(!isExpanded);
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: _headerHorizontalPadding),
+            padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.medium),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: <Widget>[

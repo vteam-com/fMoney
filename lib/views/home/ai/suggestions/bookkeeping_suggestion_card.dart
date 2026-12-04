@@ -26,15 +26,12 @@ import 'package:money/widgets/state/preferences_controller.dart';
 const int _maxRows = 20;
 const String _detailSeparator = ' · ';
 const String _typeArrow = ' → ';
-const double _sidePadding = 16;
 
 const double _arrowSize = 24;
-const double _arrowGap = 8;
 const double _halfTurn = 0.5;
 
 /// Width of the count chip, the same on every card so the subjects line up.
 const double _countChipWidth = 64;
-const double _countChipVerticalPadding = 2;
 
 /// Translation keys of the summary, the explanation and the fix caption of each kind of suggestion.
 const Map<SuggestionKind, ({String summary, String explanation, String fix})> _textKeys =
@@ -102,7 +99,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
     return Card(
       child: ExpansionTile(
         controller: _expansion,
-        tilePadding: const EdgeInsets.symmetric(horizontal: _sidePadding),
+        tilePadding: const EdgeInsets.symmetric(horizontal: SizeForPadding.large),
         leading: Icon(
           isWarning ? Icons.warning_amber_rounded : Icons.lightbulb_outline,
           color: isWarning ? colors.error : colors.primary,
@@ -113,7 +110,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Text(_formatAmount(suggestion.amount, _currency)),
-            const SizedBox(width: _arrowGap),
+            const SizedBox(width: SizeForPadding.normal),
             ListenableBuilder(
               listenable: _expansion,
               builder: (BuildContext _, Widget? _) => AnimatedRotation(
@@ -181,7 +178,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
     final int count = suggestion.transactions.where((Transaction t) => t.categoryId == category.uniqueId).length;
     return ListTile(
       dense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: _sidePadding),
+      contentPadding: const EdgeInsets.symmetric(horizontal: SizeForPadding.large),
       title: Row(
         children: <Widget>[
           Expanded(child: buildCategoryColorAndNameWidget(category)),
@@ -214,7 +211,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
       children: <Widget>[
         Container(
           width: _countChipWidth,
-          padding: const EdgeInsets.symmetric(vertical: _countChipVerticalPadding),
+          padding: const EdgeInsets.symmetric(vertical: SizeForPadding.nano),
           alignment: Alignment.center,
           decoration: ShapeDecoration(color: getColorTheme(context).secondaryContainer, shape: const StadiumBorder()),
           child: Text(getIntAsText(_count), style: getTextTheme(context).labelLarge),
@@ -247,10 +244,10 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
       leading: Text(dateToString(t.fieldDateTime.value)),
       title: Text(t.getPayeeOrTransferCaption()),
       subtitle: Text('${t.accountName}$_detailSeparator${t.categoryName}'),
-      contentPadding: const EdgeInsets.symmetric(horizontal: _sidePadding),
+      contentPadding: const EdgeInsets.symmetric(horizontal: SizeForPadding.large),
       // Room for the header's arrow keeps the amounts under the header's amount
       trailing: Padding(
-        padding: const EdgeInsets.only(right: _arrowGap + _arrowSize),
+        padding: const EdgeInsets.only(right: SizeForPadding.normal + _arrowSize),
         child: Text(_formatAmount(t.fieldAmount.value.asDouble(), t.currency)),
       ),
       onTap: () => MenuEntry.toTransactions(transactionId: t.uniqueId).onPressed(),
@@ -310,7 +307,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
 
   /// Indents [child] like the rows, so the text lines up with them.
   Widget _padded(Widget child) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: _sidePadding),
+    padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.large),
     child: child,
   );
 }

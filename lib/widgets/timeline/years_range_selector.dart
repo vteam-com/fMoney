@@ -5,10 +5,9 @@ import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 
 const double _sliderHeight = 58;
-const double _sliderEdgePadding = 20;
-const double _dragLabelFontSize = 12;
 const double _dragHandleOpacity = 0.5;
 const double _dragHandleHiddenOpacity = 0;
 const double _dragThresholdDivisor = 4;
@@ -55,7 +54,7 @@ class _YearRangeSliderState extends State<YearRangeSlider> {
     max: widget.initialRange.max,
   );
 
-  final double sliderEdgePadding = _sliderEdgePadding;
+  final double sliderEdgePadding = SizeForPadding.huge;
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +141,7 @@ class _YearRangeSliderState extends State<YearRangeSlider> {
         children: <Widget>[
           Text(
             _selectedYearRange.min.toString(),
-            style: TextStyle(fontSize: _dragLabelFontSize, color: textColor),
+            style: TextStyle(fontSize: SizeForText.small, color: textColor),
           ),
           Opacity(
             opacity: canBeDragged ? _dragHandleOpacity : _dragHandleHiddenOpacity,
@@ -150,7 +149,7 @@ class _YearRangeSliderState extends State<YearRangeSlider> {
           ),
           Text(
             spanAsText,
-            style: TextStyle(fontSize: _dragLabelFontSize, color: textColor),
+            style: TextStyle(fontSize: SizeForText.small, color: textColor),
           ),
           Opacity(
             opacity: canBeDragged ? _dragHandleOpacity : _dragHandleHiddenOpacity,
@@ -158,7 +157,7 @@ class _YearRangeSliderState extends State<YearRangeSlider> {
           ),
           Text(
             _selectedYearRange.max.toString(),
-            style: TextStyle(fontSize: _dragLabelFontSize, color: textColor),
+            style: TextStyle(fontSize: SizeForText.small, color: textColor),
           ),
         ],
       ),

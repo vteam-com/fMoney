@@ -6,6 +6,7 @@ import 'package:money/data/models/ai_chat_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/views/home/ai/ai_chat_actions_widget.dart';
 import 'package:money/views/home/ai/ai_chat_message_footer_widget.dart';
@@ -20,7 +21,6 @@ const double _detailsWidthFactor = 0.8;
 const double _detailsHeightFactor = 0.6;
 const int _dividerAlpha = 60;
 const double _footerOpacity = 0.7;
-const double _monospaceFontSize = 12.0;
 
 /// A stateful widget for chat message widget.
 class ChatMessageWidget extends StatefulWidget {
@@ -189,7 +189,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
             child: SingleChildScrollView(
               child: SelectableText(
                 jsonAsText,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: _monospaceFontSize),
+                style: const TextStyle(fontFamily: 'monospace', fontSize: SizeForText.small),
               ),
             ),
           ),

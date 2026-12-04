@@ -4,9 +4,7 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 
-const double _defaultPadding = 8;
 const double _defaultBoxWidth = 500;
-const double _boxBorderRadius = 8;
 const double _boxBorderAlpha = 0.5;
 const double _copyButtonTopOffset = -10;
 const double _footerBottomOffset = -5;
@@ -25,7 +23,7 @@ class Box extends StatelessWidget {
     this.width,
     this.height,
     this.margin,
-    this.padding = _defaultPadding,
+    this.padding = SizeForPadding.normal,
     this.copyToClipboard,
     required this.child,
   }) {
@@ -77,7 +75,7 @@ class Box extends StatelessWidget {
           decoration: BoxDecoration(
             color: color,
             shape: BoxShape.rectangle,
-            borderRadius: BorderRadius.circular(_boxBorderRadius), // Bor
+            borderRadius: BorderRadius.circular(SizeForRadius.normal), // Bor
             border: Border.all(
               width: 1,
               color: getColorTheme(context).outline.withValues(alpha: _boxBorderAlpha),
@@ -173,5 +171,5 @@ Widget headerText(
 /// Builds a padded Text widget for badge content.
 Widget getBadgeText(String text) => Padding(
   padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.small),
-  child: Text(text, style: const TextStyle(fontSize: SizeForText.small)),
+  child: Text(text, style: const TextStyle(fontSize: SizeForText.nano)),
 );

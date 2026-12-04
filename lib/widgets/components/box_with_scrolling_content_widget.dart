@@ -1,8 +1,8 @@
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/box_widget.dart';
 
 const double _boxWidth = 300;
-const double _boxMargin = 10;
 
 /// A stateless widget for box with scrolling content.
 class BoxWithScrollingContent extends StatelessWidget {
@@ -21,7 +21,7 @@ class BoxWithScrollingContent extends StatelessWidget {
     width: _boxWidth,
     height: height,
     // height: 300,
-    margin: _boxMargin,
+    margin: SizeForPadding.normal,
     child: SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

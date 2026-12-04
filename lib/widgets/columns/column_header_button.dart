@@ -1,11 +1,9 @@
 import 'dart:math';
 
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/columns/column_content_center_widget.dart';
-
-const double _headerHorizontalPadding = 3;
-const double _sortIconSize = 20;
 
 /// Builds a column header button with optional sorting/filter indicators.
 ///
@@ -34,7 +32,7 @@ Widget buildColumnHeaderButton({
         ),
         padding: WidgetStateProperty.all(
           const EdgeInsets.symmetric(
-            horizontal: _headerHorizontalPadding, // Left and right padding
+            horizontal: SizeForPadding.small, // Left and right padding
           ),
         ),
       ),
@@ -131,11 +129,11 @@ Widget buildSortIconNameWidget(SortIndicator sortIndicator) {
         transform: Matrix4.rotationX(pi), // Rotate 180 degrees on both X and Y axes
         child: const Icon(
           Icons.sort,
-          size: _sortIconSize,
+          size: SizeForIcon.medium,
         ), // Rotate 180 degrees for descending
       );
     case SortIndicator.sortDescending:
-      return const Icon(Icons.sort, size: _sortIconSize);
+      return const Icon(Icons.sort, size: SizeForIcon.medium);
     case SortIndicator.none:
       return const SizedBox();
   }
@@ -144,7 +142,7 @@ Widget buildSortIconNameWidget(SortIndicator sortIndicator) {
 /// Builds the filter icon adorner when filtering is active.
 Widget _buildAdornerFoFilter(bool filterOn) {
   if (filterOn) {
-    return const Icon(Icons.filter_alt_outlined, size: _sortIconSize);
+    return const Icon(Icons.filter_alt_outlined, size: SizeForIcon.medium);
   }
   return const SizedBox();
 }

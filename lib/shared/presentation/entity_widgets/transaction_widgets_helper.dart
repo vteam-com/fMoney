@@ -23,6 +23,7 @@ import 'package:money/widgets/pickers/edit_box_date_picker_widget.dart';
 import 'package:money/widgets/pickers/payee_or_transfer_picker_widget.dart';
 import 'package:money/widgets/pickers/picker_panel.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
+import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 import 'package:money/widgets/widgets_domain/data_object_widget_builders_model.dart';
@@ -34,11 +35,8 @@ const int _transactionZeroInt = 0;
 const double _transferPickerWidth = 300.0;
 const double _transferPickerHeight = 80.0;
 const int _maxCategorySuggestions = 3;
-const double _potentialTransferHintIconSize = 14.0;
 const double _potentialTransferHintIconButtonSize = 18.0;
-const double _potentialTransferPreviewCardPadding = 12.0;
 const int _potentialTransferSingleBestMatch = 1;
-const double _potentialTransferPreviewCardSpacing = 16.0;
 const double _potentialTransferPreviewCardPreferredWidth = 320.0;
 
 /// Builders used by the potential-transfer preview cards, which only ever show transactions.
@@ -240,7 +238,7 @@ Widget transactionBuildPayeeOrTransferWidget(Transaction transaction) {
                 width: _potentialTransferHintIconButtonSize,
                 height: _potentialTransferHintIconButtonSize,
               ),
-              iconSize: _potentialTransferHintIconSize,
+              iconSize: SizeForIcon.small,
               color: iconColor,
               icon: const Icon(Icons.lightbulb_outline),
               onPressed: () => _showPotentialTransferMatchPanel(
@@ -427,8 +425,8 @@ Widget _buildTransferSenderReceiverPreview(Transfer transfer) {
     child: Center(
       child: Wrap(
         alignment: WrapAlignment.center,
-        spacing: _potentialTransferPreviewCardSpacing,
-        runSpacing: _potentialTransferPreviewCardSpacing,
+        spacing: SizeForPadding.large,
+        runSpacing: SizeForPadding.large,
         children: <Widget>[
           SizedBox(
             width: _potentialTransferPreviewCardPreferredWidth,
@@ -465,17 +463,11 @@ Widget _buildTransferPreviewObjectCard({
           compact: true,
         );
 
-  return Card(
-    child: Padding(
-      padding: const EdgeInsets.all(_potentialTransferPreviewCardPadding),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: SizeForPadding.normal),
-          ...details,
-        ],
-      ),
-    ),
+  return SectionCard(
+    children: <Widget>[
+      Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+      const SizedBox(height: SizeForPadding.normal),
+      ...details,
+    ],
   );
 }

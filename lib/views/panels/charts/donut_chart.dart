@@ -8,13 +8,13 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
 import 'package:money/views/panels/charts/breakdown_chart_helper.dart';
 import 'package:money/widgets/charts/chart_palette_helper.dart';
+import 'package:money/widgets/pure/color_swatch_box_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/sankey/sankey_painter_widget.dart';
 
 const double _ringRatio = 0.38;
 const double _hoverGrowth = 6;
 const double _sliceGap = 2;
-const double _swatchSize = 10;
 const double _percentWidth = 44;
 const double _legendMaxWidth = 320;
 
@@ -23,7 +23,6 @@ const double _sideBySideMinWidth = 440;
 
 /// Width a legend row needs besides its amount: padding, swatch, gaps, the shortest useful name and the share.
 const double _legendRowWidthWithoutAmount = 140;
-const double _rowVerticalPadding = 2;
 const double _highlightAlpha = 0.12;
 
 /// Donut of one side of a breakdown, with a legend giving each slice its name, amount and share.
@@ -170,20 +169,12 @@ class _DonutChartState extends State<DonutChart> {
             child: Container(
               color: index == _hovered ? colors[index].withValues(alpha: _highlightAlpha) : null,
               padding: const EdgeInsets.symmetric(
-                vertical: _rowVerticalPadding,
+                vertical: SizeForPadding.nano,
                 horizontal: SizeForPadding.normal,
               ),
               child: Row(
                 children: <Widget>[
-                  Container(
-                    width: _swatchSize,
-                    height: _swatchSize,
-                    decoration: BoxDecoration(
-                      color: colors[index],
-                      borderRadius: BorderRadius.circular(SizeForRadius.small),
-                    ),
-                  ),
-                  gapMedium(),
+                  ColorSwatchBox(colors[index]),
                   Expanded(child: Text(entries[index].xText, overflow: TextOverflow.ellipsis)),
                   gapMedium(),
                   if (amounts != null)

@@ -13,7 +13,6 @@ import 'package:money/widgets/pure/scale_down_widget.dart';
 export 'package:money/shared/domain/data_facade.dart';
 
 const double _revealIconOpacity = 0.8;
-const double _revealIconSize = 16;
 
 /// A stateless widget for app title.
 class AppTitle extends StatelessWidget {
@@ -106,7 +105,7 @@ Widget _buildRevealContentOption(
         opacity: _revealIconOpacity,
         child: Icon(
           hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-          size: _revealIconSize,
+          size: SizeForIcon.small,
           color: color,
         ),
       ),

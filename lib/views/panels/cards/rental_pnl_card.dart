@@ -6,10 +6,10 @@ import 'package:money/shared/domain/rental_category_role_enum.dart';
 import 'package:money/shared/domain/rental_pnl_model.dart';
 import 'package:money/widgets/components/box_with_scrolling_content_widget.dart';
 import 'package:money/widgets/components/label_and_amount_widget.dart';
+import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
-const double _headerPadding = 30.0;
 const double _percentageScale = 100.0;
 
 /// A stateless widget for rental pn l card.
@@ -29,21 +29,17 @@ class RentalPnLCard extends StatelessWidget {
       children: <Widget>[
         Row(
           children: <Widget>[
-            gap(_headerPadding),
+            gap(SizeForPadding.massive),
             Expanded(
               child: Text(
                 customTitle == null ? pnl.date.year.toString() : customTitle!,
                 textAlign: TextAlign.center,
               ),
             ),
-            IconButton(
-              key: const Key('key_card_copy_to_clipboard'),
-              onPressed: () {
-                copyToClipboardAndInformUser(context, pnl.toString());
-              },
-              iconSize: SizeForIcon.small,
-              tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
-              icon: const Icon(Icons.copy),
+            buildCopyButton(
+              () => copyToClipboardAndInformUser(context, pnl.toString()),
+              const Key('key_card_copy_to_clipboard'),
+              AppL10n.tr(AppTranslationKeys.copyToClipboard),
             ),
           ],
         ),

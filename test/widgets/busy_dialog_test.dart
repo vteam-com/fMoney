@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/widgets/dialogs/busy_dialog.dart';
+import 'package:money/widgets/pure/working_indicator_widget.dart';
 
 /// Pumps an app whose button calls [onPressed] with its context.
 Future<void> _pumpLauncher(WidgetTester tester, void Function(BuildContext context) onPressed) => tester.pumpWidget(
@@ -23,13 +24,13 @@ void main() {
 
     await tester.tap(find.text('start'));
     await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(WorkingIndicator), findsOneWidget);
     expect(find.text('Working'), findsOneWidget);
 
     work.complete(7);
     await tester.pumpAndSettle();
     expect(await result, 7);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(WorkingIndicator), findsNothing);
   });
 
   testWidgets('closes the spinner and rethrows when the work fails', (WidgetTester tester) async {
@@ -44,6 +45,6 @@ void main() {
     work.completeError(StateError('bank down'));
     await expectLater(result, throwsStateError);
     await tester.pumpAndSettle();
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(WorkingIndicator), findsNothing);
   });
 }

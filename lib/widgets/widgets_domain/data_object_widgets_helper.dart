@@ -14,7 +14,6 @@ const double _readOnlyOpacity = 0.5;
 const double _editableOpacity = 1.0;
 const double _dividerAlpha = 0.5;
 const int _valueFlex = 2;
-const double _labelPaddingRight = 10;
 
 ///
 /// Name: Bob
@@ -229,7 +228,7 @@ Widget _buildNameValuePair(
               padding: const EdgeInsets.fromLTRB(
                 0,
                 0,
-                _labelPaddingRight,
+                SizeForPadding.normal,
                 0,
               ),
               child: Text(fieldDefinition.name),

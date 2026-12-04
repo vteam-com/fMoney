@@ -1,17 +1,16 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/widgets/components/info_banner_widget.dart';
+import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/pickers/category_picker_widget.dart';
 import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
 const double _categoryLabelWidth = 100.0;
-const double _actionPadding = 8.0;
 const double _actionOfferingWidth = 250.0;
 
 /// A stateful widget for merge categories transactions dialog.
@@ -71,7 +70,7 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
           ],
         ),
         const Spacer(),
-        Padding(padding: const EdgeInsets.all(_actionPadding), child: _buildActionPanel()),
+        Padding(padding: const EdgeInsets.all(SizeForPadding.normal), child: _buildActionPanel()),
         const Spacer(),
       ],
     );
@@ -84,7 +83,7 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Padding(padding: const EdgeInsets.all(_actionPadding), child: action),
+          Padding(padding: const EdgeInsets.all(SizeForPadding.normal), child: action),
           gapMedium(),
           Text(text),
           gapMedium(),
@@ -125,7 +124,8 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
                 'to': to,
               },
             ),
-            OutlinedButton(
+            DialogActionButton(
+              text: AppL10n.tr(AppTranslationKeys.append),
               onPressed: () {
                 if (_categoryPicked == widget.categoryToMove) {
                   SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.noNeedToMergeCategoryToItself));
@@ -135,7 +135,6 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
                   SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.cannotMoveCategoryUnderItself));
                 }
               },
-              child: Text(AppL10n.tr(AppTranslationKeys.append)),
             ),
           ),
           gapLarge(),
@@ -148,7 +147,8 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
                 'to': to,
               },
             ),
-            OutlinedButton(
+            DialogActionButton(
+              text: AppL10n.tr(AppTranslationKeys.merge),
               onPressed: () {
                 if (_categoryPicked == widget.categoryToMove) {
                   SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.noNeedToMergeCategoryToItself));
@@ -158,7 +158,6 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
                   SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.cannotMoveCategoryUnderItself));
                 }
               },
-              child: Text(AppL10n.tr(AppTranslationKeys.merge)),
             ),
           ),
         ],

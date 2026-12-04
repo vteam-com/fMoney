@@ -1,5 +1,6 @@
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
@@ -7,10 +8,6 @@ import 'package:money/widgets/pure/snack_bar_service.dart';
 const int _previewRowLimit = 5;
 const double _columnHighlightAlpha = 0.5;
 const double _cellHighlightAlpha = 0.2;
-const double _previewSpacing = 20;
-const double _dropdownVerticalPadding = 8.0;
-const double _cellHorizontalPadding = 8;
-const double _cellVerticalPadding = 4;
 const int _exactHeaderMatchScoreBase = 1000;
 const int _nonEmptyCellScoreWeight = 10;
 
@@ -194,7 +191,7 @@ class _CsvColumnMapperDialogState extends State<CsvColumnMapperDialog> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               _buildMappingDropdowns(),
-              const SizedBox(height: _previewSpacing),
+              const SizedBox(height: SizeForPadding.huge),
               Text(
                 AppL10n.tr(AppTranslationKeys.dataPreviewFirst5Rows),
                 style: const TextStyle(fontWeight: FontWeight.bold),
@@ -226,7 +223,7 @@ class _CsvColumnMapperDialogState extends State<CsvColumnMapperDialog> {
   /// Builds a dropdown for selecting a unique header id for a required field.
   Widget _buildDropdown(String label, String? currentValue, ValueChanged<String?> onChanged) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: _dropdownVerticalPadding),
+      padding: const EdgeInsets.symmetric(vertical: SizeForPadding.normal),
       child: DropdownButtonFormField<String>(
         decoration: InputDecoration(
           labelText: label,
@@ -341,8 +338,8 @@ class _CsvColumnMapperDialogState extends State<CsvColumnMapperDialog> {
             label: Container(
               color: columnColor,
               padding: const EdgeInsets.symmetric(
-                horizontal: _cellHorizontalPadding,
-                vertical: _cellVerticalPadding,
+                horizontal: SizeForPadding.normal,
+                vertical: SizeForPadding.medium,
               ),
               child: Text(header),
             ),
@@ -369,8 +366,8 @@ class _CsvColumnMapperDialogState extends State<CsvColumnMapperDialog> {
                   Container(
                     color: cellColor,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: _cellHorizontalPadding,
-                      vertical: _cellVerticalPadding,
+                      horizontal: SizeForPadding.normal,
+                      vertical: SizeForPadding.medium,
                     ),
                     child: Text(row[i]),
                   ),
@@ -382,8 +379,8 @@ class _CsvColumnMapperDialogState extends State<CsvColumnMapperDialog> {
                   Container(
                     color: cellColor,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: _cellHorizontalPadding,
-                      vertical: _cellVerticalPadding,
+                      horizontal: SizeForPadding.normal,
+                      vertical: SizeForPadding.medium,
                     ),
                     child: const Text(''),
                   ),

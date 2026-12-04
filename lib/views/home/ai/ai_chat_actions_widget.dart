@@ -5,9 +5,6 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
-/// Space between the action buttons.
-const double _actionSpacing = 8.0;
-
 /// The buttons under an AI answer that open the views it offered; nothing opens until the user clicks.
 class AiChatActions extends StatelessWidget {
   /// Creates the buttons for [actions].
@@ -20,10 +17,10 @@ class AiChatActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: _actionSpacing),
+      padding: const EdgeInsets.only(top: SizeForPadding.normal),
       child: Wrap(
-        spacing: _actionSpacing,
-        runSpacing: _actionSpacing,
+        spacing: SizeForPadding.normal,
+        runSpacing: SizeForPadding.normal,
         children: <Widget>[
           for (final AiChatAction action in actions)
             OutlinedButton.icon(

@@ -22,7 +22,6 @@ import 'package:money/widgets/state/preferences_controller.dart';
 
 const int _potentialTransferPausePollMilliseconds = 100;
 const int _badgeLimit = 99;
-const double _potentialTransferSuggestionListGap = 8;
 
 /// Widget for displaying transfers between accounts.
 class ViewTransfers extends ViewForMoneyObjects {
@@ -301,7 +300,7 @@ class _ViewTransfersState extends ViewForMoneyObjectsState {
                   ? CenterMessage(message: AppL10n.tr(AppTranslationKeys.noMatchingTransactions))
                   : ListView.separated(
                       itemCount: _cachedSuggestions.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: _potentialTransferSuggestionListGap),
+                      separatorBuilder: (_, _) => const SizedBox(height: SizeForPadding.normal),
                       itemBuilder: (BuildContext _, int index) {
                         final Transfer preview = _cachedSuggestions[index];
                         return buildPotentialTransferCard(

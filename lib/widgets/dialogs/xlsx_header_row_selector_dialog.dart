@@ -1,6 +1,7 @@
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/dialogs/csv_column_mapper_dialog.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
@@ -9,9 +10,6 @@ const int _minHeaderColumnCount = 3;
 const int _maxPreviewRows = 10;
 const int _rowPreviewMaxLength = 100;
 const int _rowNumberOffset = 1;
-const double _previewSpacing = 10;
-const double _footerTopPadding = 8;
-const double _subtitleFontSize = 12;
 const int _dateScoreWeight = 10;
 const int _descriptionScoreWeight = 8;
 const int _amountScoreWeight = 9;
@@ -91,7 +89,7 @@ class _XlsxHeaderRowSelectorDialogState extends State<XlsxHeaderRowSelectorDialo
               ),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: _previewSpacing),
+            const SizedBox(height: SizeForPadding.normal),
             if (_originalIndices.isEmpty)
               Text(
                 AppL10n.tr(AppTranslationKeys.noRowsFoundWith3OrMoreColumns),
@@ -125,7 +123,7 @@ class _XlsxHeaderRowSelectorDialogState extends State<XlsxHeaderRowSelectorDialo
                       ),
                       subtitle: Text(
                         rowPreview,
-                        style: const TextStyle(fontSize: _subtitleFontSize),
+                        style: const TextStyle(fontSize: SizeForText.small),
                         overflow: TextOverflow.ellipsis,
                       ),
                       value: originalIndex,
@@ -135,7 +133,7 @@ class _XlsxHeaderRowSelectorDialogState extends State<XlsxHeaderRowSelectorDialo
               ),
             if (_originalIndices.length > _maxPreviewRows)
               Padding(
-                padding: const EdgeInsets.only(top: _footerTopPadding),
+                padding: const EdgeInsets.only(top: SizeForPadding.normal),
                 child: Text(
                   AppL10n.tr(
                     AppTranslationKeys.showingFirstMaxrowsOfRowcountEligibleRows,
@@ -145,14 +143,14 @@ class _XlsxHeaderRowSelectorDialogState extends State<XlsxHeaderRowSelectorDialo
                     },
                   ),
                   style: TextStyle(
-                    fontSize: _subtitleFontSize,
+                    fontSize: SizeForText.small,
                     color: getColorTheme(context).onSurfaceVariant,
                   ),
                 ),
               )
             else if (_originalIndices.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: _footerTopPadding),
+                padding: const EdgeInsets.only(top: SizeForPadding.normal),
                 child: Text(
                   AppL10n.tr(
                     AppTranslationKeys.showingRowcountEligibleRowsExcludedRowsWith3Columns,
@@ -161,7 +159,7 @@ class _XlsxHeaderRowSelectorDialogState extends State<XlsxHeaderRowSelectorDialo
                     },
                   ),
                   style: TextStyle(
-                    fontSize: _subtitleFontSize,
+                    fontSize: SizeForText.small,
                     color: getColorTheme(context).onSurfaceVariant,
                   ),
                 ),

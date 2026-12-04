@@ -1,13 +1,12 @@
 import 'package:money/data/helpers/accumulator_helper.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/monthly_recurrence_helper.dart';
 import 'package:money/shared/domain/transactions_collection.dart';
 import 'package:money/views/panels/recurring/widgets/recurring_card.dart';
 import 'package:money/views/panels/recurring/widgets/recurring_payment_widget.dart';
-
-const double _recurringPanelPadding = 21.0;
 
 /// A stateful widget for panel recurring.
 class PanelRecurring extends StatefulWidget {
@@ -42,7 +41,7 @@ class _PanelRecurringState extends State<PanelRecurring> {
     return Container(
       color: getColorTheme(context).surface,
       child: ListView.builder(
-        padding: const EdgeInsets.all(_recurringPanelPadding),
+        padding: const EdgeInsets.all(SizeForPadding.huge),
         itemCount: recurringPayments.length,
         itemBuilder: (BuildContext _, int index) {
           // build the Card UI

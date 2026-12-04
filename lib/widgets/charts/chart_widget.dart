@@ -15,7 +15,6 @@ import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 
-const double _barBorderRadius = 2;
 const double _leftTitlesReservedSize = 80;
 const double _bottomTitlesReservedSize = 50;
 
@@ -28,9 +27,7 @@ const double _barWidthDivisor = 2;
 const double _maxBarWidth = 30;
 const double _minBarWidth = 5;
 const double _gridLineWidth = 1;
-const double _legendPaddingTop = 8;
 const double _legendMaxWidth = 60;
-const double _legendFontSize = 10;
 const double _horizontalLineAlpha = 0.3;
 
 /// A stateless widget for chart.
@@ -73,14 +70,14 @@ class Chart extends StatelessWidget {
             barRods: <BarChartRodData>[
               BarChartRodData(
                 toY: entry.yValue1.toDouble(),
-                borderRadius: BorderRadius.circular(_barBorderRadius),
+                borderRadius: BorderRadius.circular(SizeForRadius.small),
                 color: context.colorTheme.colorBasedOnValue(entry.yValue1),
                 width: barWidth, // Dynamically set the bar width
               ),
               if (entry.yValue2 != null)
                 BarChartRodData(
                   toY: entry.yValue2!.toDouble(),
-                  borderRadius: BorderRadius.circular(_barBorderRadius),
+                  borderRadius: BorderRadius.circular(SizeForRadius.small),
                   color: context.colorTheme.info,
                   width: barWidth, // Dynamically set the bar width
                 ),
@@ -223,13 +220,13 @@ class Chart extends StatelessWidget {
       return const SizedBox.shrink();
     }
     return Container(
-      padding: const EdgeInsets.only(top: _legendPaddingTop),
+      padding: const EdgeInsets.only(top: SizeForPadding.normal),
       constraints: const BoxConstraints(maxWidth: _legendMaxWidth),
       child: Text(
         list[index].xText,
         softWrap: true,
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: _legendFontSize),
+        style: const TextStyle(fontSize: SizeForText.tiny),
       ),
     );
   }
@@ -254,7 +251,7 @@ Widget getWidgetChartAmount(double value, TitleMeta meta, {String iso4217code = 
     getAmountAsStringUsingCurrency(value, iso4217code: iso4217code, decimalDigits: 0),
     textAlign: TextAlign.end,
     softWrap: false,
-    style: const TextStyle(fontSize: _legendFontSize),
+    style: const TextStyle(fontSize: SizeForText.tiny),
   );
 
   return SideTitleWidget(meta: meta, child: widget);

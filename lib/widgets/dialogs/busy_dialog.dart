@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/widgets/pure/working_indicator_widget.dart';
 
 /// Runs [work] while a modal spinner with [message] covers the app, so a slow task does not look stuck;
 /// closes the spinner when [work] completes or fails, and returns or rethrows its outcome.
@@ -14,7 +15,7 @@ Future<T> runWithBusyDialog<T>(BuildContext context, String message, Future<T> F
       child: AlertDialog(
         content: Row(
           children: <Widget>[
-            const CircularProgressIndicator(),
+            const WorkingIndicator(),
             const SizedBox(width: SizeForPadding.huge),
             Expanded(child: Text(message)),
           ],

@@ -1,7 +1,7 @@
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 
 const double _iconSlotWidth = 40;
-const double _textSpacing = 20;
 
 /// A stateless widget for three part label.
 class ThreePartLabel extends StatelessWidget {
@@ -31,7 +31,7 @@ class ThreePartLabel extends StatelessWidget {
               SizedBox(width: icon == null ? null : _iconSlotWidth, child: icon),
               // Text1 <space> Text2
               renderText1(context),
-              const SizedBox(width: _textSpacing),
+              const SizedBox(width: SizeForPadding.huge),
               renderText2(context),
             ],
           );

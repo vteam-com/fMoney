@@ -11,10 +11,6 @@ import 'package:money/views/panels/dialogs/pending_changes_dialog.dart';
 import 'package:money/widgets/dialogs/mutation_type_display_helper.dart';
 
 const int _zeroInt = 0;
-const double _badgePadding = 0.0;
-const double _badgeRadius = 4.0;
-const double _counterPadding = 3.0;
-const double _counterFontSize = 9.0;
 
 ///
 class BadgePendingChanges extends StatelessWidget {
@@ -41,10 +37,10 @@ class BadgePendingChanges extends StatelessWidget {
       message: getTooltipText(),
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          padding: const EdgeInsets.all(_badgePadding),
+          padding: EdgeInsets.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_badgeRadius),
+            borderRadius: BorderRadius.circular(SizeForRadius.small),
           ),
         ),
         onPressed: () {
@@ -62,7 +58,7 @@ class BadgePendingChanges extends StatelessWidget {
     TextStyle textStyle,
   ) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: _counterPadding),
+      padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.small),
       child: Text(prefix + getIntAsText(value), style: textStyle),
     );
   }
@@ -79,7 +75,7 @@ class BadgePendingChanges extends StatelessWidget {
   Widget getChangeLabel(BuildContext context) {
     final TextStyle textStyle = Theme.of(
       context,
-    ).textTheme.labelSmall!.copyWith(fontSize: _counterFontSize, fontWeight: FontWeight.w900);
+    ).textTheme.labelSmall!.copyWith(fontSize: SizeForText.tiny, fontWeight: FontWeight.w900);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[

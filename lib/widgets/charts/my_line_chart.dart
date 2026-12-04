@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/chart_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -15,7 +16,6 @@ const double lineChartMarginLeft = 80;
 /// Default space a [MyLineChart] reserves below its plot area for the date labels.
 const double lineChartMarginBottom = 50;
 
-const double _axisLabelFontSize = 10;
 const int _trendSampleSize = 2;
 
 /// Returns the line color for [dataPoints] from [theme]: warning when the latest value is negative,
@@ -81,7 +81,7 @@ class MyLineChart extends StatelessWidget {
                 return Text(
                   formatDate(date),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: _axisLabelFontSize),
+                  style: const TextStyle(fontSize: SizeForText.tiny),
                 ); // Format as HH:MM
               },
             ),

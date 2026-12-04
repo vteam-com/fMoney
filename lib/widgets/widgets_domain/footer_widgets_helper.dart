@@ -13,11 +13,9 @@ import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 
 const double _dateFooterMinWidth = 80;
-const double _dateFooterFontSize = 10;
 const int _dateDurationPadWidth = 10;
 const int _dateDurationMaxLines = 2;
 const double _numericFooterMinWidth = 60;
-const double _numericFooterFontSize = 9;
 const int _numericFooterMaxLines = 1;
 const num _smallValueThreshold = 10000;
 
@@ -28,7 +26,7 @@ Widget getFooterForDateRange(DateRange dateRange) {
       final bool showDates = constraints.maxWidth > _dateFooterMinWidth;
       return DefaultTextStyle(
         style: TextStyle(
-          fontSize: _dateFooterFontSize,
+          fontSize: SizeForText.tiny,
           color: getColorTheme(context).onSurfaceVariant,
           fontFamily: 'RobotoMono',
         ),
@@ -100,7 +98,7 @@ Widget getFooterForNumericRange(
 
       return DefaultTextStyle(
         style: TextStyle(
-          fontSize: _numericFooterFontSize,
+          fontSize: SizeForText.tiny,
           color: getColorTheme(context).onSurfaceVariant,
           fontFamily: 'RobotoMono',
         ),

@@ -1,15 +1,10 @@
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 
-const double _inputPadding = 16.0;
-const double _inputSpacing = 8.0;
 const int _outlineAlpha = 100;
-const double _inputRadius = 24.0;
-const double _inputHorizontalPadding = 16.0;
-const double _inputVerticalPadding = 12.0;
-const double _accountsDropdownVerticalPadding = 10.0;
 
 /// A stateful widget for chat input area.
 class ChatInputArea extends StatefulWidget {
@@ -87,7 +82,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
         : '$selectedAccountCount $accountLabel';
 
     return Container(
-      padding: const EdgeInsets.all(_inputPadding),
+      padding: const EdgeInsets.all(SizeForPadding.large),
       decoration: BoxDecoration(
         color: getColorTheme(context).surfaceContainer,
         border: Border(
@@ -95,12 +90,12 @@ class _ChatInputAreaState extends State<ChatInputArea> {
         ),
       ),
       child: Column(
-        spacing: _inputSpacing,
+        spacing: SizeForPadding.normal,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Wrap(
-            spacing: _inputSpacing,
-            runSpacing: _inputSpacing,
+            spacing: SizeForPadding.normal,
+            runSpacing: SizeForPadding.normal,
             children: <Widget>[
               ElevatedButton(
                 onPressed: () {
@@ -125,7 +120,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             ],
           ),
           Row(
-            spacing: _inputSpacing,
+            spacing: SizeForPadding.normal,
             children: <Widget>[
               PopupMenuButton<String>(
                 onSelected: (String selectedValue) {
@@ -189,12 +184,12 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     border: Border.all(color: getColorTheme(context).outline),
-                    borderRadius: BorderRadius.circular(_inputRadius),
+                    borderRadius: BorderRadius.circular(SizeForRadius.large),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: _inputHorizontalPadding,
-                      vertical: _accountsDropdownVerticalPadding,
+                      horizontal: SizeForPadding.large,
+                      vertical: SizeForPadding.normal,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -212,11 +207,11 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                   decoration: InputDecoration(
                     hintText: SharedStrings.aiAssistantHint,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(_inputRadius),
+                      borderRadius: BorderRadius.circular(SizeForRadius.large),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
-                      horizontal: _inputHorizontalPadding,
-                      vertical: _inputVerticalPadding,
+                      horizontal: SizeForPadding.large,
+                      vertical: SizeForPadding.large,
                     ),
                     filled: true,
                     fillColor: getColorTheme(context).surface,

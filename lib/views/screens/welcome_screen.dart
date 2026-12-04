@@ -8,8 +8,6 @@ import 'package:money/widgets/components/app_scaffold_widget.dart';
 import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 
-const double _welcomeTextFontSize = 16.0;
-const double _welcomeButtonSpacing = 10.0;
 const double _footerOpacity = 0.5;
 
 /// Represents the welcome page of the fMoney application.
@@ -41,14 +39,14 @@ class WelcomePage extends StatelessWidget {
           const Spacer(),
           Text(
             AppL10n.tr(AppTranslationKeys.chooseAnOptionToGetStarted),
-            style: const TextStyle(fontSize: _welcomeTextFontSize),
+            style: const TextStyle(fontSize: SizeForText.medium),
           ),
           gapLarge(),
           Wrap(
             alignment: WrapAlignment.center,
             runAlignment: WrapAlignment.center,
-            spacing: _welcomeButtonSpacing,
-            runSpacing: _welcomeButtonSpacing,
+            spacing: SizeForPadding.normal,
+            runSpacing: SizeForPadding.normal,
             children: <Widget>[
               OutlinedButton(
                 onPressed: () async {

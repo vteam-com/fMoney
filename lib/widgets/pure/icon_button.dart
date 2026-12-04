@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-
-const double _defaultIconSize = 18;
+import 'package:money/helpers/constants_helper.dart';
 
 /// A stateful widget for my icon button.
 class MyIconButton extends StatefulWidget {
@@ -10,7 +9,7 @@ class MyIconButton extends StatefulWidget {
     required this.onPressed,
     this.hoverColor,
     this.tooltip = '',
-    this.size = _defaultIconSize,
+    this.size = SizeForIcon.medium,
   });
 
   final Color? hoverColor;

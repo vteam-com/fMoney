@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/constants_helper.dart';
 
 /// Code unit of 'A', the first letter offered by [ListJumpBar].
 const int _firstLetterCodeUnit = 0x41;
@@ -8,9 +9,6 @@ const int _letterCount = 26;
 
 /// Width of the jump bar strip.
 const double _barWidth = 20;
-
-/// Font size of each letter before any scale-down to fit a short list.
-const double _letterFontSize = 11;
 
 /// Smallest height a letter may get; below it the bar hides itself as unreadable.
 const double _minLetterHeight = 9;
@@ -93,7 +91,7 @@ class ListJumpBar extends StatelessWidget {
         child: Text(
           letter,
           style: TextStyle(
-            fontSize: _letterFontSize,
+            fontSize: SizeForText.tiny,
             fontWeight: FontWeight.bold,
             color: rowIndex == null ? colors.onSurface.withValues(alpha: _unavailableLetterAlpha) : colors.primary,
           ),

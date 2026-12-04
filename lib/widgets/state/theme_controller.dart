@@ -30,9 +30,6 @@ const double _fontScalePercentDivisor = 100.0;
 const int _fontScaleMinPercent = 40;
 const int _fontScaleMaxPercent = 400;
 const double _appWindowHeight = 900.0;
-const double _themeItemVerticalPadding = 4.0;
-const double _themeItemRadius = 4.0;
-const double _themeItemIconSpacing = 8.0;
 
 /// Controller for managing app theme settings including:
 /// - Light/dark mode switching
@@ -148,6 +145,9 @@ class ThemeController extends ChangeNotifier {
     return ThemeData(
       colorSchemeSeed: _Themes.themeAsColors[colorSelected],
       brightness: brightness,
+      cardTheme: const CardThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(SizeForRadius.normal))),
+      ),
       extensions: <ThemeExtension<dynamic>>[
         moneyThemeData,
       ],
@@ -174,10 +174,10 @@ class ThemeController extends ChangeNotifier {
       return PopupMenuItem<int>(
         value: index,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: _themeItemVerticalPadding),
+          padding: const EdgeInsets.symmetric(vertical: SizeForPadding.medium),
           decoration: BoxDecoration(
             color: isSelected ? Theme.of(context).colorScheme.secondaryContainer : null,
-            borderRadius: const BorderRadius.all(Radius.circular(_themeItemRadius)),
+            borderRadius: const BorderRadius.all(Radius.circular(SizeForRadius.small)),
           ),
           child: Row(
             key: Key('key_theme_$themeColorName'),
@@ -186,7 +186,7 @@ class ThemeController extends ChangeNotifier {
                 isSelected ? Icons.color_lens : Icons.color_lens_outlined,
                 color: _Themes.themeAsColors[index],
               ),
-              const SizedBox(width: _themeItemIconSpacing),
+              const SizedBox(width: SizeForPadding.normal),
               Text(themeColorName),
             ],
           ),

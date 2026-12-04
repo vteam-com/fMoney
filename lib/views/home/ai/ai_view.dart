@@ -44,8 +44,6 @@ import 'package:money/widgets/pure/view_widget.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
-const double _checkingSpacing = 32.0;
-const double _checkingIconSize = 64.0;
 const String _promptAccountSectionHeader = 'Selected account context as JSON (use only this data in your answer):';
 const String _promptNoAccountDataLine = 'No selected account data is available.';
 const String _promptContextVersion = '1.0';
@@ -358,16 +356,16 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: _checkingSpacing,
+          spacing: SizeForPadding.massive,
           children: <Widget>[
             MySvg(
               assetName: 'ollama.svg',
-              size: _checkingIconSize,
+              size: SizeForIcon.large,
               color: getColorTheme(context).primary,
             ),
             Text(AppL10n.tr(AppTranslationKeys.checkingOllamaStatus)),
             const WorkingIndicator(
-              size: _checkingIconSize,
+              size: SizeForIcon.large,
             ),
           ],
         ),

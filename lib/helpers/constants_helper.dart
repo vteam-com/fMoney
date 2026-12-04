@@ -115,15 +115,7 @@ class Constants {
   static const double screenWidthSmall = 600;
 
   static const double targetHeight = 200.0;
-  static const double platformButtonSpacing = 16.0;
-  static const double loadingPadding = 16.0;
-  static const double aboutPagePadding = 16.0;
-  static const double aboutSectionSpacing = 24.0;
-  static const double aboutTextSpacing = 8.0;
-  static const double aboutInfoRowSpacing = 4.0;
   static const double aboutInfoLabelWidth = 120.0;
-  static const double aboutVersionSpacing = 12.0;
-  static const double aboutLicenseIconSize = 48.0;
   static const int httpStatusOk = 200;
 
   /// Longest wait for a web request (stock prices, GitHub releases) before giving up.
@@ -131,7 +123,7 @@ class Constants {
   static String untitledFileName = 'Untitled';
 }
 
-/// Represents size for padding.
+/// The app's only spacing scale: use it for every padding, margin, gap and `spacing:`.
 class SizeForPadding {
   static const double nano = 2;
   static const double small = 3;
@@ -139,12 +131,14 @@ class SizeForPadding {
   static const double normal = 8;
   static const double large = 13;
   static const double huge = 21;
+  static const double massive = 34;
 }
 
-/// Represents common corner radii.
+/// The app's only corner-radius scale.
 class SizeForRadius {
   static const double small = 4;
   static const double normal = 8;
+  static const double large = 16;
 }
 
 /// Represents common animation and delay durations in milliseconds.
@@ -160,20 +154,20 @@ class SizeForWindow {
   static const double desktopHeight = 600;
 }
 
-/// Represents size for text.
+/// The app's only font-size scale, for text that overrides the theme's sizes.
 class SizeForText {
-  static const double small = 8;
-  static const double medium = 13;
-  static const double large = 21;
-  static const double huge = 34;
+  static const double nano = 8;
+  static const double tiny = 10;
+  static const double small = 12;
+  static const double medium = 14;
+  static const double large = 20;
 }
 
-/// Represents size for icon.
+/// The app's only icon-size scale, for icons that override the theme's size.
 class SizeForIcon {
-  static const double small = 13;
-  static const double medium = 21;
-  static const double large = 34;
-  static const double huge = 55;
+  static const double small = 16;
+  static const double medium = 20;
+  static const double large = 48;
 }
 
 /// Represents int values.

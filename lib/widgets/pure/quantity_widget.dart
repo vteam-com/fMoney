@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
-
-const double _quantityFractionalFontSize = 11.0;
 
 /// Formatted text using the supplied currency code and optional the currency/country flag
 class QuantityWidget extends StatelessWidget {
@@ -42,7 +41,7 @@ class QuantityWidget extends StatelessWidget {
           if (rightOfDecimalPoint.isNotEmpty)
             TextSpan(
               text: rightOfDecimalPoint,
-              style: const TextStyle(fontSize: _quantityFractionalFontSize),
+              style: const TextStyle(fontSize: SizeForText.tiny),
             ),
         ],
       ),

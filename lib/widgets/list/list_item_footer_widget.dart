@@ -1,10 +1,10 @@
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/columns/column_footer_button.dart';
 import 'package:money/widgets/list/column_widths_notifier.dart';
 
 const double _hiddenCheckboxOpacity = 0;
-const double _footerPaddingHorizontal = 8;
 const int _footerBorderAlpha = 100;
 const double _footerBorderWidth = 1;
 
@@ -40,7 +40,7 @@ class MyListItemFooter<T> extends StatelessWidget {
       listenable: columnWidths,
       builder: (BuildContext _, Widget? _) {
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: _footerPaddingHorizontal),
+          padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.normal),
           decoration: _decoration(context),
           child: Row(
             children: <Widget>[

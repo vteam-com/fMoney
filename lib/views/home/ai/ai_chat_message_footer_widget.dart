@@ -3,14 +3,10 @@ import 'package:money/data/models/ai_chat_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 
-const double _footerSpacing = 12.0;
 const double _footerOpacity = 0.7;
-const double _footerIconSpacing = 8.0;
-const double _footerFontSize = 12.0;
-const double _footerIconSize = 18.0;
-const double _footerIconPadding = 4.0;
 
 /// A stateless widget for chat message footer.
 class ChatMessageFooter extends StatelessWidget {
@@ -37,7 +33,7 @@ class ChatMessageFooter extends StatelessWidget {
         // Left side: read more/read less and elapsed time
         Row(
           mainAxisSize: MainAxisSize.min,
-          spacing: _footerSpacing,
+          spacing: SizeForPadding.large,
           children: <Widget>[
             if (shouldTruncate)
               TextButton(
@@ -53,7 +49,7 @@ class ChatMessageFooter extends StatelessWidget {
                       : AppL10n.tr(AppTranslationKeys.readMore),
                   style: TextStyle(
                     color: getColorTheme(context).primary,
-                    fontSize: _footerFontSize,
+                    fontSize: SizeForText.small,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -62,7 +58,7 @@ class ChatMessageFooter extends StatelessWidget {
               opacity: _footerOpacity,
               child: Text(
                 getElapsedTime(message.timestamp),
-                style: const TextStyle(fontSize: _footerFontSize),
+                style: const TextStyle(fontSize: SizeForText.small),
               ),
             ),
           ],
@@ -71,14 +67,14 @@ class ChatMessageFooter extends StatelessWidget {
         // Right side: copy and view details
         Row(
           mainAxisSize: MainAxisSize.min,
-          spacing: _footerIconSpacing,
+          spacing: SizeForPadding.normal,
           children: <Widget>[
             IconButton(
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: message.message));
               },
-              icon: const Icon(Icons.copy, size: _footerIconSize),
-              padding: const EdgeInsets.all(_footerIconPadding),
+              icon: const Icon(Icons.copy, size: SizeForIcon.medium),
+              padding: const EdgeInsets.all(SizeForPadding.medium),
               constraints: const BoxConstraints(),
               tooltip: AppL10n.tr(AppTranslationKeys.copyMessageToClipboard),
             ),
@@ -86,9 +82,9 @@ class ChatMessageFooter extends StatelessWidget {
               onPressed: onViewDetails,
               icon: Icon(
                 isUser ? Icons.comment : Icons.info,
-                size: _footerIconSize,
+                size: SizeForIcon.medium,
               ),
-              padding: const EdgeInsets.all(_footerIconPadding),
+              padding: const EdgeInsets.all(SizeForPadding.medium),
               constraints: const BoxConstraints(),
               tooltip: isUser
                   ? AppL10n.tr(AppTranslationKeys.viewPromptDetails)

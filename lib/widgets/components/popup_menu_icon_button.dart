@@ -1,7 +1,7 @@
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 
 const double _popupMenuBorderWidth = 2;
-const double _popupMenuBorderRadius = 8;
 
 /// Creates a PopupMenuButton with themed styling and icon.
 PopupMenuButton<int> myPopupMenuIconButton({
@@ -23,7 +23,7 @@ PopupMenuButton<int> myPopupMenuIconButton({
         width: _popupMenuBorderWidth,
       ), // Set the border color and width
       borderRadius: BorderRadius.circular(
-        _popupMenuBorderRadius,
+        SizeForRadius.normal,
       ), // Set the border radius
     ),
     itemBuilder: (BuildContext _) {

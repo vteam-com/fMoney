@@ -7,14 +7,11 @@ import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_full_screen.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 
-const double _dialogBorderRadius = 8;
 const double _dialogBorderAlpha = 0.3;
 const double _dialogBorderWidth = 1;
 const double _dialogMinSize = 500;
 const double _dialogMaxSize = 1000;
 const double _fullScreenPadding = SizeForPadding.normal;
-const double _dialogOuterPadding = 24;
-const double _dialogInnerTopPadding = 16;
 const int _actionButtonInsertIndex = 0;
 
 /// The app's dialog frame: an optional title, the [child], then the [actions] row.
@@ -45,7 +42,7 @@ class MyAlertDialog extends StatelessWidget {
       insetPadding: context.isWidthSmall ? EdgeInsets.zero : null,
       shape: RoundedRectangleBorder(
         borderRadius: const BorderRadius.all(
-          Radius.circular(_dialogBorderRadius),
+          Radius.circular(SizeForRadius.normal),
         ),
         side: BorderSide(
           color: getColorTheme(context).primary.withValues(alpha: _dialogBorderAlpha),
@@ -64,16 +61,16 @@ class MyAlertDialog extends StatelessWidget {
           children: <Widget>[
             if (title.isNotEmpty || icon != null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(_dialogOuterPadding, _dialogOuterPadding, _dialogOuterPadding, 0),
+                padding: const EdgeInsets.fromLTRB(SizeForPadding.huge, SizeForPadding.huge, SizeForPadding.huge, 0),
                 child: icon != null ? Icon(icon) : Text(title, style: Theme.of(context).textTheme.headlineSmall),
               ),
             Flexible(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  _dialogOuterPadding,
-                  _dialogInnerTopPadding,
-                  _dialogOuterPadding,
-                  _dialogOuterPadding,
+                  SizeForPadding.huge,
+                  SizeForPadding.large,
+                  SizeForPadding.huge,
+                  SizeForPadding.huge,
                 ),
                 child: child,
               ),

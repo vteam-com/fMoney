@@ -1,8 +1,8 @@
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 
 const double _pickerButtonWidth = 30.0;
 const double _pickerButtonHeight = 22.0;
-const double _pickerLetterFontSize = 10.0;
 
 /// A stateful widget for picker letters.
 class PickerLetters extends StatefulWidget {
@@ -50,7 +50,7 @@ class _PickerLettersState extends State<PickerLetters> {
             foregroundColor: isSelected ? theme.onPrimary : theme.onSurface,
             backgroundColor: isSelected ? theme.primary : theme.surface,
           ),
-          child: Text(letter, style: const TextStyle(fontSize: _pickerLetterFontSize)),
+          child: Text(letter, style: const TextStyle(fontSize: SizeForText.tiny)),
         ),
       );
     }

@@ -5,17 +5,13 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 
 const int _defaultDurationSeconds = 5;
 const int _persistDurationDays = 1;
-const double _titleFontSize = 14;
-const double _messageFontSize = 13;
-const double _contentSpacing = 4;
-const double _snackBarMargin = 8;
 const double _snackBarMinWidth = 480;
 const double _snackBarWidthFactor = 0.4;
-const double _snackBarBorderRadius = 8;
 const double _snackBarElevation = 6;
 const int _retryDelayMs = 100;
 
@@ -125,13 +121,13 @@ class SnackBarService {
             style: TextStyle(
               color: textColor,
               fontWeight: FontWeight.bold,
-              fontSize: _titleFontSize,
+              fontSize: SizeForText.medium,
             ),
           ),
-          const SizedBox(height: _contentSpacing),
+          const SizedBox(height: SizeForPadding.medium),
           SelectableText(
             message,
-            style: TextStyle(color: textColor, fontSize: _messageFontSize),
+            style: TextStyle(color: textColor, fontSize: SizeForText.small),
           ),
         ],
       ),
@@ -156,7 +152,7 @@ class SnackBarService {
       behavior: SnackBarBehavior.floating,
       width: _snackBarWidth(),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(_snackBarBorderRadius),
+        borderRadius: BorderRadius.circular(SizeForRadius.normal),
       ),
       elevation: _snackBarElevation,
       dismissDirection: DismissDirection.horizontal,
@@ -173,7 +169,7 @@ class SnackBarService {
     if (screenSize == null) {
       return _snackBarMinWidth;
     }
-    final double maxWidth = screenSize.width - 2 * _snackBarMargin;
+    final double maxWidth = screenSize.width - 2 * SizeForPadding.normal;
     final double preferredWidth = screenSize.width * _snackBarWidthFactor;
     return preferredWidth < _snackBarMinWidth
         ? (_snackBarMinWidth < maxWidth ? _snackBarMinWidth : maxWidth)

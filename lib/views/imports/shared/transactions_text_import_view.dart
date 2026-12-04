@@ -26,8 +26,6 @@ import 'package:money/widgets/pure/working_indicator_widget.dart';
 
 const int _isoDateLength = 10;
 const int _matchingLast4Digits = 4;
-const double _pdfImportLoadingSpacing = 12.0;
-const double _pdfImportLoadingPadding = 18.0;
 
 /// Shows a loading dialog, parses [pdfFilePath] with AI, and opens the regular transaction import panel pre-filled.
 Future<void> showImportTransactionsFromPdfUsingAi({
@@ -112,10 +110,10 @@ void _showPdfImportLoadingDialog(NavigatorState rootNavigator) {
           canPop: false,
           child: AlertDialog(
             content: Padding(
-              padding: const EdgeInsets.all(_pdfImportLoadingPadding),
+              padding: const EdgeInsets.all(SizeForPadding.huge),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                spacing: _pdfImportLoadingSpacing,
+                spacing: SizeForPadding.large,
                 children: <Widget>[
                   const WorkingIndicator(),
                   Text(AppL10n.tr(AppTranslationKeys.checkingOllamaStatus)),

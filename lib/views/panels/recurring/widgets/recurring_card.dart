@@ -18,11 +18,8 @@ import 'package:money/widgets/timeline/mini_timeline_daily_widget.dart';
 import 'package:money/widgets/timeline/mini_timeline_twelve_months_widget.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
-const double _cardMarginBottom = 21.0;
 const double _cardElevation = 4.0;
 const double _cardWidth = 400.0;
-const double _cardPadding = 13.0;
-const double _cardSpacing = 21.0;
 const double _averagesChartHeight = 55.0;
 const double _timelineHeight = 50.0;
 const double _dividerHeight = 1.0;
@@ -50,11 +47,11 @@ class RecurringCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       color: getColorTheme(context).surface,
-      margin: const EdgeInsets.only(bottom: _cardMarginBottom),
+      margin: const EdgeInsets.only(bottom: SizeForPadding.huge),
       elevation: _cardElevation,
       child: Container(
         width: _cardWidth,
-        padding: const EdgeInsets.all(_cardPadding),
+        padding: const EdgeInsets.all(SizeForPadding.large),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -63,8 +60,8 @@ class RecurringCard extends StatelessWidget {
 
             Wrap(
               alignment: WrapAlignment.center,
-              spacing: _cardSpacing,
-              runSpacing: _cardSpacing,
+              spacing: SizeForPadding.huge,
+              runSpacing: SizeForPadding.huge,
               children: <Widget>[
                 // Time line
                 _buildBoxTimelinePerDayOverYears(context),
@@ -86,7 +83,7 @@ class RecurringCard extends StatelessWidget {
   Widget _buildBoxAverages(BuildContext context) {
     return Box(
       title: AppL10n.tr(AppTranslationKeys.averages),
-      padding: _cardSpacing,
+      padding: SizeForPadding.huge,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -126,7 +123,7 @@ class RecurringCard extends StatelessWidget {
   Widget _buildBoxDistribution(BuildContext _) {
     return Box(
       title: AppL10n.tr(AppTranslationKeys.categories),
-      padding: _cardSpacing,
+      padding: SizeForPadding.huge,
       child: DistributionBar(segments: payment.categoryDistribution),
     );
   }
@@ -139,7 +136,7 @@ class RecurringCard extends StatelessWidget {
 
     return Box(
       title: AppL10n.tr(AppTranslationKeys.timeline),
-      padding: _cardSpacing,
+      padding: SizeForPadding.huge,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[

@@ -67,9 +67,6 @@ const double _pivotToggleMinHeight = 40.0;
 /// Minimum width of a pivot toggle.
 const double _pivotToggleMinWidth = 100.0;
 
-/// Space between the panels of the side panel details.
-const double _detailsPanelSpacing = 30.0;
-
 /// A stateful widget for view for money objects.
 class ViewForMoneyObjects extends StatefulWidget {
   const ViewForMoneyObjects({super.key, this.includeClosedAccount = false});
@@ -545,8 +542,8 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
           : Center(
               child: Wrap(
                 alignment: WrapAlignment.center,
-                runSpacing: _detailsPanelSpacing,
-                spacing: _detailsPanelSpacing,
+                runSpacing: SizeForPadding.massive,
+                spacing: SizeForPadding.massive,
                 children: <Widget>[card, ...extraPanels],
               ),
             ),

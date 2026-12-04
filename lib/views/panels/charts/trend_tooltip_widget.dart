@@ -1,11 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/views/panels/charts/trend_tooltip_entry_model.dart';
+import 'package:money/widgets/pure/color_swatch_box_widget.dart';
 
-const double _titleFontSize = 20.0;
-const double _bodyFontSize = 16.0;
-const double _swatchSize = 12.0;
-const double _valueGap = 16.0;
 const int _opaqueAlpha = 255;
 
 /// Tooltip card for a trend chart bar group: the title, then one row per series
@@ -38,7 +35,7 @@ class TrendTooltipWidget extends StatelessWidget {
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
-                fontSize: _titleFontSize,
+                fontSize: SizeForText.large,
               ),
             ),
             Table(
@@ -56,22 +53,14 @@ class TrendTooltipWidget extends StatelessWidget {
   TableRow _buildRow(TrendTooltipEntry entry) {
     final TextStyle style = TextStyle(
       color: entry.color.withAlpha(_opaqueAlpha),
-      fontSize: _bodyFontSize,
+      fontSize: SizeForText.medium,
     );
     return TableRow(
       children: <Widget>[
-        Container(
-          width: _swatchSize,
-          height: _swatchSize,
-          margin: const EdgeInsets.only(right: SizeForPadding.normal),
-          decoration: BoxDecoration(
-            color: entry.color,
-            borderRadius: BorderRadius.circular(SizeForRadius.small),
-          ),
-        ),
+        ColorSwatchBox(entry.color),
         Text(entry.label, style: style),
         Padding(
-          padding: const EdgeInsets.only(left: _valueGap),
+          padding: const EdgeInsets.only(left: SizeForPadding.large),
           child: Text(entry.value, style: style, textAlign: TextAlign.end),
         ),
       ],

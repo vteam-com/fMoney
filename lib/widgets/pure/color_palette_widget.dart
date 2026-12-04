@@ -2,16 +2,13 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 
-const double _colorBarMargin = 2;
-const double _colorBarRadius = 3;
 const double _colorBarBorderAlpha = 0.5;
 const double _colorBarWidth = 300;
 const double _colorBarHeight = 70;
-const double _colorBarInnerMargin = 4;
-const double _colorBarPadding = 8;
 const double _colorBarSampleHeight = 10;
 
 /*
@@ -132,10 +129,10 @@ class ColorPalette extends StatelessWidget {
     String colorNameBackground,
   ) {
     return Container(
-      margin: const EdgeInsets.all(_colorBarMargin),
+      margin: const EdgeInsets.all(SizeForPadding.nano),
       child: DottedBorder(
         options: RoundedRectDottedBorderOptions(
-          radius: const Radius.circular(_colorBarRadius),
+          radius: const Radius.circular(SizeForRadius.small),
           color: getColorTheme(context).outline.withValues(alpha: _colorBarBorderAlpha),
         ),
 
@@ -143,10 +140,10 @@ class ColorPalette extends StatelessWidget {
           width: _colorBarWidth,
           height: _colorBarHeight,
           child: Container(
-            margin: const EdgeInsets.all(_colorBarInnerMargin),
+            margin: const EdgeInsets.all(SizeForPadding.medium),
             color: background,
             child: Padding(
-              padding: const EdgeInsets.all(_colorBarPadding),
+              padding: const EdgeInsets.all(SizeForPadding.normal),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.stretch,

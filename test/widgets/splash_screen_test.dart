@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/views/screens/splash_screen.dart';
+import 'package:money/widgets/pure/working_indicator_widget.dart';
 
 void main() {
   testWidgets('SplashScreen displays title and progress indicator', (
@@ -15,7 +16,7 @@ void main() {
     // Assert: Verify the title text is displayed.
     expect(find.text('fMoney'), findsOneWidget);
 
-    // Assert: Verify the CircularProgressIndicator is displayed.
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    // Assert: Verify the WorkingIndicator is displayed.
+    expect(find.byType(WorkingIndicator), findsOneWidget);
   });
 }

@@ -13,12 +13,11 @@ import 'package:money/views/panels/charts/trend_tooltip_entry_model.dart';
 import 'package:money/views/panels/charts/trend_tooltip_widget.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
+import 'package:money/widgets/pure/color_swatch_box_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/sankey/sankey_painter_widget.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
-const double _containerPadding = 8.0;
-const double _swatchSize = 12.0;
 const double _tooltipTextLightening = 0.5;
 const int _maxTooltipBreakdown = 8;
 const String _pathSeparator = ':';
@@ -64,7 +63,7 @@ class _SankeyPanelState extends State<SankeyPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Padding(
-          padding: const EdgeInsets.all(_containerPadding),
+          padding: const EdgeInsets.all(SizeForPadding.normal),
           child: Wrap(
             spacing: SizeForPadding.huge,
             runSpacing: SizeForPadding.normal,
@@ -88,14 +87,14 @@ class _SankeyPanelState extends State<SankeyPanel> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: _containerPadding),
+          padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.normal),
           child: Text(AppL10n.tr(AppTranslationKeys.sankeyHint), style: getTextTheme(context).bodySmall),
         ),
         Expanded(
           child: isEmpty
               ? CenterMessage.noTransaction()
               : SingleChildScrollView(
-                  padding: const EdgeInsets.all(_containerPadding),
+                  padding: const EdgeInsets.all(SizeForPadding.normal),
                   child: SankeyWidget(
                     data: data,
                     colors: colors,
@@ -158,12 +157,7 @@ class _SankeyPanelState extends State<SankeyPanel> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Container(
-          width: _swatchSize,
-          height: _swatchSize,
-          margin: const EdgeInsets.only(right: SizeForPadding.medium),
-          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(SizeForRadius.small)),
-        ),
+        ColorSwatchBox(color),
         Text(label),
       ],
     );

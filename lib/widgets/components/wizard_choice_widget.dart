@@ -1,9 +1,7 @@
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 
-const double _choiceBorderRadius = 8;
 const double _choiceMaxWidth = 400;
-const double _choiceTitleFontSize = 20;
 
 /// A stateless widget for wizard choice.
 class WizardChoice extends StatelessWidget {
@@ -24,7 +22,7 @@ class WizardChoice extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(
-            _choiceBorderRadius,
+            SizeForRadius.normal,
           ), // Adjust the value to change the radius
         ),
       ),
@@ -36,7 +34,7 @@ class WizardChoice extends StatelessWidget {
         child: ListTile(
           title: Text(title),
           titleTextStyle: TextStyle(
-            fontSize: _choiceTitleFontSize,
+            fontSize: SizeForText.large,
             color: getColorTheme(context).onSurface,
           ),
           subtitle: Padding(

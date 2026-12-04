@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/views/imports/bank/enable_banking_import_view.dart';
 import 'package:money/views/imports/import_file_dispatcher.dart';
@@ -14,8 +15,6 @@ import 'package:money/widgets/components/wizard_choice_widget.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:path/path.dart' as path;
-
-const double _wizardSpacing = 40.0;
 
 /// Supported file extensions accepted by the transaction import file picker.
 const List<String> _supportedTransactionImportFileExtensions = <String>[
@@ -57,7 +56,7 @@ void showImportTransactionsWizard([BuildContext? context]) {
     child: SingleChildScrollView(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        spacing: _wizardSpacing,
+        spacing: SizeForPadding.massive,
         children: <Widget>[
           gapMedium(),
           WizardChoice(

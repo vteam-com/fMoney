@@ -3,8 +3,6 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 
-const double _sidePanelTransactionsHorizontalPadding = 10.0;
-
 /// Represents side panel support.
 class SidePanelSupport {
   SidePanelSupport({
@@ -96,7 +94,7 @@ class SidePanelSupport {
       /// Transactions
       case SidePanelSubViewEnum.transactions:
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: _sidePanelTransactionsHorizontalPadding),
+          padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.normal),
           child: onTransactions!(
             selectedIds: selectedIds,
             showAsNativeCurrency: selectedCurrency == 0,

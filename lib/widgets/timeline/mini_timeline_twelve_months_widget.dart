@@ -81,6 +81,6 @@ class MiniTimelineTwelveMonths extends StatelessWidget {
   }
 
   Widget _buildMontLabel(String text) {
-    return Text(text, style: const TextStyle(fontSize: SizeForText.small));
+    return Text(text, style: const TextStyle(fontSize: SizeForText.nano));
   }
 }

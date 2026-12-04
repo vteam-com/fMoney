@@ -493,7 +493,7 @@ void _paintLabel(
       text: text,
       style: TextStyle(
         color: color,
-        fontSize: SizeForText.small,
+        fontSize: SizeForText.nano,
         height: _labelLineHeight, // Tight lines spacing
         fontWeight: FontWeight.bold,
       ),

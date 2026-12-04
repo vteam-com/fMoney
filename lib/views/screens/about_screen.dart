@@ -3,6 +3,8 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/generated_app_version_data.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
+import 'package:money/widgets/components/text_title_widget.dart';
+import 'package:money/widgets/pure/section_card_widget.dart';
 
 /// A page displaying app version information and licenses.
 class AboutPage extends StatelessWidget {
@@ -19,14 +21,14 @@ class AboutPage extends StatelessWidget {
         backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
       ),
       SingleChildScrollView(
-        padding: const EdgeInsets.all(Constants.aboutPagePadding),
+        padding: const EdgeInsets.all(SizeForPadding.large),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             _buildAppInfo(context),
-            const SizedBox(height: Constants.aboutSectionSpacing),
+            const SizedBox(height: SizeForPadding.huge),
             _buildVersionInfo(context),
-            const SizedBox(height: Constants.aboutSectionSpacing),
+            const SizedBox(height: SizeForPadding.huge),
             _buildLicenseSection(context),
           ],
         ),
@@ -38,18 +40,18 @@ class AboutPage extends StatelessWidget {
   /// description, and long description in a styled card.
   Widget _buildAppInfo(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
-    return _buildSectionCard(
+    return SectionCard(
       children: <Widget>[
         Text(
           AppL10n.tr(AppTranslationKeys.appName),
           style: textTheme.headlineMedium,
         ),
-        const SizedBox(height: Constants.aboutTextSpacing),
+        const SizedBox(height: SizeForPadding.normal),
         Text(
           AppL10n.tr(AppTranslationKeys.appDescription),
           style: textTheme.bodyLarge,
         ),
-        const SizedBox(height: Constants.aboutTextSpacing),
+        const SizedBox(height: SizeForPadding.normal),
         Text(
           AppL10n.tr(AppTranslationKeys.appLongDescription),
           style: textTheme.bodyMedium,
@@ -66,7 +68,7 @@ class AboutPage extends StatelessWidget {
   /// [value] is the corresponding value to display.
   Widget _buildInfoRow(TextStyle? bodyStyle, String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Constants.aboutInfoRowSpacing),
+      padding: const EdgeInsets.symmetric(vertical: SizeForPadding.medium),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -92,18 +94,15 @@ class AboutPage extends StatelessWidget {
   /// and a button to view detailed licenses for all dependencies.
   Widget _buildLicenseSection(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
-    return _buildSectionCard(
+    return SectionCard(
       children: <Widget>[
-        Text(
-          AppL10n.tr(AppTranslationKeys.licenses),
-          style: textTheme.titleLarge,
-        ),
-        const SizedBox(height: Constants.aboutVersionSpacing),
+        TextTitle.section(AppL10n.tr(AppTranslationKeys.licenses)),
+        const SizedBox(height: SizeForPadding.large),
         Text(
           AppL10n.tr(AppTranslationKeys.licensesDescription),
           style: textTheme.bodyMedium,
         ),
-        const SizedBox(height: Constants.aboutSectionSpacing),
+        const SizedBox(height: SizeForPadding.huge),
         ElevatedButton.icon(
           onPressed: () => _showLicensePage(context),
           icon: const Icon(Icons.description),
@@ -113,32 +112,14 @@ class AboutPage extends StatelessWidget {
     );
   }
 
-  /// Builds a generic section card with consistent styling.
-  Widget _buildSectionCard({
-    required List<Widget> children,
-  }) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(Constants.aboutPagePadding),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: children,
-        ),
-      ),
-    );
-  }
-
   /// Builds the version information section displaying app version,
   /// build number, and package name.
   Widget _buildVersionInfo(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
-    return _buildSectionCard(
+    return SectionCard(
       children: <Widget>[
-        Text(
-          AppL10n.tr(AppTranslationKeys.versionInformation),
-          style: textTheme.titleLarge,
-        ),
-        const SizedBox(height: Constants.aboutVersionSpacing),
+        TextTitle.section(AppL10n.tr(AppTranslationKeys.versionInformation)),
+        const SizedBox(height: SizeForPadding.large),
         _buildInfoRow(
           textTheme.bodyMedium,
           AppL10n.tr(AppTranslationKeys.versionLabel),
@@ -166,8 +147,8 @@ class AboutPage extends StatelessWidget {
       applicationVersion: GeneratedAppVersionData.version,
       applicationIcon: Image.asset(
         _appIconAssetPath,
-        width: Constants.aboutLicenseIconSize,
-        height: Constants.aboutLicenseIconSize,
+        width: SizeForIcon.large,
+        height: SizeForIcon.large,
       ),
       applicationLegalese: AppL10n.tr(AppTranslationKeys.appCopyright),
     );

@@ -1,6 +1,7 @@
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/presentation/entity_widgets/category_widgets_helper.dart';
@@ -12,10 +13,8 @@ const int _percentageScale = 100;
 const double _zeroDouble = 0.0;
 const double _fullOpacity = 1.0;
 const double _emptyOpacity = 0.0;
-const double _barRadius = 3.0;
 const double _barHeight = 20.0;
 const double _segmentGap = 1.0;
-const double _segmentFontSize = 9.0;
 const int _detailFlex = 2;
 
 /// Represents distribution.
@@ -114,7 +113,7 @@ class _DistributionBarState extends State<DistributionBar> {
   /// Builds the horizontal stacked bar representing category percentages.
   Widget _buildHorizontalBar() {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(_barRadius), // Radius for rounded ends
+      borderRadius: BorderRadius.circular(SizeForRadius.small), // Radius for rounded ends
       child: SizedBox(
         height: _barHeight,
         child: Row(children: segmentWidgets),
@@ -178,7 +177,7 @@ class _DistributionBarState extends State<DistributionBar> {
       '$value%',
       softWrap: false,
       overflow: TextOverflow.clip,
-      style: TextStyle(color: color, fontSize: _segmentFontSize),
+      style: TextStyle(color: color, fontSize: SizeForText.tiny),
     );
   }
 }

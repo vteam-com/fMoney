@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/constants_helper.dart';
 
-const double _readOnlyHorizontalPadding = 12;
 const double _readOnlyOpacity = 0.5;
 const double _editableOpacity = 1.0;
 
@@ -23,7 +23,7 @@ InputDecoration myFormFieldDecoration({
 }) {
   return InputDecoration(
     labelText: fieldName,
-    contentPadding: isReadOnly ? const EdgeInsets.symmetric(horizontal: _readOnlyHorizontalPadding) : null,
+    contentPadding: isReadOnly ? const EdgeInsets.symmetric(horizontal: SizeForPadding.large) : null,
     // some padding to match the Editable fields that have a border and padding
     border: const OutlineInputBorder(),
   );

@@ -15,8 +15,6 @@ import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/sankey/sankey_painter_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
-const double _padding = 8.0;
-
 /// Chart of amounts by name (accounts, categories, payees…) drawn as bars, donuts or a Sankey, as picked in the
 /// side panel header; the choice is remembered for every panel.
 class BreakdownChart extends StatelessWidget {
@@ -53,7 +51,7 @@ class BreakdownChart extends StatelessWidget {
       AppL10n.tr(AppTranslationKeys.sankeyMoneyOut),
     ];
     return Padding(
-      padding: const EdgeInsets.all(_padding),
+      padding: const EdgeInsets.all(SizeForPadding.normal),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -106,7 +104,7 @@ class BreakdownChart extends StatelessWidget {
         return _buildDonuts();
       case ChartViewAs.sankey:
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(_padding),
+          padding: const EdgeInsets.all(SizeForPadding.normal),
           child: SankeyWidget(
             data: breakdownSankeyData(list),
             colors: SankeyColors(darkTheme: Theme.of(context).brightness == Brightness.dark),

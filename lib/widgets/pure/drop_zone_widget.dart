@@ -2,9 +2,9 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 
 const double _dropOverlayAlpha = 0.2;
-const double _dropOverlayFontSize = 24;
 
 /// A stateful widget for drop zone.
 class DropZone extends StatefulWidget {
@@ -59,7 +59,7 @@ class _DropZoneState extends State<DropZone> {
                 child: Text(
                   AppL10n.tr(AppTranslationKeys.dropFilesHere),
                   style: const TextStyle(
-                    fontSize: _dropOverlayFontSize,
+                    fontSize: SizeForText.large,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

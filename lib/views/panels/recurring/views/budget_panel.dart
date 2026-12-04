@@ -32,12 +32,9 @@ const int _monthsPerYear = 12;
 const double _percentageMultiplier = 100.0;
 const int _percentageDecimalPlaces = 2;
 const double _zeroDouble = 0.0;
-const double _panelMargin = 8.0;
-const double _headerPadding = 8.0;
 const double _smallScreenMaxWidth = 400.0;
 const double _suggestionsMaxWidth = 800.0;
 const double _suggestionsHeight = 400.0;
-const double _spacingMedium = 10.0;
 const double _verticalDividerHeight = 38.0;
 const double _zeroHeight = 0.0;
 const int _dividerAlpha = 100;
@@ -94,7 +91,7 @@ class _PanelBudgetState extends State<PanelBudget> {
   @override
   Widget build(BuildContext context) {
     return Box(
-      margin: _panelMargin,
+      margin: SizeForPadding.normal,
       width: double.infinity,
       height: double.infinity,
       child: Center(
@@ -183,7 +180,7 @@ class _PanelBudgetState extends State<PanelBudget> {
     return Row(
       children: <Widget>[
         Padding(
-          padding: const EdgeInsets.all(_headerPadding),
+          padding: const EdgeInsets.all(SizeForPadding.normal),
           child: headerText(context, widget.title, large: true),
         ),
         mySegmentSelector(
@@ -284,7 +281,7 @@ class _PanelBudgetState extends State<PanelBudget> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(widget.title, style: getTextTheme(context).headlineLarge),
-            const SizedBox(height: _spacingMedium),
+            const SizedBox(height: SizeForPadding.normal),
             Text(
               AppL10n.tr(AppTranslationKeys.monthlyBudgeted),
               style: getTextTheme(context).bodyLarge,
@@ -293,7 +290,7 @@ class _PanelBudgetState extends State<PanelBudget> {
               sumForAllCategoriesBudget,
               DataWidgetSize.header,
             ),
-            const SizedBox(height: _spacingMedium),
+            const SizedBox(height: SizeForPadding.normal),
             Text(
               AppL10n.tr(AppTranslationKeys.monthlyActual),
               style: getTextTheme(context).bodyLarge,
@@ -302,7 +299,7 @@ class _PanelBudgetState extends State<PanelBudget> {
               sumForAllCategoriesActual,
               DataWidgetSize.header,
             ),
-            const SizedBox(height: _spacingMedium),
+            const SizedBox(height: SizeForPadding.normal),
             Text(
               calculateBudgetAccuracy(
                 sumForAllCategoriesBudget,
@@ -326,7 +323,7 @@ class _PanelBudgetState extends State<PanelBudget> {
       slivers: <Widget>[
         SliverToBoxAdapter(child: _buildListHeader(dividersColor)),
         SliverPadding(
-          padding: const EdgeInsets.all(_headerPadding),
+          padding: const EdgeInsets.all(SizeForPadding.normal),
           sliver: SliverList(
             delegate: SliverChildBuilderDelegate((BuildContext _, int index) {
               final RecurringExpenses item = items[index];
@@ -393,7 +390,7 @@ class _PanelBudgetState extends State<PanelBudget> {
   Widget _buildListHeader(Color dividersColor) {
     return Container(
       color: getColorTheme(context).surfaceContainer,
-      padding: const EdgeInsets.all(_headerPadding),
+      padding: const EdgeInsets.all(SizeForPadding.normal),
       child: Row(
         children: <Widget>[
           buildColumnHeaderButton(

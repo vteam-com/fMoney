@@ -1,11 +1,11 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/constants_helper.dart';
 
 const double _defaultLineWidth = 5;
 const double _tooltipHeightFallback = 5;
 const double _minLineHeight = 1;
-const double _lineBorderRadius = 2;
 
 /// A stateless widget for vertical line with tooltip.
 class VerticalLineWithTooltip extends StatelessWidget {
@@ -38,7 +38,7 @@ class VerticalLineWithTooltip extends StatelessWidget {
         width: width,
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(_lineBorderRadius),
+          borderRadius: BorderRadius.circular(SizeForRadius.small),
         ),
       );
     }

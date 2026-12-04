@@ -4,13 +4,11 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/github_artifacts_service.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
+import 'package:money/widgets/pure/working_indicator_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const double _platformsPageWidth = 400.0;
-const double _sectionSpacing = 40.0;
 const int _platformButtonElevation = 9;
-const double _platformButtonPadding = 20.0;
-const double _platformNameFontSize = 20.0;
 const double _platformDescriptionOpacity = 0.8;
 
 /// A stateless widget for platforms page.
@@ -63,7 +61,7 @@ class _PlatformsPageState extends State<PlatformsPage> {
                     AppL10n.tr(AppTranslationKeys.platformDesktopSoftware),
                     artifactUrls[SharedStrings.platformKeyLinux]!,
                   ),
-                  const SizedBox(height: _sectionSpacing),
+                  const SizedBox(height: SizeForPadding.massive),
                   _buildPlatformItem(
                     AppL10n.tr(AppTranslationKeys.platformIos),
                     'assets/images/platforms/platformMobileIOS.png',
@@ -76,7 +74,7 @@ class _PlatformsPageState extends State<PlatformsPage> {
                     AppL10n.tr(AppTranslationKeys.platformMobileApp),
                     'https://play.google.com/store/apps/details?id=com.vteam.cookingtimerflutter',
                   ),
-                  const SizedBox(height: _sectionSpacing),
+                  const SizedBox(height: SizeForPadding.massive),
                   _buildPlatformItem(
                     AppL10n.tr(AppTranslationKeys.platformWebBrowser),
                     'assets/images/platforms/platformWeb.png',
@@ -85,8 +83,8 @@ class _PlatformsPageState extends State<PlatformsPage> {
                   ),
                   if (snapshot.connectionState == ConnectionState.waiting)
                     const Padding(
-                      padding: EdgeInsets.all(Constants.loadingPadding),
-                      child: CircularProgressIndicator(),
+                      padding: EdgeInsets.all(SizeForPadding.large),
+                      child: WorkingIndicator(),
                     ),
                 ],
               );
@@ -106,19 +104,19 @@ class _PlatformsPageState extends State<PlatformsPage> {
   ) => MaterialButton(
     key: ValueKey<String>(name),
     elevation: _platformButtonElevation.toDouble(),
-    padding: const EdgeInsets.all(_platformButtonPadding),
+    padding: const EdgeInsets.all(SizeForPadding.huge),
     onPressed: () {
       launchUrl(Uri.parse(url));
     },
     child: Row(
-      spacing: Constants.loadingPadding,
+      spacing: SizeForPadding.large,
       children: <Widget>[
         CircleAvatar(
           backgroundColor: Colors.white,
           foregroundImage: AssetImage(image),
         ),
         Expanded(
-          child: Text(name, style: const TextStyle(fontSize: _platformNameFontSize)),
+          child: Text(name, style: const TextStyle(fontSize: SizeForText.large)),
         ),
         Expanded(
           child: Opacity(opacity: _platformDescriptionOpacity, child: Text(description)),

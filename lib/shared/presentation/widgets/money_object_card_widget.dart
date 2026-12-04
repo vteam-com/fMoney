@@ -5,6 +5,7 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/presentation/entity_widgets/entity_widgets_helper.dart';
+import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
@@ -66,7 +67,7 @@ class MoneyObjectCard extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         // Title
-        Text(title, style: getTextTheme(context).headlineSmall),
+        TextTitle(title),
 
         // Header Action buttons
         Row(

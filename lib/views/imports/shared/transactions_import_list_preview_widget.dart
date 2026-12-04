@@ -112,13 +112,13 @@ class _ImportTransactionsListPreviewState extends State<ImportTransactionsListPr
               children: <Widget>[
                 Text(
                   ValuesQuality.getDateRange(widget.values).toStringDays(),
-                  style: const TextStyle(fontSize: SizeForText.small),
+                  style: const TextStyle(fontSize: SizeForText.nano),
                 ),
                 const Spacer(),
                 Text(
                   AppL10n.tr(AppTranslationKeys.total),
                   textAlign: TextAlign.right,
-                  style: const TextStyle(fontSize: SizeForText.small),
+                  style: const TextStyle(fontSize: SizeForText.nano),
                 ),
                 gapSmall(),
                 WidgetFromData(

@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
 import 'package:money/views/panels/cards/money_transaction_card.dart';
-
-const double _panelSpacing = 30.0;
 
 /// Displays a view that shows the sender and receiver information for a transfer.
 ///
@@ -28,8 +27,8 @@ class TransferSenderReceiver extends StatelessWidget {
       child: Center(
         child: Wrap(
           alignment: WrapAlignment.center,
-          runSpacing: _panelSpacing,
-          spacing: _panelSpacing,
+          runSpacing: SizeForPadding.massive,
+          spacing: SizeForPadding.massive,
           children: <Widget>[
             IntrinsicWidth(
               child: TransactionCard(

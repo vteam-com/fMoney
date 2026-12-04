@@ -24,7 +24,6 @@ const double _opacityEnabled = 1.0;
 const double _opacityDisabled = 0.5;
 const double _colorPaletteHeight = 300.0;
 const double _appBarHeight = 64.0;
-const double _inventoryIconSize = 18.0;
 const int _debugMenuValue = -1;
 
 /// A stateless widget for my app bar.
@@ -254,7 +253,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
     return IconButton(
       icon: Opacity(
         opacity: preferencesController.includeClosedAccounts ? _opacityEnabled : _opacityDisabled,
-        child: const Icon(Icons.inventory, size: _inventoryIconSize),
+        child: const Icon(Icons.inventory, size: SizeForIcon.medium),
       ),
       onPressed: () => preferencesController.includeClosedAccounts = !preferencesController.includeClosedAccounts,
       tooltip: preferencesController.includeClosedAccounts

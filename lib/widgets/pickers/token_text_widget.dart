@@ -16,7 +16,7 @@ class TokenText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<String> tokens = text.split(style.separator);
-    const TextStyle ancestors = TextStyle(fontSize: SizeForText.small);
+    const TextStyle ancestors = TextStyle(fontSize: SizeForText.nano);
 
     final Widget separator = Padding(
       padding: EdgeInsets.only(

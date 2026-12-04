@@ -7,9 +7,6 @@ import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
-const double _settingsSectionSpacing = 12.0;
-const double _settingsCardRadius = 8.0;
-
 const List<_LocaleOption> _localeOptions = <_LocaleOption>[
   _LocaleOption(code: 'en', labelKey: AppTranslationKeys.languageEnglish),
   _LocaleOption(code: 'es', labelKey: AppTranslationKeys.languageSpanish),
@@ -59,9 +56,9 @@ class SettingsPage extends StatelessWidget {
             padding: const EdgeInsets.all(SizeForPadding.large),
             children: <Widget>[
               _buildClosedAccountsCard(preferenceController),
-              const SizedBox(height: _settingsSectionSpacing),
+              const SizedBox(height: SizeForPadding.large),
               _buildLanguageCard(preferenceController),
-              const SizedBox(height: _settingsSectionSpacing),
+              const SizedBox(height: SizeForPadding.large),
               _buildThemeModeCard(themeController),
             ],
           ),
@@ -75,9 +72,6 @@ class SettingsPage extends StatelessWidget {
     PreferenceController preferenceController,
   ) {
     return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(_settingsCardRadius),
-      ),
       child: SwitchListTile.adaptive(
         secondary: const Icon(Icons.inventory_2_outlined),
         title: Text(AppL10n.tr(AppTranslationKeys.viewClosedAccounts)),
@@ -98,9 +92,6 @@ class SettingsPage extends StatelessWidget {
   ) {
     final String selectedLocaleCode = _selectedLocaleCode(preferenceController.localeCode);
     return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(_settingsCardRadius),
-      ),
       child: Padding(
         padding: const EdgeInsets.all(SizeForPadding.normal),
         child: Row(
@@ -138,9 +129,6 @@ class SettingsPage extends StatelessWidget {
   /// Builds the theme mode settings card.
   Widget _buildThemeModeCard(ThemeController themeController) {
     return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(_settingsCardRadius),
-      ),
       child: SwitchListTile.adaptive(
         secondary: Icon(
           themeController.isDarkTheme ? Icons.dark_mode_outlined : Icons.light_mode_outlined,

@@ -2,16 +2,16 @@ import 'package:money/data/helpers/investment_type_helper.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/investment_import_fields_helper.dart';
 import 'package:money/views/imports/shared/import_form_helper.dart';
 import 'package:money/views/imports/shared/import_number_input_helper.dart';
+import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/pickers/picker_investment_type.dart';
 import 'package:money/widgets/pure/form_field_widget.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
-
-const double _panelSpacing = 24.0;
 
 /// use for free style text to transaction import
 class ImportInvestmentPanel extends StatefulWidget {
@@ -70,13 +70,10 @@ class _ImportInvestmentPanelState extends State<ImportInvestmentPanel> {
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: _panelSpacing,
+          spacing: SizeForPadding.huge,
           children: <Widget>[
             // Title
-            Text(
-              AppL10n.tr(AppTranslationKeys.addInvestmentTransaction),
-              style: getTextTheme(context).titleLarge,
-            ),
+            TextTitle.section(AppL10n.tr(AppTranslationKeys.addInvestmentTransaction)),
 
             // Account
             buildImportAccountField(
