@@ -640,6 +640,102 @@ abstract class AppLocalizations {
   /// **'Assets'**
   String get assets;
 
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get assistantChatTab;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get assistantDismiss;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Link as transfers'**
+  String get assistantLinkAsTransfers;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Link these {count} pairs as transfers? The changes stay pending until you save.'**
+  String assistantLinkAsTransfersQuestion(String count);
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'And {count} more'**
+  String assistantMoreRows(String count);
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Move to an account…'**
+  String get assistantMoveToAccount;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Turn these {count} transactions into transfers to this account. The changes stay pending until you save.'**
+  String assistantMoveToAccountQuestion(String count);
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'New account'**
+  String get assistantNewAccount;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Account name'**
+  String get assistantNewAccountName;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'No suggestions: your bookkeeping looks tidy.'**
+  String get assistantNoSuggestions;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'The Assistant checks your bookkeeping for things that distort your reports. Fixes are pending changes: nothing is saved until you save.'**
+  String get assistantSuggestionsIntro;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions ({count})'**
+  String assistantSuggestionsTab(String count);
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'The same amount leaves one account and arrives in the other within a few days, recorded as two separate transactions. Linked as one transfer, it stays out of your income and expenses.'**
+  String get assistantUnlinkedTransferExplanation;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'{subject}: {count} pairs look like one transfer recorded twice'**
+  String assistantUnlinkedTransferTitle(String subject, String count);
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Buying or selling a house, a car or investments, or borrowing and repaying a loan, moves wealth between what you own and what you owe; it is not income or spending. Recorded in income and expense categories it inflates both and hides your real cash flow. Record these as transfers to an asset or loan account.'**
+  String get assistantWealthMovementExplanation;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'{subject}: {count} large amounts look like buying, selling or borrowing'**
+  String assistantWealthMovementTitle(String subject, String count);
+
   /// No description provided for @availableOn.
   ///
   /// In en, this message translates to:

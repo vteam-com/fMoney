@@ -284,6 +284,106 @@
   "approveCategory": "Approve category",
   "appTitle": "fMoney by VTeam",
   "assets": "Assets",
+  "assistantChatTab": "Chat",
+  "@assistantChatTab": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantDismiss": "Dismiss",
+  "@assistantDismiss": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantLinkAsTransfers": "Link as transfers",
+  "@assistantLinkAsTransfers": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantLinkAsTransfersQuestion": "Link these {count} pairs as transfers? The changes stay pending until you save.",
+  "@assistantLinkAsTransfersQuestion": {
+    "description": "Bookkeeping suggestions",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantMoreRows": "And {count} more",
+  "@assistantMoreRows": {
+    "description": "Bookkeeping suggestions",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantMoveToAccount": "Move to an account…",
+  "@assistantMoveToAccount": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantMoveToAccountQuestion": "Turn these {count} transactions into transfers to this account. The changes stay pending until you save.",
+  "@assistantMoveToAccountQuestion": {
+    "description": "Bookkeeping suggestions",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantNewAccount": "New account",
+  "@assistantNewAccount": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantNewAccountName": "Account name",
+  "@assistantNewAccountName": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantNoSuggestions": "No suggestions: your bookkeeping looks tidy.",
+  "@assistantNoSuggestions": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantSuggestionsIntro": "The Assistant checks your bookkeeping for things that distort your reports. Fixes are pending changes: nothing is saved until you save.",
+  "@assistantSuggestionsIntro": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantSuggestionsTab": "Suggestions ({count})",
+  "@assistantSuggestionsTab": {
+    "description": "Bookkeeping suggestions",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantUnlinkedTransferExplanation": "The same amount leaves one account and arrives in the other within a few days, recorded as two separate transactions. Linked as one transfer, it stays out of your income and expenses.",
+  "@assistantUnlinkedTransferExplanation": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantUnlinkedTransferTitle": "{subject}: {count} pairs look like one transfer recorded twice",
+  "@assistantUnlinkedTransferTitle": {
+    "description": "Bookkeeping suggestions",
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantWealthMovementExplanation": "Buying or selling a house, a car or investments, or borrowing and repaying a loan, moves wealth between what you own and what you owe; it is not income or spending. Recorded in income and expense categories it inflates both and hides your real cash flow. Record these as transfers to an asset or loan account.",
+  "@assistantWealthMovementExplanation": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantWealthMovementTitle": "{subject}: {count} large amounts look like buying, selling or borrowing",
+  "@assistantWealthMovementTitle": {
+    "description": "Bookkeeping suggestions",
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "availableOn": "Available on",
   "averageCost": "Average cost",
   "averages": "Averages",

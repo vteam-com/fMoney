@@ -334,6 +334,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets => 'Assets';
 
   @override
+  String get assistantChatTab => 'Chat';
+
+  @override
+  String get assistantDismiss => 'Dismiss';
+
+  @override
+  String get assistantLinkAsTransfers => 'Link as transfers';
+
+  @override
+  String assistantLinkAsTransfersQuestion(String count) {
+    return 'Link these $count pairs as transfers? The changes stay pending until you save.';
+  }
+
+  @override
+  String assistantMoreRows(String count) {
+    return 'And $count more';
+  }
+
+  @override
+  String get assistantMoveToAccount => 'Move to an account…';
+
+  @override
+  String assistantMoveToAccountQuestion(String count) {
+    return 'Turn these $count transactions into transfers to this account. The changes stay pending until you save.';
+  }
+
+  @override
+  String get assistantNewAccount => 'New account';
+
+  @override
+  String get assistantNewAccountName => 'Account name';
+
+  @override
+  String get assistantNoSuggestions => 'No suggestions: your bookkeeping looks tidy.';
+
+  @override
+  String get assistantSuggestionsIntro =>
+      'The Assistant checks your bookkeeping for things that distort your reports. Fixes are pending changes: nothing is saved until you save.';
+
+  @override
+  String assistantSuggestionsTab(String count) {
+    return 'Suggestions ($count)';
+  }
+
+  @override
+  String get assistantUnlinkedTransferExplanation =>
+      'The same amount leaves one account and arrives in the other within a few days, recorded as two separate transactions. Linked as one transfer, it stays out of your income and expenses.';
+
+  @override
+  String assistantUnlinkedTransferTitle(String subject, String count) {
+    return '$subject: $count pairs look like one transfer recorded twice';
+  }
+
+  @override
+  String get assistantWealthMovementExplanation =>
+      'Buying or selling a house, a car or investments, or borrowing and repaying a loan, moves wealth between what you own and what you owe; it is not income or spending. Recorded in income and expense categories it inflates both and hides your real cash flow. Record these as transfers to an asset or loan account.';
+
+  @override
+  String assistantWealthMovementTitle(String subject, String count) {
+    return '$subject: $count large amounts look like buying, selling or borrowing';
+  }
+
+  @override
   String get availableOn => 'Available on';
 
   @override

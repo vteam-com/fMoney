@@ -10,7 +10,8 @@ class MyNavigationItem {
     required this.tooltip,
   });
 
-  Icon icon;
+  /// Icon shown for the item; may carry a badge.
+  Widget icon;
   String label;
   String tooltip;
 

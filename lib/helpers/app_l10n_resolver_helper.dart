@@ -189,6 +189,38 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.appTitle;
     case AppTranslationKeys.assets:
       return l10n.assets;
+    case AppTranslationKeys.assistantChatTab:
+      return l10n.assistantChatTab;
+    case AppTranslationKeys.assistantDismiss:
+      return l10n.assistantDismiss;
+    case AppTranslationKeys.assistantLinkAsTransfers:
+      return l10n.assistantLinkAsTransfers;
+    case AppTranslationKeys.assistantLinkAsTransfersQuestion:
+      return l10n.assistantLinkAsTransfersQuestion(p['count'] ?? '');
+    case AppTranslationKeys.assistantMoreRows:
+      return l10n.assistantMoreRows(p['count'] ?? '');
+    case AppTranslationKeys.assistantMoveToAccount:
+      return l10n.assistantMoveToAccount;
+    case AppTranslationKeys.assistantMoveToAccountQuestion:
+      return l10n.assistantMoveToAccountQuestion(p['count'] ?? '');
+    case AppTranslationKeys.assistantNewAccount:
+      return l10n.assistantNewAccount;
+    case AppTranslationKeys.assistantNewAccountName:
+      return l10n.assistantNewAccountName;
+    case AppTranslationKeys.assistantNoSuggestions:
+      return l10n.assistantNoSuggestions;
+    case AppTranslationKeys.assistantSuggestionsIntro:
+      return l10n.assistantSuggestionsIntro;
+    case AppTranslationKeys.assistantSuggestionsTab:
+      return l10n.assistantSuggestionsTab(p['count'] ?? '');
+    case AppTranslationKeys.assistantUnlinkedTransferExplanation:
+      return l10n.assistantUnlinkedTransferExplanation;
+    case AppTranslationKeys.assistantUnlinkedTransferTitle:
+      return l10n.assistantUnlinkedTransferTitle(p['subject'] ?? '', p['count'] ?? '');
+    case AppTranslationKeys.assistantWealthMovementExplanation:
+      return l10n.assistantWealthMovementExplanation;
+    case AppTranslationKeys.assistantWealthMovementTitle:
+      return l10n.assistantWealthMovementTitle(p['subject'] ?? '', p['count'] ?? '');
     case AppTranslationKeys.availableOn:
       return l10n.availableOn;
     case AppTranslationKeys.averageCost:
@@ -575,38 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.manageTheExpensesAndRentalIncomeOfProperties;
     case AppTranslationKeys.manualBulkTextInput:
       return l10n.manualBulkTextInput;
-    case AppTranslationKeys.manualBulkTextInputDescription:
-      return l10n.manualBulkTextInputDescription;
-    case AppTranslationKeys.marketPrice:
-      return l10n.marketPrice;
-    case AppTranslationKeys.matchingTransaction:
-      return l10n.matchingTransaction;
-    case AppTranslationKeys.maxLabel:
-      return l10n.maxLabel;
-    case AppTranslationKeys.memo:
-      return l10n.memo;
-    case AppTranslationKeys.merge:
-      return l10n.merge;
-    case AppTranslationKeys.mergeItems:
-      return l10n.mergeItems;
-    case AppTranslationKeys.mergeTransactionsCount:
-      return l10n.mergeTransactionsCount(p['count'] ?? '');
-    case AppTranslationKeys.mergeTransactionsIntoCategory:
-      return l10n.mergeTransactionsIntoCategory(p['from'] ?? '', p['to'] ?? '');
-    case AppTranslationKeys.messageDetails:
-      return l10n.messageDetails;
-    case AppTranslationKeys.minLabel:
-      return l10n.minLabel;
-    case AppTranslationKeys.missingTransfer:
-      return l10n.missingTransfer;
-    case AppTranslationKeys.month:
-      return l10n.month;
-    case AppTranslationKeys.monthlyActual:
-      return l10n.monthlyActual;
-    case AppTranslationKeys.monthlyBudgeted:
-      return l10n.monthlyBudgeted;
-    case AppTranslationKeys.moveCategory:
-      return l10n.moveCategory;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

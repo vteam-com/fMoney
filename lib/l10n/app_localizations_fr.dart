@@ -334,6 +334,69 @@ class AppLocalizationsFr extends AppLocalizations {
   String get assets => 'Actifs';
 
   @override
+  String get assistantChatTab => 'Discussion';
+
+  @override
+  String get assistantDismiss => 'Ignorer';
+
+  @override
+  String get assistantLinkAsTransfers => 'Lier en transferts';
+
+  @override
+  String assistantLinkAsTransfersQuestion(String count) {
+    return 'Lier ces $count paires en transferts ? Les modifications restent en attente jusqu\'à l\'enregistrement.';
+  }
+
+  @override
+  String assistantMoreRows(String count) {
+    return 'Et $count de plus';
+  }
+
+  @override
+  String get assistantMoveToAccount => 'Déplacer vers un compte…';
+
+  @override
+  String assistantMoveToAccountQuestion(String count) {
+    return 'Transformer ces $count transactions en transferts vers ce compte. Les modifications restent en attente jusqu\'à l\'enregistrement.';
+  }
+
+  @override
+  String get assistantNewAccount => 'Nouveau compte';
+
+  @override
+  String get assistantNewAccountName => 'Nom du compte';
+
+  @override
+  String get assistantNoSuggestions => 'Aucune suggestion : votre comptabilité semble en ordre.';
+
+  @override
+  String get assistantSuggestionsIntro =>
+      'L\'Assistant vérifie votre comptabilité pour repérer ce qui fausse vos rapports. Les corrections sont des modifications en attente : rien n\'est enregistré avant que vous n\'enregistriez.';
+
+  @override
+  String assistantSuggestionsTab(String count) {
+    return 'Conseils ($count)';
+  }
+
+  @override
+  String get assistantUnlinkedTransferExplanation =>
+      'Le même montant quitte un compte et arrive dans l\'autre en quelques jours, enregistré comme deux transactions séparées. Lié en un seul transfert, il n\'apparaît plus dans vos revenus et dépenses.';
+
+  @override
+  String assistantUnlinkedTransferTitle(String subject, String count) {
+    return '$subject : $count paires ressemblent à un transfert enregistré deux fois';
+  }
+
+  @override
+  String get assistantWealthMovementExplanation =>
+      'Acheter ou vendre une maison, une voiture ou des placements, ou emprunter et rembourser un prêt, déplace votre patrimoine entre ce que vous possédez et ce que vous devez ; ce n\'est ni un revenu ni une dépense. Classé en revenus et dépenses, cela gonfle les deux et cache vos vrais flux de trésorerie. Enregistrez-les comme transferts vers un compte d\'actif ou de prêt.';
+
+  @override
+  String assistantWealthMovementTitle(String subject, String count) {
+    return '$subject : $count montants importants ressemblent à un achat, une vente ou un emprunt';
+  }
+
+  @override
   String get availableOn => 'Disponible sur';
 
   @override

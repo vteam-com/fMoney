@@ -5,6 +5,7 @@ import 'package:money/data/models/account_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/ai_chat_action_model.dart';
 import 'package:money/data/models/ai_chat_model.dart';
+import 'package:money/data/models/data_access_model.dart';
 import 'package:money/data/services/ollama_service.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_logger_helper.dart';
@@ -21,6 +22,8 @@ import 'package:money/views/home/ai/ai_change_confirm_dialog.dart';
 import 'package:money/views/home/ai/ai_chat_message_widget.dart';
 import 'package:money/views/home/ai/ai_header_widget.dart';
 import 'package:money/views/home/ai/ai_instructions_widget.dart';
+import 'package:money/views/home/ai/suggestions/bookkeeping_advisor_service.dart';
+import 'package:money/views/home/ai/suggestions/bookkeeping_suggestions_panel.dart';
 import 'package:money/views/home/ai/tools/ai_analysis_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_data_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_found_transactions_model.dart';
@@ -29,6 +32,7 @@ import 'package:money/views/home/ai/tools/ai_tool_model.dart';
 import 'package:money/views/home/ai/tools/ai_tool_prompt_helper.dart';
 import 'package:money/views/home/ai/tools/ai_ui_hook_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_write_tools_helper.dart';
+import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/components/processing_indicator_widget.dart';
 import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/dialogs/confirmation_dialog.dart';
@@ -53,6 +57,12 @@ const String _promptRecapHeader = 'Earlier messages in this conversation (for fo
 final String _aiPromptDraftPreferenceKey = ViewId.viewAI.getViewPreferenceId(settingKeyAiPromptDraftText);
 final String _aiAllAccountsSelectedPreferenceKey = ViewId.viewAI.getViewPreferenceId('aiAllAccountsSelected');
 final String _aiSelectedAccountIdsPreferenceKey = ViewId.viewAI.getViewPreferenceId('aiSelectedAccountIds');
+
+/// Segment of the mode selector showing the bookkeeping suggestions.
+const int _suggestionsMode = 0;
+
+/// Segment of the mode selector showing the chat.
+const int _chatMode = 1;
 
 /// ViewAI - AI-Powered Financial Assistant
 ///
@@ -89,6 +99,9 @@ class ViewAI extends ViewWidget {
 /// This class manages complex async operations while maintaining UI responsiveness.
 /// All financial data interactions prioritize user privacy through anonymization.
 class _ViewAIState extends ViewWidgetState<ViewAI> {
+  /// True to show the bookkeeping suggestions, false for the chat; opens on the suggestions when some are waiting.
+  bool _showSuggestions = BookkeepingAdvisor.instance.suggestions.isNotEmpty;
+
   /// Whether Ollama AI service is installed on the system.
   bool _isOllamaInstalled = false;
 
@@ -283,6 +296,44 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
 
   @override
   Widget buildViewContent(Widget child) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.all(SizeForPadding.normal),
+          child: Align(alignment: Alignment.centerLeft, child: _buildModeSelector()),
+        ),
+        Expanded(child: _showSuggestions ? const BookkeepingSuggestionsPanel() : _buildChatContent()),
+      ],
+    );
+  }
+
+  /// Builds the Suggestions / Chat selector; the Suggestions caption counts the suggestions waiting.
+  Widget _buildModeSelector() {
+    return ListenableBuilder(
+      listenable: Listenable.merge(<Listenable>[DataAccess.trackMutations, BookkeepingAdvisor.instance]),
+      builder: (BuildContext context, Widget? _) => mySegmentSelector(
+        context: context,
+        segments: <ButtonSegment<int>>[
+          ButtonSegment<int>(
+            value: _suggestionsMode,
+            label: Text(
+              AppL10n.tr(
+                AppTranslationKeys.assistantSuggestionsTab,
+                params: <String, String>{'count': '${BookkeepingAdvisor.instance.suggestions.length}'},
+              ),
+            ),
+          ),
+          ButtonSegment<int>(value: _chatMode, label: Text(AppL10n.tr(AppTranslationKeys.assistantChatTab))),
+        ],
+        selectedId: _showSuggestions ? _suggestionsMode : _chatMode,
+        onSelectionChanged: (int mode) => setState(() => _showSuggestions = mode == _suggestionsMode),
+      ),
+    );
+  }
+
+  /// Builds the chat with the AI model, or the steps to install and start Ollama.
+  Widget _buildChatContent() {
     if (_isChecking) {
       return Center(
         child: Column(
