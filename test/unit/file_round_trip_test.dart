@@ -179,6 +179,17 @@ void main() {
     expect(_differences(original, file), isEmpty);
   });
 
+  test('writing into a folder that does not exist reports the error instead of throwing', () async {
+    await _load(original);
+    final String file = '${folder.path}/no_such_folder/new.mmdb';
+
+    final String? error = await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: file);
+
+    expect(error, isNotNull);
+    expect(error, isNotEmpty);
+    expect(File(file).existsSync(), isFalse);
+  });
+
   test('a CSV backup restores every value', () async {
     await _load(original);
     final List<int> archive = MoneyDataIO().getCsvZipAchieveListOfInt(Data());

@@ -9,8 +9,15 @@ import 'package:sqlite3/sqlite3.dart';
 class MyDatabaseImplementation {
   late final Database _db;
 
-  /// Closes the database connection.
+  /// Whether [load] opened [_db]; when opening failed there is nothing to close.
+  bool _isOpen = false;
+
+  /// Closes the database connection, if one was opened.
   void dispose() {
+    if (!_isOpen) {
+      return;
+    }
+    _isOpen = false;
     _db.close();
   }
 
@@ -98,10 +105,12 @@ class MyDatabaseImplementation {
   Future<void> load(String fileToOpen, Uint8List _ /* fileBytes */) async {
     if (File(fileToOpen).existsSync()) {
       _db = sqlite3.open(fileToOpen);
+      _isOpen = true;
       // wait for another app (e.g. a sync client) to release the file instead of failing mid-save
       _db.execute(SharedSqlStrings.sqlBusyTimeout);
     } else {
       _db = sqlite3.open(fileToOpen);
+      _isOpen = true;
       initDatabase(_db);
       // // commit to disk
       // _db.dispose();

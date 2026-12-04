@@ -23,6 +23,13 @@ const int _unsetId = -1;
 const int _currencyFormatNative = 0;
 const int _currencyFormatUsd = 1;
 
+/// A whole US amount (1,234.56 or 1234.56): it must not start or end inside a longer number, so the
+/// "1.23" in the European "1.234,56" does not count.
+final RegExp _usAmountPattern = RegExp(r'(?<![\d.,])(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}(?![\d]|[.,]\d)');
+
+/// A whole European amount (1.234,56 or 1234,56), bounded like [_usAmountPattern].
+final RegExp _europeanAmountPattern = RegExp(r'(?<![\d.,])(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}(?![\d]|[.,]\d)');
+
 /// use for free style text to transaction import
 class ImportTransactionsPanel extends StatefulWidget {
   const ImportTransactionsPanel({
@@ -200,12 +207,12 @@ class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
 
     // If no explicit currency symbols, try to detect format based on number patterns
     for (final String line in lines) {
-      // US format (1,234.56)
-      if (line.contains(RegExp(r'\d{1,3}(?:,\d{3})*\.\d{2}'))) {
+      // US format (1,234.56 or 1234.56)
+      if (line.contains(_usAmountPattern)) {
         return _currencyFormatUsd;
       }
-      // European format (1.234,56 or 1,234.56)
-      if (line.contains(RegExp(r'\d{1,3}(?:\.\d{3})*,\d{2}'))) {
+      // European format (1.234,56 or 1234,56)
+      if (line.contains(_europeanAmountPattern)) {
         return _currencyFormatNative;
       }
     }

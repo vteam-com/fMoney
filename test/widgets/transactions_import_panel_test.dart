@@ -151,6 +151,17 @@ void main() {
       expect(probe.amounts, <double>[1234.56]);
     });
 
+    testWidgets('European thousands dot selects the account currency', (WidgetTester tester) async {
+      final _PanelProbe probe = await pumpEuro(tester, '2024-06-03; Rent; 1.234,56', preferredCurrencyCode: 'USD');
+      expect(selectedSegment(tester, 1), 0);
+      expect(probe.amounts, <double>[1234.56]);
+    });
+
+    testWidgets('an ungrouped decimal point selects USD', (WidgetTester tester) async {
+      await pumpEuro(tester, '2024-06-03; Rent; 1234.56', preferredCurrencyCode: 'EUR');
+      expect(selectedSegment(tester, 1), 1);
+    });
+
     testWidgets('US digit grouping selects USD', (WidgetTester tester) async {
       await pumpEuro(tester, '2024-06-03; Rent; 1,234.56');
       expect(selectedSegment(tester, 1), 1);
