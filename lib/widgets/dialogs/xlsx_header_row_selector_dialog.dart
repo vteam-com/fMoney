@@ -1,5 +1,6 @@
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/color_helper.dart';
 import 'package:money/widgets/dialogs/csv_column_mapper_dialog.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
@@ -143,9 +144,9 @@ class _XlsxHeaderRowSelectorDialogState extends State<XlsxHeaderRowSelectorDialo
                       'rowCount': _originalIndices.length.toString(),
                     },
                   ),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: _subtitleFontSize,
-                    color: Colors.grey,
+                    color: getColorTheme(context).onSurfaceVariant,
                   ),
                 ),
               )
@@ -159,9 +160,9 @@ class _XlsxHeaderRowSelectorDialogState extends State<XlsxHeaderRowSelectorDialo
                       'rowCount': _originalIndices.length.toString(),
                     },
                   ),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: _subtitleFontSize,
-                    color: Colors.grey,
+                    color: getColorTheme(context).onSurfaceVariant,
                   ),
                 ),
               ),

@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/field_model.dart';
+import 'package:money/helpers/color_helper.dart';
 import 'package:money/widgets/columns/column_footer_button.dart';
 import 'package:money/widgets/list/column_widths_notifier.dart';
 
@@ -41,7 +41,7 @@ class MyListItemFooter<T> extends StatelessWidget {
       builder: (BuildContext _, Widget? _) {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: _footerPaddingHorizontal),
-          decoration: _decoration,
+          decoration: _decoration(context),
           child: Row(
             children: <Widget>[
               if (multiSelectionOn)
@@ -82,12 +82,12 @@ class MyListItemFooter<T> extends StatelessWidget {
     );
   }
 
-  /// Decoration for the footer container.
-  BoxDecoration get _decoration => BoxDecoration(
+  /// Decoration for the footer container, with a top border in the theme's outline color.
+  BoxDecoration _decoration(BuildContext context) => BoxDecoration(
     color: backgroundColor,
     border: Border(
       top: BorderSide(
-        color: Colors.grey.withAlpha(_footerBorderAlpha),
+        color: getColorTheme(context).outline.withAlpha(_footerBorderAlpha),
         width: _footerBorderWidth,
       ),
     ),

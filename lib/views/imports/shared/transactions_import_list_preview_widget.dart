@@ -199,8 +199,8 @@ class _ImportTransactionsListPreviewState extends State<ImportTransactionsListPr
         if (payeeMatch)
           Badge(
             label: Text(AppL10n.tr(AppTranslationKeys.payeeMatch)),
-            backgroundColor: Colors.lightBlue,
-            textColor: Colors.black,
+            backgroundColor: getColorTheme(context).secondaryContainer,
+            textColor: getColorTheme(context).onSecondaryContainer,
           ),
       ],
     );

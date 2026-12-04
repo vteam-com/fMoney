@@ -107,18 +107,23 @@ Widget buildCategoryColorAndNameWidget(Category category) {
 /// Returns a color swatch widget for [category] with an optional level indicator.
 Widget buildCategoryColorWidget(Category category) {
   final Color fillColor = category.getColorOrAncestorsColor();
-  final Color textColor = fillColor.a == _zeroInt ? Colors.grey : contrastColor(fillColor);
-
-  return Stack(
-    alignment: Alignment.center,
-    children: <Widget>[
-      MyCircle(colorFill: fillColor, size: _colorSwatchSizeSmall),
-      if (category.fieldColor.value.isNotEmpty && category.fieldLevel.getValueForDisplay(category) != '1')
-        Text(
-          '#',
-          style: TextStyle(fontSize: SizeForText.small, color: textColor),
-        ),
-    ],
+  return Builder(
+    builder: (BuildContext context) {
+      final Color textColor = fillColor.a == _zeroInt
+          ? getColorTheme(context).onSurfaceVariant
+          : contrastColor(fillColor);
+      return Stack(
+        alignment: Alignment.center,
+        children: <Widget>[
+          MyCircle(colorFill: fillColor, size: _colorSwatchSizeSmall),
+          if (category.fieldColor.value.isNotEmpty && category.fieldLevel.getValueForDisplay(category) != '1')
+            Text(
+              '#',
+              style: TextStyle(fontSize: SizeForText.small, color: textColor),
+            ),
+        ],
+      );
+    },
   );
 }
 
@@ -143,12 +148,14 @@ Widget buildCategoryWidgetFromId(int id) {
 
 /// Builds the dotted placeholder shown for the split category.
 Widget _buildSplitCategoryWidget() {
-  return DottedBorder(
-    options: RoundedRectDottedBorderOptions(
-      color: Colors.grey.shade600,
-      padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.medium),
-      radius: const Radius.circular(SizeForPadding.small),
+  return Builder(
+    builder: (BuildContext context) => DottedBorder(
+      options: RoundedRectDottedBorderOptions(
+        color: getColorTheme(context).outline,
+        padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.medium),
+        radius: const Radius.circular(SizeForPadding.small),
+      ),
+      child: Text(AppL10n.tr(AppTranslationKeys.split)),
     ),
-    child: Text(AppL10n.tr(AppTranslationKeys.split)),
   );
 }

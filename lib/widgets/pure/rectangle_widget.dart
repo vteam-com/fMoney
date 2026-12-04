@@ -1,5 +1,5 @@
 import 'package:dotted_border/dotted_border.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/color_helper.dart';
 
 const double _defaultBorderSize = 2;
 const List<double> _transparentDashPattern = <double>[4.0, 2.0];
@@ -11,14 +11,16 @@ class MyRectangle extends StatelessWidget {
     required this.size,
     required this.colorFill,
     super.key,
-    this.colorBorder = Colors.grey,
+    this.colorBorder,
     this.shape = BoxShape.rectangle,
     this.showBorder = false,
     this.borderSize = _defaultBorderSize,
   });
 
   final double borderSize;
-  final Color colorBorder;
+
+  /// Border color; defaults to the theme's outline color.
+  final Color? colorBorder;
   final Color colorFill;
   final BoxShape shape;
   final bool showBorder;
@@ -30,7 +32,7 @@ class MyRectangle extends StatelessWidget {
       options: CircularDottedBorderOptions(
         padding: EdgeInsets.zero,
         dashPattern: colorFill == Colors.transparent ? _transparentDashPattern : _solidDashPattern,
-        color: colorBorder,
+        color: colorBorder ?? getColorTheme(context).outline,
         strokeWidth: borderSize,
       ),
       child: Container(

@@ -1,7 +1,7 @@
 import 'package:desktop_drop/desktop_drop.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/color_helper.dart';
 
 const double _dropOverlayAlpha = 0.2;
 const double _dropOverlayFontSize = 24;
@@ -54,7 +54,7 @@ class _DropZoneState extends State<DropZone> {
           widget.child,
           if (_dragging)
             Container(
-              color: Colors.blue.withValues(alpha: _dropOverlayAlpha),
+              color: getColorTheme(context).primary.withValues(alpha: _dropOverlayAlpha),
               child: Center(
                 child: Text(
                   AppL10n.tr(AppTranslationKeys.dropFilesHere),

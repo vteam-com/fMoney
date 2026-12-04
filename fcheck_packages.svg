@@ -622,7 +622,7 @@
 </g>
 <g>
   <path d="M 349.0 2694.0 H 142.0 Q 136.0 2694.0 136.0 2700.0 V 7682.0 Q 136.0 7688.0 142.0 7688.0 H 529.0" class="edgeVertical"/>
-  <title>url_launcher -> url_launcher_windows v3.1.6</title>
+  <title>url_launcher -> url_launcher_windows v3.1.7</title>
 </g>
 <g>
   <path d="M 349.0 582.0 H 139.0 Q 133.0 582.0 133.0 588.0 V 6082.0 Q 133.0 6088.0 139.0 6088.0 H 529.0" class="edgeVertical"/>
@@ -2205,10 +2205,10 @@
   <path d="M 535.0,7624.0 L 523.0,7617.0 Q 520.0,7617.0 520.0,7620.0 L 520.0,7628.0 Q 520.0,7631.0 523.0,7631.0 Z" fill="#3b82f6"/>
   <text x="524.68" y="7625.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. url_launcher</title></g><g class="packageNode">
 <rect x="529.0" y="7662.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Flutter &gt;=3.38.0</title><rect x="630.2" y="7701.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="669.0" y="7706" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.38.0</text></g>
+<g class="packageMetadataPill"><title>Flutter &gt;=3.44.0</title><rect x="630.2" y="7701.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="669.0" y="7706" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.44.0</text></g>
 <g class="platformBadge platformBadge--windows"><title>Windows</title><rect x="662.5" y="7685.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#2563eb" stroke="#1d4ed8" stroke-width="0.6"/><text x="669.0" y="7692.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">W</text></g>
 <text x="537.0" y="7680.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">url_launcher_windows</text>
-<text x="801.0" y="7680.0" class="packageLabelDerivedVersion" text-anchor="end">^3.1.6</text>
+<text x="801.0" y="7680.0" class="packageLabelDerivedVersion" text-anchor="end">^3.1.7</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 535.0,7688.0 L 523.0,7681.0 Q 520.0,7681.0 520.0,7684.0 L 520.0,7692.0 Q 520.0,7695.0 523.0,7695.0 Z" fill="#3b82f6"/>

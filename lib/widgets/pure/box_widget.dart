@@ -80,7 +80,7 @@ class Box extends StatelessWidget {
             borderRadius: BorderRadius.circular(_boxBorderRadius), // Bor
             border: Border.all(
               width: 1,
-              color: Colors.grey.withValues(alpha: _boxBorderAlpha),
+              color: getColorTheme(context).outline.withValues(alpha: _boxBorderAlpha),
             ),
           ),
           child: child,

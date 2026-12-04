@@ -17,6 +17,7 @@ import 'package:money/views/panels/list/side_panel_lists_helper.dart';
 import 'package:money/views/panels/list/transactions_list_view.dart';
 import 'package:money/widgets/charts/my_line_chart.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
+import 'package:money/widgets/pure/theme_custom_model.dart';
 
 /// ViewForMoneyObjects class with ViewEvents as a subclass.
 class ViewEvents extends ViewForMoneyObjects {
@@ -125,9 +126,10 @@ class _ViewEventsState extends ViewForMoneyObjectsState with AddNewItemButtonMix
         if (tmpDataPointsWithNetWorth.isNotEmpty)
           lineChartOverlay(
             PaintActivities(
-              activities: chartEventsFromEvents(getList()),
+              activities: chartEventsFromEvents(getList(), uncategorizedColor: context.colorTheme.info),
               minX: tmpDataPointsWithNetWorth.first.x,
               maxX: tmpDataPointsWithNetWorth.last.x,
+              theme: context.colorTheme,
             ),
           ),
         MyLineChart(dataPoints: tmpDataPointsWithNetWorth, showDots: false),

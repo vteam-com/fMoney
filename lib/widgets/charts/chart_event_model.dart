@@ -1,6 +1,7 @@
 // ignore: fcheck_dead_code
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/ranges_model.dart';
+import 'package:money/widgets/pure/theme_custom_model.dart';
 
 /// Represents chart event.
 class ChartEvent {
@@ -40,14 +41,14 @@ class ChartEvent {
 
   /// Returns the display color based on buy/sell or amount sign.
   ///
-  /// Matches the theme's quantity colors used by the quantity widget: a buy
-  /// (positive quantity) or a positive amount is blue, a sell or a negative
-  /// amount is orange.
-  Color get colorToUse {
+  /// Uses [theme]'s quantity colors, as the quantity widget does: a buy
+  /// (positive quantity) or a positive amount uses quantityPositive, a sell or
+  /// a negative amount uses quantityNegative, and zero uses disabled.
+  Color colorToUse(MoneyThemeData theme) {
     if (this.color == null) {
       return colorBasedOnQuantity
-          ? (quantity == 0 ? Colors.grey : (isBuy ? Colors.blue : Colors.orange))
-          : (amount == 0 ? Colors.grey : (amount.isNegative ? Colors.orange : Colors.blue));
+          ? (quantity == 0 ? theme.disabled : (isBuy ? theme.quantityPositive : theme.quantityNegative))
+          : (amount == 0 ? theme.disabled : (amount.isNegative ? theme.quantityNegative : theme.quantityPositive));
     }
     return this.color!;
   }

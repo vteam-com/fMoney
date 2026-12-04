@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/form_field_switch_widget.dart';
 import 'package:money/widgets/pure/form_field_widget.dart';
@@ -211,39 +211,41 @@ Widget _buildNameValuePair(
   dynamic fieldValue,
   DataObjectWidgetBuilders builders,
 ) {
-  return DecoratedBox(
-    decoration: BoxDecoration(
-      border: Border(
-        bottom: BorderSide(
-          color: Colors.grey.withValues(alpha: _dividerAlpha),
+  return Builder(
+    builder: (BuildContext context) => DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: getColorTheme(context).outline.withValues(alpha: _dividerAlpha),
+          ),
         ),
       ),
-    ),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.start,
-      children: <Widget>[
-        Expanded(
-          flex: 1,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              0,
-              0,
-              _labelPaddingRight,
-              0,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: <Widget>[
+          Expanded(
+            flex: 1,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                0,
+                0,
+                _labelPaddingRight,
+                0,
+              ),
+              child: Text(fieldDefinition.name),
             ),
-            child: Text(fieldDefinition.name),
           ),
-        ),
-        Expanded(
-          flex: _valueFlex,
-          child: Align(
-            alignment: Alignment.centerRight,
-            child:
-                builders.buildFieldWidget(objectInstance, fieldDefinition) ??
-                buildFieldValueWidgetForDetailView(fieldDefinition, fieldValue),
+          Expanded(
+            flex: _valueFlex,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child:
+                  builders.buildFieldWidget(objectInstance, fieldDefinition) ??
+                  buildFieldValueWidgetForDetailView(fieldDefinition, fieldValue),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 }

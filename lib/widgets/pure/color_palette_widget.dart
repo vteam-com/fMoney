@@ -136,7 +136,7 @@ class ColorPalette extends StatelessWidget {
       child: DottedBorder(
         options: RoundedRectDottedBorderOptions(
           radius: const Radius.circular(_colorBarRadius),
-          color: Colors.grey.withValues(alpha: _colorBarBorderAlpha),
+          color: getColorTheme(context).outline.withValues(alpha: _colorBarBorderAlpha),
         ),
 
         child: SizedBox(

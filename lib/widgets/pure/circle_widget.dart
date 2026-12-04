@@ -7,11 +7,12 @@ class MyCircle extends StatelessWidget {
     required this.colorFill,
     required this.size,
     super.key,
-    this.colorBorder = Colors.grey,
+    this.colorBorder,
     this.showBorder = false,
   });
 
-  final Color colorBorder;
+  /// Border color; defaults to the theme's outline color.
+  final Color? colorBorder;
   final Color colorFill;
   final bool showBorder;
   final double size;

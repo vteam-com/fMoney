@@ -30,6 +30,7 @@ import 'package:money/widgets/dialogs/single_text_input_dialog.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
+import 'package:money/widgets/pure/theme_custom_model.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
@@ -212,6 +213,7 @@ class _StockChartWidgetState extends State<StockChartWidget> {
             splits: widget.splits,
             minX: dataPoints.first.x,
             maxX: dataPoints.last.x,
+            theme: context.colorTheme,
           ),
         ),
 
@@ -221,6 +223,7 @@ class _StockChartWidgetState extends State<StockChartWidget> {
             activities: widget.holdingsActivities,
             minX: dataPoints.first.x,
             maxX: dataPoints.last.x,
+            theme: context.colorTheme,
           ),
         ),
 
@@ -230,6 +233,7 @@ class _StockChartWidgetState extends State<StockChartWidget> {
             list: widget.dividends,
             minX: dataPoints.first.x,
             maxX: dataPoints.last.x,
+            theme: context.colorTheme,
           ),
         ),
         MyLineChart(dataPoints: dataPoints, showDots: false),
@@ -503,9 +507,10 @@ void _paintLabel(
 }
 
 class _PaintSplits extends CustomPainter {
-  _PaintSplits({required this.splits, required this.minX, required this.maxX});
+  _PaintSplits({required this.splits, required this.minX, required this.maxX, required this.theme});
 
   final double maxX;
+  final MoneyThemeData theme;
   final double minX;
   final List<StockSplit> splits;
 
@@ -518,7 +523,7 @@ class _PaintSplits extends CustomPainter {
     // the label are drawn bottom to top sorted by ascending amount
     for (final StockSplit split in splits) {
       double left = chartXPosition(split.fieldDate.value!.millisecondsSinceEpoch.toDouble(), minX, maxX, chartWidth);
-      _paintLine(canvas, Colors.grey, left, chartHeight - _gridLineOffsetY, _gridLineHeight);
+      _paintLine(canvas, theme.disabled, left, chartHeight - _gridLineOffsetY, _gridLineHeight);
       _paintLabel(
         canvas,
         AppL10n.tr(
@@ -528,7 +533,7 @@ class _PaintSplits extends CustomPainter {
             'denominator': getIntAsText(split.fieldDenominator.value),
           },
         ),
-        Colors.blue,
+        theme.info,
         left + _labelOffsetX,
         chartHeight + _labelOffsetY,
       );
@@ -538,7 +543,8 @@ class _PaintSplits extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) {
-    return false;
+    // Repaint when the theme changes so the colors follow light/dark and the seed color.
+    return oldDelegate is! _PaintSplits || oldDelegate.theme != theme;
   }
 }
 
@@ -548,10 +554,14 @@ class PaintActivities extends CustomPainter {
     required this.activities,
     required this.minX,
     required this.maxX,
+    required this.theme,
     this.lineColor,
   });
 
   final List<ChartEvent> activities;
+
+  /// Supplies the default event colors when [lineColor] is not set.
+  final MoneyThemeData theme;
   final Color? lineColor;
   final double maxX;
   final double minX;
@@ -568,7 +578,7 @@ class PaintActivities extends CustomPainter {
       final double left = chartXPosition(activity.dates.min!.millisecondsSinceEpoch.toDouble(), minX, maxX, chartWidth);
       _paintLine(
         canvas,
-        lineColor?.withAlpha(_lineAlpha) ?? activity.colorToUse.withValues(alpha: _activityLineOpacity),
+        lineColor?.withAlpha(_lineAlpha) ?? activity.colorToUse(theme).withValues(alpha: _activityLineOpacity),
         left,
         _zeroDouble,
         chartHeight,
@@ -587,7 +597,7 @@ class PaintActivities extends CustomPainter {
       if (activity.description.isNotEmpty) {
         text += '${SharedStrings.lineFeed}${activity.description}';
       }
-      final Color boxColor = (lineColor ?? activity.colorToUse).withAlpha(_boxAlpha);
+      final Color boxColor = (lineColor ?? activity.colorToUse(theme)).withAlpha(_boxAlpha);
       Color textColor = boxColor;
       if (activity.dates.max != null) {
         // Keep the box inside the chart when the event ends after the last data point
@@ -613,7 +623,8 @@ class PaintActivities extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) {
-    return false;
+    // Repaint when the theme changes so the colors follow light/dark and the seed color.
+    return oldDelegate is! PaintActivities || oldDelegate.theme != theme;
   }
 
   /// Draws a filled rectangle on the given [canvas] with the specified [color],
@@ -638,9 +649,10 @@ class PaintActivities extends CustomPainter {
 }
 
 class _PaintDividends extends CustomPainter {
-  _PaintDividends({required this.list, required this.minX, required this.maxX});
+  _PaintDividends({required this.list, required this.minX, required this.maxX, required this.theme});
 
   final List<Dividend> list;
+  final MoneyThemeData theme;
   final double maxX;
   final double minX;
 
@@ -653,11 +665,11 @@ class _PaintDividends extends CustomPainter {
     // the label are drawn at bottom
     for (final Dividend item in list) {
       double left = chartXPosition(item.date.millisecondsSinceEpoch.toDouble(), minX, maxX, chartWidth);
-      _paintLine(canvas, Colors.grey, left, chartHeight - _gridLineOffsetY, _gridLineHeight);
+      _paintLine(canvas, theme.disabled, left, chartHeight - _gridLineOffsetY, _gridLineHeight);
       _paintLabel(
         canvas,
         getAmountAsStringUsingCurrency(item.amount),
-        Colors.green,
+        theme.success,
         left + _labelOffsetX,
         chartHeight + _labelOffsetY,
       );
@@ -667,6 +679,7 @@ class _PaintDividends extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) {
-    return false;
+    // Repaint when the theme changes so the colors follow light/dark and the seed color.
+    return oldDelegate is! _PaintDividends || oldDelegate.theme != theme;
   }
 }

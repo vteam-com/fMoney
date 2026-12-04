@@ -240,7 +240,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
         text1: text,
         icon: Opacity(
           opacity: opacity,
-          child: Icon(iconData, color: Colors.grey),
+          child: Icon(iconData),
         ),
         small: true,
       ),

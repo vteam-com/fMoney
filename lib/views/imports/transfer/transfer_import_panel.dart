@@ -84,7 +84,7 @@ class _ImportFieldsForTransferPanelState extends State<ImportFieldsForTransferPa
             if (!validAccounts)
               Text(
                 AppL10n.tr(AppTranslationKeys.pleaseSelectDifferentAccounts),
-                style: const TextStyle(color: Colors.red),
+                style: TextStyle(color: getColorTheme(context).error),
               ),
 
             if (validAccounts)

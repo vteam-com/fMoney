@@ -31,7 +31,7 @@ class DateRangeTimeline extends StatelessWidget {
         if (showTicks)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: ticks(numYears),
+            children: ticks(context, numYears),
           ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -54,8 +54,8 @@ class DateRangeTimeline extends StatelessWidget {
   }
 }
 
-/// Builds a list of tick widgets for the timeline ruler.
-List<Widget> ticks(int numberOfTicks) {
+/// Builds a list of tick widgets for the timeline ruler, colored from [context]'s theme outline.
+List<Widget> ticks(BuildContext context, int numberOfTicks) {
   final List<Widget> widgets = <Widget>[];
 
   for (int tick = 0; tick < numberOfTicks; tick++) {
@@ -65,7 +65,7 @@ List<Widget> ticks(int numberOfTicks) {
         height: _tickHeight,
         decoration: BoxDecoration(
           // shape: BoxShape.circle,
-          color: Colors.grey.withValues(alpha: _tickAlpha),
+          color: getColorTheme(context).outline.withValues(alpha: _tickAlpha),
         ),
       ),
     );

@@ -1,8 +1,8 @@
 import 'dart:math';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/color_helper.dart';
 
 const double _inactiveOpacity = 0.3;
 const double _activeOpacity = 1;
@@ -30,10 +30,10 @@ class MyBanner extends StatelessWidget {
           Transform.rotate(
             angle: _bannerRotationDegrees * _degreesToRadians, // Convert degrees to radians
             child: Container(
-              color: Colors.grey,
+              color: getColorTheme(context).surfaceContainerHighest,
               child: Text(
                 AppL10n.tr(AppTranslationKeys.skippingDuplicate),
-                style: const TextStyle(color: Colors.black, fontSize: _bannerFontSize),
+                style: TextStyle(color: getColorTheme(context).onSurface, fontSize: _bannerFontSize),
               ),
             ),
           ),

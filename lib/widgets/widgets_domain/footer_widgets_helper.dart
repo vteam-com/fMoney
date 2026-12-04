@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/helpers/accumulator_helper.dart';
 import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
@@ -24,12 +24,12 @@ const num _smallValueThreshold = 10000;
 /// Builds a footer widget for a [DateRange] (min/max plus duration).
 Widget getFooterForDateRange(DateRange dateRange) {
   return LayoutBuilder(
-    builder: (BuildContext _, BoxConstraints constraints) {
+    builder: (BuildContext context, BoxConstraints constraints) {
       final bool showDates = constraints.maxWidth > _dateFooterMinWidth;
       return DefaultTextStyle(
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: _dateFooterFontSize,
-          color: Colors.grey,
+          color: getColorTheme(context).onSurfaceVariant,
           fontFamily: 'RobotoMono',
         ),
         child: Column(
@@ -92,16 +92,16 @@ Widget getFooterForNumericRange(
   String iso4217code = Constants.defaultCurrency,
 }) {
   return LayoutBuilder(
-    builder: (BuildContext _, BoxConstraints constraints) {
+    builder: (BuildContext context, BoxConstraints constraints) {
       final bool showLabels = constraints.maxWidth > _numericFooterMinWidth;
       final String min = _formatValue(range.range.min.toDouble(), fieldType, iso4217code: iso4217code);
       final String max = _formatValue(range.range.max.toDouble(), fieldType, iso4217code: iso4217code);
       final String avg = _formatValue(range.getAverage(), fieldType, iso4217code: iso4217code);
 
       return DefaultTextStyle(
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: _numericFooterFontSize,
-          color: Colors.grey,
+          color: getColorTheme(context).onSurfaceVariant,
           fontFamily: 'RobotoMono',
         ),
         child: Column(

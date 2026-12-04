@@ -46,7 +46,6 @@ class BadgePendingChanges extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(_badgeRadius),
           ),
-          backgroundColor: Colors.white,
         ),
         onPressed: () {
           PendingChangesDialog.show(context);

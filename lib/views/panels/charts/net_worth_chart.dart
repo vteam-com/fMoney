@@ -12,6 +12,7 @@ import 'package:money/shared/domain/transactions_collection.dart';
 import 'package:money/views/panels/charts/stock_chart.dart';
 import 'package:money/widgets/charts/chart_event_model.dart';
 import 'package:money/widgets/charts/my_line_chart.dart';
+import 'package:money/widgets/pure/theme_custom_model.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
 /// A stateful widget for net worth chart.
@@ -64,6 +65,7 @@ class _NetWorthChartState extends State<NetWorthChart> {
         maxYear: widget.maxYear,
         where: (Transaction t) => t.isTransfer == false,
       ),
+      uncategorizedColor: context.colorTheme.info,
     );
 
     return Stack(
@@ -75,6 +77,7 @@ class _NetWorthChartState extends State<NetWorthChart> {
               activities: _milestoneTransactions,
               minX: _yearMonthDataPoints.first.x,
               maxX: _yearMonthDataPoints.last.x,
+              theme: context.colorTheme,
             ),
           ),
         MyLineChart(dataPoints: _yearMonthDataPoints, showDots: false),
@@ -84,8 +87,8 @@ class _NetWorthChartState extends State<NetWorthChart> {
 }
 
 /// Converts [events] to chart events spanning each event's begin and end dates (today while it
-/// has no end), colored by the event's category and sorted by begin date.
-List<ChartEvent> chartEventsFromEvents(Iterable<Event> events) {
+/// has no end), colored by the event's category ([uncategorizedColor] without one) and sorted by begin date.
+List<ChartEvent> chartEventsFromEvents(Iterable<Event> events, {required Color uncategorizedColor}) {
   final List<ChartEvent> chartEvents = events.map((Event event) {
     final Category? category = Data().categories.get(event.fieldCategoryId.value);
     return ChartEvent(
@@ -97,17 +100,17 @@ List<ChartEvent> chartEventsFromEvents(Iterable<Event> events) {
       quantity: 1,
       colorBasedOnQuantity: false, // use Amount
       description: event.fieldName.value,
-      color: category == null ? Colors.blue : category.getColorOrAncestorsColor(),
+      color: category?.getColorOrAncestorsColor() ?? uncategorizedColor,
     );
   }).toList();
   chartEvents.sort((ChartEvent a, ChartEvent b) => a.dates.min!.compareTo(b.dates.min!));
   return chartEvents;
 }
 
-/// Extracts milestone events from transactions for chart display.
-List<ChartEvent> getMilestonesEvents(List<Transaction> transactions) {
+/// Extracts milestone events from transactions for chart display; [uncategorizedColor] colors events without a category.
+List<ChartEvent> getMilestonesEvents(List<Transaction> transactions, {required Color uncategorizedColor}) {
   if (PreferenceController.to.netWorthEventThreshold == 0) {
-    return chartEventsFromEvents(Data().events.iterableList());
+    return chartEventsFromEvents(Data().events.iterableList(), uncategorizedColor: uncategorizedColor);
   }
 
   // Calculate Z-scores for outlier detection based on amount

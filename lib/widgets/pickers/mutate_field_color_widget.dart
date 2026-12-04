@@ -51,7 +51,7 @@ class _MutateFieldColorState extends State<MutateFieldColor> {
           ),
         ),
         gapLarge(),
-        MyCircle(colorFill: color, colorBorder: Colors.grey, size: _colorSwatchSizeLarge),
+        MyCircle(colorFill: color, size: _colorSwatchSizeLarge),
         gapLarge(),
         Expanded(
           child: ColorPicker(

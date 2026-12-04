@@ -9,6 +9,7 @@ import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
+import 'package:money/widgets/pure/theme_custom_model.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
 
 const int _unsetId = -1;
@@ -118,7 +119,7 @@ class _SuggestionApprovalState extends State<SuggestionApproval> with SingleTick
               MyIconButton(
                 icon: Icons.thumb_up,
                 tooltip: AppL10n.tr(AppTranslationKeys.approveCategory),
-                hoverColor: Colors.green,
+                hoverColor: context.colorTheme.success,
                 onPressed: _fadeOutAndApproved,
               ),
 
@@ -127,7 +128,7 @@ class _SuggestionApprovalState extends State<SuggestionApproval> with SingleTick
               MyIconButton(
                 icon: Icons.arrow_drop_down,
                 tooltip: AppL10n.tr(AppTranslationKeys.selectCategory),
-                hoverColor: Colors.blue,
+                hoverColor: context.colorTheme.info,
                 onPressed: () {
                   if (context.mounted) {
                     widget.onChooseCategory?.call(context);

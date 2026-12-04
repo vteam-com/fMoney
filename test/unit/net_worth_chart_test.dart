@@ -7,6 +7,18 @@ import 'package:money/shared/domain/event_entity.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/views/panels/charts/net_worth_chart.dart';
 import 'package:money/widgets/charts/chart_event_model.dart';
+import 'package:money/widgets/pure/theme_custom_model.dart';
+
+/// Theme whose roles all differ from the colors the events carry, so assertions prove the event color wins.
+const MoneyThemeData _theme = MoneyThemeData(
+  success: Colors.green,
+  warning: Colors.amber,
+  error: Colors.red,
+  disabled: Colors.grey,
+  quantityPositive: Colors.indigo,
+  quantityNegative: Colors.orange,
+  info: Colors.cyan,
+);
 
 void main() {
   setUp(() {
@@ -44,13 +56,13 @@ void main() {
         memo: '',
         data: Data(),
       ),
-    ]);
+    ], uncategorizedColor: Colors.blue);
 
     expect(chartEvents.map((ChartEvent e) => e.description), <String>['Trip', 'Ongoing']);
     expect(chartEvents.first.dates.min, DateTime(2023, 2, 1));
     expect(chartEvents.first.dates.max, DateTime(2023, 2, 10));
-    expect(chartEvents.first.colorToUse, travel.getColorOrAncestorsColor());
+    expect(chartEvents.first.colorToUse(_theme), travel.getColorOrAncestorsColor());
     expect(chartEvents.last.dates.max, isNotNull);
-    expect(chartEvents.last.colorToUse, Colors.blue);
+    expect(chartEvents.last.colorToUse(_theme), Colors.blue);
   });
 }

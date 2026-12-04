@@ -2,6 +2,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/widgets/charts/chart_event_model.dart';
+import 'package:money/widgets/pure/theme_custom_model.dart';
+
+/// Theme with distinct colors so each role is recognizable in assertions.
+const MoneyThemeData _theme = MoneyThemeData(
+  success: Colors.green,
+  warning: Colors.amber,
+  error: Colors.red,
+  disabled: Colors.grey,
+  quantityPositive: Colors.blue,
+  quantityNegative: Colors.orange,
+  info: Colors.cyan,
+);
 
 void main() {
   group('ChartEvent', () {
@@ -18,7 +30,7 @@ void main() {
       expect(chartEvent.amount, 100.0);
       expect(chartEvent.isBuy, true);
       // Same as the theme's quantityPositive color used by QuantityWidget.
-      expect(chartEvent.colorToUse, Colors.blue);
+      expect(chartEvent.colorToUse(_theme), Colors.blue);
     });
 
     test('creates ChartEvent with zero value', () {
@@ -45,7 +57,7 @@ void main() {
       expect(chartEvent.amount, -100.0);
       expect(chartEvent.isSell, true);
       // Same as the theme's quantityNegative color used by QuantityWidget.
-      expect(chartEvent.colorToUse, Colors.orange);
+      expect(chartEvent.colorToUse(_theme), Colors.orange);
     });
 
     test('compares ChartEvents correctly', () {

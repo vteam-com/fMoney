@@ -137,8 +137,8 @@ class _DistributionBarState extends State<DistributionBar> {
       Color foregroundColorOfSegment = contrastColor(backgroundColorOfSegment);
 
       if (backgroundColorOfSegment.a == 0) {
-        backgroundColorOfSegment = Colors.grey;
-        foregroundColorOfSegment = Colors.white;
+        backgroundColorOfSegment = getColorTheme(context).surfaceContainerHighest;
+        foregroundColorOfSegment = getColorTheme(context).onSurfaceVariant;
       }
 
       segmentWidgets.add(

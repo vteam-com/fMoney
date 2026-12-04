@@ -81,7 +81,7 @@ class Chart extends StatelessWidget {
                 BarChartRodData(
                   toY: entry.yValue2!.toDouble(),
                   borderRadius: BorderRadius.circular(_barBorderRadius),
-                  color: Colors.blue,
+                  color: context.colorTheme.info,
                   width: barWidth, // Dynamically set the bar width
                 ),
             ],

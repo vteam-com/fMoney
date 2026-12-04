@@ -242,7 +242,7 @@ class _PanelTrendState extends State<PanelTrend> {
           BarChartRodData(
             fromY: _zeroDouble,
             toY: profit,
-            color: profit > _zeroDouble ? Colors.blue : Colors.orange,
+            color: profit > _zeroDouble ? context.colorTheme.quantityPositive : context.colorTheme.quantityNegative,
             width: _barWidthNarrow,
             borderRadius: const BorderRadius.only(topLeft: Radius.circular(_zeroDouble)),
           ),

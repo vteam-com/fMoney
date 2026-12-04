@@ -7,6 +7,7 @@ import 'package:money/helpers/currency_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
+import 'package:money/widgets/pure/theme_custom_model.dart';
 
 /// Default space a [MyLineChart] reserves left of its plot area for the amount labels.
 const double lineChartMarginLeft = 80;
@@ -15,6 +16,20 @@ const double lineChartMarginLeft = 80;
 const double lineChartMarginBottom = 50;
 
 const double _axisLabelFontSize = 10;
+const int _trendSampleSize = 2;
+
+/// Returns the line color for [dataPoints] from [theme]: warning when the latest value is negative,
+/// success when trending up, error when trending down, disabled when there are too few points.
+Color _trendColor(List<FlSpot> dataPoints, MoneyThemeData theme) {
+  final List<FlSpot> sorted = List<FlSpot>.of(dataPoints)..sort((FlSpot a, FlSpot b) => a.x.compareTo(b.x));
+  if (sorted.last.y.isNegative) {
+    return theme.warning;
+  }
+  if (sorted.length >= _trendSampleSize) {
+    return sorted.last.y >= sorted.first.y ? theme.success : theme.error;
+  }
+  return theme.disabled;
+}
 
 /// A stateless widget for my line chart.
 class MyLineChart extends StatelessWidget {
@@ -39,7 +54,7 @@ class MyLineChart extends StatelessWidget {
     return LineChart(
       LineChartData(
         lineBarsData: <LineChartBarData>[
-          getLineChartBarData(dataPoints, showDots: showDots),
+          getLineChartBarData(dataPoints, color: _trendColor(dataPoints, context.colorTheme), showDots: showDots),
         ],
         gridData: const FlGridData(show: false),
         titlesData: FlTitlesData(
