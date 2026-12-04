@@ -1471,6 +1471,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sankey => 'Sankey';
 
   @override
+  String get sankeyAllCategories => 'All categories';
+
+  @override
+  String get sankeyAveragePerMonth => 'Per month';
+
+  @override
+  String get sankeyAveragePerYear => 'Per year';
+
+  @override
+  String get sankeyBankAndCash => 'Bank & cash';
+
+  @override
+  String get sankeyChangeVsPrevious => 'vs previous period';
+
+  @override
+  String sankeyCoverage(String percent) {
+    return '$percent of money moved is categorized';
+  }
+
+  @override
+  String get sankeyDebtPaydown => 'Debt paydown';
+
+  @override
+  String get sankeyEarnedIncome => 'Earned income';
+
+  @override
+  String get sankeyHint => 'Click a category to see its subcategories, double-click to view its transactions';
+
+  @override
+  String get sankeyInvestmentIncome => 'Investment income';
+
+  @override
+  String get sankeyMoneyIn => 'Money in';
+
+  @override
+  String get sankeyMoneyOut => 'Money out';
+
+  @override
+  String sankeyOfIncome(String percent) {
+    return '$percent of income';
+  }
+
+  @override
+  String sankeyOther(String count) {
+    return 'Other ($count)';
+  }
+
+  @override
+  String get sankeyOverspent => 'Overspent';
+
+  @override
+  String get sankeySaved => 'Saved';
+
+  @override
+  String get sankeyShare => 'Share';
+
+  @override
+  String get sankeyUncategorized => 'Uncategorized';
+
+  @override
+  String get sankeyUntrackedTransfers => 'Untracked transfers';
+
+  @override
   String get save => 'Save';
 
   @override

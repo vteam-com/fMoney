@@ -155,7 +155,9 @@ class _PanelTrendState extends State<PanelTrend> {
 
   /// Builds the bar chart; its tooltip is drawn by [build] instead of fl_chart.
   Widget _buildChart() {
+    // A new key when the bar count changes stops fl_chart animating between lists of different lengths.
     return BarChart(
+      key: ValueKey<int>(years.length),
       BarChartData(
         barTouchData: BarTouchData(
           touchCallback: (FlTouchEvent event, BarTouchResponse? response) {
@@ -228,12 +230,12 @@ class _PanelTrendState extends State<PanelTrend> {
           showTitles: true,
           reservedSize: _axisReservedBottom,
           getTitlesWidget: (double value, TitleMeta _) {
-            final List<int> years = yearCategoryIncomeExpenseSums.keys.toList()..sort();
-            if (value.toInt() >= years.length) {
+            final int index = value.toInt();
+            if (index < 0 || index >= years.length) {
               return const Text('');
             }
             return Text(
-              years[value.toInt()].toString(),
+              years[index].toString(),
               style: const TextStyle(fontSize: _axisLabelFontSize),
             );
           },

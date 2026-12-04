@@ -278,6 +278,44 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.runOllama;
     case AppTranslationKeys.sankey:
       return l10n.sankey;
+    case AppTranslationKeys.sankeyAllCategories:
+      return l10n.sankeyAllCategories;
+    case AppTranslationKeys.sankeyAveragePerMonth:
+      return l10n.sankeyAveragePerMonth;
+    case AppTranslationKeys.sankeyAveragePerYear:
+      return l10n.sankeyAveragePerYear;
+    case AppTranslationKeys.sankeyBankAndCash:
+      return l10n.sankeyBankAndCash;
+    case AppTranslationKeys.sankeyChangeVsPrevious:
+      return l10n.sankeyChangeVsPrevious;
+    case AppTranslationKeys.sankeyCoverage:
+      return l10n.sankeyCoverage(p['percent'] ?? '');
+    case AppTranslationKeys.sankeyDebtPaydown:
+      return l10n.sankeyDebtPaydown;
+    case AppTranslationKeys.sankeyEarnedIncome:
+      return l10n.sankeyEarnedIncome;
+    case AppTranslationKeys.sankeyHint:
+      return l10n.sankeyHint;
+    case AppTranslationKeys.sankeyInvestmentIncome:
+      return l10n.sankeyInvestmentIncome;
+    case AppTranslationKeys.sankeyMoneyIn:
+      return l10n.sankeyMoneyIn;
+    case AppTranslationKeys.sankeyMoneyOut:
+      return l10n.sankeyMoneyOut;
+    case AppTranslationKeys.sankeyOfIncome:
+      return l10n.sankeyOfIncome(p['percent'] ?? '');
+    case AppTranslationKeys.sankeyOther:
+      return l10n.sankeyOther(p['count'] ?? '');
+    case AppTranslationKeys.sankeyOverspent:
+      return l10n.sankeyOverspent;
+    case AppTranslationKeys.sankeySaved:
+      return l10n.sankeySaved;
+    case AppTranslationKeys.sankeyShare:
+      return l10n.sankeyShare;
+    case AppTranslationKeys.sankeyUncategorized:
+      return l10n.sankeyUncategorized;
+    case AppTranslationKeys.sankeyUntrackedTransfers:
+      return l10n.sankeyUntrackedTransfers;
     case AppTranslationKeys.save:
       return l10n.save;
     case AppTranslationKeys.saveAs:

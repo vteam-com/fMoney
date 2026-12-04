@@ -1,138 +1,221 @@
-// ignore_for_file: unnecessary_this
-import 'dart:math';
-
-import 'package:material_ui/material_ui.dart';
-import 'package:money/data/helpers/category_type_helper.dart';
-import 'package:money/shared/domain/category_entity.dart';
-import 'package:money/shared/domain/data_facade.dart';
-import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/data/helpers/transaction_type_helper.dart';
+import 'package:money/data/models/field_filter_model.dart';
+import 'package:money/data/models/field_filters_model.dart';
+import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
+import 'package:money/helpers/string_helper.dart';
+import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
+import 'package:money/views/panels/charts/sankey_data_helper.dart';
+import 'package:money/views/panels/charts/trend_tooltip_entry_model.dart';
+import 'package:money/views/panels/charts/trend_tooltip_widget.dart';
+import 'package:money/widgets/components/my_segment_widget.dart';
+import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/sankey/sankey_painter_widget.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
-const double _zeroDouble = 0.0;
 const double _containerPadding = 8.0;
-const double _minHeight = 1000.0;
+const double _swatchSize = 12.0;
+const double _tooltipTextLightening = 0.5;
+const int _maxTooltipBreakdown = 8;
+const String _pathSeparator = ':';
+const String _yearStart = '-01-01';
+const String _yearEnd = '-12-31';
 
-/// A stateless widget for sankey panel.
-class SankeyPanel extends StatelessWidget {
+/// Cash flow Sankey for a range of years: incomes flow into expenses and savings, savings flow to accounts.
+///
+/// Amounts can be shown as totals or yearly/monthly averages; clicking a category shows its subcategories.
+class SankeyPanel extends StatefulWidget {
+  /// Creates the panel for the years [minYear] to [maxYear].
   const SankeyPanel({required this.minYear, required this.maxYear, super.key});
 
+  /// Last year shown.
   final int maxYear;
 
+  /// First year shown.
   final int minYear;
 
   @override
+  State<SankeyPanel> createState() => _SankeyPanelState();
+}
+
+class _SankeyPanelState extends State<SankeyPanel> {
+  SankeyAveraging _averaging = SankeyAveraging.total;
+
+  /// Category branch drilled into; null for all categories.
+  String? _drillPath;
+
+  @override
   Widget build(BuildContext context) {
-    final ({List<SanKeyEntry> incomes, List<SanKeyEntry> expenses}) sankeyData = _transformData();
     final ThemeController themeController = AppScope.of(context).themeController;
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        return SingleChildScrollView(
-          scrollDirection: Axis.vertical,
-          child: Container(
-            width: constraints.maxWidth,
-            height: max(constraints.maxHeight, _minHeight),
-            padding: const EdgeInsets.all(_containerPadding),
-            child: SankeyWidget(
-              leftEntries: sankeyData.incomes,
-              rightEntries: sankeyData.expenses,
-              compactView: context.isWidthSmall,
-              colors: SankeyColors(
-                darkTheme: themeController.isDarkTheme,
-              ),
-            ),
+    final SankeyColors colors = SankeyColors(darkTheme: themeController.isDarkTheme);
+    final SankeyData data = buildSankeyData(
+      minYear: widget.minYear,
+      maxYear: widget.maxYear,
+      drillPath: _drillPath,
+      averaging: _averaging,
+    );
+    final bool isEmpty = data.incomes.isEmpty && data.expenses.isEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.all(_containerPadding),
+          child: Wrap(
+            spacing: SizeForPadding.huge,
+            runSpacing: SizeForPadding.normal,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              _buildAveragingSelector(),
+              if (_drillPath != null) _buildBreadcrumb(_drillPath!),
+              _buildLegendItem(colors.colorIncome, AppL10n.tr(AppTranslationKeys.sankeyEarnedIncome)),
+              _buildLegendItem(colors.colorInvestment, AppL10n.tr(AppTranslationKeys.sankeyInvestmentIncome)),
+              _buildLegendItem(colors.colorExpense, AppL10n.tr(AppTranslationKeys.expenses)),
+              _buildLegendItem(colors.colorNet, AppL10n.tr(AppTranslationKeys.sankeySaved)),
+              _buildLegendItem(colors.colorUncategorized, AppL10n.tr(AppTranslationKeys.sankeyUncategorized)),
+              if (_drillPath == null && !isEmpty)
+                Text(
+                  AppL10n.tr(
+                    AppTranslationKeys.sankeyCoverage,
+                    params: <String, String>{'percent': formatSankeyPercent(data.categorizedRatio)},
+                  ),
+                ),
+            ],
           ),
-        );
-      },
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: _containerPadding),
+          child: Text(AppL10n.tr(AppTranslationKeys.sankeyHint), style: getTextTheme(context).bodySmall),
+        ),
+        Expanded(
+          child: isEmpty
+              ? CenterMessage.noTransaction()
+              : SingleChildScrollView(
+                  padding: const EdgeInsets.all(_containerPadding),
+                  child: SankeyWidget(
+                    data: data,
+                    colors: colors,
+                    compactView: context.isWidthSmall,
+                    tooltipBuilder: _buildTooltip,
+                    onDrillDown: (SanKeyEntry entry) => setState(() => _drillPath = entry.path),
+                    onOpenTransactions: _openTransactions,
+                  ),
+                ),
+        ),
+      ],
     );
   }
 
-  /// Transforms transactions in the selected year range into Sankey income/expense entries.
-  ({List<SanKeyEntry> incomes, List<SanKeyEntry> expenses}) _transformData() {
-    final Map<Category, double> mapOfExpenses = <Category, double>{};
-    final Map<Category, double> mapOfIncomes = <Category, double>{};
-    final List<SanKeyEntry> sanKeyListOfExpenses = <SanKeyEntry>[];
-    final List<SanKeyEntry> sanKeyListOfIncomes = <SanKeyEntry>[];
-
-    final List<Transaction> transactions = Data().transactions.getListFlattenSplitsInYearRange(
-      minYear: minYear,
-      maxYear: maxYear,
+  /// Builds the Total / Per year / Per month selector.
+  Widget _buildAveragingSelector() {
+    return mySegmentSelector(
+      context: context,
+      segments: <ButtonSegment<int>>[
+        ButtonSegment<int>(value: SankeyAveraging.total.index, label: Text(AppL10n.tr(AppTranslationKeys.total))),
+        ButtonSegment<int>(
+          value: SankeyAveraging.perYear.index,
+          label: Text(AppL10n.tr(AppTranslationKeys.sankeyAveragePerYear)),
+        ),
+        ButtonSegment<int>(
+          value: SankeyAveraging.perMonth.index,
+          label: Text(AppL10n.tr(AppTranslationKeys.sankeyAveragePerMonth)),
+        ),
+      ],
+      selectedId: _averaging.index,
+      onSelectionChanged: (int index) => setState(() => _averaging = SankeyAveraging.values[index]),
     );
+  }
 
-    for (final Transaction element in transactions) {
-      final Category? category = Data().categories.get(
-        element.fieldCategoryId.value,
-      );
-      if (category != null) {
-        switch (category.fieldType.value) {
-          case CategoryType.income:
-          case CategoryType.saving:
-          case CategoryType.investment:
-            final Category topCategory = Data().categories.getTopAncestor(
-              category,
-            );
-            double? mapValue = mapOfIncomes[topCategory];
-            mapValue ??= _zeroDouble;
-            mapOfIncomes[topCategory] = mapValue + element.fieldAmount.value.asDouble();
-            break;
-          case CategoryType.expense:
-          case CategoryType.recurringExpense:
-            final Category topCategory = Data().categories.getTopAncestor(
-              category,
-            );
-            double? mapValue = mapOfExpenses[topCategory];
-            mapValue ??= _zeroDouble;
-            mapOfExpenses[topCategory] = mapValue + element.fieldAmount.value.asDouble();
-            break;
-          default:
-            break;
-        }
-      }
-    }
-
-    // Keep only the income categories that brought money in
-    mapOfIncomes.removeWhere((Category _, double v) => v <= _zeroDouble);
-    // Sort Descending
-    final Map<Category, double> sortedIncomes = Map<Category, double>.fromEntries(
-      mapOfIncomes.entries.toList()..sort(
-        (
-          MapEntry<Category, double> e1,
-          MapEntry<Category, double> e2,
-        ) => e2.value.compareTo(e1.value),
-      ),
+  /// Builds the links back to "All categories" and to each level above [drillPath].
+  Widget _buildBreadcrumb(String drillPath) {
+    final List<String> levels = drillPath.split(_pathSeparator);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        TextButton(
+          onPressed: () => setState(() => _drillPath = null),
+          child: Text(AppL10n.tr(AppTranslationKeys.sankeyAllCategories)),
+        ),
+        for (int depth = 1; depth <= levels.length; depth++) ...<Widget>[
+          const Icon(Icons.chevron_right),
+          TextButton(
+            onPressed: depth == levels.length
+                ? null
+                : () => setState(() => _drillPath = levels.take(depth).join(_pathSeparator)),
+            child: Text(levels[depth - 1]),
+          ),
+        ],
+      ],
     );
+  }
 
-    sortedIncomes.forEach((Category key, double value) {
-      sanKeyListOfIncomes.add(
-        SanKeyEntry()
-          ..name = key.fieldName.value
-          ..value = value,
-      );
-    });
-
-    // Keep only the expense categories that took money out
-    mapOfExpenses.removeWhere((Category _, double v) => v >= _zeroDouble);
-
-    // Sort Ascending, in the case of expenses that means the largest negative number to the least negative number
-    final Map<Category, double> sortedExpenses = Map<Category, double>.fromEntries(
-      mapOfExpenses.entries.toList()..sort(
-        (
-          MapEntry<Category, double> e1,
-          MapEntry<Category, double> e2,
-        ) => e1.value.compareTo(e2.value),
-      ),
+  /// Builds a legend entry: a [color] square followed by [label].
+  Widget _buildLegendItem(Color color, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Container(
+          width: _swatchSize,
+          height: _swatchSize,
+          margin: const EdgeInsets.only(right: SizeForPadding.medium),
+          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(SizeForRadius.small)),
+        ),
+        Text(label),
+      ],
     );
+  }
 
-    sortedExpenses.forEach((Category key, double value) {
-      sanKeyListOfExpenses.add(
-        SanKeyEntry()
-          ..name = key.fieldName.value
-          ..value = value,
-      );
-    });
+  /// Builds the tooltip of a node for [entry] drawn in [color]: amount, share, count, change, gross flows and parts.
+  Widget _buildTooltip(SanKeyEntry entry, Color color) {
+    final Color textColor = Color.lerp(color, Colors.white, _tooltipTextLightening)!;
+    final double? change = entry.change;
 
-    return (incomes: sanKeyListOfIncomes, expenses: sanKeyListOfExpenses);
+    /// Builds one tooltip row.
+    TrendTooltipEntry row(String label, String value) =>
+        TrendTooltipEntry(color: textColor, label: label, value: value);
+
+    return TrendTooltipWidget(
+      title: entry.name,
+      entries: <TrendTooltipEntry>[
+        row(AppL10n.tr(AppTranslationKeys.amount), getAmountAsShorthandText(entry.value)),
+        if (entry.share != 0)
+          row(
+            AppL10n.tr(AppTranslationKeys.sankeyShare),
+            entry.kind == SankeyEntryKind.total
+                ? AppL10n.tr(
+                    AppTranslationKeys.sankeyOfIncome,
+                    params: <String, String>{'percent': formatSankeyPercent(entry.share.abs())},
+                  )
+                : formatSankeyPercent(entry.share),
+          ),
+        if (entry.transactionCount > 0) row(AppL10n.tr(AppTranslationKeys.transactions), '${entry.transactionCount}'),
+        if (change != null) row(AppL10n.tr(AppTranslationKeys.sankeyChangeVsPrevious), formatSankeyChange(change)),
+        if (entry.moneyIn != 0 && entry.moneyOut != 0) ...<TrendTooltipEntry>[
+          row(AppL10n.tr(AppTranslationKeys.sankeyMoneyIn), getAmountAsShorthandText(entry.moneyIn)),
+          row(AppL10n.tr(AppTranslationKeys.sankeyMoneyOut), getAmountAsShorthandText(entry.moneyOut)),
+        ],
+        for (final SanKeyEntry part in entry.breakdown.take(_maxTooltipBreakdown))
+          row(part.name, getAmountAsShorthandText(part.value)),
+      ],
+    );
+  }
+
+  /// Opens the Transactions view on the categories of [entry] within the selected years.
+  void _openTransactions(SanKeyEntry entry) {
+    MenuEntry.toTransactions(
+      transactionId: -1,
+      filters: FieldFilters(<FieldFilter>[
+        transactionsOfCategoriesFilter(entry.categoryNames),
+        FieldFilter(
+          fieldName: columnIdDate,
+          byDateRange: true,
+          strings: <String>['${widget.minYear}$_yearStart', '${widget.maxYear}$_yearEnd'],
+        ),
+      ]),
+    ).onPressed();
   }
 }

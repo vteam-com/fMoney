@@ -1479,6 +1479,70 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sankey => 'Sankey';
 
   @override
+  String get sankeyAllCategories => 'Toutes les catégories';
+
+  @override
+  String get sankeyAveragePerMonth => 'Par mois';
+
+  @override
+  String get sankeyAveragePerYear => 'Par année';
+
+  @override
+  String get sankeyBankAndCash => 'Banque et espèces';
+
+  @override
+  String get sankeyChangeVsPrevious => 'vs période précédente';
+
+  @override
+  String sankeyCoverage(String percent) {
+    return '$percent des montants sont catégorisés';
+  }
+
+  @override
+  String get sankeyDebtPaydown => 'Remboursement de dettes';
+
+  @override
+  String get sankeyEarnedIncome => 'Revenus gagnés';
+
+  @override
+  String get sankeyHint =>
+      'Cliquez sur une catégorie pour voir ses sous-catégories, double-cliquez pour voir ses transactions';
+
+  @override
+  String get sankeyInvestmentIncome => 'Revenus de placement';
+
+  @override
+  String get sankeyMoneyIn => 'Entrées';
+
+  @override
+  String get sankeyMoneyOut => 'Sorties';
+
+  @override
+  String sankeyOfIncome(String percent) {
+    return '$percent des revenus';
+  }
+
+  @override
+  String sankeyOther(String count) {
+    return 'Autres ($count)';
+  }
+
+  @override
+  String get sankeyOverspent => 'Dépassement';
+
+  @override
+  String get sankeySaved => 'Épargné';
+
+  @override
+  String get sankeyShare => 'Part';
+
+  @override
+  String get sankeyUncategorized => 'Non catégorisé';
+
+  @override
+  String get sankeyUntrackedTransfers => 'Transferts non suivis';
+
+  @override
   String get save => 'Enregistrer';
 
   @override

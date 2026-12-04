@@ -2710,6 +2710,120 @@ abstract class AppLocalizations {
   /// **'Sankey'**
   String get sankey;
 
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get sankeyAllCategories;
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'Per month'**
+  String get sankeyAveragePerMonth;
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'Per year'**
+  String get sankeyAveragePerYear;
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'Bank & cash'**
+  String get sankeyBankAndCash;
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'vs previous period'**
+  String get sankeyChangeVsPrevious;
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of money moved is categorized'**
+  String sankeyCoverage(String percent);
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'Debt paydown'**
+  String get sankeyDebtPaydown;
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'Earned income'**
+  String get sankeyEarnedIncome;
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'Click a category to see its subcategories, double-click to view its transactions'**
+  String get sankeyHint;
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'Investment income'**
+  String get sankeyInvestmentIncome;
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get sankeyMoneyIn;
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'Money out'**
+  String get sankeyMoneyOut;
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of income'**
+  String sankeyOfIncome(String percent);
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'Other ({count})'**
+  String sankeyOther(String count);
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'Overspent'**
+  String get sankeyOverspent;
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get sankeySaved;
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get sankeyShare;
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'Uncategorized'**
+  String get sankeyUncategorized;
+
+  /// Sankey chart
+  ///
+  /// In en, this message translates to:
+  /// **'Untracked transfers'**
+  String get sankeyUntrackedTransfers;
+
   /// No description provided for @save.
   ///
   /// In en, this message translates to:

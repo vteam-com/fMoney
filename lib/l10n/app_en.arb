@@ -1083,6 +1083,97 @@
   "@sankey": {
     "description": "REVIEWED"
   },
+  "sankeyAllCategories": "All categories",
+  "@sankeyAllCategories": {
+    "description": "Sankey chart"
+  },
+  "sankeyAveragePerMonth": "Per month",
+  "@sankeyAveragePerMonth": {
+    "description": "Sankey chart"
+  },
+  "sankeyAveragePerYear": "Per year",
+  "@sankeyAveragePerYear": {
+    "description": "Sankey chart"
+  },
+  "sankeyBankAndCash": "Bank & cash",
+  "@sankeyBankAndCash": {
+    "description": "Sankey chart"
+  },
+  "sankeyChangeVsPrevious": "vs previous period",
+  "@sankeyChangeVsPrevious": {
+    "description": "Sankey chart"
+  },
+  "sankeyCoverage": "{percent} of money moved is categorized",
+  "@sankeyCoverage": {
+    "description": "Sankey chart",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "sankeyDebtPaydown": "Debt paydown",
+  "@sankeyDebtPaydown": {
+    "description": "Sankey chart"
+  },
+  "sankeyEarnedIncome": "Earned income",
+  "@sankeyEarnedIncome": {
+    "description": "Sankey chart"
+  },
+  "sankeyHint": "Click a category to see its subcategories, double-click to view its transactions",
+  "@sankeyHint": {
+    "description": "Sankey chart"
+  },
+  "sankeyInvestmentIncome": "Investment income",
+  "@sankeyInvestmentIncome": {
+    "description": "Sankey chart"
+  },
+  "sankeyMoneyIn": "Money in",
+  "@sankeyMoneyIn": {
+    "description": "Sankey chart"
+  },
+  "sankeyMoneyOut": "Money out",
+  "@sankeyMoneyOut": {
+    "description": "Sankey chart"
+  },
+  "sankeyOfIncome": "{percent} of income",
+  "@sankeyOfIncome": {
+    "description": "Sankey chart",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "sankeyOther": "Other ({count})",
+  "@sankeyOther": {
+    "description": "Sankey chart",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "sankeyOverspent": "Overspent",
+  "@sankeyOverspent": {
+    "description": "Sankey chart"
+  },
+  "sankeySaved": "Saved",
+  "@sankeySaved": {
+    "description": "Sankey chart"
+  },
+  "sankeyShare": "Share",
+  "@sankeyShare": {
+    "description": "Sankey chart"
+  },
+  "sankeyUncategorized": "Uncategorized",
+  "@sankeyUncategorized": {
+    "description": "Sankey chart"
+  },
+  "sankeyUntrackedTransfers": "Untracked transfers",
+  "@sankeyUntrackedTransfers": {
+    "description": "Sankey chart"
+  },
   "save": "Save",
   "saveAs": "Save As...",
   "saveToCsv": "Save to CSV",

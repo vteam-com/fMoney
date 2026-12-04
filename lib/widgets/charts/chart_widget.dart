@@ -93,7 +93,10 @@ class Chart extends StatelessWidget {
         maxY = roundToTheNextNaturalFit(maxY.toInt()).toDouble();
         minY = minY == 0 ? 0 : -roundToTheNextNaturalFit(minY.toInt().abs()).toDouble();
 
+        // A new key when the bar count changes stops fl_chart animating between lists of different
+        // lengths, where hovering reads past the end of the new list.
         return BarChart(
+          key: ValueKey<int>(barChartData.length),
           BarChartData(
             barGroups: barChartData,
             maxY: maxY,
@@ -213,16 +216,23 @@ class Chart extends StatelessWidget {
   String getTooltipText(BarChartGroupData group, BarChartRodData rod) =>
       '${list[group.x].xText}${SharedStrings.lineFeed}${getAmountAsStringUsingCurrency(rod.toY, iso4217code: currency)}';
 
-  Widget _buildLegendBottom(double value, TitleMeta _) => Container(
-    padding: const EdgeInsets.only(top: _legendPaddingTop),
-    constraints: const BoxConstraints(maxWidth: _legendMaxWidth),
-    child: Text(
-      list[value.toInt()].xText,
-      softWrap: true,
-      textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: _legendFontSize),
-    ),
-  );
+  /// Builds a bottom title widget for the bar chart legend, with bounds checking.
+  Widget _buildLegendBottom(double value, TitleMeta _) {
+    final int index = value.toInt();
+    if (index < 0 || index >= list.length) {
+      return const SizedBox.shrink();
+    }
+    return Container(
+      padding: const EdgeInsets.only(top: _legendPaddingTop),
+      constraints: const BoxConstraints(maxWidth: _legendMaxWidth),
+      child: Text(
+        list[index].xText,
+        softWrap: true,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: _legendFontSize),
+      ),
+    );
+  }
 }
 
 /// Returns FlBorderData with themed top/bottom borders for the given range.

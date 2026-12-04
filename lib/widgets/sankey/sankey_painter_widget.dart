@@ -1,185 +1,165 @@
-// Imports
-import 'dart:math';
-import 'dart:ui' as ui;
-
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:money/helpers/app_l10n_service.dart';
-import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/helpers/constants_helper.dart';
-import 'package:money/helpers/shared_strings_helper.dart';
-import 'package:money/helpers/string_helper.dart';
 import 'package:money/widgets/sankey/sankey_colors_model.dart';
+import 'package:money/widgets/sankey/sankey_data_model.dart';
 import 'package:money/widgets/sankey/sankey_entry_model.dart';
 import 'package:money/widgets/sankey/sankey_helper.dart';
+import 'package:money/widgets/sankey/sankey_layout_model.dart';
+import 'package:money/widgets/sankey/sankey_node_model.dart';
 
-// Exports
+export 'package:money/widgets/sankey/sankey_averaging_model.dart';
 export 'package:money/widgets/sankey/sankey_colors_model.dart';
+export 'package:money/widgets/sankey/sankey_data_model.dart';
+export 'package:money/widgets/sankey/sankey_entry_kind_model.dart';
 export 'package:money/widgets/sankey/sankey_entry_model.dart';
 export 'package:money/widgets/sankey/sankey_helper.dart';
+export 'package:money/widgets/sankey/sankey_layout_model.dart';
+export 'package:money/widgets/sankey/sankey_node_model.dart';
 
-const double _columnWidthDivisor = 5;
-const double _topCenterGapMultiplier = 2;
-const double _stackGapMultiplier = 5;
-const double _channelNudge = 1;
-const double _incomeBlockHeightCompact = 200;
-const double _incomeBlockHeightRegular = 300;
+const double _tooltipOffset = 16;
+const double _highlightStrokeWidth = 2;
+const double _halfRatio = 0.5;
 
-/// A stateless widget for sankey widget.
-class SankeyWidget extends StatelessWidget {
-  /// Constructor
+/// Interactive Sankey chart: hovering a node shows its tooltip, clicking drills into it,
+/// double-clicking opens its transactions.
+class SankeyWidget extends StatefulWidget {
+  /// Creates a chart of [data] painted with [colors].
   const SankeyWidget({
     super.key,
-    required this.leftEntries,
-    required this.rightEntries,
+    required this.data,
     required this.colors,
     required this.compactView,
+    required this.tooltipBuilder,
+    this.onDrillDown,
+    this.onOpenTransactions,
   });
 
+  /// Colors of the nodes and links.
   final SankeyColors colors;
+
+  /// True to shorten the names and the center blocks for small screens.
   final bool compactView;
-  final List<SanKeyEntry> leftEntries;
-  final List<SanKeyEntry> rightEntries;
+
+  /// What to chart.
+  final SankeyData data;
+
+  /// Called with a clicked node that has subcategories.
+  final void Function(SanKeyEntry entry)? onDrillDown;
+
+  /// Called with a double-clicked node that stands for categories.
+  final void Function(SanKeyEntry entry)? onOpenTransactions;
+
+  /// Builds the tooltip of a hovered node drawn in a given color.
+  final Widget Function(SanKeyEntry entry, Color color) tooltipBuilder;
 
   @override
-  Widget build(Object context) {
-    return CustomPaint(
-      painter: _SankeyPainter(
-        leftEntries: leftEntries,
-        rightEntries: rightEntries,
-        compactView: compactView,
-        colors: colors,
-      ),
+  State<SankeyWidget> createState() => _SankeyWidgetState();
+}
+
+class _SankeyWidgetState extends State<SankeyWidget> {
+  bool _isHovering = false;
+  Offset _pointer = Offset.zero;
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext _, BoxConstraints constraints) {
+        final double width = constraints.maxWidth;
+        final SankeyLayout layout = SankeyLayout.compute(
+          data: widget.data,
+          width: width,
+          colors: widget.colors,
+          compact: widget.compactView,
+        );
+        final SankeyNode? hovered = _isHovering ? layout.nodeAt(_pointer) : null;
+        final bool showOnRight = _pointer.dx < width * _halfRatio;
+
+        return SizedBox(
+          width: width,
+          height: layout.height,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              MouseRegion(
+                cursor: hovered != null && _isClickable(hovered.entry) ? SystemMouseCursors.click : MouseCursor.defer,
+                onHover: (PointerHoverEvent event) => setState(() {
+                  _isHovering = true;
+                  _pointer = event.localPosition;
+                }),
+                onExit: (PointerExitEvent _) => setState(() => _isHovering = false),
+                child: Listener(
+                  onPointerDown: (PointerDownEvent event) => _pointer = event.localPosition,
+                  child: GestureDetector(
+                    onTap: () => _onTap(layout),
+                    onDoubleTap: () => _onDoubleTap(layout),
+                    child: CustomPaint(
+                      size: Size(width, layout.height),
+                      painter: _SankeyPainter(layout: layout, highlighted: hovered),
+                    ),
+                  ),
+                ),
+              ),
+              if (hovered != null)
+                Positioned(
+                  left: showOnRight ? _pointer.dx + _tooltipOffset : null,
+                  right: showOnRight ? null : width - _pointer.dx + _tooltipOffset,
+                  top: _pointer.dy + _tooltipOffset,
+                  child: IgnorePointer(child: widget.tooltipBuilder(hovered.entry, hovered.color)),
+                ),
+            ],
+          ),
+        );
+      },
     );
+  }
+
+  /// True when clicking or double-clicking [entry] does something.
+  bool _isClickable(SanKeyEntry entry) =>
+      (entry.canDrillDown && widget.onDrillDown != null) ||
+      (entry.categoryNames.isNotEmpty && widget.onOpenTransactions != null);
+
+  /// Opens the transactions of the node under the last pointer position, when it stands for categories.
+  void _onDoubleTap(SankeyLayout layout) {
+    final SanKeyEntry? entry = layout.nodeAt(_pointer)?.entry;
+    if (entry != null && entry.categoryNames.isNotEmpty) {
+      widget.onOpenTransactions?.call(entry);
+    }
+  }
+
+  /// Drills into the node under the last pointer position, when it has subcategories.
+  void _onTap(SankeyLayout layout) {
+    final SanKeyEntry? entry = layout.nodeAt(_pointer)?.entry;
+    if (entry != null && entry.canDrillDown) {
+      widget.onDrillDown?.call(entry);
+    }
   }
 }
 
+/// Paints a computed [SankeyLayout], outlining the [highlighted] node.
 class _SankeyPainter extends CustomPainter {
-  /// Constructor
-  _SankeyPainter({
-    required this.leftEntries,
-    required this.rightEntries,
-    required this.colors,
-    required this.compactView,
-  });
+  /// Creates a painter for [layout].
+  _SankeyPainter({required this.layout, required this.highlighted});
 
-  final bool compactView;
-  final List<SanKeyEntry> leftEntries;
-  final List<SanKeyEntry> rightEntries;
-
-  SankeyColors colors;
-  double columnWidth = 0;
-  double gap = Constants.gapBetweenChannels;
-  double topOfCenters = Constants.gapBetweenChannels * _topCenterGapMultiplier;
+  final SankeyNode? highlighted;
+  final SankeyLayout layout;
 
   @override
   void paint(Canvas canvas, Size size) {
-    columnWidth = size.width / _columnWidthDivisor;
-
-    final double maxWidth = size.width;
-    final double horizontalCenter = maxWidth / 2;
-
-    double verticalStackOfTargets = topOfCenters;
-
-    final double totalIncome = sumValue(leftEntries);
-    final double totalExpense = sumValue(rightEntries).abs();
-
-    final double bestHeightForIncomeBlock = compactView ? _incomeBlockHeightCompact : _incomeBlockHeightRegular;
-
-    final double ratioIncomeToExpense = bestHeightForIncomeBlock / (totalIncome + totalExpense);
-
-    // Box for "Revenue"
-    double lastHeight = ratioIncomeToExpense * totalIncome;
-    lastHeight = max(Block.minBlockHeight, lastHeight);
-    final Block targetRevenues = Block(
-      '${AppL10n.tr(AppTranslationKeys.incomes)}${SharedStrings.lineFeed}${getAmountAsShorthandText(totalIncome)}',
-      ui.Rect.fromLTWH(
-        horizontalCenter - columnWidth,
-        verticalStackOfTargets,
-        columnWidth,
-        lastHeight,
-      ),
-      colors.colorIncome,
-      colors.textColor,
-      TextAlign.center,
-      TextAlign.center,
-    );
-
-    // Box for "Total Expenses"
-    verticalStackOfTargets += gap + lastHeight;
-    lastHeight = ratioIncomeToExpense * totalExpense;
-    lastHeight = max(Block.minBlockHeight, lastHeight);
-    final Block targetExpenses = Block(
-      '${AppL10n.tr(AppTranslationKeys.expenses)}${SharedStrings.lineFeed}-${getAmountAsShorthandText(totalExpense)}',
-      ui.Rect.fromLTWH(
-        horizontalCenter + gap,
-        topOfCenters,
-        columnWidth,
-        lastHeight,
-      ),
-      colors.colorExpense,
-      colors.textColor,
-      TextAlign.center,
-      TextAlign.center,
-    );
-
-    // Left Side - "Source of Incomes"
-    double stackVerticalPosition = 0.0;
-
-    stackVerticalPosition += renderSourcesToTarget(
-      canvas,
-      leftEntries,
-      0,
-      stackVerticalPosition,
-      targetRevenues,
-      colors.colorIncome,
-      colors.textColor,
-    );
-
-    stackVerticalPosition += gap * _stackGapMultiplier;
-
-    // Right Side - "Source of Expenses"
-    stackVerticalPosition += renderSourcesToTarget(
-      canvas,
-      rightEntries,
-      maxWidth - columnWidth,
-      0,
-      targetExpenses,
-      colors.colorExpense,
-      colors.textColor,
-    );
-
-    final double heightProfitFromIncomeSection = targetRevenues.rect.height - targetExpenses.rect.height;
-
-    // Render Channel from "Revenue" to "Expenses"
-    drawChanel(
-      canvas: canvas,
-      // right side of the Revenues Box
-      start: ChannelPoint(
-        targetRevenues.rect.right,
-        targetRevenues.rect.top,
-        targetRevenues.rect.bottom - heightProfitFromIncomeSection,
-      ),
-      // Left side of the Expenses box
-      end: ChannelPoint(
-        targetExpenses.rect.left + _channelNudge,
-        targetExpenses.rect.top,
-        targetExpenses.rect.bottom,
-      ),
-      color: colors.colorExpense,
-    );
-
-    // Render from "Revenues" remaining profit to "Net" box
-    // Box for "Net Profit/Lost"
-    final double netAmount = totalIncome - totalExpense;
-    renderNetProfitOrLost(
-      netAmount,
-      ratioIncomeToExpense,
-      horizontalCenter,
-      targetRevenues,
-      targetExpenses,
-      canvas,
-      heightProfitFromIncomeSection,
-    );
+    for (final SankeyLink link in layout.links) {
+      drawChanel(canvas: canvas, start: link.start, end: link.end, color: link.color);
+    }
+    for (final SankeyNode node in layout.nodes) {
+      canvas.drawRect(node.rect, Paint()..color = node.color);
+      drawTextInRect(canvas, node.label, node.rect, color: layout.colors.textColor, textAlign: TextAlign.center);
+      if (identical(node, highlighted)) {
+        canvas.drawRect(
+          node.rect,
+          Paint()
+            ..color = layout.colors.textColor
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = _highlightStrokeWidth,
+        );
+      }
+    }
   }
 
   @override
@@ -187,162 +167,4 @@ class _SankeyPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SankeyPainter oldDelegate) => true;
-
-  // Box for "Net Profit/Lost"
-  // The box may show on both side
-  // The right when depicting a "Net Profit"
-  // or
-  // The left when depicting a "Net Lost"
-  /// Builds the net profit/loss block positioned left or right of center.
-  Block buildSegmentForNetProfitLost(
-    double netAmount,
-    double ratioIncomeToExpense,
-    double horizontalCenter,
-    Block targetRevenues,
-    Block targetExpenses,
-  ) {
-    final double netBlockHeight = max(Block.minBlockHeight, ratioIncomeToExpense * netAmount.abs());
-
-    String text = SharedStrings.empty;
-
-    late Rect rect;
-    late double netRectLeft;
-    late double netRectTop;
-
-    if (netAmount < 0) {
-      // Net Lost
-      text += AppL10n.tr(AppTranslationKeys.loss) + SharedStrings.lineFeed;
-      netRectLeft = horizontalCenter - (columnWidth + gap);
-      netRectTop = targetRevenues.rect.bottom + gap;
-    } else {
-      // Net Profit
-      text += AppL10n.tr(AppTranslationKeys.profit) + SharedStrings.lineFeed;
-      netRectLeft = horizontalCenter + gap;
-      netRectTop = targetExpenses.rect.bottom + gap;
-    }
-
-    rect = ui.Rect.fromLTWH(netRectLeft, netRectTop, columnWidth, netBlockHeight);
-
-    text += getAmountAsShorthandText(netAmount);
-
-    final Block targetNet = Block(
-      text,
-      rect,
-      colors.colorNet,
-      colors.textColor,
-      TextAlign.center,
-      TextAlign.center,
-    );
-
-    return targetNet;
-  }
-
-  // Box for "Net Profit/Lost"
-  // The box may show on both side
-  // The right when depicting a "Net Profit"
-  // or
-  // The left when depicting a "Net Lost"
-  /// Renders the net profit/loss block and its connecting channels.
-  void renderNetProfitOrLost(
-    double netAmount,
-    double ratioIncomeToExpense,
-    double horizontalCenter,
-    Block targetRevenues,
-    Block targetExpenses,
-    ui.Canvas canvas,
-    double heightProfitFromIncomeSection,
-  ) {
-    final Block targetNet = buildSegmentForNetProfitLost(
-      netAmount,
-      ratioIncomeToExpense,
-      horizontalCenter,
-      targetRevenues,
-      targetExpenses,
-    );
-    targetNet.draw(canvas);
-
-    late ChannelPoint netStart;
-    late ChannelPoint netEnd;
-    if (netAmount < 0) {
-      netStart = ChannelPoint(
-        targetNet.rect.right - 1,
-        targetNet.rect.top,
-        targetNet.rect.bottom,
-      );
-      netEnd = ChannelPoint(
-        targetRevenues.rect.right,
-        targetRevenues.rect.bottom,
-        targetExpenses.rect.bottom,
-      );
-    } else {
-      netStart = ChannelPoint(
-        targetRevenues.rect.right,
-        targetRevenues.rect.bottom - heightProfitFromIncomeSection,
-        targetRevenues.rect.bottom,
-      );
-      netEnd = ChannelPoint(
-        targetNet.rect.left + _channelNudge,
-        targetNet.rect.top,
-        targetNet.rect.bottom,
-      );
-    }
-
-    drawChanel(
-      canvas: canvas,
-      start: netStart,
-      end: netEnd,
-      color: colors.colorNet,
-    );
-  }
-
-  /// Renders a list of source blocks and channels to a target block.
-  double renderSourcesToTarget(
-    ui.Canvas canvas,
-    List<SanKeyEntry> list,
-    double left,
-    double top,
-    Block target,
-    Color color,
-    Color textColor,
-  ) {
-    final double sumOfHeight = sumValue(list);
-
-    final double ratioPriceToHeight = target.rect.height / sumOfHeight.abs();
-
-    double verticalPosition = 0.0;
-
-    final List<Block> blocks = <Block>[];
-
-    // Prepare the sources (Left Side)
-    for (SanKeyEntry element in list) {
-      // Prepare a Left Block
-      final double height = max(
-        Constants.minBlockHeight,
-        element.value.abs() * ratioPriceToHeight,
-      );
-      final double boxTop = top + verticalPosition;
-      final ui.Rect rect = Rect.fromLTWH(left, boxTop, columnWidth, height);
-      final String text = compactView ? shortenLongText(element.name) : element.name;
-      final Block source = Block(
-        '$text: ${getAmountAsShorthandText(element.value)}',
-        rect,
-        color,
-        textColor,
-        TextAlign.center,
-        TextAlign.center,
-      );
-      source.textColor = textColor;
-      blocks.add(source);
-
-      verticalPosition += height + gap;
-    }
-
-    renderSourcesToTargetAsPercentage(canvas, blocks, target);
-
-    // Draw the target box and text last to ensure that its on top
-    target.draw(canvas);
-
-    // how much vertical space was needed to render this
-    return verticalPosition;
-  }
 }
