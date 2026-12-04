@@ -116,6 +116,8 @@ String _buildKeysSource(List<L10nMessage> messages) {
 /// Returns one resolver file: a switch over [messages] that hands unknown keys to the next stage.
 String _buildResolverSource(List<L10nMessage> messages, int chunk, int chunkCount) {
   final bool isLast = chunk == chunkCount - 1;
+  // The last stage passes nothing on, so without placeholders of its own it leaves the values unused
+  final bool usesValues = !isLast || messages.any((L10nMessage message) => message.parameters.isNotEmpty);
   final StringBuffer buffer = StringBuffer()
     ..writeln(_generatedHeader)
     ..writeln();
@@ -131,7 +133,9 @@ String _buildResolverSource(List<L10nMessage> messages, int chunk, int chunkCoun
           ? '/// Resolves translation [key] for AppL10n with placeholder values from [p]; returns [key] when unknown.'
           : '/// Continues [resolveAppL10nKey] for the keys of stage ${chunk + 1}; returns [key] when unknown.',
     )
-    ..writeln('String ${_resolverFunctionName(chunk)}(AppLocalizations l10n, String key, Map<String, String> p) {')
+    ..writeln(
+      'String ${_resolverFunctionName(chunk)}(AppLocalizations l10n, String key, Map<String, String> ${usesValues ? 'p' : '_'}) {',
+    )
     ..writeln('  switch (key) {');
   for (final L10nMessage message in messages) {
     final String call = message.parameters.isEmpty

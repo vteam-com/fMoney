@@ -1,5 +1,7 @@
+import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/shared/domain/account_entity.dart';
+import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/suggestion_severity_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
@@ -15,13 +17,19 @@ class BookkeepingSuggestion {
     required this.subject,
     required this.transactions,
     required this.amount,
+    this.categories = const <Category>[],
     this.pairs = const <Transfer>[],
+    this.suggestedCategory,
+    this.suggestedTypes = const <int, CategoryType>{},
     this.suggestedAccount,
     this.suggestedAccountType = AccountType.asset,
   });
 
   /// Total money involved, as a positive amount.
   final double amount;
+
+  /// For the category rules: the categories to fix.
+  final List<Category> categories;
 
   /// Stable identity of this finding, used to remember that the user dismissed it.
   final String key;
@@ -37,6 +45,12 @@ class BookkeepingSuggestion {
 
   /// What the finding is about: a category branch name, or the two accounts of the transfers.
   final String subject;
+
+  /// For [SuggestionKind.uncategorized]: the category the payee usually has.
+  final Category? suggestedCategory;
+
+  /// For [SuggestionKind.untypedCategory]: the type to give each category, by category id.
+  final Map<int, CategoryType> suggestedTypes;
 
   /// For [SuggestionKind.wealthMovement]: an existing account the transactions likely belong to.
   final Account? suggestedAccount;

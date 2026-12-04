@@ -284,8 +284,63 @@
   "approveCategory": "Approve category",
   "appTitle": "fMoney by VTeam",
   "assets": "Assets",
+  "assistantApplyCategory": "Apply category",
+  "@assistantApplyCategory": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantApplyCategoryQuestion": "Give these {count} transactions the category below. Pick another one if the suggestion is wrong. The changes stay pending until you save.",
+  "@assistantApplyCategoryQuestion": {
+    "description": "Bookkeeping suggestions",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantApplyFixQuestion": "{fix}: {count} items will change. The changes stay pending until you save.",
+  "@assistantApplyFixQuestion": {
+    "description": "Bookkeeping suggestions",
+    "placeholders": {
+      "fix": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantAttachToParent": "Attach to parent",
+  "@assistantAttachToParent": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantCategoriesTab": "Categories ({count})",
+  "@assistantCategoriesTab": {
+    "description": "Bookkeeping suggestions",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantCategoryTransactionCount": "{count} transactions",
+  "@assistantCategoryTransactionCount": {
+    "description": "Bookkeeping suggestions",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "assistantChatTab": "Chat",
   "@assistantChatTab": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantDanglingTransferExplanation": "Each points to a transfer that no longer exists, or that points elsewhere, so the two accounts no longer agree. Making them regular transactions keeps their amounts; you can then categorize them, or link them again.",
+  "@assistantDanglingTransferExplanation": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantDanglingTransferSummary": "Transfers missing their other half",
+  "@assistantDanglingTransferSummary": {
     "description": "Bookkeeping suggestions"
   },
   "assistantDismiss": "Dismiss",
@@ -304,6 +359,10 @@
         "type": "String"
       }
     }
+  },
+  "assistantMakeRegular": "Make regular transactions",
+  "@assistantMakeRegular": {
+    "description": "Bookkeeping suggestions"
   },
   "assistantMoreRows": "And {count} more",
   "@assistantMoreRows": {
@@ -339,50 +398,62 @@
   "@assistantNoSuggestions": {
     "description": "Bookkeeping suggestions"
   },
+  "assistantParentlessCategoryExplanation": "Their names say where they belong, for example House:Bills, but they have no parent, so reports count each as a separate top-level category. Attaching them creates any missing parent.",
+  "@assistantParentlessCategoryExplanation": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantParentlessCategorySummary": "Categories not attached to their parent",
+  "@assistantParentlessCategorySummary": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantSetTypes": "Set the suggested types",
+  "@assistantSetTypes": {
+    "description": "Bookkeeping suggestions"
+  },
   "assistantSuggestionsIntro": "The Assistant checks your bookkeeping for things that distort your reports. Fixes are pending changes: nothing is saved until you save.",
   "@assistantSuggestionsIntro": {
     "description": "Bookkeeping suggestions"
   },
-  "assistantSuggestionsTab": "Suggestions ({count})",
-  "@assistantSuggestionsTab": {
+  "assistantTransfersTab": "Transfers ({count})",
+  "@assistantTransfersTab": {
     "description": "Bookkeeping suggestions",
     "placeholders": {
       "count": {
         "type": "String"
       }
     }
+  },
+  "assistantUncategorizedExplanation": "These transactions have no category, but their payee usually has this one. Uncategorized money is missing from your reports by category and from your budget.",
+  "@assistantUncategorizedExplanation": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantUncategorizedSummary": "Uncategorized transactions whose payee usually has this category",
+  "@assistantUncategorizedSummary": {
+    "description": "Bookkeeping suggestions"
   },
   "assistantUnlinkedTransferExplanation": "The same amount leaves one account and arrives in the other within a few days, recorded as two separate transactions. Linked as one transfer, it stays out of your income and expenses.",
   "@assistantUnlinkedTransferExplanation": {
     "description": "Bookkeeping suggestions"
   },
-  "assistantUnlinkedTransferTitle": "{subject}: {count} pairs look like one transfer recorded twice",
-  "@assistantUnlinkedTransferTitle": {
-    "description": "Bookkeeping suggestions",
-    "placeholders": {
-      "subject": {
-        "type": "String"
-      },
-      "count": {
-        "type": "String"
-      }
-    }
+  "assistantUnlinkedTransferSummary": "Pairs that look like one transfer recorded twice",
+  "@assistantUnlinkedTransferSummary": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantUntypedCategoryExplanation": "Transactions in these categories are left out of income and expense totals and budgets. The suggested type comes from the parent category, or else from whether the money mostly comes in or goes out.",
+  "@assistantUntypedCategoryExplanation": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantUntypedCategorySummary": "Categories that are neither income nor expense",
+  "@assistantUntypedCategorySummary": {
+    "description": "Bookkeeping suggestions"
   },
   "assistantWealthMovementExplanation": "Buying or selling a house, a car or investments, or borrowing and repaying a loan, moves wealth between what you own and what you owe; it is not income or spending. Recorded in income and expense categories it inflates both and hides your real cash flow. Record these as transfers to an asset or loan account.",
   "@assistantWealthMovementExplanation": {
     "description": "Bookkeeping suggestions"
   },
-  "assistantWealthMovementTitle": "{subject}: {count} large amounts look like buying, selling or borrowing",
-  "@assistantWealthMovementTitle": {
-    "description": "Bookkeeping suggestions",
-    "placeholders": {
-      "subject": {
-        "type": "String"
-      },
-      "count": {
-        "type": "String"
-      }
-    }
+  "assistantWealthMovementSummary": "Large amounts that look like buying, selling or borrowing",
+  "@assistantWealthMovementSummary": {
+    "description": "Bookkeeping suggestions"
   },
   "availableOn": "Available on",
   "averageCost": "Average cost",

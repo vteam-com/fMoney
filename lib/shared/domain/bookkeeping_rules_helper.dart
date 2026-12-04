@@ -39,7 +39,14 @@ List<BookkeepingSuggestion> findBookkeepingSuggestions() {
     for (final BookkeepingSuggestion s in transfers)
       for (final Transaction t in s.transactions) t.uniqueId,
   };
-  return <BookkeepingSuggestion>[...findWealthMovements(live, excludedIds: pairedIds), ...transfers]..sort(
+  return <BookkeepingSuggestion>[
+    ...findWealthMovements(live, excludedIds: pairedIds),
+    ...transfers,
+    ...findUncategorizedWithKnownCategory(live, excludedIds: pairedIds),
+    ...findParentlessCategories(live),
+    ...findUntypedCategories(live),
+    ...findDanglingTransfers(),
+  ]..sort(
     (BookkeepingSuggestion a, BookkeepingSuggestion b) =>
         a.severity != b.severity ? a.severity.index.compareTo(b.severity.index) : b.amount.compareTo(a.amount),
   );
@@ -101,6 +108,143 @@ List<BookkeepingSuggestion> findUnlinkedTransfers(List<Transaction> live) {
   ];
 }
 
+/// Finds the uncategorized [live] transactions whose payee usually has a category, grouped by that category.
+/// Transactions in [excludedIds] are skipped.
+List<BookkeepingSuggestion> findUncategorizedWithKnownCategory(
+  List<Transaction> live, {
+  Set<int> excludedIds = const <int>{},
+}) {
+  final Map<int, List<Transaction>> byCategory = <int, List<Transaction>>{};
+  for (final Transaction t in live) {
+    if (!t.isTransfer &&
+        !t.isSplit &&
+        !excludedIds.contains(t.uniqueId) &&
+        t.fieldCategoryId.value == _unsetId &&
+        t.possibleMatchingCategoryId != _unsetId) {
+      (byCategory[t.possibleMatchingCategoryId] ??= <Transaction>[]).add(t);
+    }
+  }
+  return <BookkeepingSuggestion>[
+    for (final MapEntry<int, List<Transaction>> group in byCategory.entries)
+      if (Data().categories.get(group.key) case final Category category)
+        BookkeepingSuggestion(
+          kind: SuggestionKind.uncategorized,
+          severity: SuggestionSeverity.suggestion,
+          key: _keyOf(SuggestionKind.uncategorized, group.value),
+          subject: category.fieldName.value,
+          transactions: _byDate(group.value),
+          amount: _sumAbs(group.value),
+          suggestedCategory: category,
+        ),
+  ];
+}
+
+/// Finds the top-level categories named with a full path, such as `House:Bills`, which reports then count as
+/// separate top-level categories; the [live] transactions using them come along for review.
+List<BookkeepingSuggestion> findParentlessCategories(List<Transaction> live) {
+  final List<Category> parentless = Data().categories
+      .iterableList()
+      .where((Category c) => c.fieldParentId.value == _unsetId && c.fieldName.value.contains(_pathSeparator))
+      .toList();
+  return _categoriesFinding(SuggestionKind.parentlessCategory, SuggestionSeverity.suggestion, parentless, live);
+}
+
+/// Finds the categories typed neither income nor expense that [live] transactions use, which income and expense
+/// reports leave out. Each gets the type of its parent, or else income when its money mostly comes in.
+List<BookkeepingSuggestion> findUntypedCategories(List<Transaction> live) {
+  final Map<int, double> netByCategory = <int, double>{};
+  for (final Transaction t in live) {
+    final Category? category = t.category;
+    if (!t.isTransfer &&
+        !t.isSplit &&
+        category != null &&
+        category.fieldType.value == CategoryType.none &&
+        !Data().categories.isSplitCategoryId(category.uniqueId)) {
+      netByCategory[category.uniqueId] = (netByCategory[category.uniqueId] ?? _zero) + _amountOf(t);
+    }
+  }
+  final List<Category> untyped = <Category>[
+    for (final int id in netByCategory.keys)
+      if (Data().categories.get(id) case final Category category) category,
+  ];
+  final Map<int, CategoryType> types = <int, CategoryType>{
+    for (final Category category in untyped)
+      category.uniqueId: switch (category.parentCategory?.fieldType.value) {
+        final CategoryType parentType? when parentType != CategoryType.none => parentType,
+        _ => netByCategory[category.uniqueId]! > _zero ? CategoryType.income : CategoryType.expense,
+      },
+  };
+  return _categoriesFinding(SuggestionKind.untypedCategory, SuggestionSeverity.warning, untyped, live, types: types);
+}
+
+/// Finds the transfers whose other side is missing or points elsewhere.
+List<BookkeepingSuggestion> findDanglingTransfers() {
+  final List<Transaction> dangling = _byDate(Data().getDanglingTransfers().toList());
+  if (dangling.isEmpty) {
+    return <BookkeepingSuggestion>[];
+  }
+  return <BookkeepingSuggestion>[
+    BookkeepingSuggestion(
+      kind: SuggestionKind.danglingTransfer,
+      severity: SuggestionSeverity.warning,
+      key: _keyOf(SuggestionKind.danglingTransfer, dangling),
+      subject: '',
+      transactions: dangling,
+      amount: _sumAbs(dangling),
+    ),
+  ];
+}
+
+/// Gives each of [transactions] [category], as pending edits; nothing is saved.
+void applyCategory(List<Transaction> transactions, Category category) {
+  for (final Transaction t in transactions) {
+    t.stashValueBeforeEditing();
+    t.fieldCategoryId.value = category.uniqueId;
+    t.possibleMatchingCategoryId = _unsetId;
+    Data().notifyMutationChanged(mutation: MutationType.changed, moneyObject: t, recalculateBalances: false);
+  }
+  Data().updateAll();
+}
+
+/// Attaches each of [categories] under the parent its full name names, creating missing parents with its type,
+/// as pending edits; nothing is saved.
+void attachToParents(List<Category> categories) {
+  for (final Category category in categories) {
+    final List<String> path = category.fieldName.value.split(_pathSeparator);
+    final Category parent = Data().categories.ensureAncestorExist(
+      name: path.take(path.length - 1).join(_pathSeparator),
+      overrideTypeOfParent: category.fieldType.value,
+    );
+    Data().categories.reparentCategory(category, parent);
+    Data().notifyMutationChanged(mutation: MutationType.changed, moneyObject: category, recalculateBalances: false);
+  }
+  Data().updateAll();
+}
+
+/// Gives each of [categories] its type from [types], keyed by category id, as pending edits; nothing is saved.
+void applyCategoryTypes(List<Category> categories, Map<int, CategoryType> types) {
+  for (final Category category in categories) {
+    final CategoryType? type = types[category.uniqueId];
+    if (type != null) {
+      category.stashValueBeforeEditing();
+      category.fieldType.value = type;
+      Data().notifyMutationChanged(mutation: MutationType.changed, moneyObject: category, recalculateBalances: false);
+    }
+  }
+  Data().updateAll();
+}
+
+/// Turns each of [transactions] from a broken transfer into a regular transaction, keeping its amount, as pending
+/// edits; nothing is saved.
+void makeRegularTransactions(List<Transaction> transactions) {
+  for (final Transaction t in transactions) {
+    t.stashValueBeforeEditing();
+    Data().unlinkTransfer(t);
+    Data().notifyMutationChanged(mutation: MutationType.changed, moneyObject: t, recalculateBalances: false);
+  }
+  Data().updateAll();
+}
+
 /// Turns each of [transactions] into a transfer to [account], as pending edits; nothing is saved.
 void moveTransactionsToAccount(List<Transaction> transactions, Account account) {
   for (final Transaction t in transactions) {
@@ -133,6 +277,38 @@ Account addAccountForSuggestion({required String name, required AccountType type
   return Data().accounts.addNewAccount(name)
     ..fieldType.value = type
     ..fieldCurrency.value = currency;
+}
+
+/// Builds one finding of [kind] for [categories], with the [live] transactions using them; none when empty.
+List<BookkeepingSuggestion> _categoriesFinding(
+  SuggestionKind kind,
+  SuggestionSeverity severity,
+  List<Category> categories,
+  List<Transaction> live, {
+  Map<int, CategoryType> types = const <int, CategoryType>{},
+}) {
+  if (categories.isEmpty) {
+    return <BookkeepingSuggestion>[];
+  }
+  final Set<int> ids = categories.map((Category c) => c.uniqueId).toSet();
+  final List<Transaction> transactions = _byDate(
+    live.where((Transaction t) => ids.contains(t.fieldCategoryId.value)).toList(),
+  );
+  // The key follows the categories, which stay the same while their transactions come and go
+  final List<int> sortedIds = ids.toList()..sort();
+  final int hash = sortedIds.fold(_hashSeed, (int h, int id) => (h * _hashMultiplier + id) & _hashMask);
+  return <BookkeepingSuggestion>[
+    BookkeepingSuggestion(
+      kind: kind,
+      severity: severity,
+      key: '${kind.name}$_keySeparator${ids.length}$_keySeparator$hash',
+      subject: '',
+      transactions: transactions,
+      amount: _sumAbs(transactions),
+      categories: categories..sort((Category a, Category b) => a.fieldName.value.compareTo(b.fieldName.value)),
+      suggestedTypes: types,
+    ),
+  ];
 }
 
 /// Builds the wealth-movement finding for the category branch [branch] from its large [transactions].

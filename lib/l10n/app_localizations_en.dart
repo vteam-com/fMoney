@@ -334,7 +334,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets => 'Assets';
 
   @override
+  String get assistantApplyCategory => 'Apply category';
+
+  @override
+  String assistantApplyCategoryQuestion(String count) {
+    return 'Give these $count transactions the category below. Pick another one if the suggestion is wrong. The changes stay pending until you save.';
+  }
+
+  @override
+  String assistantApplyFixQuestion(String fix, String count) {
+    return '$fix: $count items will change. The changes stay pending until you save.';
+  }
+
+  @override
+  String get assistantAttachToParent => 'Attach to parent';
+
+  @override
+  String assistantCategoriesTab(String count) {
+    return 'Categories ($count)';
+  }
+
+  @override
+  String assistantCategoryTransactionCount(String count) {
+    return '$count transactions';
+  }
+
+  @override
   String get assistantChatTab => 'Chat';
+
+  @override
+  String get assistantDanglingTransferExplanation =>
+      'Each points to a transfer that no longer exists, or that points elsewhere, so the two accounts no longer agree. Making them regular transactions keeps their amounts; you can then categorize them, or link them again.';
+
+  @override
+  String get assistantDanglingTransferSummary => 'Transfers missing their other half';
 
   @override
   String get assistantDismiss => 'Dismiss';
@@ -346,6 +379,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String assistantLinkAsTransfersQuestion(String count) {
     return 'Link these $count pairs as transfers? The changes stay pending until you save.';
   }
+
+  @override
+  String get assistantMakeRegular => 'Make regular transactions';
 
   @override
   String assistantMoreRows(String count) {
@@ -370,31 +406,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantNoSuggestions => 'No suggestions: your bookkeeping looks tidy.';
 
   @override
+  String get assistantParentlessCategoryExplanation =>
+      'Their names say where they belong, for example House:Bills, but they have no parent, so reports count each as a separate top-level category. Attaching them creates any missing parent.';
+
+  @override
+  String get assistantParentlessCategorySummary => 'Categories not attached to their parent';
+
+  @override
+  String get assistantSetTypes => 'Set the suggested types';
+
+  @override
   String get assistantSuggestionsIntro =>
       'The Assistant checks your bookkeeping for things that distort your reports. Fixes are pending changes: nothing is saved until you save.';
 
   @override
-  String assistantSuggestionsTab(String count) {
-    return 'Suggestions ($count)';
+  String assistantTransfersTab(String count) {
+    return 'Transfers ($count)';
   }
+
+  @override
+  String get assistantUncategorizedExplanation =>
+      'These transactions have no category, but their payee usually has this one. Uncategorized money is missing from your reports by category and from your budget.';
+
+  @override
+  String get assistantUncategorizedSummary => 'Uncategorized transactions whose payee usually has this category';
 
   @override
   String get assistantUnlinkedTransferExplanation =>
       'The same amount leaves one account and arrives in the other within a few days, recorded as two separate transactions. Linked as one transfer, it stays out of your income and expenses.';
 
   @override
-  String assistantUnlinkedTransferTitle(String subject, String count) {
-    return '$subject: $count pairs look like one transfer recorded twice';
-  }
+  String get assistantUnlinkedTransferSummary => 'Pairs that look like one transfer recorded twice';
+
+  @override
+  String get assistantUntypedCategoryExplanation =>
+      'Transactions in these categories are left out of income and expense totals and budgets. The suggested type comes from the parent category, or else from whether the money mostly comes in or goes out.';
+
+  @override
+  String get assistantUntypedCategorySummary => 'Categories that are neither income nor expense';
 
   @override
   String get assistantWealthMovementExplanation =>
       'Buying or selling a house, a car or investments, or borrowing and repaying a loan, moves wealth between what you own and what you owe; it is not income or spending. Recorded in income and expense categories it inflates both and hides your real cash flow. Record these as transfers to an asset or loan account.';
 
   @override
-  String assistantWealthMovementTitle(String subject, String count) {
-    return '$subject: $count large amounts look like buying, selling or borrowing';
-  }
+  String get assistantWealthMovementSummary => 'Large amounts that look like buying, selling or borrowing';
 
   @override
   String get availableOn => 'Available on';

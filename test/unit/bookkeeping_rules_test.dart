@@ -156,4 +156,82 @@ void main() {
     add(checking, house, -200000, DateTime(2024, 9, 10));
     expect(findBookkeepingSuggestions().single.key, isNot(key));
   });
+
+  test('suggests the usual category of the payee for uncategorized transactions, and applies it', () {
+    final Account checking = account('Checking');
+    final Category food = category('Food', CategoryType.expense);
+    createTestTransaction(checking, 'Grocer', category: food).fieldAmount.value.setAmount(-50);
+    final Transaction uncategorized = createTestTransaction(checking, 'Grocer')..fieldAmount.value.setAmount(-40);
+    Data().updateAll();
+
+    final BookkeepingSuggestion suggestion = findBookkeepingSuggestions().single;
+    expect(suggestion.kind, SuggestionKind.uncategorized);
+    expect(suggestion.subject, 'Food');
+    expect(suggestion.transactions, <Transaction>[uncategorized]);
+
+    applyCategory(suggestion.transactions, suggestion.suggestedCategory!);
+    expect(uncategorized.fieldCategoryId.value, food.uniqueId);
+    expect(findBookkeepingSuggestions(), isEmpty);
+  });
+
+  test('attaches a category named with a full path to its parent, creating the parent', () {
+    final Account checking = account('Checking');
+    final Category bills = Data().categories.appendNewMoneyObject(
+      Category(id: -1, name: 'House:Bills', type: CategoryType.expense),
+      fireNotification: false,
+    ) as Category;
+    add(checking, bills, -80, DateTime(2024, 2));
+
+    final BookkeepingSuggestion suggestion = findBookkeepingSuggestions().single;
+    expect(suggestion.kind, SuggestionKind.parentlessCategory);
+    expect(suggestion.categories, <Category>[bills]);
+
+    attachToParents(suggestion.categories);
+    final Category house = Data().categories.getByName('House')!;
+    expect(bills.fieldParentId.value, house.uniqueId);
+    expect(bills.fieldName.value, 'House:Bills');
+    expect(house.fieldType.value, CategoryType.expense);
+    expect(findBookkeepingSuggestions(), isEmpty);
+  });
+
+  test('types untyped categories from their parent, or from where their money goes', () {
+    final Account checking = account('Checking');
+    final Category misc = category('Misc', CategoryType.none);
+    final Category car = category('Car', CategoryType.expense);
+    final Category wash = Data().categories.addNewCategory(
+      name: 'Wash',
+      type: CategoryType.none,
+      parentId: car.uniqueId,
+    );
+    add(checking, misc, 100, DateTime(2024, 2));
+    add(checking, misc, -30, DateTime(2024, 3));
+    add(checking, wash, 20, DateTime(2024, 4));
+
+    final BookkeepingSuggestion suggestion = findBookkeepingSuggestions().single;
+    expect(suggestion.kind, SuggestionKind.untypedCategory);
+    expect(suggestion.severity, SuggestionSeverity.warning);
+    expect(suggestion.suggestedTypes, <int, CategoryType>{
+      misc.uniqueId: CategoryType.income,
+      wash.uniqueId: CategoryType.expense,
+    });
+
+    applyCategoryTypes(suggestion.categories, suggestion.suggestedTypes);
+    expect(misc.fieldType.value, CategoryType.income);
+    expect(wash.fieldType.value, CategoryType.expense);
+    expect(findBookkeepingSuggestions(), isEmpty);
+  });
+
+  test('turns a transfer whose other side is missing into a regular transaction', () {
+    final Account checking = account('Checking');
+    final Transaction broken = add(checking, null, -75, DateTime(2024, 5))..fieldTransfer.value = 9999;
+
+    final BookkeepingSuggestion suggestion = findBookkeepingSuggestions().single;
+    expect(suggestion.kind, SuggestionKind.danglingTransfer);
+    expect(suggestion.transactions, <Transaction>[broken]);
+
+    makeRegularTransactions(suggestion.transactions);
+    expect(broken.isTransfer, isFalse);
+    expect(broken.fieldAmount.value.asDouble(), -75);
+    expect(findBookkeepingSuggestions(), isEmpty);
+  });
 }

@@ -4,22 +4,28 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
+import 'package:money/shared/domain/suggestion_group_model.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_advisor_service.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_suggestion_card.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 
-/// Lists the bookkeeping suggestions for the open data; works without any AI model.
+/// Lists the bookkeeping suggestions of one [group] for the open data; works without any AI model.
 class BookkeepingSuggestionsPanel extends StatelessWidget {
-  /// Creates the panel.
-  const BookkeepingSuggestionsPanel({super.key});
+  /// Creates the panel listing the suggestions of [group].
+  const BookkeepingSuggestionsPanel({super.key, required this.group});
+
+  /// Group of suggestions listed.
+  final SuggestionGroup group;
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Listenable.merge(<Listenable>[DataAccess.trackMutations, BookkeepingAdvisor.instance]),
       builder: (BuildContext context, Widget? _) {
-        final List<BookkeepingSuggestion> suggestions = BookkeepingAdvisor.instance.suggestions;
+        final List<BookkeepingSuggestion> suggestions = BookkeepingAdvisor.instance.suggestions
+            .where((BookkeepingSuggestion s) => s.kind.group == group)
+            .toList();
         if (suggestions.isEmpty) {
           return CenterMessage(message: AppL10n.tr(AppTranslationKeys.assistantNoSuggestions));
         }

@@ -334,7 +334,40 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assets => 'Activos';
 
   @override
+  String get assistantApplyCategory => 'Aplicar categoría';
+
+  @override
+  String assistantApplyCategoryQuestion(String count) {
+    return 'Dar a estas $count transacciones la categoría de abajo. Elija otra si la sugerencia es incorrecta. Los cambios quedan pendientes hasta que guarde.';
+  }
+
+  @override
+  String assistantApplyFixQuestion(String fix, String count) {
+    return '$fix: se modificarán $count elementos. Los cambios quedan pendientes hasta que guarde.';
+  }
+
+  @override
+  String get assistantAttachToParent => 'Adjuntar al padre';
+
+  @override
+  String assistantCategoriesTab(String count) {
+    return 'Categorías ($count)';
+  }
+
+  @override
+  String assistantCategoryTransactionCount(String count) {
+    return '$count movimientos';
+  }
+
+  @override
   String get assistantChatTab => 'Conversación';
+
+  @override
+  String get assistantDanglingTransferExplanation =>
+      'Cada una apunta a una transferencia que ya no existe, o que apunta a otra parte, así que las dos cuentas ya no coinciden. Convertirlas en transacciones normales conserva sus importes; después puede categorizarlas o vincularlas de nuevo.';
+
+  @override
+  String get assistantDanglingTransferSummary => 'Transferencias a las que les falta su otra mitad';
 
   @override
   String get assistantDismiss => 'Descartar';
@@ -346,6 +379,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String assistantLinkAsTransfersQuestion(String count) {
     return '¿Vincular estos $count pares como transferencias? Los cambios quedan pendientes hasta que guarde.';
   }
+
+  @override
+  String get assistantMakeRegular => 'Convertir en transacciones normales';
 
   @override
   String assistantMoreRows(String count) {
@@ -370,31 +406,52 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assistantNoSuggestions => 'Sin sugerencias: su contabilidad se ve ordenada.';
 
   @override
+  String get assistantParentlessCategoryExplanation =>
+      'Sus nombres indican dónde van, por ejemplo Casa:Facturas, pero no tienen padre, así que los informes cuentan cada una como categoría principal aparte. Adjuntarlas crea cualquier padre que falte.';
+
+  @override
+  String get assistantParentlessCategorySummary => 'Categorías no adjuntas a su padre';
+
+  @override
+  String get assistantSetTypes => 'Aplicar los tipos sugeridos';
+
+  @override
   String get assistantSuggestionsIntro =>
       'El Asistente revisa su contabilidad en busca de lo que distorsiona sus informes. Las correcciones son cambios pendientes: nada se guarda hasta que usted guarde.';
 
   @override
-  String assistantSuggestionsTab(String count) {
-    return 'Sugerencias ($count)';
+  String assistantTransfersTab(String count) {
+    return 'Transferencias ($count)';
   }
+
+  @override
+  String get assistantUncategorizedExplanation =>
+      'Estas transacciones no tienen categoría, pero su beneficiario suele tener esta. El dinero sin categoría falta en sus informes por categoría y en su presupuesto.';
+
+  @override
+  String get assistantUncategorizedSummary =>
+      'Transacciones sin categoría cuyo beneficiario suele tener esta categoría';
 
   @override
   String get assistantUnlinkedTransferExplanation =>
       'El mismo importe sale de una cuenta y llega a la otra en pocos días, registrado como dos transacciones separadas. Vinculado como una sola transferencia, queda fuera de sus ingresos y gastos.';
 
   @override
-  String assistantUnlinkedTransferTitle(String subject, String count) {
-    return '$subject: $count pares parecen una transferencia registrada dos veces';
-  }
+  String get assistantUnlinkedTransferSummary => 'Pares que parecen una transferencia registrada dos veces';
+
+  @override
+  String get assistantUntypedCategoryExplanation =>
+      'Las transacciones de estas categorías quedan fuera de los totales de ingresos y gastos y de los presupuestos. El tipo sugerido viene de la categoría padre, o si no, de si el dinero sobre todo entra o sale.';
+
+  @override
+  String get assistantUntypedCategorySummary => 'Categorías que no son ni ingreso ni gasto';
 
   @override
   String get assistantWealthMovementExplanation =>
       'Comprar o vender una casa, un coche o inversiones, o pedir y devolver un préstamo, mueve patrimonio entre lo que posee y lo que debe; no es ingreso ni gasto. Registrado en categorías de ingresos y gastos, infla ambos y oculta su flujo de caja real. Regístrelos como transferencias a una cuenta de activo o de préstamo.';
 
   @override
-  String assistantWealthMovementTitle(String subject, String count) {
-    return '$subject: $count importes grandes parecen una compra, una venta o un préstamo';
-  }
+  String get assistantWealthMovementSummary => 'Importes grandes que parecen una compra, una venta o un préstamo';
 
   @override
   String get availableOn => 'Disponible en';

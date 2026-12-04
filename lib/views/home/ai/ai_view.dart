@@ -16,7 +16,9 @@ import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/scroll_end_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
+import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/suggestion_group_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/views/home/ai/ai_change_confirm_dialog.dart';
 import 'package:money/views/home/ai/ai_chat_message_widget.dart';
@@ -58,11 +60,14 @@ final String _aiPromptDraftPreferenceKey = ViewId.viewAI.getViewPreferenceId(set
 final String _aiAllAccountsSelectedPreferenceKey = ViewId.viewAI.getViewPreferenceId('aiAllAccountsSelected');
 final String _aiSelectedAccountIdsPreferenceKey = ViewId.viewAI.getViewPreferenceId('aiSelectedAccountIds');
 
-/// Segment of the mode selector showing the bookkeeping suggestions.
-const int _suggestionsMode = 0;
+/// Segment of the mode selector showing the chat; the suggestion groups use their index.
+final int _chatMode = SuggestionGroup.values.length;
 
-/// Segment of the mode selector showing the chat.
-const int _chatMode = 1;
+/// Translation key of the segment caption of each suggestion group.
+const Map<SuggestionGroup, String> _groupCaptionKeys = <SuggestionGroup, String>{
+  SuggestionGroup.transfers: AppTranslationKeys.assistantTransfersTab,
+  SuggestionGroup.categories: AppTranslationKeys.assistantCategoriesTab,
+};
 
 /// ViewAI - AI-Powered Financial Assistant
 ///
@@ -99,8 +104,8 @@ class ViewAI extends ViewWidget {
 /// This class manages complex async operations while maintaining UI responsiveness.
 /// All financial data interactions prioritize user privacy through anonymization.
 class _ViewAIState extends ViewWidgetState<ViewAI> {
-  /// True to show the bookkeeping suggestions, false for the chat; opens on the suggestions when some are waiting.
-  bool _showSuggestions = BookkeepingAdvisor.instance.suggestions.isNotEmpty;
+  /// Suggestion group shown, or null for the chat; opens on the group of the most important suggestion waiting.
+  SuggestionGroup? _group = BookkeepingAdvisor.instance.suggestions.firstOrNull?.kind.group;
 
   /// Whether Ollama AI service is installed on the system.
   bool _isOllamaInstalled = false;
@@ -303,32 +308,47 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
           padding: const EdgeInsets.all(SizeForPadding.normal),
           child: Align(alignment: Alignment.centerLeft, child: _buildModeSelector()),
         ),
-        Expanded(child: _showSuggestions ? const BookkeepingSuggestionsPanel() : _buildChatContent()),
+        Expanded(
+          child: switch (_group) {
+            final SuggestionGroup group => BookkeepingSuggestionsPanel(
+              key: ValueKey<SuggestionGroup>(group),
+              group: group,
+            ),
+            null => _buildChatContent(),
+          },
+        ),
       ],
     );
   }
 
-  /// Builds the Suggestions / Chat selector; the Suggestions caption counts the suggestions waiting.
+  /// Builds the selector of the suggestion groups and the chat; each group caption counts its suggestions waiting.
   Widget _buildModeSelector() {
     return ListenableBuilder(
       listenable: Listenable.merge(<Listenable>[DataAccess.trackMutations, BookkeepingAdvisor.instance]),
-      builder: (BuildContext context, Widget? _) => mySegmentSelector(
-        context: context,
-        segments: <ButtonSegment<int>>[
-          ButtonSegment<int>(
-            value: _suggestionsMode,
-            label: Text(
-              AppL10n.tr(
-                AppTranslationKeys.assistantSuggestionsTab,
-                params: <String, String>{'count': '${BookkeepingAdvisor.instance.suggestions.length}'},
+      builder: (BuildContext context, Widget? _) {
+        final List<BookkeepingSuggestion> suggestions = BookkeepingAdvisor.instance.suggestions;
+        return mySegmentSelector(
+          context: context,
+          segments: <ButtonSegment<int>>[
+            for (final SuggestionGroup group in SuggestionGroup.values)
+              ButtonSegment<int>(
+                value: group.index,
+                label: Text(
+                  AppL10n.tr(
+                    _groupCaptionKeys[group]!,
+                    params: <String, String>{
+                      'count': '${suggestions.where((BookkeepingSuggestion s) => s.kind.group == group).length}',
+                    },
+                  ),
+                ),
               ),
-            ),
-          ),
-          ButtonSegment<int>(value: _chatMode, label: Text(AppL10n.tr(AppTranslationKeys.assistantChatTab))),
-        ],
-        selectedId: _showSuggestions ? _suggestionsMode : _chatMode,
-        onSelectionChanged: (int mode) => setState(() => _showSuggestions = mode == _suggestionsMode),
-      ),
+            ButtonSegment<int>(value: _chatMode, label: Text(AppL10n.tr(AppTranslationKeys.assistantChatTab))),
+          ],
+          selectedId: _group?.index ?? _chatMode,
+          onSelectionChanged: (int mode) =>
+              setState(() => _group = mode == _chatMode ? null : SuggestionGroup.values[mode]),
+        );
+      },
     );
   }
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
@@ -9,126 +10,307 @@ import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
+import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/suggestion_severity_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/shared/presentation/entity_widgets/category_widgets_helper.dart';
 import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_advisor_service.dart';
+import 'package:money/views/home/ai/suggestions/bookkeeping_apply_category_dialog.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_move_to_account_dialog.dart';
 import 'package:money/widgets/dialogs/confirmation_dialog.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/state/preferences_controller.dart';
 
 const int _maxRows = 20;
 const String _detailSeparator = ' · ';
+const String _typeArrow = ' → ';
+const double _sidePadding = 16;
 
-/// One bookkeeping suggestion: what looks wrong and why, the transactions involved, a fix and a way to dismiss it.
-class BookkeepingSuggestionCard extends StatelessWidget {
+const double _arrowSize = 24;
+const double _arrowGap = 8;
+const double _halfTurn = 0.5;
+
+/// Width of the count chip, the same on every card so the subjects line up.
+const double _countChipWidth = 64;
+const double _countChipVerticalPadding = 2;
+
+/// Translation keys of the summary, the explanation and the fix caption of each kind of suggestion.
+const Map<SuggestionKind, ({String summary, String explanation, String fix})> _textKeys =
+    <SuggestionKind, ({String summary, String explanation, String fix})>{
+      SuggestionKind.wealthMovement: (
+        summary: AppTranslationKeys.assistantWealthMovementSummary,
+        explanation: AppTranslationKeys.assistantWealthMovementExplanation,
+        fix: AppTranslationKeys.assistantMoveToAccount,
+      ),
+      SuggestionKind.unlinkedTransfer: (
+        summary: AppTranslationKeys.assistantUnlinkedTransferSummary,
+        explanation: AppTranslationKeys.assistantUnlinkedTransferExplanation,
+        fix: AppTranslationKeys.assistantLinkAsTransfers,
+      ),
+      SuggestionKind.uncategorized: (
+        summary: AppTranslationKeys.assistantUncategorizedSummary,
+        explanation: AppTranslationKeys.assistantUncategorizedExplanation,
+        fix: AppTranslationKeys.assistantApplyCategory,
+      ),
+      SuggestionKind.parentlessCategory: (
+        summary: AppTranslationKeys.assistantParentlessCategorySummary,
+        explanation: AppTranslationKeys.assistantParentlessCategoryExplanation,
+        fix: AppTranslationKeys.assistantAttachToParent,
+      ),
+      SuggestionKind.untypedCategory: (
+        summary: AppTranslationKeys.assistantUntypedCategorySummary,
+        explanation: AppTranslationKeys.assistantUntypedCategoryExplanation,
+        fix: AppTranslationKeys.assistantSetTypes,
+      ),
+      SuggestionKind.danglingTransfer: (
+        summary: AppTranslationKeys.assistantDanglingTransferSummary,
+        explanation: AppTranslationKeys.assistantDanglingTransferExplanation,
+        fix: AppTranslationKeys.assistantMakeRegular,
+      ),
+    };
+
+/// One bookkeeping suggestion: what looks wrong and why, the transactions or categories involved, a fix and a way
+/// to dismiss it.
+class BookkeepingSuggestionCard extends StatefulWidget {
   /// Creates the card for [suggestion].
   const BookkeepingSuggestionCard({super.key, required this.suggestion});
 
   /// What the card shows.
   final BookkeepingSuggestion suggestion;
+
+  @override
+  State<BookkeepingSuggestionCard> createState() => _BookkeepingSuggestionCardState();
+}
+
+class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
+  /// Opens and closes the card; its arrow follows it.
+  final ExpansibleController _expansion = ExpansibleController();
+  @override
+  void dispose() {
+    _expansion.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = getColorTheme(context);
     final bool isWarning = suggestion.severity == SuggestionSeverity.warning;
-    final int hiddenRows = suggestion.transactions.length - _maxRows;
+    final bool showsCategories = suggestion.categories.isNotEmpty;
+    final int hiddenRows = (showsCategories ? suggestion.categories : suggestion.transactions).length - _maxRows;
     return Card(
       child: ExpansionTile(
+        controller: _expansion,
+        tilePadding: const EdgeInsets.symmetric(horizontal: _sidePadding),
         leading: Icon(
           isWarning ? Icons.warning_amber_rounded : Icons.lightbulb_outline,
           color: isWarning ? colors.error : colors.primary,
         ),
-        title: Text(_title()),
-        subtitle: Text(getAmountAsShorthandText(suggestion.amount)),
-        expandedCrossAxisAlignment: CrossAxisAlignment.start,
-        childrenPadding: const EdgeInsets.all(SizeForPadding.normal),
-        children: <Widget>[
-          Text(_explanation()),
-          gapMedium(),
-          for (final Transaction t in suggestion.transactions.take(_maxRows)) _buildRow(t),
-          if (hiddenRows > 0)
-            Text(AppL10n.tr(AppTranslationKeys.assistantMoreRows, params: <String, String>{'count': '$hiddenRows'})),
-          OverflowBar(
-            alignment: MainAxisAlignment.end,
-            spacing: SizeForPadding.normal,
-            children: <Widget>[
-              TextButton(
-                onPressed: () => unawaited(BookkeepingAdvisor.instance.dismiss(suggestion)),
-                child: Text(AppL10n.tr(AppTranslationKeys.assistantDismiss)),
+        title: _buildTitle(context),
+        // The amount sits right of the title, over the amounts of the rows, then the arrow
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(_formatAmount(suggestion.amount, _currency)),
+            const SizedBox(width: _arrowGap),
+            ListenableBuilder(
+              listenable: _expansion,
+              builder: (BuildContext _, Widget? _) => AnimatedRotation(
+                turns: _expansion.isExpanded ? _halfTurn : 0,
+                duration: kThemeAnimationDuration,
+                child: const Icon(Icons.expand_more, size: _arrowSize),
               ),
-              FilledButton(onPressed: () => _fix(context), child: Text(_fixLabel())),
-            ],
+            ),
+          ],
+        ),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        childrenPadding: const EdgeInsets.symmetric(vertical: SizeForPadding.normal),
+        children: <Widget>[
+          _padded(Text(_explanation())),
+          gapMedium(),
+          if (showsCategories)
+            for (final Category category in suggestion.categories.take(_maxRows)) _buildCategoryRow(category)
+          else
+            for (final Transaction t in suggestion.transactions.take(_maxRows)) _buildTransactionRow(t),
+          if (hiddenRows > 0)
+            _padded(
+              Text(AppL10n.tr(AppTranslationKeys.assistantMoreRows, params: <String, String>{'count': '$hiddenRows'})),
+            ),
+          _padded(
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
+              spacing: SizeForPadding.normal,
+              children: <Widget>[
+                TextButton(
+                  onPressed: () => unawaited(BookkeepingAdvisor.instance.dismiss(suggestion)),
+                  child: Text(AppL10n.tr(AppTranslationKeys.assistantDismiss)),
+                ),
+                FilledButton(onPressed: () => _fix(context), child: Text(_fixLabel())),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
+  /// The suggestion shown.
+  BookkeepingSuggestion get suggestion => widget.suggestion;
+
+  /// Makes the change the suggestion proposes, as pending edits.
+  void _applyFix() {
+    switch (suggestion.kind) {
+      case SuggestionKind.wealthMovement:
+      case SuggestionKind.uncategorized:
+        break; // they need a choice: see [showMoveToAccountDialog] and [showApplyCategoryDialog]
+      case SuggestionKind.unlinkedTransfer:
+        linkTransferPairs(suggestion.pairs);
+      case SuggestionKind.parentlessCategory:
+        attachToParents(suggestion.categories);
+      case SuggestionKind.untypedCategory:
+        applyCategoryTypes(suggestion.categories, suggestion.suggestedTypes);
+      case SuggestionKind.danglingTransfer:
+        makeRegularTransactions(suggestion.transactions);
+    }
+  }
+
+  /// Builds the row of [category], with its suggested type when it has one; clicking it shows the category.
+  Widget _buildCategoryRow(Category category) {
+    final CategoryType? type = suggestion.suggestedTypes[category.uniqueId];
+    final int count = suggestion.transactions.where((Transaction t) => t.categoryId == category.uniqueId).length;
+    return ListTile(
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: _sidePadding),
+      title: Row(
+        children: <Widget>[
+          Expanded(child: buildCategoryColorAndNameWidget(category)),
+          if (type != null) Text('$_typeArrow${type.asString()}'),
+        ],
+      ),
+      subtitle: Text(
+        AppL10n.tr(AppTranslationKeys.assistantCategoryTransactionCount, params: <String, String>{'count': '$count'}),
+      ),
+      onTap: () => unawaited(
+        PreferenceController.to.jumpToView(viewId: ViewId.viewCategories, selectedId: category.uniqueId),
+      ),
+    );
+  }
+
+  /// Builds the header: a count chip of fixed width, then the subject (the category in its color, the category
+  /// branch or the accounts) over a line saying what kind of suggestion it is.
+  Widget _buildTitle(BuildContext context) {
+    final String summary = AppL10n.tr(_textKeys[suggestion.kind]!.summary);
+    final Category? category = suggestion.suggestedCategory;
+    final Widget? subject = category != null
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[buildCategoryColorWidget(category), gapMedium(), buildCategoryNameWidget(category)],
+          )
+        : suggestion.subject.isNotEmpty
+        ? Text(suggestion.subject)
+        : null;
+    return Row(
+      children: <Widget>[
+        Container(
+          width: _countChipWidth,
+          padding: const EdgeInsets.symmetric(vertical: _countChipVerticalPadding),
+          alignment: Alignment.center,
+          decoration: ShapeDecoration(color: getColorTheme(context).secondaryContainer, shape: const StadiumBorder()),
+          child: Text(getIntAsText(_count), style: getTextTheme(context).labelLarge),
+        ),
+        gapLarge(),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              subject ?? Text(summary),
+              if (subject != null)
+                Text(
+                  summary,
+                  style: getTextTheme(
+                    context,
+                  ).bodySmall?.copyWith(color: getColorTheme(context).onSurfaceVariant),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   /// Builds the row of [t]; clicking it shows the transaction in the Transactions view.
-  Widget _buildRow(Transaction t) {
+  Widget _buildTransactionRow(Transaction t) {
     return ListTile(
       dense: true,
       leading: Text(dateToString(t.fieldDateTime.value)),
       title: Text(t.getPayeeOrTransferCaption()),
       subtitle: Text('${t.accountName}$_detailSeparator${t.categoryName}'),
-      trailing: Text(getAmountAsStringUsingCurrency(t.fieldAmount.value.asDouble(), iso4217code: t.currency)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: _sidePadding),
+      // Room for the header's arrow keeps the amounts under the header's amount
+      trailing: Padding(
+        padding: const EdgeInsets.only(right: _arrowGap + _arrowSize),
+        child: Text(_formatAmount(t.fieldAmount.value.asDouble(), t.currency)),
+      ),
       onTap: () => MenuEntry.toTransactions(transactionId: t.uniqueId).onPressed(),
     );
   }
 
-  /// Returns why the suggestion matters and what fixing it means.
-  String _explanation() {
-    switch (suggestion.kind) {
-      case SuggestionKind.wealthMovement:
-        return AppL10n.tr(AppTranslationKeys.assistantWealthMovementExplanation);
-      case SuggestionKind.unlinkedTransfer:
-        return AppL10n.tr(AppTranslationKeys.assistantUnlinkedTransferExplanation);
-    }
-  }
+  /// What the suggestion counts: transfer pairs, categories, or else transactions.
+  int get _count => suggestion.kind == SuggestionKind.unlinkedTransfer
+      ? suggestion.pairs.length
+      : suggestion.categories.isNotEmpty
+      ? suggestion.categories.length
+      : suggestion.transactions.length;
 
-  /// Applies the fix of the suggestion after the user confirms it.
+  /// Currency of the suggestion's amounts: that of its first transaction.
+  String get _currency => suggestion.transactions.firstOrNull?.currency ?? Constants.defaultCurrency;
+
+  /// Returns why the suggestion matters and what fixing it means.
+  String _explanation() => AppL10n.tr(_textKeys[suggestion.kind]!.explanation);
+
+  /// Applies the fix of the suggestion after the user confirms it, or picks what the fix needs.
   void _fix(BuildContext context) {
     switch (suggestion.kind) {
       case SuggestionKind.wealthMovement:
         showMoveToAccountDialog(context, suggestion);
+        return;
+      case SuggestionKind.uncategorized:
+        showApplyCategoryDialog(context, suggestion);
+        return;
       case SuggestionKind.unlinkedTransfer:
-        showConfirmationDialog(
-          context: context,
-          title: _fixLabel(),
-          question: AppL10n.tr(
-            AppTranslationKeys.assistantLinkAsTransfersQuestion,
-            params: <String, String>{'count': '${suggestion.pairs.length}'},
-          ),
-          buttonText: _fixLabel(),
-          onConfirmation: () => linkTransferPairs(suggestion.pairs),
-        );
+      case SuggestionKind.parentlessCategory:
+      case SuggestionKind.untypedCategory:
+      case SuggestionKind.danglingTransfer:
+        break;
     }
+    showConfirmationDialog(
+      context: context,
+      title: _fixLabel(),
+      question: suggestion.kind == SuggestionKind.unlinkedTransfer
+          ? AppL10n.tr(
+              AppTranslationKeys.assistantLinkAsTransfersQuestion,
+              params: <String, String>{'count': '$_count'},
+            )
+          : AppL10n.tr(
+              AppTranslationKeys.assistantApplyFixQuestion,
+              params: <String, String>{'fix': _fixLabel(), 'count': '$_count'},
+            ),
+      buttonText: _fixLabel(),
+      onConfirmation: _applyFix,
+    );
   }
 
   /// Returns the caption of the fix button.
-  String _fixLabel() {
-    switch (suggestion.kind) {
-      case SuggestionKind.wealthMovement:
-        return AppL10n.tr(AppTranslationKeys.assistantMoveToAccount);
-      case SuggestionKind.unlinkedTransfer:
-        return AppL10n.tr(AppTranslationKeys.assistantLinkAsTransfers);
-    }
-  }
+  String _fixLabel() => AppL10n.tr(_textKeys[suggestion.kind]!.fix);
 
-  /// Returns the one-line summary of the suggestion.
-  String _title() {
-    switch (suggestion.kind) {
-      case SuggestionKind.wealthMovement:
-        return AppL10n.tr(
-          AppTranslationKeys.assistantWealthMovementTitle,
-          params: <String, String>{'subject': suggestion.subject, 'count': '${suggestion.transactions.length}'},
-        );
-      case SuggestionKind.unlinkedTransfer:
-        return AppL10n.tr(
-          AppTranslationKeys.assistantUnlinkedTransferTitle,
-          params: <String, String>{'subject': suggestion.subject, 'count': '${suggestion.pairs.length}'},
-        );
-    }
-  }
+  /// Formats [amount] in [currency].
+  String _formatAmount(double amount, String currency) => getAmountAsStringUsingCurrency(amount, iso4217code: currency);
+
+  /// Indents [child] like the rows, so the text lines up with them.
+  Widget _padded(Widget child) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: _sidePadding),
+    child: child,
+  );
 }

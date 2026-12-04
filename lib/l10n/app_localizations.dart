@@ -643,8 +643,56 @@ abstract class AppLocalizations {
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
+  /// **'Apply category'**
+  String get assistantApplyCategory;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Give these {count} transactions the category below. Pick another one if the suggestion is wrong. The changes stay pending until you save.'**
+  String assistantApplyCategoryQuestion(String count);
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'{fix}: {count} items will change. The changes stay pending until you save.'**
+  String assistantApplyFixQuestion(String fix, String count);
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Attach to parent'**
+  String get assistantAttachToParent;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Categories ({count})'**
+  String assistantCategoriesTab(String count);
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'{count} transactions'**
+  String assistantCategoryTransactionCount(String count);
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
   /// **'Chat'**
   String get assistantChatTab;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Each points to a transfer that no longer exists, or that points elsewhere, so the two accounts no longer agree. Making them regular transactions keeps their amounts; you can then categorize them, or link them again.'**
+  String get assistantDanglingTransferExplanation;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers missing their other half'**
+  String get assistantDanglingTransferSummary;
 
   /// Bookkeeping suggestions
   ///
@@ -663,6 +711,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link these {count} pairs as transfers? The changes stay pending until you save.'**
   String assistantLinkAsTransfersQuestion(String count);
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Make regular transactions'**
+  String get assistantMakeRegular;
 
   /// Bookkeeping suggestions
   ///
@@ -703,14 +757,44 @@ abstract class AppLocalizations {
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
+  /// **'Their names say where they belong, for example House:Bills, but they have no parent, so reports count each as a separate top-level category. Attaching them creates any missing parent.'**
+  String get assistantParentlessCategoryExplanation;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Categories not attached to their parent'**
+  String get assistantParentlessCategorySummary;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Set the suggested types'**
+  String get assistantSetTypes;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
   /// **'The Assistant checks your bookkeeping for things that distort your reports. Fixes are pending changes: nothing is saved until you save.'**
   String get assistantSuggestionsIntro;
 
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
-  /// **'Suggestions ({count})'**
-  String assistantSuggestionsTab(String count);
+  /// **'Transfers ({count})'**
+  String assistantTransfersTab(String count);
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'These transactions have no category, but their payee usually has this one. Uncategorized money is missing from your reports by category and from your budget.'**
+  String get assistantUncategorizedExplanation;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Uncategorized transactions whose payee usually has this category'**
+  String get assistantUncategorizedSummary;
 
   /// Bookkeeping suggestions
   ///
@@ -721,8 +805,20 @@ abstract class AppLocalizations {
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
-  /// **'{subject}: {count} pairs look like one transfer recorded twice'**
-  String assistantUnlinkedTransferTitle(String subject, String count);
+  /// **'Pairs that look like one transfer recorded twice'**
+  String get assistantUnlinkedTransferSummary;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions in these categories are left out of income and expense totals and budgets. The suggested type comes from the parent category, or else from whether the money mostly comes in or goes out.'**
+  String get assistantUntypedCategoryExplanation;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Categories that are neither income nor expense'**
+  String get assistantUntypedCategorySummary;
 
   /// Bookkeeping suggestions
   ///
@@ -733,8 +829,8 @@ abstract class AppLocalizations {
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
-  /// **'{subject}: {count} large amounts look like buying, selling or borrowing'**
-  String assistantWealthMovementTitle(String subject, String count);
+  /// **'Large amounts that look like buying, selling or borrowing'**
+  String get assistantWealthMovementSummary;
 
   /// No description provided for @availableOn.
   ///

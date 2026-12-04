@@ -1,13 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/suggestion_group_model.dart';
+import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_advisor_service.dart';
+import 'package:money/views/home/ai/suggestions/bookkeeping_apply_category_dialog.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_suggestions_panel.dart';
 import 'package:money/views/home/ai/suggestions/suggestions_badge_widget.dart';
+import 'package:money/widgets/dialogs/dialog_button.dart';
+import 'package:money/widgets/pickers/token_text_widget.dart';
+import 'package:money/widgets/pure/circle_widget.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -37,7 +42,7 @@ void main() {
   }
 
   testWidgets('the panel says the books look tidy when there is nothing to suggest', (WidgetTester tester) async {
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel());
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers));
 
     expect(find.text('No suggestions: your bookkeeping looks tidy.'), findsOneWidget);
   });
@@ -46,14 +51,20 @@ void main() {
     WidgetTester tester,
   ) async {
     addHousePurchaseAndSale();
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel());
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers));
 
-    final Finder title = find.text('House: 2 large amounts look like buying, selling or borrowing');
+    expect(find.text('Large amounts that look like buying, selling or borrowing'), findsOneWidget);
+    final Finder title = find.text('House');
     expect(title, findsOneWidget);
     await tester.tap(title);
     await tester.pumpAndSettle();
     expect(find.text('Notary'), findsOneWidget);
     expect(find.text('Move to an account…'), findsOneWidget);
+
+    // The total, in the currency, ends where the amounts of the rows end
+    final double totalRight = tester.getTopRight(find.text(r'$650,000.00')).dx;
+    expect(tester.getTopRight(find.text(r'-$300,000.00')).dx, moreOrLessEquals(totalRight));
+    expect(tester.getTopRight(find.text(r'$350,000.00')).dx, moreOrLessEquals(totalRight));
 
     await tester.tap(find.text('Dismiss'));
     await tester.pumpAndSettle();
@@ -65,5 +76,89 @@ void main() {
     await pumpTestApp(tester, services, const SuggestionsBadge(child: Icon(Icons.chat)));
 
     expect(find.text('1'), findsOneWidget);
+  });
+
+  testWidgets('a category suggestion lists its categories and applies its fix after confirmation', (
+    WidgetTester tester,
+  ) async {
+    final Account checking = createTestAccount();
+    final Category misc = Data().categories.addNewCategory(name: 'Misc', type: CategoryType.none);
+    createTestTransaction(checking, 'Shop', category: misc).fieldAmount.value.setAmount(-30);
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.categories));
+
+    await tester.tap(find.text('Categories that are neither income nor expense'));
+    await tester.pumpAndSettle();
+    final Finder row = find.ancestor(of: find.byType(MyCircle), matching: find.byType(ListTile));
+    expect(tester.widget<TokenText>(find.descendant(of: row, matching: find.byType(TokenText))).text, 'Misc');
+    expect(find.descendant(of: row, matching: find.textContaining('→ ')), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Set the suggested types'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(DialogActionButton, 'Set the suggested types'));
+    await tester.pumpAndSettle();
+
+    expect(misc.fieldType.value, CategoryType.expense);
+    expect(find.text('No suggestions: your bookkeeping looks tidy.'), findsOneWidget);
+  });
+
+  /// Adds a payee whose transactions are in Food, one of them uncategorized, and an untyped category Misc.
+  void addUncategorizedGrocerAndUntypedMisc() {
+    final Account checking = createTestAccount();
+    final Category food = Data().categories.addNewCategory(name: 'Food', type: CategoryType.expense);
+    Data().categories.addNewCategory(name: 'Rent', type: CategoryType.expense);
+    final Category misc = Data().categories.addNewCategory(name: 'Misc', type: CategoryType.none);
+    createTestTransaction(checking, 'Grocer', category: food).fieldAmount.value.setAmount(-50);
+    createTestTransaction(checking, 'Grocer').fieldAmount.value.setAmount(-40);
+    createTestTransaction(checking, 'Shop', category: misc).fieldAmount.value.setAmount(-30);
+    Data().updateAll();
+  }
+
+  testWidgets('the headers line up: a count chip of fixed width, then the subject over the summary', (
+    WidgetTester tester,
+  ) async {
+    addUncategorizedGrocerAndUntypedMisc();
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.categories));
+
+    final Finder uncategorized = find.text('Uncategorized transactions whose payee usually has this category');
+    final Finder untyped = find.text('Categories that are neither income nor expense');
+    expect(tester.getTopLeft(uncategorized).dx, moreOrLessEquals(tester.getTopLeft(untyped).dx));
+
+    // The subject of the uncategorized suggestion is the category, in its color
+    final Finder header = find.ancestor(of: uncategorized, matching: find.byType(ListTile));
+    expect(find.descendant(of: header, matching: find.byType(MyCircle)), findsOneWidget);
+    expect(tester.widget<TokenText>(find.descendant(of: header, matching: find.byType(TokenText))).text, 'Food');
+  });
+
+  testWidgets('applying a category shows the suggested one and lets the user pick another', (
+    WidgetTester tester,
+  ) async {
+    addUncategorizedGrocerAndUntypedMisc();
+    final Transaction uncategorized = Data().transactions.iterableList().firstWhere(
+      (Transaction t) => t.fieldCategoryId.value == -1,
+    );
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.categories));
+
+    await tester.tap(find.text('Uncategorized transactions whose payee usually has this category'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Apply category'));
+    await tester.pumpAndSettle();
+
+    final Finder chooser = find.byType(ApplyCategoryChooser);
+    expect(tester.widget<TokenText>(find.descendant(of: chooser, matching: find.byType(TokenText))).text, 'Food');
+
+    await tester.enterText(find.descendant(of: chooser, matching: find.byType(TextField)), 'Rent');
+    await tester.pumpAndSettle();
+    expect(tester.widget<TokenText>(find.descendant(of: chooser, matching: find.byType(TokenText))).text, 'Rent');
+
+    await tester.tap(find.widgetWithText(DialogActionButton, 'Apply category'));
+    await tester.pumpAndSettle();
+    expect(uncategorized.fieldCategoryId.value, Data().categories.getByName('Rent')!.uniqueId);
+  });
+
+  testWidgets('each group lists only its own suggestions', (WidgetTester tester) async {
+    addHousePurchaseAndSale();
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.categories));
+
+    expect(find.text('No suggestions: your bookkeeping looks tidy.'), findsOneWidget);
   });
 }
