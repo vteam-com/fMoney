@@ -17,6 +17,12 @@ const double _sliceGap = 2;
 const double _swatchSize = 10;
 const double _percentWidth = 44;
 const double _legendMaxWidth = 320;
+
+/// Narrower than this, the legend goes under the donut instead of beside it.
+const double _sideBySideMinWidth = 440;
+
+/// Width a legend row needs besides its amount: padding, swatch, gaps, the shortest useful name and the share.
+const double _legendRowWidthWithoutAmount = 140;
 const double _rowVerticalPadding = 2;
 const double _highlightAlpha = 0.12;
 
@@ -43,7 +49,6 @@ class DonutChart extends StatefulWidget {
 class _DonutChartState extends State<DonutChart> {
   /// Index of the highlighted slice, or -1.
   int _hovered = -1;
-
   @override
   Widget build(BuildContext context) {
     final bool darkTheme = Theme.of(context).brightness == Brightness.dark;
@@ -68,15 +73,20 @@ class _DonutChartState extends State<DonutChart> {
             ),
           ),
         Expanded(
-          child: Row(
-            children: <Widget>[
-              Expanded(child: _buildDonut(entries, colors)),
-              gapLarge(),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: _legendMaxWidth),
-                child: _buildLegend(entries, colors, total),
-              ),
-            ],
+          child: LayoutBuilder(
+            builder: (BuildContext _, BoxConstraints constraints) {
+              final Widget donut = Expanded(child: _buildDonut(entries, colors));
+              final Widget legend = Flexible(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: _legendMaxWidth),
+                  child: _buildLegend(entries, colors, total),
+                ),
+              );
+              // The legend goes beside the donut when both fit, else under it
+              return constraints.maxWidth >= _sideBySideMinWidth
+                  ? Row(children: <Widget>[donut, gapLarge(), legend])
+                  : Column(children: <Widget>[donut, gapMedium(), legend]);
+            },
           ),
         ),
       ],
@@ -121,8 +131,32 @@ class _DonutChartState extends State<DonutChart> {
     );
   }
 
-  /// Builds one row per slice: color swatch, name, amount and share, in aligned columns.
+  /// Builds one row per slice: color swatch, name, amount and share, in aligned columns; a narrow legend leaves out
+  /// the amounts.
   Widget _buildLegend(List<PairXYY> entries, List<Color> colors, double total) {
+    final List<String> amounts = <String>[
+      for (final PairXYY entry in entries) getAmountAsStringUsingCurrency(entry.yValue1, iso4217code: widget.currency),
+    ];
+    final double amountWidth = amounts.map(_textWidth).fold(0.0, max);
+    return LayoutBuilder(
+      builder: (BuildContext _, BoxConstraints constraints) => _buildLegendRows(
+        entries,
+        colors,
+        total,
+        amounts: constraints.maxWidth >= amountWidth + _legendRowWidthWithoutAmount ? amounts : null,
+        amountWidth: amountWidth,
+      ),
+    );
+  }
+
+  /// Builds the rows of [_buildLegend], with a column [amountWidth] wide for [amounts] when given.
+  Widget _buildLegendRows(
+    List<PairXYY> entries,
+    List<Color> colors,
+    double total, {
+    required List<String>? amounts,
+    required double amountWidth,
+  }) {
     final TextStyle? secondary = getTextTheme(
       context,
     ).bodySmall?.copyWith(color: getColorTheme(context).onSurfaceVariant);
@@ -152,7 +186,11 @@ class _DonutChartState extends State<DonutChart> {
                   gapMedium(),
                   Expanded(child: Text(entries[index].xText, overflow: TextOverflow.ellipsis)),
                   gapMedium(),
-                  Text(getAmountAsStringUsingCurrency(entries[index].yValue1, iso4217code: widget.currency)),
+                  if (amounts != null)
+                    SizedBox(
+                      width: amountWidth,
+                      child: Text(amounts[index], textAlign: TextAlign.end, softWrap: false),
+                    ),
                   SizedBox(
                     width: _percentWidth,
                     child: Text(
@@ -174,5 +212,17 @@ class _DonutChartState extends State<DonutChart> {
     if (index != _hovered) {
       setState(() => _hovered = index);
     }
+  }
+
+  /// Width of [text] in the default text style.
+  double _textWidth(String text) {
+    final TextPainter painter = TextPainter(
+      text: TextSpan(text: text, style: DefaultTextStyle.of(context).style),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final double width = painter.width;
+    painter.dispose();
+    return width;
   }
 }

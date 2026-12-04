@@ -81,6 +81,9 @@ class _SidePanelState extends State<SidePanel> {
                         // SubPanel
                         sidePanelSupport: widget.sidePanelSupport,
                         subViewSelected: effectiveSubView,
+                        showChartViewAs:
+                            effectiveSubView == SidePanelSubViewEnum.chart &&
+                            (widget.sidePanelSupport.chartOffersViewAs?.call(listOfSelectedItemIndex) ?? false),
                         subViewSelectionChanged:
                             (
                               SidePanelSubViewEnum selected,

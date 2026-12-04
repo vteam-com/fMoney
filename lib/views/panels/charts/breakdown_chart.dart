@@ -9,7 +9,6 @@ import 'package:money/views/panels/charts/donut_chart.dart';
 import 'package:money/views/panels/charts/trend_tooltip_entry_model.dart';
 import 'package:money/views/panels/charts/trend_tooltip_widget.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
-import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
@@ -18,8 +17,8 @@ import 'package:money/widgets/state/preferences_controller.dart';
 
 const double _padding = 8.0;
 
-/// Chart of amounts by name (accounts, categories, payees…) that the user can view as bars, donuts or a Sankey;
-/// the choice is remembered for every panel.
+/// Chart of amounts by name (accounts, categories, payees…) drawn as bars, donuts or a Sankey, as picked in the
+/// side panel header; the choice is remembered for every panel.
 class BreakdownChart extends StatelessWidget {
   /// Creates the chart of [list], with amounts in [currency]; [barChart], when given, replaces the bars of [list].
   const BreakdownChart({super.key, required this.list, this.currency = Constants.defaultCurrency, this.barChart});
@@ -32,40 +31,13 @@ class BreakdownChart extends StatelessWidget {
 
   /// One amount per name.
   final List<PairXYY> list;
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: PreferenceController.to,
       builder: (BuildContext context, Widget? _) {
-        final ChartViewAs viewAs = PreferenceController.to.chartViewAs;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.all(_padding),
-              child: mySegmentSelector(
-                context: context,
-                segments: <ButtonSegment<int>>[
-                  ButtonSegment<int>(
-                    value: ChartViewAs.bar.index,
-                    label: Text(AppL10n.tr(AppTranslationKeys.chartViewBar)),
-                  ),
-                  ButtonSegment<int>(
-                    value: ChartViewAs.pie.index,
-                    label: Text(AppL10n.tr(AppTranslationKeys.chartViewPie)),
-                  ),
-                  ButtonSegment<int>(
-                    value: ChartViewAs.sankey.index,
-                    label: Text(AppL10n.tr(AppTranslationKeys.sankey)),
-                  ),
-                ],
-                selectedId: viewAs.index,
-                onSelectionChanged: (int index) => PreferenceController.to.setChartViewAs(ChartViewAs.values[index]),
-              ),
-            ),
-            Expanded(child: _buildView(context, viewAs)),
-          ],
-        );
+        return _buildView(context, PreferenceController.to.chartViewAs);
       },
     );
   }

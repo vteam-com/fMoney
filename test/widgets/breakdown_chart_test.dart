@@ -23,21 +23,24 @@ void main() {
 
   final List<PairXYY> mixed = <PairXYY>[PairXYY('Salary', 3000), PairXYY('Rent', -900), PairXYY('Food', -400)];
 
-  testWidgets('shows bars first, then donuts or a Sankey as picked, and remembers the pick', (
+  /// Picks [viewAs] as the side panel header would, then lets the chart redraw.
+  Future<void> pick(WidgetTester tester, ChartViewAs viewAs) async {
+    PreferenceController.to.setChartViewAs(viewAs);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows bars first, then donuts or a Sankey as picked', (
     WidgetTester tester,
   ) async {
     await pumpTestApp(tester, services, BreakdownChart(list: mixed));
     expect(find.byType(BarChart), findsOneWidget);
 
-    await tester.tap(find.text('Pie'));
-    await tester.pumpAndSettle();
+    await pick(tester, ChartViewAs.pie);
     expect(find.byType(DonutChart), findsNWidgets(2));
     expect(find.textContaining('Money in'), findsOneWidget);
     expect(find.textContaining('Money out'), findsOneWidget);
-    expect(PreferenceController.to.chartViewAs, ChartViewAs.pie);
 
-    await tester.tap(find.text('Sankey'));
-    await tester.pumpAndSettle();
+    await pick(tester, ChartViewAs.sankey);
     expect(find.byType(SankeyWidget), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -72,9 +75,26 @@ void main() {
     );
     expect(find.byKey(overTime), findsOneWidget);
 
-    await tester.tap(find.text('Pie'));
-    await tester.pumpAndSettle();
+    await pick(tester, ChartViewAs.pie);
     expect(find.byKey(overTime), findsNothing);
     expect(find.text('No chart to display'), findsOneWidget);
+  });
+
+  testWidgets('narrow donuts put their legend underneath and keep only the shares', (WidgetTester tester) async {
+    await pick(tester, ChartViewAs.pie);
+    await pumpTestApp(
+      tester,
+      services,
+      Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(width: 400, height: 480, child: BreakdownChart(list: mixed)),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(DonutChart), findsNWidgets(2));
+    expect(find.text('Rent'), findsOneWidget);
+    expect(find.textContaining('900'), findsNothing);
+    expect(find.text('69%'), findsOneWidget);
   });
 }

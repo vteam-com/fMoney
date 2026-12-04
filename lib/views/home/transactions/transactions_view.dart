@@ -138,6 +138,7 @@ class _ViewTransactionsState extends ViewForMoneyObjectsState {
     return SidePanelSupport(
       onDetails: getSidePanelViewDetails,
       onChart: _getSidePanelViewChart,
+      chartOffersViewAs: (List<int> _) => true,
       onTransactions: _getSidePanelViewTransactions,
       onAliases: _getSidePanelViewAliases,
     );

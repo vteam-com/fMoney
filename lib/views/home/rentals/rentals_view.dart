@@ -62,6 +62,8 @@ class _ViewRentalsState extends ViewForMoneyObjectsState {
     return SidePanelSupport(
       onDetails: getSidePanelViewDetails,
       onChart: ViewRentalsSidePanel.getSubViewContentForChart,
+      // A selected rental charts its profit per year, which only makes sense as bars
+      chartOffersViewAs: (List<int> selectedIds) => selectedIds.isEmpty,
       onPnL: ViewRentalsSidePanel.getSubViewContentForPnL,
       onTransactions: getSidePanelViewTransactions,
     );

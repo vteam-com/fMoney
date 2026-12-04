@@ -148,6 +148,7 @@ class _ViewCategoriesState extends ViewForMoneyObjectsState with AddNewItemButto
     return SidePanelSupport(
       onDetails: getSidePanelViewDetails,
       onChart: _getSubViewContentForChart,
+      chartOffersViewAs: (List<int> _) => true,
       onTransactions: getSidePanelViewTransactions,
     );
   }

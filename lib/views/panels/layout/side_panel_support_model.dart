@@ -14,6 +14,7 @@ class SidePanelSupport {
     this.onPnL,
     this.onAliases,
     this.onCopyToClipboard,
+    this.chartOffersViewAs,
   });
 
   late final List<SidePanelSubViewEnum> supportedSubViews = <SidePanelSubViewEnum>[
@@ -28,6 +29,9 @@ class SidePanelSupport {
 
   /// Details
   Widget Function({required List<int> selectedIds})? onDetails;
+
+  /// Returns true when the chart for the selected ids can be viewed as bars, donuts or a Sankey.
+  bool Function(List<int> selectedIds)? chartOffersViewAs;
 
   /// Chart
   Widget Function({
