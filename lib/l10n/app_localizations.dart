@@ -1006,11 +1006,29 @@ abstract class AppLocalizations {
   /// **'Chart'**
   String get chart;
 
+  /// What is left once money out is taken from money in, in a chart
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get chartNet;
+
   /// No description provided for @chartUpperSpacer.
   ///
   /// In en, this message translates to:
   /// **'CHART '**
   String get chartUpperSpacer;
+
+  /// Shows a chart as bars
+  ///
+  /// In en, this message translates to:
+  /// **'Bar'**
+  String get chartViewBar;
+
+  /// Shows a chart as pie (donut) charts
+  ///
+  /// In en, this message translates to:
+  /// **'Pie'**
+  String get chartViewPie;
 
   /// No description provided for @chatTruncatedSuffix.
   ///

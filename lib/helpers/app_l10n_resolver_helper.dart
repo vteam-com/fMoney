@@ -311,8 +311,14 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.changePayee;
     case AppTranslationKeys.chart:
       return l10n.chart;
+    case AppTranslationKeys.chartNet:
+      return l10n.chartNet;
     case AppTranslationKeys.chartUpperSpacer:
       return l10n.chartUpperSpacer;
+    case AppTranslationKeys.chartViewBar:
+      return l10n.chartViewBar;
+    case AppTranslationKeys.chartViewPie:
+      return l10n.chartViewPie;
     case AppTranslationKeys.chatTruncatedSuffix:
       return l10n.chatTruncatedSuffix;
     case AppTranslationKeys.checkForUpdatesMenuItem:
@@ -601,12 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.item;
     case AppTranslationKeys.items:
       return l10n.items;
-    case AppTranslationKeys.keepAllTransactionsToTheirCurrentCategories:
-      return l10n.keepAllTransactionsToTheirCurrentCategories;
-    case AppTranslationKeys.language:
-      return l10n.language;
-    case AppTranslationKeys.languageEnglish:
-      return l10n.languageEnglish;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

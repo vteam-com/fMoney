@@ -520,7 +520,19 @@
   "changeCategory": "Change category",
   "changePayee": "Change payee",
   "chart": "Chart",
+  "chartNet": "Net",
+  "@chartNet": {
+    "description": "What is left once money out is taken from money in, in a chart"
+  },
   "chartUpperSpacer": "CHART ",
+  "chartViewBar": "Bar",
+  "@chartViewBar": {
+    "description": "Shows a chart as bars"
+  },
+  "chartViewPie": "Pie",
+  "@chartViewPie": {
+    "description": "Shows a chart as pie (donut) charts"
+  },
   "chatTruncatedSuffix": "\n...",
   "checkForUpdatesMenuItem": "Check for updates...",
   "checkingOllamaStatus": "Checking Ollama status...",

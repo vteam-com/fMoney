@@ -14,10 +14,11 @@ import 'package:money/shared/presentation/widgets/money_object_card_widget.dart'
 import 'package:money/shared/presentation/widgets/transaction_splits_list_view_widget.dart';
 import 'package:money/views/home/transactions/transaction_actions_helper.dart';
 import 'package:money/views/panels/cards/transfer_sender_receiver_card.dart';
+import 'package:money/views/panels/charts/breakdown_chart.dart';
+import 'package:money/views/panels/charts/breakdown_chart_helper.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/views/panels/list/transaction_aliases_panel.dart';
-import 'package:money/widgets/charts/chart_widget.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 
@@ -157,35 +158,12 @@ class _ViewTransactionsState extends ViewForMoneyObjectsState {
     required bool showAsNativeCurrency,
   }) {
     keepUnused(selectedIds, showAsNativeCurrency);
-    final Map<String, num> tallyPerCategory = <String, num>{};
-
-    getList().forEach((Transaction transaction) {
-      final num value = transaction.fieldAmount.value.asDouble();
-      final int categoryId = transaction.fieldCategoryId.value;
-      Category? category = Data().categories.get(categoryId);
-      category ??= Data().categories.unknown;
-      final Category parentCategory = Data().categories.getTopAncestor(
-        category,
-      );
-
-      // Update the map or add a new entry
-      tallyPerCategory.update(
-        parentCategory.name,
-        (num total) => total + value,
-        ifAbsent: () => value,
-      );
-    });
-
-    final List<PairXYY> list = <PairXYY>[];
-    tallyPerCategory.forEach((String key, num value) {
-      list.add(PairXYY(key, value));
-    });
-
+    final List<PairXYY> list = sumByName(getList(), topCategoryNameOf);
     list.sort(
       (PairXYY a, PairXYY b) => a.yValue1.compareTo(b.yValue1),
     );
 
-    return Chart(list: list);
+    return BreakdownChart(list: list);
   }
 
   /// Builds the side panel transactions subview showing related details for the selection.

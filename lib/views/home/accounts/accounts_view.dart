@@ -26,6 +26,8 @@ import 'package:money/shared/presentation/providers/data_file_controller_provide
 import 'package:money/shared/presentation/services/stock_cache_lookup_service.dart';
 import 'package:money/views/imports/import_wizard_view.dart';
 import 'package:money/views/imports/investment/investment_import_view.dart';
+import 'package:money/views/panels/charts/breakdown_chart.dart';
+import 'package:money/views/panels/charts/breakdown_chart_helper.dart';
 import 'package:money/views/panels/dialogs/reconcile_dialog.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/views/panels/list/add_new_item_button_mixin.dart';
@@ -481,10 +483,20 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
         (PairXYY a, PairXYY b) => compareAsciiLowerCase(a.xText, b.xText),
       );
 
-      return Chart(
+      final String currency = showAsNativeCurrency ? account.fieldCurrency.value : Constants.defaultCurrency;
+      return BreakdownChart(
         key: Key('$selectedIds $showAsNativeCurrency'),
-        list: listOfPairXY.take(_chartMaxPointsLarge).toList(),
-        currency: showAsNativeCurrency ? account.fieldCurrency.value : Constants.defaultCurrency,
+        list: sumByName(
+          Data().transactions.getListFlattenSplits(
+            whereClause: (Transaction t) => t.fieldAccountId.value == account.uniqueId,
+          ),
+          (Transaction t) => t.isTransfer ? t.getPayeeOrTransferCaption() : topCategoryNameOf(t),
+          amountOf: showAsNativeCurrency
+              ? null
+              : (Transaction t) => t.getNormalizedAmount(t.fieldAmount.value.asDouble()),
+        ),
+        currency: currency,
+        barChart: Chart(list: listOfPairXY.take(_chartMaxPointsLarge).toList(), currency: currency),
       );
     } else {
       for (final DataObject item in getList()) {
@@ -505,7 +517,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
         (PairXYY a, PairXYY b) => (b.yValue1.abs() - a.yValue1.abs()).toInt(),
       );
 
-      return Chart(
+      return BreakdownChart(
         key: Key(selectedIds.toString()),
         list: listOfPairXY.take(_chartMaxPointsSmall).toList(),
       );

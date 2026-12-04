@@ -216,6 +216,9 @@ enum CashflowViewAs { sankey, netWorthOverTime, budget, trend }
 
 enum BudgetViewAs { list, chart, recurrences, suggestions }
 
+/// How the Chart tab of the side panel draws a breakdown by name: bars, donuts or a Sankey.
+enum ChartViewAs { bar, pie, sankey }
+
 extension ViewExtension on ViewId {
   /// Returns preference ID for the view with specified suffix.
   String getViewPreferenceId(String suffix) {

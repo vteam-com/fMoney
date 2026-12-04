@@ -9,6 +9,7 @@ import 'package:money/shared/domain/rental_category_role_enum.dart';
 import 'package:money/shared/domain/rental_pnl_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/views/panels/cards/rental_pnl_card.dart';
+import 'package:money/views/panels/charts/breakdown_chart.dart';
 import 'package:money/views/panels/list/transactions_list_view.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
@@ -52,7 +53,7 @@ class ViewRentalsSidePanel {
       for (final RentBuilding entry in getList()) {
         list.add(PairXYY(entry.fieldName.value, entry.lifeTimePnL.profit));
       }
-      return Chart(list: list);
+      return BreakdownChart(list: list);
     } else {
       //
       // SELECTED: Show cumulated profit over time for the selected rental(s)

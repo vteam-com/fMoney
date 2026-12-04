@@ -159,7 +159,10 @@ abstract class AppTranslationKeys {
   static const String changeCategory = 'changeCategory';
   static const String changePayee = 'changePayee';
   static const String chart = 'chart';
+  static const String chartNet = 'chartNet';
   static const String chartUpperSpacer = 'chartUpperSpacer';
+  static const String chartViewBar = 'chartViewBar';
+  static const String chartViewPie = 'chartViewPie';
   static const String chatTruncatedSuffix = 'chatTruncatedSuffix';
   static const String checkForUpdatesMenuItem = 'checkForUpdatesMenuItem';
   static const String checkingOllamaStatus = 'checkingOllamaStatus';

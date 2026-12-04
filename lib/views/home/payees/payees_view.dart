@@ -10,13 +10,14 @@ import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/transactions_collection.dart';
 import 'package:money/shared/presentation/dialogs/merge_payees_dialog.dart';
 import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
+import 'package:money/views/panels/charts/breakdown_chart.dart';
+import 'package:money/views/panels/charts/breakdown_chart_helper.dart';
 import 'package:money/views/panels/charts/transaction_timeline_chart.dart';
 import 'package:money/views/panels/dialogs/similar_payees_dialog.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/views/panels/list/side_panel_lists_helper.dart';
 import 'package:money/views/panels/list/transactions_list_view.dart';
-import 'package:money/widgets/charts/chart_widget.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
 
@@ -131,13 +132,18 @@ class _ViewPayeesState extends ViewForMoneyObjectsState {
         return (b.yValue1.abs() - a.yValue1.abs()).toInt();
       });
 
-      return Chart(
+      return BreakdownChart(
         key: Key(selectedIds.toString()),
         list: listChart.take(_chartMaxItems).toList(),
       );
     }
 
-    return TransactionTimelineChart(transactions: _linesOfPayee(selectedIds.first));
+    final List<Transaction> lines = _linesOfPayee(selectedIds.first);
+    return BreakdownChart(
+      key: Key(selectedIds.toString()),
+      list: sumByName(lines, (Transaction t) => t.categoryName),
+      barChart: TransactionTimelineChart(transactions: lines),
+    );
   }
 
   /// Returns the lines paid to or from [payeeId], split transactions listed as their split lines so each line

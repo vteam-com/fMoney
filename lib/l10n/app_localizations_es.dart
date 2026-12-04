@@ -549,7 +549,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chart => 'Gráfico';
 
   @override
+  String get chartNet => 'Neto';
+
+  @override
   String get chartUpperSpacer => 'GRÁFICO';
+
+  @override
+  String get chartViewBar => 'Barras';
+
+  @override
+  String get chartViewPie => 'Circular';
 
   @override
   String get chatTruncatedSuffix => '\n(...)';

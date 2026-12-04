@@ -14,6 +14,7 @@ const int _defaultNetWorthEventThreshold = 5;
 /// Preference key of [PreferenceController.netWorthEventThreshold].
 const String _settingKeyNetWorthEventThreshold = 'keyNetWorthEventThreshold';
 const String _settingKeyTrendIncludeAssetAccounts = 'keyTrendIncludeAssetAccounts';
+const String _settingKeyChartViewAs = 'keyChartViewAs';
 
 /// Controller for managing application preferences and settings.
 /// Handles:
@@ -38,6 +39,9 @@ class PreferenceController extends ChangeNotifier {
   BudgetViewAs budgetViewAsForExpenses = BudgetViewAs.list;
   BudgetViewAs budgetViewAsForIncomes = BudgetViewAs.list;
   CashflowViewAs cashflowViewAs = CashflowViewAs.sankey;
+
+  /// How the side panel charts a breakdown by name.
+  ChartViewAs chartViewAs = ChartViewAs.bar;
 
   ///---------------------------------
   /// Observable enum
@@ -301,6 +305,7 @@ class PreferenceController extends ChangeNotifier {
     notifyListeners();
 
     cashflowViewAs = _getEnum(settingKeyCashflowView, CashflowViewAs.values, CashflowViewAs.sankey);
+    chartViewAs = _getEnum(_settingKeyChartViewAs, ChartViewAs.values, ChartViewAs.bar);
     budgetViewAsForIncomes = _getEnum(settingKeyBudgetViewAsIncomes, BudgetViewAs.values, BudgetViewAs.list);
     budgetViewAsForExpenses = _getEnum(settingKeyBudgetViewAsExpenses, BudgetViewAs.values, BudgetViewAs.list);
     netWorthEventThreshold = getInt(_settingKeyNetWorthEventThreshold, _defaultNetWorthEventThreshold);
@@ -376,6 +381,13 @@ class PreferenceController extends ChangeNotifier {
   void setCashflowViewAs(CashflowViewAs viewAs) {
     cashflowViewAs = viewAs;
     setInt(settingKeyCashflowView, viewAs.index);
+    notifyListeners();
+  }
+
+  /// Sets how the side panel charts a breakdown by name, and persists it.
+  void setChartViewAs(ChartViewAs viewAs) {
+    chartViewAs = viewAs;
+    setInt(_settingKeyChartViewAs, viewAs.index);
     notifyListeners();
   }
 

@@ -550,7 +550,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chart => 'Graphique';
 
   @override
+  String get chartNet => 'Solde net';
+
+  @override
   String get chartUpperSpacer => 'GRAPHIQUE ';
+
+  @override
+  String get chartViewBar => 'Barres';
+
+  @override
+  String get chartViewPie => 'Secteurs';
 
   @override
   String get chatTruncatedSuffix => '\n(suite...)';

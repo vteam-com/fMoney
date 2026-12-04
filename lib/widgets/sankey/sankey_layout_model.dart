@@ -58,14 +58,14 @@ class SankeyLayout {
         center - _columnWidth,
         _topOfCenters,
         _columnWidth,
-        max(_centerBlockMinHeight, ratio * incomeTotal),
+        _centerHeight(ratio, incomeTotal),
       ),
       label: _centerLabel(data.incomeTotal),
       color: colors.colorIncome,
       entry: data.incomeTotal,
     );
     final SankeyNode expenses = SankeyNode(
-      rect: Rect.fromLTWH(center + _gap, _topOfCenters, _columnWidth, max(_centerBlockMinHeight, ratio * expenseTotal)),
+      rect: Rect.fromLTWH(center + _gap, _topOfCenters, _columnWidth, _centerHeight(ratio, expenseTotal)),
       label: _centerLabel(data.expenseTotal),
       color: colors.colorExpense,
       entry: data.expenseTotal,
@@ -74,15 +74,21 @@ class SankeyLayout {
     final double leftBottom = _stack(data.incomes, 0, 0, incomes.rect);
     final double rightBottom = _stack(data.expenses, width - _columnWidth, 0, expenses.rect);
 
-    // Incomes to expenses
+    // Incomes to expenses; a side without money gets no block
     final double savedHeight = incomes.rect.height - expenses.rect.height;
-    links.add((
-      start: ChannelPoint(incomes.rect.right, incomes.rect.top, incomes.rect.bottom - savedHeight),
-      end: ChannelPoint(expenses.rect.left + _channelNudge, expenses.rect.top, expenses.rect.bottom),
-      color: colors.colorExpense,
-    ));
-    nodes.add(incomes);
-    nodes.add(expenses);
+    if (incomeTotal > 0 && expenseTotal > 0) {
+      links.add((
+        start: ChannelPoint(incomes.rect.right, incomes.rect.top, incomes.rect.bottom - savedHeight),
+        end: ChannelPoint(expenses.rect.left + _channelNudge, expenses.rect.top, expenses.rect.bottom),
+        color: colors.colorExpense,
+      ));
+    }
+    if (incomeTotal > 0) {
+      nodes.add(incomes);
+    }
+    if (expenseTotal > 0) {
+      nodes.add(expenses);
+    }
 
     final double saved = data.savedTotal.value;
     if (saved != 0) {
@@ -196,6 +202,9 @@ class SankeyLayout {
     nodes.addAll(stacked);
     return y;
   }
+
+  /// Height of a center block for [total] at [ratio]: none without money, else at least [_centerBlockMinHeight].
+  static double _centerHeight(double ratio, double total) => total == 0 ? 0 : max(_centerBlockMinHeight, ratio * total);
 
   /// Returns the fill color of the side node for [entry].
   Color _colorOf(SanKeyEntry entry) {

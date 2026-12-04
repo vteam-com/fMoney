@@ -11,6 +11,8 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transactions_collection.dart';
 import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
+import 'package:money/views/panels/charts/breakdown_chart.dart';
+import 'package:money/views/panels/charts/breakdown_chart_helper.dart';
 import 'package:money/views/panels/charts/transaction_timeline_chart.dart';
 import 'package:money/views/panels/dialogs/merge_categories_dialog.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
@@ -18,7 +20,6 @@ import 'package:money/views/panels/list/add_new_item_button_mixin.dart';
 import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/views/panels/list/side_panel_lists_helper.dart';
 import 'package:money/views/panels/list/transactions_list_view.dart';
-import 'package:money/widgets/charts/chart_widget.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
@@ -221,13 +222,21 @@ class _ViewCategoriesState extends ViewForMoneyObjectsState with AddNewItemButto
         return (b.yValue1.abs() - a.yValue1.abs()).toInt();
       });
 
-      return Chart(
+      return BreakdownChart(
         key: Key(selectedIds.toString()),
         list: listChart.take(_chartMaxItems).toList(),
       );
     } else {
-      return TransactionTimelineChart(
-        transactions: _getTransactionsFromSelectedIds(selectedIds),
+      // A category with subcategories splits by subcategory, a leaf by payee
+      final List<Transaction> transactions = _getTransactionsFromSelectedIds(selectedIds);
+      final bool hasSubcategories = Data().categories.getTreeIds(selectedIds.first).length > 1;
+      return BreakdownChart(
+        key: Key(selectedIds.toString()),
+        list: sumByName(
+          transactions,
+          (Transaction t) => hasSubcategories ? t.categoryName : t.getPayeeOrTransferCaption(),
+        ),
+        barChart: TransactionTimelineChart(transactions: transactions),
       );
     }
   }
