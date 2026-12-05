@@ -84,7 +84,7 @@ class _ViewStocksState extends ViewForMoneyObjectsState {
       final Investment? selectedInvestment = getSidePanelLastSelectedItem<Investment>(Data().investments);
       if (selectedInvestment != null) {
         list.add(
-          buildJumpToButton(context, <MenuEntry>[
+          buildJumpToButton(<MenuEntry>[
             MenuEntry.toAccounts(
               accountId: selectedInvestment.transactionInstance!.fieldAccountId.value as int,
             ),

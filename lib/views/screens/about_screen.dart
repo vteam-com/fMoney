@@ -149,6 +149,7 @@ class AboutPage extends StatelessWidget {
         _appIconAssetPath,
         width: SizeForIcon.large,
         height: SizeForIcon.large,
+        excludeFromSemantics: true,
       ),
       applicationLegalese: AppL10n.tr(AppTranslationKeys.appCopyright),
     );

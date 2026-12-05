@@ -138,7 +138,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
         );
       }
       list.add(
-        buildJumpToButton(context, <MenuEntry>[
+        buildJumpToButton(<MenuEntry>[
           MenuEntry(
             icon: ViewId.viewTransactions.getIconData(),
             title: AppL10n.tr(AppTranslationKeys.matchingTransaction),
@@ -341,7 +341,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
               Row(
                 children: <Widget>[
                   Expanded(child: TextTitle(summary.symbol)),
-                  buildMenuButton(context, <MenuEntry>[
+                  buildMenuButton(<MenuEntry>[
                     MenuEntry.toInvestments(
                       symbol: summary.symbol,
                       accountName: account.fieldName.value,

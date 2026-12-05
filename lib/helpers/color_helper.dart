@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:money/models/pairs_model.dart';
 
@@ -8,15 +10,14 @@ const double _minUnit = 0.0;
 const double _maxUnit = 1.0;
 const double _defaultTextOpacity = 0.7;
 const double _colorMaxChannel = 255.0;
+
+/// Added to both luminances in the WCAG contrast formula (it models ambient light).
+const double _wcagLuminanceOffset = 0.05;
 const int _hexRadix = 16;
 const int _hexPadWidth = 2;
 const int _hexLengthRgb = 6;
 const int _hexLengthRgba = 8;
 const String _opaqueAlphaHex = 'FF';
-const double _luminanceRedWeight = 0.299;
-const double _luminanceGreenWeight = 0.587;
-const double _luminanceBlueWeight = 0.114;
-const double _luminanceThreshold = 0.5;
 
 /// Collection of color utility functions for:
 /// - Color manipulation (tinting, brightness, opacity)
@@ -86,26 +87,16 @@ String colorToHexString(
   return '#$red$green$blue$alpha';
 }
 
-/// Calculates the contrast color based on the luminance of the input color.
-///
-/// The [color] parameter represents the color for which the contrast color will be calculated.
-/// The luminance of the [color] is calculated using the formula: (0.299 * red + 0.587 * green + 0.114 * blue) / 255.
-/// If the calculated luminance is greater than 0.5, the contrast color is set to black. Otherwise, it is set to white.
-///
-/// Returns the contrast color as a [Color] object.
-///
+/// Returns black or white, whichever has the higher WCAG contrast ratio against [color], for text drawn on it.
 Color contrastColor(Color color) {
-  // Calculate the luminance of the color
-  final double luminance =
-      (_luminanceRedWeight * (color.r * _colorMaxChannel) +
-          _luminanceGreenWeight * (color.g * _colorMaxChannel) +
-          _luminanceBlueWeight * (color.b * _colorMaxChannel)) /
-      _colorMaxChannel;
+  return contrastRatio(color, Colors.black) >= contrastRatio(color, Colors.white) ? Colors.black : Colors.white;
+}
 
-  // Determine whether to make the contrast color black or white based on the luminance
-  final Color contrastColor = luminance > _luminanceThreshold ? Colors.black : Colors.white;
-
-  return contrastColor;
+/// Returns the WCAG 2 contrast ratio between [a] and [b], from 1 (same luminance) to 21 (black on white).
+double contrastRatio(Color a, Color b) {
+  final double lighter = max(a.computeLuminance(), b.computeLuminance());
+  final double darker = min(a.computeLuminance(), b.computeLuminance());
+  return (lighter + _wcagLuminanceOffset) / (darker + _wcagLuminanceOffset);
 }
 
 /// Returns a Color object based on a given hexadecimal color string.

@@ -107,6 +107,7 @@ class SnackBarService {
       return;
     }
 
+    // ignore: a11y_theme_color - the text color is derived from it by contrastColor, so the pair always reads
     final Color bgColor = backgroundColor ?? Colors.black;
     final Color textColor = contrastColor(bgColor);
 

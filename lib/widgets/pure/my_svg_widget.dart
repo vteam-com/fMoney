@@ -23,6 +23,8 @@ class MySvg extends StatelessWidget {
       width: size,
       height: size,
       colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+      // Decorative: every use sits next to text that says the same thing.
+      excludeFromSemantics: true,
     );
   }
 }

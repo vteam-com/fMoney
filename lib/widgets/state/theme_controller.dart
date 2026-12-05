@@ -31,6 +31,9 @@ const int _fontScaleMinPercent = 40;
 const int _fontScaleMaxPercent = 400;
 const double _appWindowHeight = 900.0;
 
+/// Width of the border the theme draws around every floating surface: dialogs, popup menus, bottom sheets.
+const double floatingSurfaceBorderWidth = 2;
+
 /// Controller for managing app theme settings including:
 /// - Light/dark mode switching
 /// - Primary color scheme selection
@@ -142,11 +145,30 @@ class ThemeController extends ChangeNotifier {
     required MoneyThemeData moneyThemeData,
   }) {
     _ensureValidColorSelection();
-    return ThemeData(
-      colorSchemeSeed: _Themes.themeAsColors[colorSelected],
+    final ColorScheme colorScheme = ColorScheme.fromSeed(
+      seedColor: _Themes.themeAsColors[colorSelected],
       brightness: brightness,
+    );
+    // Every surface that floats over the page gets the same border, so it stands out from what is behind it
+    // in both brightnesses (a dark dialog over its dimmed backdrop is otherwise below 3:1).
+    final BorderSide floatingBorder = BorderSide(color: colorScheme.primary, width: floatingSurfaceBorderWidth);
+    final RoundedRectangleBorder floatingShape = RoundedRectangleBorder(
+      borderRadius: const BorderRadius.all(Radius.circular(SizeForRadius.normal)),
+      side: floatingBorder,
+    );
+    return ThemeData(
+      colorScheme: colorScheme,
       cardTheme: const CardThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(SizeForRadius.normal))),
+      ),
+      dialogTheme: DialogThemeData(shape: floatingShape),
+      popupMenuTheme: PopupMenuThemeData(shape: floatingShape),
+      bottomSheetTheme: BottomSheetThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(SizeForRadius.normal)),
+          side: floatingBorder,
+        ),
+        clipBehavior: Clip.antiAlias,
       ),
       extensions: <ThemeExtension<dynamic>>[
         moneyThemeData,
@@ -201,13 +223,15 @@ class ThemeController extends ChangeNotifier {
     Color pickByBrightness(Color dark, Color light) => isDarkBrightness ? dark : light;
 
     return MoneyThemeData(
-      success: pickByBrightness(Colors.green.shade300, Colors.green.shade800),
-      warning: pickByBrightness(Colors.amber.shade300, Colors.amber.shade800),
-      error: pickByBrightness(Colors.red.shade200, Colors.red.shade800),
-      disabled: pickByBrightness(Colors.grey.shade500, Colors.grey.shade600),
-      quantityPositive: pickByBrightness(Colors.blue.shade300, Colors.blue.shade600),
-      quantityNegative: pickByBrightness(Colors.orange.shade300, Colors.orange.shade600),
-      info: pickByBrightness(Colors.blue.shade200, Colors.blue.shade700),
+      // These are read as text and must reach 4.5:1 on every surface, selected rows included: dark shades
+      // are light, light shades dark (no amber or orange does in light, hence brown). test/accessibility checks each.
+      success: pickByBrightness(Colors.green.shade300, Colors.green.shade900),
+      warning: pickByBrightness(Colors.amber.shade300, Colors.brown.shade700),
+      error: pickByBrightness(Colors.red.shade100, Colors.red.shade900),
+      disabled: pickByBrightness(Colors.grey.shade400, Colors.grey.shade700),
+      quantityPositive: pickByBrightness(Colors.blue.shade200, Colors.blue.shade900),
+      quantityNegative: pickByBrightness(Colors.orange.shade300, Colors.brown.shade600),
+      info: pickByBrightness(Colors.blue.shade200, Colors.blue.shade900),
     );
   }
 

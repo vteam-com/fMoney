@@ -1,14 +1,11 @@
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_full_screen.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 
-const double _dialogBorderAlpha = 0.3;
-const double _dialogBorderWidth = 1;
 const double _dialogMinSize = 500;
 const double _dialogMaxSize = 1000;
 const double _fullScreenPadding = SizeForPadding.normal;
@@ -40,15 +37,6 @@ class MyAlertDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return Dialog(
       insetPadding: context.isWidthSmall ? EdgeInsets.zero : null,
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.all(
-          Radius.circular(SizeForRadius.normal),
-        ),
-        side: BorderSide(
-          color: getColorTheme(context).primary.withValues(alpha: _dialogBorderAlpha),
-          width: _dialogBorderWidth,
-        ),
-      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(
           minWidth: _dialogMinSize,

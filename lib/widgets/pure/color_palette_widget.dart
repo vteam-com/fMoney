@@ -51,7 +51,9 @@ class ColorPalette extends StatelessWidget {
       children: <Widget>[
         const Divider(),
         Text(AppL10n.tr(AppTranslationKeys.helperForDebugging)),
+        // ignore: a11y_theme_color - this debugging palette shows black and white themselves
         _buildColorBar(context, Colors.white, Colors.black, SharedStrings.colorWhite, SharedStrings.colorBlack),
+        // ignore: a11y_theme_color - this debugging palette shows black and white themselves
         _buildColorBar(context, Colors.black, Colors.white, SharedStrings.colorBlack, SharedStrings.colorWhite),
         _buildColorBar(
           context,

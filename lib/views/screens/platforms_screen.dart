@@ -112,6 +112,7 @@ class _PlatformsPageState extends State<PlatformsPage> {
       spacing: SizeForPadding.large,
       children: <Widget>[
         CircleAvatar(
+          // ignore: a11y_theme_color - the platform logos are drawn for a white background
           backgroundColor: Colors.white,
           foregroundImage: AssetImage(image),
         ),

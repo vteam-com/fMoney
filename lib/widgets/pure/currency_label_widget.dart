@@ -26,7 +26,8 @@ class CurrencyLabel extends StatelessWidget {
           children: <Widget>[
             Text(threeLetterCurrencySymbol),
             gapSmall(),
-            if (flagId.isNotEmpty) Image.asset('assets/flags/$flagId.png', height: _flagHeight),
+            if (flagId.isNotEmpty)
+              Image.asset('assets/flags/$flagId.png', height: _flagHeight, excludeFromSemantics: true),
           ],
         ),
       ),

@@ -25,7 +25,7 @@ void drawTextInRect(
   String name,
   Rect rect, {
   TextAlign textAlign = TextAlign.left,
-  Color color = Colors.black,
+  required Color color,
   double fontSize = SizeForText.small,
   double angleRotationInRadians = _defaultRotation,
 }) {

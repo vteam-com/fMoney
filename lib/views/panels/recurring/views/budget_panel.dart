@@ -608,7 +608,7 @@ class _PanelBudgetState extends State<PanelBudget> {
 
   /// Builds the context menu for a category row.
   Widget _categoryContextMenu(Category category) {
-    return buildMenuButton(context, <MenuEntry>[
+    return buildMenuButton(<MenuEntry>[
       // View - Transactions
       MenuEntry.toTransactionsOfCategory(
         category: category,

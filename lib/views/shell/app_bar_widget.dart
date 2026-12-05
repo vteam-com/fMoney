@@ -44,7 +44,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       toolbarHeight: _appBarHeight,
       backgroundColor: getColorTheme(context).secondaryContainer,
-      leading: _buildPopupMenu(context),
+      leading: _buildPopupMenu(),
       title: AppTitle(),
       actions: <Widget>[
         if (!context.isWidthSmall) _buildToggleClosedAccountsButton(preferencesController),
@@ -101,7 +101,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   /// Builds the main file/actions popup menu for the app bar.
-  Widget _buildPopupMenu(BuildContext context) {
+  Widget _buildPopupMenu() {
     final List<PopupMenuItem<int>> menuItems = <PopupMenuItem<int>>[
       _buildMenuItem(
         Constants.commandFileNew,
@@ -143,7 +143,6 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     return myPopupMenuIconButton(
       key: const Key('key_menu_button'),
-      context: context,
       icon: Icons.menu,
       tooltip: AppL10n.tr(AppTranslationKeys.fileMenuTooltip),
       list: menuItems,
@@ -216,7 +215,6 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     return myPopupMenuIconButton(
       key: Constants.keySettingsButton,
-      context: context,
       icon: Icons.settings_outlined,
       tooltip: AppL10n.tr(AppTranslationKeys.settings),
       list: actionList,

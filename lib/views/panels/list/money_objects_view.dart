@@ -753,7 +753,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
     if (selected != null) {
       final List<MenuEntry> entries = getJumpToEntries(selected);
       if (entries.isNotEmpty) {
-        widgets.add(buildJumpToButton(context, entries));
+        widgets.add(buildJumpToButton(entries));
       }
     }
     return widgets;

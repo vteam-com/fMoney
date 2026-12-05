@@ -246,7 +246,6 @@ FieldFilter transactionsOfCategoriesFilter(List<String> categoryNames) {
 
 /// Builds a menu button with a dropdown of menu items; [tooltip] defaults to the localized "Switch view".
 Widget buildMenuButton(
-  BuildContext context,
   List<MenuEntry> menuItems, {
   IconData icon = Icons.more_horiz,
   String? tooltip,
@@ -268,7 +267,6 @@ Widget buildMenuButton(
     );
   }
   return myPopupMenuIconButton(
-    context: context,
     icon: icon,
     tooltip: tooltip ?? AppL10n.tr(AppTranslationKeys.switchView),
     list: list,
@@ -280,11 +278,9 @@ Widget buildMenuButton(
 
 /// Builds a button for jumping between different views.
 Widget buildJumpToButton(
-  BuildContext context,
   List<MenuEntry> listOfViewToJumpTo,
 ) {
   return buildMenuButton(
-    context,
     listOfViewToJumpTo,
     icon: Icons.open_in_new_outlined,
     tooltip: AppL10n.tr(AppTranslationKeys.switchView),

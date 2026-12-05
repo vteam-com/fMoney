@@ -18,7 +18,6 @@ import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/sankey/sankey_painter_widget.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
-const double _tooltipTextLightening = 0.5;
 const int _maxTooltipBreakdown = 8;
 const String _pathSeparator = ':';
 const String _yearStart = '-01-01';
@@ -165,12 +164,10 @@ class _SankeyPanelState extends State<SankeyPanel> {
 
   /// Builds the tooltip of a node for [entry] drawn in [color]: amount, share, count, change, gross flows and parts.
   Widget _buildTooltip(SanKeyEntry entry, Color color) {
-    final Color textColor = Color.lerp(color, Colors.white, _tooltipTextLightening)!;
     final double? change = entry.change;
 
     /// Builds one tooltip row.
-    TrendTooltipEntry row(String label, String value) =>
-        TrendTooltipEntry(color: textColor, label: label, value: value);
+    TrendTooltipEntry row(String label, String value) => TrendTooltipEntry(color: color, label: label, value: value);
 
     return TrendTooltipWidget(
       title: entry.name,

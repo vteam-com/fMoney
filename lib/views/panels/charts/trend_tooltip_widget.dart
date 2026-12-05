@@ -3,10 +3,11 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/views/panels/charts/trend_tooltip_entry_model.dart';
 import 'package:money/widgets/pure/color_swatch_box_widget.dart';
 
-const int _opaqueAlpha = 255;
-
 /// Tooltip card for a trend chart bar group: the title, then one row per series
 /// with a rounded color square matching that series' bar.
+///
+/// Drawn in the theme's tooltip colors ([ColorScheme.inverseSurface]); the series color is only on the square,
+/// so the text keeps its contrast whatever the series color.
 class TrendTooltipWidget extends StatelessWidget {
   /// Creates a tooltip showing [title] above [entries].
   const TrendTooltipWidget({super.key, required this.title, required this.entries});
@@ -19,9 +20,11 @@ class TrendTooltipWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final TextStyle rowStyle = TextStyle(color: colors.onInverseSurface, fontSize: SizeForText.medium);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.black,
+        color: colors.inverseSurface,
         borderRadius: BorderRadius.circular(SizeForRadius.small),
       ),
       child: Padding(
@@ -32,8 +35,8 @@ class TrendTooltipWidget extends StatelessWidget {
           children: <Widget>[
             Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: colors.onInverseSurface,
                 fontWeight: FontWeight.bold,
                 fontSize: SizeForText.large,
               ),
@@ -41,7 +44,7 @@ class TrendTooltipWidget extends StatelessWidget {
             Table(
               defaultColumnWidth: const IntrinsicColumnWidth(),
               defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-              children: entries.map(_buildRow).toList(),
+              children: entries.map((TrendTooltipEntry entry) => _buildRow(entry, rowStyle)).toList(),
             ),
           ],
         ),
@@ -49,12 +52,8 @@ class TrendTooltipWidget extends StatelessWidget {
     );
   }
 
-  /// Builds the key square, label and right-aligned value for one [entry].
-  TableRow _buildRow(TrendTooltipEntry entry) {
-    final TextStyle style = TextStyle(
-      color: entry.color.withAlpha(_opaqueAlpha),
-      fontSize: SizeForText.medium,
-    );
+  /// Builds the key square, then the label and right-aligned value in [style], for one [entry].
+  TableRow _buildRow(TrendTooltipEntry entry, TextStyle style) {
     return TableRow(
       children: <Widget>[
         ColorSwatchBox(entry.color),
