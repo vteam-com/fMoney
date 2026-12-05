@@ -628,12 +628,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get copyListToClipboard => 'Copiar lista al portapapeles';
 
   @override
-  String get copyMessage => 'Copiar mensaje';
-
-  @override
-  String get copyMessageToClipboard => 'Copiar mensaje al portapapeles';
-
-  @override
   String get copyToClipboard => 'Copiar al portapapeles';
 
   @override

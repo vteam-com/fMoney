@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:money/data/models/ai_chat_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -11,9 +10,10 @@ import 'package:money/helpers/date_helper.dart';
 import 'package:money/views/home/ai/ai_chat_actions_widget.dart';
 import 'package:money/views/home/ai/ai_chat_message_footer_widget.dart';
 import 'package:money/widgets/components/chat_bubble_widget.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/snack_bar_service.dart';
 
 const int _maxLinesBeforeTruncate = 100;
 const int _truncatePreviewLines = 50;
@@ -112,65 +112,52 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       _showPromptPopup(widget.message.payloadSentToOllama);
     } else {
       // Show message details for AI messages
-      showDialog<void>(
+      adaptiveScreenSizeDialog(
         context: context,
-        builder: (BuildContext context) {
-          return MyAlertDialog(
-            title: AppL10n.tr(AppTranslationKeys.messageDetails),
-            actions: <Widget>[
-              IconButton(
-                onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: widget.message.message));
-                },
-                icon: const Icon(Icons.copy_all),
-                tooltip: AppL10n.tr(AppTranslationKeys.copyMessage),
-              ),
-              DialogActionButton(
-                text: AppL10n.tr(AppTranslationKeys.close),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-              ),
-            ],
-            child: SizedBox(
-              width: MediaQuery.of(context).size.width * _detailsWidthFactor,
-              height: MediaQuery.of(context).size.height * _detailsHeightFactor,
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      AppL10n.tr(
-                        AppTranslationKeys.timestampTimestamp,
-                        params: <String, String>{
-                          'timestamp': widget.message.timestamp.toString(),
-                        },
-                      ),
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    gapMedium(),
-                    Text(
-                      AppL10n.tr(
-                        AppTranslationKeys.elapsedElapsed,
-                        params: <String, String>{
-                          'elapsed': getElapsedTime(widget.message.timestamp),
-                        },
-                      ),
-                      style: const TextStyle(fontStyle: FontStyle.italic),
-                    ),
-                    gapMedium(),
-                    Text(
-                      AppL10n.tr(AppTranslationKeys.content),
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    gapSmall(),
-                    SelectableText(widget.message.message),
-                  ],
+        title: AppL10n.tr(AppTranslationKeys.messageDetails),
+        actionButtons: <Widget>[
+          buildCopyButton(
+            () => copyToClipboardAndInformUser(context, widget.message.message),
+            tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
+          ),
+        ],
+        child: SizedBox(
+          width: MediaQuery.of(context).size.width * _detailsWidthFactor,
+          height: MediaQuery.of(context).size.height * _detailsHeightFactor,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  AppL10n.tr(
+                    AppTranslationKeys.timestampTimestamp,
+                    params: <String, String>{
+                      'timestamp': widget.message.timestamp.toString(),
+                    },
+                  ),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-              ),
+                gapMedium(),
+                Text(
+                  AppL10n.tr(
+                    AppTranslationKeys.elapsedElapsed,
+                    params: <String, String>{
+                      'elapsed': getElapsedTime(widget.message.timestamp),
+                    },
+                  ),
+                  style: const TextStyle(fontStyle: FontStyle.italic),
+                ),
+                gapMedium(),
+                Text(
+                  AppL10n.tr(AppTranslationKeys.content),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                gapSmall(),
+                SelectableText(widget.message.message),
+              ],
             ),
-          );
-        },
+          ),
+        ),
       );
     }
   }
@@ -179,38 +166,25 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
   void _showPromptPopup(Map<String, dynamic> jsonAsTextPayloadSentToOllama) {
     final String jsonAsText = const JsonEncoder.withIndent('  ').convert(jsonAsTextPayloadSentToOllama);
 
-    showDialog<void>(
+    adaptiveScreenSizeDialog(
       context: context,
-      builder: (BuildContext context) {
-        return MyAlertDialog(
-          title: AppL10n.tr(AppTranslationKeys.fullPromptSentToAi),
-          actions: <Widget>[
-            IconButton(
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: jsonAsText));
-              },
-              tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
-              icon: const Icon(Icons.copy),
-            ),
-            DialogActionButton(
-              text: AppL10n.tr(AppTranslationKeys.close),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-          child: SizedBox(
-            width: MediaQuery.of(context).size.width * _detailsWidthFactor,
-            height: MediaQuery.of(context).size.height * _detailsHeightFactor,
-            child: SingleChildScrollView(
-              child: SelectableText(
-                jsonAsText,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: SizeForText.small),
-              ),
-            ),
+      title: AppL10n.tr(AppTranslationKeys.fullPromptSentToAi),
+      actionButtons: <Widget>[
+        buildCopyButton(
+          () => copyToClipboardAndInformUser(context, jsonAsText),
+          tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
+        ),
+      ],
+      child: SizedBox(
+        width: MediaQuery.of(context).size.width * _detailsWidthFactor,
+        height: MediaQuery.of(context).size.height * _detailsHeightFactor,
+        child: SingleChildScrollView(
+          child: SelectableText(
+            jsonAsText,
+            style: const TextStyle(fontFamily: 'monospace', fontSize: SizeForText.small),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

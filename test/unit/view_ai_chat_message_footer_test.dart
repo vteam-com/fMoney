@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/ai_chat_model.dart';
+import 'package:money/helpers/app_router_service.dart';
 import 'package:money/views/home/ai/ai_chat_message_footer_widget.dart';
+import 'package:money/widgets/pure/snack_bar_service.dart';
 
 /// A test host widget for dummy hosting app.
 class DummyHostingApp extends StatelessWidget {
@@ -12,6 +14,8 @@ class DummyHostingApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: AppRouter.navigatorKey,
+      scaffoldMessengerKey: SnackBarService.scaffoldKey,
       home: Scaffold(
         body: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -176,7 +180,7 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(Icons.copy), findsOneWidget);
+      expect(find.byIcon(Icons.copy_all), findsOneWidget);
     });
 
     testWidgets('contains view details button with comment icon for user message', (WidgetTester tester) async {
@@ -243,12 +247,12 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(Icons.copy));
+      await tester.tap(find.byIcon(Icons.copy_all));
       await tester.pump();
 
       // Verify clipboard was set (requires proper clipboard mocking in real tests)
       // This test verifies the button exists and can be tapped
-      expect(find.byIcon(Icons.copy), findsOneWidget);
+      expect(find.byIcon(Icons.copy_all), findsOneWidget);
     });
 
     testWidgets('has proper tooltips', (WidgetTester tester) async {
@@ -264,7 +268,7 @@ void main() {
       );
 
       // Should have tooltip on copy button
-      expect(find.byTooltip('Copy message to clipboard'), findsOneWidget);
+      expect(find.byTooltip('Copy to clipboard'), findsOneWidget);
 
       // Should have tooltip for prompt details on user message
       expect(find.byTooltip('View prompt details'), findsOneWidget);

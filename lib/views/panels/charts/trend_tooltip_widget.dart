@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/views/panels/charts/trend_tooltip_entry_model.dart';
+import 'package:money/widgets/charts/chart_widget.dart';
 import 'package:money/widgets/pure/color_swatch_box_widget.dart';
 
 /// Tooltip card for a trend chart bar group: the title, then one row per series
@@ -20,11 +21,10 @@ class TrendTooltipWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
-    final TextStyle rowStyle = TextStyle(color: colors.onInverseSurface, fontSize: SizeForText.medium);
+    final TextStyle rowStyle = Chart.tooltipTextStyle(context).copyWith(fontSize: SizeForText.medium);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.inverseSurface,
+        color: Chart.tooltipColor(context),
         borderRadius: BorderRadius.circular(SizeForRadius.small),
       ),
       child: Padding(
@@ -35,11 +35,7 @@ class TrendTooltipWidget extends StatelessWidget {
           children: <Widget>[
             Text(
               title,
-              style: TextStyle(
-                color: colors.onInverseSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: SizeForText.large,
-              ),
+              style: rowStyle.copyWith(fontWeight: FontWeight.bold, fontSize: SizeForText.large),
             ),
             Table(
               defaultColumnWidth: const IntrinsicColumnWidth(),

@@ -625,12 +625,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyListToClipboard => 'Copy list to clipboard';
 
   @override
-  String get copyMessage => 'Copy message';
-
-  @override
-  String get copyMessageToClipboard => 'Copy message to clipboard';
-
-  @override
   String get copyToClipboard => 'Copy to clipboard';
 
   @override

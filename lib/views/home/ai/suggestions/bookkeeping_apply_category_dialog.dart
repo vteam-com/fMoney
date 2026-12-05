@@ -8,10 +8,10 @@ import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/entity_widgets/category_widgets_helper.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pickers/category_picker_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 /// Shows the category the transactions of [suggestion] would get, lets the user pick another one, then gives it to
 /// them as pending edits.
@@ -29,7 +29,7 @@ void showApplyCategoryDialog(BuildContext context, BookkeepingSuggestion suggest
       chosenName: chosenName,
     ),
     actionButtons: <Widget>[
-      DialogActionButton(
+      MyButton(
         text: AppL10n.tr(AppTranslationKeys.assistantApplyCategory),
         isPrimary: true,
         onPressed: () {

@@ -8,10 +8,10 @@ import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/reconcile_service.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pickers/edit_box_date_picker_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
@@ -99,12 +99,12 @@ class _ReconcileDialogState extends State<ReconcileDialog> {
         ),
         gapLarge(),
         dialogActionButtons(<Widget>[
-          DialogActionButton(
+          MyButton(
             text: AppL10n.tr(AppTranslationKeys.cancel),
             onPressed: () => Navigator.pop(context),
           ),
           if (_statementDate != null && _statementBalance != null)
-            DialogActionButton(
+            MyButton(
               text: AppL10n.tr(AppTranslationKeys.start),
               onPressed: _start,
               isPrimary: true,

@@ -30,13 +30,14 @@ import 'package:money/views/panels/list/money_objects_view_builders_helper.dart'
 import 'package:money/views/panels/list/money_objects_view_selection_helper.dart';
 import 'package:money/widgets/components/three_part_label_widget.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/list/column_filter_panel.dart';
 import 'package:money/widgets/list/list_view.dart';
 import 'package:money/widgets/list/multiple_selection_context_model.dart';
 import 'package:money/widgets/list/view_header_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
+import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/pivot_toggle_row_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
@@ -375,7 +376,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
         widgets.add(
           buildCopyButton(
             onCopyListFromSidePanel,
-            Constants.keyCopyListToClipboardHeaderSidePanel,
+            key: Constants.keyCopyListToClipboardHeaderSidePanel,
           ),
         );
       }
@@ -402,7 +403,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
         );
 
         /// Copy List
-        widgets.add(buildCopyButton(onCopyListFromMainView));
+        widgets.add(buildCopyButton(onCopyListFromMainView, key: Constants.keyCopyListToClipboardHeaderMain));
       }
     }
 
@@ -621,7 +622,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
       ),
       child: content,
       actionButtons: <Widget>[
-        DialogActionButton(
+        MyButton(
           text: AppL10n.tr(AppTranslationKeys.apply),
           onPressed: () {
             Navigator.of(context).pop(false);

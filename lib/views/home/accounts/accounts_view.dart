@@ -37,12 +37,12 @@ import 'package:money/views/panels/list/side_panel_lists_helper.dart';
 import 'package:money/views/panels/list/transactions_list_view.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
 import 'package:money/widgets/components/box_with_scrolling_content_widget.dart';
-import 'package:money/widgets/components/label_and_amount_widget.dart';
-import 'package:money/widgets/components/label_and_quantity_widget.dart';
+import 'package:money/widgets/components/label_and_value_widget.dart';
 import 'package:money/widgets/components/text_title_widget.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
@@ -130,8 +130,8 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
           ReconcileService.supportsAccount(account) &&
           _reconcileSessionFor(account) == null) {
         list.add(
-          IconButton(
-            icon: const Icon(Icons.fact_check_outlined),
+          MyIconButton(
+            icon: Icons.fact_check_outlined,
             tooltip: AppL10n.tr(AppTranslationKeys.reconcileWithStatement),
             onPressed: () => _startReconcile(account),
           ),
@@ -383,16 +383,16 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
               gapMedium(),
 
               // number of shares
-              LabelAndQuantity(caption: AppL10n.tr(AppTranslationKeys.shares), quantity: summary.shares),
+              LabelAndValue.quantity(caption: AppL10n.tr(AppTranslationKeys.shares), quantity: summary.shares),
 
               // Average cost price
-              LabelAndAmount(
+              LabelAndValue.amount(
                 caption: AppL10n.tr(AppTranslationKeys.averageCost),
                 amount: summary.averageCost,
               ),
 
               // Price per share
-              LabelAndAmount(
+              LabelAndValue.amount(
                 caption: AppL10n.tr(AppTranslationKeys.marketPrice),
                 amount: summary.sharePrice,
               ),
@@ -400,7 +400,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
               // Hold value
               gapMedium(),
               const Divider(),
-              LabelAndAmount(
+              LabelAndValue.amount(
                 caption: AppL10n.tr(AppTranslationKeys.value),
                 amount: summary.holdingValue,
               ),
@@ -453,7 +453,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
           ),
           gapMedium(),
           const Divider(),
-          LabelAndAmount(caption: AppL10n.tr(AppTranslationKeys.value), amount: account.balance),
+          LabelAndValue.amount(caption: AppL10n.tr(AppTranslationKeys.value), amount: account.balance),
         ],
       ),
     );

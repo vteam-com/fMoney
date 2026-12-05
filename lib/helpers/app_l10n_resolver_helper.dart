@@ -361,10 +361,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.copiedToClipboard;
     case AppTranslationKeys.copyListToClipboard:
       return l10n.copyListToClipboard;
-    case AppTranslationKeys.copyMessage:
-      return l10n.copyMessage;
-    case AppTranslationKeys.copyMessageToClipboard:
-      return l10n.copyMessageToClipboard;
     case AppTranslationKeys.copyToClipboard:
       return l10n.copyToClipboard;
     case AppTranslationKeys.couldNotOpenUrl:
@@ -607,6 +603,10 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.item;
     case AppTranslationKeys.items:
       return l10n.items;
+    case AppTranslationKeys.keepAllTransactionsToTheirCurrentCategories:
+      return l10n.keepAllTransactionsToTheirCurrentCategories;
+    case AppTranslationKeys.language:
+      return l10n.language;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

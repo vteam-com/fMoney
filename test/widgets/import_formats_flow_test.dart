@@ -16,7 +16,7 @@ import 'package:money/views/imports/formats/investment_csv_import_view.dart';
 import 'package:money/views/imports/formats/qfx_import_view.dart';
 import 'package:money/views/imports/formats/qif_import_view.dart';
 import 'package:money/views/imports/formats/xlsx_import_view.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 import '../helpers/memory_file_test_helper.dart';
 import '../helpers/test_fixtures_helper.dart';
@@ -41,7 +41,7 @@ Future<void> _startImport(
 
 /// Taps the dialog button captioned with the localized [key].
 Future<void> _tapButton(WidgetTester tester, String key) async {
-  await tester.tap(find.widgetWithText(DialogActionButton, AppL10n.tr(key)).last);
+  await tester.tap(find.widgetWithText(MyButton, AppL10n.tr(key)).last);
   await tester.pumpAndSettle();
 }
 

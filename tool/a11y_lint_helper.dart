@@ -1,5 +1,5 @@
 // Accessibility gate: lists the app's accessible-UI building blocks (inventory) and fails on the patterns
-// that break accessibility or the one-implementation rule for dialogs and popups (rules). Contrast is checked by test/accessibility, which needs the real themes.
+// that break accessibility or the one-implementation rule for dialogs, popups and buttons (rules). Contrast is checked by test/accessibility, which needs the real themes.
 //
 // Run from the project root (tool/check.sh does):
 //   dart run tool/a11y_lint_helper.dart
@@ -42,6 +42,31 @@ const String _dialogFrameFile = 'lib/widgets/dialogs/dialog_widget.dart';
 
 /// Material dropdowns: their menus have no border (they blend into a dark page), so MyDropdown replaces them.
 const List<String> _rawDropdownCalls = <String>['DropdownButton', 'DropdownButtonFormField', 'DropdownMenu'];
+
+/// Material icon buttons: only [_iconButtonFile] may build one (MyIconButton), so they all look and behave alike.
+const List<String> _rawIconButtonCalls = <String>[
+  'IconButton',
+  'IconButton.filled',
+  'IconButton.filledTonal',
+  'IconButton.outlined',
+];
+
+/// The app's one icon button (MyIconButton).
+const String _iconButtonFile = 'lib/widgets/pure/icon_button.dart';
+
+/// Material action buttons: only [_buttonFile] may build one (MyButton), so actions look alike on every screen.
+const List<String> _rawButtonCalls = <String>[
+  'ElevatedButton',
+  'ElevatedButton.icon',
+  'FilledButton',
+  'FilledButton.icon',
+  'FilledButton.tonal',
+  'OutlinedButton',
+  'OutlinedButton.icon',
+];
+
+/// The app's one action button (MyButton).
+const String _buttonFile = 'lib/widgets/pure/my_button_widget.dart';
 
 /// Icon-only buttons, which have no visible text for screen readers to announce.
 const List<String> _iconButtonCalls = <String>[
@@ -163,6 +188,22 @@ void _checkFile(String path, String source, Map<String, int> inventory, List<A11
   for (final String name in _rawDropdownCalls) {
     for (final _Call call in _findCalls(source, name)) {
       report('dropdown', call.line, '$name draws a menu without a border: use MyDropdown');
+    }
+  }
+
+  if (path != _iconButtonFile) {
+    for (final String name in _rawIconButtonCalls) {
+      for (final _Call call in _uses(source, name)) {
+        report('icon_button', call.line, '$name looks unlike the app\'s other icon buttons: use MyIconButton');
+      }
+    }
+  }
+
+  if (path != _buttonFile) {
+    for (final String name in _rawButtonCalls) {
+      for (final _Call call in _uses(source, name)) {
+        report('button', call.line, '$name looks unlike the app\'s other action buttons: use MyButton');
+      }
     }
   }
 

@@ -186,8 +186,8 @@ class ViewHeader extends StatelessWidget {
 
     if (onClearAllFilters != null) {
       widgets.add(
-        IconButton(
-          icon: const Icon(Icons.filter_alt_off_outlined),
+        MyIconButton(
+          icon: Icons.filter_alt_off_outlined,
           tooltip: '${AppL10n.tr(AppTranslationKeys.clearFilters)}${SharedStrings.lineFeed}$activeFilters'.trim(),
           onPressed: onClearAllFilters,
         ),

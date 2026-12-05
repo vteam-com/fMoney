@@ -6,6 +6,7 @@ import 'package:money/views/panels/layout/side_panel_sub_view_helper.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
@@ -145,12 +146,12 @@ class SidePanelHeader extends StatelessWidget {
 
   /// Builds the expand/collapse button for the side panel.
   Widget _buildExpando() {
-    return IconButton(
+    return MyIconButton(
       key: Constants.keySidePanelExpando,
       onPressed: () {
         onExpanded(!isExpanded);
       },
-      icon: Icon(isExpanded ? Icons.expand_more : Icons.expand_less),
+      icon: isExpanded ? Icons.expand_more : Icons.expand_less,
       tooltip: AppL10n.tr(AppTranslationKeys.sidePanelExpandCollapseTooltip),
     );
   }

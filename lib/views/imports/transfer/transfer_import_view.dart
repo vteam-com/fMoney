@@ -7,7 +7,7 @@ import 'package:money/shared/presentation/helpers/account_selection_helper.dart'
 import 'package:money/views/imports/shared/import_form_helper.dart';
 import 'package:money/views/imports/transfer/transfer_import_fields_model.dart';
 import 'package:money/views/imports/transfer/transfer_import_panel.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
 const double _transferAmountSign = -1.0;
@@ -39,7 +39,7 @@ List<Widget> _buildTransferActionButtons(
 ) {
   final List<Widget> actionButtons = <Widget>[
     // Button - Import
-    DialogActionButton(
+    MyButton(
       text: AppL10n.tr(AppTranslationKeys.recordTransfer),
       onPressed: () {
         if (!inputData.validAccounts) {

@@ -6,7 +6,7 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/dialogs/delete_money_objects_dialog.dart';
 import 'package:money/shared/presentation/dialogs/mutate_shared_dialog.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 /// Shows one live [moneyObject] read-only, with Close, Delete and Edit; Edit changes it in place.
 ///
@@ -81,7 +81,7 @@ class _DialogMutateInPlaceState<T extends DataObject> extends State<DialogMutate
   /// Builds the Apply (or Done, when nothing changed) button shown while editing.
   List<Widget> _buildEditingButtons() {
     return <Widget>[
-      DialogActionButton(
+      MyButton(
         key: Constants.keyButtonApplyOrDone,
         text: AppL10n.tr(_dataWasModified ? AppTranslationKeys.apply : AppTranslationKeys.done),
         onPressed: () {
@@ -100,13 +100,13 @@ class _DialogMutateInPlaceState<T extends DataObject> extends State<DialogMutate
   List<Widget> _buildReadOnlyButtons() {
     final T Function(T)? onDuplicate = widget.onDuplicate;
     return <Widget>[
-      DialogActionButton(
+      MyButton(
         text: AppL10n.tr(AppTranslationKeys.close),
         onPressed: () {
           Navigator.of(context).pop(false);
         },
       ),
-      DialogActionButton(
+      MyButton(
         icon: Icons.delete_outlined,
         text: AppL10n.tr(AppTranslationKeys.delete),
         onPressed: () {
@@ -120,7 +120,7 @@ class _DialogMutateInPlaceState<T extends DataObject> extends State<DialogMutate
         },
       ),
       if (onDuplicate != null)
-        DialogActionButton(
+        MyButton(
           icon: Icons.copy_outlined,
           text: AppL10n.tr(AppTranslationKeys.duplicate),
           onPressed: () {
@@ -130,7 +130,7 @@ class _DialogMutateInPlaceState<T extends DataObject> extends State<DialogMutate
             });
           },
         ),
-      DialogActionButton(
+      MyButton(
         key: Constants.keyButtonEdit,
         icon: Icons.edit_outlined,
         text: AppL10n.tr(AppTranslationKeys.edit),

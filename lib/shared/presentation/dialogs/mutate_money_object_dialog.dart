@@ -8,9 +8,9 @@ import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/dialogs/mutate_shared_dialog.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/dialogs/message_box_dialog.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 /// Shows dialog for editing a single money object with action buttons; [onCancel] runs when it closes without Apply.
 /// [isNew] offers Apply right away, for an item just created with usable values.
@@ -180,7 +180,7 @@ class _DialogMutateMoneyObjectState extends State<DialogMutateMoneyObject> {
   }) {
     return <Widget>[
       // Cancel
-      DialogActionButton(
+      MyButton(
         text: AppL10n.tr(AppTranslationKeys.cancel),
         onPressed: () {
           Navigator.of(context).pop(false);
@@ -189,7 +189,7 @@ class _DialogMutateMoneyObjectState extends State<DialogMutateMoneyObject> {
 
       // Apply
       if (editMode && dataWasModified)
-        DialogActionButton(
+        MyButton(
           text: AppL10n.tr(AppTranslationKeys.apply),
           onPressed: () {
             // Changes were made

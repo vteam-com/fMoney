@@ -10,10 +10,10 @@ import 'package:money/shared/presentation/helpers/mutation_group_model.dart';
 import 'package:money/shared/presentation/helpers/mutation_groups_helper.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/dialogs/mutation_type_display_helper.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
 
 const double _dialogWidth = 600.0;
@@ -49,14 +49,14 @@ class PendingChangesDialog extends StatefulWidget {
       actionButtons: <Widget>[
         // Saving writes local files, which the web build cannot do (same rule as the app bar File menu)
         if (!kIsWeb) ...<Widget>[
-          DialogActionButton(
+          MyButton(
             text: AppL10n.tr(AppTranslationKeys.saveToSql),
             onPressed: () {
               DataFileController.to.onSaveToSql();
               Navigator.of(context).pop(true);
             },
           ),
-          DialogActionButton(
+          MyButton(
             text: AppL10n.tr(AppTranslationKeys.saveToCsv),
             onPressed: () {
               DataFileController.to.onSaveToCsv();

@@ -35,6 +35,7 @@ class BadgePendingChanges extends StatelessWidget {
 
     return Tooltip(
       message: getTooltipText(),
+      // ignore: a11y_button - a compact badge that shows the change counts, not an action label
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           padding: EdgeInsets.zero,

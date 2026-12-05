@@ -13,7 +13,6 @@ class MyRectangle extends StatelessWidget {
     super.key,
     this.colorBorder,
     this.shape = BoxShape.rectangle,
-    this.showBorder = false,
     this.borderSize = _defaultBorderSize,
   });
 
@@ -23,7 +22,6 @@ class MyRectangle extends StatelessWidget {
   final Color? colorBorder;
   final Color colorFill;
   final BoxShape shape;
-  final bool showBorder;
   final double size;
 
   @override

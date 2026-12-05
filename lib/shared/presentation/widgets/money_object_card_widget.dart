@@ -10,6 +10,7 @@ import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/widgets_domain/data_object_widgets_helper.dart';
 
@@ -77,8 +78,8 @@ class MoneyObjectCard extends StatelessWidget {
             if (onDelete != null) buildDeleteButton(() => onDelete?.call(context, <DataObject>[moneyObject!])),
             buildCopyButton(
               () => copyToClipboardAndInformUser(context, moneyObject!.getPersistableJSon().toString()),
-              const Key('key_copy_money_object_card'),
-              AppL10n.tr(AppTranslationKeys.copyToClipboard),
+              key: const Key('key_copy_money_object_card'),
+              tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
             ),
           ],
         ),

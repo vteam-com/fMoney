@@ -7,11 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/ai_chat_action_model.dart';
 import 'package:money/data/models/ai_chat_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/views/home/ai/ai_chat_actions_widget.dart';
 import 'package:money/views/home/ai/ai_chat_message_widget.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
+import 'package:money/widgets/pure/snack_bar_service.dart';
 
 /// Returns a message of [type] with [text], the [payload] sent for it and the [actions] it offers.
 ChatMessage _message(
@@ -37,6 +39,8 @@ Future<void> _pumpMessage(WidgetTester tester, ChatMessage message) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      navigatorKey: AppRouter.navigatorKey,
+      scaffoldMessengerKey: SnackBarService.scaffoldKey,
       home: Scaffold(
         body: StatefulBuilder(
           builder: (BuildContext _, StateSetter setState) => SingleChildScrollView(
@@ -150,11 +154,18 @@ void main() {
       'The total is 42.',
     );
 
-    await tester.tap(find.byTooltip(AppL10n.tr(AppTranslationKeys.copyMessage)));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(MyAlertDialog),
+        matching: find.byTooltip(AppL10n.tr(AppTranslationKeys.copyToClipboard)),
+      ),
+    );
     await tester.pump();
     expect(copied, <String>['The total is 42.']);
+    await tester.pump();
+    expect(find.text(AppL10n.tr(AppTranslationKeys.copiedToClipboard)), findsOneWidget);
 
-    await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.close)));
+    await tester.tap(find.byKey(Constants.keyButtonCancel));
     await tester.pumpAndSettle();
     expect(find.byType(MyAlertDialog), findsNothing);
   });
@@ -179,11 +190,18 @@ void main() {
       expectedJson,
     );
 
-    await tester.tap(find.byTooltip(AppL10n.tr(AppTranslationKeys.copyToClipboard)));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(MyAlertDialog),
+        matching: find.byTooltip(AppL10n.tr(AppTranslationKeys.copyToClipboard)),
+      ),
+    );
     await tester.pump();
     expect(copied, <String>[expectedJson]);
+    await tester.pump();
+    expect(find.text(AppL10n.tr(AppTranslationKeys.copiedToClipboard)), findsOneWidget);
 
-    await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.close)));
+    await tester.tap(find.byKey(Constants.keyButtonCancel));
     await tester.pumpAndSettle();
     expect(find.byType(MyAlertDialog), findsNothing);
   });

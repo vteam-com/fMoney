@@ -172,8 +172,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text(AppL10n.tr(AppTranslationKeys.aiReadingPdfStatement)), findsOneWidget);
-      expect(find.text(AppL10n.tr(AppTranslationKeys.checkingOllamaStatus)), findsOneWidget);
+      expect(find.textContaining(AppL10n.tr(AppTranslationKeys.aiReadingPdfStatement)), findsOneWidget);
+      expect(find.textContaining(AppL10n.tr(AppTranslationKeys.checkingOllamaStatus)), findsOneWidget);
 
       completer.complete(_statement());
       await tester.pumpAndSettle();

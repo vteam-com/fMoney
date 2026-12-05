@@ -2,9 +2,9 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -28,14 +28,14 @@ Future<void> showTextInputDialog({
       return MyAlertDialog(
         title: title,
         actions: <Widget>[
-          DialogActionButton(
+          MyButton(
             text: AppL10n.tr(AppTranslationKeys.cancel),
             onPressed: () {
               Navigator.pop(context);
               onCancel?.call();
             },
           ),
-          DialogActionButton(
+          MyButton(
             text: AppL10n.tr(AppTranslationKeys.continueLabel),
             onPressed: () {
               final String text = textEditingController.text;

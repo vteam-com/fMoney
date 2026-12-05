@@ -21,8 +21,8 @@ import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/views/panels/list/side_panel_lists_helper.dart';
 import 'package:money/views/panels/list/transactions_list_view.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 const double _zeroDouble = 0.0;
 const int _chartMaxItems = 10;

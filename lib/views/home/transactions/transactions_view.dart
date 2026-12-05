@@ -19,8 +19,8 @@ import 'package:money/views/panels/charts/breakdown_chart_helper.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/views/panels/list/transaction_aliases_panel.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 const double _zeroDouble = 0.0;
 

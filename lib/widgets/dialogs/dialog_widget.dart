@@ -2,9 +2,9 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_full_screen.dart';
 import 'package:money/widgets/dialogs/escape_to_close_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 
 const double _dialogMinSize = 500;
@@ -103,7 +103,7 @@ Future<void> adaptiveScreenSizeDialog({
     // so place it first on the list
     actionButtons.insert(
       _actionButtonInsertIndex,
-      DialogActionButton(
+      MyButton(
         key: Constants.keyButtonCancel,
         text: captionForClose ?? AppL10n.tr(AppTranslationKeys.close),
         onPressed: () {

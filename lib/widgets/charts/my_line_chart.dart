@@ -90,7 +90,7 @@ class MyLineChart extends StatelessWidget {
         borderData: getBorders(0, 0),
         lineTouchData: LineTouchData(
           touchTooltipData: LineTouchTooltipData(
-            getTooltipColor: (LineBarSpot _) => Theme.of(context).colorScheme.inverseSurface,
+            getTooltipColor: (LineBarSpot _) => Chart.tooltipColor(context),
             fitInsideVertically: true,
             fitInsideHorizontally: true,
             getTooltipItems: (List<LineBarSpot> touchedSpots) => touchedSpots.map((LineBarSpot touchedSpot) {
@@ -99,7 +99,7 @@ class MyLineChart extends StatelessWidget {
               );
               return LineTooltipItem(
                 '${dateToString(date)}${SharedStrings.lineFeed}${getAmountAsStringUsingCurrency(touchedSpot.y)}',
-                TextStyle(color: Theme.of(context).colorScheme.onInverseSurface),
+                Chart.tooltipTextStyle(context),
               );
             }).toList(),
           ),

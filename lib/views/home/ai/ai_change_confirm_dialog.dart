@@ -1,8 +1,8 @@
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 /// Widest the dialog content grows, so long detail lines wrap instead of stretching it.
 const double _maxContentWidth = 560.0;
@@ -22,11 +22,11 @@ Future<bool> showAiChangeConfirmDialog(
     builder: (BuildContext dialogContext) => MyAlertDialog(
       title: AppL10n.tr(AppTranslationKeys.aiConfirmChangeTitle),
       actions: <Widget>[
-        DialogActionButton(
+        MyButton(
           text: AppL10n.tr(AppTranslationKeys.cancel),
           onPressed: () => Navigator.of(dialogContext).pop(false),
         ),
-        DialogActionButton(
+        MyButton(
           text: AppL10n.tr(AppTranslationKeys.apply),
           onPressed: () => Navigator.of(dialogContext).pop(true),
           isPrimary: true,

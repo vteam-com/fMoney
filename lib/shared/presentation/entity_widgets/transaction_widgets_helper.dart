@@ -22,6 +22,7 @@ import 'package:money/widgets/pickers/category_picker_widget.dart';
 import 'package:money/widgets/pickers/edit_box_date_picker_widget.dart';
 import 'package:money/widgets/pickers/payee_or_transfer_picker_widget.dart';
 import 'package:money/widgets/pickers/picker_panel.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
@@ -35,7 +36,6 @@ const int _transactionZeroInt = 0;
 const double _transferPickerWidth = 300.0;
 const double _transferPickerHeight = 80.0;
 const int _maxCategorySuggestions = 3;
-const double _potentialTransferHintIconButtonSize = 18.0;
 const int _potentialTransferSingleBestMatch = 1;
 const double _potentialTransferPreviewCardPreferredWidth = 320.0;
 
@@ -231,16 +231,12 @@ Widget transactionBuildPayeeOrTransferWidget(Transaction transaction) {
         Builder(
           builder: (BuildContext context) {
             final Color iconColor = context.colorTheme.getColorForState(ColorState.warning);
-            return IconButton(
+            return MyIconButton(
               tooltip: AppL10n.tr(AppTranslationKeys.matchingTransaction),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(
-                width: _potentialTransferHintIconButtonSize,
-                height: _potentialTransferHintIconButtonSize,
-              ),
-              iconSize: SizeForIcon.small,
+              compact: true,
+              size: SizeForIcon.small,
               color: iconColor,
-              icon: const Icon(Icons.lightbulb_outline),
+              icon: Icons.lightbulb_outline,
               onPressed: () => _showPotentialTransferMatchPanel(
                 context,
                 transaction,

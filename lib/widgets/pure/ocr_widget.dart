@@ -2,11 +2,11 @@ import 'dart:ui' as ui;
 import 'dart:ui';
 
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:pasteboard/pasteboard.dart';
 import 'package:textify/textify.dart';
@@ -36,10 +36,10 @@ class _PasteImageOcrState extends State<PasteImageOcr> {
     return Transform.scale(
       scale: _ocrButtonScale, // Adjust scale factor as needed (0.0 to 1.0)
       alignment: Alignment.bottomCenter, // Optional: Position the scaled button
-      child: ElevatedButton.icon(
+      child: MyButton(
         onPressed: _recognizeTextFromClipboard,
-        icon: const Icon(Icons.content_paste_go_outlined),
-        label: Text(AppL10n.tr(AppTranslationKeys.ocr)),
+        icon: Icons.content_paste_go_outlined,
+        text: AppL10n.tr(AppTranslationKeys.ocr),
       ),
     );
   }

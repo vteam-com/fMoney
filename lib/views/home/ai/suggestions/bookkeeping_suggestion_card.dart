@@ -21,6 +21,7 @@ import 'package:money/views/home/ai/suggestions/bookkeeping_apply_category_dialo
 import 'package:money/views/home/ai/suggestions/bookkeeping_move_to_account_dialog.dart';
 import 'package:money/widgets/dialogs/confirmation_dialog.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
 const int _maxRows = 20;
@@ -139,11 +140,11 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
               alignment: MainAxisAlignment.end,
               spacing: SizeForPadding.normal,
               children: <Widget>[
-                TextButton(
+                MyButton(
+                  text: AppL10n.tr(AppTranslationKeys.assistantDismiss),
                   onPressed: () => unawaited(BookkeepingAdvisor.instance.dismiss(suggestion)),
-                  child: Text(AppL10n.tr(AppTranslationKeys.assistantDismiss)),
                 ),
-                FilledButton(onPressed: () => _fix(context), child: Text(_fixLabel())),
+                MyButton(text: _fixLabel(), onPressed: () => _fix(context), isPrimary: true),
               ],
             ),
           ),

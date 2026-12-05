@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/widgets/pickers/picker_panel.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
 
 /// Builds a [PickerEditBox] for choosing one of [values].
@@ -139,18 +140,18 @@ class _PickerEditBoxState extends State<PickerEditBox> {
       return const SizedBox();
     }
 
-    return IconButton(
+    return MyIconButton(
       onPressed: () {
         widget.onAddNew?.call(_textController.text.trim());
       },
       tooltip: AppL10n.tr(AppTranslationKeys.add),
-      icon: const Icon(Icons.add_circle_outline),
+      icon: Icons.add_circle_outline,
     );
   }
 
   /// Builds the dropdown button that opens the picker popup.
   Widget _buildDropDownButton() {
-    return IconButton(
+    return MyIconButton(
       key: const Key('key_dropdown'),
       tooltip: AppL10n.tr(AppTranslationKeys.showList),
       onPressed: () {
@@ -167,7 +168,7 @@ class _PickerEditBoxState extends State<PickerEditBox> {
           },
         );
       },
-      icon: const Icon(Icons.arrow_drop_down),
+      icon: Icons.arrow_drop_down,
     );
   }
 }

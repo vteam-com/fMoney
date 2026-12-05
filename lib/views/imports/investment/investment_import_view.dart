@@ -12,7 +12,7 @@ import 'package:money/shared/presentation/helpers/account_selection_helper.dart'
 import 'package:money/views/imports/investment/investment_import_panel.dart';
 import 'package:money/views/imports/shared/data_import_view.dart';
 import 'package:money/views/imports/shared/import_form_helper.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
 /// Shows dialog for importing investment transactions.
@@ -44,7 +44,7 @@ List<Widget> _buildInvestmentActionButtons(
 ) {
   final List<Widget> actionButtons = <Widget>[
     // Button - Import
-    DialogActionButton(
+    MyButton(
       text: AppL10n.tr(AppTranslationKeys.addInvestment),
       onPressed: () {
         // Import

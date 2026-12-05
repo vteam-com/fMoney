@@ -4,6 +4,7 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/generated_app_version_data.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
 import 'package:money/widgets/components/text_title_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/section_card_widget.dart';
 
 /// A page displaying app version information and licenses.
@@ -103,10 +104,10 @@ class AboutPage extends StatelessWidget {
           style: textTheme.bodyMedium,
         ),
         const SizedBox(height: SizeForPadding.huge),
-        ElevatedButton.icon(
+        MyButton(
           onPressed: () => _showLicensePage(context),
-          icon: const Icon(Icons.description),
-          label: Text(AppL10n.tr(AppTranslationKeys.viewLicenses)),
+          icon: Icons.description,
+          text: AppL10n.tr(AppTranslationKeys.viewLicenses),
         ),
       ],
     );

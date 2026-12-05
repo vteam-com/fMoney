@@ -3,8 +3,8 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/dialogs/csv_column_mapper_dialog.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 const int _minHeaderColumnCount = 3;
 const int _maxPreviewRows = 10;
@@ -69,11 +69,11 @@ class _XlsxHeaderRowSelectorDialogState extends State<XlsxHeaderRowSelectorDialo
     return MyAlertDialog(
       title: AppL10n.tr(AppTranslationKeys.selectHeaderRow),
       actions: <Widget>[
-        DialogActionButton(
+        MyButton(
           text: AppL10n.tr(AppTranslationKeys.cancel),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        DialogActionButton(
+        MyButton(
           text: AppL10n.tr(AppTranslationKeys.confirm),
           onPressed: () => Navigator.of(context).pop(_selectedRowIndex),
           isPrimary: true,

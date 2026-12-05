@@ -18,6 +18,7 @@ class WizardChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // ignore: a11y_button - a large choice tile with a title, description and arrow, not an action label
     return OutlinedButton(
       style: OutlinedButton.styleFrom(
         shape: RoundedRectangleBorder(

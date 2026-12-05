@@ -1,26 +1,9 @@
-import 'package:money/helpers/app_l10n_service.dart';
-import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 /// Shows [message] to the user in the app's dialog, with a Close button.
 void messageBox(BuildContext context, String message) {
-  showDialog<dynamic>(
-    context: context,
-    builder: (BuildContext dialogContext) {
-      return MyAlertDialog(
-        title: '',
-        actions: <Widget>[
-          DialogActionButton(
-            text: AppL10n.tr(AppTranslationKeys.close),
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            isPrimary: true,
-          ),
-        ],
-        child: Text(message),
-      );
-    },
-  );
+  adaptiveScreenSizeDialog(context: context, child: Text(message));
 }
 
 /// Represents dialog service.

@@ -37,10 +37,8 @@ class Chart extends StatelessWidget {
     required this.list,
     this.currency = Constants.defaultCurrency,
   });
-
   final String currency;
   final List<PairXYY> list;
-
   @override
   Widget build(BuildContext context) {
     if (list.isEmpty) {
@@ -137,7 +135,7 @@ class Chart extends StatelessWidget {
     touchTooltipData: BarTouchTooltipData(
       fitInsideHorizontally: true,
       fitInsideVertically: true,
-      getTooltipColor: (BarChartGroupData _) => getColorTheme(context).secondaryContainer,
+      getTooltipColor: (BarChartGroupData _) => tooltipColor(context),
 
       getTooltipItem:
           (
@@ -149,7 +147,7 @@ class Chart extends StatelessWidget {
             keepUnused(groupIndex, rodIndex);
             return BarTooltipItem(
               renderTooltip(group, rod),
-              TextStyle(color: getColorTheme(context).primary),
+              tooltipTextStyle(context),
               textAlign: TextAlign.start,
             );
           },
@@ -212,6 +210,12 @@ class Chart extends StatelessWidget {
   /// Formats tooltip text for a bar chart group and rod.
   String getTooltipText(BarChartGroupData group, BarChartRodData rod) =>
       '${list[group.x].xText}${SharedStrings.lineFeed}${getAmountAsStringUsingCurrency(rod.toY, iso4217code: currency)}';
+
+  /// Background of every chart tooltip, so they all look alike.
+  static Color tooltipColor(BuildContext context) => getColorTheme(context).inverseSurface;
+
+  /// Text style of every chart tooltip, readable on [tooltipColor].
+  static TextStyle tooltipTextStyle(BuildContext context) => TextStyle(color: getColorTheme(context).onInverseSurface);
 
   /// Builds a bottom title widget for the bar chart legend, with bounds checking.
   Widget _buildLegendBottom(double value, TitleMeta _) {

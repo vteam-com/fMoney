@@ -9,6 +9,15 @@
 - Define success criteria. Loop until verified.
 - Before marking work complete, run `tool/check.sh`; it must pass cleanly with zero warnings, zero errors, and a perfect score of `100%`
 
+## Reuse Shared Widgets
+
+- New UI code must first reuse an existing shared widget or helper (`lib/widgets/`, `lib/shared/presentation/`). If none fits, extend the shared one; create a new shared widget only as a last resort. No one-off copies.
+- Never use a raw Flutter widget where a shared one exists, for example:
+  - `MyIconButton` / `buildCopyButton` (not `IconButton`), `MyButton` (not `ElevatedButton`, `OutlinedButton`, `FilledButton`)
+  - `MyAlertDialog` / `adaptiveScreenSizeDialog` / `runWithBusyDialog` (not `AlertDialog`, `Dialog`), `MyDropdown` (not `DropdownButton`)
+  - `MyTextInput` (not `TextField`), `copyToClipboardAndInformUser` (not `Clipboard.setData`)
+- `tool/a11y_lint_helper.dart` (run by `tool/check.sh`) fails on raw icon buttons, action buttons, dialogs and dropdowns; a deliberate exception needs `// ignore: a11y_<rule> - <reason>`.
+
 ## Git
 
 - Never run `git commit` or `git push`; the user reviews and commits changes themselves.

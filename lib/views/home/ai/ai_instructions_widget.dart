@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/my_svg_widget.dart';
 
 const double _ollamaLogoSize = 64.0;
@@ -46,15 +46,9 @@ class ViewAIInstructions extends StatelessWidget {
             ),
             gapLarge(),
             if (!isOllamaInstalled)
-              ElevatedButton(
-                onPressed: onInstall,
-                child: Text(AppL10n.tr(AppTranslationKeys.installOllamaNow)),
-              ),
+              MyButton(text: AppL10n.tr(AppTranslationKeys.installOllamaNow), onPressed: onInstall, isPrimary: true),
             if (!isOllamaRunning)
-              ElevatedButton(
-                onPressed: onCheckStatus,
-                child: Text(AppL10n.tr(AppTranslationKeys.runOllama)),
-              ),
+              MyButton(text: AppL10n.tr(AppTranslationKeys.runOllama), onPressed: onCheckStatus, isPrimary: true),
           ],
         ),
       ),

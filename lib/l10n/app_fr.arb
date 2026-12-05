@@ -366,8 +366,6 @@
   "continueLabel": "Continuer",
   "copiedToClipboard": "Copié dans le presse-papiers",
   "copyListToClipboard": "Copier la liste dans le presse-papiers",
-  "copyMessage": "Copier le message",
-  "copyMessageToClipboard": "Copier le message dans le presse-papiers",
   "copyToClipboard": "Copier dans le presse-papiers",
   "couldNotOpenUrl": "Impossible d'ouvrir {url}",
   "countSelected": "{count} sélectionnés",

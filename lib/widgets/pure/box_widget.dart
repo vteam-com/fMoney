@@ -1,5 +1,3 @@
-import 'package:money/helpers/app_l10n_service.dart';
-import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
@@ -31,7 +29,6 @@ class Box extends StatelessWidget {
       title.isNotEmpty && header == null || title.isEmpty && header != null || title.isEmpty && header == null,
     );
   }
-
   final Widget child;
   final Color? color;
   final void Function()? copyToClipboard;
@@ -42,7 +39,6 @@ class Box extends StatelessWidget {
   final double padding;
   final String title;
   final double? width;
-
   @override
   Widget build(BuildContext context) {
     EdgeInsetsGeometry? adjustedMargin = margin == null ? null : EdgeInsets.all(margin!);
@@ -101,22 +97,19 @@ class Box extends StatelessWidget {
   }
 
   /// Builds a footer Card with selectable text.
-  static Widget buildFooter(String text) => Card(
-    elevation: 1,
-    shadowColor: Colors.transparent,
-    child: Padding(
+  static Widget buildFooter(String text) => _onBorderCard(
+    Padding(
       padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.normal),
       child: SelectableText(text),
     ),
   );
 
+  /// Builds the title or [header] that sits on the box's top border.
   Widget _buildBoxHeader(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.normal),
     child: IntrinsicWidth(
-      child: Card(
-        elevation: 1,
-        shadowColor: Colors.transparent,
-        child: Padding(
+      child: _onBorderCard(
+        Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: SizeForPadding.medium,
           ),
@@ -126,19 +119,12 @@ class Box extends StatelessWidget {
     ),
   );
 
-  Widget _buildCopyToClipboardButton() => Card(
-    elevation: 1,
-    shadowColor: Colors.transparent,
-    // the shared buildCopyButton lives in widgets/dialogs, above this layer, so match its icon and tooltip here
-    child: MyIconButton(
-      key: const Key('key_box_copy_to_clipboard'),
-      icon: Icons.copy_all,
-      tooltip: AppL10n.tr(AppTranslationKeys.copyListToClipboard),
-      onPressed: () {
-        copyToClipboard?.call();
-      },
-    ),
-  );
+  /// Builds the copy button that sits on the box's top-right corner.
+  Widget _buildCopyToClipboardButton() =>
+      _onBorderCard(buildCopyButton(copyToClipboard!, key: const Key('key_box_copy_to_clipboard')));
+
+  /// Builds the flat card that sits on the box's border: its header, footer and copy button.
+  static Widget _onBorderCard(Widget child) => Card(elevation: 1, shadowColor: Colors.transparent, child: child);
 }
 
 /// Builds a header widget with title and optional badge counter.

@@ -6,8 +6,8 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/reconcile_service.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 /// Footer shown under an account's transactions while it is being reconciled: the statement
@@ -50,9 +50,9 @@ class ReconcileBar extends StatelessWidget {
               _buildAmount(AppL10n.tr(AppTranslationKeys.aiStatementBalance), session.statementBalance),
               _buildAmount(AppL10n.tr(AppTranslationKeys.clearedBalance), session.clearedBalance),
               _buildAmount(AppL10n.tr(AppTranslationKeys.difference), session.difference),
-              DialogActionButton(text: AppL10n.tr(AppTranslationKeys.cancel), onPressed: onCancel),
+              MyButton(text: AppL10n.tr(AppTranslationKeys.cancel), onPressed: onCancel),
               if (session.isBalanced)
-                DialogActionButton(
+                MyButton(
                   text: AppL10n.tr(AppTranslationKeys.finish),
                   onPressed: onFinish,
                   isPrimary: true,

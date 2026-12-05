@@ -8,6 +8,7 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/shared/presentation/widgets/money_object_card_widget.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -50,13 +51,13 @@ void main() {
       Constants.keyEditSelectedItems,
       Constants.keyDeleteSelectedItems,
     ]) {
-      expect(tester.widget<IconButton>(find.byKey(key)).tooltip, isNotEmpty);
+      expect(tester.widget<MyIconButton>(find.byKey(key)).tooltip, isNotEmpty);
       await tester.tap(find.byKey(key));
     }
     expect(calls, <String>['merge', 'edit', 'delete']);
 
     final Finder copyButton = find.byKey(const Key('key_copy_money_object_card'));
-    expect(tester.widget<IconButton>(copyButton).tooltip, AppL10n.tr(AppTranslationKeys.copyToClipboard));
+    expect(tester.widget<MyIconButton>(copyButton).tooltip, AppL10n.tr(AppTranslationKeys.copyToClipboard));
     await tester.tap(copyButton);
     await tester.pump();
     expect(copied, account.getPersistableJSon().toString());

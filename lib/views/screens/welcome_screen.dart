@@ -7,6 +7,7 @@ import 'package:money/shared/presentation/providers/data_file_controller_provide
 import 'package:money/widgets/components/app_scaffold_widget.dart';
 import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 const double _footerOpacity = 0.5;
 
@@ -48,24 +49,24 @@ class WelcomePage extends StatelessWidget {
             spacing: SizeForPadding.normal,
             runSpacing: SizeForPadding.normal,
             children: <Widget>[
-              OutlinedButton(
+              MyButton(
                 onPressed: () async {
                   if (await DataFileController.to.onFileNew()) {
                     AppRouter.pushNamedAndRemoveUntil<dynamic>(Constants.routeHomePage);
                   }
                 },
-                child: Text(AppL10n.tr(AppTranslationKeys.newFile)),
+                text: AppL10n.tr(AppTranslationKeys.newFile),
               ),
-              OutlinedButton(
+              MyButton(
                 onPressed: () async {
                   final bool succeeded = await DataFileController.to.onFileOpen();
                   if (succeeded) {
                     AppRouter.pushNamedAndRemoveUntil<dynamic>(Constants.routeHomePage);
                   }
                 },
-                child: Text(AppL10n.tr(AppTranslationKeys.openFile)),
+                text: AppL10n.tr(AppTranslationKeys.openFile),
               ),
-              OutlinedButton(
+              MyButton(
                 onPressed: () async {
                   if (!await DataFileController.to.onFileClose()) {
                     return;
@@ -73,7 +74,7 @@ class WelcomePage extends StatelessWidget {
                   await DataFileController.to.loadDemoData();
                   AppRouter.pushNamedAndRemoveUntil<dynamic>(Constants.routeHomePage);
                 },
-                child: Text(AppL10n.tr(AppTranslationKeys.useDemoData)),
+                text: AppL10n.tr(AppTranslationKeys.useDemoData),
               ),
             ],
           ),

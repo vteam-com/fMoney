@@ -11,9 +11,9 @@ import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/dialogs/merge_payees_dialog.dart';
 import 'package:money/shared/presentation/helpers/transactions_updated_snack_bar_helper.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 /// Shows the payees whose names look like [payee]'s and lets the user merge them into it or alias them to it.
 void showSimilarPayees(BuildContext context, Payee payee) {
@@ -70,8 +70,8 @@ class _SimilarPayeesDialogState extends State<SimilarPayeesDialog> {
         ),
         if (_checkedIds.isNotEmpty)
           dialogActionButtons(<Widget>[
-            DialogActionButton(text: AppL10n.tr(AppTranslationKeys.createAlias), onPressed: _createAlias),
-            DialogActionButton(text: AppL10n.tr(AppTranslationKeys.merge), onPressed: _merge),
+            MyButton(text: AppL10n.tr(AppTranslationKeys.createAlias), onPressed: _createAlias),
+            MyButton(text: AppL10n.tr(AppTranslationKeys.merge), onPressed: _merge),
           ]),
       ],
     );

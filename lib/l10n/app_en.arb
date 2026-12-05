@@ -568,8 +568,6 @@
   "continueLabel": "Continue",
   "copiedToClipboard": "Copied to clipboard",
   "copyListToClipboard": "Copy list to clipboard",
-  "copyMessage": "Copy message",
-  "copyMessageToClipboard": "Copy message to clipboard",
   "copyToClipboard": "Copy to clipboard",
   "couldNotOpenUrl": "Could not open {url}",
   "@couldNotOpenUrl": {

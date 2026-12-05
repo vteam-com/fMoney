@@ -28,6 +28,7 @@ import 'package:money/widgets/charts/chart_event_model.dart';
 import 'package:money/widgets/charts/my_line_chart.dart';
 import 'package:money/widgets/dialogs/single_text_input_dialog.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
@@ -119,7 +120,9 @@ class _StockChartWidgetState extends State<StockChartWidget> {
       if (PreferenceController.to.apiKeyForStocks.isEmpty ||
           latestPriceHistoryData.status == StockLookupStatus.invalidApiKey) {
         return Center(
-          child: ElevatedButton(
+          child: MyButton(
+            text: AppL10n.tr(AppTranslationKeys.setApiKey),
+            isPrimary: true,
             onPressed: () {
               showTextInputDialog(
                 context: context,
@@ -131,7 +134,6 @@ class _StockChartWidgetState extends State<StockChartWidget> {
                 },
               );
             },
-            child: Text(AppL10n.tr(AppTranslationKeys.setApiKey)),
           ),
         );
       }

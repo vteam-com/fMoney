@@ -5,10 +5,10 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
 import 'package:money/shared/presentation/widgets/transaction_splits_list_view_widget.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
@@ -159,56 +159,50 @@ class _SuggestionApprovalState extends State<SuggestionApproval> with SingleTick
 
   /// Shows a dialog with the transaction split list and an option to add a split.
   void _showTransactionSplits(BuildContext context) {
-    showDialog<void>(
+    adaptiveScreenSizeDialog(
       context: context,
-      builder: (BuildContext dialogContext) => MyAlertDialog(
-        title: AppL10n.tr(AppTranslationKeys.transactionSplit),
-        actions: <Widget>[
-          DialogActionButton(
-            text: AppL10n.tr(AppTranslationKeys.close),
-            onPressed: () => Navigator.of(dialogContext).pop(),
-          ),
-          DialogActionButton(
-            text: AppL10n.tr(AppTranslationKeys.add),
-            onPressed: () {
-              final TransactionSplit newSplit = TransactionSplit(
-                id: nextSplitIdForTransaction(Data().splits.iterableList(includeDeleted: true), widget.uniqueId),
-                transactionId: widget.uniqueId,
-                categoryId: _unsetId,
-                payeeId: _unsetId,
-                amount: _zeroDouble,
-                transferId: _unsetId,
-                memo: '',
-                flags: _zeroInt,
-                budgetBalanceDate: null,
-                data: Data(),
-              );
-              Data().splits.appendMoneyObject(newSplit);
+      title: AppL10n.tr(AppTranslationKeys.transactionSplit),
+      actionButtons: <Widget>[
+        MyButton(
+          text: AppL10n.tr(AppTranslationKeys.add),
+          onPressed: () {
+            final TransactionSplit newSplit = TransactionSplit(
+              id: nextSplitIdForTransaction(Data().splits.iterableList(includeDeleted: true), widget.uniqueId),
+              transactionId: widget.uniqueId,
+              categoryId: _unsetId,
+              payeeId: _unsetId,
+              amount: _zeroDouble,
+              transferId: _unsetId,
+              memo: '',
+              flags: _zeroInt,
+              budgetBalanceDate: null,
+              data: Data(),
+            );
+            Data().splits.appendMoneyObject(newSplit);
 
-              DataObject.onMutationChanged?.call(
-                mutation: MutationType.inserted,
-                moneyObject: newSplit,
-                recalculateBalances: false,
-              );
-            },
-          ),
-        ],
-        child: IntrinsicHeight(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(widget.transactionString),
-              gapLarge(),
-              SizedBox(
-                height: _splitDialogHeight,
-                width: _splitDialogWidth,
-                child: ListViewTransactionSplits(
-                  splits: widget.splits,
-                  totalAmount: widget.totalAmount,
-                ),
+            DataObject.onMutationChanged?.call(
+              mutation: MutationType.inserted,
+              moneyObject: newSplit,
+              recalculateBalances: false,
+            );
+          },
+        ),
+      ],
+      child: IntrinsicHeight(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(widget.transactionString),
+            gapLarge(),
+            SizedBox(
+              height: _splitDialogHeight,
+              width: _splitDialogWidth,
+              child: ListViewTransactionSplits(
+                splits: widget.splits,
+                totalAmount: widget.totalAmount,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

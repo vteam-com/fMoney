@@ -4,6 +4,7 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_text_input_widget.dart';
 
 // Exports
 export 'package:material_ui/material_ui.dart';
@@ -48,17 +49,14 @@ class _ColumnFilterPanelState extends State<ColumnFilterPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         // Filter input box
-        TextField(
+        MyTextInput(
           key: const Key('key_picker_input_filter'),
+          hintText: AppL10n.tr(AppTranslationKeys.filter),
           onChanged: (String value) {
             setState(() {
               filterText = value;
             });
           },
-          decoration: InputDecoration(
-            labelText: AppL10n.tr(AppTranslationKeys.filter),
-            border: const OutlineInputBorder(),
-          ),
         ),
 
         gapLarge(),

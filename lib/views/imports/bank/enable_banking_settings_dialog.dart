@@ -5,9 +5,9 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/views/imports/shared/import_file_reader_helper.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -37,11 +37,11 @@ Future<bool> showEnableBankingSettingsDialog(BuildContext context, EnableBanking
       builder: (BuildContext _, StateSetter setState) => MyAlertDialog(
         title: AppL10n.tr(AppTranslationKeys.enableBankingSettings),
         actions: <Widget>[
-          DialogActionButton(
+          MyButton(
             text: AppL10n.tr(AppTranslationKeys.cancel),
             onPressed: () => Navigator.pop(dialogContext, false),
           ),
-          DialogActionButton(
+          MyButton(
             text: AppL10n.tr(AppTranslationKeys.continueLabel),
             onPressed: () => Navigator.pop(dialogContext, true),
             isPrimary: true,
@@ -64,14 +64,12 @@ Future<bool> showEnableBankingSettingsDialog(BuildContext context, EnableBanking
                 ),
                 gapLarge(),
                 _labeledInput(AppTranslationKeys.enableBankingApplicationId, applicationId),
-                OutlinedButton.icon(
-                  icon: Icon(privateKeyPem.isEmpty ? Icons.key_off : Icons.key),
-                  label: Text(
-                    AppL10n.tr(
-                      privateKeyPem.isEmpty
-                          ? AppTranslationKeys.enableBankingChoosePrivateKey
-                          : AppTranslationKeys.enableBankingPrivateKeyLoaded,
-                    ),
+                MyButton(
+                  icon: privateKeyPem.isEmpty ? Icons.key_off : Icons.key,
+                  text: AppL10n.tr(
+                    privateKeyPem.isEmpty
+                        ? AppTranslationKeys.enableBankingChoosePrivateKey
+                        : AppTranslationKeys.enableBankingPrivateKeyLoaded,
                   ),
                   onPressed: () async {
                     final PlatformFile? file = await FilePicker.pickFile();

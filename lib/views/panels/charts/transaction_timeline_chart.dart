@@ -7,8 +7,8 @@ import 'package:money/helpers/currency_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/transactions_collection.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
-import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
@@ -69,7 +69,7 @@ class _TransactionTimelineChartState extends State<TransactionTimelineChart> {
               items: <TimelineScale, String>{for (final TimelineScale value in TimelineScale.values) value: value.name},
             ),
             gapMedium(),
-            buildCopyButton(() => _copyToClipboard(sumByPeriod), const Key('key_timeline_copy_to_clipboard')),
+            buildCopyButton(() => _copyToClipboard(sumByPeriod), key: const Key('key_timeline_copy_to_clipboard')),
           ],
         ),
         Expanded(

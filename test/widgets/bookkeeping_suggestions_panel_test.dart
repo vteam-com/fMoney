@@ -10,9 +10,9 @@ import 'package:money/views/home/ai/suggestions/bookkeeping_advisor_service.dart
 import 'package:money/views/home/ai/suggestions/bookkeeping_apply_category_dialog.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_suggestions_panel.dart';
 import 'package:money/views/home/ai/suggestions/suggestions_badge_widget.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/pickers/token_text_widget.dart';
 import 'package:money/widgets/pure/circle_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -94,7 +94,7 @@ void main() {
 
     await tester.tap(find.widgetWithText(FilledButton, 'Set the suggested types'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(DialogActionButton, 'Set the suggested types'));
+    await tester.tap(find.widgetWithText(MyButton, 'Set the suggested types').last);
     await tester.pumpAndSettle();
 
     expect(misc.fieldType.value, CategoryType.expense);
@@ -150,7 +150,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<TokenText>(find.descendant(of: chooser, matching: find.byType(TokenText))).text, 'Rent');
 
-    await tester.tap(find.widgetWithText(DialogActionButton, 'Apply category'));
+    await tester.tap(find.widgetWithText(MyButton, 'Apply category').last);
     await tester.pumpAndSettle();
     expect(uncategorized.fieldCategoryId.value, Data().categories.getByName('Rent')!.uniqueId);
   });

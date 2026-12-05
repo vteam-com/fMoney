@@ -11,10 +11,11 @@ import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
+import 'package:money/widgets/pure/my_text_input_widget.dart';
 
 /// Choice standing for "create a new account".
 const int _newAccountId = -1;
@@ -48,7 +49,7 @@ void showMoveToAccountDialog(BuildContext context, BookkeepingSuggestion suggest
       newName: newName,
     ),
     actionButtons: <Widget>[
-      DialogActionButton(
+      MyButton(
         text: AppL10n.tr(AppTranslationKeys.apply),
         isPrimary: true,
         onPressed: () {
@@ -124,10 +125,7 @@ class MoveToAccountChooser extends StatelessWidget {
           ),
           if (accountId.value == _newAccountId) ...<Widget>[
             gapLarge(),
-            TextField(
-              controller: newName,
-              decoration: InputDecoration(labelText: AppL10n.tr(AppTranslationKeys.assistantNewAccountName)),
-            ),
+            MyTextInput(controller: newName, hintText: AppL10n.tr(AppTranslationKeys.assistantNewAccountName)),
             gapLarge(),
             mySegmentSelector(
               context: context,

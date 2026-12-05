@@ -4,10 +4,10 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/widgets/components/info_banner_widget.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/pickers/category_picker_widget.dart';
 import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
 const double _categoryLabelWidth = 100.0;
@@ -124,7 +124,7 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
                 'to': to,
               },
             ),
-            DialogActionButton(
+            MyButton(
               text: AppL10n.tr(AppTranslationKeys.append),
               onPressed: () {
                 if (_categoryPicked == widget.categoryToMove) {
@@ -147,7 +147,7 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
                 'to': to,
               },
             ),
-            DialogActionButton(
+            MyButton(
               text: AppL10n.tr(AppTranslationKeys.merge),
               onPressed: () {
                 if (_categoryPicked == widget.categoryToMove) {

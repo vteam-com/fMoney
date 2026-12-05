@@ -3,6 +3,8 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 const int _outlineAlpha = 100;
 
@@ -97,26 +99,13 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             spacing: SizeForPadding.normal,
             runSpacing: SizeForPadding.normal,
             children: <Widget>[
-              ElevatedButton(
-                onPressed: () {
-                  widget.onSendPrompt(AppL10n.tr(AppTranslationKeys.accountNames));
-                },
-                child: Text(AppL10n.tr(AppTranslationKeys.accountNames)),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  widget.onSendPrompt(AppL10n.tr(AppTranslationKeys.largestTransactions));
-                },
-                child: Text(AppL10n.tr(AppTranslationKeys.largestTransactions)),
-              ),
-              ElevatedButton(
-                onPressed: () => widget.onSendPrompt(AppL10n.tr(AppTranslationKeys.analyzeSpending)),
-                child: Text(AppL10n.tr(AppTranslationKeys.analyzeSpending)),
-              ),
-              ElevatedButton(
-                onPressed: () => widget.onSendPrompt(AppL10n.tr(AppTranslationKeys.expensePredictions)),
-                child: Text(AppL10n.tr(AppTranslationKeys.expensePredictions)),
-              ),
+              for (final String prompt in <String>[
+                AppL10n.tr(AppTranslationKeys.accountNames),
+                AppL10n.tr(AppTranslationKeys.largestTransactions),
+                AppL10n.tr(AppTranslationKeys.analyzeSpending),
+                AppL10n.tr(AppTranslationKeys.expensePredictions),
+              ])
+                MyButton(text: prompt, onPressed: () => widget.onSendPrompt(prompt)),
             ],
           ),
           Row(
@@ -221,13 +210,14 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               ),
 
               if (widget.isProcessing)
-                IconButton(
+                MyIconButton(
                   onPressed: widget.onCancel,
                   tooltip: AppL10n.tr(AppTranslationKeys.stop),
-                  icon: Icon(Icons.cancel, color: getColorTheme(context).primary),
+                  icon: Icons.cancel,
+                  color: getColorTheme(context).primary,
                 )
               else
-                IconButton(
+                MyIconButton(
                   onPressed: () {
                     final String text = widget.inputController.text;
                     if (text.isNotEmpty) {
@@ -235,7 +225,8 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                     }
                   },
                   tooltip: AppL10n.tr(AppTranslationKeys.send),
-                  icon: Icon(Icons.send, color: getColorTheme(context).primary),
+                  icon: Icons.send,
+                  color: getColorTheme(context).primary,
                 ),
             ],
           ),

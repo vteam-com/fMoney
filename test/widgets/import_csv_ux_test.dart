@@ -5,7 +5,7 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/widgets/dialogs/csv_column_mapper_dialog.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
@@ -65,8 +65,8 @@ void main() {
     expect(find.text(AppL10n.tr(AppTranslationKeys.dataPreviewFirst5Rows)), findsOneWidget);
 
     // Verify presence of action buttons
-    expect(find.widgetWithText(DialogActionButton, AppL10n.tr(AppTranslationKeys.cancel)), findsOneWidget);
-    expect(find.widgetWithText(DialogActionButton, AppL10n.tr(AppTranslationKeys.confirm)), findsOneWidget);
+    expect(find.widgetWithText(MyButton, AppL10n.tr(AppTranslationKeys.cancel)), findsOneWidget);
+    expect(find.widgetWithText(MyButton, AppL10n.tr(AppTranslationKeys.confirm)), findsOneWidget);
   });
 
   testWidgets('Dropdown menus are populated with header names', (WidgetTester tester) async {
@@ -140,7 +140,7 @@ void main() {
     await pumpDialog(tester);
 
     // With standard headers, auto-detection should work and confirm should succeed
-    await tester.tap(find.widgetWithText(DialogActionButton, AppL10n.tr(AppTranslationKeys.confirm)));
+    await tester.tap(find.widgetWithText(MyButton, AppL10n.tr(AppTranslationKeys.confirm)));
     await tester.pumpAndSettle(); // Allow dialog to close
 
     // Dialog should close successfully with auto-detected mappings
@@ -180,7 +180,7 @@ void main() {
 
     // With custom headers that don't match patterns, nothing should be auto-selected
     // Try to confirm - should get validation error
-    await tester.tap(find.widgetWithText(DialogActionButton, AppL10n.tr(AppTranslationKeys.confirm)));
+    await tester.tap(find.widgetWithText(MyButton, AppL10n.tr(AppTranslationKeys.confirm)));
     await tester.pumpAndSettle(); // Allow SnackBar to appear
 
     expect(find.text(AppL10n.tr(AppTranslationKeys.pleaseMapAllFieldsDateDescriptionAmount)), findsOneWidget);
@@ -235,7 +235,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap Confirm button
-    await tester.tap(find.widgetWithText(DialogActionButton, AppL10n.tr(AppTranslationKeys.confirm)));
+    await tester.tap(find.widgetWithText(MyButton, AppL10n.tr(AppTranslationKeys.confirm)));
     await tester.pumpAndSettle(); // Allow dialog to close and result to be processed
 
     expect(result, isA<Map<String, String>>());
@@ -271,7 +271,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap Cancel button
-    await tester.tap(find.widgetWithText(DialogActionButton, AppL10n.tr(AppTranslationKeys.cancel)));
+    await tester.tap(find.widgetWithText(MyButton, AppL10n.tr(AppTranslationKeys.cancel)));
     await tester.pumpAndSettle(); // Allow dialog to close
 
     expect(result, isNull);
@@ -302,10 +302,10 @@ void main() {
 
     expect(find.text(AppL10n.tr(AppTranslationKeys.error)), findsOneWidget);
     expect(find.text(AppL10n.tr(AppTranslationKeys.csvHeadersAreMissingOrEmpty)), findsOneWidget);
-    expect(find.widgetWithText(DialogActionButton, AppL10n.tr(AppTranslationKeys.confirm)), findsOneWidget);
+    expect(find.widgetWithText(MyButton, AppL10n.tr(AppTranslationKeys.confirm)), findsOneWidget);
 
     // Close the error dialog
-    await tester.tap(find.widgetWithText(DialogActionButton, AppL10n.tr(AppTranslationKeys.confirm)));
+    await tester.tap(find.widgetWithText(MyButton, AppL10n.tr(AppTranslationKeys.confirm)));
     await tester.pumpAndSettle();
 
     expect(find.text(AppL10n.tr(AppTranslationKeys.error)), findsNothing);

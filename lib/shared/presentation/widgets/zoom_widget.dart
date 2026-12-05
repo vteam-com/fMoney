@@ -3,6 +3,7 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
@@ -43,10 +44,10 @@ class _ZoomIncreaseDecreaseState extends State<ZoomIncreaseDecrease> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         Text(widget.title),
-        IconButton(
+        MyIconButton(
           key: Constants.keyZoomDecrease,
           tooltip: AppL10n.tr(AppTranslationKeys.shortcutZoomDecrease),
-          icon: const Icon(Icons.text_decrease),
+          icon: Icons.text_decrease,
           onPressed: () {
             setState(() {
               widget.onDecrease();
@@ -67,10 +68,10 @@ class _ZoomIncreaseDecreaseState extends State<ZoomIncreaseDecrease> {
             child: Text(zoomValueAsText),
           ),
         ),
-        IconButton(
+        MyIconButton(
           key: Constants.keyZoomIncrease,
           tooltip: AppL10n.tr(AppTranslationKeys.shortcutZoomIncrease),
-          icon: const Icon(Icons.text_increase),
+          icon: Icons.text_increase,
           onPressed: () {
             setState(() {
               widget.onIncrease();

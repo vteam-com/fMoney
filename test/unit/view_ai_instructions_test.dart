@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/views/home/ai/ai_instructions_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 /// A test host widget for dummy hosting app.
 class DummyHostingApp extends StatelessWidget {
@@ -92,7 +92,7 @@ void main() {
       );
 
       expect(find.text('Install Ollama now'), findsOneWidget);
-      expect(find.widgetWithText(ElevatedButton, 'Install Ollama now'), findsOneWidget);
+      expect(find.widgetWithText(MyButton, 'Install Ollama now'), findsOneWidget);
     });
 
     testWidgets('shows run button when Ollama is installed but not running', (WidgetTester tester) async {
@@ -108,7 +108,7 @@ void main() {
       );
 
       expect(find.text('Run Ollama'), findsOneWidget);
-      expect(find.widgetWithText(ElevatedButton, 'Run Ollama'), findsOneWidget);
+      expect(find.widgetWithText(MyButton, 'Run Ollama'), findsOneWidget);
     });
 
     testWidgets('shows both install and run buttons when Ollama is not installed and not running', (
@@ -127,7 +127,7 @@ void main() {
 
       expect(find.text('Install Ollama now'), findsOneWidget);
       expect(find.text('Run Ollama'), findsOneWidget);
-      expect(find.byType(ElevatedButton), findsNWidgets(2));
+      expect(find.byType(MyButton), findsNWidgets(2));
     });
 
     testWidgets('hides run button when Ollama is running', (WidgetTester tester) async {
@@ -144,7 +144,7 @@ void main() {
 
       expect(find.text('Run Ollama'), findsNothing);
       expect(find.text('Install Ollama now'), findsNothing);
-      expect(find.byType(ElevatedButton), findsNothing);
+      expect(find.byType(MyButton), findsNothing);
     });
 
     testWidgets('calls onInstall when install button is tapped', (WidgetTester tester) async {

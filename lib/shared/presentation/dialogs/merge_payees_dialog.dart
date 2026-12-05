@@ -11,10 +11,10 @@ import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/entity_widgets/payee_widgets_helper.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 const int _zeroIndex = 0;
 const int _noCategoryId = -1;
@@ -116,12 +116,12 @@ class _MergeTransactionsDialogState<T extends MergeableItem> extends State<Merge
           _buildCategoryChoices(),
           const Spacer(),
           dialogActionButtons(<Widget>[
-            DialogActionButton(
+            MyButton(
               text: AppL10n.tr(AppTranslationKeys.cancel),
               onPressed: () => Navigator.pop(context),
             ),
             if (_selectedPayee != null && _selectedPayee != widget.currentPayee)
-              DialogActionButton(
+              MyButton(
                 text: AppL10n.tr(AppTranslationKeys.merge),
                 onPressed: () {
                   mutateMergeableItemsToPayee<T>(

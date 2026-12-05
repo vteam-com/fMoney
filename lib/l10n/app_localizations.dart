@@ -1156,18 +1156,6 @@ abstract class AppLocalizations {
   /// **'Copy list to clipboard'**
   String get copyListToClipboard;
 
-  /// No description provided for @copyMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy message'**
-  String get copyMessage;
-
-  /// No description provided for @copyMessageToClipboard.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy message to clipboard'**
-  String get copyMessageToClipboard;
-
   /// No description provided for @copyToClipboard.
   ///
   /// In en, this message translates to:

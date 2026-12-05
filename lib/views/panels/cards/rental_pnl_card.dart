@@ -5,9 +5,9 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/rental_category_role_enum.dart';
 import 'package:money/shared/domain/rental_pnl_model.dart';
 import 'package:money/widgets/components/box_with_scrolling_content_widget.dart';
-import 'package:money/widgets/components/label_and_amount_widget.dart';
-import 'package:money/widgets/dialogs/button_helpers.dart';
+import 'package:money/widgets/components/label_and_value_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
 const double _percentageScale = 100.0;
@@ -38,53 +38,53 @@ class RentalPnLCard extends StatelessWidget {
             ),
             buildCopyButton(
               () => copyToClipboardAndInformUser(context, pnl.toString()),
-              const Key('key_card_copy_to_clipboard'),
-              AppL10n.tr(AppTranslationKeys.copyToClipboard),
+              key: const Key('key_card_copy_to_clipboard'),
+              tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
             ),
           ],
         ),
-        LabelAndAmount(
+        LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.incomeLabel),
           amount: pnl.income,
           currencyIso4217: pnl.currency,
           onCaptionTap: _tapHandlerForAmountType(RentalCategoryRole.income),
         ),
         gapLarge(),
-        LabelAndAmount(
+        LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.expenseLabel),
           amount: pnl.expenses,
           currencyIso4217: pnl.currency,
         ),
         gapMedium(),
-        LabelAndAmount(
+        LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.interest),
           amount: pnl.expenseInterest,
           currencyIso4217: pnl.currency,
           onCaptionTap: _tapHandlerForAmountType(RentalCategoryRole.interest),
           small: true,
         ),
-        LabelAndAmount(
+        LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.maintenance),
           amount: pnl.expenseMaintenance,
           currencyIso4217: pnl.currency,
           onCaptionTap: _tapHandlerForAmountType(RentalCategoryRole.maintenance),
           small: true,
         ),
-        LabelAndAmount(
+        LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.management),
           amount: pnl.expenseManagement,
           currencyIso4217: pnl.currency,
           onCaptionTap: _tapHandlerForAmountType(RentalCategoryRole.management),
           small: true,
         ),
-        LabelAndAmount(
+        LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.repairs),
           amount: pnl.expenseRepairs,
           currencyIso4217: pnl.currency,
           onCaptionTap: _tapHandlerForAmountType(RentalCategoryRole.repairs),
           small: true,
         ),
-        LabelAndAmount(
+        LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.taxes),
           amount: pnl.expenseTaxes,
           currencyIso4217: pnl.currency,
@@ -92,7 +92,7 @@ class RentalPnLCard extends StatelessWidget {
           small: true,
         ),
         gapLarge(),
-        LabelAndAmount(
+        LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.profit),
           amount: pnl.profit,
           currencyIso4217: pnl.currency,
@@ -110,7 +110,7 @@ class RentalPnLCard extends StatelessWidget {
     pnl.distributions.forEach((String name, double percentage) {
       if (name.isNotEmpty) {
         widgets.add(
-          LabelAndAmount(
+          LabelAndValue.amount(
             caption: '  $name',
             amount: pnl.profit * (percentage / _percentageScale),
             currencyIso4217: pnl.currency,

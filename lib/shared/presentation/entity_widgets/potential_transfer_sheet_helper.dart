@@ -4,7 +4,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/section_card_widget.dart';
 
 const double _sheetMaxHeightFactor = 0.7;
@@ -50,7 +50,7 @@ Widget buildPotentialTransferCard({
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: SizeForPadding.normal,
     children: <Widget>[
-      DialogActionButton(
+      MyButton(
         text: AppL10n.tr(AppTranslationKeys.recordATransferBetweenTwoAccounts),
         onPressed: () {
           final bool didConvert = DataAbstract.instance.convertDisconnectedTransactionsToTransfer(

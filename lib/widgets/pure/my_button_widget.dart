@@ -5,9 +5,11 @@ export 'package:material_ui/material_ui.dart';
 
 const double _iconOpacity = 0.5;
 
-/// A dialog action button: outlined by default, filled when [isPrimary] marks the dialog's main action.
-class DialogActionButton extends StatelessWidget {
-  const DialogActionButton({
+/// The app's one text button for actions, in dialogs and on screens alike: outlined by default, filled when
+/// [isPrimary] marks the main action. Only this file builds a Material [OutlinedButton], [FilledButton] or
+/// [ElevatedButton]; tool/a11y_lint_helper.dart fails on any other.
+class MyButton extends StatelessWidget {
+  const MyButton({
     super.key,
     required this.text,
     required this.onPressed,
@@ -17,9 +19,11 @@ class DialogActionButton extends StatelessWidget {
 
   final IconData? icon;
 
-  /// Whether this button is the dialog's main action, drawn filled to stand out.
+  /// Whether this button is the main action, drawn filled to stand out.
   final bool isPrimary;
-  final VoidCallback onPressed;
+
+  /// Called on tap; null disables the button.
+  final VoidCallback? onPressed;
   final String text;
 
   @override

@@ -1,8 +1,8 @@
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 /// Shows a confirmation dialog with a single action button.
 void showConfirmationDialog({
@@ -18,7 +18,7 @@ void showConfirmationDialog({
     title: title,
     captionForClose: AppL10n.tr(AppTranslationKeys.cancel),
     actionButtons: <Widget>[
-      DialogActionButton(
+      MyButton(
         text: buttonText,
         onPressed: () {
           onConfirmation();

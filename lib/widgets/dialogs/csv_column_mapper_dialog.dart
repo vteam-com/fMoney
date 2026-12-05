@@ -1,8 +1,8 @@
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
@@ -140,7 +140,7 @@ class _CsvColumnMapperDialogState extends State<CsvColumnMapperDialog> {
       return MyAlertDialog(
         title: AppL10n.tr(AppTranslationKeys.error),
         actions: <Widget>[
-          DialogActionButton(
+          MyButton(
             text: AppL10n.tr(AppTranslationKeys.confirm),
             onPressed: () => Navigator.of(context).pop(),
             isPrimary: true,
@@ -153,11 +153,11 @@ class _CsvColumnMapperDialogState extends State<CsvColumnMapperDialog> {
     return MyAlertDialog(
       title: AppL10n.tr(AppTranslationKeys.chooseColumns),
       actions: <Widget>[
-        DialogActionButton(
+        MyButton(
           text: AppL10n.tr(AppTranslationKeys.cancel),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        DialogActionButton(
+        MyButton(
           text: AppL10n.tr(AppTranslationKeys.confirm),
           onPressed: () {
             if (_selectedDateColumn == null || _selectedDescriptionColumn == null || _selectedAmountColumn == null) {

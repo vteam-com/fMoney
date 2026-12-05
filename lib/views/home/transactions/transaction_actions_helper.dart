@@ -16,10 +16,10 @@ import 'package:money/shared/presentation/entity_widgets/payee_widgets_helper.da
 import 'package:money/shared/presentation/entity_widgets/transaction_widgets_helper.dart';
 import 'package:money/shared/presentation/helpers/alias_apply_helper.dart';
 import 'package:money/views/panels/dialogs/similar_payees_dialog.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pickers/category_picker_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 /// An action on the selected transactions, offered in the right-click menu and as a Ctrl/Cmd shortcut.
 typedef TransactionAction = ({
@@ -159,7 +159,7 @@ void _changeCategory(BuildContext context, List<Transaction> transactions) {
       ),
     ),
     actionButtons: <Widget>[
-      DialogActionButton(
+      MyButton(
         text: AppL10n.tr(AppTranslationKeys.apply),
         onPressed: () {
           final int? categoryId = Data().getCategoryIdFromName(chosenName);
@@ -186,7 +186,7 @@ void _changePayee(BuildContext context, List<Transaction> transactions) {
       onSelected: (DataObject? payee) => payeeId = payee?.uniqueId,
     ),
     actionButtons: <Widget>[
-      DialogActionButton(
+      MyButton(
         text: AppL10n.tr(AppTranslationKeys.apply),
         onPressed: () {
           final int? newPayeeId = payeeId;

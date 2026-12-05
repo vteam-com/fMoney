@@ -5,6 +5,7 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_svg_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 
@@ -143,10 +144,10 @@ class ViewAiHeader extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
-              IconButton(
+              MyIconButton(
                 onPressed: onClearChat,
                 tooltip: AppL10n.tr(AppTranslationKeys.clearConversation),
-                icon: const Icon(Icons.delete_sweep_outlined),
+                icon: Icons.delete_sweep_outlined,
               ),
               if (questionCount > 0 || contextTokensCount > 0)
                 Text(

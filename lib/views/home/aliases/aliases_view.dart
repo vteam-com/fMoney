@@ -15,6 +15,7 @@ import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/views/panels/list/side_panel_lists_helper.dart';
 import 'package:money/views/panels/list/transactions_list_view.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 
 /// Represents view aliases.
 class ViewAliases extends ViewForMoneyObjects {
@@ -48,9 +49,9 @@ class _ViewAliasesState extends ViewForMoneyObjectsState with AddNewItemButtonMi
       return buttons;
     }
     buttons.add(
-      IconButton(
+      MyIconButton(
         key: const Key('key_toggle_alias_rows'),
-        icon: Icon(_showOneRowPerPayee ? Icons.unfold_more : Icons.unfold_less),
+        icon: _showOneRowPerPayee ? Icons.unfold_more : Icons.unfold_less,
         tooltip: AppL10n.tr(
           _showOneRowPerPayee ? AppTranslationKeys.showEveryPattern : AppTranslationKeys.showOneRowPerPayee,
         ),

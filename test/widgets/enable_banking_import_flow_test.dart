@@ -16,7 +16,7 @@ import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/imports/bank/enable_banking_import_view.dart';
 import 'package:money/views/imports/bank/enable_banking_settings_dialog.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/memory_file_test_helper.dart';
@@ -196,7 +196,7 @@ final class _PickedFile extends PlatformFile {
 
 /// Taps the dialog button captioned with the localized [key].
 Future<void> _tapButton(WidgetTester tester, String key) async {
-  await tester.tap(find.widgetWithText(DialogActionButton, AppL10n.tr(key)).last);
+  await tester.tap(find.widgetWithText(MyButton, AppL10n.tr(key)).last);
   await tester.pumpAndSettle();
 }
 

@@ -16,6 +16,7 @@ import 'package:money/widgets/components/app_update_banner_widget.dart';
 import 'package:money/widgets/components/popup_menu_icon_button.dart';
 import 'package:money/widgets/components/three_part_label_widget.dart';
 import 'package:money/widgets/pure/color_palette_widget.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
@@ -47,7 +48,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: _buildPopupMenu(),
       title: AppTitle(),
       actions: <Widget>[
-        if (!context.isWidthSmall) _buildToggleClosedAccountsButton(preferencesController),
+        if (!context.isWidthSmall) _buildToggleClosedAccountsButton(context, preferencesController),
         _buildToggleThemeButton(themeController),
         _buildSettingsMenu(context, themeController, preferencesController),
       ],
@@ -246,13 +247,14 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Builds an icon button that toggles inclusion of closed accounts.
   Widget _buildToggleClosedAccountsButton(
+    BuildContext context,
     PreferenceController preferencesController,
   ) {
-    return IconButton(
-      icon: Opacity(
-        opacity: preferencesController.includeClosedAccounts ? _opacityEnabled : _opacityDisabled,
-        child: const Icon(Icons.inventory, size: SizeForIcon.medium),
-      ),
+    final double opacity = preferencesController.includeClosedAccounts ? _opacityEnabled : _opacityDisabled;
+    return MyIconButton(
+      icon: Icons.inventory,
+      size: SizeForIcon.medium,
+      color: getColorTheme(context).onSurfaceVariant.withValues(alpha: opacity),
       onPressed: () => preferencesController.includeClosedAccounts = !preferencesController.includeClosedAccounts,
       tooltip: preferencesController.includeClosedAccounts
           ? AppL10n.tr(AppTranslationKeys.hideClosedAccounts)
@@ -262,11 +264,9 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Builds an icon button that toggles light/dark theme mode.
   Widget _buildToggleThemeButton(ThemeController themeController) {
-    return IconButton(
+    return MyIconButton(
       key: const Key('key_toggle_mode'),
-      icon: Icon(
-        themeController.isDarkTheme ? Icons.wb_sunny : Icons.mode_night,
-      ),
+      icon: themeController.isDarkTheme ? Icons.wb_sunny : Icons.mode_night,
       onPressed: ThemeController.to.toggleThemeMode,
       tooltip: AppL10n.tr(AppTranslationKeys.toggleBrightness),
     );

@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/ai_chat_action_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
 /// The buttons under an AI answer that open the views it offered; nothing opens until the user clicks.
@@ -23,9 +23,9 @@ class AiChatActions extends StatelessWidget {
         runSpacing: SizeForPadding.normal,
         children: <Widget>[
           for (final AiChatAction action in actions)
-            OutlinedButton.icon(
-              icon: Icon(action.viewId.getIconData()),
-              label: Text(action.label),
+            MyButton(
+              icon: action.viewId.getIconData(),
+              text: action.label,
               onPressed: () => PreferenceController.to.jumpToView(
                 viewId: action.viewId,
                 selectedId: action.selectedId,

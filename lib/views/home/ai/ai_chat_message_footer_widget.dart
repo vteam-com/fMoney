@@ -1,10 +1,11 @@
-import 'package:flutter/services.dart';
 import 'package:money/data/models/ai_chat_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
+import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/snack_bar_service.dart';
 
 const double _footerOpacity = 0.7;
 
@@ -69,23 +70,15 @@ class ChatMessageFooter extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: SizeForPadding.normal,
           children: <Widget>[
-            IconButton(
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: message.message));
-              },
-              icon: const Icon(Icons.copy, size: SizeForIcon.medium),
-              padding: const EdgeInsets.all(SizeForPadding.medium),
-              constraints: const BoxConstraints(),
-              tooltip: AppL10n.tr(AppTranslationKeys.copyMessageToClipboard),
+            buildCopyButton(
+              () => copyToClipboardAndInformUser(context, message.message),
+              tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
+              compact: true,
             ),
-            IconButton(
+            MyIconButton(
               onPressed: onViewDetails,
-              icon: Icon(
-                isUser ? Icons.comment : Icons.info,
-                size: SizeForIcon.medium,
-              ),
-              padding: const EdgeInsets.all(SizeForPadding.medium),
-              constraints: const BoxConstraints(),
+              icon: isUser ? Icons.comment : Icons.info,
+              compact: true,
               tooltip: isUser
                   ? AppL10n.tr(AppTranslationKeys.viewPromptDetails)
                   : AppL10n.tr(AppTranslationKeys.viewMessageDetails),

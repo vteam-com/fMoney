@@ -366,8 +366,6 @@
   "continueLabel": "Continuar",
   "copiedToClipboard": "Copiado al portapapeles",
   "copyListToClipboard": "Copiar lista al portapapeles",
-  "copyMessage": "Copiar mensaje",
-  "copyMessageToClipboard": "Copiar mensaje al portapapeles",
   "copyToClipboard": "Copiar al portapapeles",
   "couldNotOpenUrl": "No se pudo abrir {url}",
   "countSelected": "{count} seleccionado(s)",

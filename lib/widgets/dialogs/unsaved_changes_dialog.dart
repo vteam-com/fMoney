@@ -1,7 +1,7 @@
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 /// What the user chose when asked about unsaved changes.
 enum UnsavedChangesChoice { save, discard, cancel }
@@ -19,15 +19,15 @@ Future<UnsavedChangesChoice> showUnsavedChangesDialog(BuildContext context, int 
       return MyAlertDialog(
         title: AppL10n.tr(AppTranslationKeys.unsavedChanges),
         actions: <Widget>[
-          DialogActionButton(
+          MyButton(
             text: AppL10n.tr(AppTranslationKeys.cancel),
             onPressed: () => close(UnsavedChangesChoice.cancel),
           ),
-          DialogActionButton(
+          MyButton(
             text: AppL10n.tr(AppTranslationKeys.discardChanges),
             onPressed: () => close(UnsavedChangesChoice.discard),
           ),
-          DialogActionButton(
+          MyButton(
             text: AppL10n.tr(AppTranslationKeys.save),
             icon: Icons.save,
             onPressed: () => close(UnsavedChangesChoice.save),

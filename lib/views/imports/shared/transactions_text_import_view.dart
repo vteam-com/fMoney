@@ -18,12 +18,12 @@ import 'package:money/views/imports/shared/import_form_helper.dart';
 import 'package:money/views/imports/shared/transactions_import_panel.dart';
 import 'package:money/widgets/columns/value_parser.dart';
 import 'package:money/widgets/columns/value_quality.dart';
-import 'package:money/widgets/dialogs/dialog_button.dart';
+import 'package:money/widgets/dialogs/busy_dialog.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/dialogs/message_box_dialog.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
-import 'package:money/widgets/pure/working_indicator_widget.dart';
 
 const int _isoDateLength = 10;
 const int _matchingLast4Digits = 4;
@@ -38,12 +38,13 @@ Future<void> showImportTransactionsFromPdfUsingAi({
     return;
   }
 
-  final NavigatorState rootNavigator = Navigator.of(context, rootNavigator: true);
-  _showPdfImportLoadingDialog(rootNavigator);
-
   BankStatementParseResult? statement;
   try {
-    statement = await aiPdfImportService.parsePdfStatement(filePath: pdfFilePath);
+    statement = await runWithBusyDialog(
+      context,
+      '${AppL10n.tr(AppTranslationKeys.checkingOllamaStatus)}\n${AppL10n.tr(AppTranslationKeys.aiReadingPdfStatement)}',
+      () => aiPdfImportService.parsePdfStatement(filePath: pdfFilePath),
+    );
   } catch (e, stackTrace) {
     AppLogger.error(
       module: 'transactions_text_import_view',
@@ -52,8 +53,6 @@ Future<void> showImportTransactionsFromPdfUsingAi({
       stackTrace: stackTrace,
     );
     statement = null;
-  } finally {
-    _closePdfImportLoadingDialog(rootNavigator);
   }
 
   if (statement == null) {
@@ -98,43 +97,6 @@ Future<void> showImportTransactionsFromPdfUsingAi({
     initialText,
     preferredCurrencyCode,
   );
-}
-
-/// Shows a non-dismissible loading dialog used while AI is starting and parsing the PDF.
-void _showPdfImportLoadingDialog(NavigatorState rootNavigator) {
-  unawaited(
-    showDialog<void>(
-      context: rootNavigator.context,
-      barrierDismissible: false,
-      builder: (BuildContext _) {
-        return PopScope(
-          canPop: false,
-          child: MyAlertDialog(
-            title: '',
-            child: Padding(
-              padding: const EdgeInsets.all(SizeForPadding.huge),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                spacing: SizeForPadding.large,
-                children: <Widget>[
-                  const WorkingIndicator(),
-                  Text(AppL10n.tr(AppTranslationKeys.checkingOllamaStatus)),
-                  Text(AppL10n.tr(AppTranslationKeys.aiReadingPdfStatement)),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    ),
-  );
-}
-
-/// Closes the loading dialog shown by [_showPdfImportLoadingDialog] if it is still visible.
-void _closePdfImportLoadingDialog(NavigatorState rootNavigator) {
-  if (rootNavigator.canPop()) {
-    rootNavigator.pop();
-  }
 }
 
 /// Shows a guaranteed modal feedback message for PDF import outcomes.
@@ -300,34 +262,21 @@ Future<void> _showUnmatchedAccountDialog({
   required BuildContext context,
   required String accountIdentifier,
 }) async {
-  await showDialog<void>(
+  await adaptiveScreenSizeDialog(
     context: context,
-    barrierDismissible: false,
-    builder: (BuildContext dialogContext) {
-      return MyAlertDialog(
-        title: AppL10n.tr(AppTranslationKeys.aiNoMatchingAccountFound),
-        actions: <Widget>[
-          DialogActionButton(
-            text: AppL10n.tr(AppTranslationKeys.continueLabel),
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
-            },
-            isPrimary: true,
-          ),
-        ],
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(AppL10n.tr(AppTranslationKeys.aiStatementAccountFoundLabel)),
-            gapSmall(),
-            SelectableText(accountIdentifier),
-            gapMedium(),
-            Text(AppL10n.tr(AppTranslationKeys.aiStatementAccountNotFoundSelectDestinationAccount)),
-          ],
-        ),
-      );
-    },
+    title: AppL10n.tr(AppTranslationKeys.aiNoMatchingAccountFound),
+    captionForClose: AppL10n.tr(AppTranslationKeys.continueLabel),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(AppL10n.tr(AppTranslationKeys.aiStatementAccountFoundLabel)),
+        gapSmall(),
+        SelectableText(accountIdentifier),
+        gapMedium(),
+        Text(AppL10n.tr(AppTranslationKeys.aiStatementAccountNotFoundSelectDestinationAccount)),
+      ],
+    ),
   );
 }
 
@@ -348,7 +297,7 @@ void showImportTransactionsFromTextInput(
 
   final List<Widget> actionButtons = <Widget>[
     // Button - Import
-    DialogActionButton(
+    MyButton(
       text: AppL10n.tr(AppTranslationKeys.importWord),
       onPressed: () {
         if (parser.isEmpty) {

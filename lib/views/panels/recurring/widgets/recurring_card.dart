@@ -13,6 +13,7 @@ import 'package:money/views/panels/charts/distribution_bar_chart.dart';
 import 'package:money/views/panels/recurring/widgets/recurring_payment_widget.dart';
 import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/timeline/date_range_timeline_widget.dart';
 import 'package:money/widgets/timeline/mini_timeline_daily_widget.dart';
 import 'package:money/widgets/timeline/mini_timeline_twelve_months_widget.dart';
@@ -202,7 +203,7 @@ class RecurringCard extends StatelessWidget {
                 maxLines: 1,
                 style: textTheme.titleMedium,
               ),
-              IconButton(
+              MyIconButton(
                 onPressed: () {
                   final Payee? payee = Data().payees.get(payment.payeeId);
                   if (payee != null) {
@@ -210,7 +211,7 @@ class RecurringCard extends StatelessWidget {
                   }
                 },
                 tooltip: AppL10n.tr(AppTranslationKeys.showPayeeTransactions),
-                icon: const Icon(Icons.open_in_new),
+                icon: Icons.open_in_new,
               ),
             ],
           ),

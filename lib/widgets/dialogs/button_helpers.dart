@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 
 /// Lays out dialog action buttons in an end-aligned row that stacks them, still end-aligned, when they do not fit.
 Widget dialogActionButtons(List<Widget> actionsButtons) {
@@ -13,20 +14,13 @@ Widget dialogActionButtons(List<Widget> actionsButtons) {
   );
 }
 
-/// Builds an [IconButton] with a test [key], an [icon] and a [tooltip] that runs [onPressed].
+/// Builds a [MyIconButton] with a test [key], an [icon] and a [tooltip] that runs [onPressed].
 Widget _keyedIconButton({
   required Key key,
   required IconData icon,
   required String tooltip,
   required void Function() onPressed,
-}) {
-  return IconButton(
-    key: key,
-    onPressed: onPressed,
-    icon: Icon(icon),
-    tooltip: tooltip,
-  );
-}
+}) => MyIconButton(key: key, icon: icon, tooltip: tooltip, onPressed: onPressed);
 
 /// Builds an IconButton that applies the selected alias to existing transactions.
 Widget buildApplyAliasButton(void Function() callback) => _keyedIconButton(
@@ -84,17 +78,5 @@ Widget buildDeleteButton(void Function() callback) => _keyedIconButton(
   key: Constants.keyDeleteSelectedItems,
   icon: Icons.delete_outline,
   tooltip: AppL10n.tr(AppTranslationKeys.deleteSelectedItems),
-  onPressed: callback,
-);
-
-/// Builds an IconButton for copying to the clipboard with a [key] and a [tooltip] (by default "Copy list to clipboard").
-Widget buildCopyButton(
-  void Function() callback, [
-  Key key = Constants.keyCopyListToClipboardHeaderMain,
-  String? tooltip,
-]) => _keyedIconButton(
-  key: key,
-  icon: Icons.copy_all,
-  tooltip: tooltip ?? AppL10n.tr(AppTranslationKeys.copyListToClipboard),
   onPressed: callback,
 );

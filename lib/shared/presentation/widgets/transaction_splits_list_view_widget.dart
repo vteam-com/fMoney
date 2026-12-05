@@ -1,12 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/list_controller.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
 import 'package:money/shared/presentation/dialogs/mutate_split_dialog.dart';
 import 'package:money/shared/presentation/widgets/sortable_list_view_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/state/selection_controller.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
@@ -57,20 +56,14 @@ class _ListViewTransactionSplitsState extends State<ListViewTransactionSplits> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            ElevatedButton(
+            MyButton(
+              text: AppL10n.tr(AppTranslationKeys.refreshList),
+              icon: Icons.refresh,
               onPressed: () {
                 setState(() {
                   // update
                 });
               },
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  const Icon(Icons.refresh),
-                  const SizedBox(width: SizeForPadding.normal),
-                  Text(AppL10n.tr(AppTranslationKeys.refreshList)),
-                ],
-              ),
             ),
             _buildTally(),
           ],

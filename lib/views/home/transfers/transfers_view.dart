@@ -18,6 +18,7 @@ import 'package:money/views/panels/cards/transfer_sender_receiver_card.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
 const int _potentialTransferPausePollMilliseconds = 100;
@@ -225,10 +226,10 @@ class _ViewTransfersState extends ViewForMoneyObjectsState {
     return Badge(
       isLabelVisible: _potentialTransferMatchCount > 0,
       label: Text(_getBadgeLabelText(_potentialTransferMatchCount)),
-      child: IconButton(
+      child: MyIconButton(
         tooltip: tooltip,
         onPressed: _onMagicWandPressed,
-        icon: const Icon(Icons.auto_fix_high),
+        icon: Icons.auto_fix_high,
       ),
     );
   }
