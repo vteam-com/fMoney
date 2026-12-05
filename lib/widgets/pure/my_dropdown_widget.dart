@@ -13,8 +13,14 @@ class MyDropdown<T> extends StatelessWidget {
     required this.onChanged,
     this.label,
     this.hint,
+    this.expand = false,
     super.key,
   });
+
+  /// Whether the field fills the available width (in a form) instead of fitting its content (in a toolbar).
+  ///
+  /// The field never measures its parent (no LayoutBuilder), so it also works inside IntrinsicWidth and Rows.
+  final bool expand;
 
   /// Text shown while no item is chosen.
   final String? hint;
@@ -33,36 +39,28 @@ class MyDropdown<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String? chosen = items[value];
-    return LayoutBuilder(
-      builder: (BuildContext _, BoxConstraints constraints) => PopupMenuButton<T>(
-        tooltip: label ?? chosen ?? hint,
-        initialValue: value,
-        position: PopupMenuPosition.under,
-        // The menu is at least as wide as the field.
-        constraints: constraints.hasBoundedWidth ? BoxConstraints(minWidth: constraints.maxWidth) : null,
-        onSelected: onChanged,
-        itemBuilder: (BuildContext _) => <PopupMenuEntry<T>>[
-          for (final MapEntry<T, String> item in items.entries)
-            PopupMenuItem<T>(value: item.key, child: Text(item.value)),
-        ],
-        child: _sizedToContent(
-          !constraints.hasBoundedWidth,
-          InputDecorator(
-            isEmpty: chosen == null,
-            decoration: InputDecoration(
-              labelText: label,
-              hintText: hint,
-              isDense: true,
-              border: const OutlineInputBorder(),
-              suffixIcon: const Icon(Icons.arrow_drop_down),
-            ),
-            child: chosen == null ? null : Text(chosen, overflow: TextOverflow.ellipsis),
-          ),
-        ),
+    final Widget field = InputDecorator(
+      isEmpty: chosen == null,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        isDense: true,
+        border: const OutlineInputBorder(),
+        suffixIcon: const Icon(Icons.arrow_drop_down),
       ),
+      child: chosen == null ? null : Text(chosen, overflow: TextOverflow.ellipsis),
+    );
+    return PopupMenuButton<T>(
+      tooltip: label ?? chosen ?? hint,
+      initialValue: value,
+      position: PopupMenuPosition.under,
+      onSelected: onChanged,
+      itemBuilder: (BuildContext _) => <PopupMenuEntry<T>>[
+        for (final MapEntry<T, String> item in items.entries)
+          PopupMenuItem<T>(value: item.key, child: Text(item.value)),
+      ],
+      // A text field needs a bounded width: fill it, or take the content's own (which an unbounded Row allows).
+      child: expand ? SizedBox(width: double.infinity, child: field) : IntrinsicWidth(child: field),
     );
   }
-
-  /// Returns [field] as wide as its content when [unbounded] (a field cannot fill an endless width, as in a Row).
-  Widget _sizedToContent(bool unbounded, Widget field) => unbounded ? IntrinsicWidth(child: field) : field;
 }

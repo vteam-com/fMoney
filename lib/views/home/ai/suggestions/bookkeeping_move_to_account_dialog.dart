@@ -114,6 +114,7 @@ class MoveToAccountChooser extends StatelessWidget {
           Text(question),
           gapLarge(),
           MyDropdown<int>(
+            expand: true,
             value: accountId.value,
             items: <int, String>{
               _newAccountId: AppL10n.tr(AppTranslationKeys.assistantNewAccount),

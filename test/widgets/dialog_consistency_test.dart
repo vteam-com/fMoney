@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/widgets/dialogs/busy_dialog.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
+import 'package:money/widgets/pickers/number_picker_widget.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
@@ -140,5 +141,38 @@ void main() {
     await tester.pumpAndSettle();
     await _pressEscape(tester);
     expect(find.byType(PopupMenuItem<String>), findsNothing);
+  });
+
+  testWidgets('the dropdown lays out wherever it is placed: fitted, filling, or sized by its content', (
+    WidgetTester tester,
+  ) async {
+    MyDropdown<int> dropdown({bool expand = false}) =>
+        MyDropdown<int>(value: 1, items: const <int, String>{1: 'One'}, onChanged: (int _) {}, expand: expand);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // As in the Cash Flow view: a NumberPicker (IntrinsicWidth around its dropdown) in a Wrap.
+              Wrap(
+                children: <Widget>[
+                  NumberPicker(title: 'Years', minValue: 1, maxValue: 5, selectedNumber: 2, onChanged: (int _) {}),
+                ],
+              ),
+              Row(children: <Widget>[const Text('Unbounded'), dropdown()]),
+              IntrinsicWidth(child: dropdown()),
+              dropdown(expand: true),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(MyDropdown<int>), findsNWidgets(4));
+    final double screenWidth = tester.getSize(find.byType(Scaffold)).width;
+    expect(tester.getSize(find.byType(MyDropdown<int>).last).width, screenWidth);
+    expect(tester.getSize(find.byType(MyDropdown<int>).at(2)).width, lessThan(screenWidth));
   });
 }

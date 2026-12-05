@@ -226,6 +226,7 @@ class _CsvColumnMapperDialogState extends State<CsvColumnMapperDialog> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: SizeForPadding.normal),
       child: MyDropdown<String>(
+        expand: true,
         label: label,
         value: currentValue,
         hint: AppL10n.tr(AppTranslationKeys.selectColumn),
