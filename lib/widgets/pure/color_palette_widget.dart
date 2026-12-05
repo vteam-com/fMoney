@@ -160,11 +160,14 @@ class ColorPalette extends StatelessWidget {
                         ),
                       ),
                       gapSmall(),
-                      Text(
-                        colorNameForeground,
-                        style: getTextTheme(
-                          context,
-                        ).bodyMedium!.copyWith(color: foreground),
+                      Flexible(
+                        child: Text(
+                          colorNameForeground,
+                          overflow: TextOverflow.ellipsis,
+                          style: getTextTheme(
+                            context,
+                          ).bodyMedium!.copyWith(color: foreground),
+                        ),
                       ),
                     ],
                   ),

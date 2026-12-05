@@ -5,17 +5,14 @@ import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
-import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
-import 'package:money/shared/presentation/widgets/zoom_widget.dart';
 import 'package:money/views/imports/import_wizard_view.dart';
 import 'package:money/views/shell/app_title_widget.dart';
 import 'package:money/widgets/components/app_update_banner_widget.dart';
 import 'package:money/widgets/components/popup_menu_icon_button.dart';
 import 'package:money/widgets/components/three_part_label_widget.dart';
-import 'package:money/widgets/pure/color_palette_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
@@ -23,9 +20,7 @@ import 'package:money/widgets/state/theme_controller.dart';
 
 const double _opacityEnabled = 1.0;
 const double _opacityDisabled = 0.5;
-const double _colorPaletteHeight = 300.0;
 const double _appBarHeight = 64.0;
-const int _debugMenuValue = -1;
 
 /// A stateless widget for my app bar.
 class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -50,12 +45,12 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: <Widget>[
         if (!context.isWidthSmall) _buildToggleClosedAccountsButton(context, preferencesController),
         _buildToggleThemeButton(themeController),
-        _buildSettingsMenu(context, themeController, preferencesController),
+        _buildSettingsMenu(context),
       ],
     );
   }
 
-  /// Handles app bar actions such as add transactions, settings, and theme changes.
+  /// Handles the settings menu actions: settings, install, updates and about.
   void onAppBarAction(BuildContext context, int value) {
     switch (value) {
       case Constants.commandSettings:
@@ -70,29 +65,27 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       case Constants.commandAbout:
         Navigator.of(context).pushNamed(Constants.routeAboutPage);
         break;
-      case Constants.commandIncludeClosedAccount:
-        PreferenceController.to.includeClosedAccounts = !PreferenceController.to.includeClosedAccounts;
-        DataFileController.to.update();
-        break;
       default:
-        // Only the theme color rows carry a color index; other rows (Zoom, the debug palette) only host controls.
-        if (isIndexInRange(ThemeController.to.themeColorNames, value)) {
-          ThemeController.to.setThemeColor(value);
-          DataFileController.to.update();
-        }
+        AppLogger.warning(
+          module: 'app_bar_widget',
+          operation: 'onAppBarAction',
+          message: 'Unhandled settings menu item: $value',
+        );
     }
   }
 
-  /// Builds a popup menu item for the app bar menu.
+  /// Builds a popup menu item for the app bar menus; [key] goes on the label so tests can tap it.
   PopupMenuItem<int> _buildMenuItem(
     int value,
     String caption,
     IconData iconData, {
+    Key? key,
     String? shortcut,
   }) {
     return PopupMenuItem<int>(
       value: value,
       child: ThreePartLabel(
+        key: key,
         icon: Icon(iconData),
         text1: caption,
         text2: shortcut ?? '',
@@ -151,68 +144,36 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  /// Builds the settings popup menu, including theme and platform actions.
-  Widget _buildSettingsMenu(
-    BuildContext context,
-    ThemeController themeController,
-    PreferenceController preferencesController,
-  ) {
+  /// Builds the settings popup menu: the Settings page and app-level actions (install, updates, about).
+  /// Preferences such as theme color and zoom live on the Settings page, not here.
+  Widget _buildSettingsMenu(BuildContext context) {
     final List<PopupMenuItem<int>> actionList = <PopupMenuItem<int>>[
-      _buildSettingsMenuItem(
-        Constants.commandIncludeClosedAccount,
-        preferencesController.includeClosedAccounts
-            ? AppL10n.tr(AppTranslationKeys.hideClosedAccounts)
-            : AppL10n.tr(AppTranslationKeys.showClosedAccounts),
-        Icons.inventory,
-        opacity: preferencesController.includeClosedAccounts ? _opacityEnabled : _opacityDisabled,
-      ),
-      _buildSettingsMenuItem(
+      _buildMenuItem(
         Constants.commandSettings,
         AppL10n.tr(AppTranslationKeys.settingsMenuItem),
-        Icons.settings,
+        Icons.settings_outlined,
         key: const Key('key_settings'),
       ),
-      _buildSettingsMenuItem(
+      _buildMenuItem(
         Constants.commandInstallPlatforms,
         AppL10n.tr(AppTranslationKeys.installAppMenuItem),
         Icons.install_desktop,
         key: Constants.keyPlatformsButton,
       ),
       if (!kIsWeb && !isPlatformMobile())
-        _buildSettingsMenuItem(
+        _buildMenuItem(
           Constants.commandCheckForUpdates,
           AppL10n.tr(AppTranslationKeys.checkForUpdatesMenuItem),
           Icons.system_update,
           key: const Key('key_check_for_updates'),
         ),
-      _buildSettingsMenuItem(
+      _buildMenuItem(
         Constants.commandAbout,
         AppL10n.tr(AppTranslationKeys.aboutMenuItem),
         Icons.info_outline,
         key: const Key('key_about'),
       ),
-      ...themeController.buildThemeColorMenuItems(context),
-      PopupMenuItem<int>(
-        value: Constants.commandTextZoom,
-        child: ZoomIncreaseDecrease(
-          title: AppL10n.tr(AppTranslationKeys.zoom),
-          onDecrease: ThemeController.to.fontScaleDecrease,
-          onIncrease: ThemeController.to.fontScaleIncrease,
-        ),
-      ),
     ];
-
-    if (kDebugMode) {
-      actionList.add(
-        const PopupMenuItem<int>(
-          value: _debugMenuValue,
-          child: SizedBox(
-            height: _colorPaletteHeight,
-            child: SingleChildScrollView(child: ColorPalette()),
-          ),
-        ),
-      );
-    }
 
     return myPopupMenuIconButton(
       key: Constants.keySettingsButton,
@@ -220,28 +181,6 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       tooltip: AppL10n.tr(AppTranslationKeys.settings),
       list: actionList,
       onSelected: (int value) => onAppBarAction(context, value),
-    );
-  }
-
-  /// Builds a single settings menu item with optional opacity and key.
-  PopupMenuItem<int> _buildSettingsMenuItem(
-    int value,
-    String text,
-    IconData iconData, {
-    Key? key,
-    double opacity = _opacityEnabled,
-  }) {
-    return PopupMenuItem<int>(
-      value: value,
-      child: ThreePartLabel(
-        key: key,
-        text1: text,
-        icon: Opacity(
-          opacity: opacity,
-          child: Icon(iconData),
-        ),
-        small: true,
-      ),
     );
   }
 

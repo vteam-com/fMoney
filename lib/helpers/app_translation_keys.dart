@@ -89,6 +89,7 @@ abstract class AppTranslationKeys {
   static const String analyzeSpending = 'analyzeSpending';
   static const String appCopyright = 'appCopyright';
   static const String appDescription = 'appDescription';
+  static const String appearance = 'appearance';
   static const String append = 'append';
   static const String appIsUpToDate = 'appIsUpToDate';
   static const String appLongDescription = 'appLongDescription';
@@ -195,6 +196,7 @@ abstract class AppTranslationKeys {
   static const String csvImportCancelled = 'csvImportCancelled';
   static const String danglingTransfers = 'danglingTransfers';
   static const String danglingTransfersFound = 'danglingTransfersFound';
+  static const String darkMode = 'darkMode';
   static const String dataPreviewFirst5Rows = 'dataPreviewFirst5Rows';
   static const String date = 'date';
   static const String day = 'day';
@@ -272,6 +274,7 @@ abstract class AppTranslationKeys {
   static const String fromCategory = 'fromCategory';
   static const String fromPayee = 'fromPayee';
   static const String fullPromptSentToAi = 'fullPromptSentToAi';
+  static const String general = 'general';
   static const String getLatestPrice = 'getLatestPrice';
   static const String helperForDebugging = 'helperForDebugging';
   static const String hideClosedAccounts = 'hideClosedAccounts';
@@ -553,6 +556,7 @@ abstract class AppTranslationKeys {
   static const String taxes = 'taxes';
   static const String teachingCancelled = 'teachingCancelled';
   static const String teachingFailedPartially = 'teachingFailedPartially';
+  static const String themeColor = 'themeColor';
   static const String themeColorBlue = 'themeColorBlue';
   static const String themeColorGreen = 'themeColorGreen';
   static const String themeColorOrange = 'themeColorOrange';

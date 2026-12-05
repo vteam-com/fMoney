@@ -29,67 +29,65 @@ class _PlatformsPageState extends State<PlatformsPage> {
   }
 
   @override
-  Widget build(BuildContext context) => myScaffold(
+  Widget build(BuildContext context) => myDrillInScaffold(
     context,
-    AppBar(title: Text(AppL10n.tr(AppTranslationKeys.availableOn))),
-    Center(
-      child: SizedBox(
-        width: _platformsPageWidth,
-        child: SingleChildScrollView(
-          child: FutureBuilder<Map<String, String>>(
-            future: _artifactUrlsFuture,
-            builder: (BuildContext _, AsyncSnapshot<Map<String, String>> snapshot) {
-              final Map<String, String> artifactUrls = snapshot.data ?? GitHubArtifactsService.fallbackUrls;
+    title: AppL10n.tr(AppTranslationKeys.availableOn),
+    maxWidth: _platformsPageWidth,
+    body: Center(
+      child: SingleChildScrollView(
+        child: FutureBuilder<Map<String, String>>(
+          future: _artifactUrlsFuture,
+          builder: (BuildContext _, AsyncSnapshot<Map<String, String>> snapshot) {
+            final Map<String, String> artifactUrls = snapshot.data ?? GitHubArtifactsService.fallbackUrls;
 
-              return Column(
-                children: <Widget>[
-                  _buildPlatformItem(
-                    AppL10n.tr(AppTranslationKeys.platformMacos),
-                    'assets/images/platforms/platformDesktopMacOS.png',
-                    AppL10n.tr(AppTranslationKeys.platformDesktopIntelSiliconSoftware),
-                    artifactUrls[SharedStrings.platformKeyMacos]!,
+            return Column(
+              children: <Widget>[
+                _buildPlatformItem(
+                  AppL10n.tr(AppTranslationKeys.platformMacos),
+                  'assets/images/platforms/platformDesktopMacOS.png',
+                  AppL10n.tr(AppTranslationKeys.platformDesktopIntelSiliconSoftware),
+                  artifactUrls[SharedStrings.platformKeyMacos]!,
+                ),
+                _buildPlatformItem(
+                  AppL10n.tr(AppTranslationKeys.platformWindows),
+                  'assets/images/platforms/platformDesktopWindows.png',
+                  AppL10n.tr(AppTranslationKeys.platformDesktop64bitSoftware),
+                  artifactUrls[SharedStrings.platformKeyWindows]!,
+                ),
+                _buildPlatformItem(
+                  AppL10n.tr(AppTranslationKeys.platformLinux),
+                  'assets/images/platforms/platformDesktopLinux.png',
+                  AppL10n.tr(AppTranslationKeys.platformDesktopSoftware),
+                  artifactUrls[SharedStrings.platformKeyLinux]!,
+                ),
+                const SizedBox(height: SizeForPadding.massive),
+                _buildPlatformItem(
+                  AppL10n.tr(AppTranslationKeys.platformIos),
+                  'assets/images/platforms/platformMobileIOS.png',
+                  AppL10n.tr(AppTranslationKeys.platformMobileApp),
+                  'https://apps.apple.com/us/app/cooking-timer-by-vteam/id1188460815',
+                ),
+                _buildPlatformItem(
+                  AppL10n.tr(AppTranslationKeys.platformAndroid),
+                  'assets/images/platforms/platformMobileAndroid.png',
+                  AppL10n.tr(AppTranslationKeys.platformMobileApp),
+                  'https://play.google.com/store/apps/details?id=com.vteam.cookingtimerflutter',
+                ),
+                const SizedBox(height: SizeForPadding.massive),
+                _buildPlatformItem(
+                  AppL10n.tr(AppTranslationKeys.platformWebBrowser),
+                  'assets/images/platforms/platformWeb.png',
+                  AppL10n.tr(AppTranslationKeys.platformRunOnAnyOsWithMostBrowsers),
+                  'https://money.vteam.com',
+                ),
+                if (snapshot.connectionState == ConnectionState.waiting)
+                  const Padding(
+                    padding: EdgeInsets.all(SizeForPadding.large),
+                    child: WorkingIndicator(),
                   ),
-                  _buildPlatformItem(
-                    AppL10n.tr(AppTranslationKeys.platformWindows),
-                    'assets/images/platforms/platformDesktopWindows.png',
-                    AppL10n.tr(AppTranslationKeys.platformDesktop64bitSoftware),
-                    artifactUrls[SharedStrings.platformKeyWindows]!,
-                  ),
-                  _buildPlatformItem(
-                    AppL10n.tr(AppTranslationKeys.platformLinux),
-                    'assets/images/platforms/platformDesktopLinux.png',
-                    AppL10n.tr(AppTranslationKeys.platformDesktopSoftware),
-                    artifactUrls[SharedStrings.platformKeyLinux]!,
-                  ),
-                  const SizedBox(height: SizeForPadding.massive),
-                  _buildPlatformItem(
-                    AppL10n.tr(AppTranslationKeys.platformIos),
-                    'assets/images/platforms/platformMobileIOS.png',
-                    AppL10n.tr(AppTranslationKeys.platformMobileApp),
-                    'https://apps.apple.com/us/app/cooking-timer-by-vteam/id1188460815',
-                  ),
-                  _buildPlatformItem(
-                    AppL10n.tr(AppTranslationKeys.platformAndroid),
-                    'assets/images/platforms/platformMobileAndroid.png',
-                    AppL10n.tr(AppTranslationKeys.platformMobileApp),
-                    'https://play.google.com/store/apps/details?id=com.vteam.cookingtimerflutter',
-                  ),
-                  const SizedBox(height: SizeForPadding.massive),
-                  _buildPlatformItem(
-                    AppL10n.tr(AppTranslationKeys.platformWebBrowser),
-                    'assets/images/platforms/platformWeb.png',
-                    AppL10n.tr(AppTranslationKeys.platformRunOnAnyOsWithMostBrowsers),
-                    'https://money.vteam.com',
-                  ),
-                  if (snapshot.connectionState == ConnectionState.waiting)
-                    const Padding(
-                      padding: EdgeInsets.all(SizeForPadding.large),
-                      child: WorkingIndicator(),
-                    ),
-                ],
-              );
-            },
-          ),
+              ],
+            );
+          },
         ),
       ),
     ),

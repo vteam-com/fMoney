@@ -7,6 +7,12 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 2; returns [key] when unknown.
 String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.items:
+      return l10n.items;
+    case AppTranslationKeys.keepAllTransactionsToTheirCurrentCategories:
+      return l10n.keepAllTransactionsToTheirCurrentCategories;
+    case AppTranslationKeys.language:
+      return l10n.language;
     case AppTranslationKeys.languageEnglish:
       return l10n.languageEnglish;
     case AppTranslationKeys.languageFrench:
@@ -493,6 +499,8 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.teachingCancelled;
     case AppTranslationKeys.teachingFailedPartially:
       return l10n.teachingFailedPartially;
+    case AppTranslationKeys.themeColor:
+      return l10n.themeColor;
     case AppTranslationKeys.themeColorBlue:
       return l10n.themeColorBlue;
     case AppTranslationKeys.themeColorGreen:
@@ -599,14 +607,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.warning;
     case AppTranslationKeys.welcomeToFmoney:
       return l10n.welcomeToFmoney;
-    case AppTranslationKeys.welcomeToYourAiAccountant:
-      return l10n.welcomeToYourAiAccountant;
-    case AppTranslationKeys.whoIsGettingYourMoney:
-      return l10n.whoIsGettingYourMoney;
-    case AppTranslationKeys.xlsxFileContainsNoDataRows:
-      return l10n.xlsxFileContainsNoDataRows;
-    case AppTranslationKeys.xlsxFileContainsNoValidData:
-      return l10n.xlsxFileContainsNoValidData;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }

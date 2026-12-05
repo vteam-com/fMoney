@@ -14,14 +14,12 @@ const int _percentScale = 100;
 class ZoomIncreaseDecrease extends StatefulWidget {
   const ZoomIncreaseDecrease({
     super.key,
-    required this.title,
     required this.onDecrease,
     required this.onIncrease,
   });
 
   final VoidCallback onDecrease;
   final VoidCallback onIncrease;
-  final String title;
 
   @override
   State<ZoomIncreaseDecrease> createState() => _ZoomIncreaseDecreaseState();
@@ -41,9 +39,8 @@ class _ZoomIncreaseDecreaseState extends State<ZoomIncreaseDecrease> {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(widget.title),
         MyIconButton(
           key: Constants.keyZoomDecrease,
           tooltip: AppL10n.tr(AppTranslationKeys.shortcutZoomDecrease),

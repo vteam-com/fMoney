@@ -265,6 +265,7 @@
   "analyzeSpending": "Analyze spending",
   "appCopyright": "© 2024 fMoney Team. All rights reserved.",
   "appDescription": "Free open-source Flutter Personal Finance Management Application",
+  "appearance": "Appearance",
   "append": "Append",
   "appIsUpToDate": "fMoney is up to date (version {version}).",
   "@appIsUpToDate": {
@@ -607,6 +608,7 @@
       }
     }
   },
+  "darkMode": "Dark mode",
   "dataPreviewFirst5Rows": "Data Preview (First 5 rows):",
   "date": "Date",
   "day": "Day",
@@ -808,6 +810,7 @@
   "fromCategory": "From category",
   "fromPayee": "From payee",
   "fullPromptSentToAi": "Full Prompt Sent to AI",
+  "general": "General",
   "getLatestPrice": "Get latest price",
   "helperForDebugging": "Helper for debugging",
   "hideClosedAccounts": "Hide closed accounts",
@@ -1469,6 +1472,7 @@
   },
   "teachingCancelled": "Teaching cancelled.",
   "teachingFailedPartially": "Teaching failed partially - some accounts may not be learned.",
+  "themeColor": "Theme color",
   "themeColorBlue": "Blue",
   "themeColorGreen": "Green",
   "themeColorOrange": "Orange",

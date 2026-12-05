@@ -171,6 +171,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.appCopyright;
     case AppTranslationKeys.appDescription:
       return l10n.appDescription;
+    case AppTranslationKeys.appearance:
+      return l10n.appearance;
     case AppTranslationKeys.append:
       return l10n.append;
     case AppTranslationKeys.appIsUpToDate:
@@ -383,6 +385,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.danglingTransfers;
     case AppTranslationKeys.danglingTransfersFound:
       return l10n.danglingTransfersFound(p['count'] ?? '');
+    case AppTranslationKeys.darkMode:
+      return l10n.darkMode;
     case AppTranslationKeys.dataPreviewFirst5Rows:
       return l10n.dataPreviewFirst5Rows;
     case AppTranslationKeys.date:
@@ -537,6 +541,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.fromPayee;
     case AppTranslationKeys.fullPromptSentToAi:
       return l10n.fullPromptSentToAi;
+    case AppTranslationKeys.general:
+      return l10n.general;
     case AppTranslationKeys.getLatestPrice:
       return l10n.getLatestPrice;
     case AppTranslationKeys.helperForDebugging:
@@ -601,12 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.investmentType;
     case AppTranslationKeys.item:
       return l10n.item;
-    case AppTranslationKeys.items:
-      return l10n.items;
-    case AppTranslationKeys.keepAllTransactionsToTheirCurrentCategories:
-      return l10n.keepAllTransactionsToTheirCurrentCategories;
-    case AppTranslationKeys.language:
-      return l10n.language;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

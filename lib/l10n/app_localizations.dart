@@ -586,6 +586,12 @@ abstract class AppLocalizations {
   /// **'Free open-source Flutter Personal Finance Management Application'**
   String get appDescription;
 
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
   /// No description provided for @append.
   ///
   /// In en, this message translates to:
@@ -1222,6 +1228,12 @@ abstract class AppLocalizations {
   /// **'{count} dangling transfers have been found'**
   String danglingTransfersFound(String count);
 
+  /// No description provided for @darkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get darkMode;
+
   /// No description provided for @dataPreviewFirst5Rows.
   ///
   /// In en, this message translates to:
@@ -1683,6 +1695,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Full Prompt Sent to AI'**
   String get fullPromptSentToAi;
+
+  /// No description provided for @general.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get general;
 
   /// No description provided for @getLatestPrice.
   ///
@@ -3351,6 +3369,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Teaching failed partially - some accounts may not be learned.'**
   String get teachingFailedPartially;
+
+  /// No description provided for @themeColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme color'**
+  String get themeColor;
 
   /// No description provided for @themeColorBlue.
   ///

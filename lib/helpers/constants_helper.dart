@@ -51,9 +51,7 @@ class Constants {
   static const int commandFileSaveAs = 2007;
   static const int commandRebalance = 1500;
   static const int commandSettings = 1100;
-  static const int commandIncludeClosedAccount = 1200;
   static const int commandInstallPlatforms = 1300;
-  static const int commandTextZoom = 1000;
   static const int commandAbout = 1600;
   static const int commandCheckForUpdates = 1700;
   static const int flex2x = 2;

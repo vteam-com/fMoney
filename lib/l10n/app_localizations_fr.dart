@@ -304,6 +304,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appDescription => 'Application gratuite de gestion financière personnelle Flutter open-source';
 
   @override
+  String get appearance => 'Apparence';
+
+  @override
   String get append => 'Ajouter';
 
   @override
@@ -670,6 +673,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get darkMode => 'Mode sombre';
+
+  @override
   String get dataPreviewFirst5Rows => 'Aperçu des données (5 premières lignes) :';
 
   @override
@@ -938,6 +944,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fullPromptSentToAi => 'Prompt complet envoyé à l\'IA';
+
+  @override
+  String get general => 'Général';
 
   @override
   String get getLatestPrice => 'Obtenir le dernier prix';
@@ -1842,6 +1851,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get teachingFailedPartially =>
       'L\'apprentissage a partiellement échoué - certains comptes peuvent ne pas être appris.';
+
+  @override
+  String get themeColor => 'Couleur du thème';
 
   @override
   String get themeColorBlue => 'Bleu';

@@ -279,11 +279,15 @@ Future<void> testImportBulkManualTextInput(WidgetTester tester) async {
 Future<void> testThemeColors(WidgetTester tester) async {
   // Change the color from the default Purple to Teal; every color runs the same code.
   await tapOnKey(tester, Constants.keySettingsButton);
+  await tapOnKeyString(tester, 'key_settings');
   await tapOnKeyString(tester, 'key_theme_Teal');
+  await tapBackButton(tester);
 }
 
 Future<void> testSettingsFontsAndRental(WidgetTester tester) async {
   await tapOnKey(tester, Constants.keySettingsButton);
+  await tapOnKeyString(tester, 'key_settings');
+
   // Test Font Scaling
   {
     await tapOnKey(tester, Constants.keyZoomIncrease);
@@ -291,8 +295,6 @@ Future<void> testSettingsFontsAndRental(WidgetTester tester) async {
     await tapOnKey(tester, Constants.keyZoomNormal);
     await tapOnKey(tester, Constants.keyZoomDecrease);
   }
-
-  await tapOnKeyString(tester, 'key_settings');
 
   // Enable Rentals so Rentals navigation and views are available later in this test flow.
   PreferenceController.to.includeRentalManagement = true;

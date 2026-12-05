@@ -15,13 +15,10 @@ class AboutPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return myScaffold(
+    return myDrillInScaffold(
       context,
-      AppBar(
-        title: Text(AppL10n.tr(AppTranslationKeys.about)),
-        backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-      ),
-      SingleChildScrollView(
+      title: AppL10n.tr(AppTranslationKeys.about),
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(SizeForPadding.large),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

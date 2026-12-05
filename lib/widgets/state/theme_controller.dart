@@ -188,35 +188,8 @@ class ThemeController extends ChangeNotifier {
     AppL10n.tr(AppTranslationKeys.themeColorPink),
   ];
 
-  /// Builds popup menu items for selecting the current theme color.
-  List<PopupMenuItem<int>> buildThemeColorMenuItems(BuildContext context) {
-    return List<PopupMenuItem<int>>.generate(_Themes.themeAsColors.length, (int index) {
-      final bool isSelected = index == colorSelected;
-      final String themeColorName = themeColorNames[index];
-
-      return PopupMenuItem<int>(
-        value: index,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: SizeForPadding.medium),
-          decoration: BoxDecoration(
-            color: isSelected ? Theme.of(context).colorScheme.secondaryContainer : null,
-            borderRadius: const BorderRadius.all(Radius.circular(SizeForRadius.small)),
-          ),
-          child: Row(
-            key: Key('key_theme_$themeColorName'),
-            children: <Widget>[
-              Icon(
-                isSelected ? Icons.color_lens : Icons.color_lens_outlined,
-                color: _Themes.themeAsColors[index],
-              ),
-              const SizedBox(width: SizeForPadding.normal),
-              Text(themeColorName),
-            ],
-          ),
-        ),
-      );
-    });
-  }
+  /// The seed colors the user can pick from, in the same order as [themeColorNames].
+  List<Color> get themeColors => _Themes.themeAsColors;
 
   /// Builds color-role values for [MoneyThemeData] based on [brightness].
   MoneyThemeData _buildMoneyThemeData(Brightness brightness) {
