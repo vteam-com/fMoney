@@ -133,6 +133,9 @@ String _headerCounts(int questions, int tokens) => AppL10n.tr(
 /// Returns the single-prompt text sent in a `/api/generate` [body].
 String _promptOf(Map<String, dynamic> body) => body['prompt'] as String;
 
+/// Finds the account menu item labelled [label]; its text ignores pointers, so taps must target the item itself.
+Finder _accountMenuItem(String label) => find.widgetWithText(CheckedPopupMenuItem<String>, label);
+
 void main() {
   late AppServices services;
   late _FakeOllama server;
@@ -549,7 +552,7 @@ void main() {
 
       await tester.tap(find.text(allCaption));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Bank').last);
+      await tester.tap(_accountMenuItem('Bank'));
       await tester.pumpAndSettle();
 
       expect(find.text('1 ${AppL10n.tr(AppTranslationKeys.account).toLowerCase()}'), findsOneWidget);
@@ -580,19 +583,19 @@ void main() {
 
       await tester.tap(find.text('2 $accounts'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Savings').last);
+      await tester.tap(_accountMenuItem('Savings'));
       await tester.pumpAndSettle();
       expect(find.text('1 ${AppL10n.tr(AppTranslationKeys.account).toLowerCase()}'), findsOneWidget);
 
       await tester.tap(find.text('1 ${AppL10n.tr(AppTranslationKeys.account).toLowerCase()}'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Savings').last);
+      await tester.tap(_accountMenuItem('Savings'));
       await tester.pumpAndSettle();
       expect(find.text('2 $accounts'), findsOneWidget);
 
       await tester.tap(find.text('2 $accounts'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.allLabel)).last);
+      await tester.tap(_accountMenuItem(AppL10n.tr(AppTranslationKeys.allLabel)));
       await tester.pumpAndSettle();
       expect(find.text(allCaption), findsOneWidget);
       expect(PreferenceController.to.getBool(ViewId.viewAI.getViewPreferenceId('aiAllAccountsSelected')), isTrue);
