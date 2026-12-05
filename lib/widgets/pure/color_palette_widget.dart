@@ -138,9 +138,13 @@ class ColorPalette extends StatelessWidget {
           color: getColorTheme(context).outline.withValues(alpha: _colorBarBorderAlpha),
         ),
 
-        child: SizedBox(
-          width: _colorBarWidth,
-          height: _colorBarHeight,
+        // A minimum height, not a fixed one, so the bar grows with the text when zoomed in.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: _colorBarWidth,
+            maxWidth: _colorBarWidth,
+            minHeight: _colorBarHeight,
+          ),
           child: Container(
             margin: const EdgeInsets.all(SizeForPadding.medium),
             color: background,

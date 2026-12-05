@@ -67,4 +67,12 @@ void main() {
     expect(card.width, lessThanOrEqualTo(drillInPageMaxWidth));
     expect(card.center.dx, moreOrLessEquals(testWindowSize.width / 2));
   });
+
+  testWidgets('lays out without overflow when zoomed in', (WidgetTester tester) async {
+    // The integration test zooms in twice on this page; the debug palette's bars once overflowed then.
+    services.preferenceController.textScale = 1.5;
+    await pumpTestApp(tester, services, const SettingsPage());
+
+    expect(tester.takeException(), isNull);
+  });
 }
