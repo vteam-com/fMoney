@@ -175,7 +175,7 @@ abstract class AppLocalizations {
   /// No description provided for @addNewAlias.
   ///
   /// In en, this message translates to:
-  /// **'Add new alias'**
+  /// **'Add name rule'**
   String get addNewAlias;
 
   /// No description provided for @addNewCategory.
@@ -193,13 +193,13 @@ abstract class AppLocalizations {
   /// No description provided for @addNewTransactions.
   ///
   /// In en, this message translates to:
-  /// **'Add new transactions'**
+  /// **'Add transactions'**
   String get addNewTransactions;
 
   /// No description provided for @addTransactionBetweenTwoAccounts.
   ///
   /// In en, this message translates to:
-  /// **'Add a transaction between two accounts.'**
+  /// **'A transfer from one of your accounts to another.'**
   String get addTransactionBetweenTwoAccounts;
 
   /// No description provided for @addTransactionsMenuItem.
@@ -217,7 +217,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiChangeCreateAlias.
   ///
   /// In en, this message translates to:
-  /// **'Create the alias \"{pattern}\" for the payee \"{payee}\". Transactions it renames ({count}):'**
+  /// **'Create the name rule \"{pattern}\" for the payee \"{payee}\". Transactions it renames ({count}):'**
   String aiChangeCreateAlias(String pattern, String payee, String count);
 
   /// No description provided for @aiChangeLinkTransfer.
@@ -331,13 +331,13 @@ abstract class AppLocalizations {
   /// No description provided for @alias.
   ///
   /// In en, this message translates to:
-  /// **'Alias'**
+  /// **'Name rule'**
   String get alias;
 
   /// No description provided for @aliases.
   ///
   /// In en, this message translates to:
-  /// **'Aliases'**
+  /// **'Name rules'**
   String get aliases;
 
   /// No description provided for @aliasPatternAnyCharacter.
@@ -619,7 +619,7 @@ abstract class AppLocalizations {
   /// No description provided for @applyAliasToTransactions.
   ///
   /// In en, this message translates to:
-  /// **'Apply the alias to existing transactions'**
+  /// **'Apply the rule to existing transactions'**
   String get applyAliasToTransactions;
 
   /// REVIEWED
@@ -943,7 +943,7 @@ abstract class AppLocalizations {
   /// No description provided for @buySellDividend.
   ///
   /// In en, this message translates to:
-  /// **'Buy/Sell/Dividend.'**
+  /// **'Record a trade or a dividend in an investment account.'**
   String get buySellDividend;
 
   /// No description provided for @cancel.
@@ -967,7 +967,7 @@ abstract class AppLocalizations {
   /// No description provided for @cashFlow.
   ///
   /// In en, this message translates to:
-  /// **'Cash Flow'**
+  /// **'Cash flow'**
   String get cashFlow;
 
   /// No description provided for @categories.
@@ -1189,7 +1189,7 @@ abstract class AppLocalizations {
   /// No description provided for @createAlias.
   ///
   /// In en, this message translates to:
-  /// **'Create alias'**
+  /// **'Create name rule'**
   String get createAlias;
 
   /// No description provided for @credit.
@@ -1747,7 +1747,7 @@ abstract class AppLocalizations {
   /// No description provided for @importFromBank.
   ///
   /// In en, this message translates to:
-  /// **'Download from my bank (Enable Banking)'**
+  /// **'Download from my bank'**
   String get importFromBank;
 
   /// No description provided for @importFromBankDescription.
@@ -1759,13 +1759,13 @@ abstract class AppLocalizations {
   /// No description provided for @importFromQfxQifXlsxCsvDescription.
   ///
   /// In en, this message translates to:
-  /// **'Import transactions from a QFX, OFX, QIF, XLSX, CSV, or PDF file.'**
+  /// **'A statement or export from your bank. CSV, Excel, OFX, QFX, QIF and PDF are recognized automatically.'**
   String get importFromQfxQifXlsxCsvDescription;
 
   /// No description provided for @importFromQfxQifXlsxCsvFile.
   ///
   /// In en, this message translates to:
-  /// **'From QFX|OFX|QIF|XLSX|CSV|PDF file'**
+  /// **'Import a file'**
   String get importFromQfxQifXlsxCsvFile;
 
   /// No description provided for @importInvalidNumberEntered.
@@ -1789,7 +1789,7 @@ abstract class AppLocalizations {
   /// No description provided for @importTransactions.
   ///
   /// In en, this message translates to:
-  /// **'Import transactions'**
+  /// **'Add transactions'**
   String get importTransactions;
 
   /// No description provided for @importTransactionToAccount.
@@ -1879,7 +1879,7 @@ abstract class AppLocalizations {
   /// No description provided for @investmentTransaction.
   ///
   /// In en, this message translates to:
-  /// **'Investment Transaction'**
+  /// **'Buy, sell or dividend'**
   String get investmentTransaction;
 
   /// No description provided for @investmentType.
@@ -1963,7 +1963,7 @@ abstract class AppLocalizations {
   /// REVIEWED
   ///
   /// In en, this message translates to:
-  /// **'Life Time P&L'**
+  /// **'Lifetime profit & loss'**
   String get lifeTimePnl;
 
   /// No description provided for @list.
@@ -2011,13 +2011,13 @@ abstract class AppLocalizations {
   /// No description provided for @manualBulkTextInput.
   ///
   /// In en, this message translates to:
-  /// **'Manual bulk text input'**
+  /// **'Paste or type transactions'**
   String get manualBulkTextInput;
 
   /// No description provided for @manualBulkTextInputDescription.
   ///
   /// In en, this message translates to:
-  /// **'Refer to your online statements, then Copy & Paste text or use OCR to extract the [Dates | Memos | Amounts].'**
+  /// **'Copy the dates, descriptions and amounts from your online statement, then paste them.'**
   String get manualBulkTextInputDescription;
 
   /// No description provided for @marketPrice.
@@ -2149,7 +2149,7 @@ abstract class AppLocalizations {
   /// No description provided for @navAccountsTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Show Accounts'**
+  /// **'Your bank, credit card, loan and investment accounts'**
   String get navAccountsTooltip;
 
   /// No description provided for @navAiAssistantTooltip.
@@ -2161,25 +2161,25 @@ abstract class AppLocalizations {
   /// No description provided for @navAliases.
   ///
   /// In en, this message translates to:
-  /// **'Aliases'**
+  /// **'Name rules'**
   String get navAliases;
 
   /// No description provided for @navAliasesTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Show Aliases'**
+  /// **'Rules that turn bank text into a payee name'**
   String get navAliasesTooltip;
 
   /// No description provided for @navCashflow.
   ///
   /// In en, this message translates to:
-  /// **'Cashflow'**
+  /// **'Cash flow'**
   String get navCashflow;
 
   /// No description provided for @navCashflowTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Show your Cash Flow'**
+  /// **'Where your money comes from and where it goes'**
   String get navCashflowTooltip;
 
   /// No description provided for @navCategories.
@@ -2191,7 +2191,7 @@ abstract class AppLocalizations {
   /// No description provided for @navCategoriesTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Show Categories'**
+  /// **'Groups such as Groceries or Salary that sort your money'**
   String get navCategoriesTooltip;
 
   /// No description provided for @navEvents.
@@ -2215,7 +2215,7 @@ abstract class AppLocalizations {
   /// No description provided for @navInvestmentsTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Investment transactions'**
+  /// **'Buys, sells and dividends'**
   String get navInvestmentsTooltip;
 
   /// No description provided for @navPayees.
@@ -2227,7 +2227,7 @@ abstract class AppLocalizations {
   /// No description provided for @navPayeesTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Show Payees'**
+  /// **'The people and businesses you pay or get paid by'**
   String get navPayeesTooltip;
 
   /// No description provided for @navRentals.
@@ -2239,14 +2239,8 @@ abstract class AppLocalizations {
   /// No description provided for @navRentalsTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Rentals'**
+  /// **'Income and expenses of your rental properties'**
   String get navRentalsTooltip;
-
-  /// No description provided for @navShowLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Show {label}'**
-  String navShowLabel(String label);
 
   /// No description provided for @navStocks.
   ///
@@ -2257,7 +2251,7 @@ abstract class AppLocalizations {
   /// No description provided for @navStocksTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Stocks tracking'**
+  /// **'Your stocks and funds, with their prices'**
   String get navStocksTooltip;
 
   /// REVIEWED
@@ -2269,7 +2263,7 @@ abstract class AppLocalizations {
   /// No description provided for @navTransactionsTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Show Transactions'**
+  /// **'Every transaction, from all your accounts'**
   String get navTransactionsTooltip;
 
   /// No description provided for @navTransfers.
@@ -2281,13 +2275,13 @@ abstract class AppLocalizations {
   /// No description provided for @navTransfersTooltip.
   ///
   /// In en, this message translates to:
-  /// **'View transfers between accounts'**
+  /// **'Money moved between your own accounts'**
   String get navTransfersTooltip;
 
   /// No description provided for @networth.
   ///
   /// In en, this message translates to:
-  /// **'NetWorth'**
+  /// **'Net worth'**
   String get networth;
 
   /// No description provided for @never.
@@ -2419,7 +2413,7 @@ abstract class AppLocalizations {
   /// No description provided for @noMatchingAliases.
   ///
   /// In en, this message translates to:
-  /// **'No alias matches the selected transactions'**
+  /// **'No name rule matches the selected transactions'**
   String get noMatchingAliases;
 
   /// No description provided for @noMatchingTransactions.
@@ -2593,7 +2587,7 @@ abstract class AppLocalizations {
   /// No description provided for @payeeAliasesDescription.
   ///
   /// In en, this message translates to:
-  /// **'Payee aliases.'**
+  /// **'Rules that turn bank text into a payee name.'**
   String get payeeAliasesDescription;
 
   /// No description provided for @payeeMatch.
@@ -2617,7 +2611,7 @@ abstract class AppLocalizations {
   /// REVIEWED
   ///
   /// In en, this message translates to:
-  /// **'Pending Changes'**
+  /// **'Unsaved changes'**
   String get pendingChanges;
 
   /// No description provided for @pickAccountToImportTo.
@@ -2713,7 +2707,7 @@ abstract class AppLocalizations {
   /// REVIEWED
   ///
   /// In en, this message translates to:
-  /// **'PnL'**
+  /// **'Profit & loss'**
   String get pnl;
 
   /// No description provided for @policy.
@@ -2797,7 +2791,7 @@ abstract class AppLocalizations {
   /// No description provided for @rebalanceMenuItem.
   ///
   /// In en, this message translates to:
-  /// **'Rebalance...'**
+  /// **'Recalculate balances'**
   String get rebalanceMenuItem;
 
   /// No description provided for @receiver.
@@ -2851,7 +2845,7 @@ abstract class AppLocalizations {
   /// No description provided for @recordTransfer.
   ///
   /// In en, this message translates to:
-  /// **'Record Transfer'**
+  /// **'Move money between accounts'**
   String get recordTransfer;
 
   /// No description provided for @recurring.
@@ -2923,7 +2917,7 @@ abstract class AppLocalizations {
   /// REVIEWED
   ///
   /// In en, this message translates to:
-  /// **'Sankey'**
+  /// **'Money flow'**
   String get sankey;
 
   /// Sankey chart
@@ -3055,13 +3049,13 @@ abstract class AppLocalizations {
   /// No description provided for @saveToCsv.
   ///
   /// In en, this message translates to:
-  /// **'Save to CSV'**
+  /// **'Export as CSV...'**
   String get saveToCsv;
 
   /// No description provided for @saveToSql.
   ///
   /// In en, this message translates to:
-  /// **'Save to SQL'**
+  /// **'Save'**
   String get saveToSql;
 
   /// No description provided for @savingLabel.
@@ -3097,7 +3091,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectARentalPropertyToSeeItsPL.
   ///
   /// In en, this message translates to:
-  /// **'Select a Rental property to see its P&L'**
+  /// **'Select a rental property to see its profit & loss'**
   String get selectARentalPropertyToSeeItsPL;
 
   /// No description provided for @selectCategory.
@@ -3609,6 +3603,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unsupported file type {fileType}'**
   String unsupportedFileType(String fileType);
+
+  /// No description provided for @unsupportedImportFile.
+  ///
+  /// In en, this message translates to:
+  /// **'fMoney can\'t import \"{fileName}\". Use a CSV, Excel, OFX, QFX, QIF or PDF file.'**
+  String unsupportedImportFile(String fileName);
 
   /// No description provided for @updateAvailableMessage.
   ///

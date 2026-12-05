@@ -51,7 +51,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addNewAccount => 'Agregar nueva cuenta';
 
   @override
-  String get addNewAlias => 'Agregar nuevo alias';
+  String get addNewAlias => 'Agregar regla de nombre';
 
   @override
   String get addNewCategory => 'Agregar nueva categoría';
@@ -60,10 +60,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addNewEvent => 'Agregar nuevo evento';
 
   @override
-  String get addNewTransactions => 'Agregar nuevas transacciones';
+  String get addNewTransactions => 'Agregar transacciones';
 
   @override
-  String get addTransactionBetweenTwoAccounts => 'Agregar una transacción entre dos cuentas.';
+  String get addTransactionBetweenTwoAccounts => 'Una transferencia de una de tus cuentas a otra.';
 
   @override
   String get addTransactionsMenuItem => 'Agregar transacciones...';
@@ -73,7 +73,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aiChangeCreateAlias(String pattern, String payee, String count) {
-    return 'Crear el alias \"$pattern\" para el beneficiario \"$payee\". Transacciones que renombra ($count):';
+    return 'Crear la regla de nombre \"$pattern\" para el beneficiario \"$payee\". Transacciones que renombra ($count):';
   }
 
   @override
@@ -145,10 +145,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get aiUnableToReadPdf => 'No se puede leer este archivo PDF.';
 
   @override
-  String get alias => 'Seudónimo';
+  String get alias => 'Regla de nombre';
 
   @override
-  String get aliases => 'Seudónimos';
+  String get aliases => 'Reglas de nombres';
 
   @override
   String get aliasPatternAnyCharacter => 'Cualquier carácter';
@@ -322,7 +322,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get apply => 'Aplicar';
 
   @override
-  String get applyAliasToTransactions => 'Aplicar el alias a las transacciones existentes';
+  String get applyAliasToTransactions => 'Aplicar la regla a las transacciones existentes';
 
   @override
   String get appName => 'fMoney';
@@ -513,7 +513,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get buildNumberLabel => 'Número de compilación:';
 
   @override
-  String get buySellDividend => 'Compra/Venta/Dividendo.';
+  String get buySellDividend => 'Registrar una operación o un dividendo en una cuenta de inversión.';
 
   @override
   String get cancel => 'Cancelar';
@@ -649,7 +649,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get createAlias => 'Crear alias';
+  String get createAlias => 'Crear regla de nombre';
 
   @override
   String get credit => 'Crédito';
@@ -975,7 +975,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get importFromBank => 'Descargar de mi banco (Enable Banking)';
+  String get importFromBank => 'Descargar de mi banco';
 
   @override
   String get importFromBankDescription =>
@@ -983,10 +983,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get importFromQfxQifXlsxCsvDescription =>
-      'Importar transacciones desde un archivo QFX, OFX, QIF, XLSX, CSV o PDF.';
+      'Un extracto o una exportación de tu banco. Los formatos CSV, Excel, OFX, QFX, QIF y PDF se reconocen automáticamente.';
 
   @override
-  String get importFromQfxQifXlsxCsvFile => 'Desde archivo QFX|OFX|QIF|XLSX|CSV|PDF';
+  String get importFromQfxQifXlsxCsvFile => 'Importar un archivo';
 
   @override
   String get importInvalidNumberEntered => 'Introduzca números válidos antes de registrar.';
@@ -1002,7 +1002,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get importTransactions => 'Importar transacciones';
+  String get importTransactions => 'Agregar transacciones';
 
   @override
   String get importTransactionToAccount => 'Importar transacción a cuenta';
@@ -1049,7 +1049,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get investments => 'Inversiones';
 
   @override
-  String get investmentTransaction => 'Transacción de inversión';
+  String get investmentTransaction => 'Compra, venta o dividendo';
 
   @override
   String get investmentType => 'Tipo de inversión';
@@ -1093,7 +1093,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'fMoney está construido con software de código abierto. Consulta las licencias de todos los paquetes utilizados en esta aplicación.';
 
   @override
-  String get lifeTimePnl => 'P&L de por vida';
+  String get lifeTimePnl => 'Ganancias y pérdidas acumuladas';
 
   @override
   String get list => 'Lista';
@@ -1118,11 +1118,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Gestiona los gastos e ingresos de alquiler de propiedades.';
 
   @override
-  String get manualBulkTextInput => 'Entrada manual de texto masivo';
+  String get manualBulkTextInput => 'Pegar o escribir transacciones';
 
   @override
   String get manualBulkTextInputDescription =>
-      'Consulta tus estados en línea, luego copia y pega texto o usa OCR para extraer [Fechas | Memos | Montos].';
+      'Copia las fechas, descripciones e importes de tu extracto en línea y luego pégalos.';
 
   @override
   String get marketPrice => 'Precio de mercado';
@@ -1196,28 +1196,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navAccounts => 'Cuentas';
 
   @override
-  String get navAccountsTooltip => 'Ver cuentas';
+  String get navAccountsTooltip => 'Tus cuentas bancarias, tarjetas de crédito, préstamos e inversiones';
 
   @override
   String get navAiAssistantTooltip => 'Perspectivas financieras con IA';
 
   @override
-  String get navAliases => 'Alias';
+  String get navAliases => 'Reglas de nombres';
 
   @override
-  String get navAliasesTooltip => 'Ver alias';
+  String get navAliasesTooltip => 'Reglas que convierten el texto del banco en un nombre de beneficiario';
 
   @override
   String get navCashflow => 'Flujo de caja';
 
   @override
-  String get navCashflowTooltip => 'Ver tu flujo de caja';
+  String get navCashflowTooltip => 'De dónde viene tu dinero y a dónde va';
 
   @override
   String get navCategories => 'Categorías';
 
   @override
-  String get navCategoriesTooltip => 'Ver categorías';
+  String get navCategoriesTooltip => 'Grupos como Supermercado o Salario que ordenan tu dinero';
 
   @override
   String get navEvents => 'Eventos';
@@ -1229,42 +1229,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navInvestments => 'Inversiones';
 
   @override
-  String get navInvestmentsTooltip => 'Transacciones de inversión';
+  String get navInvestmentsTooltip => 'Compras, ventas y dividendos';
 
   @override
   String get navPayees => 'Beneficiarios';
 
   @override
-  String get navPayeesTooltip => 'Ver beneficiarios';
+  String get navPayeesTooltip => 'Las personas y empresas a las que pagas o que te pagan';
 
   @override
   String get navRentals => 'Alquileres';
 
   @override
-  String get navRentalsTooltip => 'Alquileres';
-
-  @override
-  String navShowLabel(String label) {
-    return 'Mostrar $label';
-  }
+  String get navRentalsTooltip => 'Ingresos y gastos de tus propiedades de alquiler';
 
   @override
   String get navStocks => 'Acciones';
 
   @override
-  String get navStocksTooltip => 'Seguimiento de acciones';
+  String get navStocksTooltip => 'Tus acciones y fondos, con sus precios';
 
   @override
   String get navTransactions => 'Transacciones';
 
   @override
-  String get navTransactionsTooltip => 'Ver transacciones';
+  String get navTransactionsTooltip => 'Todas las transacciones de todas tus cuentas';
 
   @override
   String get navTransfers => 'Transferencias';
 
   @override
-  String get navTransfersTooltip => 'Ver transferencias entre cuentas';
+  String get navTransfersTooltip => 'Dinero movido entre tus propias cuentas';
 
   @override
   String get networth => 'Patrimonio neto';
@@ -1341,7 +1336,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get noMatchingAliases => 'Ningún alias coincide con las transacciones seleccionadas';
+  String get noMatchingAliases => 'Ninguna regla de nombre coincide con las transacciones seleccionadas';
 
   @override
   String get noMatchingTransactions => 'No hay transacciones coincidentes';
@@ -1432,7 +1427,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get payee => 'Beneficiario';
 
   @override
-  String get payeeAliasesDescription => 'Alias de beneficiario.';
+  String get payeeAliasesDescription => 'Reglas que convierten el texto del banco en un nombre de beneficiario.';
 
   @override
   String get payeeMatch => 'Coincidencia de beneficiario';
@@ -1446,7 +1441,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get pendingChanges => 'Cambios pendientes';
+  String get pendingChanges => 'Cambios sin guardar';
 
   @override
   String get pickAccountToImportTo => 'Elige cuenta para importar';
@@ -1496,7 +1491,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pleaseSelectDifferentAccounts => 'Por favor selecciona cuentas diferentes';
 
   @override
-  String get pnl => 'PnL';
+  String get pnl => 'Ganancias y pérdidas';
 
   @override
   String get policy => 'Política';
@@ -1541,7 +1536,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get readMore => 'Leer más';
 
   @override
-  String get rebalanceMenuItem => 'Reequilibrar...';
+  String get rebalanceMenuItem => 'Recalcular saldos';
 
   @override
   String get receiver => 'Receptor';
@@ -1570,7 +1565,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recordATransferBetweenTwoAccounts => 'Convertir como transferencia';
 
   @override
-  String get recordTransfer => 'Registrar transferencia';
+  String get recordTransfer => 'Mover dinero entre cuentas';
 
   @override
   String get recurring => 'Recurrente';
@@ -1608,7 +1603,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get runOllama => 'Ejecutar Ollama';
 
   @override
-  String get sankey => 'Sankey';
+  String get sankey => 'Flujo de dinero';
 
   @override
   String get sankeyAllCategories => 'Todas las categorías';
@@ -1681,10 +1676,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saveAs => 'Guardar como...';
 
   @override
-  String get saveToCsv => 'Guardar en CSV';
+  String get saveToCsv => 'Exportar como CSV...';
 
   @override
-  String get saveToSql => 'Guardar en SQL';
+  String get saveToSql => 'Guardar';
 
   @override
   String get savingLabel => 'Ahorro';
@@ -1706,7 +1701,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get selectARentalPropertyToSeeItsPL => 'Selecciona una propiedad de alquiler para ver su P&L';
+  String get selectARentalPropertyToSeeItsPL =>
+      'Selecciona una propiedad de alquiler para ver sus ganancias y pérdidas';
 
   @override
   String get selectCategory => 'Seleccionar una categoría';
@@ -1989,6 +1985,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String unsupportedFileType(String fileType) {
     return 'Tipo de archivo no compatible: $fileType';
+  }
+
+  @override
+  String unsupportedImportFile(String fileName) {
+    return 'fMoney no puede importar \"$fileName\". Usa un archivo CSV, Excel, OFX, QFX, QIF o PDF.';
   }
 
   @override

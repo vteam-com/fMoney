@@ -72,6 +72,9 @@ class Constants {
   static const Key keyButtonAddTransactions = Key(
     'key_button_add_transactions',
   );
+
+  /// The app bar's Add button, which opens the Add transactions choices.
+  static const Key keyAppBarAddButton = Key('key_app_bar_add_button');
   static const Key keyButtonApplyOrDone = Key('key_button_apply_done');
   static const Key keyButtonCancel = Key('key_button_cancel');
   static const Key keyButtonEdit = Key('key_button_edit');

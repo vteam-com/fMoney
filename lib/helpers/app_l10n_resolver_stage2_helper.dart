@@ -123,8 +123,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.navRentals;
     case AppTranslationKeys.navRentalsTooltip:
       return l10n.navRentalsTooltip;
-    case AppTranslationKeys.navShowLabel:
-      return l10n.navShowLabel(p['label'] ?? '');
     case AppTranslationKeys.navStocks:
       return l10n.navStocks;
     case AppTranslationKeys.navStocksTooltip:
@@ -579,6 +577,8 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.unselectAllCount(p['count'] ?? '');
     case AppTranslationKeys.unsupportedFileType:
       return l10n.unsupportedFileType(p['fileType'] ?? '');
+    case AppTranslationKeys.unsupportedImportFile:
+      return l10n.unsupportedImportFile(p['fileName'] ?? '');
     case AppTranslationKeys.updateAvailableMessage:
       return l10n.updateAvailableMessage(p['version'] ?? '', p['currentVersion'] ?? '');
     case AppTranslationKeys.updateCannotInstallHere:

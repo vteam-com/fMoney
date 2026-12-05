@@ -119,12 +119,12 @@ Future<void> stepWelcomeSettingAndTheme(WidgetTester tester) async {
 }
 
 Future<void> stepDemoDataViewInSmallScreen(WidgetTester tester) async {
-  await tapOnKeyString(tester, 'key_menu_cashflow');
+  await tapOnKeyString(tester, 'key_menu_cash flow');
   await tapOnKeyString(tester, 'key_menu_events');
   await tapOnKeyString(tester, 'key_menu_accounts');
   await tapOnKeyString(tester, 'key_menu_categories');
   await tapOnKeyString(tester, 'key_menu_payees');
-  await tapOnKeyString(tester, 'key_menu_aliases');
+  await tapOnKeyString(tester, 'key_menu_name rules');
   await tapOnKeyString(tester, 'key_menu_transactions');
   await tapOnKeyString(tester, 'key_menu_transfers');
   await tapOnKeyString(tester, 'key_menu_investments');
@@ -210,9 +210,8 @@ Future<void> stepImportWizardOptions(WidgetTester tester) async {
 }
 
 Future<void> bringUpImportWizard(WidgetTester tester) async {
-  // Import Wizard
-  await tapOnKeyString(tester, 'key_menu_button');
-  await tapOnText(tester, 'Add transactions...');
+  // The app bar's Add button opens the Add transactions choices
+  await tapOnKey(tester, Constants.keyAppBarAddButton);
 }
 
 Future<void> testImportQfx(WidgetTester tester) async {
@@ -249,7 +248,7 @@ Future<void> testImportBulkManualTextInput(WidgetTester tester) async {
   // Import Wizard
   await bringUpImportWizard(tester);
 
-  await tapOnText(tester, 'Manual bulk text input');
+  await tapOnText(tester, 'Paste or type transactions');
   await tester.myPump();
 
   // Drop down
@@ -331,9 +330,9 @@ Future<void> testWelcomeScreen(WidgetTester tester) async {
 }
 
 Future<void> testCashFlow(WidgetTester tester) async {
-  await tapOnText(tester, 'Cashflow');
+  await tapOnText(tester, 'Cash flow');
 
-  await tapOnText(tester, 'NetWorth');
+  await tapOnText(tester, 'Net worth');
 
   await tapOnText(tester, 'Trend');
 
@@ -397,7 +396,7 @@ Future<void> testCashFlow(WidgetTester tester) async {
     ViewId.viewTransactions.getViewPreferenceId(settingKeyFiltersColumns),
   );
 
-  await tapOnText(tester, 'Cashflow');
+  await tapOnText(tester, 'Cash flow');
 
   {
     await tapOnText(tester, 'Budget');
@@ -410,11 +409,11 @@ Future<void> testCashFlow(WidgetTester tester) async {
 
     await tapOnText(tester, 'Suggestion');
   } // back to Cashflow
-  await tapOnText(tester, 'Cashflow');
+  await tapOnText(tester, 'Cash flow');
 }
 
 Future<void> testAliases(WidgetTester tester) async {
-  await tapOnKeyString(tester, 'key_menu_aliases');
+  await tapOnKeyString(tester, 'key_menu_name rules');
   await tapOnTextFromParentType(tester, ListView, 'ABC');
 
   // Edit field "Pattern"
@@ -498,10 +497,10 @@ Future<void> testAccounts(WidgetTester tester) async {
 Future<void> testImportWizardRecordTransfer(WidgetTester tester) async {
   // Import Wizard
   await bringUpImportWizard(tester);
-  await tapOnText(tester, 'Record Transfer');
+  await tapOnText(tester, 'Move money between accounts');
 
   // Close ImportDialog
-  await tapOnText(tester, 'Record Transfer');
+  await tapOnText(tester, 'Move money between accounts');
 
   await tapOnText(tester, 'Cancel');
   await tester.myPump();
@@ -510,7 +509,7 @@ Future<void> testImportWizardRecordTransfer(WidgetTester tester) async {
 Future<void> testImportInInvestmentAccount(WidgetTester tester) async {
   // Import Wizard
   await tapOnKey(tester, Constants.keyButtonAddTransactions);
-  await tapOnText(tester, 'Investment Transaction');
+  await tapOnText(tester, 'Buy, sell or dividend');
 
   // Wait for dialog to appear
   // await tester.myPump();
@@ -908,7 +907,7 @@ Future<void> testRentals(WidgetTester tester) async {
   await sidePanelTabs(tester, expectPnl: true);
   // Go back to Chart where there's a PNL panel
   // we want to test the copy PnL data to clipboard
-  await tapOnTextFromParentType(tester, SidePanelHeader, 'PnL');
+  await tapOnTextFromParentType(tester, SidePanelHeader, 'Profit & loss');
   await tapOnKeyString(tester, 'key_card_copy_to_clipboard');
 }
 
@@ -951,14 +950,14 @@ Future<void> sidePanelTabs(
     }
   }
   if (expectPnl) {
-    await tapOnTextFromParentType(tester, SidePanelHeader, 'PnL');
+    await tapOnTextFromParentType(tester, SidePanelHeader, 'Profit & loss');
   }
 }
 
 Future<void> testPendingChanges(WidgetTester tester) async {
   await tapOnKey(tester, Constants.keyPendingChanges);
 
-  await tapOnTextFromParentType(tester, Wrap, 'Aliases');
+  await tapOnTextFromParentType(tester, Wrap, 'Name rules');
   await tapOnTextFromParentType(tester, Wrap, 'Categories');
   await tapOnTextFromParentType(tester, Wrap, 'Currencies');
   await tapOnTextFromParentType(tester, Wrap, 'LoanPayments');

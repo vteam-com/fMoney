@@ -70,7 +70,7 @@ void main() {
 
     expect(find.text('Bar'), findsNothing);
     expect(find.byIcon(Icons.donut_large), findsOneWidget);
-    expect(find.byTooltip('Sankey'), findsOneWidget);
+    expect(find.byTooltip('Money flow'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.alt_route));
     await tester.pumpAndSettle();
     expect(PreferenceController.to.chartViewAs, ChartViewAs.sankey);

@@ -365,7 +365,6 @@ abstract class AppTranslationKeys {
   static const String navPayeesTooltip = 'navPayeesTooltip';
   static const String navRentals = 'navRentals';
   static const String navRentalsTooltip = 'navRentalsTooltip';
-  static const String navShowLabel = 'navShowLabel';
   static const String navStocks = 'navStocks';
   static const String navStocksTooltip = 'navStocksTooltip';
   static const String navTransactions = 'navTransactions';
@@ -596,6 +595,7 @@ abstract class AppTranslationKeys {
   static const String unsavedChangesMessage = 'unsavedChangesMessage';
   static const String unselectAllCount = 'unselectAllCount';
   static const String unsupportedFileType = 'unsupportedFileType';
+  static const String unsupportedImportFile = 'unsupportedImportFile';
   static const String updateAvailableMessage = 'updateAvailableMessage';
   static const String updateCannotInstallHere = 'updateCannotInstallHere';
   static const String updateCheckFailed = 'updateCheckFailed';

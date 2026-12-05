@@ -134,9 +134,14 @@ void main() {
     await tester.tap(find.text('Show Wizard'));
     await tester.pumpAndSettle(); // For dialog animation
 
-    expect(find.text('Import transactions'), findsOneWidget); // Dialog title
-    expect(find.widgetWithText(WizardChoice, 'From QFX|OFX|QIF|XLSX|CSV|PDF file'), findsOneWidget);
-    expect(find.text('Import transactions from a QFX, OFX, QIF, XLSX, CSV, or PDF file.'), findsOneWidget);
+    expect(find.text('Add transactions'), findsOneWidget); // Dialog title
+    expect(find.widgetWithText(WizardChoice, 'Import a file'), findsOneWidget);
+    expect(
+      find.text(
+        'A statement or export from your bank. CSV, Excel, OFX, QFX, QIF and PDF are recognized automatically.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Tapping file import option and picking XLSX file calls importXLSX', (WidgetTester tester) async {
@@ -160,15 +165,15 @@ void main() {
     await tester.tap(find.text('Show Wizard'));
     await tester.pumpAndSettle();
 
-    // Tap the 'From QFX|OFX|QIF|XLSX|CSV|PDF file' option
-    await tester.tap(find.widgetWithText(WizardChoice, 'From QFX|OFX|QIF|XLSX|CSV|PDF file'));
+    // Tap the 'Import a file' option
+    await tester.tap(find.widgetWithText(WizardChoice, 'Import a file'));
 
     // Wait for dialog dismissal and FilePicker call
     await tester.pumpAndSettle();
 
     // The wizard should delegate to onImportFromFile which should call importXLSX for .xlsx files
     // We can't easily mock importXLSX directly, but we can verify the wizard behavior up to this point
-    expect(find.text('Import transactions'), findsNothing); // Wizard dialog should be dismissed
+    expect(find.text('Add transactions'), findsNothing); // Wizard dialog should be dismissed
   });
 
   testWidgets('Tapping CSV option and picking CSV file attempts to delegate to importCSV', (WidgetTester tester) async {
@@ -203,10 +208,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Expect the main wizard dialog
-    expect(find.text('Import transactions'), findsOneWidget);
+    expect(find.text('Add transactions'), findsOneWidget);
 
-    // Tap the 'From QFX|OFX|QIF|XLSX|CSV|PDF file' option
-    await tester.tap(find.widgetWithText(WizardChoice, 'From QFX|OFX|QIF|XLSX|CSV|PDF file'));
+    // Tap the 'Import a file' option
+    await tester.tap(find.widgetWithText(WizardChoice, 'Import a file'));
 
     // The wizard dialog should pop, then onImportFromFile is called, which calls FilePicker.
     // Then, importCSV is called. importCSV will attempt to read the file, fail, and should show a SnackBar.
@@ -215,7 +220,7 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 2)); // Generous wait
 
     // Check if the original wizard dialog is gone
-    expect(find.text('Import transactions'), findsNothing);
+    expect(find.text('Add transactions'), findsNothing);
 
     // At this point, importCSV has been called (as evidenced by the print statement
     // "importCSV called with filePath: /dummy/path/to/test.csv" in the test output).
@@ -319,10 +324,18 @@ void main() {
       await dismissSnackBars(tester);
     });
 
-    testWidgets('a picked file without any extension, or without a path, is ignored', (WidgetTester tester) async {
+    testWidgets('a picked file without any extension is reported; one without a path is ignored', (
+      WidgetTester tester,
+    ) async {
       mockFilePicker.setPickedFile(TestPlatformFile(name: 'statement', path: '/missing/statement'));
       await pickChoice(tester, AppTranslationKeys.importFromQfxQifXlsxCsvFile);
-      expect(find.byType(SnackBar), findsNothing);
+      expect(
+        find.text(
+          AppL10n.tr(AppTranslationKeys.unsupportedImportFile, params: <String, String>{'fileName': 'statement'}),
+        ),
+        findsOneWidget,
+      );
+      await dismissSnackBars(tester);
 
       mockFilePicker.setPickedFile(_RemotePlatformFile(name: 'statement.qif'));
       await tester.tap(find.text('Show Wizard'));

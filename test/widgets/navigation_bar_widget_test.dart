@@ -48,8 +48,8 @@ void main() {
       expect(items.map((MyNavigationItem item) => item.viewId), isNot(contains(ViewId.viewRentals)));
 
       for (final MyNavigationItem item in items) {
-        // the rail hides its labels at this width, so tap its icon through the tooltip that names it
-        await tester.tap(orientation == Axis.vertical ? find.byTooltip(item.label) : find.byKey(item.key));
+        // the rail hides its labels at this width, so tap its icon through the tooltip that explains it
+        await tester.tap(orientation == Axis.vertical ? find.byTooltip(item.tooltip) : find.byKey(item.key));
         await tester.pump();
       }
 

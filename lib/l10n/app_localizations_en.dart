@@ -51,7 +51,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addNewAccount => 'Add new account';
 
   @override
-  String get addNewAlias => 'Add new alias';
+  String get addNewAlias => 'Add name rule';
 
   @override
   String get addNewCategory => 'Add new category';
@@ -60,10 +60,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addNewEvent => 'Add new event';
 
   @override
-  String get addNewTransactions => 'Add new transactions';
+  String get addNewTransactions => 'Add transactions';
 
   @override
-  String get addTransactionBetweenTwoAccounts => 'Add a transaction between two accounts.';
+  String get addTransactionBetweenTwoAccounts => 'A transfer from one of your accounts to another.';
 
   @override
   String get addTransactionsMenuItem => 'Add transactions...';
@@ -73,7 +73,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String aiChangeCreateAlias(String pattern, String payee, String count) {
-    return 'Create the alias \"$pattern\" for the payee \"$payee\". Transactions it renames ($count):';
+    return 'Create the name rule \"$pattern\" for the payee \"$payee\". Transactions it renames ($count):';
   }
 
   @override
@@ -145,10 +145,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiUnableToReadPdf => 'Unable to read this PDF file.';
 
   @override
-  String get alias => 'Alias';
+  String get alias => 'Name rule';
 
   @override
-  String get aliases => 'Aliases';
+  String get aliases => 'Name rules';
 
   @override
   String get aliasPatternAnyCharacter => 'Any character';
@@ -322,7 +322,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apply => 'Apply';
 
   @override
-  String get applyAliasToTransactions => 'Apply the alias to existing transactions';
+  String get applyAliasToTransactions => 'Apply the rule to existing transactions';
 
   @override
   String get appName => 'fMoney';
@@ -511,7 +511,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buildNumberLabel => 'Build Number:';
 
   @override
-  String get buySellDividend => 'Buy/Sell/Dividend.';
+  String get buySellDividend => 'Record a trade or a dividend in an investment account.';
 
   @override
   String get cancel => 'Cancel';
@@ -523,7 +523,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cash => 'Cash';
 
   @override
-  String get cashFlow => 'Cash Flow';
+  String get cashFlow => 'Cash flow';
 
   @override
   String get categories => 'Categories';
@@ -646,7 +646,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get createAlias => 'Create alias';
+  String get createAlias => 'Create name rule';
 
   @override
   String get credit => 'Credit';
@@ -970,17 +970,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get importFromBank => 'Download from my bank (Enable Banking)';
+  String get importFromBank => 'Download from my bank';
 
   @override
   String get importFromBankDescription =>
       'Download the last 90 days of transactions from a European bank, through your own free Enable Banking application.';
 
   @override
-  String get importFromQfxQifXlsxCsvDescription => 'Import transactions from a QFX, OFX, QIF, XLSX, CSV, or PDF file.';
+  String get importFromQfxQifXlsxCsvDescription =>
+      'A statement or export from your bank. CSV, Excel, OFX, QFX, QIF and PDF are recognized automatically.';
 
   @override
-  String get importFromQfxQifXlsxCsvFile => 'From QFX|OFX|QIF|XLSX|CSV|PDF file';
+  String get importFromQfxQifXlsxCsvFile => 'Import a file';
 
   @override
   String get importInvalidNumberEntered => 'Enter valid numbers before recording.';
@@ -996,7 +997,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get importTransactions => 'Import transactions';
+  String get importTransactions => 'Add transactions';
 
   @override
   String get importTransactionToAccount => 'Import transaction to account';
@@ -1043,7 +1044,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get investments => 'Investments';
 
   @override
-  String get investmentTransaction => 'Investment Transaction';
+  String get investmentTransaction => 'Buy, sell or dividend';
 
   @override
   String get investmentType => 'Investment Type';
@@ -1086,7 +1087,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'fMoney is built using open-source software. View the licenses for all packages used in this application.';
 
   @override
-  String get lifeTimePnl => 'Life Time P&L';
+  String get lifeTimePnl => 'Lifetime profit & loss';
 
   @override
   String get list => 'List';
@@ -1110,11 +1111,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manageTheExpensesAndRentalIncomeOfProperties => 'Manage the expenses and rental income of properties.';
 
   @override
-  String get manualBulkTextInput => 'Manual bulk text input';
+  String get manualBulkTextInput => 'Paste or type transactions';
 
   @override
   String get manualBulkTextInputDescription =>
-      'Refer to your online statements, then Copy & Paste text or use OCR to extract the [Dates | Memos | Amounts].';
+      'Copy the dates, descriptions and amounts from your online statement, then paste them.';
 
   @override
   String get marketPrice => 'Market price';
@@ -1188,28 +1189,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navAccounts => 'Accounts';
 
   @override
-  String get navAccountsTooltip => 'Show Accounts';
+  String get navAccountsTooltip => 'Your bank, credit card, loan and investment accounts';
 
   @override
   String get navAiAssistantTooltip => 'AI-powered financial insights';
 
   @override
-  String get navAliases => 'Aliases';
+  String get navAliases => 'Name rules';
 
   @override
-  String get navAliasesTooltip => 'Show Aliases';
+  String get navAliasesTooltip => 'Rules that turn bank text into a payee name';
 
   @override
-  String get navCashflow => 'Cashflow';
+  String get navCashflow => 'Cash flow';
 
   @override
-  String get navCashflowTooltip => 'Show your Cash Flow';
+  String get navCashflowTooltip => 'Where your money comes from and where it goes';
 
   @override
   String get navCategories => 'Categories';
 
   @override
-  String get navCategoriesTooltip => 'Show Categories';
+  String get navCategoriesTooltip => 'Groups such as Groceries or Salary that sort your money';
 
   @override
   String get navEvents => 'Events';
@@ -1221,45 +1222,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navInvestments => 'Investments';
 
   @override
-  String get navInvestmentsTooltip => 'Investment transactions';
+  String get navInvestmentsTooltip => 'Buys, sells and dividends';
 
   @override
   String get navPayees => 'Payees';
 
   @override
-  String get navPayeesTooltip => 'Show Payees';
+  String get navPayeesTooltip => 'The people and businesses you pay or get paid by';
 
   @override
   String get navRentals => 'Rentals';
 
   @override
-  String get navRentalsTooltip => 'Rentals';
-
-  @override
-  String navShowLabel(String label) {
-    return 'Show $label';
-  }
+  String get navRentalsTooltip => 'Income and expenses of your rental properties';
 
   @override
   String get navStocks => 'Stocks';
 
   @override
-  String get navStocksTooltip => 'Stocks tracking';
+  String get navStocksTooltip => 'Your stocks and funds, with their prices';
 
   @override
   String get navTransactions => 'Transactions';
 
   @override
-  String get navTransactionsTooltip => 'Show Transactions';
+  String get navTransactionsTooltip => 'Every transaction, from all your accounts';
 
   @override
   String get navTransfers => 'Transfers';
 
   @override
-  String get navTransfersTooltip => 'View transfers between accounts';
+  String get navTransfersTooltip => 'Money moved between your own accounts';
 
   @override
-  String get networth => 'NetWorth';
+  String get networth => 'Net worth';
 
   @override
   String get never => 'Never';
@@ -1333,7 +1329,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noMatchingAliases => 'No alias matches the selected transactions';
+  String get noMatchingAliases => 'No name rule matches the selected transactions';
 
   @override
   String get noMatchingTransactions => 'No matching transactions';
@@ -1423,7 +1419,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payee => 'Payee';
 
   @override
-  String get payeeAliasesDescription => 'Payee aliases.';
+  String get payeeAliasesDescription => 'Rules that turn bank text into a payee name.';
 
   @override
   String get payeeMatch => 'Payee Match';
@@ -1437,7 +1433,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pendingChanges => 'Pending Changes';
+  String get pendingChanges => 'Unsaved changes';
 
   @override
   String get pickAccountToImportTo => 'Pick account to import to';
@@ -1487,7 +1483,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pleaseSelectDifferentAccounts => 'Please select different accounts';
 
   @override
-  String get pnl => 'PnL';
+  String get pnl => 'Profit & loss';
 
   @override
   String get policy => 'Policy';
@@ -1532,7 +1528,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readMore => 'Read More';
 
   @override
-  String get rebalanceMenuItem => 'Rebalance...';
+  String get rebalanceMenuItem => 'Recalculate balances';
 
   @override
   String get receiver => 'Receiver';
@@ -1561,7 +1557,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordATransferBetweenTwoAccounts => 'Convert as Transfer';
 
   @override
-  String get recordTransfer => 'Record Transfer';
+  String get recordTransfer => 'Move money between accounts';
 
   @override
   String get recurring => 'Recurring';
@@ -1599,7 +1595,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get runOllama => 'Run Ollama';
 
   @override
-  String get sankey => 'Sankey';
+  String get sankey => 'Money flow';
 
   @override
   String get sankeyAllCategories => 'All categories';
@@ -1671,10 +1667,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveAs => 'Save As...';
 
   @override
-  String get saveToCsv => 'Save to CSV';
+  String get saveToCsv => 'Export as CSV...';
 
   @override
-  String get saveToSql => 'Save to SQL';
+  String get saveToSql => 'Save';
 
   @override
   String get savingLabel => 'Saving';
@@ -1696,7 +1692,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get selectARentalPropertyToSeeItsPL => 'Select a Rental property to see its P&L';
+  String get selectARentalPropertyToSeeItsPL => 'Select a rental property to see its profit & loss';
 
   @override
   String get selectCategory => 'Select a category';
@@ -1978,6 +1974,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String unsupportedFileType(String fileType) {
     return 'Unsupported file type $fileType';
+  }
+
+  @override
+  String unsupportedImportFile(String fileName) {
+    return 'fMoney can\'t import \"$fileName\". Use a CSV, Excel, OFX, QFX, QIF or PDF file.';
   }
 
   @override

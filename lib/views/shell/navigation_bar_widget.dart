@@ -79,7 +79,7 @@ class MyNavigationBar extends StatelessWidget {
           (MyNavigationItem item) => NavigationDestination(
             key: item.key,
             label: item.label,
-            tooltip: AppL10n.tr(AppTranslationKeys.navShowLabel, params: <String, String>{'label': item.label}),
+            tooltip: item.tooltip,
             icon: item.icon,
             selectedIcon: item.icon,
           ),
@@ -92,8 +92,8 @@ class MyNavigationBar extends StatelessWidget {
     return items
         .map(
           (MyNavigationItem item) => NavigationRailDestination(
-            icon: Tooltip(message: item.label, child: item.icon),
-            selectedIcon: Tooltip(message: item.label, child: item.icon),
+            icon: Tooltip(message: item.tooltip, child: item.icon),
+            selectedIcon: Tooltip(message: item.tooltip, child: item.icon),
             label: Text(key: item.key, item.label),
           ),
         )

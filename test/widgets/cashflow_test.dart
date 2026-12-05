@@ -55,6 +55,6 @@ void main() {
   testWidgets('Cash Flow widget', (WidgetTester tester) async {
     // Build our app and trigger a frame.
     await tester.pumpWidget(const DummyHostingApp());
-    expect(find.text('Cash Flow', skipOffstage: false), findsOneWidget);
+    expect(find.text('Cash flow', skipOffstage: false), findsOneWidget);
   });
 }

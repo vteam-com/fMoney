@@ -121,6 +121,21 @@ void main() {
     await dismissSnackBars(tester);
   });
 
+  testWidgets('a file type it cannot import is reported, not silently ignored', (WidgetTester tester) async {
+    await pumpApp(tester);
+    final String notes = await writeFile(tester, 'notes.txt', 'hello');
+
+    await runImport(tester, () => importFileByPath(launchContext, notes));
+
+    expect(
+      find.text(
+        AppL10n.tr(AppTranslationKeys.unsupportedImportFile, params: <String, String>{'fileName': 'notes.txt'}),
+      ),
+      findsOneWidget,
+    );
+    await dismissSnackBars(tester);
+  });
+
   testWidgets('a missing QFX or OFX file reports that it cannot be read', (WidgetTester tester) async {
     await pumpApp(tester);
 
@@ -142,16 +157,6 @@ void main() {
       findsOneWidget,
     );
     await dismissSnackBars(tester);
-  });
-
-  testWidgets('an unknown extension is ignored', (WidgetTester tester) async {
-    await pumpApp(tester);
-    final String txt = await writeFile(tester, 'notes.txt', 'hello');
-
-    await runImport(tester, () => importFileByPath(launchContext, txt));
-
-    expect(find.byType(Dialog), findsNothing);
-    expect(find.byType(SnackBar), findsNothing);
   });
 
   testWidgets('dropped files are imported one after the other', (WidgetTester tester) async {

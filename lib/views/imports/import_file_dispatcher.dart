@@ -4,6 +4,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/views/imports/formats/csv_import_view.dart';
 import 'package:money/views/imports/formats/investment_csv_import_view.dart';
@@ -12,6 +14,7 @@ import 'package:money/views/imports/formats/qif_import_view.dart';
 import 'package:money/views/imports/formats/xlsx_import_view.dart';
 import 'package:money/views/imports/shared/import_file_reader_helper.dart';
 import 'package:money/views/imports/shared/transactions_text_import_view.dart';
+import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:path/path.dart' as path;
 
 /// Returns the first file path whose extension is `.pdf`.
@@ -60,7 +63,7 @@ Future<bool> isInvestmentCSVFile(String filePath) async {
 /// (lower-case, without leading dot), which lets callers such as the file
 /// picker resolve it from the original file name. Supports qif, qfx/ofx, xlsx,
 /// csv (investment or generic, auto-detected from headers) and pdf (AI
-/// import). Unknown extensions are ignored.
+/// import). Any other file is reported to the user as one fMoney can't import.
 Future<void> importFileByPath(
   BuildContext context,
   String filePath, {
@@ -90,6 +93,13 @@ Future<void> importFileByPath(
         context: context,
         pdfFilePath: filePath,
       );
+    default:
+      SnackBarService.displayError(
+        message: AppL10n.tr(
+          AppTranslationKeys.unsupportedImportFile,
+          params: <String, String>{'fileName': path.basename(filePath)},
+        ),
+      );
   }
 }
 
@@ -99,7 +109,7 @@ Future<void> importFileByPath(
 /// appropriate import handler based on file type detection:
 /// - PDFs are handled first (if present) via PDF-to-AI import
 /// - Otherwise each file is imported in order via [importFileByPath]
-///   (qif, qfx/ofx, xlsx, csv; unknown extensions are ignored)
+///   (qif, qfx/ofx, xlsx, csv; any other file is reported as one it can't import)
 ///
 /// The [context] parameter must be mounted for the duration of the import operation.
 /// If the context becomes unmounted during processing, the operation is aborted gracefully.

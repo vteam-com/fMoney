@@ -12,14 +12,14 @@
   "addInvestment": "Agregar inversión",
   "addInvestmentTransaction": "Agregar transacción de inversión",
   "addNewAccount": "Agregar nueva cuenta",
-  "addNewAlias": "Agregar nuevo alias",
+  "addNewAlias": "Agregar regla de nombre",
   "addNewCategory": "Agregar nueva categoría",
   "addNewEvent": "Agregar nuevo evento",
-  "addNewTransactions": "Agregar nuevas transacciones",
-  "addTransactionBetweenTwoAccounts": "Agregar una transacción entre dos cuentas.",
+  "addNewTransactions": "Agregar transacciones",
+  "addTransactionBetweenTwoAccounts": "Una transferencia de una de tus cuentas a otra.",
   "addTransactionsMenuItem": "Agregar transacciones...",
   "aiAssistant": "Asistente de IA",
-  "aiChangeCreateAlias": "Crear el alias \"{pattern}\" para el beneficiario \"{payee}\". Transacciones que renombra ({count}):",
+  "aiChangeCreateAlias": "Crear la regla de nombre \"{pattern}\" para el beneficiario \"{payee}\". Transacciones que renombra ({count}):",
   "aiChangeLinkTransfer": "Vincular estas dos transacciones como una sola transferencia:",
   "aiChangeMergePayees": "Fusionar estos beneficiarios en \"{payee}\" ({count} transacciones se mueven):",
   "aiChangeSetCategory": "Poner la categoría \"{category}\" en estas transacciones ({count}):",
@@ -52,8 +52,8 @@
   "aiStatementAccountNotFoundSelectDestinationAccount": "no se encontró en tus cuentas. Selecciona la cuenta de destino.",
   "aiStatementBalance": "Saldo del estado de cuenta",
   "aiUnableToReadPdf": "No se puede leer este archivo PDF.",
-  "alias": "Seudónimo",
-  "aliases": "Seudónimos",
+  "alias": "Regla de nombre",
+  "aliases": "Reglas de nombres",
   "aliasPatternAnyCharacter": "Cualquier carácter",
   "aliasPatternAnyText": "Cualquier texto",
   "aliasPatternAnyTextOrNothing": "Cualquier texto, o nada",
@@ -230,7 +230,7 @@
   },
   "appLongDescription": "Una solución completa de gestión de dinero para seguir gastos, administrar presupuestos y monitorear inversiones.",
   "apply": "Aplicar",
-  "applyAliasToTransactions": "Aplicar el alias a las transacciones existentes",
+  "applyAliasToTransactions": "Aplicar la regla a las transacciones existentes",
   "appName": "fMoney",
   "@appName": {
     "description": "REVIEWED"
@@ -316,7 +316,7 @@
     "description": "REVIEWED"
   },
   "buildNumberLabel": "Número de compilación:",
-  "buySellDividend": "Compra/Venta/Dividendo.",
+  "buySellDividend": "Registrar una operación o un dividendo en una cuenta de inversión.",
   "cancel": "Cancelar",
   "cannotMoveCategoryUnderItself": "No se puede mover una categoría debajo de sí misma o de una de sus subcategorías.",
   "cash": "Efectivo",
@@ -385,7 +385,7 @@
       }
     }
   },
-  "createAlias": "Crear alias",
+  "createAlias": "Crear regla de nombre",
   "credit": "Crédito",
   "csvFileEmpty": "El archivo CSV está vacío.",
   "csvHeadersAreMissingOrEmpty": "Los encabezados CSV faltan o están vacíos.",
@@ -604,10 +604,10 @@
       }
     }
   },
-  "importFromBank": "Descargar de mi banco (Enable Banking)",
+  "importFromBank": "Descargar de mi banco",
   "importFromBankDescription": "Descargar los últimos 90 días de transacciones de un banco europeo, con tu propia aplicación gratuita de Enable Banking.",
-  "importFromQfxQifXlsxCsvDescription": "Importar transacciones desde un archivo QFX, OFX, QIF, XLSX, CSV o PDF.",
-  "importFromQfxQifXlsxCsvFile": "Desde archivo QFX|OFX|QIF|XLSX|CSV|PDF",
+  "importFromQfxQifXlsxCsvDescription": "Un extracto o una exportación de tu banco. Los formatos CSV, Excel, OFX, QFX, QIF y PDF se reconocen automáticamente.",
+  "importFromQfxQifXlsxCsvFile": "Importar un archivo",
   "importInvalidNumberEntered": "Introduzca números válidos antes de registrar.",
   "importNoMatchingAccountsWithId": "Importar - No hay cuentas \"{fileType}\" con ID \"{id}\"",
   "@importNoMatchingAccountsWithId": {
@@ -634,7 +634,7 @@
       }
     }
   },
-  "importTransactions": "Importar transacciones",
+  "importTransactions": "Agregar transacciones",
   "importTransactionToAccount": "Importar transacción a cuenta",
   "importUnableToReadFile": "No se puede leer el archivo: {error}",
   "@importUnableToReadFile": {
@@ -659,7 +659,7 @@
   },
   "investment": "Inversión",
   "investments": "Inversiones",
-  "investmentTransaction": "Transacción de inversión",
+  "investmentTransaction": "Compra, venta o dividendo",
   "investmentType": "Tipo de inversión",
   "item": "Elemento",
   "items": "Elementos",
@@ -682,7 +682,7 @@
   "later": "Más tarde",
   "licenses": "Licencias",
   "licensesDescription": "fMoney está construido con software de código abierto. Consulta las licencias de todos los paquetes utilizados en esta aplicación.",
-  "lifeTimePnl": "P&L de por vida",
+  "lifeTimePnl": "Ganancias y pérdidas acumuladas",
   "@lifeTimePnl": {
     "description": "REVIEWED"
   },
@@ -702,8 +702,8 @@
     "description": "REVIEWED"
   },
   "manageTheExpensesAndRentalIncomeOfProperties": "Gestiona los gastos e ingresos de alquiler de propiedades.",
-  "manualBulkTextInput": "Entrada manual de texto masivo",
-  "manualBulkTextInputDescription": "Consulta tus estados en línea, luego copia y pega texto o usa OCR para extraer [Fechas | Memos | Montos].",
+  "manualBulkTextInput": "Pegar o escribir transacciones",
+  "manualBulkTextInputDescription": "Copia las fechas, descripciones e importes de tu extracto en línea y luego pégalos.",
   "marketPrice": "Precio de mercado",
   "matchingTransaction": "Transacciones coincidentes encontradas",
   "maxLabel": "Máx: ",
@@ -771,39 +771,31 @@
     "description": "REVIEWED"
   },
   "navAccounts": "Cuentas",
-  "navAccountsTooltip": "Ver cuentas",
+  "navAccountsTooltip": "Tus cuentas bancarias, tarjetas de crédito, préstamos e inversiones",
   "navAiAssistantTooltip": "Perspectivas financieras con IA",
-  "navAliases": "Alias",
-  "navAliasesTooltip": "Ver alias",
+  "navAliases": "Reglas de nombres",
+  "navAliasesTooltip": "Reglas que convierten el texto del banco en un nombre de beneficiario",
   "navCashflow": "Flujo de caja",
-  "navCashflowTooltip": "Ver tu flujo de caja",
+  "navCashflowTooltip": "De dónde viene tu dinero y a dónde va",
   "navCategories": "Categorías",
-  "navCategoriesTooltip": "Ver categorías",
+  "navCategoriesTooltip": "Grupos como Supermercado o Salario que ordenan tu dinero",
   "navEvents": "Eventos",
   "navEventsTooltip": "Tus eventos de vida",
   "navInvestments": "Inversiones",
-  "navInvestmentsTooltip": "Transacciones de inversión",
+  "navInvestmentsTooltip": "Compras, ventas y dividendos",
   "navPayees": "Beneficiarios",
-  "navPayeesTooltip": "Ver beneficiarios",
+  "navPayeesTooltip": "Las personas y empresas a las que pagas o que te pagan",
   "navRentals": "Alquileres",
-  "navRentalsTooltip": "Alquileres",
-  "navShowLabel": "Mostrar {label}",
-  "@navShowLabel": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
+  "navRentalsTooltip": "Ingresos y gastos de tus propiedades de alquiler",
   "navStocks": "Acciones",
-  "navStocksTooltip": "Seguimiento de acciones",
+  "navStocksTooltip": "Tus acciones y fondos, con sus precios",
   "navTransactions": "Transacciones",
   "@navTransactions": {
     "description": "REVIEWED"
   },
-  "navTransactionsTooltip": "Ver transacciones",
+  "navTransactionsTooltip": "Todas las transacciones de todas tus cuentas",
   "navTransfers": "Transferencias",
-  "navTransfersTooltip": "Ver transferencias entre cuentas",
+  "navTransfersTooltip": "Dinero movido entre tus propias cuentas",
   "networth": "Patrimonio neto",
   "never": "Nunca",
   "newBankAccount": "Nueva cuenta bancaria",
@@ -854,7 +846,7 @@
       }
     }
   },
-  "noMatchingAliases": "Ningún alias coincide con las transacciones seleccionadas",
+  "noMatchingAliases": "Ninguna regla de nombre coincide con las transacciones seleccionadas",
   "noMatchingTransactions": "No hay transacciones coincidentes",
   "noNeedToMergeCategoryToItself": "No es necesario combinar una categoría consigo misma, selecciona una categoría diferente.",
   "@noNeedToMergeCategoryToItself": {
@@ -896,7 +888,7 @@
   "packageNameLabel": "Nombre del paquete:",
   "pauseSearch": "Pausar",
   "payee": "Beneficiario",
-  "payeeAliasesDescription": "Alias de beneficiario.",
+  "payeeAliasesDescription": "Reglas que convierten el texto del banco en un nombre de beneficiario.",
   "payeeMatch": "Coincidencia de beneficiario",
   "payees": "Beneficiarios",
   "payeesSimilarTo": "Beneficiarios similares a \"{payee}\"",
@@ -907,7 +899,7 @@
       }
     }
   },
-  "pendingChanges": "Cambios pendientes",
+  "pendingChanges": "Cambios sin guardar",
   "@pendingChanges": {
     "description": "REVIEWED"
   },
@@ -948,7 +940,7 @@
   },
   "pleaseMapAllFieldsDateDescriptionAmount": "Por favor mapea todos los campos (Fecha, Descripción, Monto).",
   "pleaseSelectDifferentAccounts": "Por favor selecciona cuentas diferentes",
-  "pnl": "PnL",
+  "pnl": "Ganancias y pérdidas",
   "@pnl": {
     "description": "REVIEWED"
   },
@@ -981,7 +973,7 @@
   },
   "readLess": "Leer menos",
   "readMore": "Leer más",
-  "rebalanceMenuItem": "Reequilibrar...",
+  "rebalanceMenuItem": "Recalcular saldos",
   "receiver": "Receptor",
   "recentFiles": "Archivos recientes",
   "reconciledBalance": "Saldo conciliado",
@@ -997,7 +989,7 @@
   "reconcileInstructions": "Marque con C cada transacción del extracto hasta que la diferencia sea cero.",
   "reconcileWithStatement": "Conciliar con un extracto",
   "recordATransferBetweenTwoAccounts": "Convertir como transferencia",
-  "recordTransfer": "Registrar transferencia",
+  "recordTransfer": "Mover dinero entre cuentas",
   "recurring": "Recurrente",
   "refreshList": "Actualizar lista",
   "rental": "Alquiler",
@@ -1019,7 +1011,7 @@
     }
   },
   "runOllama": "Ejecutar Ollama",
-  "sankey": "Sankey",
+  "sankey": "Flujo de dinero",
   "@sankey": {
     "description": "REVIEWED"
   },
@@ -1044,8 +1036,8 @@
   "sankeyUntrackedTransfers": "Transferencias no registradas",
   "save": "Guardar",
   "saveAs": "Guardar como...",
-  "saveToCsv": "Guardar en CSV",
-  "saveToSql": "Guardar en SQL",
+  "saveToCsv": "Exportar como CSV...",
+  "saveToSql": "Guardar",
   "savingLabel": "Ahorro",
   "searchForPayee": "Buscar beneficiario",
   "searchingTransferMatches": "Buscando coincidencias de transferencias...",
@@ -1065,7 +1057,7 @@
       }
     }
   },
-  "selectARentalPropertyToSeeItsPL": "Selecciona una propiedad de alquiler para ver su P&L",
+  "selectARentalPropertyToSeeItsPL": "Selecciona una propiedad de alquiler para ver sus ganancias y pérdidas",
   "selectCategory": "Seleccionar una categoría",
   "selectColumn": "Seleccionar columna",
   "selectDate": "Seleccionar fecha",
@@ -1280,6 +1272,7 @@
     }
   },
   "unsupportedFileType": "Tipo de archivo no compatible: {fileType}",
+  "unsupportedImportFile": "fMoney no puede importar \"{fileName}\". Usa un archivo CSV, Excel, OFX, QFX, QIF o PDF.",
   "updateAvailableMessage": "fMoney {version} está disponible (versión actual: {currentVersion}).",
   "@updateAvailableMessage": {
     "placeholders": {

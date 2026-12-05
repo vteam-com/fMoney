@@ -14,6 +14,7 @@ import 'package:money/widgets/components/app_update_banner_widget.dart';
 import 'package:money/widgets/components/popup_menu_icon_button.dart';
 import 'package:money/widgets/components/three_part_label_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
@@ -43,6 +44,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: _buildPopupMenu(),
       title: AppTitle(),
       actions: <Widget>[
+        _buildAddButton(context),
         if (!context.isWidthSmall) _buildToggleClosedAccountsButton(context, preferencesController),
         _buildToggleThemeButton(themeController),
         _buildSettingsMenu(context),
@@ -72,6 +74,27 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
           message: 'Unhandled settings menu item: $value',
         );
     }
+  }
+
+  /// Builds the always-visible Add button: one place to add transactions, by file, bank download, paste,
+  /// transfer or trade. Narrow screens show it as a + icon.
+  Widget _buildAddButton(BuildContext context) {
+    void onPressed() => showImportTransactionsWizard(context);
+    if (context.isWidthSmall) {
+      return MyIconButton(
+        key: Constants.keyAppBarAddButton,
+        icon: Icons.add,
+        tooltip: AppL10n.tr(AppTranslationKeys.addNewTransactions),
+        onPressed: onPressed,
+      );
+    }
+    return MyButton(
+      key: Constants.keyAppBarAddButton,
+      text: AppL10n.tr(AppTranslationKeys.add),
+      icon: Icons.add,
+      isPrimary: true,
+      onPressed: onPressed,
+    );
   }
 
   /// Builds a popup menu item for the app bar menus; [key] goes on the label so tests can tap it.
@@ -128,9 +151,9 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
           Icons.folder_open_outlined,
         ),
       if (!kIsWeb) ...<PopupMenuItem<int>>[
-        _buildMenuItem(Constants.commandFileSaveCsv, AppL10n.tr(AppTranslationKeys.saveToCsv), Icons.save),
         _buildMenuItem(Constants.commandFileSaveSql, AppL10n.tr(AppTranslationKeys.saveToSql), Icons.save),
         _buildMenuItem(Constants.commandFileSaveAs, AppL10n.tr(AppTranslationKeys.saveAs), Icons.save_as),
+        _buildMenuItem(Constants.commandFileSaveCsv, AppL10n.tr(AppTranslationKeys.saveToCsv), Icons.ios_share),
       ],
       _buildMenuItem(Constants.commandFileClose, AppL10n.tr(AppTranslationKeys.closeFile), Icons.close),
     ];
