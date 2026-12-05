@@ -4,6 +4,7 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
 import 'package:money/widgets/components/text_title_widget.dart';
+import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
@@ -101,24 +102,12 @@ class SettingsPage extends StatelessWidget {
             Expanded(
               child: Text(AppL10n.tr(AppTranslationKeys.language)),
             ),
-            DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: selectedLocaleCode,
-                items: _localeOptions
-                    .map(
-                      (_LocaleOption option) => DropdownMenuItem<String>(
-                        value: option.code,
-                        child: Text(AppL10n.tr(option.labelKey)),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (String? value) {
-                  if (value == null) {
-                    return;
-                  }
-                  preferenceController.localeCode = value;
-                },
-              ),
+            MyDropdown<String>(
+              value: selectedLocaleCode,
+              items: <String, String>{
+                for (final _LocaleOption option in _localeOptions) option.code: AppL10n.tr(option.labelKey),
+              },
+              onChanged: (String value) => preferenceController.localeCode = value,
             ),
           ],
         ),

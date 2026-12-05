@@ -1,6 +1,7 @@
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
+import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 
 /// Widest the dialog content grows, so long detail lines wrap instead of stretching it.
@@ -18,9 +19,20 @@ Future<bool> showAiChangeConfirmDialog(
   final bool? applied = await showDialog<bool>(
     context: context,
     barrierDismissible: false,
-    builder: (BuildContext dialogContext) => AlertDialog(
-      title: Text(AppL10n.tr(AppTranslationKeys.aiConfirmChangeTitle)),
-      content: ConstrainedBox(
+    builder: (BuildContext dialogContext) => MyAlertDialog(
+      title: AppL10n.tr(AppTranslationKeys.aiConfirmChangeTitle),
+      actions: <Widget>[
+        DialogActionButton(
+          text: AppL10n.tr(AppTranslationKeys.cancel),
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+        ),
+        DialogActionButton(
+          text: AppL10n.tr(AppTranslationKeys.apply),
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          isPrimary: true,
+        ),
+      ],
+      child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: _maxContentWidth),
         child: SingleChildScrollView(
           child: Column(
@@ -39,17 +51,6 @@ Future<bool> showAiChangeConfirmDialog(
           ),
         ),
       ),
-      actions: <Widget>[
-        DialogActionButton(
-          text: AppL10n.tr(AppTranslationKeys.cancel),
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-        ),
-        DialogActionButton(
-          text: AppL10n.tr(AppTranslationKeys.apply),
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          isPrimary: true,
-        ),
-      ],
     ),
   );
   return applied ?? false;

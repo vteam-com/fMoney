@@ -4,6 +4,7 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_full_screen.dart';
+import 'package:money/widgets/dialogs/escape_to_close_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 
 const double _dialogMinSize = 500;
@@ -11,7 +12,8 @@ const double _dialogMaxSize = 1000;
 const double _fullScreenPadding = SizeForPadding.normal;
 const int _actionButtonInsertIndex = 0;
 
-/// The app's dialog frame: an optional title, the [child], then the [actions] row.
+/// The app's one dialog frame: an optional title, the [child], then the [actions] row. Every dialog uses it (or
+/// [FullScreenDialog] on small screens), so all look and behave alike: the theme's border, and Escape closes it.
 ///
 /// On small screens it spans the whole window, without inset.
 ///
@@ -35,45 +37,47 @@ class MyAlertDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      insetPadding: context.isWidthSmall ? EdgeInsets.zero : null,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minWidth: _dialogMinSize,
-          maxWidth: _dialogMaxSize,
-          maxHeight: _dialogMaxSize,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (title.isNotEmpty || icon != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(SizeForPadding.huge, SizeForPadding.huge, SizeForPadding.huge, 0),
-                child: icon != null ? Icon(icon) : Text(title, style: Theme.of(context).textTheme.headlineSmall),
-              ),
-            Flexible(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  SizeForPadding.huge,
-                  SizeForPadding.large,
-                  SizeForPadding.huge,
-                  SizeForPadding.huge,
+    return EscapeToClose(
+      child: Dialog(
+        insetPadding: context.isWidthSmall ? EdgeInsets.zero : null,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: _dialogMinSize,
+            maxWidth: _dialogMaxSize,
+            maxHeight: _dialogMaxSize,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (title.isNotEmpty || icon != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(SizeForPadding.huge, SizeForPadding.huge, SizeForPadding.huge, 0),
+                  child: icon != null ? Icon(icon) : Text(title, style: Theme.of(context).textTheme.headlineSmall),
                 ),
-                child: child,
-              ),
-            ),
-            if (actions != null && actions!.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  SizeForPadding.normal,
-                  0,
-                  SizeForPadding.normal,
-                  SizeForPadding.normal,
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    SizeForPadding.huge,
+                    SizeForPadding.large,
+                    SizeForPadding.huge,
+                    SizeForPadding.huge,
+                  ),
+                  child: child,
                 ),
-                child: dialogActionButtons(actions!),
               ),
-          ],
+              if (actions != null && actions!.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    SizeForPadding.normal,
+                    0,
+                    SizeForPadding.normal,
+                    SizeForPadding.normal,
+                  ),
+                  child: dialogActionButtons(actions!),
+                ),
+            ],
+          ),
         ),
       ),
     );

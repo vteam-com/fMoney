@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
 
 /// Runs [work] while a modal spinner with [message] covers the app, so a slow task does not look stuck;
@@ -12,8 +13,9 @@ Future<T> runWithBusyDialog<T>(BuildContext context, String message, Future<T> F
     barrierDismissible: false,
     builder: (BuildContext _) => PopScope(
       canPop: false,
-      child: AlertDialog(
-        content: Row(
+      child: MyAlertDialog(
+        title: '',
+        child: Row(
           children: <Widget>[
             const WorkingIndicator(),
             const SizedBox(width: SizeForPadding.huge),

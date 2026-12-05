@@ -14,6 +14,7 @@ import 'package:money/widgets/columns/value_quality.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/pickers/account_picker_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
@@ -278,25 +279,12 @@ class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
       );
     }
 
-    return DropdownButton<String>(
-      dropdownColor: getColorTheme(context).secondaryContainer,
+    return MyDropdown<String>(
       value: userChoiceOfDateFormat,
-      items: choiceOfDateFormat
-          .map(
-            (String item) => DropdownMenuItem<String>(
-              value: item,
-              child: Text(
-                item,
-                style: TextStyle(
-                  color: getColorTheme(context).onSecondaryContainer,
-                ),
-              ),
-            ),
-          )
-          .toList(),
-      onChanged: (String? value) {
+      items: <String, String>{for (final String item in choiceOfDateFormat) item: item},
+      onChanged: (String value) {
         setState(() {
-          userChoiceOfDateFormat = value!;
+          userChoiceOfDateFormat = value;
           convertAndNotify(context, _textToParse);
         });
       },

@@ -14,6 +14,7 @@ import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_dropdown_widget.dart';
 
 /// Choice standing for "create a new account".
 const int _newAccountId = -1;
@@ -112,21 +113,13 @@ class MoveToAccountChooser extends StatelessWidget {
         children: <Widget>[
           Text(question),
           gapLarge(),
-          DropdownButton<int>(
+          MyDropdown<int>(
             value: accountId.value,
-            isExpanded: true,
-            items: <DropdownMenuItem<int>>[
-              DropdownMenuItem<int>(
-                value: _newAccountId,
-                child: Text(AppL10n.tr(AppTranslationKeys.assistantNewAccount)),
-              ),
-              for (final Account account in accounts)
-                DropdownMenuItem<int>(
-                  value: account.uniqueId,
-                  child: Text(account.fieldName.value),
-                ),
-            ],
-            onChanged: (int? id) => accountId.value = id ?? _newAccountId,
+            items: <int, String>{
+              _newAccountId: AppL10n.tr(AppTranslationKeys.assistantNewAccount),
+              for (final Account account in accounts) account.uniqueId: account.fieldName.value,
+            },
+            onChanged: (int id) => accountId.value = id,
           ),
           if (accountId.value == _newAccountId) ...<Widget>[
             gapLarge(),

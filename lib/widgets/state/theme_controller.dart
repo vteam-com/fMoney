@@ -31,7 +31,7 @@ const int _fontScaleMinPercent = 40;
 const int _fontScaleMaxPercent = 400;
 const double _appWindowHeight = 900.0;
 
-/// Width of the border the theme draws around every floating surface: dialogs, popup menus, bottom sheets.
+/// Width of the border the theme draws around every floating surface: dialogs, popup menus, date pickers, bottom sheets.
 const double floatingSurfaceBorderWidth = 2;
 
 /// Controller for managing app theme settings including:
@@ -163,6 +163,7 @@ class ThemeController extends ChangeNotifier {
       ),
       dialogTheme: DialogThemeData(shape: floatingShape),
       popupMenuTheme: PopupMenuThemeData(shape: floatingShape),
+      datePickerTheme: DatePickerThemeData(shape: floatingShape),
       bottomSheetTheme: BottomSheetThemeData(
         shape: RoundedRectangleBorder(
           borderRadius: const BorderRadius.vertical(top: Radius.circular(SizeForRadius.normal)),

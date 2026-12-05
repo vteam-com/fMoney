@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_dropdown_widget.dart';
 
 const int _defaultMinValue = 1;
 const int _defaultMaxValue = 10;
@@ -34,20 +35,12 @@ class NumberPicker extends StatelessWidget {
             Text('$title:'),
             gapSmall(),
             Expanded(
-              child: DropdownButton<int>(
+              child: MyDropdown<int>(
                 value: selectedNumber,
-                items: List<DropdownMenuItem<int>>.generate(
-                  maxValue - minValue + _inclusiveRangeOffset,
-                  (int index) => DropdownMenuItem<int>(
-                    value: index + minValue,
-                    child: Text('${index + minValue}'),
-                  ),
-                ),
-                onChanged: (int? value) {
-                  if (value != null) {
-                    onChanged(value);
-                  }
+                items: <int, String>{
+                  for (int number = minValue; number < maxValue + _inclusiveRangeOffset; number++) number: '$number',
                 },
+                onChanged: onChanged,
               ),
             ),
           ],

@@ -12,6 +12,7 @@ import 'package:money/views/home/ai/ai_chat_actions_widget.dart';
 import 'package:money/views/home/ai/ai_chat_message_footer_widget.dart';
 import 'package:money/widgets/components/chat_bubble_widget.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
+import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 
 const int _maxLinesBeforeTruncate = 100;
@@ -114,9 +115,24 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       showDialog<void>(
         context: context,
         builder: (BuildContext context) {
-          return AlertDialog(
-            title: Text(AppL10n.tr(AppTranslationKeys.messageDetails)),
-            content: SizedBox(
+          return MyAlertDialog(
+            title: AppL10n.tr(AppTranslationKeys.messageDetails),
+            actions: <Widget>[
+              IconButton(
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: widget.message.message));
+                },
+                icon: const Icon(Icons.copy_all),
+                tooltip: AppL10n.tr(AppTranslationKeys.copyMessage),
+              ),
+              DialogActionButton(
+                text: AppL10n.tr(AppTranslationKeys.close),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+              ),
+            ],
+            child: SizedBox(
               width: MediaQuery.of(context).size.width * _detailsWidthFactor,
               height: MediaQuery.of(context).size.height * _detailsHeightFactor,
               child: SingleChildScrollView(
@@ -153,21 +169,6 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                 ),
               ),
             ),
-            actions: <Widget>[
-              IconButton(
-                onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: widget.message.message));
-                },
-                icon: const Icon(Icons.copy_all),
-                tooltip: AppL10n.tr(AppTranslationKeys.copyMessage),
-              ),
-              DialogActionButton(
-                text: AppL10n.tr(AppTranslationKeys.close),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-              ),
-            ],
           );
         },
       );
@@ -181,18 +182,8 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     showDialog<void>(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(AppL10n.tr(AppTranslationKeys.fullPromptSentToAi)),
-          content: SizedBox(
-            width: MediaQuery.of(context).size.width * _detailsWidthFactor,
-            height: MediaQuery.of(context).size.height * _detailsHeightFactor,
-            child: SingleChildScrollView(
-              child: SelectableText(
-                jsonAsText,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: SizeForText.small),
-              ),
-            ),
-          ),
+        return MyAlertDialog(
+          title: AppL10n.tr(AppTranslationKeys.fullPromptSentToAi),
           actions: <Widget>[
             IconButton(
               onPressed: () async {
@@ -208,6 +199,16 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
               },
             ),
           ],
+          child: SizedBox(
+            width: MediaQuery.of(context).size.width * _detailsWidthFactor,
+            height: MediaQuery.of(context).size.height * _detailsHeightFactor,
+            child: SingleChildScrollView(
+              child: SelectableText(
+                jsonAsText,
+                style: const TextStyle(fontFamily: 'monospace', fontSize: SizeForText.small),
+              ),
+            ),
+          ),
         );
       },
     );

@@ -11,6 +11,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/views/home/ai/ai_chat_actions_widget.dart';
 import 'package:money/views/home/ai/ai_chat_message_widget.dart';
+import 'package:money/widgets/dialogs/dialog_widget.dart';
 
 /// Returns a message of [type] with [text], the [payload] sent for it and the [actions] it offers.
 ChatMessage _message(
@@ -137,13 +138,13 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: find.byType(AlertDialog), matching: find.byType(SelectableText)),
+      find.descendant(of: find.byType(MyAlertDialog), matching: find.byType(SelectableText)),
       findsOneWidget,
     );
     expect(
       tester
           .widget<SelectableText>(
-            find.descendant(of: find.byType(AlertDialog), matching: find.byType(SelectableText)),
+            find.descendant(of: find.byType(MyAlertDialog), matching: find.byType(SelectableText)),
           )
           .data,
       'The total is 42.',
@@ -155,7 +156,7 @@ void main() {
 
     await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.close)));
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(MyAlertDialog), findsNothing);
   });
 
   testWidgets('user details show the prompt sent as indented JSON, copy it, and close', (WidgetTester tester) async {
@@ -172,7 +173,7 @@ void main() {
     expect(
       tester
           .widget<SelectableText>(
-            find.descendant(of: find.byType(AlertDialog), matching: find.byType(SelectableText)),
+            find.descendant(of: find.byType(MyAlertDialog), matching: find.byType(SelectableText)),
           )
           .data,
       expectedJson,
@@ -184,6 +185,6 @@ void main() {
 
     await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.close)));
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(MyAlertDialog), findsNothing);
   });
 }

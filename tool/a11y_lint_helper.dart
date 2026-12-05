@@ -1,5 +1,5 @@
 // Accessibility gate: lists the app's accessible-UI building blocks (inventory) and fails on the patterns
-// that break accessibility (rules). Contrast is checked by test/accessibility, which needs the real themes.
+// that break accessibility or the one-implementation rule for dialogs and popups (rules). Contrast is checked by test/accessibility, which needs the real themes.
 //
 // Run from the project root (tool/check.sh does):
 //   dart run tool/a11y_lint_helper.dart
@@ -33,6 +33,15 @@ const List<String> _floatingSurfaceCalls = <String>[
   'showMenu',
   'showModalBottomSheet',
 ];
+
+/// Material dialogs whose frame differs from the app's: only [_dialogFrameFile] may build one (MyAlertDialog).
+const List<String> _rawDialogCalls = <String>['Dialog', 'AlertDialog', 'SimpleDialog'];
+
+/// The app's one dialog frame (MyAlertDialog): the theme's border, the app's layout, and Escape closes it.
+const String _dialogFrameFile = 'lib/widgets/dialogs/dialog_widget.dart';
+
+/// Material dropdowns: their menus have no border (they blend into a dark page), so MyDropdown replaces them.
+const List<String> _rawDropdownCalls = <String>['DropdownButton', 'DropdownButtonFormField', 'DropdownMenu'];
 
 /// Icon-only buttons, which have no visible text for screen readers to announce.
 const List<String> _iconButtonCalls = <String>[
@@ -143,12 +152,22 @@ void _checkFile(String path, String source, Map<String, int> inventory, List<A11
     }
   }
 
+  if (path != _dialogFrameFile) {
+    for (final String name in _rawDialogCalls) {
+      for (final _Call call in _findCalls(source, name)) {
+        report('dialog_frame', call.line, '$name has its own frame: use MyAlertDialog, the app\'s one dialog');
+      }
+    }
+  }
+  count('dropdowns (MyDropdown)', _uses(source, 'MyDropdown').length);
+  for (final String name in _rawDropdownCalls) {
+    for (final _Call call in _findCalls(source, name)) {
+      report('dropdown', call.line, '$name draws a menu without a border: use MyDropdown');
+    }
+  }
+
   for (final String name in _iconButtonCalls) {
-    // A constructor declaration has named parameters (`({`), not arguments.
-    final List<_Call> calls = _findCalls(
-      source,
-      name,
-    ).where((_Call call) => !call.arguments.trimLeft().startsWith('{')).toList();
+    final List<_Call> calls = _uses(source, name);
     count('icon buttons', calls.length);
     for (final _Call call in calls.where((_Call call) => !_hasArgument(call, 'tooltip'))) {
       report('icon_button_tooltip', call.line, '$name needs a tooltip: it is the label screen readers announce');
@@ -187,6 +206,10 @@ void _checkFile(String path, String source, Map<String, int> inventory, List<A11
     }
   }
 }
+
+/// Returns the calls of [name] in [source] that use it, leaving out its constructor declaration (`({`).
+List<_Call> _uses(String source, String name) =>
+    _findCalls(source, name).where((_Call call) => !call.arguments.trimLeft().startsWith('{')).toList();
 
 /// Returns every call of [name] in [source] (constructor or function, generic or not), skipping longer names
 /// that end with it and occurrences inside comments.

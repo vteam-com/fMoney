@@ -9,6 +9,7 @@ import 'package:money/shared/domain/transactions_collection.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
 const int _lineFeedCodePoint = 10;
@@ -58,21 +59,14 @@ class _TransactionTimelineChartState extends State<TransactionTimelineChart> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            DropdownButton<TimelineScale>(
+            MyDropdown<TimelineScale>(
               value: _selectedScale,
-              onChanged: (TimelineScale? newValue) {
+              onChanged: (TimelineScale newValue) {
                 setState(() {
-                  _selectedScale = newValue!;
+                  _selectedScale = newValue;
                 });
               },
-              items: TimelineScale.values.map<DropdownMenuItem<TimelineScale>>((
-                TimelineScale value,
-              ) {
-                return DropdownMenuItem<TimelineScale>(
-                  value: value,
-                  child: Text(value.name),
-                );
-              }).toList(),
+              items: <TimelineScale, String>{for (final TimelineScale value in TimelineScale.values) value: value.name},
             ),
             gapMedium(),
             buildCopyButton(() => _copyToClipboard(sumByPeriod), const Key('key_timeline_copy_to_clipboard')),

@@ -6,6 +6,7 @@ import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/widgets/dialogs/csv_column_mapper_dialog.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
+import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
 void main() {
@@ -58,7 +59,7 @@ void main() {
     expect(find.text(AppL10n.tr(AppTranslationKeys.chooseColumns)), findsOneWidget);
 
     // Verify presence of mapping dropdowns (Date, Description, Amount, Quantity, Price).
-    expect(find.byType(DropdownButtonFormField<String>), findsNWidgets(5));
+    expect(find.byType(MyDropdown<String>), findsNWidgets(5));
 
     // Verify presence of preview table title
     expect(find.text(AppL10n.tr(AppTranslationKeys.dataPreviewFirst5Rows)), findsOneWidget);
@@ -71,9 +72,9 @@ void main() {
   testWidgets('Dropdown menus are populated with header names', (WidgetTester tester) async {
     await pumpDialog(tester);
 
-    final Finder dateDropdownFinder = find.byType(DropdownButtonFormField<String>).at(0);
-    final Finder descriptionDropdownFinder = find.byType(DropdownButtonFormField<String>).at(1);
-    final Finder amountDropdownFinder = find.byType(DropdownButtonFormField<String>).at(2);
+    final Finder dateDropdownFinder = find.byType(MyDropdown<String>).at(0);
+    final Finder descriptionDropdownFinder = find.byType(MyDropdown<String>).at(1);
+    final Finder amountDropdownFinder = find.byType(MyDropdown<String>).at(2);
 
     // Helper function to test a single dropdown
     Future<void> testDropdown(Finder dropdownFinder, String initialHeaderToSelect) async {
@@ -83,10 +84,10 @@ void main() {
       // Check if all headers are present as dropdown items
       for (final String header in sampleHeaders) {
         // .last is important as items might appear in multiple open dropdowns if not careful
-        expect(find.widgetWithText(DropdownMenuItem<String>, header).last, findsOneWidget);
+        expect(find.widgetWithText(PopupMenuItem<String>, header).last, findsOneWidget);
       }
       // Close the dropdown by tapping one item
-      await tester.tap(find.widgetWithText(DropdownMenuItem<String>, initialHeaderToSelect).last, warnIfMissed: false);
+      await tester.tap(find.widgetWithText(PopupMenuItem<String>, initialHeaderToSelect).last);
       await tester.pumpAndSettle();
     }
 
@@ -100,39 +101,39 @@ void main() {
   testWidgets('User can select columns for Date, Description, and Amount', (WidgetTester tester) async {
     await pumpDialog(tester);
 
-    final Finder dateDropdownFinder = find.byType(DropdownButtonFormField<String>).at(0);
-    final Finder descriptionDropdownFinder = find.byType(DropdownButtonFormField<String>).at(1);
-    final Finder amountDropdownFinder = find.byType(DropdownButtonFormField<String>).at(2);
+    final Finder dateDropdownFinder = find.byType(MyDropdown<String>).at(0);
+    final Finder descriptionDropdownFinder = find.byType(MyDropdown<String>).at(1);
+    final Finder amountDropdownFinder = find.byType(MyDropdown<String>).at(2);
 
     // Select 'Date' for Date Column
     await tester.tap(dateDropdownFinder);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(DropdownMenuItem<String>, 'Date').last, warnIfMissed: false);
+    await tester.tap(find.widgetWithText(PopupMenuItem<String>, 'Date').last);
     await tester.pumpAndSettle();
-    final DropdownButtonFormField<String> dateDropdownWidget = tester.widget<DropdownButtonFormField<String>>(
+    final MyDropdown<String> dateDropdownWidget = tester.widget<MyDropdown<String>>(
       dateDropdownFinder,
     );
-    expect(dateDropdownWidget.initialValue, 'Date');
+    expect(dateDropdownWidget.value, 'Date');
 
     // Select 'Description' for Description Column
     await tester.tap(descriptionDropdownFinder);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(DropdownMenuItem<String>, 'Description').last, warnIfMissed: false);
+    await tester.tap(find.widgetWithText(PopupMenuItem<String>, 'Description').last);
     await tester.pumpAndSettle();
-    final DropdownButtonFormField<String> descriptionDropdownWidget = tester.widget<DropdownButtonFormField<String>>(
+    final MyDropdown<String> descriptionDropdownWidget = tester.widget<MyDropdown<String>>(
       descriptionDropdownFinder,
     );
-    expect(descriptionDropdownWidget.initialValue, 'Description');
+    expect(descriptionDropdownWidget.value, 'Description');
 
     // Select 'Amount' for Amount Column
     await tester.tap(amountDropdownFinder);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(DropdownMenuItem<String>, 'Amount').last, warnIfMissed: false);
+    await tester.tap(find.widgetWithText(PopupMenuItem<String>, 'Amount').last);
     await tester.pumpAndSettle();
-    final DropdownButtonFormField<String> amountDropdownWidget = tester.widget<DropdownButtonFormField<String>>(
+    final MyDropdown<String> amountDropdownWidget = tester.widget<MyDropdown<String>>(
       amountDropdownFinder,
     );
-    expect(amountDropdownWidget.initialValue, 'Amount');
+    expect(amountDropdownWidget.value, 'Amount');
   });
 
   testWidgets('Confirm button works correctly with auto-detected mappings', (WidgetTester tester) async {
@@ -160,12 +161,12 @@ void main() {
 
     await pumpDialog(tester, headers: investmentHeaders, dataRows: investmentRows);
 
-    final Finder dateDropdownFinder = find.byType(DropdownButtonFormField<String>).at(0);
-    final DropdownButtonFormField<String> dateDropdownWidget = tester.widget<DropdownButtonFormField<String>>(
+    final Finder dateDropdownFinder = find.byType(MyDropdown<String>).at(0);
+    final MyDropdown<String> dateDropdownWidget = tester.widget<MyDropdown<String>>(
       dateDropdownFinder,
     );
 
-    expect(dateDropdownWidget.initialValue, 'Run Date');
+    expect(dateDropdownWidget.value, 'Run Date');
   });
 
   testWidgets('User can clear auto-detected selections and get validation error', (WidgetTester tester) async {
@@ -211,26 +212,26 @@ void main() {
     await tester.tap(find.text('Show Dialog'));
     await tester.pumpAndSettle();
 
-    final Finder dateDropdownFinder = find.byType(DropdownButtonFormField<String>).at(0);
-    final Finder descriptionDropdownFinder = find.byType(DropdownButtonFormField<String>).at(1);
-    final Finder amountDropdownFinder = find.byType(DropdownButtonFormField<String>).at(2);
+    final Finder dateDropdownFinder = find.byType(MyDropdown<String>).at(0);
+    final Finder descriptionDropdownFinder = find.byType(MyDropdown<String>).at(1);
+    final Finder amountDropdownFinder = find.byType(MyDropdown<String>).at(2);
 
     // Select 'Date' for Date Column
     await tester.tap(dateDropdownFinder);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(DropdownMenuItem<String>, 'Date').last, warnIfMissed: false);
+    await tester.tap(find.widgetWithText(PopupMenuItem<String>, 'Date').last);
     await tester.pumpAndSettle();
 
     // Select 'Description' for Description Column
     await tester.tap(descriptionDropdownFinder);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(DropdownMenuItem<String>, 'Description').last, warnIfMissed: false);
+    await tester.tap(find.widgetWithText(PopupMenuItem<String>, 'Description').last);
     await tester.pumpAndSettle();
 
     // Select 'Amount' for Amount Column
     await tester.tap(amountDropdownFinder);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(DropdownMenuItem<String>, 'Amount').last, warnIfMissed: false);
+    await tester.tap(find.widgetWithText(PopupMenuItem<String>, 'Amount').last);
     await tester.pumpAndSettle();
 
     // Tap Confirm button
@@ -391,11 +392,11 @@ void main() {
     await pumpDialog(tester, headers: testHeaders, dataRows: testDataRows);
 
     // Verify Date column is auto-selected to 'Transaction Date'
-    final Finder dateDropdownFinder = find.byType(DropdownButtonFormField<String>).at(0);
-    final DropdownButtonFormField<String> dateDropdownWidget = tester.widget<DropdownButtonFormField<String>>(
+    final Finder dateDropdownFinder = find.byType(MyDropdown<String>).at(0);
+    final MyDropdown<String> dateDropdownWidget = tester.widget<MyDropdown<String>>(
       dateDropdownFinder,
     );
-    expect(dateDropdownWidget.initialValue, 'Transaction Date');
+    expect(dateDropdownWidget.value, 'Transaction Date');
   });
 
   testWidgets('Auto-detects Description column from common header names', (WidgetTester tester) async {
@@ -412,11 +413,11 @@ void main() {
     await pumpDialog(tester, headers: testHeaders, dataRows: testDataRows);
 
     // Verify Description column is auto-selected to 'Payee'
-    final Finder descriptionDropdownFinder = find.byType(DropdownButtonFormField<String>).at(1);
-    final DropdownButtonFormField<String> descriptionDropdownWidget = tester.widget<DropdownButtonFormField<String>>(
+    final Finder descriptionDropdownFinder = find.byType(MyDropdown<String>).at(1);
+    final MyDropdown<String> descriptionDropdownWidget = tester.widget<MyDropdown<String>>(
       descriptionDropdownFinder,
     );
-    expect(descriptionDropdownWidget.initialValue, 'Payee');
+    expect(descriptionDropdownWidget.value, 'Payee');
   });
 
   testWidgets('Auto-detects Amount column from common header names', (WidgetTester tester) async {
@@ -433,11 +434,11 @@ void main() {
     await pumpDialog(tester, headers: testHeaders, dataRows: testDataRows);
 
     // Verify Amount column is auto-selected to 'Credit'
-    final Finder amountDropdownFinder = find.byType(DropdownButtonFormField<String>).at(2);
-    final DropdownButtonFormField<String> amountDropdownWidget = tester.widget<DropdownButtonFormField<String>>(
+    final Finder amountDropdownFinder = find.byType(MyDropdown<String>).at(2);
+    final MyDropdown<String> amountDropdownWidget = tester.widget<MyDropdown<String>>(
       amountDropdownFinder,
     );
-    expect(amountDropdownWidget.initialValue, 'Credit');
+    expect(amountDropdownWidget.value, 'Credit');
   });
 
   testWidgets('User can override auto-detected columns', (WidgetTester tester) async {
@@ -453,21 +454,23 @@ void main() {
     await pumpDialog(tester, headers: testHeaders, dataRows: testDataRows);
 
     // Verify auto-detection worked
-    final Finder descriptionDropdownFinder = find.byType(DropdownButtonFormField<String>).at(1);
-    final DropdownButtonFormField<String> descriptionDropdownWidgetBefore = tester
-        .widget<DropdownButtonFormField<String>>(descriptionDropdownFinder);
-    expect(descriptionDropdownWidgetBefore.initialValue, 'Memo');
+    final Finder descriptionDropdownFinder = find.byType(MyDropdown<String>).at(1);
+    final MyDropdown<String> descriptionDropdownWidgetBefore = tester.widget<MyDropdown<String>>(
+      descriptionDropdownFinder,
+    );
+    expect(descriptionDropdownWidgetBefore.value, 'Memo');
 
     // Override the selection
     await tester.tap(descriptionDropdownFinder);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(DropdownMenuItem<String>, 'Transaction Date').last, warnIfMissed: false);
+    await tester.tap(find.widgetWithText(PopupMenuItem<String>, 'Transaction Date').last);
     await tester.pumpAndSettle();
 
     // Verify override worked
-    final DropdownButtonFormField<String> descriptionDropdownWidgetAfter = tester
-        .widget<DropdownButtonFormField<String>>(descriptionDropdownFinder);
-    expect(descriptionDropdownWidgetAfter.initialValue, 'Transaction Date');
+    final MyDropdown<String> descriptionDropdownWidgetAfter = tester.widget<MyDropdown<String>>(
+      descriptionDropdownFinder,
+    );
+    expect(descriptionDropdownWidgetAfter.value, 'Transaction Date');
   });
 
   testWidgets('Handles headers with no matches gracefully', (WidgetTester tester) async {
@@ -483,23 +486,23 @@ void main() {
     await pumpDialog(tester, headers: testHeaders, dataRows: testDataRows);
 
     // Verify no columns are pre-selected (they should be null)
-    final Finder dateDropdownFinder = find.byType(DropdownButtonFormField<String>).at(0);
-    final Finder descriptionDropdownFinder = find.byType(DropdownButtonFormField<String>).at(1);
-    final Finder amountDropdownFinder = find.byType(DropdownButtonFormField<String>).at(2);
+    final Finder dateDropdownFinder = find.byType(MyDropdown<String>).at(0);
+    final Finder descriptionDropdownFinder = find.byType(MyDropdown<String>).at(1);
+    final Finder amountDropdownFinder = find.byType(MyDropdown<String>).at(2);
 
-    final DropdownButtonFormField<String> dateDropdownWidget = tester.widget<DropdownButtonFormField<String>>(
+    final MyDropdown<String> dateDropdownWidget = tester.widget<MyDropdown<String>>(
       dateDropdownFinder,
     );
-    final DropdownButtonFormField<String> descriptionDropdownWidget = tester.widget<DropdownButtonFormField<String>>(
+    final MyDropdown<String> descriptionDropdownWidget = tester.widget<MyDropdown<String>>(
       descriptionDropdownFinder,
     );
-    final DropdownButtonFormField<String> amountDropdownWidget = tester.widget<DropdownButtonFormField<String>>(
+    final MyDropdown<String> amountDropdownWidget = tester.widget<MyDropdown<String>>(
       amountDropdownFinder,
     );
 
-    expect(dateDropdownWidget.initialValue, isNull);
-    expect(descriptionDropdownWidget.initialValue, isNull);
-    expect(amountDropdownWidget.initialValue, isNull);
+    expect(dateDropdownWidget.value, isNull);
+    expect(descriptionDropdownWidget.value, isNull);
+    expect(amountDropdownWidget.value, isNull);
   });
 
   testWidgets('Preview table scrolls horizontally with many columns', (WidgetTester tester) async {

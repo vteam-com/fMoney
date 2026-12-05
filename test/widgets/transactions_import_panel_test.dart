@@ -8,6 +8,7 @@ import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/imports/shared/transactions_import_panel.dart';
 import 'package:money/widgets/columns/value_parser.dart';
 import 'package:money/widgets/columns/value_quality.dart';
+import 'package:money/widgets/pure/my_dropdown_widget.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -97,14 +98,14 @@ void main() {
     await pumpPanel(tester, text: '2024-99-99; Coffee; 4.50');
 
     expect(find.text(AppL10n.tr(AppTranslationKeys.badDateFormat)), findsOneWidget);
-    expect(find.byType(DropdownButton<String>), findsNothing);
+    expect(find.byType(MyDropdown<String>), findsNothing);
   });
 
   testWidgets('picking another date format parses the dates again', (WidgetTester tester) async {
     final _PanelProbe probe = await pumpPanel(tester, text: '01/02/2024; Coffee; 4.50');
     expect(probe.dates, <DateTime>[DateTime(2024, 1, 2)]);
 
-    await tester.tap(find.byType(DropdownButton<String>));
+    await tester.tap(find.byType(MyDropdown<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('dd/MM/yyyy').last);
     await tester.pumpAndSettle();

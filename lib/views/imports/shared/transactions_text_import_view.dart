@@ -19,6 +19,7 @@ import 'package:money/views/imports/shared/transactions_import_panel.dart';
 import 'package:money/widgets/columns/value_parser.dart';
 import 'package:money/widgets/columns/value_quality.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
+import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/dialogs/message_box_dialog.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
@@ -108,8 +109,9 @@ void _showPdfImportLoadingDialog(NavigatorState rootNavigator) {
       builder: (BuildContext _) {
         return PopScope(
           canPop: false,
-          child: AlertDialog(
-            content: Padding(
+          child: MyAlertDialog(
+            title: '',
+            child: Padding(
               padding: const EdgeInsets.all(SizeForPadding.huge),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -302,9 +304,18 @@ Future<void> _showUnmatchedAccountDialog({
     context: context,
     barrierDismissible: false,
     builder: (BuildContext dialogContext) {
-      return AlertDialog(
-        title: Text(AppL10n.tr(AppTranslationKeys.aiNoMatchingAccountFound)),
-        content: Column(
+      return MyAlertDialog(
+        title: AppL10n.tr(AppTranslationKeys.aiNoMatchingAccountFound),
+        actions: <Widget>[
+          DialogActionButton(
+            text: AppL10n.tr(AppTranslationKeys.continueLabel),
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+            },
+            isPrimary: true,
+          ),
+        ],
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -315,15 +326,6 @@ Future<void> _showUnmatchedAccountDialog({
             Text(AppL10n.tr(AppTranslationKeys.aiStatementAccountNotFoundSelectDestinationAccount)),
           ],
         ),
-        actions: <Widget>[
-          DialogActionButton(
-            text: AppL10n.tr(AppTranslationKeys.continueLabel),
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
-            },
-            isPrimary: true,
-          ),
-        ],
       );
     },
   );

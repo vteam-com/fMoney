@@ -3,6 +3,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/dialogs/dialog_button.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
+import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
 const int _previewRowLimit = 5;
@@ -224,20 +225,12 @@ class _CsvColumnMapperDialogState extends State<CsvColumnMapperDialog> {
   Widget _buildDropdown(String label, String? currentValue, ValueChanged<String?> onChanged) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: SizeForPadding.normal),
-      child: DropdownButtonFormField<String>(
-        decoration: InputDecoration(
-          labelText: label,
-          border: const OutlineInputBorder(),
-        ),
-        initialValue: currentValue,
-        hint: Text(AppL10n.tr(AppTranslationKeys.selectColumn)),
-        isExpanded: true,
-        items: _uniqueIds.map<DropdownMenuItem<String>>((String uniqueId) {
-          return DropdownMenuItem<String>(
-            value: uniqueId, // Use unique ID to prevent duplicate values
-            child: Text(uniqueId), // Display the unique ID (with suffix if duplicated)
-          );
-        }).toList(),
+      child: MyDropdown<String>(
+        label: label,
+        value: currentValue,
+        hint: AppL10n.tr(AppTranslationKeys.selectColumn),
+        // Unique IDs (with a suffix when a header repeats) keep the values distinct.
+        items: <String, String>{for (final String uniqueId in _uniqueIds) uniqueId: uniqueId},
         onChanged: onChanged,
       ),
     );
