@@ -39,16 +39,19 @@ class _ViewInvestmentsState extends ViewForMoneyObjectsState {
       selectedInvestment.uniqueId,
     );
     return <MenuEntry>[
-      // Jump to Account view
-      MenuEntry.toAccounts(
-        accountId: relatedTransaction!.fieldAccountId.value,
-      ),
+      // An investment whose transaction is missing (orphaned) can only jump to its stock.
+      if (relatedTransaction != null) ...<MenuEntry>[
+        // Jump to Account view
+        MenuEntry.toAccounts(
+          accountId: relatedTransaction.fieldAccountId.value,
+        ),
 
-      // Jump to Transaction view
-      MenuEntry.toTransactions(
-        transactionId: relatedTransaction.uniqueId,
-        filters: null,
-      ),
+        // Jump to Transaction view
+        MenuEntry.toTransactions(
+          transactionId: relatedTransaction.uniqueId,
+          filters: null,
+        ),
+      ],
 
       // Jump to Stock view
       MenuEntry.toStocks(

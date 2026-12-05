@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money/data/helpers/investment_type_helper.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -9,6 +10,7 @@ import 'package:money/helpers/currency_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/investment_entity.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/rent_building_entity.dart';
 import 'package:money/shared/domain/rental_unit_entity.dart';
@@ -18,6 +20,7 @@ import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/accounts/accounts_view.dart';
 import 'package:money/views/home/categories/categories_view.dart';
 import 'package:money/views/home/events/events_view.dart';
+import 'package:money/views/home/investments/investments_view.dart';
 import 'package:money/views/home/payees/payees_view.dart';
 import 'package:money/views/home/rentals/rentals_view.dart';
 import 'package:money/views/home/stocks/stocks_view.dart';
@@ -176,6 +179,29 @@ void main() {
     expect(Data().categories.iterableList().last.fieldParentId.value, food.uniqueId);
     // The dialog title "New Category" is also the new category's default name, so check the title itself.
     expect(tester.widget<MyAlertDialog>(find.byType(MyAlertDialog)).title, _newItemTitle(AppTranslationKeys.category));
+  });
+
+  testWidgets('an investment whose transaction is missing still shows the view header', (WidgetTester tester) async {
+    // An orphaned investment: no transaction shares its id, so it can only jump to its stock.
+    const int orphanId = 4242;
+    Data().investments.appendMoneyObject(
+      Investment(
+        id: orphanId,
+        security: _createSecurity('ACME').uniqueId,
+        unitPrice: 1,
+        units: 1,
+        investmentType: InvestmentType.buy.index,
+        tradeType: InvestmentTradeType.buy.index,
+        data: Data(),
+      ),
+    );
+    await services.preferenceController.setInt(
+      ViewId.viewInvestments.getViewPreferenceId(settingKeySelectedListItemId),
+      orphanId,
+    );
+    await pumpTestApp(tester, services, const ViewInvestments());
+    expect(tester.takeException(), isNull);
+    expect(find.byType(ViewHeader), findsOneWidget);
   });
 
   testWidgets('the stocks side panel copy has no investments to copy when no security is selected', (

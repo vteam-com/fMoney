@@ -389,6 +389,10 @@ class OllamaService {
   /// Returns true when Ollama lists the `tools` capability for [model], so it can call the app's tools;
   /// false when it does not or Ollama cannot say. Answers are remembered per model.
   static Future<bool> supportsTools(String model) async {
+    if (model.isEmpty) {
+      // No model is selected (none installed, or the list has not loaded): there is nothing to ask Ollama.
+      return false;
+    }
     final bool? known = _toolSupportByModel[model];
     if (known != null) {
       return known;

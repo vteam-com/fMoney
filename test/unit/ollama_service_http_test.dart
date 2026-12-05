@@ -305,5 +305,13 @@ void main() {
 
       expect(server.requests, hasLength(2));
     });
+
+    test('is false without asking Ollama when no model is selected', () async {
+      final FakeOllamaServer server = FakeOllamaServer((_) => const FakeOllamaReply(400, 'model is required'));
+
+      expect(await server.run(() => OllamaService.supportsTools('')), isFalse);
+
+      expect(server.requests, isEmpty);
+    });
   });
 }
