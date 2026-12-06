@@ -855,7 +855,8 @@ Future<void> testTransactions(WidgetTester tester) async {
     await tester.tap(splitCategory.first);
     await tester.myPump();
 
-    await tapOnText(tester, 'Add');
+    // the last "Add" is the split dialog's; the first is the app bar's Add button behind it
+    await tapOnText(tester, 'Add', lastOneFound: true);
     await tester.myPump();
 
     await tapOnText(tester, 'Refresh list');

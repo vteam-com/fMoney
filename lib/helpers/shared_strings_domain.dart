@@ -43,7 +43,7 @@ abstract class SharedDomainStrings {
   static const String domainString015 = 'Address';
 
   /// Domain string token.
-  static const String domainString016 = 'Aliases';
+  static const String domainString016 = 'Name rules';
 
   /// Domain string token.
   static const String domainString017 = 'Amount';
