@@ -42,7 +42,7 @@ class Chart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (list.isEmpty) {
-      return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noChartToDisplay));
+      return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noDataToDisplay));
     }
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {

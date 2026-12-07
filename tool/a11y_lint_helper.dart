@@ -1,5 +1,5 @@
 // Accessibility gate: lists the app's accessible-UI building blocks (inventory) and fails on the patterns
-// that break accessibility or the one-implementation rule for dialogs, popups and buttons (rules). Contrast is checked by test/accessibility, which needs the real themes.
+// that break accessibility or the one-implementation rule for dialogs, popups, buttons and empty states (rules). Contrast is checked by test/accessibility, which needs the real themes.
 //
 // Run from the project root (tool/check.sh does):
 //   dart run tool/a11y_lint_helper.dart
@@ -67,6 +67,9 @@ const List<String> _rawButtonCalls = <String>[
 
 /// The app's one action button (MyButton).
 const String _buttonFile = 'lib/widgets/pure/my_button_widget.dart';
+
+/// A centered line of text saying an area is empty, which CenterMessage (the app's one empty state) replaces.
+final RegExp _rawEmptyState = RegExp(r'^\s*child:\s*Text\(\s*AppL10n\.tr\(\s*AppTranslationKeys\.(no|empty)[A-Z]');
 
 /// Icon-only buttons, which have no visible text for screen readers to announce.
 const List<String> _iconButtonCalls = <String>[
@@ -205,6 +208,14 @@ void _checkFile(String path, String source, Map<String, int> inventory, List<A11
         report('button', call.line, '$name looks unlike the app\'s other action buttons: use MyButton');
       }
     }
+  }
+
+  count('empty states (CenterMessage)', _uses(source, 'CenterMessage').length);
+  for (final _Call call in _findCalls(
+    source,
+    'Center',
+  ).where((_Call call) => _rawEmptyState.hasMatch(call.arguments))) {
+    report('empty_state', call.line, 'Centered text for an empty area: use CenterMessage, the app\'s one empty state');
   }
 
   for (final String name in _iconButtonCalls) {

@@ -513,6 +513,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
   Widget getSidePanelViewDetails({required List<int> selectedIds}) {
     if (selectedIds.length > 1) {
       return CenterMessage(
+        kind: CenterMessageKind.notice,
         message: AppL10n.tr(
           AppTranslationKeys.multipleSelectionCount,
           params: <String, String>{'count': selectedIds.length.toString()},
@@ -526,7 +527,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
     );
 
     if (moneyObject == null) {
-      return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noItemSelected));
+      return CenterMessage.noSelection(AppL10n.tr(AppTranslationKeys.noItemSelected));
     }
 
     final Widget card = MoneyObjectCard(

@@ -7,6 +7,12 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 2; returns [key] when unknown.
 String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.investmentTransaction:
+      return l10n.investmentTransaction;
+    case AppTranslationKeys.investmentType:
+      return l10n.investmentType;
+    case AppTranslationKeys.item:
+      return l10n.item;
     case AppTranslationKeys.items:
       return l10n.items;
     case AppTranslationKeys.keepAllTransactionsToTheirCurrentCategories:
@@ -149,16 +155,8 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.newMenuItem;
     case AppTranslationKeys.noAccountSelected:
       return l10n.noAccountSelected;
-    case AppTranslationKeys.noAccountSelectedPeriod:
-      return l10n.noAccountSelectedPeriod;
     case AppTranslationKeys.noBudgetIncomeCategoryFound:
       return l10n.noBudgetIncomeCategoryFound;
-    case AppTranslationKeys.noChartToDisplay:
-      return l10n.noChartToDisplay;
-    case AppTranslationKeys.noData:
-      return l10n.noData;
-    case AppTranslationKeys.noDataPoints:
-      return l10n.noDataPoints;
     case AppTranslationKeys.noDataRowsToPreview:
       return l10n.noDataRowsToPreview;
     case AppTranslationKeys.noDataToDisplay:
@@ -209,8 +207,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.nothingToImport;
     case AppTranslationKeys.noTransactions:
       return l10n.noTransactions;
-    case AppTranslationKeys.noTransactionsPeriod:
-      return l10n.noTransactionsPeriod;
     case AppTranslationKeys.noUi:
       return l10n.noUi;
     case AppTranslationKeys.noValidEntriesFoundInCsvToImport:
@@ -607,6 +603,10 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.warning;
     case AppTranslationKeys.welcomeToFmoney:
       return l10n.welcomeToFmoney;
+    case AppTranslationKeys.welcomeToYourAiAccountant:
+      return l10n.welcomeToYourAiAccountant;
+    case AppTranslationKeys.whoIsGettingYourMoney:
+      return l10n.whoIsGettingYourMoney;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }

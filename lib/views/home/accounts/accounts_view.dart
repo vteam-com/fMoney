@@ -472,7 +472,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
       final Account? account = getFirstSelectedItemFromSelectedList(selectedIds) as Account?;
       if (account == null) {
         // this should not happen
-        return Text(AppL10n.tr(AppTranslationKeys.noAccountSelected));
+        return CenterMessage.noSelection(AppL10n.tr(AppTranslationKeys.noAccountSelected));
       }
 
       account.maxBalancePerYears.forEach((int key, double value) {
@@ -533,7 +533,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
     keepUnused(selectedIds);
     final Account? account = getFirstSelectedItem() as Account?;
     if (account == null) {
-      return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noAccountSelectedPeriod));
+      return CenterMessage.noSelection(AppL10n.tr(AppTranslationKeys.noAccountSelected));
     } else {
       if (account.fieldType.value == AccountType.loan) {
         return _getSubViewContentForTransactionsForLoans(

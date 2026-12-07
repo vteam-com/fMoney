@@ -96,7 +96,7 @@ class BreakdownChart extends StatelessWidget {
       return barChart ?? Chart(list: list, currency: currency);
     }
     if (list.isEmpty) {
-      return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noChartToDisplay));
+      return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noDataToDisplay));
     }
     switch (viewAs) {
       case ChartViewAs.bar:

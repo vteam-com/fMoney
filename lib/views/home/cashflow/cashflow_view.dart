@@ -9,6 +9,7 @@ import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/event_entity.dart';
+import 'package:money/views/imports/import_wizard_view.dart';
 import 'package:money/views/panels/charts/net_worth_chart.dart';
 import 'package:money/views/panels/charts/sankey_panel.dart';
 import 'package:money/views/panels/charts/trend_panel.dart';
@@ -18,6 +19,7 @@ import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/list/view_header_widget.dart';
 import 'package:money/widgets/pickers/number_picker_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/timeline/years_range_selector.dart';
 
@@ -208,7 +210,16 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
   /// Builds the selected cashflow view for the current year range.
   Widget _buildView() {
     if (Data().transactions.isEmpty) {
-      return CenterMessage.noTransaction();
+      return CenterMessage(
+        message: AppL10n.tr(AppTranslationKeys.noTransactions),
+        hint: AppL10n.tr(AppTranslationKeys.emptyStateHintNoTransactions),
+        child: MyButton(
+          text: AppL10n.tr(AppTranslationKeys.addTransactionsMenuItem),
+          icon: Icons.post_add_outlined,
+          isPrimary: true,
+          onPressed: showImportTransactionsWizard,
+        ),
+      );
     }
 
     switch (PreferenceController.to.cashflowViewAs) {

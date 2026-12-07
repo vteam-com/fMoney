@@ -224,6 +224,9 @@ abstract class AppTranslationKeys {
   static const String elapsedElapsed = 'elapsedElapsed';
   static const String emptyListDueToFilters = 'emptyListDueToFilters';
   static const String emptyListMessage = 'emptyListMessage';
+  static const String emptyStateHintNoMatch = 'emptyStateHintNoMatch';
+  static const String emptyStateHintNoSelection = 'emptyStateHintNoSelection';
+  static const String emptyStateHintNoTransactions = 'emptyStateHintNoTransactions';
   static const String enableBankingApplicationId = 'enableBankingApplicationId';
   static const String enableBankingBankName = 'enableBankingBankName';
   static const String enableBankingChoosePrivateKey = 'enableBankingChoosePrivateKey';
@@ -378,11 +381,7 @@ abstract class AppTranslationKeys {
   static const String newItemLabel = 'newItemLabel';
   static const String newMenuItem = 'newMenuItem';
   static const String noAccountSelected = 'noAccountSelected';
-  static const String noAccountSelectedPeriod = 'noAccountSelectedPeriod';
   static const String noBudgetIncomeCategoryFound = 'noBudgetIncomeCategoryFound';
-  static const String noChartToDisplay = 'noChartToDisplay';
-  static const String noData = 'noData';
-  static const String noDataPoints = 'noDataPoints';
   static const String noDataRowsToPreview = 'noDataRowsToPreview';
   static const String noDataToDisplay = 'noDataToDisplay';
   static const String noDateRangeYet = 'noDateRangeYet';
@@ -408,7 +407,6 @@ abstract class AppTranslationKeys {
   static const String notFound = 'notFound';
   static const String nothingToImport = 'nothingToImport';
   static const String noTransactions = 'noTransactions';
-  static const String noTransactionsPeriod = 'noTransactionsPeriod';
   static const String noUi = 'noUi';
   static const String noValidEntriesFoundInCsvToImport = 'noValidEntriesFoundInCsvToImport';
   static const String noValidEntriesFoundInXlsxToImport = 'noValidEntriesFoundInXlsxToImport';

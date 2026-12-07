@@ -115,7 +115,7 @@ class _ViewInvestmentsState extends ViewForMoneyObjectsState {
 
     final List<FlSpot> dataPoints = <FlSpot>[];
     if (investments.isEmpty) {
-      return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noData));
+      return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noDataToDisplay));
     }
 
     for (final Investment investment in investments) {

@@ -772,6 +772,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get emptyStateHintNoMatch => 'Pruebe otras palabras o borre los filtros.';
+
+  @override
+  String get emptyStateHintNoSelection => 'Seleccione un elemento de la lista para verlo aquí.';
+
+  @override
+  String get emptyStateHintNoTransactions => 'Importe un archivo bancario o escríbalas.';
+
+  @override
   String get enableBankingApplicationId => 'ID de la aplicación';
 
   @override
@@ -1285,19 +1294,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noAccountSelected => 'Ninguna cuenta seleccionada';
 
   @override
-  String get noAccountSelectedPeriod => 'Ninguna cuenta seleccionada.';
-
-  @override
   String get noBudgetIncomeCategoryFound => 'No se encontró categoría de ingresos en el presupuesto';
-
-  @override
-  String get noChartToDisplay => 'No hay gráfico para mostrar';
-
-  @override
-  String get noData => 'Sin datos';
-
-  @override
-  String get noDataPoints => 'Sin puntos de datos';
 
   @override
   String get noDataRowsToPreview => 'No hay filas de datos para previsualizar.';
@@ -1325,7 +1322,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noItems => 'Sin elementos';
 
   @override
-  String get noItemSelected => 'Ningún elemento seleccionado.';
+  String get noItemSelected => 'Ningún elemento seleccionado';
 
   @override
   String get noItemsToDelete => 'No hay elementos para eliminar';
@@ -1363,7 +1360,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noRowsFoundWith3OrMoreColumns => 'No se encontraron filas con 3 o más columnas.';
 
   @override
-  String get noSecuritySelected => 'Ningún valor seleccionado.';
+  String get noSecuritySelected => 'Ningún valor seleccionado';
 
   @override
   String get noSheetXmlFoundInXlsxFile => 'No se encontró XML de hoja en el archivo XLSX.';
@@ -1382,9 +1379,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noTransactions => 'Sin transacciones';
-
-  @override
-  String get noTransactionsPeriod => 'Sin transacciones.';
 
   @override
   String get noUi => 'sin interfaz';

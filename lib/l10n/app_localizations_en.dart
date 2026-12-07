@@ -769,6 +769,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get emptyStateHintNoMatch => 'Try other words, or clear the filters.';
+
+  @override
+  String get emptyStateHintNoSelection => 'Select an item in the list to see it here.';
+
+  @override
+  String get emptyStateHintNoTransactions => 'Import a bank file or type them in.';
+
+  @override
   String get enableBankingApplicationId => 'Application ID';
 
   @override
@@ -1278,19 +1287,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noAccountSelected => 'No account selected';
 
   @override
-  String get noAccountSelectedPeriod => 'No account selected.';
-
-  @override
   String get noBudgetIncomeCategoryFound => 'No budget income category found';
-
-  @override
-  String get noChartToDisplay => 'No chart to display';
-
-  @override
-  String get noData => 'No data';
-
-  @override
-  String get noDataPoints => 'No data points';
 
   @override
   String get noDataRowsToPreview => 'No data rows to preview.';
@@ -1318,7 +1315,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noItems => 'No items';
 
   @override
-  String get noItemSelected => 'No item selected.';
+  String get noItemSelected => 'No item selected';
 
   @override
   String get noItemsToDelete => 'No items to delete';
@@ -1355,7 +1352,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noRowsFoundWith3OrMoreColumns => 'No rows found with 3 or more columns.';
 
   @override
-  String get noSecuritySelected => 'No security selected.';
+  String get noSecuritySelected => 'No security selected';
 
   @override
   String get noSheetXmlFoundInXlsxFile => 'No sheet XML found in XLSX file.';
@@ -1374,9 +1371,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noTransactions => 'No transactions';
-
-  @override
-  String get noTransactionsPeriod => 'No transactions.';
 
   @override
   String get noUi => 'no UI';

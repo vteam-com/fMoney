@@ -1393,6 +1393,24 @@ abstract class AppLocalizations {
   /// **'Nothing to show in {items}'**
   String emptyListMessage(String items);
 
+  /// No description provided for @emptyStateHintNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Try other words, or clear the filters.'**
+  String get emptyStateHintNoMatch;
+
+  /// No description provided for @emptyStateHintNoSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an item in the list to see it here.'**
+  String get emptyStateHintNoSelection;
+
+  /// No description provided for @emptyStateHintNoTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a bank file or type them in.'**
+  String get emptyStateHintNoTransactions;
+
   /// No description provided for @enableBankingApplicationId.
   ///
   /// In en, this message translates to:
@@ -2317,35 +2335,11 @@ abstract class AppLocalizations {
   /// **'No account selected'**
   String get noAccountSelected;
 
-  /// No description provided for @noAccountSelectedPeriod.
-  ///
-  /// In en, this message translates to:
-  /// **'No account selected.'**
-  String get noAccountSelectedPeriod;
-
   /// No description provided for @noBudgetIncomeCategoryFound.
   ///
   /// In en, this message translates to:
   /// **'No budget income category found'**
   String get noBudgetIncomeCategoryFound;
-
-  /// No description provided for @noChartToDisplay.
-  ///
-  /// In en, this message translates to:
-  /// **'No chart to display'**
-  String get noChartToDisplay;
-
-  /// No description provided for @noData.
-  ///
-  /// In en, this message translates to:
-  /// **'No data'**
-  String get noData;
-
-  /// No description provided for @noDataPoints.
-  ///
-  /// In en, this message translates to:
-  /// **'No data points'**
-  String get noDataPoints;
 
   /// No description provided for @noDataRowsToPreview.
   ///
@@ -2392,7 +2386,7 @@ abstract class AppLocalizations {
   /// No description provided for @noItemSelected.
   ///
   /// In en, this message translates to:
-  /// **'No item selected.'**
+  /// **'No item selected'**
   String get noItemSelected;
 
   /// No description provided for @noItemsToDelete.
@@ -2458,7 +2452,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSecuritySelected.
   ///
   /// In en, this message translates to:
-  /// **'No security selected.'**
+  /// **'No security selected'**
   String get noSecuritySelected;
 
   /// No description provided for @noSheetXmlFoundInXlsxFile.
@@ -2496,12 +2490,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No transactions'**
   String get noTransactions;
-
-  /// No description provided for @noTransactionsPeriod.
-  ///
-  /// In en, this message translates to:
-  /// **'No transactions.'**
-  String get noTransactionsPeriod;
 
   /// No description provided for @noUi.
   ///

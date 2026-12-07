@@ -8,6 +8,7 @@ import 'package:money/helpers/currency_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
+import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 
 /// Default space a [MyLineChart] reserves left of its plot area for the amount labels.
@@ -49,7 +50,7 @@ class MyLineChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (dataPoints.isEmpty) {
-      return Center(child: Text(AppL10n.tr(AppTranslationKeys.noDataToDisplay)));
+      return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noDataToDisplay));
     }
     return LineChart(
       LineChartData(

@@ -12,6 +12,7 @@ import 'package:money/shared/presentation/providers/data_file_controller_provide
 import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/dialogs/mutation_type_display_helper.dart';
+import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
@@ -121,10 +122,8 @@ class _PendingChangesDialogState extends State<PendingChangesDialog> {
   /// Builds the list of details for the selected mutation group.
   Widget _buildListOfDetailsOfSelectedGroup(Mutations mutations) {
     if (mutations.selectedGroup >= mutations.mutationGroups.length) {
-      return Center(
-        child: Text(
-          AppL10n.tr(AppTranslationKeys.noItemsWereTitle, params: <String, String>{'title': mutations.title}),
-        ),
+      return CenterMessage(
+        message: AppL10n.tr(AppTranslationKeys.noItemsWereTitle, params: <String, String>{'title': mutations.title}),
       );
     }
 

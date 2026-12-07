@@ -1,44 +1,106 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
-import 'package:money/widgets/pure/box_widget.dart';
+import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/scale_down_widget.dart';
 
-const double _messageBoxWidth = 400;
-const double _messageBoxHeight = 60;
+/// Widest the message grows before its text wraps.
+const double _messageMaxWidth = 400;
 
-/// a basic text that is centered in the parent container
+/// Why an area has nothing to show; picks the icon and, when the caller gives none, the hint.
+enum CenterMessageKind {
+  /// The data does not exist yet, or the selection has none.
+  noData(Icons.inbox_outlined),
+
+  /// Nothing is selected, so there is nothing to detail.
+  noSelection(Icons.ads_click_outlined),
+
+  /// The search or filters exclude everything.
+  noMatch(Icons.search_off_outlined),
+
+  /// A plain statement about the area, such as a count or a lookup that failed.
+  notice(Icons.info_outline);
+
+  /// Creates a kind drawn with [icon].
+  const CenterMessageKind(this.icon);
+
+  /// Icon shown above the message.
+  final IconData icon;
+
+  /// Hint shown under the message when the caller gives none, or null for no hint.
+  String? get defaultHint => switch (this) {
+    CenterMessageKind.noSelection => AppL10n.tr(AppTranslationKeys.emptyStateHintNoSelection),
+    CenterMessageKind.noMatch => AppL10n.tr(AppTranslationKeys.emptyStateHintNoMatch),
+    CenterMessageKind.noData || CenterMessageKind.notice => null,
+  };
+}
+
+/// The app's one empty state: an icon, a short [message], an optional hint and an optional action, centered in the
+/// parent and scaled down when the parent is too small.
 class CenterMessage extends StatelessWidget {
-  /// constructor
-  const CenterMessage({required this.message, this.child, super.key});
+  /// Creates an empty state; [hint] replaces the [kind]'s default hint and [child] is the action under it.
+  const CenterMessage({
+    required this.message,
+    this.kind = CenterMessageKind.noData,
+    this.hint,
+    this.child,
+    super.key,
+  });
 
+  /// Empty state for a list with no items.
   factory CenterMessage.noItems() => CenterMessage(message: AppL10n.tr(AppTranslationKeys.noItems));
 
-  factory CenterMessage.noTransaction() => CenterMessage(message: AppL10n.tr(AppTranslationKeys.noTransactionsPeriod));
+  /// Empty state for an area with no transactions.
+  factory CenterMessage.noTransaction() => CenterMessage(message: AppL10n.tr(AppTranslationKeys.noTransactions));
 
+  /// Empty state for an area that details the selected item when none is selected.
+  factory CenterMessage.noSelection(String message) =>
+      CenterMessage(message: message, kind: CenterMessageKind.noSelection);
+
+  /// Action shown under the message, usually a [MyButton].
   final Widget? child;
+
+  /// Explains what to do next; null uses the [kind]'s default hint.
+  final String? hint;
+
+  /// Why the area is empty, which picks the icon.
+  final CenterMessageKind kind;
+
+  /// Short statement of what is missing.
   final String message;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Box(
-      width: _messageBoxWidth,
-      height: _messageBoxHeight,
-      child: Center(
-        child: IntrinsicWidth(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Expanded(child: Text(message)),
-              if (child != null)
-                Padding(
-                  padding: const EdgeInsets.only(left: SizeForPadding.huge),
-                  child: child!,
-                ),
-            ],
+  Widget build(BuildContext context) {
+    final ColorScheme colors = getColorTheme(context);
+    final TextTheme textTheme = getTextTheme(context);
+    final String? hintText = hint ?? kind.defaultHint;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(SizeForPadding.huge),
+        child: scaleDown(
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _messageMaxWidth),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(kind.icon, size: SizeForIcon.large, color: colors.onSurfaceVariant),
+                gapLarge(),
+                Text(message, textAlign: TextAlign.center, style: textTheme.titleMedium),
+                if (hintText != null && hintText.isNotEmpty) ...<Widget>[
+                  gapMedium(),
+                  Text(
+                    hintText,
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                  ),
+                ],
+                if (child != null) ...<Widget>[gapHuge(), child!],
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

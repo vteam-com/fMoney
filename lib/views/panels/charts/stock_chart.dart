@@ -107,6 +107,7 @@ class _StockChartWidgetState extends State<StockChartWidget> {
   Widget build(BuildContext context) {
     if (security == null) {
       return CenterMessage(
+        kind: CenterMessageKind.notice,
         message: AppL10n.tr(
           AppTranslationKeys.securitySymbolInvalid,
           params: <String, String>{'symbol': widget.symbol},
@@ -197,7 +198,7 @@ class _StockChartWidgetState extends State<StockChartWidget> {
     _adjustMissingDataPointInThePast();
 
     if (dataPoints.isEmpty) {
-      return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noDataPoints));
+      return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noDataToDisplay));
     }
 
     // lines are drawn let to right sorted by time

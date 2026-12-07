@@ -5,6 +5,7 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/form_field_switch_widget.dart';
 import 'package:money/widgets/pure/form_field_widget.dart';
 import 'package:money/widgets/widgets_domain/data_object_widget_builders_model.dart';
@@ -27,9 +28,10 @@ List<Widget> buildListOfNamesValuesWidgets(
 }) {
   if (instance.fieldDefinitions.isEmpty) {
     return <Widget>[
-      Center(
-        child: Text(
-          AppL10n.tr(AppTranslationKeys.noFieldsFoundForItem, params: <String, String>{'item': instance.toString()}),
+      CenterMessage(
+        message: AppL10n.tr(
+          AppTranslationKeys.noFieldsFoundForItem,
+          params: <String, String>{'item': instance.toString()},
         ),
       ),
     ];

@@ -773,6 +773,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get emptyStateHintNoMatch => 'Essayez d\'autres mots ou effacez les filtres.';
+
+  @override
+  String get emptyStateHintNoSelection => 'Sélectionnez un élément de la liste pour le voir ici.';
+
+  @override
+  String get emptyStateHintNoTransactions => 'Importez un fichier bancaire ou saisissez-les.';
+
+  @override
   String get enableBankingApplicationId => 'ID de l\'application';
 
   @override
@@ -1286,19 +1295,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noAccountSelected => 'Aucun compte sélectionné';
 
   @override
-  String get noAccountSelectedPeriod => 'Aucun compte sélectionné.';
-
-  @override
   String get noBudgetIncomeCategoryFound => 'Aucune catégorie de revenu budgété trouvée';
-
-  @override
-  String get noChartToDisplay => 'Aucun graphique à afficher';
-
-  @override
-  String get noData => 'Aucune donnée';
-
-  @override
-  String get noDataPoints => 'Aucun point de données';
 
   @override
   String get noDataRowsToPreview => 'Aucune ligne de données à prévisualiser.';
@@ -1326,7 +1323,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noItems => 'Aucun élément';
 
   @override
-  String get noItemSelected => 'Aucun élément sélectionné.';
+  String get noItemSelected => 'Aucun élément sélectionné';
 
   @override
   String get noItemsToDelete => 'Aucun élément à supprimer';
@@ -1364,7 +1361,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noRowsFoundWith3OrMoreColumns => 'Aucune ligne avec 3 colonnes ou plus.';
 
   @override
-  String get noSecuritySelected => 'Aucun titre sélectionné.';
+  String get noSecuritySelected => 'Aucun titre sélectionné';
 
   @override
   String get noSheetXmlFoundInXlsxFile => 'Aucun XML de feuille trouvé dans le fichier XLSX.';
@@ -1383,9 +1380,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noTransactions => 'Aucune transaction';
-
-  @override
-  String get noTransactionsPeriod => 'Aucune transaction.';
 
   @override
   String get noUi => 'pas d\'UI';

@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/pair_xyz_model.dart';
-import 'package:money/helpers/app_l10n_service.dart';
-import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/transactions_collection.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
+import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
@@ -49,7 +48,7 @@ class _TransactionTimelineChartState extends State<TransactionTimelineChart> {
   @override
   Widget build(BuildContext context) {
     if (widget.transactions.isEmpty) {
-      return Center(child: Text(AppL10n.tr(AppTranslationKeys.noTransactions)));
+      return CenterMessage.noTransaction();
     }
 
     final List<PairXYY> sumByPeriod = _calculateSumByPeriod();

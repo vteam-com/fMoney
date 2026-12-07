@@ -77,7 +77,7 @@ void main() {
 
     await pick(tester, ChartViewAs.pie);
     expect(find.byKey(overTime), findsNothing);
-    expect(find.text('No chart to display'), findsOneWidget);
+    expect(find.text('No data to display'), findsOneWidget);
   });
 
   testWidgets('narrow donuts put their legend underneath and keep only the shares', (WidgetTester tester) async {

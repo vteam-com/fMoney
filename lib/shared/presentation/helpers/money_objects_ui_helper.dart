@@ -2,11 +2,7 @@ import 'package:money/data/models/field_filter_model.dart';
 import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/helpers/constants_helper.dart';
-import 'package:money/widgets/components/text_title_widget.dart';
-import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
-import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 
 /// Builds the default empty-list center message.
@@ -38,33 +34,15 @@ Widget buildCenterMessageForEmptyListDueToFiltersUi({
     );
   }
 
-  return Center(
-    child: Box(
-      key: key,
-      padding: SizeForPadding.large,
-      child: IntrinsicHeight(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            TextTitle(
-              AppL10n.tr(AppTranslationKeys.emptyListDueToFilters, params: <String, String>{'items': classNamePlural}),
-            ),
-            gapLarge(),
-            SelectableText(activeFilterValues.join('\n')),
-            gapHuge(),
-            Row(
-              children: <Widget>[
-                const Spacer(),
-                MyButton(
-                  text: AppL10n.tr(AppTranslationKeys.clearFilters),
-                  icon: Icons.filter_alt_off_outlined,
-                  onPressed: onClearFilters,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+  return CenterMessage(
+    key: key,
+    kind: CenterMessageKind.noMatch,
+    message: AppL10n.tr(AppTranslationKeys.emptyListDueToFilters, params: <String, String>{'items': classNamePlural}),
+    hint: activeFilterValues.join('\n'),
+    child: MyButton(
+      text: AppL10n.tr(AppTranslationKeys.clearFilters),
+      icon: Icons.filter_alt_off_outlined,
+      onPressed: onClearFilters,
     ),
   );
 }

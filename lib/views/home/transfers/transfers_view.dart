@@ -177,7 +177,7 @@ class _ViewTransfersState extends ViewForMoneyObjectsState {
         return TransferSenderReceiver(transfer: transfer);
       }
     }
-    return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noItemSelected));
+    return CenterMessage.noSelection(AppL10n.tr(AppTranslationKeys.noItemSelected));
   }
 
   /// Scans for disconnected transaction pairs that look like transfers and shows them as suggestions.
@@ -298,7 +298,10 @@ class _ViewTransfersState extends ViewForMoneyObjectsState {
 
             Expanded(
               child: _cachedSuggestions.isEmpty
-                  ? CenterMessage(message: AppL10n.tr(AppTranslationKeys.noMatchingTransactions))
+                  ? CenterMessage(
+                      kind: CenterMessageKind.noMatch,
+                      message: AppL10n.tr(AppTranslationKeys.noMatchingTransactions),
+                    )
                   : ListView.separated(
                       itemCount: _cachedSuggestions.length,
                       separatorBuilder: (_, _) => const SizedBox(height: SizeForPadding.normal),

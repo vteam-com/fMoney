@@ -2,13 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/data/models/field_model.dart';
-import 'package:money/helpers/app_l10n_service.dart';
-import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/list_controller.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
 import 'package:money/shared/presentation/entity_widgets/entity_widgets_helper.dart';
 import 'package:money/widgets/list/adaptive_columns_or_rows_single_selection_widget.dart';
+import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/state/selection_controller.dart';
 
 const double _scrollRestoreTolerance = 0.5;
@@ -72,7 +71,7 @@ class _SortableListViewState<T extends DataObject> extends State<SortableListVie
     // get the list sorted
     final List<T> rows = widget.getList();
     if (rows.isEmpty) {
-      return Center(child: Text(AppL10n.tr(AppTranslationKeys.noTransactions)));
+      return CenterMessage.noTransaction();
     }
 
     MoneyObjects.sortList(

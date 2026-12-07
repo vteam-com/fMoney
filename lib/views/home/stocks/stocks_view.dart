@@ -296,7 +296,7 @@ class _ViewStocksState extends ViewForMoneyObjectsState {
         );
       }
     }
-    return Center(child: Text(AppL10n.tr(AppTranslationKeys.noStockSelected)));
+    return CenterMessage.noSelection(AppL10n.tr(AppTranslationKeys.noStockSelected));
   }
 
   /// Builds the side panel list of the investments in the selected security.
@@ -307,7 +307,7 @@ class _ViewStocksState extends ViewForMoneyObjectsState {
     keepUnused(selectedIds, showAsNativeCurrency);
     final Security? security = getFirstSelectedItem() as Security?;
     if (security == null) {
-      return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noSecuritySelected));
+      return CenterMessage.noSelection(AppL10n.tr(AppTranslationKeys.noSecuritySelected));
     }
 
     return buildSidePanelList<Investment>(

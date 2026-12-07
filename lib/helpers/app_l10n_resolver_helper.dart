@@ -441,6 +441,12 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.emptyListDueToFilters(p['items'] ?? '');
     case AppTranslationKeys.emptyListMessage:
       return l10n.emptyListMessage(p['items'] ?? '');
+    case AppTranslationKeys.emptyStateHintNoMatch:
+      return l10n.emptyStateHintNoMatch;
+    case AppTranslationKeys.emptyStateHintNoSelection:
+      return l10n.emptyStateHintNoSelection;
+    case AppTranslationKeys.emptyStateHintNoTransactions:
+      return l10n.emptyStateHintNoTransactions;
     case AppTranslationKeys.enableBankingApplicationId:
       return l10n.enableBankingApplicationId;
     case AppTranslationKeys.enableBankingBankName:
@@ -601,12 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.investment;
     case AppTranslationKeys.investments:
       return l10n.investments;
-    case AppTranslationKeys.investmentTransaction:
-      return l10n.investmentTransaction;
-    case AppTranslationKeys.investmentType:
-      return l10n.investmentType;
-    case AppTranslationKeys.item:
-      return l10n.item;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }
