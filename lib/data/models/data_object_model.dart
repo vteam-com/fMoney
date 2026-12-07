@@ -34,9 +34,9 @@ abstract class DataObject extends DataInterface {
   @override
   String toString() {
     final List<String> fieldsAsText = fieldDefinitions
-        .where((Field<dynamic> field) => field.serializeName.isNotEmpty)
+        .where((AnyField field) => field.serializeName.isNotEmpty)
         .map(
-          (Field<dynamic> field) => '${field.serializeName}:${field.getValueForSerialization(this)}',
+          (AnyField field) => '${field.serializeName}:${field.getValueForSerialization(this)}',
         )
         .toList();
 
@@ -44,11 +44,11 @@ abstract class DataObject extends DataInterface {
   }
 
   /// Returns the field definitions for this object instance.
-  FieldDefinitions get fieldDefinitions => <Field<dynamic>>[];
+  FieldDefinitions get fieldDefinitions => <AnyField>[];
 
   /// Returns the subset of fields that should be shown in detail panels.
   FieldDefinitions getFieldDefinitionsForPanel() {
-    return fieldDefinitions.where((Field<dynamic> element) => element.useAsDetailPanels(this)).toList();
+    return fieldDefinitions.where((AnyField element) => element.useAsDetailPanels(this)).toList();
   }
 
   /// Returns a diff between stashed values and current values for this object.
@@ -76,7 +76,7 @@ abstract class DataObject extends DataInterface {
   MyJson getPersistableJSon() {
     final MyJson json = <String, dynamic>{};
 
-    for (final Field<dynamic> field in fieldDefinitions) {
+    for (final AnyField field in fieldDefinitions) {
       if (field.serializeName != '') {
         json[field.serializeName] = field.getValueForSerialization(this);
       }
@@ -120,12 +120,12 @@ abstract class DataObject extends DataInterface {
     bool rebalance,
   ) {
     stashValueBeforeEditing();
-    final Field<dynamic>? field = getFieldDefinitionByName(
+    final AnyField? field = getFieldDefinitionByName(
       fieldDefinitions,
       fieldName,
     );
-    if (field != null && field.setValue != null) {
-      field.setValue!(this, newValue);
+    if (field != null && field.canSetValue) {
+      field.setValue(this, newValue);
       onMutationChanged?.call(
         mutation: MutationType.changed,
         moneyObject: this,
@@ -161,7 +161,7 @@ abstract class DataObject extends DataInterface {
   }
 
   /// attempt to get text that a human could read
-  String toReadableString(Field<dynamic> field) {
+  String toReadableString(AnyField field) {
     switch (field.type) {
       case FieldType.widget:
         return field.getReadableValue(this);

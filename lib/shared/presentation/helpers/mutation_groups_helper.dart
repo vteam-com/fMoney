@@ -15,7 +15,7 @@ const double _diffIdOpacity = 0.5;
 List<MutationGroup> getMutationGroups(Data data, MutationType typeOfMutation) {
   final List<MutationGroup> allMutationGroups = <MutationGroup>[];
 
-  for (final MoneyObjects<dynamic> moneyObjects in data.tables) {
+  for (final MoneyObjects<DataObject> moneyObjects in data.tables) {
     final List<DataObject> mutatedInstances = moneyObjects.getMutatedObjects(
       typeOfMutation,
     );

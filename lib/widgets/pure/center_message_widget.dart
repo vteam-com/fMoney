@@ -44,6 +44,7 @@ class CenterMessage extends StatelessWidget {
     required this.message,
     this.kind = CenterMessageKind.noData,
     this.hint,
+    this.selectableHint = false,
     this.child,
     super.key,
   });
@@ -74,6 +75,8 @@ class CenterMessage extends StatelessWidget {
   /// Short statement of what is missing.
   final String message;
 
+  /// True lets the user select and copy the hint, for text worth reusing such as active filter values.
+  final bool selectableHint;
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = getColorTheme(context);
@@ -93,11 +96,18 @@ class CenterMessage extends StatelessWidget {
                 Text(message, textAlign: TextAlign.center, style: textTheme.titleMedium),
                 if (hintText != null && hintText.isNotEmpty) ...<Widget>[
                   gapMedium(),
-                  Text(
-                    hintText,
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-                  ),
+                  if (selectableHint)
+                    SelectableText(
+                      hintText,
+                      textAlign: TextAlign.center,
+                      style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                    )
+                  else
+                    Text(
+                      hintText,
+                      textAlign: TextAlign.center,
+                      style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                    ),
                 ],
                 if (child != null) ...<Widget>[gapHuge(), child!],
               ],

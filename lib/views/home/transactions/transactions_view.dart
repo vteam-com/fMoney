@@ -1,4 +1,3 @@
-import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/pair_xyz_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -48,7 +47,7 @@ class ViewTransactions extends ViewForMoneyObjects {
   State<ViewForMoneyObjects> createState() => _ViewTransactionsState();
 }
 
-class _ViewTransactionsState extends ViewForMoneyObjectsState {
+class _ViewTransactionsState extends ViewForMoneyObjectsState<Transaction> {
   _ViewTransactionsState() {
     viewId = ViewId.viewTransactions;
     supportsMultiSelection = true;
@@ -75,8 +74,7 @@ class _ViewTransactionsState extends ViewForMoneyObjectsState {
   bool balanceDone = false;
 
   @override
-  List<MenuEntry> getJumpToEntries(DataObject selected) {
-    final Transaction transaction = selected as Transaction;
+  List<MenuEntry> getJumpToEntries(Transaction transaction) {
     final Category? category = Data().categories.get(transaction.fieldCategoryId.value);
     return <MenuEntry>[
       MenuEntry.toAccounts(accountId: transaction.fieldAccountId.value),
@@ -107,14 +105,14 @@ class _ViewTransactionsState extends ViewForMoneyObjectsState {
   }
 
   @override
-  Fields<DataObject> getFieldsForTable() {
-    return Transaction.fieldsForColumnView as Fields<DataObject>;
+  Fields<Transaction> getFieldsForTable() {
+    return Transaction.fieldsForColumnView;
   }
 
   /// Matches column filters against every transaction field, so a filter on hidden ids (from the AI's
   /// show_transactions) keeps exactly those transactions.
   @override
-  Fields<DataObject>? getFieldsForColumnFilters() => Transaction.fields as Fields<DataObject>;
+  Fields<Transaction>? getFieldsForColumnFilters() => Transaction.fields;
 
   @override
   List<Transaction> getList({
@@ -173,7 +171,7 @@ class _ViewTransactionsState extends ViewForMoneyObjectsState {
     required bool showAsNativeCurrency,
   }) {
     keepUnused(selectedIds, showAsNativeCurrency);
-    final Transaction? transaction = getFirstSelectedItem() as Transaction?;
+    final Transaction? transaction = getFirstSelectedItem();
 
     //
     // If the category of this transaction is a Split then list the details of the Split
@@ -202,7 +200,7 @@ class _ViewTransactionsState extends ViewForMoneyObjectsState {
         if (investment != null) {
           return SingleChildScrollView(
             scrollDirection: Axis.vertical,
-            child: MoneyObjectCard(
+            child: MoneyObjectCard<Investment>(
               title: AppL10n.tr(AppTranslationKeys.investment),
               moneyObject: investment,
             ),

@@ -24,11 +24,7 @@ class RentBuildings extends MoneyObjects<RentBuilding> {
       rental.updateCategoryTreeIds();
       rental.associateAccountToBuilding();
       cumulateTransactions(rental);
-      rental.units = data
-          .getRentUnits()
-          .cast<RentUnit>()
-          .where((RentUnit unit) => unit.fieldBuilding.value == rental.uniqueId)
-          .toList();
+      rental.units = data.getRentUnits().where((RentUnit unit) => unit.fieldBuilding.value == rental.uniqueId).toList();
     }
   }
 
@@ -41,7 +37,7 @@ class RentBuildings extends MoneyObjects<RentBuilding> {
     rental.resetTotals();
 
     // Iterate through all transactions in the data store.
-    for (Transaction t in data.getTransactions().cast<Transaction>()) {
+    for (Transaction t in data.getTransactions()) {
       // Accumulate P&L for the rental based on the current transaction.
       rental.cumulatePnL(t);
     }

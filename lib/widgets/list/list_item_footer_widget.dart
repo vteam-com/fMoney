@@ -28,9 +28,9 @@ class MyListItemFooter<T> extends StatelessWidget {
   /// Shared column-width notifier for pixel-aligned layout.
   final ColumnWidthsNotifier columnWidths;
   final FieldDefinitions columns;
-  final Widget? Function(Field<dynamic> field) getColumnFooterWidget;
+  final Widget? Function(AnyField field) getColumnFooterWidget;
   final bool multiSelectionOn;
-  final void Function(Field<dynamic>)? onLongPress;
+  final void Function(AnyField)? onLongPress;
   final void Function(int columnIndex) onTap;
 
   /// Builds the footer using a pixel-aligned layout that matches the body.
@@ -58,7 +58,7 @@ class MyListItemFooter<T> extends StatelessWidget {
                         ratios: columnWidths.value,
                         maxWidth: constraints.maxWidth,
                         buildCell: (int i, double width) {
-                          final Field<dynamic> col = columns[i];
+                          final AnyField col = columns[i];
                           return buildColumnFooterButton(
                             textAlign: col.align,
                             flex: col.columnWidth.index,

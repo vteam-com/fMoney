@@ -73,7 +73,7 @@ void main() {
     final Category orphan = Data().categories.appendNewMoneyObject(
       Category(id: -1, name: 'House:USA:Bills', type: CategoryType.expense),
       fireNotification: false,
-    ) as Category;
+    );
     add(checking, house, -10);
     add(checking, orphan, -5);
 

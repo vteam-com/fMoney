@@ -1,4 +1,3 @@
-import 'package:money/data/models/data_object_model.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -44,16 +43,13 @@ List<LoanPayment> getAccountLoanPayments(Account account, DataAbstract data) {
   // include the manual entries done in the LoanPayments table
   final List<LoanPayment> aggregatedList = data
       .getLoanPayments()
-      .cast<LoanPayment>()
       .where((LoanPayment a) => a.fieldAccountId.value == account.uniqueId)
       .toList();
 
   // include the bank transactions matching the Account Categories for Principal and Interest
-  final List<Transaction> listOfTransactions = data
-      .getTransactionsFlattenSplits(
-        whereClause: (DataObject t) => (t as Transaction).isMatchingAnyOfTheseCategories(categoriesToMatch),
-      )
-      .cast<Transaction>();
+  final List<Transaction> listOfTransactions = data.getTransactionsFlattenSplits(
+    whereClause: (Transaction t) => t.isMatchingAnyOfTheseCategories(categoriesToMatch),
+  );
 
   // Rollup into a single Payment based on Date to match Principal and Interest payment
   final Map<String, _PaymentRollup> payments = <String, _PaymentRollup>{};

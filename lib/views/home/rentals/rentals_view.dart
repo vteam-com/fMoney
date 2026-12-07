@@ -22,7 +22,7 @@ class ViewRentals extends ViewForMoneyObjects {
   State<ViewForMoneyObjects> createState() => _ViewRentalsState();
 }
 
-class _ViewRentalsState extends ViewForMoneyObjectsState {
+class _ViewRentalsState extends ViewForMoneyObjectsState<RentBuilding> {
   _ViewRentalsState() {
     viewId = ViewId.viewRentals;
   }
@@ -71,7 +71,7 @@ class _ViewRentalsState extends ViewForMoneyObjectsState {
 
   @override
   List<DataObject> getSidePanelTransactions() {
-    final RentBuilding? item = getFirstSelectedItem() as RentBuilding?;
+    final RentBuilding? item = getFirstSelectedItem();
     if (item == null) {
       return <DataObject>[];
     }
@@ -80,8 +80,8 @@ class _ViewRentalsState extends ViewForMoneyObjectsState {
 
   /// Shows the building's renters next to its card.
   @override
-  List<Widget> getSidePanelDetailsExtraPanels(DataObject selectedItem) {
-    return <Widget>[buildRenters(context, selectedItem as RentBuilding)];
+  List<Widget> getSidePanelDetailsExtraPanels(RentBuilding selectedItem) {
+    return <Widget>[buildRenters(context, selectedItem)];
   }
 
   /// Builds a renters list for the given building.

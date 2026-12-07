@@ -16,7 +16,7 @@ Account _createAccount() {
   account.fieldName.value = 'Checking';
   account.fieldCurrency.value = 'USD';
   account.fieldOpeningBalance.value.setAmount(100);
-  return Data().accounts.appendNewMoneyObject(account, fireNotification: false) as Account;
+  return Data().accounts.appendNewMoneyObject(account, fireNotification: false);
 }
 
 void main() {

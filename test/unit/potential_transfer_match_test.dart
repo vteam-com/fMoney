@@ -34,13 +34,13 @@ Account _createAccount(AccountType type) {
   account.fieldName.value = type.name;
   account.fieldType.value = type;
   account.isOpen = true;
-  return Data().accounts.appendNewMoneyObject(account, fireNotification: false) as Account;
+  return Data().accounts.appendNewMoneyObject(account, fireNotification: false);
 }
 
 /// Creates and appends a category fixture of [type].
 Category _createCategory(String name, CategoryType type) {
   final Category category = Category(id: -1, name: name, type: type, data: Data());
-  return Data().categories.appendNewMoneyObject(category, fireNotification: false) as Category;
+  return Data().categories.appendNewMoneyObject(category, fireNotification: false);
 }
 
 void main() {

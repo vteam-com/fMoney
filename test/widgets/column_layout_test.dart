@@ -22,13 +22,13 @@ class _Row extends DataObject {
 
 /// Builders that always fall back to the generic field widgets.
 final DataObjectWidgetBuilders _genericBuilders = DataObjectWidgetBuilders(
-  buildFieldWidget: (DataObject _, Field<dynamic> _) => null,
-  buildEditWidget: (DataObject _, Field<dynamic> _, void Function(bool) _) => null,
+  buildFieldWidget: (DataObject _, AnyField _) => null,
+  buildEditWidget: (DataObject _, AnyField _, void Function(bool) _) => null,
   buildSmallScreen: (DataObject _) => const SizedBox(),
 );
 
 /// Returns a text column named and showing [name], optionally [hidden].
-Field<dynamic> _column(String name, {bool hidden = false}) => Field<dynamic>(
+AnyField _column(String name, {bool hidden = false}) => AnyField(
   type: FieldType.text,
   name: name,
   defaultValue: '',
@@ -110,7 +110,7 @@ void main() {
     test('skips hidden columns, sizes cells by ratio and puts a gap between neighbours', () {
       final List<String> built = <String>[];
       buildVisibleColumnCells(
-        fields: <Field<dynamic>>[_column('A'), _column('B', hidden: true), _column('C')],
+        fields: <AnyField>[_column('A'), _column('B', hidden: true), _column('C')],
         ratios: <double>[0.25, 0.75],
         maxWidth: 200 + columnResizeHandleWidth,
         buildCell: (int fieldIndex, double width) {
@@ -128,7 +128,7 @@ void main() {
 
     test('counts gaps from the visible fields, and a column without a ratio gets no width', () {
       final List<Widget> cells = buildVisibleColumnCells(
-        fields: <Field<dynamic>>[_column('A'), _column('B'), _column('C')],
+        fields: <AnyField>[_column('A'), _column('B'), _column('C')],
         ratios: <double>[1],
         maxWidth: 100,
         buildCell: (int _, double width) => SizedBox(width: width),
@@ -188,11 +188,11 @@ void main() {
   ) async {
     final ScrollController scrollController = ScrollController();
 
-    await _pumpBody(tester, <Field<dynamic>>[_column('A'), _column('B'), _column('C')], scrollController);
+    await _pumpBody(tester, <AnyField>[_column('A'), _column('B'), _column('C')], scrollController);
     expect(find.text('B'), findsOneWidget);
     expect(find.byType(ColumnResizeHandle), findsNWidgets(2));
 
-    await _pumpBody(tester, <Field<dynamic>>[_column('A'), _column('B', hidden: true), _column('C')], scrollController);
+    await _pumpBody(tester, <AnyField>[_column('A'), _column('B', hidden: true), _column('C')], scrollController);
     expect(find.text('B'), findsNothing);
     expect(find.text('C'), findsOneWidget);
     expect(find.byType(ColumnResizeHandle), findsOneWidget);

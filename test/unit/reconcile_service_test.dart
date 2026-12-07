@@ -19,7 +19,7 @@ Account _createAccount(String name, {double openingBalance = 0, AccountType type
   account.fieldCurrency.value = 'USD';
   account.fieldType.value = type;
   account.fieldOpeningBalance.value.setAmount(openingBalance);
-  return Data().accounts.appendNewMoneyObject(account, fireNotification: false) as Account;
+  return Data().accounts.appendNewMoneyObject(account, fireNotification: false);
 }
 
 /// Creates and appends a transaction fixture of [amount] with [status] on [date] in [account].

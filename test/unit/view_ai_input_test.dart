@@ -256,7 +256,7 @@ void main() {
       await tester.tap(find.text(caption));
       await tester.pumpAndSettle();
 
-      expect(find.text(AppL10n.tr(AppTranslationKeys.noAccountSelected)), findsOneWidget);
+      expect(find.text(AppL10n.tr(AppTranslationKeys.noAccounts)), findsOneWidget);
     });
   });
 }

@@ -243,9 +243,9 @@ Future<void> _saveToCache(String symbol, List<StockDatePrice> prices) async {
       // update to the last known stock price
 
       security.stashValueBeforeEditing();
-      security.fieldPrice.setValue!(security, latestPrice.price);
-      security.fieldLastPrice.setValue!(security, latestPrice.price);
-      security.fieldPriceDate.setValue!(security, latestPrice.date);
+      security.fieldPrice.setValue(security, latestPrice.price);
+      security.fieldLastPrice.setValue(security, latestPrice.price);
+      security.fieldPriceDate.setValue(security, latestPrice.date);
       Data().notifyMutationChanged(
         mutation: MutationType.changed,
         moneyObject: security,

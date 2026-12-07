@@ -77,7 +77,7 @@ class Data implements DataAbstract {
   late final DataCollections collections;
 
   /// Tables in the required load/recalc order.
-  List<MoneyObjects<dynamic>> get tables => collections.tables;
+  List<MoneyObjects<DataObject>> get tables => collections.tables;
 
   /// 1 Account Aliases
   AccountAliases get accountAliases => collections.accountAliases;
@@ -151,7 +151,7 @@ class Data implements DataAbstract {
 
   /// Clears all existing data from all tables.
   void clearExistingData() {
-    for (final MoneyObjects<dynamic> moneyObjects in tables) {
+    for (final MoneyObjects<DataObject> moneyObjects in tables) {
       moneyObjects.clear();
     }
 
@@ -293,7 +293,7 @@ class Data implements DataAbstract {
 
   /// Breaks the transfer link of [transaction], unlinking a counterpart that still points back at it.
   @override
-  void unlinkTransfer(DataObject transaction) => _transferLinkage.unlinkTransfer(transaction as Transaction);
+  void unlinkTransfer(Transaction transaction) => _transferLinkage.unlinkTransfer(transaction);
 
   /// Returns transfers that reference deleted accounts.
   Set<Transaction> getDanglingTransfers() {
@@ -312,11 +312,11 @@ class Data implements DataAbstract {
   /// counterpart for [transaction].
   @override
   List<Transaction> findPotentialTransferMatches({
-    required DataObject transaction,
+    required Transaction transaction,
     int maxDays = potentialTransferDefaultMaxDays,
     int maxResults = potentialTransferDefaultMaxResults,
   }) => _transferLinkage.findPotentialTransferMatches(
-    transaction: transaction as Transaction,
+    transaction: transaction,
     maxDays: maxDays,
     maxResults: maxResults,
   );
@@ -324,17 +324,16 @@ class Data implements DataAbstract {
   /// Returns true when [transaction] has at least one likely disconnected
   /// counterpart that could be linked as a transfer (cached, O(1) per call).
   @override
-  bool hasPotentialTransferMatch(DataObject transaction) =>
-      _transferLinkage.hasPotentialTransferMatch(transaction as Transaction);
+  bool hasPotentialTransferMatch(Transaction transaction) => _transferLinkage.hasPotentialTransferMatch(transaction);
 
   /// Converts two existing disconnected transactions into one linked transfer pair.
   @override
   bool convertDisconnectedTransactionsToTransfer({
-    required DataObject transaction,
-    required DataObject relatedTransaction,
+    required Transaction transaction,
+    required Transaction relatedTransaction,
   }) => _transferLinkage.convertDisconnectedTransactionsToTransfer(
-    sourceTransaction: transaction as Transaction,
-    targetTransaction: relatedTransaction as Transaction,
+    sourceTransaction: transaction,
+    targetTransaction: relatedTransaction,
   );
 
   /// Ensures transfer linkage exists or updates it for the given transaction.
@@ -399,7 +398,7 @@ class Data implements DataAbstract {
 
   /// Recalculates every table's derived values (balances, totals, cross references) in load order.
   void _recalculateTables() {
-    for (final MoneyObjects<dynamic> moneyObjects in tables) {
+    for (final MoneyObjects<DataObject> moneyObjects in tables) {
       moneyObjects.onAllDataLoaded();
     }
   }
@@ -433,7 +432,7 @@ class Data implements DataAbstract {
     }
 
     /// Moves [field] of [item] from [source] to [target] as a pending edit.
-    void repoint(DataObject item, Field<int> field) {
+    void repoint(DataObject item, Field<DataObject, int> field) {
       if (field.value == source.uniqueId) {
         item.stashValueBeforeEditing();
         field.value = target.uniqueId;
@@ -636,14 +635,13 @@ class Data implements DataAbstract {
   List<int> getCategoryTreeIds(int categoryId) => categories.getTreeIds(categoryId);
 
   @override
-  List<Category> getCategoryAncestors(DataObject category) => categories.ancestorsOf(category as Category);
+  List<Category> getCategoryAncestors(Category category) => categories.ancestorsOf(category);
 
   @override
-  void appendNewCategory(DataObject category) => categories.appendNewMoneyObject(category as Category);
+  void appendNewCategory(Category category) => categories.appendNewMoneyObject(category);
 
   @override
-  List<StockSplit> getStockSplitsForSecurity(DataObject security) =>
-      stockSplits.getStockSplitsForSecurity(security as Security);
+  List<StockSplit> getStockSplitsForSecurity(Security security) => stockSplits.getStockSplitsForSecurity(security);
 
   @override
   List<LoanPayment> getLoanPayments() => loanPayments.iterableList().toList();
@@ -662,21 +660,21 @@ class Data implements DataAbstract {
       transactions.iterableList(includeDeleted: includeDeleted);
 
   @override
-  void appendNewTransaction(DataObject t, {bool fireNotification = true}) =>
-      transactions.appendNewMoneyObject(t as Transaction, fireNotification: fireNotification);
+  void appendNewTransaction(Transaction t, {bool fireNotification = true}) =>
+      transactions.appendNewMoneyObject(t, fireNotification: fireNotification);
 
   @override
   List<Transaction> getTransactionsFlattenSplits({bool Function(Transaction)? whereClause}) =>
       transactions.getListFlattenSplits(whereClause: (Transaction t) => whereClause == null || whereClause(t));
 
   @override
-  void changeCategory(DataObject t, int categoryId) => Transaction.changeCategory(t as Transaction, categoryId);
+  void changeCategory(Transaction t, int categoryId) => Transaction.changeCategory(t, categoryId);
 
   @override
-  void changeCategoryFromCategoryName(DataObject t, String categoryName) {
+  void changeCategoryFromCategoryName(Transaction t, String categoryName) {
     final int categoryId = getCategoryIdFromName(categoryName) ?? -1;
     if (categoryId != -1) {
-      Transaction.changeCategory(t as Transaction, categoryId);
+      Transaction.changeCategory(t, categoryId);
     }
   }
 

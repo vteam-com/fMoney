@@ -1,4 +1,3 @@
-import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/json_helper.dart';
@@ -33,36 +32,36 @@ class RentUnit extends DataObject {
 
   /// Building Id
   /// 1|Building|INT|1||0
-  FieldInt fieldBuilding = FieldInt(
+  FieldInt<RentUnit> fieldBuilding = FieldInt<RentUnit>(
     serializeName: SharedDomainStrings.domainString026,
-    getValueForSerialization: (DataInterface instance) => (instance as RentUnit).fieldBuilding.value,
+    getValueForSerialization: (RentUnit instance) => instance.fieldBuilding.value,
   );
 
   /// Id
   /// 0|Id|INT|0||1
-  FieldId fieldId = FieldId(
-    getValueForSerialization: (DataInterface instance) => instance.uniqueId,
+  FieldId<RentUnit> fieldId = FieldId<RentUnit>(
+    getValueForSerialization: (RentUnit instance) => instance.uniqueId,
   );
 
   /// 2
   /// 2|Name|nvarchar(255)|1||0
-  FieldString fieldName = FieldString(
+  FieldString<RentUnit> fieldName = FieldString<RentUnit>(
     serializeName: SharedDomainStrings.domainString088,
-    getValueForSerialization: (DataInterface instance) => (instance as RentUnit).fieldName.value,
+    getValueForSerialization: (RentUnit instance) => instance.fieldName.value,
   );
 
   /// 4
   /// 4|Note|nvarchar(255)|0||0
-  FieldString fieldNote = FieldString(
+  FieldString<RentUnit> fieldNote = FieldString<RentUnit>(
     serializeName: SharedDomainStrings.domainString091,
-    getValueForSerialization: (DataInterface instance) => (instance as RentUnit).fieldNote.value,
+    getValueForSerialization: (RentUnit instance) => instance.fieldNote.value,
   );
 
   /// 3
   /// 3|Renter|nvarchar(255)|0||0
-  FieldString fieldRenter = FieldString(
+  FieldString<RentUnit> fieldRenter = FieldString<RentUnit>(
     serializeName: SharedDomainStrings.domainString119,
-    getValueForSerialization: (DataInterface instance) => (instance as RentUnit).fieldRenter.value,
+    getValueForSerialization: (RentUnit instance) => instance.fieldRenter.value,
   );
 
   // Fields for this instance

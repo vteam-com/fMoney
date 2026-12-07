@@ -2,7 +2,6 @@ import 'dart:ui' show TextAlign;
 
 import 'package:money/data/models/account_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
-import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
@@ -64,19 +63,19 @@ class Account extends DataObject {
 
   // Account ID
   // 1|AccountId|nchar(20)|0||0
-  FieldString fieldAccountId = FieldString(
+  FieldString<Account> fieldAccountId = FieldString<Account>(
     name: 'Account ID',
     serializeName: SharedDomainStrings.domainString013,
-    getValueForDisplay: (DataInterface instance) => (instance as Account).fieldAccountId.value,
-    setValue: (DataInterface instance, dynamic value) => (instance as Account).fieldAccountId.value = value as String,
+    getValueForDisplay: (Account instance) => instance.fieldAccountId.value,
+    setValue: (Account instance, dynamic value) => instance.fieldAccountId.value = value as String,
   );
 
   /// Balance in Native currency
-  FieldMoney fieldBalanceNative = FieldMoney(
+  FieldMoney<Account> fieldBalanceNative = FieldMoney<Account>(
     name: 'BalanceN',
     footer: FooterType.range,
-    getValueForDisplay: (DataInterface instance) {
-      final Account accountInstance = instance as Account;
+    getValueForDisplay: (Account instance) {
+      final Account accountInstance = instance;
       return AmountModel(
         amount: accountInstance.balance,
         iso4217: accountInstance.getAccountCurrencyAsText(),
@@ -85,12 +84,12 @@ class Account extends DataObject {
   );
 
   /// Balance Normalized use in the List view
-  FieldMoney fieldBalanceNormalized = FieldMoney(
+  FieldMoney<Account> fieldBalanceNormalized = FieldMoney<Account>(
     name: 'Balance(USD)',
     footer: FooterType.range,
     useAsDetailPanels: defaultCallbackValueFalse,
-    getValueForDisplay: (DataInterface instance) {
-      final Account accountInstance = instance as Account;
+    getValueForDisplay: (Account instance) {
+      final Account accountInstance = instance;
       return AmountModel(
         amount: accountInstance.toNormalized(accountInstance.balance),
         iso4217: Constants.defaultCurrency,
@@ -100,88 +99,88 @@ class Account extends DataObject {
 
   /// categoryIdForInterest
   /// 16|CategoryIdForInterest|INT|0||0
-  FieldInt fieldCategoryIdForInterest = FieldInt(
+  FieldInt<Account> fieldCategoryIdForInterest = FieldInt<Account>(
     name: 'Category for Interest',
     serializeName: SharedDomainStrings.domainString036,
     type: FieldType.text,
     defaultValue: 0,
-    useAsDetailPanels: (DataInterface instance) => (instance as Account).fieldType.value == AccountType.loan,
-    getValueForDisplay: (DataInterface instance) => DataObject.getCategoryName(
-      (instance as Account).fieldCategoryIdForInterest.value,
+    useAsDetailPanels: (Account instance) => instance.fieldType.value == AccountType.loan,
+    getValueForDisplay: (Account instance) => DataObject.getCategoryName(
+      instance.fieldCategoryIdForInterest.value,
     ),
-    getValueForSerialization: (DataInterface instance) => (instance as Account).fieldCategoryIdForInterest.value,
+    getValueForSerialization: (Account instance) => instance.fieldCategoryIdForInterest.value,
   );
 
   /// categoryIdForPrincipal
   /// 15 | CategoryIdForPrincipal|INT|0||0
-  FieldInt fieldCategoryIdForPrincipal = FieldInt(
+  FieldInt<Account> fieldCategoryIdForPrincipal = FieldInt<Account>(
     name: 'Category for Principal',
     serializeName: SharedDomainStrings.domainString037,
     type: FieldType.text,
     defaultValue: 0,
-    useAsDetailPanels: (DataInterface instance) => (instance as Account).fieldType.value == AccountType.loan,
-    getValueForDisplay: (DataInterface instance) => DataObject.getCategoryName(
-      (instance as Account).fieldCategoryIdForPrincipal.value,
+    useAsDetailPanels: (Account instance) => instance.fieldType.value == AccountType.loan,
+    getValueForDisplay: (Account instance) => DataObject.getCategoryName(
+      instance.fieldCategoryIdForPrincipal.value,
     ),
-    getValueForSerialization: (DataInterface instance) => (instance as Account).fieldCategoryIdForPrincipal.value,
+    getValueForSerialization: (Account instance) => instance.fieldCategoryIdForPrincipal.value,
   );
 
   // ------------------------------------------------
   // Properties that are not persisted
 
   /// Transaction Count
-  FieldInt fieldCount = FieldInt(
+  FieldInt<Account> fieldCount = FieldInt<Account>(
     name: SharedDomainStrings.domainString143,
     columnWidth: ColumnWidth.tiny,
     useAsDetailPanels: defaultCallbackValueFalse,
-    getValueForDisplay: (DataInterface instance) => (instance as Account).fieldCount.value,
+    getValueForDisplay: (Account instance) => instance.fieldCount.value,
   );
 
   /// Currency
   /// 7|Currency|nchar(3)|0||0
-  FieldString fieldCurrency = FieldString(
+  FieldString<Account> fieldCurrency = FieldString<Account>(
     serializeName: SharedDomainStrings.domainString042,
     align: TextAlign.center,
     columnWidth: ColumnWidth.tiny,
     type: FieldType.widget,
-    getValueForDisplay: (DataInterface instance) => (instance as Account).getAccountCurrencyAsText(),
-    getValueForReading: (DataInterface instance) => (instance as Account).getAccountCurrencyAsText(),
+    getValueForDisplay: (Account instance) => instance.getAccountCurrencyAsText(),
+    getValueForReading: (Account instance) => instance.getAccountCurrencyAsText(),
     // save what was stored: a blank currency means "the default" and must stay blank
-    getValueForSerialization: (DataInterface instance) => (instance as Account).fieldCurrency.value,
-    setValue: (DataInterface instance, dynamic value) => (instance as Account).fieldCurrency.value = value as String,
+    getValueForSerialization: (Account instance) => instance.fieldCurrency.value,
+    setValue: (Account instance, dynamic value) => instance.fieldCurrency.value = value as String,
     sort: sortOnString<Account>((Account a) => a.getAccountCurrencyAsText()),
   );
 
   // Description
   // 4|Description|nvarchar(255)|0||0
-  FieldString fieldDescription = FieldString(
+  FieldString<Account> fieldDescription = FieldString<Account>(
     serializeName: SharedDomainStrings.domainString046,
-    setValue: (DataInterface instance, dynamic value) => (instance as Account).fieldDescription.value = value as String,
-    getValueForDisplay: (DataInterface instance) => (instance as Account).fieldDescription.value,
+    setValue: (Account instance, dynamic value) => instance.fieldDescription.value = value as String,
+    getValueForDisplay: (Account instance) => instance.fieldDescription.value,
   );
 
   /// Flags
   /// 13|Flags|INT|0||0
-  FieldInt fieldFlags = FieldInt(
+  FieldInt<Account> fieldFlags = FieldInt<Account>(
     serializeName: SharedDomainStrings.domainString055,
     useAsDetailPanels: defaultCallbackValueFalse,
-    getValueForDisplay: (DataInterface instance) => (instance as Account).fieldFlags.value,
+    getValueForDisplay: (Account instance) => instance.fieldFlags.value,
   );
 
   // Id
   // 0|Id|INT|0||1
-  FieldId fieldId = FieldId(
-    getValueForSerialization: (DataInterface instance) => (instance as Account).uniqueId,
+  FieldId<Account> fieldId = FieldId<Account>(
+    getValueForSerialization: (Account instance) => instance.uniqueId,
   );
 
-  Field<bool> fieldIsAccountOpen = Field<bool>(
+  Field<Account, bool> fieldIsAccountOpen = Field<Account, bool>(
     name: 'Account is open',
     defaultValue: false,
     useAsDetailPanels: defaultCallbackValueTrue,
     type: FieldType.toggle,
-    getValueForDisplay: (DataInterface instance) => !(instance as Account).isClosed(),
-    setValue: (DataInterface instance, dynamic value) {
-      (instance as Account).isOpen = value as bool;
+    getValueForDisplay: (Account instance) => !instance.isClosed(),
+    setValue: (Account instance, dynamic value) {
+      instance.isOpen = value as bool;
       DataObject.onMutationChanged?.call(
         mutation: MutationType.changed,
         moneyObject: instance,
@@ -191,103 +190,101 @@ class Account extends DataObject {
 
   /// Last Balance date
   /// 14|LastBalance|datetime|0||0
-  FieldDate fieldLastBalance = FieldDate(
+  FieldDate<Account> fieldLastBalance = FieldDate<Account>(
     serializeName: SharedDomainStrings.domainString078,
-    getValueForDisplay: (DataInterface instance) => dateToIso8601OrDefaultString(
-      (instance as Account).fieldLastBalance.value,
+    getValueForDisplay: (Account instance) => dateToIso8601OrDefaultString(
+      instance.fieldLastBalance.value,
     ),
-    getValueForSerialization: (DataInterface instance) =>
-        dateToSqliteFormat((instance as Account).fieldLastBalance.value),
+    getValueForSerialization: (Account instance) => dateToSqliteFormat(instance.fieldLastBalance.value),
   );
 
   /// LastSync Date & Time
   /// 11|LastSync|datetime|0||0
-  FieldDate fieldLastSync = FieldDate(
+  FieldDate<Account> fieldLastSync = FieldDate<Account>(
     serializeName: SharedDomainStrings.domainString081,
-    getValueForDisplay: (DataInterface instance) => (instance as Account).fieldLastSync.value,
-    getValueForSerialization: (DataInterface instance) => dateToSqliteFormat((instance as Account).fieldLastSync.value),
+    getValueForDisplay: (Account instance) => instance.fieldLastSync.value,
+    getValueForSerialization: (Account instance) => dateToSqliteFormat(instance.fieldLastSync.value),
   );
 
   // Name
   // 3|Name|nvarchar(80)|1||0
-  FieldString fieldName = FieldString(
+  FieldString<Account> fieldName = FieldString<Account>(
     serializeName: SharedDomainStrings.domainString088,
     columnWidth: ColumnWidth.large,
     type: FieldType.widget,
-    getValueForDisplay: (DataInterface instance) => (instance as Account).fieldName.value,
-    getValueForSerialization: (DataInterface instance) => (instance as Account).fieldName.value,
-    setValue: (DataInterface instance, dynamic value) => (instance as Account).fieldName.value = value as String,
+    getValueForDisplay: (Account instance) => instance.fieldName.value,
+    getValueForSerialization: (Account instance) => instance.fieldName.value,
+    setValue: (Account instance, dynamic value) => instance.fieldName.value = value as String,
     sort: sortOnString<Account>((Account a) => a.fieldName.value),
   );
 
   // OFX Account Id
   // 2|OfxAccountId|nvarchar(50)|0||0
-  FieldString fieldOfxAccountId = FieldString(
+  FieldString<Account> fieldOfxAccountId = FieldString<Account>(
     serializeName: SharedDomainStrings.domainString095,
-    getValueForDisplay: (DataInterface instance) => (instance as Account).fieldOfxAccountId.value,
-    setValue: (DataInterface instance, dynamic value) =>
-        (instance as Account).fieldOfxAccountId.value = value as String,
+    getValueForDisplay: (Account instance) => instance.fieldOfxAccountId.value,
+    setValue: (Account instance, dynamic value) => instance.fieldOfxAccountId.value = value as String,
   );
 
   /// OnlineAccount
   /// 8|OnlineAccount|INT|0||0
-  FieldInt fieldOnlineAccount = FieldInt(
+  FieldInt<Account> fieldOnlineAccount = FieldInt<Account>(
     serializeName: SharedDomainStrings.domainString098,
-    getValueForSerialization: (DataInterface instance) => (instance as Account).fieldOnlineAccount.value,
+    getValueForSerialization: (Account instance) => instance.fieldOnlineAccount.value,
   );
 
   // 6 Open Balance
   // 6|OpeningBalance|money|0||0
-  FieldMoney fieldOpeningBalance = FieldMoney(
+  FieldMoney<Account> fieldOpeningBalance = FieldMoney<Account>(
     name: 'Opening Balance',
     serializeName: SharedDomainStrings.domainString099,
-    getValueForDisplay: (DataInterface instance) => (instance as Account).fieldOpeningBalance.value,
-    getValueForSerialization: (DataInterface instance) => (instance as Account).fieldOpeningBalance.value.asDouble(),
+    getValueForDisplay: (Account instance) => instance.fieldOpeningBalance.value,
+    getValueForSerialization: (Account instance) => instance.fieldOpeningBalance.value.asDouble(),
   );
 
   /// ReconcileWarning
   /// 10|ReconcileWarning|INT|0||0
-  FieldInt fieldReconcileWarning = FieldInt(
+  FieldInt<Account> fieldReconcileWarning = FieldInt<Account>(
     serializeName: SharedDomainStrings.domainString115,
     useAsDetailPanels: defaultCallbackValueFalse,
-    getValueForSerialization: (DataInterface instance) => (instance as Account).fieldReconcileWarning.value,
+    getValueForSerialization: (Account instance) => instance.fieldReconcileWarning.value,
   );
 
-  FieldMoney fieldStockHoldingEstimation = FieldMoney(
+  FieldMoney<Account> fieldStockHoldingEstimation = FieldMoney<Account>(
     name: 'StockValue',
-    getValueForDisplay: (DataInterface instance) => (instance as Account).fieldStockHoldingEstimation.value,
+    getValueForDisplay: (Account instance) => instance.fieldStockHoldingEstimation.value,
   );
 
   /// SyncGuid
   /// 12|SyncGuid|uniqueidentifier|0||0
-  FieldString fieldSyncGuid = FieldString(
+  FieldString<Account> fieldSyncGuid = FieldString<Account>(
     serializeName: SharedDomainStrings.domainString132,
     useAsDetailPanels: defaultCallbackValueFalse,
-    getValueForSerialization: (DataInterface instance) =>
+    getValueForSerialization: (Account instance) =>
         // this field can not be blank, it needs to be a valid GUID or Null
-        (instance as Account).fieldSyncGuid.value.isEmpty ? null : instance.fieldSyncGuid.value,
+        instance.fieldSyncGuid.value.isEmpty ? null : instance.fieldSyncGuid.value,
   );
 
   // Type of account
   // 5|Type|INT|1||0
-  Field<AccountType> fieldType = Field<AccountType>(
+  Field<Account, AccountType> fieldType = Field<Account, AccountType>(
     type: FieldType.text,
     align: TextAlign.center,
     columnWidth: ColumnWidth.small,
     serializeName: SharedDomainStrings.domainString146,
     defaultValue: AccountType.checking,
-    getValueForDisplay: (DataInterface instance) => getTypeAsText((instance as Account).fieldType.value),
-    getValueForSerialization: (DataInterface instance) => (instance as Account).fieldType.value.index,
-    setValue: (DataInterface instance, dynamic value) {
-      (instance as Account).fieldType.value = AccountType.values[value as int];
+    getValueForDisplay: (Account instance) => getTypeAsText(instance.fieldType.value),
+    getValueForSerialization: (Account instance) => instance.fieldType.value.index,
+    setValue: (Account instance, dynamic value) {
+      instance.fieldType.value = AccountType.values[value as int];
     },
   );
 
-  FieldDate fieldUpdatedOn = FieldDate(
+  FieldDate<Account> fieldUpdatedOn = FieldDate<Account>(
     name: 'Updated',
     columnWidth: ColumnWidth.tiny,
-    getValueForDisplay: (DataInterface instance) {
-      if ((instance as Account).fieldLastSync.value == null) {
+    getValueForDisplay: (Account instance) {
+      if (instance.fieldLastSync.value == null) {
         return instance.fieldUpdatedOn.value;
       }
       return newestDate(
@@ -299,9 +296,9 @@ class Account extends DataObject {
 
   /// WebSite
   /// 9|WebSite|nvarchar(512)|0||0
-  FieldString fieldWebSite = FieldString(
+  FieldString<Account> fieldWebSite = FieldString<Account>(
     serializeName: SharedDomainStrings.domainString152,
-    getValueForDisplay: (DataInterface instance) => (instance as Account).fieldWebSite.value,
+    getValueForDisplay: (Account instance) => instance.fieldWebSite.value,
   );
 
   Map</*year */ int, /*balance*/ double> maxBalancePerYears = <int, double>{};

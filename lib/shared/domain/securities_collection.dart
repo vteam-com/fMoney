@@ -8,7 +8,6 @@ import 'package:money/shared/domain/investment_entity.dart';
 import 'package:money/shared/domain/investments_collection.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
 import 'package:money/shared/domain/security_entity.dart';
-import 'package:money/shared/domain/stock_split_entity.dart';
 
 // Exports
 export 'package:money/shared/domain/security_entity.dart';
@@ -29,16 +28,13 @@ class Securities extends MoneyObjects<Security> with NamedMoneyObjects<Security>
   @override
   void onAllDataLoaded() {
     for (final Security security in iterableList()) {
-      security.splitsHistory = data
-          .getStockSplitsForSecurity(
-            security,
-          )
-          .cast<StockSplit>();
+      security.splitsHistory = data.getStockSplitsForSecurity(
+        security,
+      );
 
       // Retrieves associated investments and updates various fields.
       final List<Investment> list = data
           .getInvestments()
-          .cast<Investment>()
           .where((Investment item) => item.fieldSecurity.value == security.uniqueId)
           .toList();
       security.fieldNumberOfTrades.value = list.length;

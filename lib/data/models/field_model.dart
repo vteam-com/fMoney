@@ -10,7 +10,6 @@ import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/date_helper.dart';
-import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 
 /// Default callback that returns an empty string.
@@ -22,6 +21,12 @@ bool defaultCallbackValueTrue(DataInterface _) => true;
 /// Default callback that always returns false.
 bool defaultCallbackValueFalse(DataInterface _) => false;
 
+/// A field of any owner and value type, as lists of column definitions hold them.
+///
+/// Its callbacks are reached through methods, which check the owner type of their argument, so a field
+/// read through this type still only runs on rows of the entity that declared it.
+typedef AnyField = Field<DataInterface, dynamic>;
+
 /// A generic class representing a field in a data model.
 ///
 /// This class is designed to be flexible and can handle various types of fields
@@ -29,7 +34,8 @@ bool defaultCallbackValueFalse(DataInterface _) => false;
 /// properties and methods for managing field values, display, serialization,
 /// and UI representation.
 ///
-/// Type parameter:
+/// Type parameters:
+/// - O: The entity that owns the field; its callbacks receive that entity, typed.
 /// - T: The type of the field's value.
 ///
 /// Key features:
@@ -39,7 +45,7 @@ bool defaultCallbackValueFalse(DataInterface _) => false;
 /// - Support for footer calculations in list views.
 /// - Flexible value getting and setting mechanisms.
 
-class Field<T> {
+class Field<O extends DataInterface, T> {
   Field({
     // Value related
     required T defaultValue,
@@ -47,18 +53,17 @@ class Field<T> {
     this.serializeName = '',
     this.type = FieldType.text,
     this.align = TextAlign.left,
-    this.useAsDetailPanels = defaultCallbackValueTrue,
+    this._useAsDetailPanels = defaultCallbackValueTrue,
     this.columnWidth = ColumnWidth.normal,
     this.footer = FooterType.none,
     this.fixedFont = false,
-    this.getValue = defaultCallbackValue,
-    this.getValueForDisplay = defaultCallbackValue,
-    // ignore: avoid_init_to_null
-    this.getValueForReading = null,
-    this.getValueForSerialization = defaultCallbackValue,
-    this.getJumpBarText,
-    this.setValue,
-    this.sort,
+    this._getValue = defaultCallbackValue,
+    this._getValueForDisplay = defaultCallbackValue,
+    this._getValueForReading,
+    this._getValueForSerialization = defaultCallbackValue,
+    this._getJumpBarText,
+    this._setValue,
+    this._sort,
   }) {
     ///----------------------------------------------
     /// default value for this field
@@ -72,7 +77,7 @@ class Field<T> {
 
     ///----------------------------------------------
     /// How to get the value of this field
-    if (getValueForDisplay == defaultCallbackValue) {
+    if (_getValueForDisplay == defaultCallbackValue) {
       final dynamic Function(dynamic)? defaultDisplay = type.defaultDisplayConverter;
       if (defaultDisplay == null) {
         AppLogger.warning(
@@ -81,39 +86,44 @@ class Field<T> {
           message: 'Unmatched FieldType: $type',
         );
       } else {
-        getValueForDisplay = (DataInterface _) => defaultDisplay(value);
+        _getValueForDisplay = (O _) => defaultDisplay(value);
         _displaysOwnValue = true;
       }
     }
 
     ///----------------------------------------------
     /// How to serialize this field
-    if (getValueForSerialization == defaultCallbackValue) {
+    if (_getValueForSerialization == defaultCallbackValue) {
       // if there's no override function
       // apply the same data value to serial
-      getValueForSerialization = getValueForDisplay;
+      _getValueForSerialization = _getValueForDisplay;
       _serializesDisplayValue = true;
     }
 
     ///----------------------------------------------
     /// How to Sort on this field
-    if (sort == null) {
+    if (_sort == null) {
       // if no override on sorting fallback to type sorting
       final FieldType sortType = type;
-      sort = (DataInterface a, DataInterface b, bool ascending) =>
+      _sort = (O a, O b, bool ascending) =>
           sortType.compareDisplayValues(getValueForDisplay(a), getValueForDisplay(b), ascending);
     }
   }
 
-  /// override the value edited
-  dynamic Function(DataInterface, dynamic)? setValue;
+  /// Applies an edited value to its owner; null when the field is read-only.
+  final dynamic Function(O, dynamic)? _setValue;
 
-  /// Only need for FieldType.widget
-  dynamic Function(DataInterface)? getValueForReading;
+  /// Returns the text a person reads for a [FieldType.widget] field; null uses the serialized value.
+  final dynamic Function(O)? _getValueForReading;
 
-  /// Returns text a person can read for [instance]: [getValueForReading] when set, else the serialized value.
-  String getReadableValue(DataInterface instance) =>
-      (getValueForReading ?? getValueForSerialization)(instance).toString();
+  /// Returns text a person can read for [instance]: the reading callback when set, else the serialized value.
+  String getReadableValue(O instance) => (_getValueForReading ?? _getValueForSerialization)(instance).toString();
+
+  /// True when the field accepts edits through [setValue].
+  bool get canSetValue => _setValue != null;
+
+  /// Applies [newValue] to [instance]; does nothing when the field is read-only, see [canSetValue].
+  void setValue(O instance, dynamic newValue) => _setValue?.call(instance, newValue);
 
   TextAlign align;
   ColumnWidth columnWidth;
@@ -121,37 +131,63 @@ class Field<T> {
   // indicate how to handle the column footer
   FooterType footer;
 
-  /// Get the value
-  dynamic Function(DataInterface) getValue;
+  /// Returns the raw value of the field for an instance, used by footers that need more than the display value.
+  final dynamic Function(O) _getValue;
 
-  /// Get the value of the instance
-  dynamic Function(DataInterface) getValueForDisplay;
+  /// Returns the value shown for an instance.
+  dynamic Function(O) _getValueForDisplay;
 
-  /// Get the value for storing the instance
-  dynamic Function(DataInterface) getValueForSerialization;
+  /// Returns the value stored for an instance.
+  dynamic Function(O) _getValueForSerialization;
 
   /// Returns the text whose initial letter files a row under the list jump bar.
   ///
-  /// Set it on non-text columns sorted by a name, returning the text [sort] compares;
+  /// Set it on non-text columns sorted by a name, returning the text [compare] compares;
   /// when null, text columns use their display value and other columns get no jump bar.
-  String Function(DataInterface)? getJumpBarText;
+  final String Function(O)? _getJumpBarText;
+
+  /// Returns the raw value of this field for [instance].
+  dynamic getValue(O instance) => _getValue(instance);
+
+  /// Returns the value shown for [instance].
+  dynamic getValueForDisplay(O instance) => _getValueForDisplay(instance);
+
+  /// Returns the value stored for [instance].
+  dynamic getValueForSerialization(O instance) => _getValueForSerialization(instance);
+
+  /// True when the field stores a value of its own: false for a widget field declared without callbacks.
+  bool get hasValueForSerialization => _getValueForSerialization != defaultCallbackValue;
+
+  /// True when the field files rows under the jump bar by its own text, see [getJumpBarText].
+  bool get hasJumpBarText => _getJumpBarText != null;
+
+  /// Returns the jump bar text of [row], or null when the field declares none, see [hasJumpBarText].
+  String? getJumpBarText(O row) => _getJumpBarText?.call(row);
 
   // Static properties
   String name;
 
   String serializeName;
   FieldType type;
-  // This properties are evaluated against the instance of the object
-  bool Function(DataInterface) useAsDetailPanels;
 
-  int Function(DataInterface, DataInterface, bool)? sort;
+  /// Returns whether the field shows in the detail panel of an instance.
+  final bool Function(O) _useAsDetailPanels;
+
+  /// Compares two instances for sorting on this field; set by the constructor when not given.
+  int Function(O, O, bool)? _sort;
+
+  /// Returns whether the field shows in the detail panel of [instance].
+  bool useAsDetailPanels(O instance) => _useAsDetailPanels(instance);
+
+  /// Compares [a] and [b] on this field, in [ascending] order or the reverse.
+  int compare(O a, O b, bool ascending) => _sort!(a, b, ascending);
 
   late T _value;
 
-  /// True when [getValueForDisplay] is the default callback, which reads this field's own [value].
+  /// True when the display callback is the default one, which reads this field's own [value].
   bool _displaysOwnValue = false;
 
-  /// True when [getValueForSerialization] is the default callback, which reuses [getValueForDisplay].
+  /// True when the serialization callback is the default one, which reuses the display callback.
   bool _serializesDisplayValue = false;
 
   /// Makes the default display and serialization callbacks read the matching field of each row.
@@ -159,13 +195,13 @@ class Field<T> {
   /// Field definitions come from one template instance and are shared by every row, so a
   /// field declared without callbacks would otherwise show and save the template's value.
   /// [fieldOf] returns, for a row, the field that this definition describes.
-  void bindToRows(Field<dynamic> Function(DataInterface row) fieldOf) {
+  void bindToRows(Field<O, dynamic> Function(O row) fieldOf) {
     final dynamic Function(dynamic)? defaultDisplay = type.defaultDisplayConverter;
     if (_displaysOwnValue && defaultDisplay != null) {
-      getValueForDisplay = (DataInterface row) => defaultDisplay(fieldOf(row).value);
+      _getValueForDisplay = (O row) => defaultDisplay(fieldOf(row).value);
     }
     if (_serializesDisplayValue) {
-      getValueForSerialization = getValueForDisplay;
+      _getValueForSerialization = _getValueForDisplay;
     }
   }
 
@@ -181,7 +217,7 @@ class Field<T> {
   }
 
   /// Returns true when [other] was declared with the same name and serialize name as this field.
-  bool isSameDefinition(Field<dynamic> other) => name == other.name && serializeName == other.serializeName;
+  bool isSameDefinition(AnyField other) => name == other.name && serializeName == other.serializeName;
 
   /// Returns a string representation for [value] based on this field's type.
   String getString(dynamic value) => type.formatValue(value);
@@ -199,7 +235,7 @@ class Field<T> {
 }
 
 /// Represents field date.
-class FieldDate extends Field<DateTime?> {
+class FieldDate<O extends DataInterface> extends Field<O, DateTime?> {
   FieldDate({
     super.name,
     super.serializeName,
@@ -218,7 +254,7 @@ class FieldDate extends Field<DateTime?> {
 }
 
 /// Represents field double.
-class FieldDouble extends Field<double> {
+class FieldDouble<O extends DataInterface> extends Field<O, double> {
   FieldDouble({
     super.name,
     super.serializeName,
@@ -231,7 +267,7 @@ class FieldDouble extends Field<double> {
 }
 
 /// Represents field percentage.
-class FieldPercentage extends Field<double> {
+class FieldPercentage<O extends DataInterface> extends Field<O, double> {
   FieldPercentage({
     super.name,
     super.serializeName,
@@ -248,7 +284,7 @@ class FieldPercentage extends Field<double> {
 }
 
 /// Represents field id.
-class FieldId extends Field<int> {
+class FieldId<O extends DataInterface> extends Field<O, int> {
   FieldId({super.getValueForDisplay, super.getValueForSerialization})
     : super(
         serializeName: SharedStrings.fieldId,
@@ -259,7 +295,7 @@ class FieldId extends Field<int> {
 }
 
 /// Represents field int.
-class FieldInt extends Field<int> {
+class FieldInt<O extends DataInterface> extends Field<O, int> {
   FieldInt({
     super.name,
     super.serializeName,
@@ -279,7 +315,7 @@ class FieldInt extends Field<int> {
 }
 
 /// Represents field money.
-class FieldMoney extends Field<AmountModel> {
+class FieldMoney<O extends DataInterface> extends Field<O, AmountModel> {
   FieldMoney({
     super.name,
     super.serializeName,
@@ -301,7 +337,7 @@ class FieldMoney extends Field<AmountModel> {
 }
 
 /// Represents field quantity.
-class FieldQuantity extends Field<double> {
+class FieldQuantity<O extends DataInterface> extends Field<O, double> {
   FieldQuantity({
     super.name,
     super.serializeName,
@@ -319,7 +355,7 @@ class FieldQuantity extends Field<double> {
 }
 
 /// Represents field string.
-class FieldString extends Field<String> {
+class FieldString<O extends DataInterface> extends Field<O, String> {
   FieldString({
     super.name,
     super.serializeName,
@@ -334,22 +370,7 @@ class FieldString extends Field<String> {
     super.type = FieldType.text,
     super.footer = FooterType.count,
     super.sort,
-  }) : super(defaultValue: '') {
-    if (sort == null) {
-      super.sort =
-          (
-            DataInterface a,
-            DataInterface b,
-            bool ascending,
-          ) {
-            return sortByString(
-              getValueForDisplay(a),
-              getValueForDisplay(b),
-              ascending,
-            );
-          };
-    }
-  }
+  }) : super(defaultValue: '');
 }
 
 /// Represents fields.
@@ -359,7 +380,7 @@ class Fields<T> {
     assert(T != dynamic, SharedStrings.errorTypeTCannotBeDynamic);
   }
 
-  final FieldDefinitions definitions = <Field<dynamic>>[];
+  final FieldDefinitions definitions = <AnyField>[];
 
   /// Returns true if [objectInstance] matches free-text and/or column filters.
   bool applyFilters(
@@ -390,8 +411,8 @@ class Fields<T> {
   }
 
   /// Returns the field definition with the given [name].
-  Field<dynamic> getFieldByName(String name) {
-    return definitions.firstWhere((Field<dynamic> field) => field.name == name);
+  AnyField getFieldByName(String name) {
+    return definitions.firstWhere((AnyField field) => field.name == name);
   }
 
   /// Returns true if this field definition list has no entries.
@@ -404,8 +425,8 @@ class Fields<T> {
   ) {
     for (final FieldFilter filter in filterByFieldsValue.list) {
       // A filter saved for a column that no longer exists (renamed or removed) is ignored.
-      final Field<dynamic>? fieldDefinition = definitions.firstWhereOrNull(
-        (Field<dynamic> field) => field.name == filter.fieldName,
+      final AnyField? fieldDefinition = definitions.firstWhereOrNull(
+        (AnyField field) => field.name == filter.fieldName,
       );
       if (fieldDefinition == null) {
         continue;
@@ -439,7 +460,7 @@ class Fields<T> {
     DataInterface objectInstance,
     String filterBytFreeStyleLowerCaseText,
   ) {
-    for (final Field<dynamic> fieldDefinition in definitions) {
+    for (final AnyField fieldDefinition in definitions) {
       final String fieldValueAsString = _getFieldValueAsStringForFiltering(
         objectInstance,
         fieldDefinition,
@@ -453,16 +474,16 @@ class Fields<T> {
   }
 
   /// Replaces current definitions with [list].
-  void setDefinitions(List<Field<dynamic>> list) {
+  void setDefinitions(List<AnyField> list) {
     definitions.clear();
-    for (Field<dynamic> object in list) {
+    for (AnyField object in list) {
       definitions.add(object);
     }
   }
 
   DateTime _getFieldValueAsDate(
     DataInterface objectInstance,
-    Field<dynamic> fieldDefinition,
+    AnyField fieldDefinition,
   ) {
     final dynamic fieldValue = fieldDefinition.getValueForDisplay(
       objectInstance,
@@ -482,7 +503,7 @@ class Fields<T> {
   /// @return The string representation of the field value, suitable for filtering.
   String _getFieldValueAsStringForFiltering(
     DataInterface objectInstance,
-    Field<dynamic> fieldDefinition,
+    AnyField fieldDefinition,
   ) {
     switch (fieldDefinition.type) {
       case FieldType.widget:
@@ -525,7 +546,7 @@ class Fields<T> {
 /// This is the base class for all field types.
 /// It defines common properties and methods that are shared across different field types.
 
-typedef FieldDefinitions = List<Field<dynamic>>;
+typedef FieldDefinitions = List<AnyField>;
 
 /// This enum defines the different column widths that can be used for displaying fields in a table or grid layout.
 enum ColumnWidth {
@@ -548,11 +569,11 @@ enum FooterType {
 }
 
 /// Returns the field definition that matches [nameToFind] by name or serialize name.
-Field<dynamic>? getFieldDefinitionByName(
+AnyField? getFieldDefinitionByName(
   FieldDefinitions fields,
   String nameToFind,
 ) {
-  for (final Field<dynamic> f in fields) {
+  for (final AnyField f in fields) {
     if (f.name == nameToFind) {
       return f;
     }

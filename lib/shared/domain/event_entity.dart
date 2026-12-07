@@ -1,7 +1,6 @@
 // ignore_for_file: unnecessary_this
 import 'dart:ui' show TextAlign;
 
-import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
@@ -10,7 +9,7 @@ import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
-import 'package:money/shared/domain/data_abstract_interface.dart';
+import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
 
 /// Represents event.
@@ -54,7 +53,7 @@ class Event extends DataObject {
   }
 
   /// Constructor from a SQLite row
-  factory Event.fromJson(MyJson row, DataAbstract data) {
+  factory Event.fromJson(MyJson row, CategoryData data) {
     return Event(
       id: row.getInt(SharedDomainStrings.domainString057, -1),
       name: row.getString(SharedDomainStrings.domainString088),
@@ -68,74 +67,74 @@ class Event extends DataObject {
   }
 
   /// Category Id
-  FieldInt fieldCategoryId = FieldInt(
+  FieldInt<Event> fieldCategoryId = FieldInt<Event>(
     type: FieldType.widget,
     align: TextAlign.left,
     footer: FooterType.count,
     serializeName: SharedDomainStrings.domainString029,
     defaultValue: -1,
-    getValueForDisplay: (DataInterface instance) => (instance as Event).categoryName,
+    getValueForDisplay: (Event instance) => instance.categoryName,
 
     sort: sortOnString<Event>((Event e) => e.categoryName),
 
-    getValueForReading: (DataInterface instance) => (instance as Event).categoryName,
-    getValueForSerialization: (DataInterface instance) => (instance as Event).fieldCategoryId.value,
-    setValue: (DataInterface instance, dynamic newValue) => (instance as Event).fieldCategoryId.value = newValue as int,
+    getValueForReading: (Event instance) => instance.categoryName,
+    getValueForSerialization: (Event instance) => instance.fieldCategoryId.value,
+    setValue: (Event instance, dynamic newValue) => instance.fieldCategoryId.value = newValue as int,
   );
 
   /// Date Begin
-  FieldDate fieldDateBegin = _createDateField(
+  FieldDate<Event> fieldDateBegin = _createDateField(
     SharedDomainStrings.domainString022,
     SharedDomainStrings.domainString021,
     (Event event) => event.fieldDateBegin,
   );
 
   /// Date End
-  FieldDate fieldDateEnd = _createDateField(
+  FieldDate<Event> fieldDateEnd = _createDateField(
     SharedDomainStrings.domainString048,
     SharedDomainStrings.domainString047,
     (Event event) => event.fieldDateEnd,
   );
 
-  FieldString fieldDuration = FieldString(
+  FieldString<Event> fieldDuration = FieldString<Event>(
     name: 'Duration',
     align: TextAlign.center,
     columnWidth: ColumnWidth.small,
-    getValueForDisplay: (DataInterface instance) => (instance as Event).durationAsString,
+    getValueForDisplay: (Event instance) => instance.durationAsString,
     sort: sortOnValue<Event>((Event e) => e.durationInDays),
   );
 
   /// ID
-  FieldId fieldId = FieldId(
-    getValueForSerialization: (DataInterface instance) => (instance as Event).uniqueId,
+  FieldId<Event> fieldId = FieldId<Event>(
+    getValueForSerialization: (Event instance) => instance.uniqueId,
   );
 
   /// Memo
-  FieldString fieldMemo = FieldString(
+  FieldString<Event> fieldMemo = FieldString<Event>(
     serializeName: SharedDomainStrings.domainString086,
     columnWidth: ColumnWidth.large,
-    getValueForDisplay: (DataInterface instance) => (instance as Event).fieldMemo.value,
+    getValueForDisplay: (Event instance) => instance.fieldMemo.value,
   );
 
   /// Name
-  FieldString fieldName = FieldString(
+  FieldString<Event> fieldName = FieldString<Event>(
     serializeName: SharedDomainStrings.domainString088,
     type: FieldType.widget,
-    getValueForDisplay: (DataInterface instance) => (instance as Event).eventName,
-    getValueForSerialization: (DataInterface instance) => (instance as Event).fieldName.value,
-    setValue: (DataInterface instance, dynamic value) => (instance as Event).fieldName.value = value as String,
+    getValueForDisplay: (Event instance) => instance.eventName,
+    getValueForSerialization: (Event instance) => instance.fieldName.value,
+    setValue: (Event instance, dynamic value) => instance.fieldName.value = value as String,
     sort: sortOnString<Event>((Event e) => e.fieldName.value),
   );
 
   /// People
-  FieldString fieldPeople = FieldString(
+  FieldString<Event> fieldPeople = FieldString<Event>(
     serializeName: SharedDomainStrings.domainString107,
-    getValueForDisplay: (DataInterface instance) => (instance as Event).fieldPeople.value,
+    getValueForDisplay: (Event instance) => instance.fieldPeople.value,
   );
 
   int possibleMatchingCategoryId = -1;
 
-  final DataAbstract? data;
+  final CategoryData? data;
 
   // Fields for this instance
   @override
@@ -241,22 +240,20 @@ class Event extends DataObject {
   static Fields<Event> get fieldsForColumnView => _fieldDefinitionCache.fieldsForColumnView;
 
   /// Creates a date field definition with picker/editor and serialization behavior.
-  static FieldDate _createDateField(
+  static FieldDate<Event> _createDateField(
     String name,
     String serializeName,
-    FieldDate Function(Event) getField,
+    FieldDate<Event> Function(Event) getField,
   ) {
-    return FieldDate(
+    return FieldDate<Event>(
       name: name,
       serializeName: serializeName,
       columnWidth: ColumnWidth.small,
-      getValueForDisplay: (DataInterface instance) => getField(instance as Event).value,
-      setValue: (DataInterface instance, dynamic newValue) =>
-          getField(instance as Event).value = attemptToGetDateFromText(
-            newValue as String,
-          ),
-      getValueForSerialization: (DataInterface instance) =>
-          dateToIso8601OrDefaultString(getField(instance as Event).value),
+      getValueForDisplay: (Event instance) => getField(instance).value,
+      setValue: (Event instance, dynamic newValue) => getField(instance).value = attemptToGetDateFromText(
+        newValue as String,
+      ),
+      getValueForSerialization: (Event instance) => dateToIso8601OrDefaultString(getField(instance).value),
     );
   }
 }

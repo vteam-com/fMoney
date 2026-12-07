@@ -2,7 +2,6 @@
 import 'dart:ui' show Color, TextAlign;
 
 import 'package:money/data/helpers/category_type_helper.dart';
-import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
@@ -13,7 +12,7 @@ import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/models/pairs_model.dart';
-import 'package:money/shared/domain/data_abstract_interface.dart';
+import 'package:money/shared/domain/entity_data_operations_interface.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
 
 const int _unsetId = -1;
@@ -22,9 +21,13 @@ const int _levelStep = 1;
 const double _zeroDouble = 0.0;
 const Color _transparent = Color(0x00000000);
 
+/// The data access a [Category] and the entities that only need category lookups resolve through:
+/// typed for categories, every other entity left as [DataObject].
+typedef CategoryData = EntityDataOperations<DataObject, DataObject, Category, DataObject, DataObject, DataObject>;
+
 /// Represents category.
 class Category extends DataObject {
-  factory Category.fromJson(MyJson row, [DataAbstract? data]) {
+  factory Category.fromJson(MyJson row, [CategoryData? data]) {
     return Category(
       id: row.getInt(SharedDomainStrings.domainString057, _unsetId),
       parentId: row.getInt(SharedDomainStrings.domainString102, _unsetId),
@@ -64,144 +67,143 @@ class Category extends DataObject {
     this.fieldTaxRefNum.value = taxRefNum;
   }
 
-  final DataAbstract? data;
+  final CategoryData? data;
 
   /// Budget
   /// 6|Budget|money|0||0
-  FieldMoney fieldBudget = FieldMoney(
+  FieldMoney<Category> fieldBudget = FieldMoney<Category>(
     serializeName: SharedDomainStrings.domainString024,
-    getValueForDisplay: (DataInterface instance) => (instance as Category).fieldBudget.value,
-    getValueForSerialization: (DataInterface instance) => (instance as Category).fieldBudget.value.asDouble(),
-    setValue: (DataInterface instance, dynamic value) {
-      (instance as Category).fieldBudget.value.setAmount(value);
+    getValueForDisplay: (Category instance) => instance.fieldBudget.value,
+    getValueForSerialization: (Category instance) => instance.fieldBudget.value.asDouble(),
+    setValue: (Category instance, dynamic value) {
+      instance.fieldBudget.value.setAmount(value);
     },
   );
 
   /// Budget Balance
   /// 7|Balance|money|0||0
-  FieldMoney fieldBudgetBalance = FieldMoney(
+  FieldMoney<Category> fieldBudgetBalance = FieldMoney<Category>(
     name: 'BudgetBalance',
     serializeName: SharedDomainStrings.domainString019,
-    getValueForDisplay: (DataInterface instance) => (instance as Category).fieldBudgetBalance.value,
-    getValueForSerialization: (DataInterface instance) => (instance as Category).fieldBudgetBalance.value.asDouble(),
+    getValueForDisplay: (Category instance) => instance.fieldBudgetBalance.value,
+    getValueForSerialization: (Category instance) => instance.fieldBudgetBalance.value.asDouble(),
   );
 
   /// Color
   /// 5|Color|nchar(10)|0||0
-  Field<String> fieldColor = Field<String>(
+  Field<Category, String> fieldColor = Field<Category, String>(
     serializeName: SharedDomainStrings.domainString038,
     type: FieldType.widget,
     align: TextAlign.center,
     columnWidth: ColumnWidth.nano,
     defaultValue: '',
-    getValueForDisplay: (DataInterface instance) => (instance as Category).fieldColor.value,
-    getValueForSerialization: (DataInterface instance) => (instance as Category).fieldColor.value,
-    setValue: (DataInterface instance, dynamic value) {
-      (instance as Category).fieldColor.value = value as String;
+    getValueForDisplay: (Category instance) => instance.fieldColor.value,
+    getValueForSerialization: (Category instance) => instance.fieldColor.value,
+    setValue: (Category instance, dynamic value) {
+      instance.fieldColor.value = value as String;
     },
     sort: sortOnValue<Category>((Category c) => c.getColorOrAncestorsColor().computeLuminance()),
   );
 
   /// Description
   /// 3|Description|nvarchar(255)|0||0
-  FieldString fieldDescription = FieldString(
+  FieldString<Category> fieldDescription = FieldString<Category>(
     columnWidth: ColumnWidth.large,
     serializeName: SharedDomainStrings.domainString046,
-    getValueForDisplay: (DataInterface instance) => (instance as Category).fieldDescription.value,
-    setValue: (DataInterface instance, dynamic value) =>
-        (instance as Category).fieldDescription.value = value as String,
+    getValueForDisplay: (Category instance) => instance.fieldDescription.value,
+    setValue: (Category instance, dynamic value) => instance.fieldDescription.value = value as String,
   );
 
   /// 8|Frequency|INT|0||0
-  FieldInt fieldFrequency = FieldInt(
+  FieldInt<Category> fieldFrequency = FieldInt<Category>(
     serializeName: SharedDomainStrings.domainString056,
     useAsDetailPanels: defaultCallbackValueFalse,
-    getValueForSerialization: (DataInterface instance) => (instance as Category).fieldFrequency.value,
+    getValueForSerialization: (Category instance) => instance.fieldFrequency.value,
   );
 
   /// Id
   /// 0|Id|INT|0||1
-  FieldId fieldId = FieldId(
-    getValueForSerialization: (DataInterface instance) => (instance as Category).uniqueId,
+  FieldId<Category> fieldId = FieldId<Category>(
+    getValueForSerialization: (Category instance) => instance.uniqueId,
   );
 
   //-----------------------------------
   // These properties are not persisted
 
   /// Level
-  FieldInt fieldLevel = FieldInt(
+  FieldInt<Category> fieldLevel = FieldInt<Category>(
     align: TextAlign.center,
     name: 'Level',
     columnWidth: ColumnWidth.nano,
     type: FieldType.text,
     footer: FooterType.count,
-    getValueForDisplay: (DataInterface instance) =>
-        (countOccurrences((instance as Category).fieldName.value, ':') + _levelStep).toString(),
+    getValueForDisplay: (Category instance) =>
+        (countOccurrences(instance.fieldName.value, ':') + _levelStep).toString(),
   );
 
   /// Name
   /// 2|Name|nvarchar(80)|1||0
-  FieldString fieldName = FieldString(
+  FieldString<Category> fieldName = FieldString<Category>(
     columnWidth: ColumnWidth.largest,
     serializeName: SharedDomainStrings.domainString088,
     type: FieldType.widget,
-    getValueForDisplay: (DataInterface instance) => (instance as Category).fieldName.value,
-    getValueForSerialization: (DataInterface instance) => (instance as Category).fieldName.value,
-    setValue: (DataInterface instance, dynamic value) => (instance as Category).fieldName.value = value as String,
+    getValueForDisplay: (Category instance) => instance.fieldName.value,
+    getValueForSerialization: (Category instance) => instance.fieldName.value,
+    setValue: (Category instance, dynamic value) => instance.fieldName.value = value as String,
     sort: sortOnString<Category>((Category c) => c.fieldName.value),
   );
 
   /// 1|ParentId|INT|0||0
-  FieldInt fieldParentId = FieldInt(
+  FieldInt<Category> fieldParentId = FieldInt<Category>(
     serializeName: SharedDomainStrings.domainString102,
-    getValueForDisplay: (DataInterface instance) => (instance as Category).fieldParentId.value,
+    getValueForDisplay: (Category instance) => instance.fieldParentId.value,
   );
 
   /// Running Balance
-  FieldMoney fieldSum = FieldMoney(
+  FieldMoney<Category> fieldSum = FieldMoney<Category>(
     name: 'Sum',
-    getValueForDisplay: (DataInterface instance) => (instance as Category).fieldSum.value,
+    getValueForDisplay: (Category instance) => instance.fieldSum.value,
   );
 
   /// Running Balance
-  FieldMoney fieldSumRollup = FieldMoney(
+  FieldMoney<Category> fieldSumRollup = FieldMoney<Category>(
     name: 'Sum~',
-    getValueForDisplay: (DataInterface instance) => (instance as Category).fieldSumRollup.value,
+    getValueForDisplay: (Category instance) => instance.fieldSumRollup.value,
   );
 
   /// 9|TaxRefNum|INT|0||0
-  FieldInt fieldTaxRefNum = FieldInt(
+  FieldInt<Category> fieldTaxRefNum = FieldInt<Category>(
     serializeName: SharedDomainStrings.domainString135,
     useAsDetailPanels: defaultCallbackValueFalse,
-    getValueForSerialization: (DataInterface instance) => (instance as Category).fieldTaxRefNum.value,
+    getValueForSerialization: (Category instance) => instance.fieldTaxRefNum.value,
   );
 
   /// Count
-  FieldInt fieldTransactionCount = FieldInt(
+  FieldInt<Category> fieldTransactionCount = FieldInt<Category>(
     name: '#T',
     columnWidth: ColumnWidth.tiny,
-    getValueForDisplay: (DataInterface instance) => (instance as Category).fieldTransactionCount.value,
+    getValueForDisplay: (Category instance) => instance.fieldTransactionCount.value,
   );
 
   /// Count
-  FieldInt fieldTransactionCountRollup = FieldInt(
+  FieldInt<Category> fieldTransactionCountRollup = FieldInt<Category>(
     name: '#T~',
     columnWidth: ColumnWidth.tiny,
-    getValueForDisplay: (DataInterface instance) => (instance as Category).fieldTransactionCountRollup.value,
+    getValueForDisplay: (Category instance) => instance.fieldTransactionCountRollup.value,
   );
 
   /// Type
   /// 4|Type|INT|1||0
-  Field<CategoryType> fieldType = Field<CategoryType>(
+  Field<Category, CategoryType> fieldType = Field<Category, CategoryType>(
     type: FieldType.text,
     align: TextAlign.center,
     serializeName: SharedDomainStrings.domainString146,
     defaultValue: CategoryType.none,
     footer: FooterType.count,
-    getValueForDisplay: (DataInterface instance) => (instance as Category).getTypeAsText(),
-    getValueForSerialization: (DataInterface instance) => (instance as Category).fieldType.value.index,
-    setValue: (DataInterface instance, dynamic value) {
-      (instance as Category).fieldType.value = CategoryTypeExtension.fromInt(value as int);
+    getValueForDisplay: (Category instance) => instance.getTypeAsText(),
+    getValueForSerialization: (Category instance) => instance.fieldType.value.index,
+    setValue: (Category instance, dynamic value) {
+      instance.fieldType.value = CategoryTypeExtension.fromInt(value as int);
     },
   );
 
@@ -262,9 +264,9 @@ class Category extends DataObject {
   /// Returns the color of this category or of its nearest colored ancestor, with [level] plus
   /// the number of steps up to that category; transparent and level 0 when none has a color.
   Pair<Color, int> getColorAndLevel(int level) {
-    final List<DataObject> lineage = <DataObject>[this, ...?data?.getCategoryAncestors(this)];
+    final List<Category> lineage = <Category>[this, ...?data?.getCategoryAncestors(this)];
     for (int step = _zeroInt; step < lineage.length; step++) {
-      final String color = (lineage[step] as Category).fieldColor.value;
+      final String color = lineage[step].fieldColor.value;
       if (color.isNotEmpty) {
         return Pair<Color, int>(getColorFromString(color), level + step);
       }
@@ -282,7 +284,7 @@ class Category extends DataObject {
 
   /// Appends the live categories below this one to [list], each parent before its children.
   void getDescendants(List<Category> list) {
-    final DataAbstract? data = this.data;
+    final CategoryData? data = this.data;
     if (data == null) {
       return;
     }
@@ -325,7 +327,7 @@ class Category extends DataObject {
 
   /// Returns the parent category, if any.
   Category? get parentCategory {
-    return data?.getCategory(this.fieldParentId.value) as Category?;
+    return data?.getCategory(this.fieldParentId.value);
   }
 
   /// Updates the name based on the parent category by appending the leaf name of the category to its current name.

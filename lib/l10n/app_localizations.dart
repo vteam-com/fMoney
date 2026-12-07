@@ -2329,6 +2329,12 @@ abstract class AppLocalizations {
   /// **'New'**
   String get newMenuItem;
 
+  /// No description provided for @noAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts'**
+  String get noAccounts;
+
   /// No description provided for @noAccountSelected.
   ///
   /// In en, this message translates to:

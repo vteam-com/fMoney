@@ -11,7 +11,7 @@ import 'package:money/widgets/pickers/edit_box_date_picker_widget.dart';
 import 'package:money/widgets/pickers/token_text_widget.dart';
 
 /// Returns the [Event]-specific display widget for [field], or null for the generic one.
-Widget? buildEventFieldDisplayWidget(Event event, Field<dynamic> field) {
+Widget? buildEventFieldDisplayWidget(Event event, AnyField field) {
   if (field.isSameDefinition(event.fieldCategoryId)) {
     return buildCategoryWidgetFromId(event.fieldCategoryId.value);
   }
@@ -24,7 +24,7 @@ Widget? buildEventFieldDisplayWidget(Event event, Field<dynamic> field) {
 /// Returns the [Event]-specific editor for [field], or null for the generic one.
 Widget? buildEventFieldEditWidget(
   Event event,
-  Field<dynamic> field,
+  AnyField field,
   void Function(bool /* wasModified */) onEdited,
 ) {
   if (field.isSameDefinition(event.fieldCategoryId)) {
@@ -61,7 +61,7 @@ Widget buildEventSmallScreenWidget(Event _) {
 }
 
 /// Builds the date picker editor for one of the event date [dateField]s.
-Widget _buildEventDateEditWidget(FieldDate dateField, void Function(bool /* wasModified */) onEdited) {
+Widget _buildEventDateEditWidget(FieldDate<Event> dateField, void Function(bool /* wasModified */) onEdited) {
   return PickerEditBoxDate(
     key: Constants.keyDatePicker,
     initialValue: dateToDateTimeString(dateField.value),

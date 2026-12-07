@@ -1,4 +1,3 @@
-import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/json_helper.dart';
@@ -53,40 +52,40 @@ class Currency extends DataObject {
 
   /// 5
   /// 5    CultureCode  nvarchar(80)
-  FieldString fieldCultureCode = FieldString(
+  FieldString<Currency> fieldCultureCode = FieldString<Currency>(
     name: 'Culture Code',
     serializeName: SharedDomainStrings.domainString040,
-    getValueForDisplay: (DataInterface instance) => (instance as Currency).fieldCultureCode.value,
+    getValueForDisplay: (Currency instance) => instance.fieldCultureCode.value,
   );
 
   // 0
-  FieldId fieldId = FieldId(
-    getValueForSerialization: (DataInterface instance) => instance.uniqueId,
+  FieldId<Currency> fieldId = FieldId<Currency>(
+    getValueForSerialization: (Currency instance) => instance.uniqueId,
   );
 
   // 4
-  FieldDouble fieldLastRatio = FieldDouble(
+  FieldDouble<Currency> fieldLastRatio = FieldDouble<Currency>(
     serializeName: SharedDomainStrings.domainString080,
-    getValueForDisplay: (DataInterface instance) => (instance as Currency).fieldLastRatio.value,
+    getValueForDisplay: (Currency instance) => instance.fieldLastRatio.value,
   );
 
   /// 2
   /// 2    name       nchar(20)
-  FieldString fieldName = FieldString(
+  FieldString<Currency> fieldName = FieldString<Currency>(
     serializeName: SharedDomainStrings.domainString088,
-    getValueForDisplay: (DataInterface instance) => (instance as Currency).fieldName.value,
+    getValueForDisplay: (Currency instance) => instance.fieldName.value,
   );
 
   /// 3    Ratio        money
-  FieldDouble fieldRatio = FieldDouble(
+  FieldDouble<Currency> fieldRatio = FieldDouble<Currency>(
     serializeName: SharedDomainStrings.domainString113,
-    getValueForDisplay: (DataInterface instance) => (instance as Currency).fieldRatio.value,
+    getValueForDisplay: (Currency instance) => instance.fieldRatio.value,
   );
 
   /// 1    Symbol       nchar(20)
-  FieldString fieldSymbol = FieldString(
+  FieldString<Currency> fieldSymbol = FieldString<Currency>(
     serializeName: SharedDomainStrings.domainString131,
-    getValueForDisplay: (DataInterface instance) => (instance as Currency).fieldSymbol.value,
+    getValueForDisplay: (Currency instance) => instance.fieldSymbol.value,
   );
 
   // Fields for this instance

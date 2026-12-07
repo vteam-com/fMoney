@@ -45,7 +45,7 @@ class Categories extends MoneyObjects<Category> with NamedMoneyObjects<Category>
     }
 
     // first tally the direct category transactions
-    for (final Transaction t in data.getTransactions().cast<Transaction>()) {
+    for (final Transaction t in data.getTransactions()) {
       final Category? item = get(t.fieldCategoryId.value);
       if (item != null) {
         item.fieldTransactionCount.value++;
@@ -74,7 +74,7 @@ class Categories extends MoneyObjects<Category> with NamedMoneyObjects<Category>
       SharedDomainStrings.domainString130,
     );
 
-    final dynamic parent = data.getCategory(parentId);
+    final Category? parent = data.getCategory(parentId);
 
     if (parent == null && name.contains(':')) {
       return ensureAncestorExist(name: name, overrideTypeOfParent: type);
@@ -94,7 +94,7 @@ class Categories extends MoneyObjects<Category> with NamedMoneyObjects<Category>
     CategoryType typeToUse = type ?? CategoryType.none;
 
     if (type == null && parent != null) {
-      typeToUse = (parent as dynamic).fieldType.value as CategoryType;
+      typeToUse = parent.fieldType.value;
     }
 
     // add a new Category

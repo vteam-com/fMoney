@@ -15,7 +15,7 @@ Category createAiTestCategory(String name, [CategoryType type = CategoryType.exp
   return Data().categories.appendNewMoneyObject(
     Category(id: -1, name: name, type: type, data: Data()),
     fireNotification: false,
-  ) as Category;
+  );
 }
 
 /// Creates and appends a transaction of [amount] on [date] in [account] for [payee], in [category], with [memo],

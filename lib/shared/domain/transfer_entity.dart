@@ -1,7 +1,8 @@
+// ignore: fcheck_layers
+// Layers: a transfer and its two transactions reference each other.
 import 'dart:ui' show TextAlign;
 
 import 'package:money/data/helpers/transaction_type_helper.dart';
-import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
@@ -9,6 +10,7 @@ import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
+import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
 
 const int _unsetId = -1;
@@ -34,33 +36,33 @@ class Transfer extends DataObject {
   final num id; // used when the transfer is part of a split
   final bool isOrphan;
   final TransactionSplit? relatedSplit; // the related split, if it is a transfer in a split.
-  final dynamic relatedTransaction; // the related transaction
-  final dynamic source; // the source of the transfer.
+  final Transaction? relatedTransaction; // the related transaction
+  final Transaction? source; // the source of the transfer.
   final TransactionSplit? sourceSplit; // the source split, if it is a transfer in a split.
 
   /// Status
-  FieldString fieldAccountStatusDestination = FieldString(
+  FieldString<Transfer> fieldAccountStatusDestination = FieldString<Transfer>(
     name: 'RS',
     align: TextAlign.center,
     columnWidth: ColumnWidth.nano,
-    getValueForDisplay: (DataInterface instance) => transactionStatusToLetter(
-      (instance as Transfer).relatedTransaction!.fieldStatus.value as TransactionStatus,
+    getValueForDisplay: (Transfer instance) => transactionStatusToLetter(
+      instance.relatedTransaction!.fieldStatus.value,
     ),
   );
 
   /// memo
-  FieldString fieldMemoDestination = FieldString(
+  FieldString<Transfer> fieldMemoDestination = FieldString<Transfer>(
     name: 'Recipient memo',
     columnWidth: ColumnWidth.largest,
-    getValueForDisplay: (DataInterface instance) => (instance as Transfer).getMemoDestination(),
+    getValueForDisplay: (Transfer instance) => instance.getMemoDestination(),
   );
 
   /// Account
-  Field<int> fieldReceiverAccountId = Field<int>(
+  Field<Transfer, int> fieldReceiverAccountId = Field<Transfer, int>(
     type: FieldType.text,
     name: 'Recipient account',
     defaultValue: _unsetId,
-    getValueForDisplay: (DataInterface instance) => (instance as Transfer).receiverAccountName,
+    getValueForDisplay: (Transfer instance) => instance.receiverAccountName,
   );
 
   //
@@ -68,49 +70,49 @@ class Transfer extends DataObject {
   //
 
   /// Date received
-  FieldDate fieldReceiverTransactionDate = FieldDate(
+  FieldDate<Transfer> fieldReceiverTransactionDate = FieldDate<Transfer>(
     name: 'Date Received',
-    getValueForDisplay: (DataInterface instance) => (instance as Transfer).receiverTransactionDate,
+    getValueForDisplay: (Transfer instance) => instance.receiverTransactionDate,
   );
 
   /// Account
-  Field<int> fieldSenderAccountId = Field<int>(
+  Field<Transfer, int> fieldSenderAccountId = Field<Transfer, int>(
     type: FieldType.text,
     name: 'Sender',
     defaultValue: _unsetId,
-    getValueForDisplay: (DataInterface instance) => (instance as Transfer).senderAccountName,
+    getValueForDisplay: (Transfer instance) => instance.senderAccountName,
   );
 
   //
   // SENDER
   //
-  FieldDate fieldSenderTransactionDate = FieldDate(
+  FieldDate<Transfer> fieldSenderTransactionDate = FieldDate<Transfer>(
     name: 'Sent on',
-    getValueForDisplay: (DataInterface instance) => (instance as Transfer).geSenderTransactionDate(),
+    getValueForDisplay: (Transfer instance) => instance.geSenderTransactionDate(),
   );
 
   /// memo
-  FieldString fieldSenderTransactionMemo = FieldString(
+  FieldString<Transfer> fieldSenderTransactionMemo = FieldString<Transfer>(
     name: 'Sender memo',
     columnWidth: ColumnWidth.largest,
-    getValueForDisplay: (DataInterface instance) => (instance as Transfer).getMemoSource(),
+    getValueForDisplay: (Transfer instance) => instance.getMemoSource(),
   );
 
   /// Status
-  FieldString fieldSenderTransactionStatus = FieldString(
+  FieldString<Transfer> fieldSenderTransactionStatus = FieldString<Transfer>(
     name: 'SS',
     align: TextAlign.center,
     columnWidth: ColumnWidth.nano,
-    getValueForDisplay: (DataInterface instance) => transactionStatusToLetter(
-      (instance as Transfer).source!.fieldStatus.value as TransactionStatus,
+    getValueForDisplay: (Transfer instance) => transactionStatusToLetter(
+      instance.source!.fieldStatus.value,
     ),
   );
 
   /// Transfer amount
-  FieldMoney fieldTransactionAmount = FieldMoney(
+  FieldMoney<Transfer> fieldTransactionAmount = FieldMoney<Transfer>(
     name: SharedDomainStrings.domainString017,
     columnWidth: ColumnWidth.small,
-    getValueForDisplay: (DataInterface instance) => (instance as Transfer).source!.fieldAmount.value,
+    getValueForDisplay: (Transfer instance) => instance.source!.fieldAmount.value,
   );
 
   ///
@@ -118,13 +120,13 @@ class Transfer extends DataObject {
   ///
 
   /// Troubleshoot
-  FieldString fieldTroubleshoot = FieldString(
+  FieldString<Transfer> fieldTroubleshoot = FieldString<Transfer>(
     name: 'Troubleshoot',
-    getValueForDisplay: (DataInterface instance) => (instance as Transfer).getTroubleshoot(),
+    getValueForDisplay: (Transfer instance) => instance.getTroubleshoot(),
   );
 
   @override
-  int get uniqueId => source!.uniqueId as int;
+  int get uniqueId => source!.uniqueId;
 
   /// Transfers derive their id from [source] and cannot be re-identified.
   @override
@@ -189,21 +191,21 @@ class Transfer extends DataObject {
   //---------------------------------------------
   /// Dates
   DateTime? geSenderTransactionDate() {
-    return source!.fieldDateTime.value as DateTime?;
+    return source!.fieldDateTime.value;
   }
 
   /// Returns a memo string for the destination side of the transfer.
   String getMemoDestination() {
     String memos = source!.fieldTransferSplit.value == _unsetId ? '' : '[Split:${source!.fieldTransferSplit.value}] ';
     if (relatedTransaction != null) {
-      memos += relatedTransaction!.fieldMemo.value as String;
+      memos += relatedTransaction!.fieldMemo.value;
     }
     return memos;
   }
 
   /// Returns the memo from the source transaction.
   String getMemoSource() {
-    return source!.fieldMemo.value as String;
+    return source!.fieldMemo.value;
   }
 
   /// Returns the receiver transaction date or today if missing.
@@ -229,18 +231,18 @@ class Transfer extends DataObject {
   }
 
   /// Returns the receiver account, if available.
-  Account? get receiverAccount => relatedTransaction?.instanceOfAccount as Account?;
+  Account? get receiverAccount => relatedTransaction?.instanceOfAccount;
 
   /// Returns the receiver account name or a placeholder if missing.
   String get receiverAccountName => receiverAccount?.fieldName.value ?? SharedDomainStrings.domainString009;
 
   /// Returns the receiver transaction, if available.
-  dynamic get receiverTransaction => relatedTransaction;
+  Transaction? get receiverTransaction => relatedTransaction;
 
   /// Returns the receiver transaction date, if available.
   DateTime? get receiverTransactionDate {
     if (relatedTransaction != null) {
-      return relatedTransaction!.fieldDateTime.value as DateTime?;
+      return relatedTransaction!.fieldDateTime.value;
     }
     return null;
   }
@@ -251,7 +253,7 @@ class Transfer extends DataObject {
   // Sender Account
   /// Returns the sender account, if available.
   Account? get senderAccount {
-    return senderTransaction?.instanceOfAccount as Account?;
+    return senderTransaction?.instanceOfAccount;
   }
 
   //---------------------------------------------
@@ -264,7 +266,7 @@ class Transfer extends DataObject {
   //---------------------------------------------
   // Transactions
   /// Returns the sender (source) transaction.
-  dynamic get senderTransaction {
+  Transaction? get senderTransaction {
     return source;
   }
 }

@@ -35,7 +35,7 @@ const DataObjectWidgetBuilders entityWidgetBuilders = DataObjectWidgetBuilders(
 );
 
 /// Returns the entity-specific display widget for [field] of [instance], or null for the generic one.
-Widget? buildEntityFieldDisplayWidget(DataObject instance, Field<dynamic> field) {
+Widget? buildEntityFieldDisplayWidget(DataObject instance, AnyField field) {
   return switch (instance) {
     final Transaction transaction => buildTransactionFieldDisplayWidget(transaction, field),
     final Account account => buildAccountFieldDisplayWidget(account, field),
@@ -49,7 +49,7 @@ Widget? buildEntityFieldDisplayWidget(DataObject instance, Field<dynamic> field)
 /// Returns the entity-specific editor for [field] of [instance], or null for the generic one.
 Widget? buildEntityFieldEditWidget(
   DataObject instance,
-  Field<dynamic> field,
+  AnyField field,
   void Function(bool /* wasModified */) onEdited,
 ) {
   return switch (instance) {

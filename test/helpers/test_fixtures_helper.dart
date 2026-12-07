@@ -31,7 +31,7 @@ Account createTestAccount([String name = 'Checking']) {
   final Account account = Account();
   account.fieldName.value = name;
   account.fieldCurrency.value = 'USD';
-  return Data().accounts.appendNewMoneyObject(account, fireNotification: false) as Account;
+  return Data().accounts.appendNewMoneyObject(account, fireNotification: false);
 }
 
 /// Creates and appends a transaction on [account] for the payee named [payeeName], in [category]
@@ -59,7 +59,7 @@ Alias createTestAlias(String pattern, Payee payee, {AliasType type = AliasType.r
     Data().aliases.appendNewMoneyObject(
       Alias(id: -1, pattern: pattern, flags: type.index, payeeId: payee.uniqueId, data: Data()),
       fireNotification: false,
-    ) as Alias;
+    );
 
 /// Creates and registers the app-scoped controllers the list views need; undo with [disposeTestServices].
 AppServices createTestServices() {

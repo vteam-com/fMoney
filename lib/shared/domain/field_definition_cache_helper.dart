@@ -6,7 +6,7 @@ export 'package:money/shared/domain/field_blueprint_model.dart';
 
 /// The field definitions of an entity type [T], built once from its [blueprints]: those of the
 /// entity itself and those of its column view.
-class FieldDefinitionCache<T> {
+class FieldDefinitionCache<T extends DataInterface> {
   /// Declares the [blueprints] of [T], read from the template instance [instanceFactory] creates.
   FieldDefinitionCache({required this.instanceFactory, required this.blueprints});
 
@@ -36,8 +36,7 @@ class FieldDefinitionCache<T> {
             (FieldBlueprint<T> blueprint) => forColumnView ? blueprint.includeInColumnView : blueprint.includeInEntity,
           )
           .map(
-            (FieldBlueprint<T> blueprint) =>
-                blueprint.selector(instance)..bindToRows((DataInterface row) => blueprint.selector(row as T)),
+            (FieldBlueprint<T> blueprint) => blueprint.selector(instance)..bindToRows(blueprint.selector),
           )
           .toList();
       cache.setDefinitions(definitions);

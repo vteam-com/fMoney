@@ -51,11 +51,11 @@ class AdaptiveViewWithList extends StatefulWidget {
   final FieldDefinitions fieldDefinitions;
   final FieldFilters filters;
   final int flexBottom;
-  final Widget? Function(Field<dynamic> field)? getColumnFooterWidget;
+  final Widget? Function(AnyField field)? getColumnFooterWidget;
   final bool isMultiSelectionOn;
   final List<DataObject> list;
   final ListController listController;
-  final void Function(Field<dynamic> field)? onColumnHeaderLongPress;
+  final void Function(AnyField field)? onColumnHeaderLongPress;
   final void Function(int columnHeaderIndex)? onColumnHeaderTap;
 
   /// Called when the user right-clicks a row.

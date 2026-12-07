@@ -1,6 +1,5 @@
 // ignore_for_file: unnecessary_this
 
-import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
@@ -14,7 +13,7 @@ import 'package:money/shared/domain/field_definition_cache_helper.dart';
 /// Represents loan payment.
 class LoanPayment extends DataObject {
   /// Constructor from a SQLite row
-  factory LoanPayment.fromJson(MyJson row, AccountOperations data) {
+  factory LoanPayment.fromJson(MyJson row, AccountOperations<Account> data) {
     return LoanPayment(
       // 0
       id: row.getInt(SharedDomainStrings.domainString057, -1),
@@ -39,14 +38,14 @@ class LoanPayment extends DataObject {
     required double principal,
     required double interest,
     String reference = '',
-    AccountOperations? data,
+    AccountOperations<Account>? data,
   }) {
     this.fieldId.value = id;
     this.fieldAccountId.value = accountId;
     if (data != null) {
       this.data = data;
       // after fieldAccountId is set, so the lookup uses this payment's account
-      accountInstance = data.getAccount(accountId) as Account?;
+      accountInstance = data.getAccount(accountId);
     }
     this.fieldDate.value = date;
     this.fieldMemo.value = memo;
@@ -55,80 +54,80 @@ class LoanPayment extends DataObject {
     this.fieldReference.value = reference;
   }
 
-  late AccountOperations data;
+  late AccountOperations<Account> data;
 
   // Not persisted
   Account? accountInstance;
 
   /// 1|AccountId|INT|1||0
-  Field<int> fieldAccountId = Field<int>(
+  Field<LoanPayment, int> fieldAccountId = Field<LoanPayment, int>(
     name: SharedDomainStrings.domainString011,
     serializeName: SharedDomainStrings.domainString013,
     defaultValue: -1,
     type: FieldType.text,
-    getValueForDisplay: (DataInterface instance) => Account.getName((instance as LoanPayment).accountInstance),
-    getValueForSerialization: (DataInterface instance) => (instance as LoanPayment).fieldAccountId.value,
+    getValueForDisplay: (LoanPayment instance) => Account.getName(instance.accountInstance),
+    getValueForSerialization: (LoanPayment instance) => instance.fieldAccountId.value,
   );
 
-  FieldMoney fieldBalance = FieldMoney(
+  FieldMoney<LoanPayment> fieldBalance = FieldMoney<LoanPayment>(
     name: SharedDomainStrings.domainString019,
     footer: FooterType.range,
-    getValueForDisplay: (DataInterface instance) => (instance as LoanPayment).fieldBalance.value.asDouble(),
+    getValueForDisplay: (LoanPayment instance) => instance.fieldBalance.value.asDouble(),
   );
 
   /// Date
   /// 2|Date|datetime|1||0
-  FieldDate fieldDate = FieldDate(
+  FieldDate<LoanPayment> fieldDate = FieldDate<LoanPayment>(
     serializeName: SharedDomainStrings.domainString044,
-    getValueForDisplay: (DataInterface instance) => (instance as LoanPayment).fieldDate.value,
-    getValueForSerialization: (DataInterface instance) => dateToSqliteFormat((instance as LoanPayment).fieldDate.value),
+    getValueForDisplay: (LoanPayment instance) => instance.fieldDate.value,
+    getValueForSerialization: (LoanPayment instance) => dateToSqliteFormat(instance.fieldDate.value),
   );
 
   /// ID
   /// 0|Id|INT|1||0
-  FieldId fieldId = FieldId(
-    getValueForSerialization: (DataInterface instance) => (instance as LoanPayment).uniqueId,
+  FieldId<LoanPayment> fieldId = FieldId<LoanPayment>(
+    getValueForSerialization: (LoanPayment instance) => instance.uniqueId,
   );
 
   /// Interest
   /// 4|Interest|money|0||0
-  FieldMoney fieldInterest = FieldMoney(
+  FieldMoney<LoanPayment> fieldInterest = FieldMoney<LoanPayment>(
     serializeName: SharedDomainStrings.domainString059,
-    getValueForDisplay: (DataInterface instance) => (instance as LoanPayment).fieldInterest.value,
-    getValueForSerialization: (DataInterface instance) => (instance as LoanPayment).fieldInterest.value.asDouble(),
+    getValueForDisplay: (LoanPayment instance) => instance.fieldInterest.value,
+    getValueForSerialization: (LoanPayment instance) => instance.fieldInterest.value.asDouble(),
   );
 
   // 5
   // 5|Memo|nvarchar(255)|0||0
-  Field<String> fieldMemo = Field<String>(
+  Field<LoanPayment, String> fieldMemo = Field<LoanPayment, String>(
     type: FieldType.text,
     serializeName: SharedDomainStrings.domainString086,
     defaultValue: '',
-    getValueForDisplay: (DataInterface instance) => (instance as LoanPayment).fieldMemo.value,
+    getValueForDisplay: (LoanPayment instance) => instance.fieldMemo.value,
   );
 
   /// 3
   /// 3|Principal|money|0||0
-  FieldMoney fieldPrincipal = FieldMoney(
+  FieldMoney<LoanPayment> fieldPrincipal = FieldMoney<LoanPayment>(
     serializeName: SharedDomainStrings.domainString110,
-    getValueForDisplay: (DataInterface instance) => (instance as LoanPayment).fieldPrincipal.value,
-    getValueForSerialization: (DataInterface instance) => (instance as LoanPayment).fieldPrincipal.value.asDouble(),
+    getValueForDisplay: (LoanPayment instance) => instance.fieldPrincipal.value,
+    getValueForSerialization: (LoanPayment instance) => instance.fieldPrincipal.value.asDouble(),
   );
 
-  FieldPercentage fieldRate = FieldPercentage(
+  FieldPercentage<LoanPayment> fieldRate = FieldPercentage<LoanPayment>(
     name: 'Rate %',
-    getValueForDisplay: (DataInterface instance) => (instance as LoanPayment).getRate(),
+    getValueForDisplay: (LoanPayment instance) => instance.getRate(),
   );
 
-  FieldString fieldReference = FieldString(
+  FieldString<LoanPayment> fieldReference = FieldString<LoanPayment>(
     name: 'Reference',
     columnWidth: ColumnWidth.largest,
-    getValueForDisplay: (DataInterface instance) => (instance as LoanPayment).fieldReference.value,
+    getValueForDisplay: (LoanPayment instance) => instance.fieldReference.value,
   );
 
-  FieldMoney payment = FieldMoney(
+  FieldMoney<LoanPayment> payment = FieldMoney<LoanPayment>(
     name: 'Payment',
-    getValueForDisplay: (DataInterface instance) => (instance as LoanPayment)._totalPrincipalAndInterest,
+    getValueForDisplay: (LoanPayment instance) => instance._totalPrincipalAndInterest,
   );
 
   // Fields for this instance

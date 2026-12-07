@@ -20,7 +20,7 @@ import '../helpers/money_objects_view_test_helper.dart';
 import '../helpers/test_fixtures_helper.dart';
 
 /// Returns the picker built for [field] of [alias], with an [onEdited] that records it was called.
-PickerEditBox _picker(Alias alias, Field<dynamic> field, List<bool> edits) =>
+PickerEditBox _picker(Alias alias, AnyField field, List<bool> edits) =>
     buildAliasFieldEditWidget(alias, field, edits.add)! as PickerEditBox;
 
 void main() {
@@ -148,20 +148,20 @@ void main() {
         createTestAlias(pattern, Data().payees.getOrCreate(payeeName), type: AliasType.none);
 
     test('the payee comes first in the view, while stored fields keep their order', () {
-      expect(Alias.fieldsForColumnView.definitions.map((Field<dynamic> f) => f.name), <String>[
+      expect(Alias.fieldsForColumnView.definitions.map((AnyField f) => f.name), <String>[
         'Payee',
         'Pattern',
         'Flags',
         'Patterns',
       ]);
-      expect(Alias.fields.definitions.map((Field<dynamic> f) => f.name), <String>['Id', 'Pattern', 'Flags', 'Payee']);
+      expect(Alias.fields.definitions.map((AnyField f) => f.name), <String>['Id', 'Pattern', 'Flags', 'Payee']);
     });
 
     test('sorting by payee keeps each payee patterns together, in pattern order', () {
       final List<Alias> aliases = <Alias>[addAlias('B', 'z'), addAlias('A', 'y'), addAlias('B', 'a')];
-      final Field<dynamic> payeeField = Alias.fieldsForColumnView.definitions.first;
+      final AnyField payeeField = Alias.fieldsForColumnView.definitions.first;
 
-      aliases.sort((Alias a, Alias b) => payeeField.sort!(a, b, true));
+      aliases.sort((Alias a, Alias b) => payeeField.compare(a, b, true));
 
       expect(aliases.map((Alias a) => '${a.payeeName}:${a.fieldPattern.value}'), <String>['A:y', 'B:a', 'B:z']);
     });

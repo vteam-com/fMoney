@@ -36,7 +36,7 @@ int? getFirstSelectedMoneyObjectId(List<int> selectedIds) {
 /// Returns the first selected data object from [list] for the given [selectedIds].
 T? getFirstSelectedMoneyObject<T extends DataObject>(
   List<int> selectedIds,
-  List<DataObject> list,
+  List<T> list,
 ) {
   final int? firstId = getFirstSelectedMoneyObjectId(selectedIds);
   if (firstId == null) {
@@ -44,23 +44,23 @@ T? getFirstSelectedMoneyObject<T extends DataObject>(
   }
 
   return list.firstWhereOrNull(
-    (DataObject moneyObject) => moneyObject.uniqueId == firstId,
-  ) as T?;
+    (T moneyObject) => moneyObject.uniqueId == firstId,
+  );
 }
 
 /// Returns selected data objects from [list] matching [selectedIds].
-List<DataObject> getSelectedMoneyObjectsFromIds(
+List<T> getSelectedMoneyObjectsFromIds<T extends DataObject>(
   List<int> selectedIds,
-  List<DataObject> list,
+  List<T> list,
 ) {
   if (selectedIds.isEmpty) {
-    return <DataObject>[];
+    return <T>[];
   }
 
   final Set<int> selectedIdsSet = selectedIds.toSet();
   return list
       .where(
-        (DataObject moneyObject) => selectedIdsSet.contains(moneyObject.uniqueId),
+        (T moneyObject) => selectedIdsSet.contains(moneyObject.uniqueId),
       )
       .toList();
 }
@@ -83,19 +83,4 @@ bool isMoneyObjectMatchingFilters({
   }
   return fieldToDisplay.applyFilters(instance, filterByText, FieldFilters()) &&
       fieldsForColumnFilters.isMatchingColumnFiltering(instance, filterByFieldsValue);
-}
-
-/// Returns the first element of type [T] in [listOfItems] matching the first selected ID.
-T? getMoneyObjectFromFirstSelectedIdInList<T>(
-  List<int> selectedIds,
-  List<dynamic> listOfItems,
-) {
-  if (selectedIds.isEmpty) {
-    return null;
-  }
-
-  final int id = selectedIds.first;
-  return listOfItems.firstWhereOrNull(
-    (dynamic element) => (element as DataObject).uniqueId == id,
-  ) as T?;
 }

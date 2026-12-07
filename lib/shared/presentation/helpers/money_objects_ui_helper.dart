@@ -38,7 +38,8 @@ Widget buildCenterMessageForEmptyListDueToFiltersUi({
     key: key,
     kind: CenterMessageKind.noMatch,
     message: AppL10n.tr(AppTranslationKeys.emptyListDueToFilters, params: <String, String>{'items': classNamePlural}),
-    hint: activeFilterValues.join('\n'),
+    hint: activeFilterValues.isEmpty ? null : activeFilterValues.join('\n'),
+    selectableHint: true,
     child: MyButton(
       text: AppL10n.tr(AppTranslationKeys.clearFilters),
       icon: Icons.filter_alt_off_outlined,

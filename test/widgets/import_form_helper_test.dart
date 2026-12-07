@@ -77,7 +77,7 @@ void main() {
     final Category groceries = Data().categories.appendNewMoneyObject(
       Category(id: -1, name: 'Groceries', type: CategoryType.expense),
       fireNotification: false,
-    ) as Category;
+    );
     Category? picked;
     await _pumpForm(
       tester,

@@ -43,7 +43,7 @@ class AdaptiveListColumnsOrRowsSingleSelection extends StatefulWidget {
 
   final ListController listController;
 
-  final void Function(Field<dynamic> field)? onColumnHeaderLongPress;
+  final void Function(AnyField field)? onColumnHeaderLongPress;
 
   final void Function(int columnHeaderIndex)? onColumnHeaderTap;
 
@@ -114,7 +114,7 @@ class _AdaptiveListColumnsOrRowsSingleSelectionState extends State<AdaptiveListC
   }
 
   /// Use the field FooterType to decide how to render the bottom button of each columns
-  Widget getColumnFooterWidget(Field<dynamic> field) {
+  Widget getColumnFooterWidget(AnyField field) {
     return _footerAccumulators.buildWidget(field);
   }
 }

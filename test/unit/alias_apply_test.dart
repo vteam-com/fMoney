@@ -23,7 +23,7 @@ TransactionSplit _createSplit(Transaction transaction, String payeeName) {
     budgetBalanceDate: null,
     data: Data(),
   );
-  return Data().splits.appendNewMoneyObject(split, fireNotification: false) as TransactionSplit;
+  return Data().splits.appendNewMoneyObject(split, fireNotification: false);
 }
 
 void main() {

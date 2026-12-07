@@ -1,7 +1,6 @@
 import 'dart:ui' show TextAlign;
 
 import 'package:money/data/helpers/investment_type_helper.dart';
-import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/dividend_model.dart';
 import 'package:money/data/models/field_model.dart';
@@ -76,87 +75,86 @@ class Security extends DataObject {
     );
   }
 
-  final FieldMoney fieldHoldingValue = FieldMoney(
+  final FieldMoney<Security> fieldHoldingValue = FieldMoney<Security>(
     name: 'HoldingsValue',
-    getValueForDisplay: (DataInterface instance) => AmountModel(amount: (instance as Security).holdingValue),
+    getValueForDisplay: (Security instance) => AmountModel(amount: instance.holdingValue),
   );
 
   List<Dividend> dividends = <Dividend>[];
-  FieldMoney fieldActivityDividend = FieldMoney(
+  FieldMoney<Security> fieldActivityDividend = FieldMoney<Security>(
     name: 'Dividend',
-    getValueForDisplay: (DataInterface instance) => (instance as Security).fieldActivityDividend.value,
+    getValueForDisplay: (Security instance) => instance.fieldActivityDividend.value,
   );
 
-  FieldMoney fieldActivityProfit = FieldMoney(
+  FieldMoney<Security> fieldActivityProfit = FieldMoney<Security>(
     name: 'ActivityProfit',
-    getValueForDisplay: (DataInterface instance) => (instance as Security).fieldActivityProfit.value,
+    getValueForDisplay: (Security instance) => instance.fieldActivityProfit.value,
   );
 
   // 5
-  FieldString fieldCuspid = FieldString(
+  FieldString<Security> fieldCuspid = FieldString<Security>(
     serializeName: SharedDomainStrings.domainString027,
-    getValueForDisplay: (DataInterface instance) => (instance as Security).fieldCuspid.value,
+    getValueForDisplay: (Security instance) => instance.fieldCuspid.value,
   );
 
-  FieldQuantity fieldHoldingShares = FieldQuantity(
+  FieldQuantity<Security> fieldHoldingShares = FieldQuantity<Security>(
     name: 'Holding',
     columnWidth: ColumnWidth.small,
-    getValueForDisplay: (DataInterface instance) => (instance as Security).fieldHoldingShares.value,
+    getValueForDisplay: (Security instance) => instance.fieldHoldingShares.value,
   );
 
   // 0
-  FieldId fieldId = FieldId(
-    getValueForSerialization: (DataInterface instance) => (instance as Security).uniqueId,
+  FieldId<Security> fieldId = FieldId<Security>(
+    getValueForSerialization: (Security instance) => instance.uniqueId,
   );
 
   // 4
-  FieldMoney fieldLastPrice = FieldMoney(
+  FieldMoney<Security> fieldLastPrice = FieldMoney<Security>(
     name: 'Last Price',
     serializeName: SharedDomainStrings.domainString079,
     columnWidth: ColumnWidth.small,
-    getValueForDisplay: (DataInterface instance) => (instance as Security).fieldLastPrice.value,
-    getValueForSerialization: (DataInterface instance) => (instance as Security).fieldLastPrice.value.asDouble(),
-    setValue: (DataInterface instance, dynamic value) {
-      (instance as Security).fieldLastPrice.value.setAmount(value);
+    getValueForDisplay: (Security instance) => instance.fieldLastPrice.value,
+    getValueForSerialization: (Security instance) => instance.fieldLastPrice.value.asDouble(),
+    setValue: (Security instance, dynamic value) {
+      instance.fieldLastPrice.value.setAmount(value);
     },
   );
 
   // 1
-  FieldString fieldName = FieldString(
+  FieldString<Security> fieldName = FieldString<Security>(
     serializeName: SharedDomainStrings.domainString088,
     columnWidth: ColumnWidth.largest,
-    getValueForDisplay: (DataInterface instance) => (instance as Security).fieldName.value,
-    setValue: (DataInterface instance, dynamic value) {
-      (instance as Security).fieldName.value = value as String;
+    getValueForDisplay: (Security instance) => instance.fieldName.value,
+    setValue: (Security instance, dynamic value) {
+      instance.fieldName.value = value as String;
     },
   );
 
   // Not persisted fields
 
-  FieldInt fieldNumberOfTrades = FieldInt(
+  FieldInt<Security> fieldNumberOfTrades = FieldInt<Security>(
     name: 'Trades',
     columnWidth: ColumnWidth.nano,
-    getValueForDisplay: (DataInterface instance) => (instance as Security).fieldNumberOfTrades.value,
+    getValueForDisplay: (Security instance) => instance.fieldNumberOfTrades.value,
   );
 
   // 3
-  FieldMoney fieldPrice = FieldMoney(
+  FieldMoney<Security> fieldPrice = FieldMoney<Security>(
     columnWidth: ColumnWidth.small,
     serializeName: SharedDomainStrings.domainString108,
-    getValueForDisplay: (DataInterface instance) => (instance as Security).fieldPrice.value,
-    getValueForSerialization: (DataInterface instance) => (instance as Security).fieldPrice.value.asDouble(),
-    setValue: (DataInterface instance, dynamic value) => (instance as Security).fieldPrice.value.setAmount(value),
+    getValueForDisplay: (Security instance) => instance.fieldPrice.value,
+    getValueForSerialization: (Security instance) => instance.fieldPrice.value.asDouble(),
+    setValue: (Security instance, dynamic value) => instance.fieldPrice.value.setAmount(value),
   );
 
   // 8
-  FieldDate fieldPriceDate = FieldDate(
+  FieldDate<Security> fieldPriceDate = FieldDate<Security>(
     name: 'LatestPrice',
     serializeName: SharedDomainStrings.domainString109,
-    getValueForDisplay: (DataInterface instance) => (instance as Security).fieldPriceDate.value,
-    getValueForSerialization: (DataInterface instance) =>
-        dateToSqliteFormat((instance as Security).fieldPriceDate.value),
-    setValue: (DataInterface instance, dynamic value) {
-      (instance as Security).fieldPriceDate.value = attemptToGetDateFromDynamic(
+    getValueForDisplay: (Security instance) => instance.fieldPriceDate.value,
+    getValueForSerialization: (Security instance) => dateToSqliteFormat(instance.fieldPriceDate.value),
+    setValue: (Security instance, dynamic value) {
+      instance.fieldPriceDate.value = attemptToGetDateFromDynamic(
         value,
       );
     },
@@ -165,9 +163,9 @@ class Security extends DataObject {
   /// Returns total profit including activity profit, dividends, and holding value.
   double get profit =>
       this.fieldActivityProfit.value.asDouble() + this.fieldActivityDividend.value.asDouble() + this.holdingValue;
-  FieldMoney fieldProfit = FieldMoney(
+  FieldMoney<Security> fieldProfit = FieldMoney<Security>(
     name: 'Profit',
-    getValueForDisplay: (DataInterface instance) => AmountModel(amount: (instance as Security).profit),
+    getValueForDisplay: (Security instance) => AmountModel(amount: instance.profit),
   );
 
   /* 
@@ -184,46 +182,45 @@ class Security extends DataObject {
     } 
   */
   // 6
-  FieldInt fieldSecurityType = FieldInt(
+  FieldInt<Security> fieldSecurityType = FieldInt<Security>(
     name: SharedDomainStrings.domainString146,
     serializeName: SharedDomainStrings.domainString120,
     columnWidth: ColumnWidth.tiny,
     type: FieldType.text,
     align: TextAlign.center,
-    getValueForDisplay: (DataInterface instance) => getSecurityTypeFromInt(
-      (instance as Security).fieldSecurityType.value,
+    getValueForDisplay: (Security instance) => getSecurityTypeFromInt(
+      instance.fieldSecurityType.value,
     ),
-    getValueForSerialization: (DataInterface instance) => (instance as Security).fieldSecurityType.value,
-    setValue: (DataInterface instance, dynamic value) {
-      (instance as Security).fieldSecurityType.value = value as int;
+    getValueForSerialization: (Security instance) => instance.fieldSecurityType.value,
+    setValue: (Security instance, dynamic value) {
+      instance.fieldSecurityType.value = value as int;
     },
   );
 
   // 2
-  FieldString fieldSymbol = FieldString(
+  FieldString<Security> fieldSymbol = FieldString<Security>(
     serializeName: SharedDomainStrings.domainString131,
-    getValueForDisplay: (DataInterface instance) => (instance as Security).fieldSymbol.value,
-    setValue: (DataInterface instance, dynamic value) {
-      (instance as Security).fieldSymbol.value = value as String;
+    getValueForDisplay: (Security instance) => instance.fieldSymbol.value,
+    setValue: (Security instance, dynamic value) {
+      instance.fieldSymbol.value = value as String;
     },
   );
 
-  Field<DateRange> fieldTransactionDateRange = Field<DateRange>(
+  Field<Security, DateRange> fieldTransactionDateRange = Field<Security, DateRange>(
     name: 'Dates',
     defaultValue: DateRange(),
     type: FieldType.dateRange,
     footer: FooterType.range,
-    getValue: (DataInterface instance) => (instance as Security).fieldTransactionDateRange.value,
-    getValueForDisplay: (DataInterface instance) =>
-        (instance as Security).fieldTransactionDateRange.value.toStringYears(),
+    getValue: (Security instance) => instance.fieldTransactionDateRange.value,
+    getValueForDisplay: (Security instance) => instance.fieldTransactionDateRange.value.toStringYears(),
   );
 
   List<StockSplit> splitsHistory = <StockSplit>[];
   // 7
-  FieldInt taxable = FieldInt(
+  FieldInt<Security> taxable = FieldInt<Security>(
     serializeName: SharedDomainStrings.columnSecurityTaxable,
     useAsDetailPanels: defaultCallbackValueFalse,
-    getValueForDisplay: (DataInterface instance) => (instance as Security).taxable.value,
+    getValueForDisplay: (Security instance) => instance.taxable.value,
   );
 
   // Fields for this instance

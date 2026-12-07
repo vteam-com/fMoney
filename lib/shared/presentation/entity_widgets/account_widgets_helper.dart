@@ -10,7 +10,7 @@ import 'package:money/widgets/pickers/token_text_widget.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 /// Returns the [Account]-specific display widget for [field], or null for the generic one.
-Widget? buildAccountFieldDisplayWidget(Account account, Field<dynamic> field) {
+Widget? buildAccountFieldDisplayWidget(Account account, AnyField field) {
   if (field.isSameDefinition(account.fieldCurrency)) {
     return buildAccountCurrencyWidget(account);
   }
@@ -23,7 +23,7 @@ Widget? buildAccountFieldDisplayWidget(Account account, Field<dynamic> field) {
 /// Returns the [Account]-specific editor for [field], or null for the generic one.
 Widget? buildAccountFieldEditWidget(
   Account account,
-  Field<dynamic> field,
+  AnyField field,
   void Function(bool /* wasModified */) onEdited,
 ) {
   if (field.isSameDefinition(account.fieldType)) {

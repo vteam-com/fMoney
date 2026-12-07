@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:money/data/models/data_access_model.dart';
+import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/data_source_model.dart';
 import 'package:money/data/storages/database_storage.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -147,7 +148,7 @@ class MoneyDataIO {
       data,
       filePath: filePath,
       onSaveCompleted: onSaveCompleted,
-      writeTable: (MyDatabase db, String tableName, MoneyObjects<dynamic> collection) =>
+      writeTable: (MyDatabase db, String tableName, MoneyObjects<DataObject> collection) =>
           collection.saveSql(db, tableName),
     );
   }
@@ -167,7 +168,7 @@ class MoneyDataIO {
       filePath: filePath,
       commitState: false,
       onSaveCompleted: (bool success, String message) => errorMessage = success ? null : message,
-      writeTable: (MyDatabase db, String tableName, MoneyObjects<dynamic> collection) =>
+      writeTable: (MyDatabase db, String tableName, MoneyObjects<DataObject> collection) =>
           collection.saveAllSql(db, tableName),
     );
     return errorMessage;
@@ -185,7 +186,7 @@ class MoneyDataIO {
     Data data, {
     required String filePath,
     required void Function(bool success, String errorMessage) onSaveCompleted,
-    required void Function(MyDatabase db, String tableName, MoneyObjects<dynamic> collection) writeTable,
+    required void Function(MyDatabase db, String tableName, MoneyObjects<DataObject> collection) writeTable,
     bool commitState = true,
   }) async {
     final bool isExistingFile = File(filePath).existsSync();
@@ -328,7 +329,7 @@ class MoneyDataIO {
 }
 
 /// One persisted table: its SQL name, its file name in the CSV archive, and its collection.
-typedef _Table = ({String tableName, String csvFileName, MoneyObjects<dynamic> collection});
+typedef _Table = ({String tableName, String csvFileName, MoneyObjects<DataObject> collection});
 
 /// Returns every persisted table in load/save order, shared by SQL and CSV.
 ///

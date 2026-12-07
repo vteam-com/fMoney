@@ -61,7 +61,7 @@ Account _createAccount({
   account.fieldType.value = type;
   account.fieldCurrency.value = 'USD';
   account.isOpen = isOpen;
-  return Data().accounts.appendNewMoneyObject(account, fireNotification: false) as Account;
+  return Data().accounts.appendNewMoneyObject(account, fireNotification: false);
 }
 
 /// Creates and appends a transaction fixture.
@@ -161,8 +161,8 @@ void main() {
 
     expect(transfers, hasLength(1));
     expect(transfers.first.isOrphan, isFalse);
-    expect(transfers.first.source.uniqueId, equals(sender.uniqueId));
-    expect(transfers.first.relatedTransaction.uniqueId, equals(receiver.uniqueId));
+    expect(transfers.first.source!.uniqueId, equals(sender.uniqueId));
+    expect(transfers.first.relatedTransaction!.uniqueId, equals(receiver.uniqueId));
   });
 
   testWidgets('getList excludes closed account transfers unless includeClosedAccounts is enabled', (

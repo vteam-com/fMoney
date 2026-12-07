@@ -433,9 +433,6 @@ abstract class SharedDomainStrings {
   static const String domainString156 = 'Yes';
 
   /// Domain string token.
-  static const String domainString157 = 'You must implement this in your derived class';
-
-  /// Domain string token.
   static const String domainString158 = '\n';
 
   /// Domain string token.

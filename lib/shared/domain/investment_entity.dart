@@ -1,9 +1,10 @@
+// ignore: fcheck_layers
+// Layers: an investment and its transaction reference each other.
 // ignore_for_file: unnecessary_this
 // ignore: fcheck_dead_code
 import 'dart:ui' show TextAlign;
 
 import 'package:money/data/helpers/investment_type_helper.dart';
-import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
@@ -13,8 +14,9 @@ import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
-import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
+import 'package:money/shared/domain/security_entity.dart';
+import 'package:money/shared/domain/transaction_entity.dart';
 
 const int _unsetId = -1;
 const int _zeroInt = 0;
@@ -58,7 +60,7 @@ class Investment extends DataObject {
   }
 
   /// Constructor from a SQLite row
-  factory Investment.fromJson(MyJson row, [DataAbstract? data]) {
+  factory Investment.fromJson(MyJson row, [TransactionData? data]) {
     return Investment(
       // 1
       id: row.getInt(SharedDomainStrings.domainString057, _unsetId),
@@ -89,108 +91,108 @@ class Investment extends DataObject {
       data: data,
     );
   }
-  final DataAbstract? data;
+  final TransactionData? data;
 
-  FieldMoney fieldActivityDividend = FieldMoney(
+  FieldMoney<Investment> fieldActivityDividend = FieldMoney<Investment>(
     name: 'ActivityDividend',
-    getValueForDisplay: (DataInterface instance) => AmountModel(amount: (instance as Investment).activityDividend),
+    getValueForDisplay: (Investment instance) => AmountModel(amount: instance.activityDividend),
   );
 
-  FieldMoney fieldActivityAmount = FieldMoney(
+  FieldMoney<Investment> fieldActivityAmount = FieldMoney<Investment>(
     name: SharedStrings.investmentFieldActivityAmount,
-    getValueForDisplay: (DataInterface instance) => AmountModel(amount: (instance as Investment).activityAmount),
+    getValueForDisplay: (Investment instance) => AmountModel(amount: instance.activityAmount),
   );
 
   /// 4    Commission      money   0                    0
-  FieldMoney fieldCommission = FieldMoney(
+  FieldMoney<Investment> fieldCommission = FieldMoney<Investment>(
     serializeName: SharedDomainStrings.domainString039,
-    getValueForDisplay: (DataInterface instance) => (instance as Investment).fieldCommission.value,
-    getValueForSerialization: (DataInterface instance) => (instance as Investment).fieldCommission.value.asDouble(),
+    getValueForDisplay: (Investment instance) => instance.fieldCommission.value,
+    getValueForSerialization: (Investment instance) => instance.fieldCommission.value.asDouble(),
   );
 
   /// 7    Fees            money   0                    0
-  FieldMoney fieldFees = FieldMoney(
+  FieldMoney<Investment> fieldFees = FieldMoney<Investment>(
     serializeName: SharedDomainStrings.domainString053,
-    getValueForDisplay: (DataInterface instance) => (instance as Investment).fieldFees.value,
-    getValueForSerialization: (DataInterface instance) => (instance as Investment).fieldFees.value.asDouble(),
+    getValueForDisplay: (Investment instance) => instance.fieldFees.value,
+    getValueForSerialization: (Investment instance) => instance.fieldFees.value.asDouble(),
   );
 
-  FieldQuantity fieldHoldingShares = FieldQuantity(
+  FieldQuantity<Investment> fieldHoldingShares = FieldQuantity<Investment>(
     name: SharedStrings.investmentFieldHolding,
     footer: FooterType.average,
-    getValueForDisplay: (DataInterface instance) => (instance as Investment).fieldHoldingShares.value,
+    getValueForDisplay: (Investment instance) => instance.fieldHoldingShares.value,
   );
 
-  FieldMoney fieldHoldingSharesValue = FieldMoney(
+  FieldMoney<Investment> fieldHoldingSharesValue = FieldMoney<Investment>(
     name: SharedStrings.investmentFieldHoldingValue,
     footer: FooterType.average,
-    getValueForDisplay: (DataInterface instance) {
+    getValueForDisplay: (Investment instance) {
       return AmountModel(
-        amount: (instance as Investment).fieldHoldingShares.value * instance.unitPriceAdjusted,
+        amount: instance.fieldHoldingShares.value * instance.unitPriceAdjusted,
       );
     },
   );
 
   /// Id
   //// 0    Id              bigint  0                    1
-  FieldId fieldId = FieldId(
-    getValueForSerialization: (DataInterface instance) => (instance as Investment).uniqueId,
+  FieldId<Investment> fieldId = FieldId<Investment>(
+    getValueForSerialization: (Investment instance) => instance.uniqueId,
   );
 
   /// 9    InvestmentType  INT     1                    0
-  FieldInt fieldInvestmentType = FieldInt(
+  FieldInt<Investment> fieldInvestmentType = FieldInt<Investment>(
     name: SharedStrings.investmentFieldActivity,
     serializeName: SharedDomainStrings.domainString060,
     align: TextAlign.center,
     columnWidth: ColumnWidth.tiny,
     type: FieldType.text,
     footer: FooterType.count,
-    getValueForDisplay: (DataInterface instance) => (instance as Investment)._investmentTypeAsString,
-    getValueForSerialization: (DataInterface instance) => (instance as Investment).fieldInvestmentType.value,
-    setValue: (DataInterface instance, dynamic value) {
-      (instance as Investment).stashValueBeforeEditing();
+    getValueForDisplay: (Investment instance) => instance._investmentTypeAsString,
+    getValueForSerialization: (Investment instance) => instance.fieldInvestmentType.value,
+    setValue: (Investment instance, dynamic value) {
+      instance.stashValueBeforeEditing();
       instance.fieldInvestmentType.value = getInvestmentTypeFromValue(value as int).index;
     },
   );
 
   /// 8    Load            money   0                    0
-  FieldMoney fieldLoad = FieldMoney(
+  FieldMoney<Investment> fieldLoad = FieldMoney<Investment>(
     serializeName: SharedDomainStrings.domainString082,
-    getValueForDisplay: (DataInterface instance) => (instance as Investment).fieldLoad.value,
-    getValueForSerialization: (DataInterface instance) => (instance as Investment).fieldLoad.value.asDouble(),
+    getValueForDisplay: (Investment instance) => instance.fieldLoad.value,
+    getValueForSerialization: (Investment instance) => instance.fieldLoad.value.asDouble(),
   );
 
   /// 5    MarkUpDown      money   0                    0
-  FieldMoney fieldMarkUpDown = FieldMoney(
+  FieldMoney<Investment> fieldMarkUpDown = FieldMoney<Investment>(
     serializeName: SharedDomainStrings.domainString085,
-    getValueForDisplay: (DataInterface instance) => (instance as Investment).fieldMarkUpDown.value.asDouble(),
+    getValueForDisplay: (Investment instance) => instance.fieldMarkUpDown.value.asDouble(),
   );
 
-  FieldMoney fieldNetValueOfEvent = FieldMoney(
+  FieldMoney<Investment> fieldNetValueOfEvent = FieldMoney<Investment>(
     name: 'NetValue',
     footer: FooterType.average,
-    getValueForDisplay: (DataInterface instance) {
-      return AmountModel(amount: (instance as Investment).transactionNetValue);
+    getValueForDisplay: (Investment instance) {
+      return AmountModel(amount: instance.transactionNetValue);
     },
   );
 
   /// 1    Security        INT     1                    0
-  FieldInt fieldSecurity = FieldInt(
+  FieldInt<Investment> fieldSecurity = FieldInt<Investment>(
     serializeName: SharedDomainStrings.domainString125,
-    getValueForDisplay: (DataInterface instance) => (instance as Investment).fieldSecurity.value,
+    getValueForDisplay: (Investment instance) => instance.fieldSecurity.value,
   );
 
-  FieldString fieldSecuritySymbol = FieldString(
+  FieldString<Investment> fieldSecuritySymbol = FieldString<Investment>(
     name: SharedStrings.investmentFieldSymbol,
     columnWidth: ColumnWidth.tiny,
-    getValueForDisplay: (DataInterface instance) => (instance as Investment).symbol,
-    getValueForSerialization: (DataInterface instance) => (instance as Investment).fieldSecuritySymbol.value,
+    getValueForDisplay: (Investment instance) => instance.symbol,
+    getValueForSerialization: (Investment instance) => instance.fieldSecuritySymbol.value,
     // The symbol shown comes from fieldSecurity, so an edit points the investment at the
     // existing security with that symbol; an unknown symbol leaves the investment unchanged.
-    setValue: (DataInterface instance, dynamic value) {
-      final Investment investment = instance as Investment;
+    setValue: (Investment instance, dynamic value) {
+      final Investment investment = instance;
       final String symbol = value as String;
-      final DataObject? security = investment.data?.getSecurityBySymbol(symbol);
+      final Security? security = investment.data?.getSecurityBySymbol(symbol);
       if (security != null) {
         investment.stashValueBeforeEditing();
         investment.fieldSecurity.value = security.uniqueId;
@@ -199,114 +201,109 @@ class Investment extends DataObject {
     },
   );
 
-  FieldString fieldSplitRatioAsText = FieldString(
+  FieldString<Investment> fieldSplitRatioAsText = FieldString<Investment>(
     name: SharedStrings.investmentFieldSplit,
     align: TextAlign.right,
     columnWidth: ColumnWidth.tiny,
     footer: FooterType.none,
-    getValueForDisplay: (DataInterface instance) =>
-        '${SharedDomainStrings.domainString159}${formatDoubleTrimZeros((instance as Investment)._splitRatio)}',
+    getValueForDisplay: (Investment instance) =>
+        '${SharedDomainStrings.domainString159}${formatDoubleTrimZeros(instance._splitRatio)}',
   );
 
   /// 11   TaxExempt       bit     0                    0
-  FieldInt fieldTaxExempt = FieldInt(
+  FieldInt<Investment> fieldTaxExempt = FieldInt<Investment>(
     name: SharedDomainStrings.domainString137,
     serializeName: SharedDomainStrings.domainString134,
     columnWidth: ColumnWidth.nano,
     align: TextAlign.center,
     type: FieldType.text,
-    getValueForDisplay: (DataInterface instance) => (instance as Investment).fieldTaxExempt.value == _oneInt
+    getValueForDisplay: (Investment instance) => instance.fieldTaxExempt.value == _oneInt
         ? SharedDomainStrings.domainString090
         : SharedDomainStrings.domainString156,
-    getValueForSerialization: (DataInterface instance) => (instance as Investment).fieldTaxExempt.value,
+    getValueForSerialization: (Investment instance) => instance.fieldTaxExempt.value,
   );
 
   /// 6    Taxes           money   0                    0
-  FieldMoney fieldTaxes = FieldMoney(
+  FieldMoney<Investment> fieldTaxes = FieldMoney<Investment>(
     serializeName: SharedDomainStrings.domainString138,
-    getValueForDisplay: (DataInterface instance) => (instance as Investment).fieldTaxes.value,
-    getValueForSerialization: (DataInterface instance) => (instance as Investment).fieldTaxes.value.asDouble(),
+    getValueForDisplay: (Investment instance) => instance.fieldTaxes.value,
+    getValueForSerialization: (Investment instance) => instance.fieldTaxes.value.asDouble(),
   );
 
   /// 10   TradeType       INT     0                    0
-  FieldInt fieldTradeType = FieldInt(
+  FieldInt<Investment> fieldTradeType = FieldInt<Investment>(
     serializeName: SharedDomainStrings.domainString140,
     type: FieldType.text,
-    getValueForDisplay: (DataInterface instance) =>
-        InvestmentTradeType.values[(instance as Investment).fieldTradeType.value].name.toUpperCase(),
-    getValueForSerialization: (DataInterface instance) => (instance as Investment).fieldTradeType.value,
-    setValue: (DataInterface instance, dynamic value) {
-      // (instance as Investment).stashValueBeforeEditing();
-      (instance as Investment).fieldTradeType.value = value as int;
+    getValueForDisplay: (Investment instance) =>
+        InvestmentTradeType.values[instance.fieldTradeType.value].name.toUpperCase(),
+    getValueForSerialization: (Investment instance) => instance.fieldTradeType.value,
+    setValue: (Investment instance, dynamic value) {
+      // instance.stashValueBeforeEditing();
+      instance.fieldTradeType.value = value as int;
     },
   );
 
-  FieldString fieldTransactionAccountName = FieldString(
+  FieldString<Investment> fieldTransactionAccountName = FieldString<Investment>(
     name: SharedStrings.investmentFieldAccount,
     columnWidth: ColumnWidth.largest,
-    getValueForDisplay: (DataInterface instance) {
-      final dynamic transaction = (instance as Investment).transactionInstance;
-      if (transaction != null) {
-        return transaction.accountName;
-      }
-      return SharedDomainStrings.domainString005;
+    getValueForDisplay: (Investment instance) {
+      return instance.transactionInstance?.accountName ?? SharedDomainStrings.domainString005;
     },
   );
 
-  FieldDate fieldTransactionDate = FieldDate(
+  FieldDate<Investment> fieldTransactionDate = FieldDate<Investment>(
     name: SharedStrings.investmentFieldDate,
     columnWidth: ColumnWidth.small,
-    getValueForDisplay: (DataInterface instance) => (instance as Investment).date,
-    sort: (DataInterface a, DataInterface b, bool ascending) =>
-        sortByDateAndInvestmentType(a as Investment, b as Investment, ascending),
+    getValueForDisplay: (Investment instance) => instance.date,
+    sort: (Investment a, Investment b, bool ascending) => sortByDateAndInvestmentType(a, b, ascending),
   );
 
   /// 2    UnitPrice       money   1
-  FieldMoney fieldUnitPrice = FieldMoney(
+  FieldMoney<Investment> fieldUnitPrice = FieldMoney<Investment>(
     name: SharedStrings.investmentFieldPrice,
     serializeName: SharedDomainStrings.domainString148,
     footer: FooterType.average,
-    getValueForDisplay: (DataInterface instance) => (instance as Investment).fieldUnitPrice.value,
-    getValueForSerialization: (DataInterface instance) => (instance as Investment).fieldUnitPrice.value.asDouble(),
-    setValue: (DataInterface instance, dynamic value) {
-      // (instance as Investment).stashValueBeforeEditing();
-      (instance as Investment).fieldUnitPrice.value.setAmount(value);
+    getValueForDisplay: (Investment instance) => instance.fieldUnitPrice.value,
+    getValueForSerialization: (Investment instance) => instance.fieldUnitPrice.value.asDouble(),
+    setValue: (Investment instance, dynamic value) {
+      // instance.stashValueBeforeEditing();
+      instance.fieldUnitPrice.value.setAmount(value);
     },
   );
 
-  FieldMoney fieldUnitPriceAdjusted = FieldMoney(
+  FieldMoney<Investment> fieldUnitPriceAdjusted = FieldMoney<Investment>(
     name: SharedStrings.investmentFieldPriceAdjusted,
     footer: FooterType.average,
-    getValueForDisplay: (DataInterface instance) => AmountModel(amount: (instance as Investment).unitPriceAdjusted),
+    getValueForDisplay: (Investment instance) => AmountModel(amount: instance.unitPriceAdjusted),
   );
 
   /// 3    Units           money   0                    0
-  FieldQuantity fieldUnits = FieldQuantity(
+  FieldQuantity<Investment> fieldUnits = FieldQuantity<Investment>(
     serializeName: SharedDomainStrings.domainString149,
-    getValueForDisplay: (DataInterface instance) => (instance as Investment).effectiveUnits,
-    getValueForSerialization: (DataInterface instance) => (instance as Investment).fieldUnits.value,
-    setValue: (DataInterface instance, dynamic value) {
-      // (instance as Investment).stashValueBeforeEditing();
-      (instance as Investment).fieldUnits.value = smartToDouble(value);
+    getValueForDisplay: (Investment instance) => instance.effectiveUnits,
+    getValueForSerialization: (Investment instance) => instance.fieldUnits.value,
+    setValue: (Investment instance, dynamic value) {
+      // instance.stashValueBeforeEditing();
+      instance.fieldUnits.value = smartToDouble(value);
     },
   );
 
-  FieldQuantity fieldUnitsAdjusted = FieldQuantity(
+  FieldQuantity<Investment> fieldUnitsAdjusted = FieldQuantity<Investment>(
     name: SharedStrings.investmentFieldUnitsAdjusted,
-    getValueForDisplay: (DataInterface instance) => (instance as Investment).effectiveUnitsAdjusted,
+    getValueForDisplay: (Investment instance) => instance.effectiveUnitsAdjusted,
   );
 
   /// 12   Withholding     money   0                    0
-  FieldMoney fieldWithholding = FieldMoney(
+  FieldMoney<Investment> fieldWithholding = FieldMoney<Investment>(
     serializeName: SharedDomainStrings.domainString153,
-    getValueForDisplay: (DataInterface instance) => (instance as Investment).fieldWithholding.value,
-    getValueForSerialization: (DataInterface instance) => (instance as Investment).fieldWithholding.value.asDouble(),
+    getValueForDisplay: (Investment instance) => instance.fieldWithholding.value,
+    getValueForSerialization: (Investment instance) => instance.fieldWithholding.value.asDouble(),
   );
 
   double _splitRatio = _oneDouble;
 
   /// The actual transaction date.
-  dynamic _transactionInstance;
+  Transaction? _transactionInstance;
 
   // Fields for this instance
   /// Returns field definitions for this instance.
@@ -420,11 +417,7 @@ class Investment extends DataObject {
     // if (investmentType.value != InvestmentType.dividend.index &&
     //     investmentType.value != InvestmentType.add.index &&
     //     investmentType.value != InvestmentType.remove.index) {
-    final dynamic transaction = transactionInstance;
-    if (transaction != null) {
-      return transaction.fieldAmount.value.asDouble() as double;
-    }
-    return _zeroDouble;
+    return transactionInstance?.fieldAmount.value.asDouble() ?? _zeroDouble;
     // }
     // return 0.00;
   }
@@ -439,11 +432,7 @@ class Investment extends DataObject {
 
   /// Returns the transaction date for this investment (today if missing).
   DateTime get date {
-    final dynamic transaction = transactionInstance;
-    if (transaction != null) {
-      return (transaction.fieldDateTime.value ?? DateTime.now()) as DateTime;
-    }
-    return DateTime.now();
+    return transactionInstance?.fieldDateTime.value ?? DateTime.now();
   }
 
   /// Returns units adjusted for buy/sell sign.
@@ -485,13 +474,13 @@ class Investment extends DataObject {
     // looking for the original un-split cost basis at the date of this transaction.
     final double proceeds = this.fieldUnitPrice.value.asDouble() * this.fieldUnits.value;
 
-    final dynamic transaction = transactionInstance;
+    final Transaction? transaction = transactionInstance;
     if (transaction != null && transaction.fieldAmount.value.asDouble() != _zeroDouble) {
       // We may have paid more for the stock than "price" in a buy transaction because of brokerage fees and
       // this can be included in the cost basis.  We may have also received less than "price" in a sale
       // transaction, and that can also reduce our capital gain, so we use the transaction amount if we
       // have one.
-      return (transaction.fieldAmount.value.asDouble().abs()) as double;
+      return transaction.fieldAmount.value.asDouble().abs();
     }
 
     // But if the sale proceeds were not recorded for some reason, then we fall back on the proceeds.
@@ -528,14 +517,14 @@ class Investment extends DataObject {
   /// Returns the holding value based on current holding shares and adjusted unit price.
   double get transactionHoldingValue => this.fieldHoldingShares.value * this.unitPriceAdjusted;
 
-  /// The actual transaction date.
-  dynamic get transactionInstance {
+  /// The transaction this investment belongs to, looked up by the shared ID.
+  Transaction? get transactionInstance {
     _transactionInstance ??= data?.getTransaction(this.uniqueId);
     return _transactionInstance;
   }
 
-  /// The actual transaction date.
-  set transactionInstance(dynamic value) {
+  /// Sets the transaction this investment belongs to.
+  set transactionInstance(Transaction? value) {
     _transactionInstance = value;
   }
 
@@ -545,9 +534,9 @@ class Investment extends DataObject {
   /// Returns the dividend amount for dividend investments.
   double get activityDividend {
     if (fieldInvestmentType.value == InvestmentType.dividend.index) {
-      final dynamic transaction = transactionInstance;
+      final Transaction? transaction = transactionInstance;
       if (transaction != null) {
-        return (transaction.fieldAmount.value.asDouble()) as double;
+        return transaction.fieldAmount.value.asDouble();
       }
     }
     return _zeroDouble;

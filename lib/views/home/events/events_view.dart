@@ -33,7 +33,7 @@ class ViewEvents extends ViewForMoneyObjects {
   State<ViewForMoneyObjects> createState() => _ViewEventsState();
 }
 
-class _ViewEventsState extends ViewForMoneyObjectsState with AddNewItemButtonMixin {
+class _ViewEventsState extends ViewForMoneyObjectsState<Event> with AddNewItemButtonMixin<Event> {
   _ViewEventsState() {
     viewId = ViewId.viewEvents;
   }
@@ -42,7 +42,7 @@ class _ViewEventsState extends ViewForMoneyObjectsState with AddNewItemButtonMix
   String get addNewItemTooltip => AppL10n.tr(AppTranslationKeys.addNewEvent);
 
   @override
-  DataObject createNewItem() => Data().events.addNewEvent();
+  Event createNewItem() => Data().events.addNewEvent();
 
   @override
   List<String> get sidePanelTransactionsColumns => sidePanelTransactionsColumnNamesWithoutPayee;
@@ -140,7 +140,7 @@ class _ViewEventsState extends ViewForMoneyObjectsState with AddNewItemButtonMix
   /// Returns the transactions dated within the selected event; an event with no end date runs to today.
   @override
   List<DataObject> getSidePanelTransactions() {
-    final Event? event = getFirstSelectedItem() as Event?;
+    final Event? event = getFirstSelectedItem();
     final DateTime? begin = event?.fieldDateBegin.value;
     if (event == null || begin == null) {
       return <DataObject>[];

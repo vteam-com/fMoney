@@ -6,7 +6,7 @@ import 'package:money/widgets/pickers/category_picker_widget.dart';
 /// Returns the [TransactionSplit]-specific editor for [field], or null for the generic one.
 Widget? buildTransactionSplitFieldEditWidget(
   TransactionSplit split,
-  Field<dynamic> field,
+  AnyField field,
   void Function(bool /* wasModified */) onEdited,
 ) {
   if (field.isSameDefinition(split.fieldCategoryId)) {

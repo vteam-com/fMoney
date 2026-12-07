@@ -25,7 +25,7 @@ Account _createAccount(String name) {
   final Account account = Account();
   account.fieldName.value = name;
   account.fieldCurrency.value = 'USD';
-  return Data().accounts.appendNewMoneyObject(account, fireNotification: false) as Account;
+  return Data().accounts.appendNewMoneyObject(account, fireNotification: false);
 }
 
 /// Creates and appends a transaction fixture in [account].

@@ -1,12 +1,12 @@
 import 'package:money/data/models/data_object_model.dart';
 
-/// Category lookups and maintenance.
-abstract class CategoryOperations {
+/// Category lookups and maintenance, typed by the category entity [C] so this file never imports an entity.
+abstract class CategoryOperations<C extends DataObject> {
   /// Returns the name of a category by ID.
   String getCategoryNameFromId(int id);
 
   /// Returns a category by ID.
-  DataObject? getCategory(int id);
+  C? getCategory(int id);
 
   /// Returns all categories as strings.
   List<String> getCategoriesAsStrings();
@@ -24,10 +24,10 @@ abstract class CategoryOperations {
   List<int> getCategoryTreeIds(int categoryId);
 
   /// Returns the parent of [category], its grandparent and so on up to the top-level category.
-  List<DataObject> getCategoryAncestors(DataObject category);
+  List<C> getCategoryAncestors(C category);
 
   /// Appends a new category.
-  void appendNewCategory(DataObject category);
+  void appendNewCategory(C category);
 
   /// Returns whether [id] is the Split category; only finds it, never creates it.
   bool isSplitCategoryId(int id);

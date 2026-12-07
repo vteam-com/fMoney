@@ -41,7 +41,7 @@ List<Widget> buildListOfNamesValuesWidgets(
   {
     final FieldDefinitions definitions = instance.getFieldDefinitionsForPanel();
 
-    for (final Field<dynamic> fieldDefinition in definitions) {
+    for (final AnyField fieldDefinition in definitions) {
       final Widget widget = _buildWidgetNameValueFromFieldDefinition(
         objectInstance: instance,
         fieldDefinition: fieldDefinition,
@@ -81,7 +81,7 @@ List<Widget> buildListOfNamesValuesWidgets(
 /// Builds a name/value widget for a specific [fieldDefinition] on [objectInstance].
 Widget _buildWidgetNameValueFromFieldDefinition({
   required DataObject objectInstance,
-  required Field<dynamic> fieldDefinition,
+  required AnyField fieldDefinition,
   required DataObjectWidgetBuilders builders,
   required bool singleLineNameValue,
   required void Function(bool)? onEdited,
@@ -94,7 +94,7 @@ Widget _buildWidgetNameValueFromFieldDefinition({
     // simple [Name  Value] pair
     return _buildNameValuePair(objectInstance, fieldDefinition, fieldValue, builders);
   }
-  final bool isReadOnly = onEdited == null || fieldDefinition.setValue == null;
+  final bool isReadOnly = onEdited == null || !fieldDefinition.canSetValue;
 
   final InputDecoration decoration = myFormFieldDecoration(
     fieldName: fieldDefinition.name,
@@ -141,7 +141,7 @@ Widget _buildWidgetNameValueFromFieldDefinition({
             return null;
           },
           onSaved: (bool? value) {
-            fieldDefinition.setValue?.call(objectInstance, value);
+            fieldDefinition.setValue(objectInstance, value);
             onEdited(true);
           },
         ),
@@ -156,7 +156,7 @@ Widget _buildWidgetNameValueFromFieldDefinition({
           valueAsText: valueAsString,
           isReadOnly: isReadOnly,
           onChanged: (String value) {
-            fieldDefinition.setValue?.call(objectInstance, value);
+            fieldDefinition.setValue(objectInstance, value);
             onEdited?.call(false);
           },
         ),
@@ -194,7 +194,7 @@ Widget _buildWidgetNameValueFromFieldDefinition({
                   onEdited?.call(false);
                 },
                 onChanged: (String newValue) {
-                  fieldDefinition.setValue!(objectInstance, newValue);
+                  fieldDefinition.setValue(objectInstance, newValue);
                   onEdited?.call(false);
                 },
               ),
@@ -208,7 +208,7 @@ Widget _buildWidgetNameValueFromFieldDefinition({
 /// Builds a compact name/value row used by detail panels.
 Widget _buildNameValuePair(
   DataObject objectInstance,
-  Field<dynamic> fieldDefinition,
+  AnyField fieldDefinition,
   dynamic fieldValue,
   DataObjectWidgetBuilders builders,
 ) {

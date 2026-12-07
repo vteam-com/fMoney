@@ -132,7 +132,7 @@ void main() {
     final Category moving = Data().categories.appendNewMoneyObject(
       Category(id: -1, name: 'Moving', type: CategoryType.expense),
       fireNotification: false,
-    ) as Category;
+    );
     final ImportFieldsForTransfer inputData = fields(checking, savings);
     await openTransfer(tester, inputData);
 

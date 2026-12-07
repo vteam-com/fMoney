@@ -1,10 +1,11 @@
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/field_model.dart';
 
 /// Selects a [Field] from a lightweight model instance.
-typedef FieldSelector<T> = Field<dynamic> Function(T instance);
+typedef FieldSelector<T extends DataInterface> = Field<T, dynamic> Function(T instance);
 
 /// Declares how a model field participates in entity and column definitions.
-class FieldBlueprint<T> {
+class FieldBlueprint<T extends DataInterface> {
   /// Creates a field blueprint with inclusion flags for entity and column views.
   const FieldBlueprint({
     required this.selector,

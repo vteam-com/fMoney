@@ -1,12 +1,11 @@
 // import 'package:money/data/collections/data.dart';
-import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
-import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
+import 'package:money/shared/domain/security_operations_interface.dart';
 
 /*
   cid  name         type      notnull  dflt_value  pk
@@ -34,7 +33,7 @@ class StockSplit extends DataObject {
   }
 
   /// Constructor from a SQLite row
-  factory StockSplit.fromJson(MyJson row, DataAbstract data) {
+  factory StockSplit.fromJson(MyJson row, SecurityOperations<DataObject> data) {
     return StockSplit(
       date: row.getDate(SharedDomainStrings.domainString044),
       security: row.getInt(SharedDomainStrings.domainString125),
@@ -56,32 +55,32 @@ class StockSplit extends DataObject {
     this.fieldDenominator.value = denominator;
   }
 
-  final DataAbstract? data;
+  final SecurityOperations<DataObject>? data;
 
-  FieldDate fieldDate = FieldDate(
+  FieldDate<StockSplit> fieldDate = FieldDate<StockSplit>(
     serializeName: SharedDomainStrings.domainString044,
-    getValueForDisplay: (DataInterface instance) => (instance as StockSplit).fieldDate.value,
-    getValueForSerialization: (DataInterface instance) => dateToSqliteFormat((instance as StockSplit).fieldDate.value),
+    getValueForDisplay: (StockSplit instance) => instance.fieldDate.value,
+    getValueForSerialization: (StockSplit instance) => dateToSqliteFormat(instance.fieldDate.value),
   );
 
-  FieldInt fieldDenominator = FieldInt(
+  FieldInt<StockSplit> fieldDenominator = FieldInt<StockSplit>(
     serializeName: SharedDomainStrings.domainString045,
-    getValueForDisplay: (DataInterface instance) => (instance as StockSplit).fieldDenominator.value,
+    getValueForDisplay: (StockSplit instance) => instance.fieldDenominator.value,
   );
 
-  FieldId fieldId = FieldId(
-    getValueForDisplay: (DataInterface instance) => (instance as StockSplit).uniqueId,
-    getValueForSerialization: (DataInterface instance) => instance.uniqueId,
+  FieldId<StockSplit> fieldId = FieldId<StockSplit>(
+    getValueForDisplay: (StockSplit instance) => instance.uniqueId,
+    getValueForSerialization: (StockSplit instance) => instance.uniqueId,
   );
 
-  FieldInt fieldNumerator = FieldInt(
+  FieldInt<StockSplit> fieldNumerator = FieldInt<StockSplit>(
     serializeName: SharedDomainStrings.domainString093,
-    getValueForDisplay: (DataInterface instance) => (instance as StockSplit).fieldNumerator.value,
+    getValueForDisplay: (StockSplit instance) => instance.fieldNumerator.value,
   );
 
-  FieldInt fieldSecurity = FieldInt(
+  FieldInt<StockSplit> fieldSecurity = FieldInt<StockSplit>(
     serializeName: SharedDomainStrings.domainString125,
-    getValueForDisplay: (DataInterface instance) => (instance as StockSplit).fieldSecurity.value,
+    getValueForDisplay: (StockSplit instance) => instance.fieldSecurity.value,
   );
 
   // Fields for this instance

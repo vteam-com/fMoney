@@ -25,7 +25,7 @@ Account _createAccount(String name) {
   final Account account = Account();
   account.fieldName.value = name;
   account.fieldCurrency.value = 'USD';
-  return Data().accounts.appendNewMoneyObject(account, fireNotification: false) as Account;
+  return Data().accounts.appendNewMoneyObject(account, fireNotification: false);
 }
 
 /// Creates and appends a plain transaction fixture.
@@ -45,7 +45,7 @@ Payee _createPayee(String name) => Data().payees.getOrCreate(name, fireNotificat
 /// Creates and appends a category fixture wired to [Data] so it can resolve its parent.
 Category _createCategory(String name, {int parentId = -1}) {
   final Category category = Category(id: -1, name: name, type: CategoryType.expense, parentId: parentId, data: Data());
-  return Data().categories.appendNewMoneyObject(category, fireNotification: false) as Category;
+  return Data().categories.appendNewMoneyObject(category, fireNotification: false);
 }
 
 /// Creates and appends a split line under [transaction].
@@ -62,7 +62,7 @@ TransactionSplit _createSplit(Transaction transaction, {int categoryId = -1, int
     budgetBalanceDate: null,
     data: Data(),
   );
-  return Data().splits.appendNewMoneyObject(split, fireNotification: false) as TransactionSplit;
+  return Data().splits.appendNewMoneyObject(split, fireNotification: false);
 }
 
 /// Puts [items] back to the unmodified state a freshly loaded file has.
@@ -312,7 +312,7 @@ void main() {
           priceDate: null,
         ),
         fireNotification: false,
-      ) as Security;
+      );
       final Transaction t = _createTransaction(account: brokerage, amount: -1);
       Data().investments.appendMoneyObject(
         Investment(
@@ -345,7 +345,7 @@ void main() {
       final Alias alias = Data().aliases.appendNewMoneyObject(
         Alias(id: -1, pattern: 'FROM', flags: 0, payeeId: from.uniqueId, data: Data()),
         fireNotification: false,
-      ) as Alias;
+      );
       _markLoaded(<DataObject>[from, to, t, split, alias]);
 
       mutateMergeableItemsToPayee<Transaction>(<Transaction>[t], to.uniqueId, null, Data());
@@ -439,11 +439,11 @@ void main() {
           data: Data(),
         ),
         fireNotification: false,
-      ) as Event;
+      );
       final RentBuilding building = Data().rentBuildings.appendNewMoneyObject(
         RentBuilding()..data = Data(),
         fireNotification: false,
-      ) as RentBuilding;
+      );
       building.categoryFieldOf(RentalCategoryRole.interest).value = from.uniqueId;
       _markLoaded(<DataObject>[from, to, loan, event, building]);
 

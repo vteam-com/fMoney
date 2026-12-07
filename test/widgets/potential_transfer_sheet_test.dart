@@ -14,7 +14,7 @@ Account _createAccount(String name) {
   account.fieldName.value = name;
   account.fieldCurrency.value = 'USD';
   account.isOpen = true;
-  return Data().accounts.appendNewMoneyObject(account, fireNotification: false) as Account;
+  return Data().accounts.appendNewMoneyObject(account, fireNotification: false);
 }
 
 /// Creates and appends a disconnected transaction fixture.

@@ -21,7 +21,7 @@ class _Row extends DataObject {
 
 void main() {
   test('quantity filter values keep the decimals the cells show', () {
-    final Field<dynamic> units = Field<dynamic>(
+    final AnyField units = AnyField(
       type: FieldType.quantity,
       name: 'Units',
       defaultValue: 0.0,

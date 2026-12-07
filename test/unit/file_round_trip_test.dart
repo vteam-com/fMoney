@@ -105,7 +105,7 @@ Future<void> _load(String path) async {
 }
 
 /// All collections that are persisted.
-List<MoneyObjects<dynamic>> _collections() => <MoneyObjects<dynamic>>[
+List<MoneyObjects<DataObject>> _collections() => <MoneyObjects<DataObject>>[
   Data().accountAliases,
   Data().accounts,
   Data().aliases,
@@ -126,7 +126,7 @@ List<MoneyObjects<dynamic>> _collections() => <MoneyObjects<dynamic>>[
 
 /// Flags every live object with [mutation], as if each had been edited or added.
 void _markAll(MutationType mutation) {
-  for (final MoneyObjects<dynamic> collection in _collections()) {
+  for (final MoneyObjects<DataObject> collection in _collections()) {
     for (final DataObject item in collection.iterableList().cast<DataObject>()) {
       item.mutation = mutation;
     }

@@ -1,4 +1,3 @@
-import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -26,32 +25,32 @@ class Payee extends DataObject {
   }
 
   Set<String> categories = <String>{};
-  FieldString fieldCategoriesAsText = FieldString(
+  FieldString<Payee> fieldCategoriesAsText = FieldString<Payee>(
     name: SharedDomainStrings.domainString028,
-    getValueForDisplay: (DataInterface instance) => (instance as Payee).getCategoriesAsString(),
+    getValueForDisplay: (Payee instance) => instance.getCategoriesAsString(),
   );
 
-  FieldInt fieldCount = FieldInt(
+  FieldInt<Payee> fieldCount = FieldInt<Payee>(
     name: SharedDomainStrings.domainString143,
     columnWidth: ColumnWidth.small,
-    getValueForDisplay: (DataInterface instance) => (instance as Payee).fieldCount.value,
+    getValueForDisplay: (Payee instance) => instance.fieldCount.value,
   );
 
   // 0 - ID
-  FieldId fieldId = FieldId(
-    getValueForSerialization: (DataInterface instance) => (instance as Payee).uniqueId,
+  FieldId<Payee> fieldId = FieldId<Payee>(
+    getValueForSerialization: (Payee instance) => instance.uniqueId,
   );
 
   // 1
-  FieldString fieldName = FieldString(
+  FieldString<Payee> fieldName = FieldString<Payee>(
     serializeName: SharedDomainStrings.domainString088,
-    getValueForDisplay: (DataInterface instance) => (instance as Payee).fieldName.value,
-    setValue: (DataInterface instance, dynamic value) => (instance as Payee).fieldName.value = value as String,
+    getValueForDisplay: (Payee instance) => instance.fieldName.value,
+    setValue: (Payee instance, dynamic value) => instance.fieldName.value = value as String,
   );
 
-  FieldMoney fieldSum = FieldMoney(
+  FieldMoney<Payee> fieldSum = FieldMoney<Payee>(
     name: 'Sum',
-    getValueForDisplay: (DataInterface instance) => (instance as Payee).fieldSum.value,
+    getValueForDisplay: (Payee instance) => instance.fieldSum.value,
   );
 
   // Fields for this instance

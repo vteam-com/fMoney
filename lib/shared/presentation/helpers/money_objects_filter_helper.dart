@@ -6,7 +6,7 @@ import 'package:money/helpers/string_helper.dart';
 /// Builds a unique string list for text-like field values.
 List<String> collectUniqueStringValues(
   List<DataObject> data,
-  Field<dynamic> field,
+  AnyField field,
 ) {
   final Set<String> values = <String>{};
   for (final DataObject item in data) {
@@ -18,7 +18,7 @@ List<String> collectUniqueStringValues(
 /// Builds a sorted unique list for date field values.
 List<String> collectUniqueDateValues(
   List<DataObject> data,
-  Field<dynamic> field,
+  AnyField field,
 ) {
   final Set<String> values = <String>{};
   for (final DataObject item in data) {
@@ -32,7 +32,7 @@ List<String> collectUniqueDateValues(
 /// Builds a numerically sorted unique list for numeric field values.
 List<String> collectUniqueNumericValues(
   List<DataObject> data,
-  Field<dynamic> field,
+  AnyField field,
 ) {
   final Set<String> values = <String>{};
   for (final DataObject item in data) {
@@ -46,7 +46,7 @@ List<String> collectUniqueNumericValues(
 /// Builds a sorted unique list for widget-readable field values.
 List<String> collectUniqueWidgetValues(
   List<DataObject> data,
-  Field<dynamic> field,
+  AnyField field,
 ) {
   final Set<String> values = <String>{};
   for (final DataObject item in data) {

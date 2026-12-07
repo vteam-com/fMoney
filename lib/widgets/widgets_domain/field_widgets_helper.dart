@@ -23,7 +23,7 @@ const int _percentValueScale = 100;
 const int _percentDecimalPlaces = 3;
 
 /// Returns the generic widget for [field] on [instance], based on the field type only.
-Widget buildFieldValueWidget(DataInterface instance, Field<dynamic> field) {
+Widget buildFieldValueWidget(DataInterface instance, AnyField field) {
   return buildWidgetFromTypeAndValue(
     value: field.getValueForDisplay(instance),
     type: field.type,
@@ -33,7 +33,7 @@ Widget buildFieldValueWidget(DataInterface instance, Field<dynamic> field) {
 }
 
 /// Builds the generic detail-view widget for a [field] [value].
-Widget buildFieldValueWidgetForDetailView(Field<dynamic> field, dynamic value) {
+Widget buildFieldValueWidgetForDetailView(AnyField field, dynamic value) {
   return SelectableText(
     textAlign: TextAlign.right,
     field.getString(value),
@@ -43,7 +43,7 @@ Widget buildFieldValueWidgetForDetailView(Field<dynamic> field, dynamic value) {
 }
 
 /// Returns the cell widget for [field] on [instance], preferring the entity-specific widget from [builders].
-Widget buildFieldCellWidget(DataObject instance, Field<dynamic> field, DataObjectWidgetBuilders builders) {
+Widget buildFieldCellWidget(DataObject instance, AnyField field, DataObjectWidgetBuilders builders) {
   return builders.buildFieldWidget(instance, field) ?? buildFieldValueWidget(instance, field);
 }
 
@@ -55,7 +55,7 @@ Widget buildRowOfColumns(
 ) {
   final List<Widget> cells = <Widget>[];
 
-  for (final Field<dynamic> fieldDefinition in definitions) {
+  for (final AnyField fieldDefinition in definitions) {
     if (fieldDefinition.columnWidth != ColumnWidth.hidden) {
       cells.add(
         Expanded(

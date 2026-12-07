@@ -7,8 +7,8 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
+import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
-import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/potential_transfer_match_service.dart';
@@ -41,14 +41,14 @@ const double _potentialTransferPreviewCardPreferredWidth = 320.0;
 
 /// Builders used by the potential-transfer preview cards, which only ever show transactions.
 final DataObjectWidgetBuilders _transactionPreviewWidgetBuilders = DataObjectWidgetBuilders(
-  buildFieldWidget: (DataObject instance, Field<dynamic> field) =>
+  buildFieldWidget: (DataObject instance, AnyField field) =>
       buildTransactionFieldDisplayWidget(instance as Transaction, field),
-  buildEditWidget: (DataObject _, Field<dynamic> _, void Function(bool) _) => null,
+  buildEditWidget: (DataObject _, AnyField _, void Function(bool) _) => null,
   buildSmallScreen: (DataObject instance) => buildTransactionSmallScreenWidget(instance as Transaction),
 );
 
 /// Returns the [Transaction]-specific display widget for [field], or null for the generic one.
-Widget? buildTransactionFieldDisplayWidget(Transaction transaction, Field<dynamic> field) {
+Widget? buildTransactionFieldDisplayWidget(Transaction transaction, AnyField field) {
   if (field.isSameDefinition(transaction.fieldCategoryId)) {
     return transactionBuildCategoryCellWidget(transaction);
   }
@@ -67,7 +67,7 @@ Widget? buildTransactionFieldDisplayWidget(Transaction transaction, Field<dynami
 /// Returns the [Transaction]-specific editor for [field], or null for the generic one.
 Widget? buildTransactionFieldEditWidget(
   Transaction transaction,
-  Field<dynamic> field,
+  AnyField field,
   void Function(bool /* wasModified */) onEdited,
 ) {
   if (field.isSameDefinition(transaction.fieldCategoryId)) {
@@ -109,12 +109,12 @@ Widget buildTransactionSmallScreenWidget(Transaction transaction) {
 }
 
 /// Builds transaction status toggle widget.
-Widget transactionBuildStatusButtonToggle(dynamic transaction) {
+Widget transactionBuildStatusButtonToggle(Transaction transaction) {
   return TextButton(
     style: OutlinedButton.styleFrom(
       padding: EdgeInsets.zero,
     ),
-    child: Text(transactionStatusToLetter(transaction.fieldStatus.value as TransactionStatus)),
+    child: Text(transactionStatusToLetter(transaction.fieldStatus.value)),
     onPressed: () {
       if (transaction.fieldStatus.value == TransactionStatus.reconciled) {
         SnackBarService.displayWarning(
@@ -123,13 +123,12 @@ Widget transactionBuildStatusButtonToggle(dynamic transaction) {
         return;
       }
       if (transaction.fieldStatus.value == TransactionStatus.cleared) {
-        if (transaction.valueBeforeEdit != null) {
-          final int oldValue =
-              (transaction.valueBeforeEdit[transaction.fieldStatus.name] ?? _transactionZeroInt) as int;
+        final MyJson? valueBeforeEdit = transaction.valueBeforeEdit;
+        if (valueBeforeEdit != null) {
+          final int oldValue = (valueBeforeEdit[transaction.fieldStatus.name] ?? _transactionZeroInt) as int;
           transaction.fieldStatus.value = TransactionStatus.values[oldValue];
 
-          if (transaction.mutation == MutationType.changed &&
-              DataObject.isDataModified(transaction as DataObject) == false) {
+          if (transaction.mutation == MutationType.changed && DataObject.isDataModified(transaction) == false) {
             transaction.mutation = MutationType.none;
             DataAccess.trackMutations.increaseNumber(
               increaseChanged: _transactionUnsetId,
@@ -323,11 +322,11 @@ Widget _buildPayeeOrTransferEditWidget(Transaction transaction, void Function(bo
             switch (choice) {
               case TransactionFlavor.payee:
                 if (selectedPayeeName != null) {
-                  final dynamic selectedPayee = DataAbstract.instance.getPayeeByName(selectedPayeeName);
+                  final Payee? selectedPayee = DataAbstract.instance.getPayeeByName(selectedPayeeName);
                   if (selectedPayee != null) {
                     // The cached transfer is kept so the former counterpart can be unlinked on Apply
                     // (verifyApplyTransfer / Payee setValue); an abandoned edit never touches the other row.
-                    transaction.fieldPayee.value = (selectedPayee as dynamic).uniqueId as int;
+                    transaction.fieldPayee.value = selectedPayee.uniqueId;
                     transaction.fieldTransfer.value = _transactionUnsetId;
                     transaction.editingTransferAccount = null;
                     transaction.applyCategoryFromPayeeHistory();
@@ -337,10 +336,9 @@ Widget _buildPayeeOrTransferEditWidget(Transaction transaction, void Function(bo
               case TransactionFlavor.transfer:
                 // this is used to let the dialog Apply code what account should be
                 // used when for transfer with.
-                final dynamic transferAccount = selectedAccountName != null
+                transaction.editingTransferAccount = selectedAccountName != null
                     ? DataAbstract.instance.getAccountByName(selectedAccountName)
                     : null;
-                transaction.editingTransferAccount = transferAccount as Account?;
                 transaction.fieldTransfer.value = _transactionUnsetId; // this will cause a reevaluation of the transfer
                 // a transfer has no payee; the account link is set when the edit is applied
                 transaction.fieldPayee.value = _transactionUnsetId;
@@ -349,13 +347,12 @@ Widget _buildPayeeOrTransferEditWidget(Transaction transaction, void Function(bo
             onEdited(wasModified); // notify container
           },
       onMergePayee: (String payeeName, BuildContext context) {
-        final Payee? payee = DataAbstract.instance.getPayeeByName(payeeName) as Payee?;
+        final Payee? payee = DataAbstract.instance.getPayeeByName(payeeName);
         if (payee != null) {
           final Iterable<Transaction> transactions = DataAbstract.instance
               .getTransactions(
                 includeDeleted: true,
               )
-              .cast<Transaction>()
               .where((Transaction t) => t.isForPayee(payee.uniqueId));
           Navigator.of(context).pop(false);
           EntityWidgetProviders.mergePayee!.showMergePayee<Transaction>(
@@ -375,7 +372,7 @@ void _showPotentialTransferMatchPanel(
   BuildContext context,
   Transaction transaction,
 ) {
-  final List<DataObject> matches = DataAbstract.instance.findPotentialTransferMatches(
+  final List<Transaction> matches = DataAbstract.instance.findPotentialTransferMatches(
     transaction: transaction,
     maxResults: _potentialTransferSingleBestMatch,
   );
@@ -387,7 +384,7 @@ void _showPotentialTransferMatchPanel(
     return;
   }
 
-  final Transfer preview = buildTransferPreview(transaction, matches.first as Transaction);
+  final Transfer preview = buildTransferPreview(transaction, matches.first);
 
   showPotentialTransferSheet(
     context: context,
@@ -447,13 +444,12 @@ Widget _buildTransferSenderReceiverPreview(Transfer transfer) {
 /// Builds sender/receiver preview using local card content.
 Widget _buildTransferPreviewObjectCard({
   required String title,
-  required dynamic transaction,
+  required Transaction? transaction,
 }) {
-  final DataObject? moneyObject = transaction as DataObject?;
-  final List<Widget> details = moneyObject == null
+  final List<Widget> details = transaction == null
       ? <Widget>[Text(AppL10n.tr(AppTranslationKeys.notFound))]
       : buildListOfNamesValuesWidgets(
-          moneyObject,
+          transaction,
           builders: _transactionPreviewWidgetBuilders,
           onEdit: null,
           compact: true,

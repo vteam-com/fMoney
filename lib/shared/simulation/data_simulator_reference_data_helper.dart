@@ -4,6 +4,7 @@ import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_alias_entity.dart';
 import 'package:money/shared/domain/alias_entity.dart';
+import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/currency_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/online_account_entity.dart';
@@ -144,8 +145,10 @@ class DataSimulatorReferenceDataDomain {
 
   /// Generates sample events.
   void generateEvents() {
-    final dynamic categoryIdForProperties = Data().categories.getByName(SharedSimulationStrings.simCategoryProperties)!;
-    final dynamic categoryIdForTravels = Data().categories.getByName(SharedSimulationStrings.simCategoryTravel)!;
+    final Category categoryIdForProperties = Data().categories.getByName(
+      SharedSimulationStrings.simCategoryProperties,
+    )!;
+    final Category categoryIdForTravels = Data().categories.getByName(SharedSimulationStrings.simCategoryTravel)!;
 
     Data().events.loadFromJson(<MyJson>[
       <String, dynamic>{

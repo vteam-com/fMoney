@@ -15,22 +15,22 @@ const int _unsetId = -1;
 const int _zeroInt = 0;
 const int _nextIdIncrement = 1;
 
-/// Collection of MoneyObject as both List and Map
-class MoneyObjects<T> {
+/// Collection of [T] money objects as both List and Map.
+abstract class MoneyObjects<T extends DataObject> {
   /// Constructor
   MoneyObjects();
 
   String collectionName = '';
 
-  final List<DataObject> _list = <DataObject>[];
-  final Map<num, DataObject> _map = <num, DataObject>{};
+  final List<T> _list = <T>[];
+  final Map<num, T> _map = <num, T>{};
 
   /// Lowest id [getNextId] may return, so ids of deleted rows dropped after a save are not reused
   /// while something may still refer to them.
   int _lowestNextId = 0;
 
   /// Appends an existing money object to the collection.
-  void appendMoneyObject(DataObject moneyObject) {
+  void appendMoneyObject(T moneyObject) {
     // assert(moneyObject.uniqueId != -1);
 
     _list.add(moneyObject);
@@ -38,8 +38,8 @@ class MoneyObjects<T> {
   }
 
   /// Appends a new money object, assigns it a unique ID, and optionally fires notifications.
-  DataObject appendNewMoneyObject(
-    DataObject moneyObject, {
+  T appendNewMoneyObject(
+    T moneyObject, {
     bool fireNotification = true,
   }) {
     assert(moneyObject.uniqueId == _unsetId);
@@ -70,7 +70,7 @@ class MoneyObjects<T> {
   }
 
   /// Remove/tag a Transaction instance from the list in memory
-  void deleteItem(DataObject itemToDelete) {
+  void deleteItem(T itemToDelete) {
     DataObject.onMutationChanged?.call(
       mutation: MutationType.deleted,
       moneyObject: itemToDelete,
@@ -90,7 +90,7 @@ class MoneyObjects<T> {
   /// Returns the item with [id], or null if not found.
   T? get(int id) {
     if (_map.containsKey(id)) {
-      return _map[id] as T;
+      return _map[id];
     }
     return null;
   }
@@ -136,7 +136,7 @@ class MoneyObjects<T> {
   ) {
     final List<String> headerList = <String>[];
 
-    for (final Field<dynamic> field in declarations) {
+    for (final AnyField field in declarations) {
       if (isFieldMatchingCondition(field, forSerialization)) {
         headerList.add('"${field.getBestFieldDescribingName()}"');
       }
@@ -145,16 +145,16 @@ class MoneyObjects<T> {
   }
 
   /// Returns the internal list sorted by unique ID.
-  List<DataObject> getListSortedById() {
-    _list.sort((DataObject a, DataObject b) {
+  List<T> getListSortedById() {
+    _list.sort((T a, T b) {
       return sortByValue(a.uniqueId, b.uniqueId, true);
     });
     return _list;
   }
 
   /// Returns objects that have the given mutation type.
-  List<DataObject> getMutatedObjects(MutationType typeOfMutation) {
-    return _list.where((DataObject element) => element.mutation == typeOfMutation).toList();
+  List<T> getMutatedObjects(MutationType typeOfMutation) {
+    return _list.where((T element) => element.mutation == typeOfMutation).toList();
   }
 
   /// Returns the next available unique ID.
@@ -166,11 +166,8 @@ class MoneyObjects<T> {
     return max(nextId + _nextIdIncrement, _lowestNextId);
   }
 
-  /// Must be override by derived class
-  DataObject instanceFromJson(MyJson _ /* json */) {
-    assert(false, SharedDomainStrings.domainString157);
-    return EmptyDataObject();
-  }
+  /// Creates the [T] a row of the table or file describes.
+  T instanceFromJson(MyJson json);
 
   /// Returns true if the collection is empty.
   bool get isEmpty {
@@ -179,7 +176,7 @@ class MoneyObjects<T> {
 
   /// Returns true if [field] should be included based on serialization mode.
   static bool isFieldMatchingCondition(
-    Field<dynamic> field,
+    AnyField field,
     bool forSerialization,
   ) {
     return !forSerialization || field.serializeName.isNotEmpty;
@@ -188,9 +185,9 @@ class MoneyObjects<T> {
   /// Returns true if the collection is not empty.
   bool get isNotEmpty => !isEmpty;
 
-  /// Recast list as type ```<T>```
+  /// Returns the items, without the deleted ones unless [includeDeleted] is true.
   Iterable<T> iterableList({bool includeDeleted = false}) {
-    return _iterableListOfMoneyObject(includeDeleted).whereType<T>();
+    return _iterableListOfMoneyObject(includeDeleted);
   }
 
   /// Returns the number of items in the collection.
@@ -202,7 +199,7 @@ class MoneyObjects<T> {
   void loadFromJson(List<MyJson> rows) {
     clear();
     for (final MyJson row in rows) {
-      final DataObject moneyObject = instanceFromJson(row);
+      final T moneyObject = instanceFromJson(row);
       appendMoneyObject(moneyObject);
     }
   }
@@ -267,17 +264,17 @@ class MoneyObjects<T> {
   }
 
   /// If the field is found and has a sort function then use it, else default to sortByString
-  static List<DataObject> sortList(
-    List<DataObject> list,
+  static List<E> sortList<E extends DataObject>(
+    List<E> list,
     FieldDefinitions fieldDefinitions,
     int sortBy,
     bool sortAscending,
   ) {
-    final Field<dynamic>? fieldDefinition = isIndexInRange(fieldDefinitions, sortBy) ? fieldDefinitions[sortBy] : null;
+    final AnyField? fieldDefinition = isIndexInRange(fieldDefinitions, sortBy) ? fieldDefinitions[sortBy] : null;
 
     sortListFallbackOnIdForTieBreaker(
       list,
-      fieldDefinition?.sort ?? sortByString,
+      fieldDefinition?.compare ?? sortByString,
       sortAscending,
     );
 
@@ -285,12 +282,12 @@ class MoneyObjects<T> {
   }
 
   /// Sorts [list] using [sortWith] and falls back to unique ID for stable ordering.
-  static void sortListFallbackOnIdForTieBreaker(
-    List<DataObject> list,
-    int Function(DataObject, DataObject, bool) sortWith,
+  static void sortListFallbackOnIdForTieBreaker<E extends DataObject>(
+    List<E> list,
+    int Function(E, E, bool) sortWith,
     bool ascending,
   ) {
-    list.sort((DataObject a, DataObject b) {
+    list.sort((E a, E b) {
       int result = sortWith(a, b, ascending);
       if (result == _zeroInt) {
         result = a.uniqueId.compareTo(b.uniqueId);
@@ -312,9 +309,9 @@ class MoneyObjects<T> {
     bool forSerialization = true,
   ]) {
     return fieldDefinitions
-        .where((Field<dynamic> field) => isFieldMatchingCondition(field, forSerialization))
-        .map((Field<dynamic> field) {
-          final dynamic value = field.getValueForSerialization == defaultCallbackValue || !forSerialization
+        .where((AnyField field) => isFieldMatchingCondition(field, forSerialization))
+        .map((AnyField field) {
+          final dynamic value = !field.hasValueForSerialization || !forSerialization
               ? item.toReadableString(field)
               : field.getValueForSerialization(item);
           return '"${_escapeCsvValue(value)}"';
@@ -329,7 +326,7 @@ class MoneyObjects<T> {
   }
 
   /// Returns an iterable view of the collection, optionally including deleted items.
-  Iterable<DataObject> _iterableListOfMoneyObject([
+  Iterable<T> _iterableListOfMoneyObject([
     bool includeDeleted = false,
   ]) {
     if (includeDeleted) {
@@ -337,7 +334,7 @@ class MoneyObjects<T> {
       return _list;
     }
     return _list.where(
-      (DataObject item) => item.mutation != MutationType.deleted,
+      (T item) => item.mutation != MutationType.deleted,
     );
   }
 }
@@ -379,14 +376,14 @@ mixin NamedMoneyObjects<T extends DataObject> on MoneyObjects<T> {
 }
 
 /// Finds the first object with [uniqueId] in [listToSearch].
-DataObject? findObjectById(
+T? findObjectById<T extends DataObject>(
   int? uniqueId,
-  List<DataObject> listToSearch,
+  List<T> listToSearch,
 ) {
   if (uniqueId == null) {
     return null;
   }
   return listToSearch.firstWhereOrNull(
-    (DataObject element) => element.uniqueId == uniqueId,
+    (T element) => element.uniqueId == uniqueId,
   );
 }

@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
-import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
 import 'package:money/views/panels/cards/money_transaction_card.dart';
 
@@ -33,13 +32,13 @@ class TransferSenderReceiver extends StatelessWidget {
             IntrinsicWidth(
               child: TransactionCard(
                 title: AppL10n.tr(AppTranslationKeys.sender),
-                transaction: transfer.senderTransaction as Transaction?,
+                transaction: transfer.senderTransaction,
               ),
             ),
             IntrinsicWidth(
               child: TransactionCard(
                 title: AppL10n.tr(AppTranslationKeys.receiver),
-                transaction: transfer.receiverTransaction as Transaction?,
+                transaction: transfer.receiverTransaction,
               ),
             ),
           ],

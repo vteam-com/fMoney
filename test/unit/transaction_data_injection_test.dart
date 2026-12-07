@@ -1,12 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:money/data/models/data_object_model.dart';
-import 'package:money/shared/domain/data_abstract_interface.dart';
+import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 
-/// Minimal [DataAbstract] fake answering only the lookups these tests exercise.
-class _FakeData implements DataAbstract {
+/// Minimal [TransactionData] fake answering only the lookups these tests exercise.
+class _FakeData implements TransactionData {
   @override
-  DataObject? getAccount(int id) => null;
+  Account? getAccount(int id) => null;
 
   @override
   String getPayeeName(int id) => 'payee-$id';
@@ -33,7 +32,7 @@ void main() {
   });
 
   test('Transaction.fromJSon forwards injected data', () {
-    final DataAbstract fake = _FakeData();
+    final TransactionData fake = _FakeData();
     final Transaction source = Transaction(date: DateTime(2024), data: fake);
     source.fieldPayee.value = 3;
 

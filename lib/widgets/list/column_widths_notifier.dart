@@ -56,7 +56,7 @@ class ColumnWidthsNotifier extends ValueNotifier<List<double>> {
   /// ratios are proportional to each field's [ColumnWidth.index] value.
   static ColumnWidthsNotifier fromFields(FieldDefinitions fields) {
     final List<double> weights = <double>[];
-    for (final Field<dynamic> field in fields) {
+    for (final AnyField field in fields) {
       if (field.columnWidth != ColumnWidth.hidden) {
         weights.add(field.columnWidth.index.toDouble());
       }

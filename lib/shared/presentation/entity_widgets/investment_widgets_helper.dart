@@ -9,7 +9,7 @@ import 'package:money/shared/domain/investment_entity.dart';
 /// The investment type and trade type have no picker yet.
 Widget? buildInvestmentFieldEditWidget(
   Investment investment,
-  Field<dynamic> field,
+  AnyField field,
   void Function(bool /* wasModified */) _,
 ) {
   if (field.isSameDefinition(investment.fieldInvestmentType) || field.isSameDefinition(investment.fieldTradeType)) {

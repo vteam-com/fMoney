@@ -28,7 +28,7 @@ class SortableListView<T extends DataObject> extends StatefulWidget {
   });
 
   /// Columns shown, the sort column indexing into them.
-  final List<Field<dynamic>> columnsToInclude;
+  final List<AnyField> columnsToInclude;
 
   /// Returns the rows to show; called on each build.
   final List<T> Function() getList;

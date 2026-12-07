@@ -8,12 +8,12 @@ import 'package:money/widgets/dialogs/button_helpers.dart';
 
 /// Puts an "add new item" button first in a list view's main header: it creates the item,
 /// selects it and opens it for editing.
-mixin AddNewItemButtonMixin on ViewForMoneyObjectsState {
+mixin AddNewItemButtonMixin<T extends DataObject> on ViewForMoneyObjectsState<T> {
   /// Tooltip of the add button.
   String get addNewItemTooltip;
 
   /// Creates and stores the new item to edit.
-  DataObject createNewItem();
+  T createNewItem();
 
   @override
   List<Widget> getActionsButtons(bool forSidePanelTransactions) {
@@ -26,7 +26,7 @@ mixin AddNewItemButtonMixin on ViewForMoneyObjectsState {
 
   /// Creates a new item, selects it and opens the edit dialog on it.
   void _onAddNewItem() {
-    final DataObject newItem = createNewItem();
+    final T newItem = createNewItem();
     updateListAndSelect(newItem.uniqueId);
     myShowDialogAndActionsForMoneyObject(
       title: AppL10n.tr(
@@ -36,7 +36,7 @@ mixin AddNewItemButtonMixin on ViewForMoneyObjectsState {
       moneyObject: newItem,
       onApplyChange: () {
         setState(() {});
-        onEditApplied?.call(<DataObject>[newItem]);
+        onEditApplied?.call(<T>[newItem]);
       },
     );
   }

@@ -1,4 +1,3 @@
-import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/dividend_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/ranges_model.dart';
@@ -44,7 +43,7 @@ class ViewStocks extends ViewForMoneyObjects {
   State<ViewForMoneyObjects> createState() => _ViewStocksState();
 }
 
-class _ViewStocksState extends ViewForMoneyObjectsState {
+class _ViewStocksState extends ViewForMoneyObjectsState<Security> {
   _ViewStocksState() {
     viewId = ViewId.viewStocks;
   }
@@ -86,7 +85,7 @@ class _ViewStocksState extends ViewForMoneyObjectsState {
         list.add(
           buildJumpToButton(<MenuEntry>[
             MenuEntry.toAccounts(
-              accountId: selectedInvestment.transactionInstance!.fieldAccountId.value as int,
+              accountId: selectedInvestment.transactionInstance!.fieldAccountId.value,
             ),
             MenuEntry.toTransactions(
               transactionId: selectedInvestment.uniqueId,
@@ -99,9 +98,9 @@ class _ViewStocksState extends ViewForMoneyObjectsState {
   }
 
   @override
-  List<MenuEntry> getJumpToEntries(DataObject selected) => <MenuEntry>[
+  List<MenuEntry> getJumpToEntries(Security selected) => <MenuEntry>[
     // Jump to Investment view
-    MenuEntry.toInvestments(symbol: (selected as Security).fieldSymbol.value),
+    MenuEntry.toInvestments(symbol: selected.fieldSymbol.value),
   ];
 
   @override
@@ -154,14 +153,13 @@ class _ViewStocksState extends ViewForMoneyObjectsState {
   /// Returns the investments in the selected security, none when no security is selected.
   @override
   List<Investment> getSidePanelTransactions() {
-    final Security? security = getFirstSelectedItem() as Security?;
+    final Security? security = getFirstSelectedItem();
     return security == null ? <Investment>[] : getListOfInvestment(security);
   }
 
   /// Shows the security's splits and dividends next to its card.
   @override
-  List<Widget> getSidePanelDetailsExtraPanels(DataObject selectedItem) {
-    final Security security = selectedItem as Security;
+  List<Widget> getSidePanelDetailsExtraPanels(Security security) {
     return <Widget>[_buildPanelForSplits(context, security), _buildPanelForDividend(context, security)];
   }
 
@@ -235,7 +233,7 @@ class _ViewStocksState extends ViewForMoneyObjectsState {
   }
 
   /// Returns the set of investment fields to show in the side panel transactions list.
-  List<Field<dynamic>> _getFieldsToDisplayForSidePanelTransactions(
+  List<AnyField> _getFieldsToDisplayForSidePanelTransactions(
     bool includeSplitColumns,
   ) {
     final List<String> included = <String>[
@@ -252,8 +250,8 @@ class _ViewStocksState extends ViewForMoneyObjectsState {
       SharedStrings.investmentFieldCommission,
       SharedStrings.investmentFieldActivityAmount,
     ];
-    final List<Field<dynamic>> fieldsToDisplay = Investment.fields.definitions
-        .where((Field<dynamic> element) => included.contains(element.name))
+    final List<AnyField> fieldsToDisplay = Investment.fields.definitions
+        .where((AnyField element) => included.contains(element.name))
         .toList();
     return fieldsToDisplay;
   }
@@ -264,7 +262,7 @@ class _ViewStocksState extends ViewForMoneyObjectsState {
     required bool showAsNativeCurrency,
   }) {
     keepUnused(selectedIds, showAsNativeCurrency);
-    final Security? security = getFirstSelectedItem() as Security?;
+    final Security? security = getFirstSelectedItem();
     if (security != null) {
       final String symbol = security.fieldSymbol.value;
       final List<Investment> list = getListOfInvestment(security);
@@ -275,7 +273,7 @@ class _ViewStocksState extends ViewForMoneyObjectsState {
           events.add(
             ChartEvent(
               dates: DateRange(
-                min: activity.transactionInstance!.fieldDateTime.value! as DateTime,
+                min: activity.transactionInstance!.fieldDateTime.value!,
               ),
               amount: activity.unitPriceAdjusted,
               quantity: activity.effectiveUnitsAdjusted,
@@ -305,7 +303,7 @@ class _ViewStocksState extends ViewForMoneyObjectsState {
     required bool showAsNativeCurrency,
   }) {
     keepUnused(selectedIds, showAsNativeCurrency);
-    final Security? security = getFirstSelectedItem() as Security?;
+    final Security? security = getFirstSelectedItem();
     if (security == null) {
       return CenterMessage.noSelection(AppL10n.tr(AppTranslationKeys.noSecuritySelected));
     }

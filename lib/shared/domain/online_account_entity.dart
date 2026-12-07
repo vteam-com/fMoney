@@ -1,4 +1,3 @@
-import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/json_helper.dart';
@@ -65,32 +64,32 @@ class OnlineAccount extends DataObject {
   factory OnlineAccount.fromJson(MyJson row) {
     final OnlineAccount account = OnlineAccount(name: row.getString(SharedDomainStrings.domainString088))
       ..fieldId.value = row.getInt(SharedDomainStrings.domainString057, _unsetId);
-    for (final FieldString field in account.passThroughFields) {
+    for (final FieldString<OnlineAccount> field in account.passThroughFields) {
       field.value = row[field.serializeName]?.toString() ?? '';
     }
     return account;
   }
 
   // 0
-  FieldId fieldId = FieldId(
-    getValueForSerialization: (DataInterface instance) => (instance as OnlineAccount).uniqueId,
+  FieldId<OnlineAccount> fieldId = FieldId<OnlineAccount>(
+    getValueForSerialization: (OnlineAccount instance) => instance.uniqueId,
   );
 
   // 1
-  FieldString fieldName = FieldString(
+  FieldString<OnlineAccount> fieldName = FieldString<OnlineAccount>(
     serializeName: SharedDomainStrings.domainString088,
-    getValueForSerialization: (DataInterface instance) => (instance as OnlineAccount).fieldName.value,
+    getValueForSerialization: (OnlineAccount instance) => instance.fieldName.value,
   );
 
   /// Columns 2 to 20, one text field per entry of [_passThroughColumns]; empty values are saved as null.
-  late final List<FieldString> passThroughFields = List<FieldString>.generate(
+  late final List<FieldString<OnlineAccount>> passThroughFields = List<FieldString<OnlineAccount>>.generate(
     _passThroughColumns.length,
-    (int index) => FieldString(
+    (int index) => FieldString<OnlineAccount>(
       serializeName: _passThroughColumns[index],
       useAsDetailPanels: defaultCallbackValueFalse,
       columnWidth: ColumnWidth.hidden,
-      getValueForSerialization: (DataInterface instance) {
-        final String text = (instance as OnlineAccount).passThroughFields[index].value;
+      getValueForSerialization: (OnlineAccount instance) {
+        final String text = instance.passThroughFields[index].value;
         return text.isEmpty ? null : text;
       },
     ),

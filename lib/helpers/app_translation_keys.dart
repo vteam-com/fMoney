@@ -380,6 +380,7 @@ abstract class AppTranslationKeys {
   static const String newFile = 'newFile';
   static const String newItemLabel = 'newItemLabel';
   static const String newMenuItem = 'newMenuItem';
+  static const String noAccounts = 'noAccounts';
   static const String noAccountSelected = 'noAccountSelected';
   static const String noBudgetIncomeCategoryFound = 'noBudgetIncomeCategoryFound';
   static const String noDataRowsToPreview = 'noDataRowsToPreview';

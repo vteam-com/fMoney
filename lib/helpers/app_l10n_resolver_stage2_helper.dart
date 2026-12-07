@@ -153,6 +153,8 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.newItemLabel(p['item'] ?? '');
     case AppTranslationKeys.newMenuItem:
       return l10n.newMenuItem;
+    case AppTranslationKeys.noAccounts:
+      return l10n.noAccounts;
     case AppTranslationKeys.noAccountSelected:
       return l10n.noAccountSelected;
     case AppTranslationKeys.noBudgetIncomeCategoryFound:
@@ -605,8 +607,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.welcomeToFmoney;
     case AppTranslationKeys.welcomeToYourAiAccountant:
       return l10n.welcomeToYourAiAccountant;
-    case AppTranslationKeys.whoIsGettingYourMoney:
-      return l10n.whoIsGettingYourMoney;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }

@@ -37,7 +37,7 @@ void main() {
     await pumpTestApp(
       tester,
       services,
-      MoneyObjectCard(
+      MoneyObjectCard<Account>(
         title: 'Account',
         moneyObject: account,
         onMergeWith: (BuildContext _, DataObject? _) => calls.add('merge'),

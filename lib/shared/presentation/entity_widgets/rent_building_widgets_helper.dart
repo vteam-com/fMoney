@@ -5,7 +5,7 @@ import 'package:money/widgets/list/list_item_card.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 /// Returns the [RentBuilding]-specific display widget for [field], or null for the generic one.
-Widget? buildRentBuildingFieldDisplayWidget(RentBuilding building, Field<dynamic> field) {
+Widget? buildRentBuildingFieldDisplayWidget(RentBuilding building, AnyField field) {
   if (field.isSameDefinition(building.fieldCurrency)) {
     return buildCurrencyWidget(building.getCurrencyOfAssociatedAccount());
   }

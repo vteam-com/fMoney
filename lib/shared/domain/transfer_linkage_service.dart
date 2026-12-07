@@ -143,8 +143,8 @@ class TransferLinkageService {
   ///
   /// Uses the related side of the cached [Transfer], falling back to the stored Transfer id.
   Transaction? _counterpartOf(Transaction transaction) {
-    final dynamic related = transaction.instanceOfTransfer?.relatedTransaction;
-    if (related is Transaction) {
+    final Transaction? related = transaction.instanceOfTransfer?.relatedTransaction;
+    if (related != null) {
       return related;
     }
     if (transaction.fieldTransfer.value == _unsetId) {

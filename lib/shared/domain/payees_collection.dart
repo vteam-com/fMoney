@@ -15,20 +15,9 @@ class Payees extends MoneyObjects<Payee> with NamedMoneyObjects<Payee> {
   late DataAbstract data;
 
   @override
-  void loadFromJson(List<MyJson> rows) {
-    clear();
-    /*
-     */
-    for (final MyJson row in rows) {
-      final int id = row.getInt(SharedDomainStrings.domainString057, -1);
-      final String name = row[SharedDomainStrings.domainString088].toString();
-      appendMoneyObject(
-        Payee()
-          ..fieldId.value = id
-          ..fieldName.value = name,
-      );
-    }
-  }
+  Payee instanceFromJson(MyJson json) => Payee()
+    ..fieldId.value = json.getInt(SharedDomainStrings.domainString057, -1)
+    ..fieldName.value = json[SharedDomainStrings.domainString088].toString();
 
   @override
   String nameOf(Payee item) => item.fieldName.value;
@@ -46,7 +35,7 @@ class Payees extends MoneyObjects<Payee> with NamedMoneyObjects<Payee> {
       payee.categories.clear();
     }
 
-    for (final Transaction t in data.getTransactions().cast<Transaction>()) {
+    for (final Transaction t in data.getTransactions()) {
       final Payee? item = get(t.fieldPayee.value);
       if (item != null && t.isForPayee(item.uniqueId)) {
         item.fieldCount.value++;

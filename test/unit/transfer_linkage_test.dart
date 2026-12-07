@@ -10,7 +10,7 @@ Account _createAccount(String name) {
   final Account account = Account();
   account.fieldName.value = name;
   account.fieldCurrency.value = 'USD';
-  return Data().accounts.appendNewMoneyObject(account, fireNotification: false) as Account;
+  return Data().accounts.appendNewMoneyObject(account, fireNotification: false);
 }
 
 /// Creates and appends a non-transfer transaction fixture.
@@ -168,8 +168,10 @@ void main() {
   });
 
   test('a payee is not credited with transfers saved with a payee id', () {
-    final Payee payee =
-        Data().payees.appendNewMoneyObject(Payee()..fieldName.value = 'Grocer', fireNotification: false) as Payee;
+    final Payee payee = Data().payees.appendNewMoneyObject(
+      Payee()..fieldName.value = 'Grocer',
+      fireNotification: false,
+    );
     final Transaction outgoing = _createTransaction(account: checking, amount: -25, date: DateTime(2024, 4, 1));
     final Transaction incoming = _createTransaction(account: savings, amount: 25, date: DateTime(2024, 4, 1));
     final Transaction purchase = _createTransaction(account: checking, amount: -10, date: DateTime(2024, 4, 2));

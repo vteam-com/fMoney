@@ -2,7 +2,6 @@
 import 'dart:ui' show TextAlign;
 
 import 'package:collection/collection.dart';
-import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
@@ -12,7 +11,6 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
-import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
 import 'package:money/shared/domain/rental_category_role_enum.dart';
 import 'package:money/shared/domain/rental_pnl_model.dart';
@@ -44,7 +42,7 @@ import 'package:money/shared/domain/transaction_split_entity.dart';
    */
 /// Represents rent building.
 class RentBuilding extends DataObject {
-  factory RentBuilding.fromJson(MyJson row, [DataAbstract? data]) {
+  factory RentBuilding.fromJson(MyJson row, [TransactionData? data]) {
     final RentBuilding instance = RentBuilding();
     if (data != null) {
       instance.data = data;
@@ -83,31 +81,31 @@ class RentBuilding extends DataObject {
   }
   RentBuilding();
 
-  late DataAbstract data;
+  late TransactionData data;
 
   /// CategoryForIncome
   // 13    CategoryForIncome          money
-  final FieldInt categoryForIncome = _categoryFieldFor(RentalCategoryRole.income);
+  final FieldInt<RentBuilding> categoryForIncome = _categoryFieldFor(RentalCategoryRole.income);
 
   /// CategoryForInterest
   // 14    CategoryForInterest          money
-  final FieldInt categoryForInterest = _categoryFieldFor(RentalCategoryRole.interest);
+  final FieldInt<RentBuilding> categoryForInterest = _categoryFieldFor(RentalCategoryRole.interest);
 
   /// CategoryForMaintenance
   // 16    CategoryForMaintenance          money
-  final FieldInt categoryForMaintenance = _categoryFieldFor(RentalCategoryRole.maintenance);
+  final FieldInt<RentBuilding> categoryForMaintenance = _categoryFieldFor(RentalCategoryRole.maintenance);
 
   /// CategoryForManagement
   // 17    CategoryForManagement          money
-  final FieldInt categoryForManagement = _categoryFieldFor(RentalCategoryRole.management);
+  final FieldInt<RentBuilding> categoryForManagement = _categoryFieldFor(RentalCategoryRole.management);
 
   /// CategoryForRepairs
   // 15    CategoryForRepairs          money
-  final FieldInt categoryForRepairs = _categoryFieldFor(RentalCategoryRole.repairs);
+  final FieldInt<RentBuilding> categoryForRepairs = _categoryFieldFor(RentalCategoryRole.repairs);
 
   /// CategoryForTaxes
   // 12    CategoryForTaxes          money
-  final FieldInt categoryForTaxes = _categoryFieldFor(RentalCategoryRole.taxes);
+  final FieldInt<RentBuilding> categoryForTaxes = _categoryFieldFor(RentalCategoryRole.taxes);
 
   /// Category ids of each role's category tree, see [updateCategoryTreeIds].
   final Map<RentalCategoryRole, List<int>> _categoryTreeIds = <RentalCategoryRole, List<int>>{};
@@ -116,171 +114,166 @@ class RentBuilding extends DataObject {
 
   /// Address
   // 2    Address                 nvarchar(255)  0                    0
-  FieldString fieldAddress = FieldString(
+  FieldString<RentBuilding> fieldAddress = FieldString<RentBuilding>(
     serializeName: SharedDomainStrings.domainString015,
-    getValueForDisplay: (DataInterface instance) => (instance as RentBuilding).fieldAddress.value,
+    getValueForDisplay: (RentBuilding instance) => instance.fieldAddress.value,
   );
 
   /// Currency
-  FieldString fieldCurrency = FieldString(
+  FieldString<RentBuilding> fieldCurrency = FieldString<RentBuilding>(
     name: SharedDomainStrings.domainString042,
     type: FieldType.widget,
     align: TextAlign.center,
     columnWidth: ColumnWidth.nano,
-    getValueForReading: (DataInterface instance) => (instance as RentBuilding).getCurrencyOfAssociatedAccount(),
-    getValueForDisplay: (DataInterface instance) => (instance as RentBuilding).getCurrencyOfAssociatedAccount(),
+    getValueForReading: (RentBuilding instance) => instance.getCurrencyOfAssociatedAccount(),
+    getValueForDisplay: (RentBuilding instance) => instance.getCurrencyOfAssociatedAccount(),
   );
 
   /// EstimatedValue
   // 6    EstimatedValue          money
-  FieldMoney fieldEstimatedValue = FieldMoney(
+  FieldMoney<RentBuilding> fieldEstimatedValue = FieldMoney<RentBuilding>(
     serializeName: SharedDomainStrings.domainString049,
-    getValueForDisplay: (DataInterface instance) => (instance as RentBuilding).fieldEstimatedValue.value,
-    getValueForSerialization: (DataInterface instance) =>
-        (instance as RentBuilding).fieldEstimatedValue.value.asDouble(),
-    setValue: (DataInterface instance, dynamic value) =>
-        (instance as RentBuilding).fieldEstimatedValue.setAmount(value),
+    getValueForDisplay: (RentBuilding instance) => instance.fieldEstimatedValue.value,
+    getValueForSerialization: (RentBuilding instance) => instance.fieldEstimatedValue.value.asDouble(),
+    setValue: (RentBuilding instance, dynamic value) => instance.fieldEstimatedValue.setAmount(value),
   );
 
   /// Expenses
-  FieldMoney fieldExpense = FieldMoney(
+  FieldMoney<RentBuilding> fieldExpense = FieldMoney<RentBuilding>(
     name: 'Expenses',
-    getValueForDisplay: (DataInterface instance) =>
-        AmountModel(amount: (instance as RentBuilding).lifeTimePnL.expenses),
+    getValueForDisplay: (RentBuilding instance) => AmountModel(amount: instance.lifeTimePnL.expenses),
   );
 
   /// ID
   // 0    Id                      INT            0                    1
-  FieldId fieldId = FieldId(
-    getValueForSerialization: (DataInterface instance) => (instance as RentBuilding).uniqueId,
+  FieldId<RentBuilding> fieldId = FieldId<RentBuilding>(
+    getValueForSerialization: (RentBuilding instance) => instance.uniqueId,
   );
 
   /// LandValue
   // 5    LandValue          money
-  FieldMoney fieldLandValue = FieldMoney(
+  FieldMoney<RentBuilding> fieldLandValue = FieldMoney<RentBuilding>(
     serializeName: SharedDomainStrings.domainString077,
-    getValueForDisplay: (DataInterface instance) => (instance as RentBuilding).fieldLandValue.value,
-    getValueForSerialization: (DataInterface instance) => (instance as RentBuilding).fieldLandValue.value.asDouble(),
-    setValue: (DataInterface instance, dynamic value) => (instance as RentBuilding).fieldLandValue.setAmount(value),
+    getValueForDisplay: (RentBuilding instance) => instance.fieldLandValue.value,
+    getValueForSerialization: (RentBuilding instance) => instance.fieldLandValue.value.asDouble(),
+    setValue: (RentBuilding instance, dynamic value) => instance.fieldLandValue.setAmount(value),
   );
 
   /// Expenses-Interest
-  FieldMoney fieldLifeTimeExpenseInterest = FieldMoney(
+  FieldMoney<RentBuilding> fieldLifeTimeExpenseInterest = FieldMoney<RentBuilding>(
     name: '  Expense-Interest',
-    getValueForDisplay: (DataInterface instance) => AmountModel(
-      amount: (instance as RentBuilding).lifeTimePnL.expenseInterest,
+    getValueForDisplay: (RentBuilding instance) => AmountModel(
+      amount: instance.lifeTimePnL.expenseInterest,
     ),
   );
 
   /// Expenses-Maintenance
-  FieldMoney fieldLifeTimeExpenseMaintenance = FieldMoney(
+  FieldMoney<RentBuilding> fieldLifeTimeExpenseMaintenance = FieldMoney<RentBuilding>(
     name: '  Expense-Maintenance',
-    getValueForDisplay: (DataInterface instance) => AmountModel(
-      amount: (instance as RentBuilding).lifeTimePnL.expenseMaintenance,
+    getValueForDisplay: (RentBuilding instance) => AmountModel(
+      amount: instance.lifeTimePnL.expenseMaintenance,
     ),
   );
 
   /// Expenses-Management
-  FieldMoney fieldLifeTimeExpenseManagement = FieldMoney(
+  FieldMoney<RentBuilding> fieldLifeTimeExpenseManagement = FieldMoney<RentBuilding>(
     name: '  Expense-Management',
-    getValueForDisplay: (DataInterface instance) => AmountModel(
-      amount: (instance as RentBuilding).lifeTimePnL.expenseManagement,
+    getValueForDisplay: (RentBuilding instance) => AmountModel(
+      amount: instance.lifeTimePnL.expenseManagement,
     ),
   );
 
   /// Expenses-Repair
-  FieldMoney fieldLifeTimeExpenseRepair = FieldMoney(
+  FieldMoney<RentBuilding> fieldLifeTimeExpenseRepair = FieldMoney<RentBuilding>(
     name: '  Expense-Repair',
-    getValueForDisplay: (DataInterface instance) => AmountModel(
-      amount: (instance as RentBuilding).lifeTimePnL.expenseRepairs,
+    getValueForDisplay: (RentBuilding instance) => AmountModel(
+      amount: instance.lifeTimePnL.expenseRepairs,
     ),
   );
 
   /// Expenses-Taxes
-  FieldMoney fieldLifeTimeExpenseTaxes = FieldMoney(
+  FieldMoney<RentBuilding> fieldLifeTimeExpenseTaxes = FieldMoney<RentBuilding>(
     name: '  Expense-Taxes',
-    getValueForDisplay: (DataInterface instance) => AmountModel(
-      amount: (instance as RentBuilding).lifeTimePnL.expenseTaxes,
+    getValueForDisplay: (RentBuilding instance) => AmountModel(
+      amount: instance.lifeTimePnL.expenseTaxes,
     ),
   );
 
   /// Name
   // 1    Name                    nvarchar(255)  1                    0
-  FieldString fieldName = FieldString(
+  FieldString<RentBuilding> fieldName = FieldString<RentBuilding>(
     serializeName: SharedDomainStrings.domainString088,
-    getValueForDisplay: (DataInterface instance) => (instance as RentBuilding).fieldName.value,
+    getValueForDisplay: (RentBuilding instance) => instance.fieldName.value,
   );
 
   /// OwnershipName1
   // 7    OwnershipName1          money
-  FieldString fieldOwnershipName1 = FieldString(
+  FieldString<RentBuilding> fieldOwnershipName1 = FieldString<RentBuilding>(
     serializeName: 'OwnershipName1',
-    getValueForDisplay: (DataInterface instance) => (instance as RentBuilding).fieldOwnershipName1.value,
+    getValueForDisplay: (RentBuilding instance) => instance.fieldOwnershipName1.value,
   );
 
   /// OwnershipName2
   // 8    OwnershipName2          money
-  FieldString fieldOwnershipName2 = FieldString(
+  FieldString<RentBuilding> fieldOwnershipName2 = FieldString<RentBuilding>(
     serializeName: 'OwnershipName2',
-    getValueForDisplay: (DataInterface instance) => (instance as RentBuilding).fieldOwnershipName2.value,
+    getValueForDisplay: (RentBuilding instance) => instance.fieldOwnershipName2.value,
   );
 
   /// OwnershipPercentage1
   // 9    OwnershipPercentage1          money
-  FieldDouble fieldOwnershipPercentage1 = FieldDouble(
+  FieldDouble<RentBuilding> fieldOwnershipPercentage1 = FieldDouble<RentBuilding>(
     serializeName: 'OwnershipPercentage1',
-    getValueForDisplay: (DataInterface instance) => (instance as RentBuilding).fieldOwnershipPercentage1.value,
+    getValueForDisplay: (RentBuilding instance) => instance.fieldOwnershipPercentage1.value,
   );
 
   /// OwnershipPercentage2
   // 10    OwnershipPercentage2          money
-  FieldDouble fieldOwnershipPercentage2 = FieldDouble(
+  FieldDouble<RentBuilding> fieldOwnershipPercentage2 = FieldDouble<RentBuilding>(
     serializeName: 'OwnershipPercentage2',
-    getValueForDisplay: (DataInterface instance) => (instance as RentBuilding).fieldOwnershipPercentage2.value,
+    getValueForDisplay: (RentBuilding instance) => instance.fieldOwnershipPercentage2.value,
   );
 
   /// Profit
-  FieldMoney fieldProfit = FieldMoney(
+  FieldMoney<RentBuilding> fieldProfit = FieldMoney<RentBuilding>(
     name: 'Profit',
-    getValueForDisplay: (DataInterface instance) => AmountModel(amount: (instance as RentBuilding).lifeTimePnL.profit),
+    getValueForDisplay: (RentBuilding instance) => AmountModel(amount: instance.lifeTimePnL.profit),
   );
 
   /// PurchasedDate
   // 3    PurchasedDate           datetime       0                    0
-  FieldDate fieldPurchasedDate = FieldDate(
+  FieldDate<RentBuilding> fieldPurchasedDate = FieldDate<RentBuilding>(
     name: 'Purchased Date',
     serializeName: SharedDomainStrings.domainString111,
-    getValueForDisplay: (DataInterface instance) => dateToIso8601OrDefaultString(
-      (instance as RentBuilding).fieldPurchasedDate.value,
+    getValueForDisplay: (RentBuilding instance) => dateToIso8601OrDefaultString(
+      instance.fieldPurchasedDate.value,
     ),
-    getValueForSerialization: (DataInterface instance) =>
-        dateToSqliteFormat((instance as RentBuilding).fieldPurchasedDate.value),
+    getValueForSerialization: (RentBuilding instance) => dateToSqliteFormat(instance.fieldPurchasedDate.value),
   );
 
   /// PurchasedPrice
   // 4    PurchasedPrice          money
-  FieldMoney fieldPurchasedPrice = FieldMoney(
+  FieldMoney<RentBuilding> fieldPurchasedPrice = FieldMoney<RentBuilding>(
     name: 'Purchased Price',
     serializeName: SharedDomainStrings.domainString112,
-    getValueForDisplay: (DataInterface instance) => (instance as RentBuilding).fieldPurchasedPrice.value,
-    getValueForSerialization: (DataInterface instance) =>
-        (instance as RentBuilding).fieldPurchasedPrice.value.asDouble(),
+    getValueForDisplay: (RentBuilding instance) => instance.fieldPurchasedPrice.value,
+    getValueForSerialization: (RentBuilding instance) => instance.fieldPurchasedPrice.value.asDouble(),
   );
 
   /// Revenue
-  FieldMoney fieldRevenue = FieldMoney(
+  FieldMoney<RentBuilding> fieldRevenue = FieldMoney<RentBuilding>(
     name: 'Revenue',
-    getValueForDisplay: (DataInterface instance) => AmountModel(amount: (instance as RentBuilding).lifeTimePnL.income),
+    getValueForDisplay: (RentBuilding instance) => AmountModel(amount: instance.lifeTimePnL.income),
   );
 
-  FieldInt fieldTransactionsForExpenses = FieldInt(
+  FieldInt<RentBuilding> fieldTransactionsForExpenses = FieldInt<RentBuilding>(
     name: 'E#',
-    getValueForDisplay: (DataInterface instance) => (instance as RentBuilding).fieldTransactionsForExpenses.value,
+    getValueForDisplay: (RentBuilding instance) => instance.fieldTransactionsForExpenses.value,
   );
 
-  FieldInt fieldTransactionsForIncomes = FieldInt(
+  FieldInt<RentBuilding> fieldTransactionsForIncomes = FieldInt<RentBuilding>(
     name: 'I#',
-    getValueForDisplay: (DataInterface instance) => (instance as RentBuilding).fieldTransactionsForIncomes.value,
+    getValueForDisplay: (RentBuilding instance) => instance.fieldTransactionsForIncomes.value,
   );
 
   /// Profit and loss over every year of operation, recomputed by [RentBuildings.cumulateTransactions].
@@ -288,9 +281,9 @@ class RentBuilding extends DataObject {
 
   /// Note
   // 11    Note          money
-  FieldString note = FieldString(
+  FieldString<RentBuilding> note = FieldString<RentBuilding>(
     serializeName: SharedDomainStrings.domainString091,
-    getValueForDisplay: (DataInterface instance) => (instance as RentBuilding).note.value,
+    getValueForDisplay: (RentBuilding instance) => instance.note.value,
   );
 
   Map<int, RentalPnL> pnlOverYears = <int, RentalPnL>{};
@@ -378,14 +371,13 @@ class RentBuilding extends DataObject {
 
   /// Attempts to associate this rental with an account by looking for the first matching income transaction.
   void associateAccountToBuilding() {
-    final dynamic firstTransactionForThisBuilding = data
+    final Transaction? firstTransactionForThisBuilding = data
         .getTransactions(includeDeleted: true)
         .firstWhereOrNull(
-          (dynamic t) =>
-              categoryTreeIdsOf(RentalCategoryRole.income).contains((t as Transaction).fieldCategoryId.value),
+          (Transaction t) => categoryTreeIdsOf(RentalCategoryRole.income).contains(t.fieldCategoryId.value),
         );
     if (firstTransactionForThisBuilding != null) {
-      this.account = (firstTransactionForThisBuilding as Transaction).instanceOfAccount;
+      this.account = firstTransactionForThisBuilding.instanceOfAccount;
     }
   }
 
@@ -449,7 +441,7 @@ class RentBuilding extends DataObject {
   }
 
   /// Returns the field holding the category id of [role].
-  FieldInt categoryFieldOf(RentalCategoryRole role) => switch (role) {
+  FieldInt<RentBuilding> categoryFieldOf(RentalCategoryRole role) => switch (role) {
     RentalCategoryRole.income => categoryForIncome,
     RentalCategoryRole.interest => categoryForInterest,
     RentalCategoryRole.maintenance => categoryForMaintenance,
@@ -477,11 +469,10 @@ class RentBuilding extends DataObject {
   }
 
   /// Builds the field storing the category id of [role] in the role's column.
-  static FieldInt _categoryFieldFor(RentalCategoryRole role) => FieldInt(
+  static FieldInt<RentBuilding> _categoryFieldFor(RentalCategoryRole role) => FieldInt<RentBuilding>(
     serializeName: role.columnName,
-    getValueForDisplay: (DataInterface instance) =>
-        (instance as RentBuilding).getCategoryName(instance.categoryFieldOf(role).value),
-    getValueForSerialization: (DataInterface instance) => (instance as RentBuilding).categoryFieldOf(role).value,
+    getValueForDisplay: (RentBuilding instance) => instance.getCategoryName(instance.categoryFieldOf(role).value),
+    getValueForSerialization: (RentBuilding instance) => instance.categoryFieldOf(role).value,
   );
 
   /// Returns the field definitions for RentBuilding entities.

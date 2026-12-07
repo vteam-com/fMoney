@@ -1284,6 +1284,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newMenuItem => 'New';
 
   @override
+  String get noAccounts => 'No accounts';
+
+  @override
   String get noAccountSelected => 'No account selected';
 
   @override

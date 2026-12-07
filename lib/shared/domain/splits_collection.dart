@@ -15,24 +15,20 @@ class Splits extends MoneyObjects<TransactionSplit> {
   late DataAbstract data;
 
   @override
-  void appendMoneyObject(DataObject moneyObject) {
+  void appendMoneyObject(TransactionSplit moneyObject) {
     super.appendMoneyObject(moneyObject);
 
     // Attach the split back to the their  container Transaction
-    final TransactionSplit splitAdded = moneyObject as TransactionSplit;
-    final dynamic containerTransaction = data.getTransaction(
-      splitAdded.fieldTransactionId.value,
-    );
+    final Transaction? containerTransaction = data.getTransaction(moneyObject.fieldTransactionId.value);
     if (containerTransaction != null) {
-      (containerTransaction as Transaction).splits.add(moneyObject);
+      containerTransaction.splits.add(moneyObject);
     }
   }
 
   /// Appends a new [moneyObject] split with an id unique within its parent transaction,
   /// since splits are keyed by (Transaction, Id).
   @override
-  DataObject appendNewMoneyObject(DataObject moneyObject, {bool fireNotification = true}) {
-    final TransactionSplit split = moneyObject as TransactionSplit;
+  TransactionSplit appendNewMoneyObject(TransactionSplit split, {bool fireNotification = true}) {
     split.uniqueId = getNextSplitIdForTransaction(split.fieldTransactionId.value);
     appendMoneyObject(split);
     DataObject.onMutationChanged?.call(
@@ -56,8 +52,8 @@ class Splits extends MoneyObjects<TransactionSplit> {
 
   /// Marks [itemToDelete] deleted and removes it from its parent transaction's split list.
   @override
-  void deleteItem(DataObject itemToDelete) {
-    detachFromTransaction(itemToDelete as TransactionSplit);
+  void deleteItem(TransactionSplit itemToDelete) {
+    detachFromTransaction(itemToDelete);
     super.deleteItem(itemToDelete);
   }
 
@@ -70,33 +66,25 @@ class Splits extends MoneyObjects<TransactionSplit> {
   }
 
   @override
-  List<TransactionSplit> loadFromJson(List<MyJson> rows) {
-    clear();
-    for (final MyJson row in rows) {
-      appendMoneyObject(
-        TransactionSplit(
-          // 0
-          transactionId: row.getInt(SharedDomainStrings.domainString141, -1),
-          // 1
-          id: row.getInt(SharedDomainStrings.domainString057, -1),
-          // 2
-          categoryId: row.getInt(SharedDomainStrings.domainString029, -1),
-          // 3
-          payeeId: row.getInt(SharedDomainStrings.domainString105, -1),
-          // 4
-          amount: row.getDouble(SharedDomainStrings.domainString017),
-          // 5
-          transferId: row.getInt(SharedDomainStrings.domainString144, -1),
-          // 6
-          memo: row.getString(SharedDomainStrings.domainString086),
-          // 7
-          flags: row.getInt(SharedDomainStrings.domainString055),
-          // 8
-          budgetBalanceDate: row.getDate(SharedDomainStrings.domainString025),
-          data: data,
-        ),
-      );
-    }
-    return iterableList().toList();
-  }
+  TransactionSplit instanceFromJson(MyJson json) => TransactionSplit(
+    // 0
+    transactionId: json.getInt(SharedDomainStrings.domainString141, -1),
+    // 1
+    id: json.getInt(SharedDomainStrings.domainString057, -1),
+    // 2
+    categoryId: json.getInt(SharedDomainStrings.domainString029, -1),
+    // 3
+    payeeId: json.getInt(SharedDomainStrings.domainString105, -1),
+    // 4
+    amount: json.getDouble(SharedDomainStrings.domainString017),
+    // 5
+    transferId: json.getInt(SharedDomainStrings.domainString144, -1),
+    // 6
+    memo: json.getString(SharedDomainStrings.domainString086),
+    // 7
+    flags: json.getInt(SharedDomainStrings.domainString055),
+    // 8
+    budgetBalanceDate: json.getDate(SharedDomainStrings.domainString025),
+    data: data,
+  );
 }

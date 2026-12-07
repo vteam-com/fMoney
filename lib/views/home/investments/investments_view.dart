@@ -26,15 +26,14 @@ class ViewInvestments extends ViewForMoneyObjects {
   State<ViewForMoneyObjects> createState() => _ViewInvestmentsState();
 }
 
-class _ViewInvestmentsState extends ViewForMoneyObjectsState {
+class _ViewInvestmentsState extends ViewForMoneyObjectsState<Investment> {
   _ViewInvestmentsState() {
     viewId = ViewId.viewInvestments;
   }
 
   /// add more top level action buttons
   @override
-  List<MenuEntry> getJumpToEntries(DataObject selected) {
-    final Investment selectedInvestment = selected as Investment;
+  List<MenuEntry> getJumpToEntries(Investment selectedInvestment) {
     final Transaction? relatedTransaction = Data().transactions.get(
       selectedInvestment.uniqueId,
     );
@@ -156,7 +155,7 @@ class _ViewInvestmentsState extends ViewForMoneyObjectsState {
 
   @override
   List<DataObject> getSidePanelTransactions() {
-    final Investment? instance = getFirstSelectedItem() as Investment?;
+    final Investment? instance = getFirstSelectedItem();
     if (instance == null) {
       return <DataObject>[];
     }

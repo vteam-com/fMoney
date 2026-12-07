@@ -44,7 +44,7 @@ class EditSnapshot {
     } else {
       final MyJson diff = myJsonDiff(before: _json, after: target.getPersistableJSon());
       for (final String key in diff.keys) {
-        getFieldDefinitionByName(target.fieldDefinitions, key)?.setValue?.call(target, _json[key]);
+        getFieldDefinitionByName(target.fieldDefinitions, key)?.setValue(target, _json[key]);
       }
     }
     target.valueBeforeEdit = _stashBeforeEdit;

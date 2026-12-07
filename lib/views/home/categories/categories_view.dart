@@ -49,7 +49,7 @@ class ViewCategories extends ViewForMoneyObjects {
   State<ViewForMoneyObjects> createState() => _ViewCategoriesState();
 }
 
-class _ViewCategoriesState extends ViewForMoneyObjectsState with AddNewItemButtonMixin {
+class _ViewCategoriesState extends ViewForMoneyObjectsState<Category> with AddNewItemButtonMixin<Category> {
   _ViewCategoriesState() {
     viewId = ViewId.viewCategories;
   }
@@ -68,8 +68,8 @@ class _ViewCategoriesState extends ViewForMoneyObjectsState with AddNewItemButto
 
   /// Creates a category under the selected one, if any.
   @override
-  DataObject createNewItem() {
-    final Category? currentSelectedCategory = getFirstSelectedItem() as Category?;
+  Category createNewItem() {
+    final Category? currentSelectedCategory = getFirstSelectedItem();
     return Data().categories.addNewCategory(parentId: currentSelectedCategory?.uniqueId ?? -1);
   }
 
@@ -84,8 +84,8 @@ class _ViewCategoriesState extends ViewForMoneyObjectsState with AddNewItemButto
     final List<Widget> list = super.getActionsButtons(forSidePanelTransactions);
     if (!forSidePanelTransactions) {
       /// Merge
-      final DataObject? moneyObject = getFirstSelectedItem();
-      if (moneyObject != null) {
+      final Category? category = getFirstSelectedItem();
+      if (category != null) {
         list.add(
           buildMergeButton(() {
             // let the user pick another Category and move the transactions of the current selected Category to the destination
@@ -94,7 +94,7 @@ class _ViewCategoriesState extends ViewForMoneyObjectsState with AddNewItemButto
               title: AppL10n.tr(AppTranslationKeys.moveCategory),
               captionForClose: AppL10n.tr(AppTranslationKeys.cancel), // this will hide the close button
               child: MergeCategoriesTransactionsDialog(
-                categoryToMove: getFirstSelectedItem() as Category,
+                categoryToMove: category,
               ),
             );
           }),
@@ -105,8 +105,8 @@ class _ViewCategoriesState extends ViewForMoneyObjectsState with AddNewItemButto
   }
 
   @override
-  List<MenuEntry> getJumpToEntries(DataObject selected) => <MenuEntry>[
-    MenuEntry.toTransactionsOfCategory(category: selected as Category),
+  List<MenuEntry> getJumpToEntries(Category selected) => <MenuEntry>[
+    MenuEntry.toTransactionsOfCategory(category: selected),
   ];
 
   @override
@@ -182,10 +182,7 @@ class _ViewCategoriesState extends ViewForMoneyObjectsState with AddNewItemButto
   List<Transaction> _getTransactionsFromSelectedIds(
     List<int> selectedIds,
   ) {
-    final Category? category = getMoneyObjectFromFirstSelectedId<Category>(
-      selectedIds,
-      list,
-    );
+    final Category? category = getFirstSelectedItemFromSelectedList(selectedIds);
     if (category != null) {
       final List<int> listOfDescendentCategories = Data().categories.getTreeIds(category.uniqueId);
       return getTransactions(

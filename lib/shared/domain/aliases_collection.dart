@@ -85,7 +85,7 @@ class Aliases extends MoneyObjects<Alias> {
     if (aliasFound == null) {
       return null;
     }
-    return data.getPayee(aliasFound.fieldPayeeId.value) as Payee?;
+    return data.getPayee(aliasFound.fieldPayeeId.value);
   }
 
   /// Finds an existing payee by alias match or creates a new one for [text].
@@ -97,7 +97,7 @@ class Aliases extends MoneyObjects<Alias> {
     payee ??= data.getOrCreatePayee(
       text,
       fireNotification: fireNotification,
-    ) as Payee?;
+    );
     return payee;
   }
 }

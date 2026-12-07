@@ -812,6 +812,7 @@
     }
   },
   "newMenuItem": "Nuevo",
+  "noAccounts": "Ninguna cuenta",
   "noAccountSelected": "Ninguna cuenta seleccionada",
   "noBudgetIncomeCategoryFound": "No se encontró categoría de ingresos en el presupuesto",
   "noDataRowsToPreview": "No hay filas de datos para previsualizar.",

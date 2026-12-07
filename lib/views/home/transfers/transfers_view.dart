@@ -1,5 +1,4 @@
 import 'package:collection/collection.dart';
-import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -34,7 +33,7 @@ class ViewTransfers extends ViewForMoneyObjects {
 }
 
 /// State class for [ViewTransfers].
-class _ViewTransfersState extends ViewForMoneyObjectsState {
+class _ViewTransfersState extends ViewForMoneyObjectsState<Transfer> {
   /// Creates a new instance of [_ViewTransfersState].
   _ViewTransfersState() {
     viewId = ViewId.viewTransfers;
@@ -172,7 +171,7 @@ class _ViewTransfersState extends ViewForMoneyObjectsState {
   }) {
     if (selectedIds.isNotEmpty) {
       final int id = selectedIds.first;
-      final Transfer? transfer = list.firstWhereOrNull((DataObject element) => element.uniqueId == id) as Transfer?;
+      final Transfer? transfer = list.firstWhereOrNull((Transfer element) => element.uniqueId == id);
       if (transfer != null) {
         return TransferSenderReceiver(transfer: transfer);
       }

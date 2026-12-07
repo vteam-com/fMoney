@@ -1,4 +1,3 @@
-import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/json_helper.dart';
@@ -29,15 +28,22 @@ class AccountAlias extends DataObject {
       ..fieldAccountId.value = row.getString(SharedDomainStrings.domainString013);
   }
 
-  FieldString fieldAccountId = FieldString(serializeName: SharedDomainStrings.domainString013);
-
-  FieldInt fieldFlags = FieldInt(serializeName: SharedDomainStrings.domainString055, defaultValue: 0);
-
-  FieldId fieldId = FieldId(
-    getValueForSerialization: (DataInterface instance) => (instance as AccountAlias).uniqueId,
+  FieldString<AccountAlias> fieldAccountId = FieldString<AccountAlias>(
+    serializeName: SharedDomainStrings.domainString013,
   );
 
-  FieldString fieldPattern = FieldString(serializeName: SharedDomainStrings.domainString104);
+  FieldInt<AccountAlias> fieldFlags = FieldInt<AccountAlias>(
+    serializeName: SharedDomainStrings.domainString055,
+    defaultValue: 0,
+  );
+
+  FieldId<AccountAlias> fieldId = FieldId<AccountAlias>(
+    getValueForSerialization: (AccountAlias instance) => instance.uniqueId,
+  );
+
+  FieldString<AccountAlias> fieldPattern = FieldString<AccountAlias>(
+    serializeName: SharedDomainStrings.domainString104,
+  );
 
   // Fields for this instance
   @override

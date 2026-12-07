@@ -1,5 +1,6 @@
 // Imports
 // The following lines import necessary libraries and packages for the file.
+import 'package:money/data/models/data_object_model.dart';
 import 'package:money/shared/domain/account_aliases_collection.dart';
 import 'package:money/shared/domain/accounts_collection.dart';
 import 'package:money/shared/domain/aliases_collection.dart';
@@ -24,7 +25,7 @@ import 'package:money/shared/domain/transactions_collection.dart';
 /// that wires each manager to the active [DataAbstract] implementation.
 class DataCollections {
   DataCollections({required DataAbstract data}) {
-    tables = <MoneyObjects<dynamic>>[
+    tables = <MoneyObjects<DataObject>>[
       accountAliases, // 1
       aliases, // 3
       categories, // 4
@@ -66,7 +67,7 @@ class DataCollections {
     // while others use the global Data() singleton directly for cross-collection access
   }
 
-  late final List<MoneyObjects<dynamic>> tables;
+  late final List<MoneyObjects<DataObject>> tables;
 
   /// 1 Account Aliases
   final AccountAliases accountAliases = AccountAliases();

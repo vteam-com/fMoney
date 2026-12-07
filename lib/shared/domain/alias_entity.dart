@@ -3,7 +3,6 @@
 import 'dart:ui' show TextAlign;
 
 import 'package:money/data/helpers/alias_type_helper.dart';
-import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
@@ -12,6 +11,7 @@ import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
+import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/payee_operations_interface.dart';
 
 /// Represents alias.
@@ -40,7 +40,7 @@ class Alias extends DataObject {
   }
 
   /// Constructor from a SQLite row
-  factory Alias.fromJson(MyJson row, PayeeOperations data) {
+  factory Alias.fromJson(MyJson row, PayeeOperations<Payee> data) {
     return Alias(
       id: row.getInt(SharedDomainStrings.domainString057, -1),
       pattern: row.getString(SharedDomainStrings.domainString104),
@@ -62,57 +62,57 @@ class Alias extends DataObject {
     this.fieldPayeeId.value = payeeId;
   }
 
-  final PayeeOperations? data;
+  final PayeeOperations<Payee>? data;
 
   /// SQL [2] SharedDomainStrings.domainString055 INT
-  FieldInt fieldFlags = FieldInt(
+  FieldInt<Alias> fieldFlags = FieldInt<Alias>(
     type: FieldType.text,
     align: TextAlign.center,
     serializeName: SharedDomainStrings.domainString055,
     defaultValue: 0,
     footer: FooterType.count,
-    getValueForDisplay: (DataInterface instance) => getAliasTypeAsString((instance as Alias).type),
-    getValueForSerialization: (DataInterface instance) => (instance as Alias).fieldFlags.value,
-    setValue: (DataInterface instance, dynamic value) => (instance as Alias).fieldFlags.value = value as int,
+    getValueForDisplay: (Alias instance) => getAliasTypeAsString(instance.type),
+    getValueForSerialization: (Alias instance) => instance.fieldFlags.value,
+    setValue: (Alias instance, dynamic value) => instance.fieldFlags.value = value as int,
   );
 
   /// ID
   /// 0    Id       INT            0                 1
-  FieldId fieldId = FieldId(
-    getValueForSerialization: (DataInterface instance) => (instance as Alias).uniqueId,
+  FieldId<Alias> fieldId = FieldId<Alias>(
+    getValueForSerialization: (Alias instance) => instance.uniqueId,
   );
 
   /// Pattern
   /// SQL[1] "Pattern"  nvarchar(255)
-  FieldString fieldPattern = FieldString(
+  FieldString<Alias> fieldPattern = FieldString<Alias>(
     type: FieldType.text,
     serializeName: SharedDomainStrings.domainString104,
-    getValueForDisplay: (DataInterface instance) => (instance as Alias).fieldPattern.value,
-    setValue: (DataInterface instance, dynamic value) => (instance as Alias).fieldPattern.value = value as String,
+    getValueForDisplay: (Alias instance) => instance.fieldPattern.value,
+    setValue: (Alias instance, dynamic value) => instance.fieldPattern.value = value as String,
   );
 
   /// Payee
   /// 3 Payee INT 1 0
-  FieldInt fieldPayeeId = FieldInt(
+  FieldInt<Alias> fieldPayeeId = FieldInt<Alias>(
     type: FieldType.text,
     footer: FooterType.count,
     serializeName: SharedDomainStrings.domainString105,
     defaultValue: 0,
-    getValueForDisplay: (DataInterface instance) => (instance as Alias).payeeName,
-    getValueForSerialization: (DataInterface instance) => (instance as Alias).fieldPayeeId.value,
-    setValue: (DataInterface instance, dynamic value) => (instance as Alias).fieldPayeeId.value = value as int,
+    getValueForDisplay: (Alias instance) => instance.payeeName,
+    getValueForSerialization: (Alias instance) => instance.fieldPayeeId.value,
+    setValue: (Alias instance, dynamic value) => instance.fieldPayeeId.value = value as int,
     // By payee name, then pattern, so each payee's patterns stay together.
-    sort: (DataInterface a, DataInterface b, bool ascending) {
-      final int byPayee = sortByString((a as Alias).payeeName, (b as Alias).payeeName, ascending);
+    sort: (Alias a, Alias b, bool ascending) {
+      final int byPayee = sortByString(a.payeeName, b.payeeName, ascending);
       return byPayee != 0 ? byPayee : sortByString(a.fieldPattern.value, b.fieldPattern.value, true);
     },
   );
 
   /// How many aliases map to this alias's payee; computed by [Aliases.updatePatternCounts], not stored.
-  FieldInt fieldPatternCount = FieldInt(
+  FieldInt<Alias> fieldPatternCount = FieldInt<Alias>(
     name: SharedDomainStrings.domainString164,
     columnWidth: ColumnWidth.small,
-    getValueForDisplay: (DataInterface instance) => (instance as Alias).fieldPatternCount.value,
+    getValueForDisplay: (Alias instance) => instance.fieldPatternCount.value,
   );
 
   /// Name of the payee this alias maps to.

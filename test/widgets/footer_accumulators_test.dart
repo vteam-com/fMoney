@@ -25,7 +25,7 @@ class _Item extends DataObject {
 }
 
 /// Returns a column of [type] with a [footer] that displays the row value.
-Field<dynamic> _column(FieldType type, FooterType footer) => Field<dynamic>(
+AnyField _column(FieldType type, FooterType footer) => AnyField(
   type: type,
   name: 'f',
   defaultValue: null,
@@ -50,32 +50,32 @@ List<String> _shownTexts(WidgetTester tester) =>
 void main() {
   group('recomputeIfChanged', () {
     test('re-scans only for a new list or a new data version', () {
-      final Field<dynamic> field = _column(FieldType.amount, FooterType.sum);
+      final AnyField field = _column(FieldType.amount, FooterType.sum);
       final _Item item = _Item(1.0);
       final List<DataObject> items = <DataObject>[item];
       final FooterAccumulators footer = FooterAccumulators();
 
-      footer.recomputeIfChanged(items: items, definitions: <Field<dynamic>>[field], version: 'v1');
+      footer.recomputeIfChanged(items: items, definitions: <AnyField>[field], version: 'v1');
       item.v = 5.0;
-      footer.recomputeIfChanged(items: items, definitions: <Field<dynamic>>[field], version: 'v1');
+      footer.recomputeIfChanged(items: items, definitions: <AnyField>[field], version: 'v1');
       expect(footer.accumulatorSumAmount.getValue(field), 1.0);
 
-      footer.recomputeIfChanged(items: items, definitions: <Field<dynamic>>[field], version: 'v2');
+      footer.recomputeIfChanged(items: items, definitions: <AnyField>[field], version: 'v2');
       expect(footer.accumulatorSumAmount.getValue(field), 5.0);
 
       item.v = 7.0;
-      footer.recomputeIfChanged(items: List<DataObject>.of(items), definitions: <Field<dynamic>>[field], version: 'v2');
+      footer.recomputeIfChanged(items: List<DataObject>.of(items), definitions: <AnyField>[field], version: 'v2');
       expect(footer.accumulatorSumAmount.getValue(field), 7.0);
     });
   });
 
   group('footer amounts use the column currency', () {
     testWidgets('a large euro sum shows the euro symbol in shorthand', (WidgetTester tester) async {
-      final Field<dynamic> field = _column(FieldType.amount, FooterType.sum);
+      final AnyField field = _column(FieldType.amount, FooterType.sum);
       final FooterAccumulators footer = FooterAccumulators()
         ..recompute(
           items: <DataObject>[_Item(AmountModel(amount: 12345, iso4217: 'EUR'))],
-          definitions: <Field<dynamic>>[field],
+          definitions: <AnyField>[field],
         );
 
       await _pumpFooter(tester, () => footer.buildWidget(field));
@@ -84,14 +84,14 @@ void main() {
     });
 
     testWidgets('a column mixing currencies falls back to the default currency', (WidgetTester tester) async {
-      final Field<dynamic> field = _column(FieldType.amount, FooterType.sum);
+      final AnyField field = _column(FieldType.amount, FooterType.sum);
       final FooterAccumulators footer = FooterAccumulators()
         ..recompute(
           items: <DataObject>[
             _Item(AmountModel(amount: 5, iso4217: 'EUR')),
             _Item(AmountModel(amount: 5, iso4217: 'CAD')),
           ],
-          definitions: <Field<dynamic>>[field],
+          definitions: <AnyField>[field],
         );
 
       await _pumpFooter(tester, () => footer.buildWidget(field));
@@ -111,9 +111,9 @@ void main() {
   });
 
   testWidgets('a count footer on a numeric column counts its values', (WidgetTester tester) async {
-    final Field<dynamic> field = _column(FieldType.numeric, FooterType.count);
+    final AnyField field = _column(FieldType.numeric, FooterType.count);
     final FooterAccumulators footer = FooterAccumulators()
-      ..recompute(items: <DataObject>[_Item(1), _Item(2)], definitions: <Field<dynamic>>[field]);
+      ..recompute(items: <DataObject>[_Item(1), _Item(2)], definitions: <AnyField>[field]);
 
     await _pumpFooter(tester, () => footer.buildWidget(field));
 
@@ -127,9 +127,9 @@ void main() {
   });
 
   testWidgets('a quantity sum footer keeps the decimals', (WidgetTester tester) async {
-    final Field<dynamic> field = _column(FieldType.quantity, FooterType.sum);
+    final AnyField field = _column(FieldType.quantity, FooterType.sum);
     final FooterAccumulators footer = FooterAccumulators()
-      ..recompute(items: <DataObject>[_Item(1.5), _Item(2.25)], definitions: <Field<dynamic>>[field]);
+      ..recompute(items: <DataObject>[_Item(1.5), _Item(2.25)], definitions: <AnyField>[field]);
 
     await _pumpFooter(tester, () => footer.buildWidget(field));
 

@@ -17,8 +17,8 @@ import 'package:money/widgets/widgets_domain/data_object_widgets_helper.dart';
 const double _adaptiveBoxHeight = 300.0;
 const int _dividerAlpha = 100;
 
-/// A stateless widget for money object card.
-class MoneyObjectCard extends StatelessWidget {
+/// A card showing the fields of a [T] money object, with its edit, merge and delete actions.
+class MoneyObjectCard<T extends DataObject> extends StatelessWidget {
   const MoneyObjectCard({
     required this.title,
     super.key,
@@ -28,10 +28,10 @@ class MoneyObjectCard extends StatelessWidget {
     this.onDelete,
   });
 
-  final DataObject? moneyObject;
-  final void Function(BuildContext, List<DataObject>)? onDelete;
-  final void Function(BuildContext, List<DataObject>)? onEdit;
-  final void Function(BuildContext, DataObject?)? onMergeWith;
+  final T? moneyObject;
+  final void Function(BuildContext, List<T>)? onDelete;
+  final void Function(BuildContext, List<T>)? onEdit;
+  final void Function(BuildContext, T?)? onMergeWith;
   final String title;
 
   @override
@@ -74,8 +74,8 @@ class MoneyObjectCard extends StatelessWidget {
         Row(
           children: <Widget>[
             if (onMergeWith != null) buildMergeButton(() => onMergeWith?.call(context, moneyObject)),
-            if (onEdit != null) buildEditButton(() => onEdit?.call(context, <DataObject>[moneyObject!])),
-            if (onDelete != null) buildDeleteButton(() => onDelete?.call(context, <DataObject>[moneyObject!])),
+            if (onEdit != null) buildEditButton(() => onEdit?.call(context, <T>[moneyObject!])),
+            if (onDelete != null) buildDeleteButton(() => onDelete?.call(context, <T>[moneyObject!])),
             buildCopyButton(
               () => copyToClipboardAndInformUser(context, moneyObject!.getPersistableJSon().toString()),
               key: const Key('key_copy_money_object_card'),

@@ -75,12 +75,12 @@ class ViewForMoneyObjects extends StatefulWidget {
   final bool includeClosedAccount;
 
   @override
-  State<ViewForMoneyObjects> createState() => ViewForMoneyObjectsState();
+  State<ViewForMoneyObjects> createState() => ViewForMoneyObjectsState<DataObject>();
 }
 
-/// State for view for money objects.
-class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
-  Fields<DataObject> _fieldToDisplay = Fields<DataObject>();
+/// State for view for money objects, typed by the entity [T] its main list shows.
+class ViewForMoneyObjectsState<T extends DataObject> extends State<ViewForMoneyObjects> {
+  Fields<T> _fieldToDisplay = Fields<T>();
   FieldFilters _filterByFieldsValue = FieldFilters();
   String _filterByText = '';
 
@@ -98,12 +98,12 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
   final DataFileController dataController = DataFileController.to;
   bool firstLoadCompleted = false;
   final ListControllerMain lc = ListControllerMain();
-  List<DataObject> list = <DataObject>[];
+  List<T> list = <T>[];
   List<ValueSelection> listOfValueSelected = <ValueSelection>[];
   void Function()? onAddTransaction;
 
   /// Called after Apply in this view's add or edit dialog with the items saved; null does nothing.
-  void Function(List<DataObject> edited)? onEditApplied;
+  void Function(List<T> edited)? onEditApplied;
 
   /// Called when the user right-clicks a row of the main list; null shows no menu.
   ListItemContextMenuCallback? onItemContextMenu;
@@ -249,7 +249,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
         if (_selectedItemsByUniqueId.value.isNotEmpty) {
           final int firstSelectedId = _selectedItemsByUniqueId.value.first;
           final int index = list.indexWhere(
-            (DataObject item) => item.uniqueId == firstSelectedId,
+            (T item) => item.uniqueId == firstSelectedId,
           );
           if (index != -1) {
             lc.scrollToIndex(index, list.length);
@@ -297,8 +297,8 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
   }
 
   /// Returns [items] as a list, keeping only those matching the current filters when [applyFilter] is true.
-  List<T> filterList<T extends DataInterface>(Iterable<T> items, {required bool applyFilter}) {
-    return items.where((T instance) => !applyFilter || isMatchingFilters(instance)).toList();
+  List<E> filterList<E extends DataInterface>(Iterable<E> items, {required bool applyFilter}) {
+    return items.where((E instance) => !applyFilter || isMatchingFilters(instance)).toList();
   }
 
   /// Performs initial load and restores user preferences.
@@ -423,7 +423,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
   /// Allowed to be override by derived classes
   /// to be overridden by derived class
   /// Use the field FooterType to decide how to render the bottom button of each columns
-  Widget getColumnFooterWidget(Field<dynamic> field) {
+  Widget getColumnFooterWidget(AnyField field) {
     return _footerAccumulators.buildWidget(field);
   }
 
@@ -443,42 +443,42 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
 
   /// Derived class will override to match column filters against more fields than the table shows, such as a
   /// hidden id column; null matches them against the table's fields.
-  Fields<DataObject>? getFieldsForColumnFilters() => null;
+  Fields<T>? getFieldsForColumnFilters() => null;
 
   /// Derived class will override to customize the fields to display in the Adaptive Table
-  Fields<DataObject> getFieldsForTable() {
-    return Fields<DataObject>();
+  Fields<T> getFieldsForTable() {
+    return Fields<T>();
   }
 
   /// Returns the first selected item from the selected items list.
-  DataObject? getFirstSelectedItem() {
-    return getFirstSelectedMoneyObject<DataObject>(
+  T? getFirstSelectedItem() {
+    return getFirstSelectedMoneyObject<T>(
       _selectedItemsByUniqueId.value,
       list,
     );
   }
 
   /// Returns the first selected item from a specific selected list.
-  DataObject? getFirstSelectedItemFromSelectedList(
+  T? getFirstSelectedItemFromSelectedList(
     List<int> selectedList,
   ) {
-    return getMoneyObjectFromFirstSelectedId<DataObject>(selectedList, list);
+    return getFirstSelectedMoneyObject<T>(selectedList, list);
   }
 
   /// Allowed to be override by derived classes: the Jump-to menu entries for the [selected] item of the main list.
   /// No Jump-to button is shown when empty.
-  List<MenuEntry> getJumpToEntries(DataObject selected) {
+  List<MenuEntry> getJumpToEntries(T selected) {
     keepUnused(selected);
     return <MenuEntry>[];
   }
 
   /// Returns the list of data objects with optional filtering.
-  List<DataObject> getList({
+  List<T> getList({
     bool includeDeleted = false,
     bool applyFilter = true,
   }) {
     keepUnused(includeDeleted, applyFilter);
-    return <DataObject>[];
+    return <T>[];
   }
 
   /// Returns preference key for the current view with given suffix.
@@ -487,14 +487,14 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
   }
 
   /// Returns list of selected data objects from selected list IDs.
-  List<DataObject> getSelectedItemsFromSelectedList(
+  List<T> getSelectedItemsFromSelectedList(
     List<int> selectedList,
   ) {
     return getSelectedMoneyObjectsFromIds(selectedList, list);
   }
 
   /// Panels shown after the card of [selectedItem] in the side panel details; none by default.
-  List<Widget> getSidePanelDetailsExtraPanels(DataObject selectedItem) {
+  List<Widget> getSidePanelDetailsExtraPanels(T selectedItem) {
     keepUnused(selectedItem);
     return <Widget>[];
   }
@@ -521,7 +521,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
       );
     }
 
-    final DataObject? moneyObject = findObjectById(
+    final T? moneyObject = findObjectById(
       selectedIds.firstOrNull,
       list,
     );
@@ -530,7 +530,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
       return CenterMessage.noSelection(AppL10n.tr(AppTranslationKeys.noItemSelected));
     }
 
-    final Widget card = MoneyObjectCard(
+    final Widget card = MoneyObjectCard<T>(
       title: getClassNameSingular(),
       moneyObject: moneyObject,
       onEdit: _onUserRequestToEdit,
@@ -587,8 +587,8 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
   }
 
   /// Opens column customization dialog for the specified field.
-  void onCustomizeColumn(Field<dynamic> fieldDefinition) {
-    final List<DataObject> unfilteredList = getList(applyFilter: false);
+  void onCustomizeColumn(AnyField fieldDefinition) {
+    final List<T> unfilteredList = getList(applyFilter: false);
 
     // unique values of the column, sorted and aligned like the column itself
     final (List<String> values, TextAlign textAlign) = switch (fieldDefinition.type) {
@@ -751,7 +751,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
   /// Returns [getActionsButtons], followed on the main list by the Jump-to button built from [getJumpToEntries].
   List<Widget> _buildActionButtons(bool forSidePanelTransactions) {
     final List<Widget> widgets = getActionsButtons(forSidePanelTransactions);
-    final DataObject? selected = forSidePanelTransactions ? null : getFirstSelectedItem();
+    final T? selected = forSidePanelTransactions ? null : getFirstSelectedItem();
     if (selected != null) {
       final List<MenuEntry> entries = getJumpToEntries(selected);
       if (entries.isNotEmpty) {
@@ -825,7 +825,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
   /// Apply then passes them to [onEditApplied].
   void _onUserRequestToEdit(
     BuildContext _,
-    List<DataObject> moneyObjects,
+    List<T> moneyObjects,
   ) {
     myShowDialogAndActionsForMoneyObjects(
       title: moneyObjects.length == 1 ? getClassNameSingular() : getClassNamePlural(),
@@ -837,7 +837,7 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
   /// Handles the user's request to delete the selected objects.
   void _onUserRequestedToDelete(
     BuildContext context,
-    List<DataObject> moneyObjects,
+    List<T> moneyObjects,
   ) {
     confirmAndDeleteMoneyObjects(
       context: context,
@@ -855,12 +855,4 @@ class ViewForMoneyObjectsState extends State<ViewForMoneyObjects> {
     saveLastUserChoicesOfView();
     list = getList();
   }
-}
-
-/// Return the first element of type T in a list given a list of possible index;
-T? getMoneyObjectFromFirstSelectedId<T>(
-  List<int> selectedIds,
-  List<dynamic> listOfItems,
-) {
-  return getMoneyObjectFromFirstSelectedIdInList<T>(selectedIds, listOfItems);
 }

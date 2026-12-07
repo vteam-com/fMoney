@@ -103,8 +103,8 @@ class _MergeTransactionsDialogState<T extends MergeableItem> extends State<Merge
                   child: pickerPayee(
                     data: widget.data,
                     selectedName: widget.currentPayee.fieldName.value,
-                    onSelected: (DataObject? payee) => setState(() {
-                      _selectedPayee = payee as Payee?;
+                    onSelected: (Payee? payee) => setState(() {
+                      _selectedPayee = payee;
                       getAssociatedCategories();
                     }),
                   ),

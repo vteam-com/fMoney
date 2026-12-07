@@ -84,7 +84,7 @@ class ViewAccounts extends ViewForMoneyObjects {
   State<ViewForMoneyObjects> createState() => _ViewAccountsState();
 }
 
-class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonMixin {
+class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewItemButtonMixin<Account> {
   _ViewAccountsState() {
     viewId = ViewId.viewAccounts;
   }
@@ -103,7 +103,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
 
   /// Creates a bank account.
   @override
-  DataObject createNewItem() => Data().accounts.addNewAccount(AppL10n.tr(AppTranslationKeys.newBankAccount));
+  Account createNewItem() => Data().accounts.addNewAccount(AppL10n.tr(AppTranslationKeys.newBankAccount));
 
   @override
   Widget buildHeader([Widget? child]) {
@@ -124,7 +124,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
     final List<Widget> list = super.getActionsButtons(forSidePanelTransactions);
 
     if (forSidePanelTransactions) {
-      final Account? account = getFirstSelectedItem() as Account?;
+      final Account? account = getFirstSelectedItem();
       if (account != null &&
           PreferenceController.to.selectedSidePanelTabId == SidePanelSubViewEnum.transactions &&
           ReconcileService.supportsAccount(account) &&
@@ -148,7 +148,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
               if (selectedInfoTransaction != null) {
                 // A linked transfer jumps to its other leg; otherwise the shared transfer matcher picks the best candidate.
                 final Transaction? matchingTransaction = selectedInfoTransaction.isTransfer
-                    ? selectedInfoTransaction.instanceOfTransfer?.relatedTransaction as Transaction?
+                    ? selectedInfoTransaction.instanceOfTransfer?.relatedTransaction
                     : Data().findPotentialTransferMatches(transaction: selectedInfoTransaction).firstOrNull;
                 // Switch view
                 if (matchingTransaction != null) {
@@ -174,8 +174,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
   }
 
   @override
-  List<MenuEntry> getJumpToEntries(DataObject selected) {
-    final Account account = selected as Account;
+  List<MenuEntry> getJumpToEntries(Account account) {
     return <MenuEntry>[
       MenuEntry.toTransactionsOfAccount(account: account),
       MenuEntry.toInvestments(accountName: account.fieldName.value),
@@ -201,7 +200,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
     switch (subViewId) {
       case SidePanelSubViewEnum.chart: // Chart
       case SidePanelSubViewEnum.transactions: // Transactions
-        final Account? account = getFirstSelectedItemFromSelectedList(selectedItems) as Account?;
+        final Account? account = getFirstSelectedItemFromSelectedList(selectedItems);
         if (account != null) {
           if (account.fieldCurrency.value != Constants.defaultCurrency) {
             // only offer currency toggle if the account is not USD based
@@ -264,7 +263,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
 
   @override
   List<DataObject> getSidePanelTransactions() {
-    final Account? account = getFirstSelectedItem() as Account?;
+    final Account? account = getFirstSelectedItem();
     if (account != null) {
       // Running balances are computed on all the account's transactions before keeping only those to reconcile
       final List<Transaction> transactions = getTransactionForLastSelectedAccount(account);
@@ -316,8 +315,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
 
   /// Shows the holdings of an investment account next to its card.
   @override
-  List<Widget> getSidePanelDetailsExtraPanels(DataObject selectedItem) {
-    final Account account = selectedItem as Account;
+  List<Widget> getSidePanelDetailsExtraPanels(Account account) {
     return account.isInvestmentAccount() ? _buildStockHoldingCards(account) : <Widget>[];
   }
 
@@ -469,7 +467,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
     final List<PairXYY> listOfPairXY = <PairXYY>[];
 
     if (selectedIds.length == _oneInt) {
-      final Account? account = getFirstSelectedItemFromSelectedList(selectedIds) as Account?;
+      final Account? account = getFirstSelectedItemFromSelectedList(selectedIds);
       if (account == null) {
         // this should not happen
         return CenterMessage.noSelection(AppL10n.tr(AppTranslationKeys.noAccountSelected));
@@ -500,8 +498,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
         barChart: Chart(list: listOfPairXY.take(_chartMaxPointsLarge).toList(), currency: currency),
       );
     } else {
-      for (final DataObject item in getList()) {
-        final Account account = item as Account;
+      for (final Account account in getList()) {
         if (account.isOpen) {
           listOfPairXY.add(
             PairXYY(
@@ -531,7 +528,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState with AddNewItemButtonM
     required bool showAsNativeCurrency,
   }) {
     keepUnused(selectedIds);
-    final Account? account = getFirstSelectedItem() as Account?;
+    final Account? account = getFirstSelectedItem();
     if (account == null) {
       return CenterMessage.noSelection(AppL10n.tr(AppTranslationKeys.noAccountSelected));
     } else {

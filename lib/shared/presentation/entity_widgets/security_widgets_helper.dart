@@ -8,7 +8,7 @@ import 'package:money/widgets/widgets_domain/field_widgets_helper.dart';
 /// Returns the [Security]-specific editor for [field], or null for the generic one.
 Widget? buildSecurityFieldEditWidget(
   Security security,
-  Field<dynamic> field,
+  AnyField field,
   void Function(bool /* wasModified */) onEdited,
 ) {
   if (field.isSameDefinition(security.fieldSecurityType)) {

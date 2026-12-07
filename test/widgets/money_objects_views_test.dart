@@ -47,7 +47,7 @@ Security _createSecurity(String symbol) => Data().securities.appendNewMoneyObjec
     priceDate: null,
   ),
   fireNotification: false,
-) as Security;
+);
 
 /// Returns the title of the dialog editing a new item of the kind named by [itemKey].
 String _newItemTitle(String itemKey) =>
@@ -243,7 +243,7 @@ void main() {
     final RentBuilding building = Data().rentBuildings.appendNewMoneyObject(
       RentBuilding()..fieldName.value = 'Duplex',
       fireNotification: false,
-    ) as RentBuilding;
+    );
     building.data = Data();
     for (final String unit in <String>['Upstairs', 'Downstairs']) {
       Data().rentUnits.appendNewMoneyObject(

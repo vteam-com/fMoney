@@ -1292,6 +1292,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get newMenuItem => 'Nouveau';
 
   @override
+  String get noAccounts => 'Aucun compte';
+
+  @override
   String get noAccountSelected => 'Aucun compte sélectionné';
 
   @override

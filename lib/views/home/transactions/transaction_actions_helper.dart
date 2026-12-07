@@ -183,7 +183,7 @@ void _changePayee(BuildContext context, List<Transaction> transactions) {
     child: pickerPayee(
       key: const Key('key_pick_payee'),
       data: Data(),
-      onSelected: (DataObject? payee) => payeeId = payee?.uniqueId,
+      onSelected: (Payee? payee) => payeeId = payee?.uniqueId,
     ),
     actionButtons: <Widget>[
       MyButton(

@@ -96,8 +96,8 @@ List<BookkeepingSuggestion> findUnlinkedTransfers(List<Transaction> live) {
   );
   final Map<String, List<Transfer>> byAccounts = <String, List<Transfer>>{};
   for (final Transfer pair in pairs) {
-    final Transaction sender = pair.source as Transaction;
-    final Transaction receiver = pair.relatedTransaction as Transaction;
+    final Transaction sender = pair.source!;
+    final Transaction receiver = pair.relatedTransaction!;
     (byAccounts['${sender.fieldAccountId.value}$_keySeparator${receiver.fieldAccountId.value}'] ??= <Transfer>[]).add(
       pair,
     );
@@ -263,8 +263,8 @@ int linkTransferPairs(List<Transfer> pairs) {
   int linked = 0;
   for (final Transfer pair in pairs) {
     if (Data().convertDisconnectedTransactionsToTransfer(
-      transaction: pair.source as Transaction,
-      relatedTransaction: pair.relatedTransaction as Transaction,
+      transaction: pair.source!,
+      relatedTransaction: pair.relatedTransaction!,
     )) {
       linked++;
     }
@@ -333,12 +333,12 @@ BookkeepingSuggestion _wealthMovement(String branch, List<Transaction> transacti
 BookkeepingSuggestion _unlinkedTransfers(List<Transfer> pairs) {
   final List<Transaction> transactions = _byDate(<Transaction>[
     for (final Transfer pair in pairs) ...<Transaction>[
-      pair.source as Transaction,
-      pair.relatedTransaction as Transaction,
+      pair.source!,
+      pair.relatedTransaction!,
     ],
   ]);
-  final Transaction sender = pairs.first.source as Transaction;
-  final Transaction receiver = pairs.first.relatedTransaction as Transaction;
+  final Transaction sender = pairs.first.source!;
+  final Transaction receiver = pairs.first.relatedTransaction!;
   return BookkeepingSuggestion(
     kind: SuggestionKind.unlinkedTransfer,
     severity: SuggestionSeverity.suggestion,

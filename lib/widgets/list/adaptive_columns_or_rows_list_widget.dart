@@ -47,11 +47,11 @@ class AdaptiveListColumnsOrRows extends StatefulWidget {
   final bool displayAsColumns;
   final FieldDefinitions fieldDefinitions;
   final FieldFilters filters;
-  final Widget? Function(Field<dynamic> field)? getColumnFooterWidget;
+  final Widget? Function(AnyField field)? getColumnFooterWidget;
   final bool isMultiSelectionOn;
   final List<DataObject> list;
   final ListController listController;
-  final void Function(Field<dynamic> field)? onColumnHeaderLongPress;
+  final void Function(AnyField field)? onColumnHeaderLongPress;
   final void Function(int columnHeaderIndex)? onColumnHeaderTap;
   final ListItemContextMenuCallback? onContextMenu;
   final void Function(BuildContext context, int itemId)? onItemLongPress;
@@ -78,7 +78,7 @@ class _AdaptiveListColumnsOrRowsState extends State<AdaptiveListColumnsOrRows> {
   Map<String, int> _jumpLetterIndexes = <String, int>{};
 
   /// Inputs [_jumpLetterIndexes] was computed from: the list, the sorted field and the direction.
-  (List<DataObject>, Field<dynamic>, bool)? _jumpLetterIndexesKey;
+  (List<DataObject>, AnyField, bool)? _jumpLetterIndexesKey;
 
   /// Gives the jump bar access to the list body so it can scroll a row to the top.
   final GlobalKey<MyListViewState<DataObject>> _listViewKey = GlobalKey<MyListViewState<DataObject>>();
@@ -130,7 +130,7 @@ class _AdaptiveListColumnsOrRowsState extends State<AdaptiveListColumnsOrRows> {
                   }
                 : null,
             onTap: (int index) => widget.onColumnHeaderTap?.call(index),
-            onLongPress: (Field<dynamic> field) => widget.onColumnHeaderLongPress?.call(field),
+            onLongPress: (AnyField field) => widget.onColumnHeaderLongPress?.call(field),
           ),
 
         // The actual List
@@ -163,7 +163,7 @@ class _AdaptiveListColumnsOrRowsState extends State<AdaptiveListColumnsOrRows> {
             columnWidths: _columnWidths,
             getColumnFooterWidget: widget.getColumnFooterWidget!,
             onTap: (int _) => () {},
-            onLongPress: (Field<dynamic> _) => () {},
+            onLongPress: (AnyField _) => () {},
           ),
       ],
     );
@@ -177,7 +177,7 @@ class _AdaptiveListColumnsOrRowsState extends State<AdaptiveListColumnsOrRows> {
 
     // The jump bar sits outside the horizontal scroll so it stays visible,
     // and beside header, body and footer alike so their columns stay aligned.
-    final Field<dynamic>? jumpField = _sortedJumpBarField();
+    final AnyField? jumpField = _sortedJumpBarField();
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -192,13 +192,13 @@ class _AdaptiveListColumnsOrRowsState extends State<AdaptiveListColumnsOrRows> {
   }
 
   /// Returns the first row index of each initial letter of [field], recomputed only when the list, field or direction changes.
-  Map<String, int> _firstIndexByLetter(Field<dynamic> field) {
-    final (List<DataObject>, Field<dynamic>, bool) key = (widget.list, field, widget.sortAscending);
+  Map<String, int> _firstIndexByLetter(AnyField field) {
+    final (List<DataObject>, AnyField, bool) key = (widget.list, field, widget.sortAscending);
     if (_jumpLetterIndexesKey != key) {
       _jumpLetterIndexesKey = key;
       _jumpLetterIndexes = firstIndexByJumpLetter(
         widget.list.map(
-          (DataObject row) => field.getJumpBarText?.call(row) ?? field.getValueForDisplay(row)?.toString() ?? '',
+          (DataObject row) => field.getJumpBarText(row) ?? field.getValueForDisplay(row)?.toString() ?? '',
         ),
       );
     }
@@ -224,12 +224,12 @@ class _AdaptiveListColumnsOrRowsState extends State<AdaptiveListColumnsOrRows> {
     }
   }
 
-  /// Returns the field the list is sorted on when it supports the jump bar: a text column, or one with [Field.getJumpBarText].
-  Field<dynamic>? _sortedJumpBarField() {
+  /// Returns the field the list is sorted on when it supports the jump bar: a text column, or one with [Field.hasJumpBarText].
+  AnyField? _sortedJumpBarField() {
     if (!isIndexInRange(widget.fieldDefinitions, widget.sortByFieldIndex)) {
       return null;
     }
-    final Field<dynamic> field = widget.fieldDefinitions[widget.sortByFieldIndex];
-    return field.getJumpBarText != null || field.type == FieldType.text ? field : null;
+    final AnyField field = widget.fieldDefinitions[widget.sortByFieldIndex];
+    return field.hasJumpBarText || field.type == FieldType.text ? field : null;
   }
 }

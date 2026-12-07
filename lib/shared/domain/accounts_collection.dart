@@ -81,7 +81,6 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
     // Cumulate
     final List<Transaction> transactionsSortedByDate = this.data
         .getTransactions()
-        .cast<Transaction>()
         .sorted(
           (Transaction a, Transaction b) => sortByDate(a.fieldDateTime.value, b.fieldDateTime.value),
         )
@@ -271,8 +270,8 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
   /// for splits, the current share price (0 when no security has the symbol) and the average cost.
   List<StockSummary> holdingsOf(Account account) {
     final AccumulatorList<String, Investment> investmentsBySymbol = AccumulatorList<String, Investment>();
-    for (final Investment investment in this.data.getInvestments().cast<Investment>()) {
-      final Security? security = this.data.getSecurity(investment.fieldSecurity.value) as Security?;
+    for (final Investment investment in this.data.getInvestments()) {
+      final Security? security = this.data.getSecurity(investment.fieldSecurity.value);
       if (security != null && investment.transactionInstance?.fieldAccountId.value == account.uniqueId) {
         investmentsBySymbol.cumulate(security.fieldSymbol.value, investment);
       }
@@ -286,7 +285,7 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
           _zeroDouble,
           (double sum, Investment investment) => sum + investment.costForShares,
         );
-        final Security? security = this.data.getSecurityBySymbol(symbol) as Security?;
+        final Security? security = this.data.getSecurityBySymbol(symbol);
         holdings.add(
           StockSummary(
             symbol: symbol,
@@ -342,8 +341,8 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
   Iterable<Transaction> getTransactions(Account account) => transactionsOf(account, this.data);
 
   /// Returns the live transactions of [account] in [data].
-  static Iterable<Transaction> transactionsOf(Account account, TransactionOperations data) {
-    return data.getTransactions().cast<Transaction>().where(
+  static Iterable<Transaction> transactionsOf(Account account, TransactionOperations<Transaction> data) {
+    return data.getTransactions().where(
       (Transaction t) => t.fieldAccountId.value == account.uniqueId,
     );
   }

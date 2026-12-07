@@ -11,6 +11,6 @@ class TransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MoneyObjectCard(title: title, moneyObject: transaction);
+    return MoneyObjectCard<Transaction>(title: title, moneyObject: transaction);
   }
 }

@@ -21,7 +21,7 @@ const int _zeroInt = 0;
 const double _colorSwatchSizeSmall = 12.0;
 
 /// Returns the [Category]-specific display widget for [field], or null for the generic one.
-Widget? buildCategoryFieldDisplayWidget(Category category, Field<dynamic> field) {
+Widget? buildCategoryFieldDisplayWidget(Category category, AnyField field) {
   if (field.isSameDefinition(category.fieldColor)) {
     return buildCategoryColorWidget(category);
   }
@@ -34,7 +34,7 @@ Widget? buildCategoryFieldDisplayWidget(Category category, Field<dynamic> field)
 /// Returns the [Category]-specific editor for [field], or null for the generic one.
 Widget? buildCategoryFieldEditWidget(
   Category category,
-  Field<dynamic> field,
+  AnyField field,
   void Function(bool /* wasModified */) onEdited,
 ) {
   if (field.isSameDefinition(category.fieldColor)) {
@@ -142,7 +142,7 @@ Widget buildCategoryWidgetFromId(int id) {
     return _buildSplitCategoryWidget();
   }
 
-  final Category? category = DataAbstract.instance.getCategory(id) as Category?;
+  final Category? category = DataAbstract.instance.getCategory(id);
   return category == null ? Text(AppL10n.tr(AppTranslationKeys.unknown)) : buildCategoryColorAndNameWidget(category);
 }
 

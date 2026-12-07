@@ -26,12 +26,12 @@ class _Item extends DataObject {
 }
 
 /// Builds a field of [type] whose display/serialization read the item value.
-Field<dynamic> _fieldReadingItem(
+AnyField _fieldReadingItem(
   FieldType type, {
   dynamic Function(DataObject)? reading,
   FooterType footer = FooterType.none,
 }) {
-  return Field<dynamic>(
+  return AnyField(
     type: type,
     name: 'f',
     defaultValue: null,
@@ -43,29 +43,29 @@ Field<dynamic> _fieldReadingItem(
 
 /// Returns the sign of the default sort comparing [a] and [b] ascending.
 int _sortSign(FieldType type, dynamic a, dynamic b) {
-  final Field<dynamic> field = _fieldReadingItem(type);
-  return field.sort!(_Item(a), _Item(b), true).sign;
+  final AnyField field = _fieldReadingItem(type);
+  return field.compare(_Item(a), _Item(b), true).sign;
 }
 
 void main() {
   group('default getValueForDisplay', () {
     test('numeric and quantity return the field value as num', () {
-      expect(Field<dynamic>(type: FieldType.numeric, defaultValue: 3).getValueForDisplay(_Item(null)), 3);
-      expect(Field<dynamic>(type: FieldType.quantity, defaultValue: 1.5).getValueForDisplay(_Item(null)), 1.5);
+      expect(AnyField(type: FieldType.numeric, defaultValue: 3).getValueForDisplay(_Item(null)), 3);
+      expect(AnyField(type: FieldType.quantity, defaultValue: 1.5).getValueForDisplay(_Item(null)), 1.5);
     });
 
     test('text returns the value as string', () {
-      expect(Field<dynamic>(type: FieldType.text, defaultValue: 42).getValueForDisplay(_Item(null)), '42');
+      expect(AnyField(type: FieldType.text, defaultValue: 42).getValueForDisplay(_Item(null)), '42');
     });
 
     test('amount returns the AmountModel value', () {
       final AmountModel amount = AmountModel(amount: 12.5);
-      expect(Field<dynamic>(type: FieldType.amount, defaultValue: amount).getValueForDisplay(_Item(null)), amount);
+      expect(AnyField(type: FieldType.amount, defaultValue: amount).getValueForDisplay(_Item(null)), amount);
     });
 
     test('date returns the formatted date text', () {
       expect(
-        Field<dynamic>(type: FieldType.date, defaultValue: DateTime(2024, 3, 9)).getValueForDisplay(_Item(null)),
+        AnyField(type: FieldType.date, defaultValue: DateTime(2024, 3, 9)).getValueForDisplay(_Item(null)),
         '2024-03-09',
       );
     });
@@ -79,12 +79,12 @@ void main() {
         FieldType.toggle,
         FieldType.widget,
       ]) {
-        expect(Field<dynamic>(type: type, defaultValue: 7).getValueForDisplay(_Item(null)), '', reason: '$type');
+        expect(AnyField(type: type, defaultValue: 7).getValueForDisplay(_Item(null)), '', reason: '$type');
       }
     });
 
     test('numeric and quantity default serialization follows display', () {
-      final Field<dynamic> field = Field<dynamic>(type: FieldType.numeric, defaultValue: 5);
+      final AnyField field = AnyField(type: FieldType.numeric, defaultValue: 5);
       expect(field.getValueForSerialization(_Item(null)), 5);
     });
   });
@@ -129,7 +129,7 @@ void main() {
   });
 
   group('getString', () {
-    String getString(FieldType type, dynamic value) => Field<dynamic>(type: type, defaultValue: null).getString(value);
+    String getString(FieldType type, dynamic value) => AnyField(type: type, defaultValue: null).getString(value);
 
     test('formats each type', () {
       expect(getString(FieldType.numeric, 1234), '1234');
@@ -148,8 +148,8 @@ void main() {
   });
 
   group('free-text filtering', () {
-    bool matches(Field<dynamic> field, dynamic value, String text) {
-      final Fields<_Item> fields = Fields<_Item>()..setDefinitions(<Field<dynamic>>[field]);
+    bool matches(AnyField field, dynamic value, String text) {
+      final Fields<_Item> fields = Fields<_Item>()..setDefinitions(<AnyField>[field]);
       return fields.applyFilters(_Item(value), text, FieldFilters());
     }
 
@@ -179,7 +179,7 @@ void main() {
 
     test('widget uses the lower-cased reading text, or the lower-cased serialization', () {
       // the view lowercases the search text, so the reading text is lowercased too
-      final Field<dynamic> withReading = _fieldReadingItem(FieldType.widget, reading: (DataObject _) => 'MiXed');
+      final AnyField withReading = _fieldReadingItem(FieldType.widget, reading: (DataObject _) => 'MiXed');
       expect(matches(withReading, null, 'mixed'), isTrue);
       expect(matches(withReading, null, 'MiXed'), isFalse);
       expect(matches(_fieldReadingItem(FieldType.widget), 'ABC', 'abc'), isTrue);
@@ -209,20 +209,20 @@ void main() {
   });
 
   group('footer accumulation', () {
-    FooterAccumulators accumulate(Field<dynamic> field, List<dynamic> values) {
+    FooterAccumulators accumulate(AnyField field, List<dynamic> values) {
       return FooterAccumulators()..recompute(
         items: values.map((dynamic v) => _Item(v)).toList(),
-        definitions: <Field<dynamic>>[field],
+        definitions: <AnyField>[field],
       );
     }
 
     test('text collects the display text', () {
-      final Field<dynamic> field = _fieldReadingItem(FieldType.text);
+      final AnyField field = _fieldReadingItem(FieldType.text);
       expect(accumulate(field, <dynamic>['a', 'b']).accumulatorListOfText.getList(field), <String>['a', 'b']);
     });
 
     test('date collects a date range', () {
-      final Field<dynamic> field = _fieldReadingItem(FieldType.date);
+      final AnyField field = _fieldReadingItem(FieldType.date);
       final DateRange? range = accumulate(field, <dynamic>[
         DateTime(2024),
         DateTime(2022),
@@ -232,7 +232,7 @@ void main() {
     });
 
     test('dateRange collects min and max from getValue', () {
-      final Field<dynamic> field = Field<dynamic>(
+      final AnyField field = AnyField(
         type: FieldType.dateRange,
         defaultValue: null,
         getValue: (dynamic i) => (i as _Item).v,
@@ -245,14 +245,14 @@ void main() {
     });
 
     test('widget collects reading text, or the serialization when there is none', () {
-      final Field<dynamic> withReading = _fieldReadingItem(FieldType.widget, reading: (DataObject _) => 'r');
+      final AnyField withReading = _fieldReadingItem(FieldType.widget, reading: (DataObject _) => 'r');
       expect(accumulate(withReading, <dynamic>[1]).accumulatorListOfText.getList(withReading), <String>['r']);
-      final Field<dynamic> noReading = _fieldReadingItem(FieldType.widget);
+      final AnyField noReading = _fieldReadingItem(FieldType.widget);
       expect(accumulate(noReading, <dynamic>[1]).accumulatorListOfText.getList(noReading), <String>['1']);
     });
 
     test('amount sums into the amount accumulator', () {
-      final Field<dynamic> field = _fieldReadingItem(FieldType.amount, footer: FooterType.sum);
+      final AnyField field = _fieldReadingItem(FieldType.amount, footer: FooterType.sum);
       expect(accumulate(field, <dynamic>[1.5, 2.0]).accumulatorSumAmount.getValue(field), 3.5);
     });
 
@@ -263,9 +263,9 @@ void main() {
         FieldType.numericShorthand,
         FieldType.quantity,
       ]) {
-        final Field<dynamic> sumField = _fieldReadingItem(type, footer: FooterType.sum);
+        final AnyField sumField = _fieldReadingItem(type, footer: FooterType.sum);
         expect(accumulate(sumField, <dynamic>[1, 2]).accumulatorSumNumber.getValue(sumField), 3.0, reason: '$type');
-        final Field<dynamic> countField = _fieldReadingItem(type, footer: FooterType.count);
+        final AnyField countField = _fieldReadingItem(type, footer: FooterType.count);
         expect(
           accumulate(countField, <dynamic>[1, 2]).accumulatorListOfText.getList(countField),
           <String>['1', '2'],
@@ -276,7 +276,7 @@ void main() {
 
     test('percentage and toggle are not accumulated', () {
       for (final FieldType type in <FieldType>[FieldType.percentage, FieldType.toggle]) {
-        final Field<dynamic> field = _fieldReadingItem(type, footer: FooterType.sum);
+        final AnyField field = _fieldReadingItem(type, footer: FooterType.sum);
         final FooterAccumulators accumulators = accumulate(field, <dynamic>[1]);
         expect(accumulators.accumulatorSumNumber.getValue(field), 0, reason: '$type');
         expect(accumulators.accumulatorListOfText.containsKey(field), isFalse, reason: '$type');

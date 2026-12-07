@@ -25,18 +25,18 @@ class ViewAliases extends ViewForMoneyObjects {
   State<ViewForMoneyObjects> createState() => _ViewAliasesState();
 }
 
-class _ViewAliasesState extends ViewForMoneyObjectsState with AddNewItemButtonMixin {
+class _ViewAliasesState extends ViewForMoneyObjectsState<Alias> with AddNewItemButtonMixin<Alias> {
   _ViewAliasesState() {
     viewId = ViewId.viewAliases;
     // A saved alias re-assigns the transactions it matches to its payee, as MyMoney.Net does on save
-    onEditApplied = (List<DataObject> edited) => applyAliasesAndReport(edited.whereType<Alias>());
+    onEditApplied = (List<Alias> edited) => applyAliasesAndReport(edited);
   }
 
   @override
   String get addNewItemTooltip => AppL10n.tr(AppTranslationKeys.addNewAlias);
 
   @override
-  DataObject createNewItem() => Data().aliases.addNewAlias();
+  Alias createNewItem() => Data().aliases.addNewAlias();
 
   /// True while each payee shows as a single row, its other patterns collapsed.
   bool _showOneRowPerPayee = false;
@@ -61,7 +61,7 @@ class _ViewAliasesState extends ViewForMoneyObjectsState with AddNewItemButtonMi
         }),
       ),
     );
-    final Alias? alias = getFirstSelectedItem() as Alias?;
+    final Alias? alias = getFirstSelectedItem();
     if (alias != null) {
       buttons.add(buildApplyAliasButton(() => applyAliasesAndReport(<Alias>[alias])));
     }
@@ -113,7 +113,7 @@ class _ViewAliasesState extends ViewForMoneyObjectsState with AddNewItemButtonMi
 
   @override
   List<DataObject> getSidePanelTransactions() {
-    final Alias? alias = getFirstSelectedItem() as Alias?;
+    final Alias? alias = getFirstSelectedItem();
     if (alias != null && alias.fieldId.value > -1) {
       return getTransactions(
         flattenSplits: true,

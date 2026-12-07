@@ -1,4 +1,3 @@
-import 'package:money/data/models/data_object_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
@@ -54,8 +53,8 @@ Widget buildPotentialTransferCard({
         text: AppL10n.tr(AppTranslationKeys.recordATransferBetweenTwoAccounts),
         onPressed: () {
           final bool didConvert = DataAbstract.instance.convertDisconnectedTransactionsToTransfer(
-            transaction: preview.source as DataObject,
-            relatedTransaction: preview.relatedTransaction as DataObject,
+            transaction: preview.source!,
+            relatedTransaction: preview.relatedTransaction!,
           );
           if (didConvert) {
             onConverted();

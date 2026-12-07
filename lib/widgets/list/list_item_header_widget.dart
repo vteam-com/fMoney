@@ -33,7 +33,7 @@ class MyListItemHeader<T> extends StatelessWidget {
   final FieldDefinitions columns;
   final FieldFilters filterOn;
   final bool itemsAreAllSelected;
-  final void Function(Field<dynamic>)? onLongPress;
+  final void Function(AnyField)? onLongPress;
   final void Function(bool)? onSelectAll;
   final void Function(int columnIndex) onTap;
   final bool sortAscending;
@@ -71,7 +71,7 @@ class MyListItemHeader<T> extends StatelessWidget {
                           ratios: columnWidths.value,
                           maxWidth: constraints.maxWidth,
                           buildCell: (int i, double width) {
-                            final Field<dynamic> col = columns[i];
+                            final AnyField col = columns[i];
                             return buildColumnHeaderButton(
                               context: layoutCtx,
                               text: col.name,

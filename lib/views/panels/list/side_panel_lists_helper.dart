@@ -14,12 +14,12 @@ import 'package:money/widgets/state/selection_controller.dart';
 
 /// Side panel lists shared by the money object views: each view remembers the row the user last
 /// selected in them, and each of its lists the sort the user last chose.
-extension SidePanelListsExtension on ViewForMoneyObjectsState {
+extension SidePanelListsExtension<V extends DataObject> on ViewForMoneyObjectsState<V> {
   /// Builds a side panel list of the rows [getList] returns, sorted and selected as the user last left it;
   /// [listId] keeps the sort of a view's lists with different columns apart.
   Widget buildSidePanelList<T extends DataObject>({
     Key? key,
-    required List<Field<dynamic>> columns,
+    required List<AnyField> columns,
     required List<T> Function() getList,
     String listId = '',
     bool sortAscendingByDefault = true,
@@ -56,7 +56,7 @@ extension SidePanelListsExtension on ViewForMoneyObjectsState {
   }) {
     return buildSidePanelList<Transaction>(
       key: key,
-      columns: <Field<dynamic>>[
+      columns: <AnyField>[
         for (final String columnName in columnNames ?? sidePanelTransactionsColumns)
           Transaction.fields.getFieldByName(columnName),
       ],
@@ -68,7 +68,7 @@ extension SidePanelListsExtension on ViewForMoneyObjectsState {
   }
 
   /// Returns the item last selected in this view's side panel lists, or null.
-  T? getSidePanelLastSelectedItem<T>(MoneyObjects<T> list) {
+  T? getSidePanelLastSelectedItem<T extends DataObject>(MoneyObjects<T> list) {
     final int selectedItemId = getSidePanelLastSelectedItemId();
     if (selectedItemId == -1) {
       return null;
@@ -93,7 +93,7 @@ extension SidePanelListsExtension on ViewForMoneyObjectsState {
     required bool showAsNativeCurrency,
   }) {
     keepUnused(showAsNativeCurrency);
-    final DataObject? selectedItem = getFirstSelectedItemFromSelectedList(selectedIds);
+    final V? selectedItem = getFirstSelectedItemFromSelectedList(selectedIds);
     if (selectedItem == null) {
       return CenterMessage.noTransaction();
     }

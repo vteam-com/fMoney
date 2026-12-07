@@ -1,6 +1,5 @@
 import 'package:collection/collection.dart';
 import 'package:money/data/helpers/investment_type_helper.dart';
-import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/stock_cumulative_model.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -8,7 +7,6 @@ import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/investment_entity.dart';
 import 'package:money/shared/domain/investment_operations_interface.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
-import 'package:money/shared/domain/transaction_entity.dart';
 
 /// Represents investments.
 class Investments extends MoneyObjects<Investment> {
@@ -26,10 +24,7 @@ class Investments extends MoneyObjects<Investment> {
   void onAllDataLoaded() {
     for (final Investment investment in iterableList()) {
       // hydrate the transaction instance associated to the investments
-      final dynamic transactionFound = data.getTransaction(
-        investment.uniqueId,
-      );
-      investment.transactionInstance = transactionFound as Transaction?;
+      investment.transactionInstance = data.getTransaction(investment.uniqueId);
 
       investment.applySplits();
     }
@@ -42,8 +37,7 @@ class Investments extends MoneyObjects<Investment> {
   ) {
     MoneyObjects.sortListFallbackOnIdForTieBreaker(
       investments,
-      (DataObject a, DataObject b, bool ascending) =>
-          Investment.sortByDateAndInvestmentType(a as Investment, b as Investment, ascending),
+      Investment.sortByDateAndInvestmentType,
       true,
     );
     double runningShares = 0;
@@ -66,12 +60,8 @@ class Investments extends MoneyObjects<Investment> {
   }
 
   /// Returns all investments for a given security ID.
-  static List<Investment> getInvestmentsForThisSecurity(int securityId, InvestmentOperations data) {
-    return data
-        .getInvestments()
-        .cast<Investment>()
-        .where((Investment item) => item.fieldSecurity.value == securityId)
-        .toList();
+  static List<Investment> getInvestmentsForThisSecurity(int securityId, InvestmentOperations<Investment> data) {
+    return data.getInvestments().where((Investment item) => item.fieldSecurity.value == securityId).toList();
   }
 
   /// Computes cumulative shares, profit, and dividends for investments.

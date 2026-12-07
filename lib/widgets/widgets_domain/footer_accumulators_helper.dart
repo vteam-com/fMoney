@@ -15,12 +15,12 @@ const int _sampleLimit = 10;
 
 /// Represents footer accumulators.
 class FooterAccumulators {
-  final AccumulatorDateRange<Field<dynamic>> accumulatorDateRange = AccumulatorDateRange<Field<dynamic>>();
-  final AccumulatorAverage<Field<dynamic>> accumulatorNumericRange = AccumulatorAverage<Field<dynamic>>();
-  final AccumulatorAverage<Field<dynamic>> accumulatorForAverage = AccumulatorAverage<Field<dynamic>>();
-  final AccumulatorList<Field<dynamic>, String> accumulatorListOfText = AccumulatorList<Field<dynamic>, String>();
-  final AccumulatorSum<Field<dynamic>, double> accumulatorSumAmount = AccumulatorSum<Field<dynamic>, double>();
-  final AccumulatorSum<Field<dynamic>, double> accumulatorSumNumber = AccumulatorSum<Field<dynamic>, double>();
+  final AccumulatorDateRange<AnyField> accumulatorDateRange = AccumulatorDateRange<AnyField>();
+  final AccumulatorAverage<AnyField> accumulatorNumericRange = AccumulatorAverage<AnyField>();
+  final AccumulatorAverage<AnyField> accumulatorForAverage = AccumulatorAverage<AnyField>();
+  final AccumulatorList<AnyField, String> accumulatorListOfText = AccumulatorList<AnyField, String>();
+  final AccumulatorSum<AnyField, double> accumulatorSumAmount = AccumulatorSum<AnyField, double>();
+  final AccumulatorSum<AnyField, double> accumulatorSumNumber = AccumulatorSum<AnyField, double>();
 
   /// List instance the accumulators were last computed for by [recomputeIfChanged].
   List<DataObject>? _computedForItems;
@@ -29,11 +29,11 @@ class FooterAccumulators {
   String _computedForVersion = '';
 
   /// ISO 4217 code shared by every amount of each amount column; the default currency once a column mixes currencies.
-  final Map<Field<dynamic>, String> _currencyOfAmountColumn = <Field<dynamic>, String>{};
+  final Map<AnyField, String> _currencyOfAmountColumn = <AnyField, String>{};
 
   /// Allowed  to be overridden by derived class
   /// Use the field FooterType to decide how to render the bottom button of each columns
-  Widget buildWidget(Field<dynamic> field) {
+  Widget buildWidget(AnyField field) {
     switch (field.footer) {
       case FooterType.range:
         if (field.type == FieldType.date) {
@@ -134,7 +134,7 @@ class FooterAccumulators {
     clear();
 
     for (final DataObject item in items) {
-      for (final Field<dynamic> field in definitions) {
+      for (final AnyField field in definitions) {
         switch (field.type) {
           case FieldType.text:
             accumulatorListOfText.cumulate(
@@ -248,11 +248,11 @@ class FooterAccumulators {
   }
 
   /// Records that [field] holds an amount in [iso4217]; a column mixing currencies falls back to the default currency.
-  void _cumulateCurrency(Field<dynamic> field, String iso4217) {
+  void _cumulateCurrency(AnyField field, String iso4217) {
     final String? known = _currencyOfAmountColumn[field];
     _currencyOfAmountColumn[field] = known == null || known == iso4217 ? iso4217 : Constants.defaultCurrency;
   }
 
   /// Returns the ISO 4217 code to format [field]'s footer amounts with.
-  String _currencyOf(Field<dynamic> field) => _currencyOfAmountColumn[field] ?? Constants.defaultCurrency;
+  String _currencyOf(AnyField field) => _currencyOfAmountColumn[field] ?? Constants.defaultCurrency;
 }

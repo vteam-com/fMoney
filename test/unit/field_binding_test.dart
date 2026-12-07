@@ -16,7 +16,7 @@ import 'package:money/shared/presentation/providers/data_file_controller_provide
 
 /// Returns the display value of the field serialized as [serializeName] on [row].
 dynamic _display(DataObject row, String serializeName) =>
-    row.fieldDefinitions.firstWhere((Field<dynamic> f) => f.serializeName == serializeName).getValueForDisplay(row);
+    row.fieldDefinitions.firstWhere((AnyField f) => f.serializeName == serializeName).getValueForDisplay(row);
 
 void main() {
   test('fields declared without callbacks save and show each row value, not the template value', () {
@@ -98,7 +98,7 @@ void main() {
     final Account account = Data().accounts.appendNewMoneyObject(
       Account()..fieldName.value = 'Mortgage',
       fireNotification: false,
-    ) as Account;
+    );
 
     final LoanPayment payment = LoanPayment(
       id: 1,
@@ -122,7 +122,7 @@ void main() {
     final Security security = Data().securities.appendNewMoneyObject(
       Security.fromJson(<String, dynamic>{'Symbol': 'ABC', 'Name': 'Abc Corp'}),
       fireNotification: false,
-    ) as Security;
+    );
     final Investment investment = Investment(
       id: 1,
       security: -1,
@@ -132,15 +132,15 @@ void main() {
       tradeType: 0,
       data: Data(),
     );
-    final Field<dynamic> symbolField = investment.fieldDefinitions.firstWhere(
-      (Field<dynamic> f) => f.name == 'Symbol',
+    final AnyField symbolField = investment.fieldDefinitions.firstWhere(
+      (AnyField f) => f.name == 'Symbol',
     );
 
-    symbolField.setValue!(investment, 'ABC');
+    symbolField.setValue(investment, 'ABC');
     expect(investment.fieldSecurity.value, security.uniqueId);
     expect(investment.symbol, 'ABC');
 
-    symbolField.setValue!(investment, 'NOPE');
+    symbolField.setValue(investment, 'NOPE');
     expect(investment.fieldSecurity.value, security.uniqueId);
   });
 }

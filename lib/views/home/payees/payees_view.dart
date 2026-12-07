@@ -32,7 +32,7 @@ class ViewPayees extends ViewForMoneyObjects {
   State<ViewForMoneyObjects> createState() => _ViewPayeesState();
 }
 
-class _ViewPayeesState extends ViewForMoneyObjectsState {
+class _ViewPayeesState extends ViewForMoneyObjectsState<Payee> {
   _ViewPayeesState() {
     viewId = ViewId.viewPayees;
   }
@@ -43,24 +43,23 @@ class _ViewPayeesState extends ViewForMoneyObjectsState {
     final List<Widget> list = super.getActionsButtons(forSidePanelTransactions);
     if (!forSidePanelTransactions) {
       /// Merge
-      final DataObject? moneyObject = getFirstSelectedItem();
-      if (moneyObject != null) {
+      final Payee? payee = getFirstSelectedItem();
+      if (payee != null) {
         list.add(
           buildMergeButton(() {
             // let the user pick another Payee and merge change the transaction of the current selected payee to the destination
-            final Payee payee = moneyObject as Payee;
             showMergePayee(context, payee, Data().transactions.ofPayees(<int>[payee.uniqueId]), Data());
           }),
         );
-        list.add(buildFindSimilarPayeesButton(() => showSimilarPayees(context, moneyObject as Payee)));
+        list.add(buildFindSimilarPayeesButton(() => showSimilarPayees(context, payee)));
       }
     }
     return list;
   }
 
   @override
-  List<MenuEntry> getJumpToEntries(DataObject selected) => <MenuEntry>[
-    MenuEntry.toTransactionsOfPayee(payee: selected as Payee),
+  List<MenuEntry> getJumpToEntries(Payee selected) => <MenuEntry>[
+    MenuEntry.toTransactionsOfPayee(payee: selected),
   ];
 
   @override
@@ -108,7 +107,7 @@ class _ViewPayeesState extends ViewForMoneyObjectsState {
 
   @override
   List<DataObject> getSidePanelTransactions() {
-    final Payee? payee = getFirstSelectedItem() as Payee?;
+    final Payee? payee = getFirstSelectedItem();
     if (payee != null && payee.fieldId.value > _unsetId) {
       return _linesOfPayee(payee.uniqueId);
     }

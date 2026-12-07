@@ -1,7 +1,6 @@
 // ignore: fcheck_hardcoded_strings
 // Tool names, descriptions and results are written for the AI model, in English; the user never sees them.
 import 'package:money/helpers/date_helper.dart';
-import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/rent_building_entity.dart';
@@ -201,7 +200,7 @@ Iterable<String> aiWordsOf(String text) =>
 /// Returns the payee name of [t], or the name of the other account when [t] is a transfer.
 String aiPayeeOrTransferName(Transaction t) {
   if (t.isTransfer) {
-    return (t.relatedAccount as Account?)?.fieldName.value ?? '';
+    return t.relatedAccount?.fieldName.value ?? '';
   }
   return t.payeeName;
 }

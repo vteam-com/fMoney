@@ -137,7 +137,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                     items.add(
                       PopupMenuItem<String>(
                         enabled: false,
-                        child: Text(AppL10n.tr(AppTranslationKeys.noAccountSelected)),
+                        child: Text(AppL10n.tr(AppTranslationKeys.noAccounts)),
                       ),
                     );
                     return items;

@@ -26,7 +26,7 @@ void main() {
       final Account account = Data().accounts.appendNewMoneyObject(
         Account()..fieldType.value = type,
         fireNotification: false,
-      ) as Account;
+      );
       final Transaction transaction = Transaction(date: DateTime(2024, 1, 15))..fieldAccountId.value = account.uniqueId;
       Data().appendNewTransaction(transaction, fireNotification: false);
       final Investment investment = Investment(

@@ -47,7 +47,7 @@ void main() {
       budgetBalanceDate: null,
       data: Data(),
     );
-    return Data().splits.appendNewMoneyObject(split, fireNotification: false) as TransactionSplit;
+    return Data().splits.appendNewMoneyObject(split, fireNotification: false);
   }
 
   testWidgets('dismissing the split dialog mid-edit rolls the split back', (WidgetTester tester) async {

@@ -1,8 +1,8 @@
 import 'package:money/data/helpers/alias_type_helper.dart';
-import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/alias_entity.dart';
+import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/presentation/entity_widgets/alias_pattern_editor_widget.dart';
 import 'package:money/shared/presentation/entity_widgets/payee_widgets_helper.dart';
 import 'package:money/widgets/list/list_item_card.dart';
@@ -21,7 +21,7 @@ Widget buildAliasSmallScreenWidget(Alias alias) {
 /// pickers), or null for the generic one.
 Widget? buildAliasFieldEditWidget(
   Alias alias,
-  Field<dynamic> field,
+  AnyField field,
   void Function(bool /* wasModified */) onEdited,
 ) {
   if (field.isSameDefinition(alias.fieldPattern)) {
@@ -32,7 +32,7 @@ Widget? buildAliasFieldEditWidget(
       key: const Key('key_pick_alias_payee'),
       data: alias.data!,
       selectedName: alias.payeeName,
-      onSelected: (DataObject? payee) {
+      onSelected: (Payee? payee) {
         if (payee != null) {
           alias.fieldPayeeId.value = payee.uniqueId;
           onEdited(true);

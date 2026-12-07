@@ -1,4 +1,3 @@
-import 'package:money/data/models/data_object_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/string_helper.dart';
@@ -23,8 +22,8 @@ Widget buildPayeeSmallScreenWidget(Payee payee) {
 /// A payee box listing [data]'s payees, with an Add button for a new name: [onSelected] receives
 /// the payee typed or picked, null while the text names none, and the payee created by Add.
 Widget pickerPayee({
-  required PayeeOperations data,
-  required void Function(DataObject? payee) onSelected,
+  required PayeeOperations<Payee> data,
+  required void Function(Payee? payee) onSelected,
   String? selectedName,
   Key? key,
 }) {

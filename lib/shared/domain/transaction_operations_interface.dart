@@ -1,42 +1,43 @@
 import 'package:money/data/models/data_object_model.dart';
 
-/// Transaction lookups, categorization and transfer linking.
-abstract class TransactionOperations {
+/// Transaction lookups, categorization and transfer linking, typed by the transaction entity [T]
+/// so this file never imports an entity.
+abstract class TransactionOperations<T extends DataObject> {
   /// Returns a transaction by ID.
-  DataObject? getTransaction(int id);
+  T? getTransaction(int id);
 
   /// Returns all transactions.
-  Iterable<DataObject> getTransactions({bool includeDeleted = false});
+  Iterable<T> getTransactions({bool includeDeleted = false});
 
   /// Appends a new transaction with optional notification.
-  void appendNewTransaction(DataObject transaction, {bool fireNotification = true});
+  void appendNewTransaction(T transaction, {bool fireNotification = true});
 
   /// Returns transactions with splits flattened.
-  List<DataObject> getTransactionsFlattenSplits({bool Function(DataObject)? whereClause});
+  List<T> getTransactionsFlattenSplits({bool Function(T)? whereClause});
 
   /// Changes the category for a transaction.
-  void changeCategory(DataObject transaction, int categoryId);
+  void changeCategory(T transaction, int categoryId);
 
   /// Changes the category for a transaction by category name.
-  void changeCategoryFromCategoryName(DataObject transaction, String categoryName);
+  void changeCategoryFromCategoryName(T transaction, String categoryName);
 
   /// Finds likely disconnected transfer counterparts for a transaction.
-  List<DataObject> findPotentialTransferMatches({
-    required DataObject transaction,
+  List<T> findPotentialTransferMatches({
+    required T transaction,
     int maxDays,
     int maxResults,
   });
 
   /// Returns true when a transaction has at least one likely disconnected
   /// transfer counterpart; cached per data version so it is cheap per row.
-  bool hasPotentialTransferMatch(DataObject transaction);
+  bool hasPotentialTransferMatch(T transaction);
 
   /// Breaks the transfer link of [transaction], unlinking a counterpart that still points back at it.
-  void unlinkTransfer(DataObject transaction);
+  void unlinkTransfer(T transaction);
 
   /// Converts two existing disconnected transactions into a linked transfer pair.
   bool convertDisconnectedTransactionsToTransfer({
-    required DataObject transaction,
-    required DataObject relatedTransaction,
+    required T transaction,
+    required T relatedTransaction,
   });
 }

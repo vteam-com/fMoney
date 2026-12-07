@@ -23,7 +23,7 @@ const double _rowHeightCard = 85;
 typedef ListItemContextMenuCallback = void Function(BuildContext context, int uniqueId, Offset globalPosition);
 
 /// A stateful widget for my list view.
-class MyListView<T> extends StatefulWidget {
+class MyListView<T extends DataObject> extends StatefulWidget {
   const MyListView({
     required this.fields,
     required this.list,
@@ -69,7 +69,7 @@ class MyListView<T> extends StatefulWidget {
 }
 
 /// State for my list view.
-class MyListViewState<T> extends State<MyListView<T>> {
+class MyListViewState<T extends DataObject> extends State<MyListView<T>> {
   /// Cached result of the cap-flip scan; valid for the current list instance.
   bool? _flipRightAdornmentCapsCache;
 
@@ -123,7 +123,7 @@ class MyListViewState<T> extends State<MyListView<T>> {
       itemCount: widget.list.length,
       itemExtent: _rowExtent,
       itemBuilder: (BuildContext context, int index) {
-        final DataObject itemInstance = getMoneyObjectFromIndex(index);
+        final T itemInstance = getMoneyObjectFromIndex(index);
         final bool isLastItemOfTheList = (index == widget.list.length - 1);
         final bool isSelected = widget.selectedItemIds.value.contains(
           itemInstance.uniqueId,
@@ -226,16 +226,16 @@ class MyListViewState<T> extends State<MyListView<T>> {
   /// return -1 if not found
   int getListIndexFromUniqueId(int uniqueId) {
     return widget.list.indexWhere(
-      (T element) => (element as DataObject).uniqueId == uniqueId,
+      (T element) => element.uniqueId == uniqueId,
     );
   }
 
   /// don't make it flush to the top, we do this in order to give some clue that there's other item above,
   double getListOffsetOfItemIndex(int index) => index * _rowExtent;
 
-  /// Returns the DataObject at the specified [index].
-  DataObject getMoneyObjectFromIndex(int index) {
-    return widget.list[index] as DataObject;
+  /// Returns the item at the specified [index].
+  T getMoneyObjectFromIndex(int index) {
+    return widget.list[index];
   }
 
   /// use this if total item count is known
@@ -263,10 +263,10 @@ class MyListViewState<T> extends State<MyListView<T>> {
       final int newIndexToSelect = firstSelectedIndex + incrementBy; // go up
       if (isIndexInRange(widget.list, newIndexToSelect)) {
         final T itemFoundAtNewIndexPosition = widget.list[newIndexToSelect];
-        itemIdToSelect = (itemFoundAtNewIndexPosition as DataObject).uniqueId;
+        itemIdToSelect = itemFoundAtNewIndexPosition.uniqueId;
       }
     } else {
-      itemIdToSelect = (widget.list.first as DataObject).uniqueId;
+      itemIdToSelect = widget.list.first.uniqueId;
     }
 
     scrollToId(itemIdToSelect);
@@ -306,13 +306,13 @@ class MyListViewState<T> extends State<MyListView<T>> {
           return KeyEventResult.handled;
 
         case LogicalKeyboardKey.home:
-          final int idToSelect = (widget.list.first as DataObject).uniqueId;
+          final int idToSelect = widget.list.first.uniqueId;
           selectedItem(idToSelect);
           widget.scrollController.jumpTo(getListOffsetOfItemIndex(0));
           return KeyEventResult.handled;
 
         case LogicalKeyboardKey.end:
-          final int idToSelect = (widget.list.last as DataObject).uniqueId;
+          final int idToSelect = widget.list.last.uniqueId;
           selectedItem(idToSelect);
           widget.scrollController.jumpTo(
             getListOffsetOfItemIndex(widget.list.length - 1),

@@ -1,15 +1,16 @@
 // ignore_for_file: unrelated_type_equality_checks, unnecessary_this
 import 'dart:ui' show TextAlign;
 
-import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
-import 'package:money/shared/domain/data_abstract_interface.dart';
+import 'package:money/shared/domain/category_entity.dart';
+import 'package:money/shared/domain/entity_data_operations_interface.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
+import 'package:money/shared/domain/payee_entity.dart';
 
 const int _unsetId = -1;
 const int _zeroInt = 0;
@@ -28,6 +29,9 @@ const double _zeroDouble = 0.0;
   7|Flags|INT|0||0
   8|BudgetBalanceDate|datetime|0||0
  */
+
+/// The data access a [TransactionSplit] resolves its payee and category names through.
+typedef TransactionSplitData = EntityDataOperations<DataObject, Payee, Category, DataObject, DataObject, DataObject>;
 
 /// Represents transaction split.
 class TransactionSplit extends DataObject {
@@ -53,7 +57,7 @@ class TransactionSplit extends DataObject {
     this.fieldFlags.value = flags;
     this.fieldBudgetBalanceDate.value = budgetBalanceDate;
   }
-  factory TransactionSplit.fromJson(MyJson row, DataAbstract data) {
+  factory TransactionSplit.fromJson(MyJson row, TransactionSplitData data) {
     return TransactionSplit(
       // 0
       transactionId: row.getInt(SharedDomainStrings.domainString141, _unsetId),
@@ -110,82 +114,77 @@ class TransactionSplit extends DataObject {
     this.fieldBudgetBalanceDate.value = budgetBalanceDate;
   }
 
-  late DataAbstract data;
+  late TransactionSplitData data;
 
   // 4
-  FieldMoney fieldAmount = FieldMoney(
+  FieldMoney<TransactionSplit> fieldAmount = FieldMoney<TransactionSplit>(
     serializeName: SharedDomainStrings.domainString017,
-    getValueForDisplay: (DataInterface instance) => (instance as TransactionSplit).fieldAmount.value,
-    getValueForSerialization: (DataInterface instance) => (instance as TransactionSplit).fieldAmount.value.asDouble(),
-    setValue: (DataInterface instance, dynamic newValue) =>
-        (instance as TransactionSplit).fieldAmount.value.setAmount(newValue),
+    getValueForDisplay: (TransactionSplit instance) => instance.fieldAmount.value,
+    getValueForSerialization: (TransactionSplit instance) => instance.fieldAmount.value.asDouble(),
+    setValue: (TransactionSplit instance, dynamic newValue) => instance.fieldAmount.value.setAmount(newValue),
   );
 
   // 8
-  FieldDate fieldBudgetBalanceDate = FieldDate(
+  FieldDate<TransactionSplit> fieldBudgetBalanceDate = FieldDate<TransactionSplit>(
     name: 'Budgeted Date',
     serializeName: SharedDomainStrings.domainString025,
     columnWidth: ColumnWidth.hidden,
-    getValueForDisplay: (DataInterface instance) => (instance as TransactionSplit).fieldBudgetBalanceDate.value,
-    getValueForSerialization: (DataInterface instance) =>
-        dateToSqliteFormat((instance as TransactionSplit).fieldBudgetBalanceDate.value),
+    getValueForDisplay: (TransactionSplit instance) => instance.fieldBudgetBalanceDate.value,
+    getValueForSerialization: (TransactionSplit instance) => dateToSqliteFormat(instance.fieldBudgetBalanceDate.value),
   );
 
   // 2
-  FieldInt fieldCategoryId = FieldInt(
+  FieldInt<TransactionSplit> fieldCategoryId = FieldInt<TransactionSplit>(
     serializeName: SharedDomainStrings.domainString029,
     type: FieldType.text,
     align: TextAlign.left,
-    getValueForDisplay: (DataInterface instance) => (instance as TransactionSplit).categoryName,
-    getValueForReading: (DataInterface instance) => (instance as TransactionSplit).categoryName,
-    getValueForSerialization: (DataInterface instance) => (instance as TransactionSplit).fieldCategoryId.value,
-    setValue: (DataInterface instance, dynamic newValue) =>
-        (instance as TransactionSplit).fieldCategoryId.value = newValue as int,
+    getValueForDisplay: (TransactionSplit instance) => instance.categoryName,
+    getValueForReading: (TransactionSplit instance) => instance.categoryName,
+    getValueForSerialization: (TransactionSplit instance) => instance.fieldCategoryId.value,
+    setValue: (TransactionSplit instance, dynamic newValue) => instance.fieldCategoryId.value = newValue as int,
   );
 
   // 7
-  FieldInt fieldFlags = FieldInt(
+  FieldInt<TransactionSplit> fieldFlags = FieldInt<TransactionSplit>(
     serializeName: SharedDomainStrings.domainString055,
     columnWidth: ColumnWidth.hidden,
     align: TextAlign.center,
-    getValueForDisplay: (DataInterface instance) => (instance as TransactionSplit).fieldFlags.value,
+    getValueForDisplay: (TransactionSplit instance) => instance.fieldFlags.value,
   );
 
   // 1
-  FieldId fieldId = FieldId(
-    getValueForSerialization: (DataInterface instance) => (instance as TransactionSplit).uniqueId,
+  FieldId<TransactionSplit> fieldId = FieldId<TransactionSplit>(
+    getValueForSerialization: (TransactionSplit instance) => instance.uniqueId,
   );
 
   // 6
-  FieldString fieldMemo = FieldString(
+  FieldString<TransactionSplit> fieldMemo = FieldString<TransactionSplit>(
     serializeName: SharedDomainStrings.domainString086,
-    getValueForDisplay: (DataInterface instance) => (instance as TransactionSplit).fieldMemo.value,
-    setValue: (DataInterface instance, dynamic newValue) =>
-        (instance as TransactionSplit).fieldMemo.value = newValue as String,
+    getValueForDisplay: (TransactionSplit instance) => instance.fieldMemo.value,
+    setValue: (TransactionSplit instance, dynamic newValue) => instance.fieldMemo.value = newValue as String,
   );
 
   // 3
-  FieldInt fieldPayeeId = FieldInt(
+  FieldInt<TransactionSplit> fieldPayeeId = FieldInt<TransactionSplit>(
     serializeName: SharedDomainStrings.domainString105,
     type: FieldType.text,
     align: TextAlign.left,
-    getValueForDisplay: (DataInterface instance) =>
-        (instance as TransactionSplit).data.getPayeeName(instance.fieldPayeeId.value),
-    getValueForSerialization: (DataInterface instance) => (instance as TransactionSplit).fieldPayeeId.value,
+    getValueForDisplay: (TransactionSplit instance) => instance.data.getPayeeName(instance.fieldPayeeId.value),
+    getValueForSerialization: (TransactionSplit instance) => instance.fieldPayeeId.value,
   );
 
   // 0
-  FieldInt fieldTransactionId = FieldInt(
+  FieldInt<TransactionSplit> fieldTransactionId = FieldInt<TransactionSplit>(
     serializeName: SharedDomainStrings.domainString141,
     columnWidth: ColumnWidth.hidden,
-    getValueForDisplay: (DataInterface instance) => (instance as TransactionSplit).fieldTransactionId.value,
+    getValueForDisplay: (TransactionSplit instance) => instance.fieldTransactionId.value,
   );
 
   // 5
-  FieldInt fieldTransferId = FieldInt(
+  FieldInt<TransactionSplit> fieldTransferId = FieldInt<TransactionSplit>(
     serializeName: SharedDomainStrings.domainString144,
     columnWidth: ColumnWidth.hidden,
-    getValueForDisplay: (DataInterface instance) => (instance as TransactionSplit).fieldTransferId.value,
+    getValueForDisplay: (TransactionSplit instance) => instance.fieldTransferId.value,
   );
 
   // Fields for this instance

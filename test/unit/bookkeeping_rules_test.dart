@@ -179,7 +179,7 @@ void main() {
     final Category bills = Data().categories.appendNewMoneyObject(
       Category(id: -1, name: 'House:Bills', type: CategoryType.expense),
       fireNotification: false,
-    ) as Category;
+    );
     add(checking, bills, -80, DateTime(2024, 2));
 
     final BookkeepingSuggestion suggestion = findBookkeepingSuggestions().single;

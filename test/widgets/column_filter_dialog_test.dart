@@ -28,7 +28,7 @@ void main() {
   tearDown(() => disposeTestServices(services));
 
   /// Returns the column [name] of the transactions list.
-  Field<dynamic> transactionColumn(String name) => Transaction.fieldsForColumnView.getFieldByName(name);
+  AnyField transactionColumn(String name) => Transaction.fieldsForColumnView.getFieldByName(name);
 
   /// Returns the value labels of the open column filter, in display order.
   List<String> shownValues(WidgetTester tester) => tester
@@ -43,7 +43,7 @@ void main() {
   /// Opens the filter of [column] on [tester], toggles each of [toggle], and applies it.
   Future<void> filterColumn<T extends Widget>(
     WidgetTester tester,
-    Field<dynamic> column,
+    AnyField column,
     List<String> toggle,
   ) async {
     tester.moneyObjectsList<T>().onColumnHeaderLongPress!(column);
@@ -83,7 +83,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpTransactions(tester);
-      final Field<dynamic> memo = transactionColumn(columnIdMemo);
+      final AnyField memo = transactionColumn(columnIdMemo);
 
       await filterColumn<ViewTransactions>(tester, memo, <String>['Beta']);
       expect(listedMemos<ViewTransactions>(tester), <String>['Alpha', 'Alpha', 'Gamma']);
@@ -94,7 +94,7 @@ void main() {
 
     testWidgets('the filter opens with the values the active filter keeps ticked', (WidgetTester tester) async {
       await pumpTransactions(tester);
-      final Field<dynamic> memo = transactionColumn(columnIdMemo);
+      final AnyField memo = transactionColumn(columnIdMemo);
       await filterColumn<ViewTransactions>(tester, memo, <String>['Beta']);
 
       tester.moneyObjectsList<ViewTransactions>().onColumnHeaderLongPress!(memo);
@@ -111,7 +111,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpTransactions(tester);
-      final Field<dynamic> memo = transactionColumn(columnIdMemo);
+      final AnyField memo = transactionColumn(columnIdMemo);
       await filterColumn<ViewTransactions>(tester, transactionColumn(columnIdAccount), <String>['Savings']);
       await filterColumn<ViewTransactions>(tester, memo, <String>['Beta']);
       expect(listedMemos<ViewTransactions>(tester), <String>['Alpha', 'Gamma']);
