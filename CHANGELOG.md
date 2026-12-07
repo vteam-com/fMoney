@@ -1,5 +1,21 @@
 # Change Log
 
+## [version 1.24.0] 2026-12-07
+
+- DRY up the two-format save code
+- SQLite and CSV-ZIP are both full storage formats
+- Fix tests broken by the Name rules rename and the app bar Add button
+- One Add button for every way to add transactions; plain-language terms
+- fix tests
+- Drill-in pages share one layout: centered, width-capped content
+- UI consolidation: one icon button, one action button, one copy button
+- Fix: MyDropdown crashed inside IntrinsicWidth (Cash Flow year picker)
+- Dialogs and popups: one implementation each; Escape closes every dialog
+- Tests: tap account menu items, not their text; make missed taps fatal
+- Accessibility: themed border on every floating surface, WCAG contrast fixes, a11y gate in check.sh
+- Fix: Investments view crash on an investment without a transaction
+- UI: one scale each for spacing, radius, font and icon sizes; unify look-alike controls
+
 ## [version 1.23.1] 2026-12-04
 
 - Charts: no overflow in narrow side panels
