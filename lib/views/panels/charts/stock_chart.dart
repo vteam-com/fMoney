@@ -198,7 +198,7 @@ class _StockChartWidgetState extends State<StockChartWidget> {
     _adjustMissingDataPointInThePast();
 
     if (dataPoints.isEmpty) {
-      return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noDataToDisplay));
+      return CenterMessage.noData();
     }
 
     // lines are drawn let to right sorted by time

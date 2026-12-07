@@ -3,9 +3,7 @@ import 'dart:math';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/services.dart';
 import 'package:money/data/models/pair_xyz_model.dart';
-import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
-import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
@@ -42,7 +40,7 @@ class Chart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (list.isEmpty) {
-      return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noDataToDisplay));
+      return CenterMessage.noData();
     }
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {

@@ -210,8 +210,7 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
   /// Builds the selected cashflow view for the current year range.
   Widget _buildView() {
     if (Data().transactions.isEmpty) {
-      return CenterMessage(
-        message: AppL10n.tr(AppTranslationKeys.noTransactions),
+      return CenterMessage.noTransaction(
         hint: AppL10n.tr(AppTranslationKeys.emptyStateHintNoTransactions),
         child: MyButton(
           text: AppL10n.tr(AppTranslationKeys.addTransactionsMenuItem),

@@ -1,6 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:money/helpers/app_l10n_service.dart';
-import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 
@@ -71,7 +69,7 @@ class SidePanelSupport {
       /// Chart
       case SidePanelSubViewEnum.chart:
         if (onChart == null) {
-          return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noDataToDisplay));
+          return CenterMessage.noData();
         }
         return onChart!(
           selectedIds: selectedIds,
@@ -81,7 +79,7 @@ class SidePanelSupport {
       /// PnL
       case SidePanelSubViewEnum.pnl:
         if (onPnL == null) {
-          return CenterMessage(message: AppL10n.tr(AppTranslationKeys.noDataToDisplay));
+          return CenterMessage.noData();
         }
         return onPnL!(
           selectedIds: selectedIds,

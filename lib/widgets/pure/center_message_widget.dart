@@ -51,8 +51,12 @@ class CenterMessage extends StatelessWidget {
   /// Empty state for a list with no items.
   factory CenterMessage.noItems() => CenterMessage(message: AppL10n.tr(AppTranslationKeys.noItems));
 
-  /// Empty state for an area with no transactions.
-  factory CenterMessage.noTransaction() => CenterMessage(message: AppL10n.tr(AppTranslationKeys.noTransactions));
+  /// Empty state for an area with no transactions, with an optional [hint] and action ([child]).
+  factory CenterMessage.noTransaction({String? hint, Widget? child}) =>
+      CenterMessage(message: AppL10n.tr(AppTranslationKeys.noTransactions), hint: hint, child: child);
+
+  /// Empty state for a chart or panel with nothing to plot or show.
+  factory CenterMessage.noData() => CenterMessage(message: AppL10n.tr(AppTranslationKeys.noDataToDisplay));
 
   /// Empty state for an area that details the selected item when none is selected.
   factory CenterMessage.noSelection(String message) =>
