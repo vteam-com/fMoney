@@ -65,7 +65,7 @@
 <text x="565.3199999999999" y="32.0" font-size="14.0" font-weight="700" fill="#fff">610 Classes</text>
 <text x="676.8" y="34.0" font-size="18.0" font-weight="700" fill="#666">&gt;</text>
 <rect x="692.8" y="17.0" width="215.64" height="20.0" rx="5.00" ry="5.00" fill="#2e8b57" fill-opacity="0.85"/>
-<text x="700.8" y="32.0" font-size="14.0" font-weight="700" fill="#fff">2,998 Functions/Methods</text>
+<text x="700.8" y="32.0" font-size="14.0" font-weight="700" fill="#fff">2,999 Functions/Methods</text>
 <g>
   <rect x="19.0" y="59.0" width="3161.9370041162083" height="1882.0" rx="5.00" ry="5.00" fill="#8fa4ba" fill-opacity="0.78"/>
   <rect x="19.0" y="59.0" width="3161.9370041162083" height="1882.0" rx="5.00" ry="5.00" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
@@ -26071,367 +26071,381 @@ File: lib/shared/presentation/providers/data_file_controller_provider.dart</titl
   <text x="1543.1785180674576" y="1710.8511818810102" text-anchor="start" font-size="5.83" fill="#000" font-weight="700">DataFileController</text>
   <text x="1659.1093559124865" y="1710.8511818810102" text-anchor="end" font-size="5.83" fill="#000" font-weight="700">418 LOC</text>
 <g>
-  <rect x="1584.1859686881726" y="1790.988882208068" width="19.424581872970258" height="36.21905934051954" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1584.1859686881726" y="1790.988882208068" width="19.424581872970258" height="36.21905934051954" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1584.1859686881726" y="1790.988882208068" width="19.424581872970258" height="36.21905934051954" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1584.1859686881726" y="1790.988882208068" width="19.424581872970258" height="36.21905934051954" fill="transparent" pointer-events="all">
+  <rect x="1583.9689980499677" y="1790.6517367088875" width="19.321806307504808" height="36.41171391147976" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1583.9689980499677" y="1790.6517367088875" width="19.321806307504808" height="36.41171391147976" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1583.9689980499677" y="1790.6517367088875" width="19.321806307504808" height="36.41171391147976" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1583.9689980499677" y="1790.6517367088875" width="19.321806307504808" height="36.41171391147976" fill="transparent" pointer-events="all">
     <title>18 LOC in Method: DataFileController.DataFileController()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1593.8982596246576" y="1809.0984118783276" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1593.8982596246576" dy="-6.0" font-size="3.00">DataFileController</tspan>
-    <tspan x="1593.8982596246576" dy="14.0" font-size="3.00">18</tspan>
+  <text x="1593.62990120372" y="1808.8575936646273" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1593.62990120372" dy="-6.0" font-size="3.00">DataFileController</tspan>
+    <tspan x="1593.62990120372" dy="14.0" font-size="3.00">18</tspan>
   </text>
 </g>
 <g>
-  <rect x="1650.3328006476227" y="1824.089078105376" width="8.77655526486364" height="17.813622322706504" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1650.3328006476227" y="1824.089078105376" width="8.77655526486364" height="17.813622322706504" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1650.3328006476227" y="1824.089078105376" width="8.77655526486364" height="17.813622322706504" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1650.3328006476227" y="1824.089078105376" width="8.77655526486364" height="17.813622322706504" fill="transparent" pointer-events="all">
+  <rect x="1649.428089518121" y="1825.6630000853104" width="9.681266394365554" height="16.148945232375038" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1649.428089518121" y="1825.6630000853104" width="9.681266394365554" height="16.148945232375038" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1649.428089518121" y="1825.6630000853104" width="9.681266394365554" height="16.148945232375038" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1649.428089518121" y="1825.6630000853104" width="9.681266394365554" height="16.148945232375038" fill="transparent" pointer-events="all">
     <title>4 LOC in Method: DataFileController.update()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1654.7210782800544" y="1832.9958892667294" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1654.7210782800544" dy="-6.0" font-size="3.00">update</tspan>
-    <tspan x="1654.7210782800544" dy="14.0" font-size="3.00">4</tspan>
+  <text x="1654.2687227153037" y="1833.7374727014978" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1654.2687227153037" dy="-6.0" font-size="3.00">update</tspan>
+    <tspan x="1654.2687227153037" dy="14.0" font-size="3.00">4</tspan>
   </text>
 </g>
 <g>
-  <rect x="1628.4078891223814" y="1790.988882208068" width="10.627430811959414" height="33.10019589730814" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1628.4078891223814" y="1790.988882208068" width="10.627430811959414" height="33.10019589730814" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1628.4078891223814" y="1790.988882208068" width="10.627430811959414" height="33.10019589730814" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1628.4078891223814" y="1790.988882208068" width="10.627430811959414" height="33.10019589730814" fill="transparent" pointer-events="all">
+  <rect x="1619.7425879736873" y="1790.6517367088875" width="14.806605254593162" height="23.757643005429788" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1619.7425879736873" y="1790.6517367088875" width="14.806605254593162" height="23.757643005429788" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1619.7425879736873" y="1790.6517367088875" width="14.806605254593162" height="23.757643005429788" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1619.7425879736873" y="1790.6517367088875" width="14.806605254593162" height="23.757643005429788" fill="transparent" pointer-events="all">
     <title>9 LOC in Method: DataFileController.closeFile()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1633.7216045283612" y="1807.5389801567221" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1633.7216045283612" dy="-6.0" font-size="3.00">closeFile</tspan>
-    <tspan x="1633.7216045283612" dy="14.0" font-size="3.00">9</tspan>
+  <text x="1627.1458906009839" y="1802.5305582116023" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1627.1458906009839" dy="-6.0" font-size="3.00">closeFile</tspan>
+    <tspan x="1627.1458906009839" dy="14.0" font-size="3.00">9</tspan>
   </text>
 </g>
 <g>
-  <rect x="1621.6799290476267" y="1824.089078105376" width="15.488038702700539" height="15.14157897430053" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1621.6799290476267" y="1824.089078105376" width="15.488038702700539" height="15.14157897430053" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1621.6799290476267" y="1824.089078105376" width="15.488038702700539" height="15.14157897430053" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1621.6799290476267" y="1824.089078105376" width="15.488038702700539" height="15.14157897430053" fill="transparent" pointer-events="all">
+  <rect x="1603.2908043574726" y="1841.121819453054" width="17.698565127199526" height="13.250416600923108" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1603.2908043574726" y="1841.121819453054" width="17.698565127199526" height="13.250416600923108" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1603.2908043574726" y="1841.121819453054" width="17.698565127199526" height="13.250416600923108" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1603.2908043574726" y="1841.121819453054" width="17.698565127199526" height="13.250416600923108" fill="transparent" pointer-events="all">
     <title>6 LOC in Method: DataFileController.dataFileIsClosed()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1629.423948398977" y="1831.6598675925263" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1629.423948398977" dy="-6.0" font-size="3.00">dataFileIsClosed</tspan>
-    <tspan x="1629.423948398977" dy="14.0" font-size="3.00">6</tspan>
+  <text x="1612.1400869210722" y="1847.7470277535156" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1612.1400869210722" dy="-6.0" font-size="3.00">dataFileIsClosed</tspan>
+    <tspan x="1612.1400869210722" dy="14.0" font-size="3.00">6</tspan>
   </text>
 </g>
 <g>
-  <rect x="1637.1679677503273" y="1841.9027004280827" width="9.403452069496756" height="12.469535625894554" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1637.1679677503273" y="1841.9027004280827" width="9.403452069496756" height="12.469535625894554" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1637.1679677503273" y="1841.9027004280827" width="9.403452069496756" height="12.469535625894554" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1637.1679677503273" y="1841.9027004280827" width="9.403452069496756" height="12.469535625894554" fill="transparent" pointer-events="all">
+  <rect x="1637.326506525164" y="1841.8119453176855" width="9.335506880281072" height="12.560290736291694" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1637.326506525164" y="1841.8119453176855" width="9.335506880281072" height="12.560290736291694" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1637.326506525164" y="1841.8119453176855" width="9.335506880281072" height="12.560290736291694" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1637.326506525164" y="1841.8119453176855" width="9.335506880281072" height="12.560290736291694" fill="transparent" pointer-events="all">
     <title>3 LOC in Method: DataFileController.hasRealFilePath()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1641.8696937850757" y="1848.1374682410299" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1641.8696937850757" dy="-6.0" font-size="3.00">hasRealFilePath</tspan>
-    <tspan x="1641.8696937850757" dy="14.0" font-size="3.00">3</tspan>
+  <text x="1641.9942599653045" y="1848.0920906858314" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1641.9942599653045" dy="-6.0" font-size="3.00">hasRealFilePath</tspan>
+    <tspan x="1641.9942599653045" dy="14.0" font-size="3.00">3</tspan>
   </text>
 </g>
 <g>
-  <rect x="1603.6105505611429" y="1808.327080059039" width="24.797338561238632" height="15.761998046337208" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1603.6105505611429" y="1808.327080059039" width="24.797338561238632" height="15.761998046337208" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1603.6105505611429" y="1808.327080059039" width="24.797338561238632" height="15.761998046337208" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1603.6105505611429" y="1808.327080059039" width="24.797338561238632" height="15.761998046337208" fill="transparent" pointer-events="all">
-    <title>10 LOC in Method: DataFileController.generateNextFolderToSaveTo()
+  <rect x="1647.6479466598569" y="1790.6517367088875" width="11.461409252629519" height="23.871315938470122" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1647.6479466598569" y="1790.6517367088875" width="11.461409252629519" height="23.871315938470122" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1647.6479466598569" y="1790.6517367088875" width="11.461409252629519" height="23.871315938470122" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1647.6479466598569" y="1790.6517367088875" width="11.461409252629519" height="23.871315938470122" fill="transparent" pointer-events="all">
+    <title>7 LOC in Method: DataFileController.generateNextFolderToSaveTo()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1616.0092198417622" y="1816.2080790822076" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1616.0092198417622" dy="-6.0" font-size="3.00">generateNextFolderToSaveTo</tspan>
-    <tspan x="1616.0092198417622" dy="14.0" font-size="3.00">10</tspan>
+  <text x="1653.3786512861716" y="1802.5873946781226" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1653.3786512861716" dy="-6.0" font-size="3.00">generateNextFolderToSaveTo</tspan>
+    <tspan x="1653.3786512861716" dy="14.0" font-size="3.00">7</tspan>
   </text>
 </g>
 <g>
-  <rect x="1646.571419819824" y="1841.9027004280827" width="6.268968046331173" height="12.469535625894554" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1646.571419819824" y="1841.9027004280827" width="6.268968046331173" height="12.469535625894554" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1646.571419819824" y="1841.9027004280827" width="6.268968046331173" height="12.469535625894554" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1646.571419819824" y="1841.9027004280827" width="6.268968046331173" height="12.469535625894554" fill="transparent" pointer-events="all">
+  <rect x="1646.6620134054451" y="1841.8119453176855" width="6.223671253520715" height="12.560290736291694" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1646.6620134054451" y="1841.8119453176855" width="6.223671253520715" height="12.560290736291694" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1646.6620134054451" y="1841.8119453176855" width="6.223671253520715" height="12.560290736291694" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1646.6620134054451" y="1841.8119453176855" width="6.223671253520715" height="12.560290736291694" fill="transparent" pointer-events="all">
     <title>2 LOC in Method: DataFileController.lastUpdateAsString()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1649.7059038429898" y="1848.1374682410299" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1649.7059038429898" dy="-6.0" font-size="3.00">lastUpdateAsString</tspan>
-    <tspan x="1649.7059038429898" dy="14.0" font-size="3.00">2</tspan>
+  <text x="1649.7738490322056" y="1848.0920906858314" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1649.7738490322056" dy="-6.0" font-size="3.00">lastUpdateAsString</tspan>
+    <tspan x="1649.7738490322056" dy="14.0" font-size="3.00">2</tspan>
   </text>
 </g>
 <g>
-  <rect x="1639.0353199343408" y="1790.988882208068" width="20.074035978145552" height="17.52363312210431" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1639.0353199343408" y="1790.988882208068" width="20.074035978145552" height="17.52363312210431" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1639.0353199343408" y="1790.988882208068" width="20.074035978145552" height="17.52363312210431" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1639.0353199343408" y="1790.988882208068" width="20.074035978145552" height="17.52363312210431" fill="transparent" pointer-events="all">
+  <rect x="1603.2908043574726" y="1814.4093797143173" width="31.258388870807785" height="11.253620370993058" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1603.2908043574726" y="1814.4093797143173" width="31.258388870807785" height="11.253620370993058" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1603.2908043574726" y="1814.4093797143173" width="31.258388870807785" height="11.253620370993058" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1603.2908043574726" y="1814.4093797143173" width="31.258388870807785" height="11.253620370993058" fill="transparent" pointer-events="all">
     <title>9 LOC in Method: DataFileController.loadDemoData()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1649.0723379234137" y="1799.7506987691202" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1649.0723379234137" dy="-6.0" font-size="3.00">loadDemoData</tspan>
-    <tspan x="1649.0723379234137" dy="14.0" font-size="3.00">9</tspan>
+  <text x="1618.9199987928764" y="1820.0361898998137" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1618.9199987928764" dy="-6.0" font-size="3.16">loadDemoData</tspan>
+    <tspan x="1618.9199987928764" dy="14.0" font-size="3.16">9</tspan>
   </text>
 </g>
 <g>
-  <rect x="1634.6544924015316" y="1719.8511818810102" width="24.45486351095482" height="38.358563901844825" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1634.6544924015316" y="1719.8511818810102" width="24.45486351095482" height="38.358563901844825" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1634.6544924015316" y="1719.8511818810102" width="24.45486351095482" height="38.358563901844825" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1634.6544924015316" y="1719.8511818810102" width="24.45486351095482" height="38.358563901844825" fill="transparent" pointer-events="all">
+  <rect x="1634.7789359179972" y="1719.8511818810102" width="24.330419994489176" height="38.55475757953714" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1634.7789359179972" y="1719.8511818810102" width="24.330419994489176" height="38.55475757953714" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1634.7789359179972" y="1719.8511818810102" width="24.330419994489176" height="38.55475757953714" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1634.7789359179972" y="1719.8511818810102" width="24.330419994489176" height="38.55475757953714" fill="transparent" pointer-events="all">
     <title>24 LOC in Method: DataFileController.loadFile()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1646.881924157009" y="1739.0304638319326" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1646.881924157009" dy="-6.0" font-size="3.65">loadFile</tspan>
-    <tspan x="1646.881924157009" dy="14.0" font-size="3.65">24</tspan>
+  <text x="1646.9441459152417" y="1739.1285606707788" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1646.9441459152417" dy="-6.0" font-size="3.62">loadFile</tspan>
+    <tspan x="1646.9441459152417" dy="14.0" font-size="3.62">24</tspan>
   </text>
 </g>
 <g>
-  <rect x="1603.6105505611429" y="1824.089078105376" width="18.06937848648396" height="15.14157897430053" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1603.6105505611429" y="1824.089078105376" width="18.06937848648396" height="15.14157897430053" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1603.6105505611429" y="1824.089078105376" width="18.06937848648396" height="15.14157897430053" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1603.6105505611429" y="1824.089078105376" width="18.06937848648396" height="15.14157897430053" fill="transparent" pointer-events="all">
+  <rect x="1634.5491932282803" y="1814.5230526473576" width="24.560162684206112" height="11.139947437952724" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1634.5491932282803" y="1814.5230526473576" width="24.560162684206112" height="11.139947437952724" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1634.5491932282803" y="1814.5230526473576" width="24.560162684206112" height="11.139947437952724" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1634.5491932282803" y="1814.5230526473576" width="24.560162684206112" height="11.139947437952724" fill="transparent" pointer-events="all">
     <title>7 LOC in Method: DataFileController.loadFileFromPath()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1612.6452398043848" y="1831.6598675925263" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1612.6452398043848" dy="-6.0" font-size="3.00">loadFileFromPath</tspan>
-    <tspan x="1612.6452398043848" dy="14.0" font-size="3.00">7</tspan>
+  <text x="1646.8292745703834" y="1820.093026366334" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1646.8292745703834" dy="-6.0" font-size="3.00">loadFileFromPath</tspan>
+    <tspan x="1646.8292745703834" dy="14.0" font-size="3.00">7</tspan>
   </text>
 </g>
 <g>
-  <rect x="1639.0353199343408" y="1808.5125153301722" width="20.074035978145552" height="15.57656277520383" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1639.0353199343408" y="1808.5125153301722" width="20.074035978145552" height="15.57656277520383" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1639.0353199343408" y="1808.5125153301722" width="20.074035978145552" height="15.57656277520383" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1639.0353199343408" y="1808.5125153301722" width="20.074035978145552" height="15.57656277520383" fill="transparent" pointer-events="all">
+  <rect x="1634.5491932282803" y="1790.6517367088875" width="13.098753431576593" height="23.871315938470122" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1634.5491932282803" y="1790.6517367088875" width="13.098753431576593" height="23.871315938470122" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1634.5491932282803" y="1790.6517367088875" width="13.098753431576593" height="23.871315938470122" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1634.5491932282803" y="1790.6517367088875" width="13.098753431576593" height="23.871315938470122" fill="transparent" pointer-events="all">
     <title>8 LOC in Method: DataFileController.onFileClose()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1649.0723379234137" y="1816.3007967177741" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1649.0723379234137" dy="-6.0" font-size="3.00">onFileClose</tspan>
-    <tspan x="1649.0723379234137" dy="14.0" font-size="3.00">8</tspan>
+  <text x="1641.0985699440685" y="1802.5873946781226" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1641.0985699440685" dy="-6.0" font-size="3.00">onFileClose</tspan>
+    <tspan x="1641.0985699440685" dy="14.0" font-size="3.00">8</tspan>
   </text>
 </g>
 <g>
-  <rect x="1543.1785180674576" y="1790.988882208068" width="20.503725310357503" height="36.21905934051954" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1543.1785180674576" y="1790.988882208068" width="20.503725310357503" height="36.21905934051954" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1543.1785180674576" y="1790.988882208068" width="20.503725310357503" height="36.21905934051954" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1543.1785180674576" y="1790.988882208068" width="20.503725310357503" height="36.21905934051954" fill="transparent" pointer-events="all">
+  <rect x="1543.1785180674576" y="1790.6517367088875" width="20.395239991255078" height="36.41171391147976" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1543.1785180674576" y="1790.6517367088875" width="20.395239991255078" height="36.41171391147976" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1543.1785180674576" y="1790.6517367088875" width="20.395239991255078" height="36.41171391147976" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1543.1785180674576" y="1790.6517367088875" width="20.395239991255078" height="36.41171391147976" fill="transparent" pointer-events="all">
     <title>19 LOC in Method: DataFileController.confirmUnsavedChanges()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1553.4303807226363" y="1809.0984118783276" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1553.4303807226363" dy="-6.0" font-size="3.00">confirmUnsavedChanges</tspan>
-    <tspan x="1553.4303807226363" dy="14.0" font-size="3.00">19</tspan>
+  <text x="1553.3761380630851" y="1808.8575936646273" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1553.3761380630851" dy="-6.0" font-size="3.00">confirmUnsavedChanges</tspan>
+    <tspan x="1553.3761380630851" dy="14.0" font-size="3.00">19</tspan>
   </text>
 </g>
 <g>
-  <rect x="1603.0669603665483" y="1719.8511818810102" width="31.5875320349833" height="38.358563901844825" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1603.0669603665483" y="1719.8511818810102" width="31.5875320349833" height="38.358563901844825" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1603.0669603665483" y="1719.8511818810102" width="31.5875320349833" height="38.358563901844825" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1603.0669603665483" y="1719.8511818810102" width="31.5875320349833" height="38.358563901844825" fill="transparent" pointer-events="all">
+  <rect x="1603.3521434251154" y="1719.8511818810102" width="31.426792492881845" height="38.55475757953714" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1603.3521434251154" y="1719.8511818810102" width="31.426792492881845" height="38.55475757953714" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1603.3521434251154" y="1719.8511818810102" width="31.426792492881845" height="38.55475757953714" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1603.3521434251154" y="1719.8511818810102" width="31.426792492881845" height="38.55475757953714" fill="transparent" pointer-events="all">
     <title>31 LOC in Method: DataFileController.loadLastFileSaved()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1618.86072638404" y="1739.0304638319326" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1618.86072638404" dy="-6.0" font-size="3.00">loadLastFileSaved</tspan>
-    <tspan x="1618.86072638404" dy="14.0" font-size="3.00">31</tspan>
+  <text x="1619.0655396715563" y="1739.1285606707788" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1619.0655396715563" dy="-6.0" font-size="3.00">loadLastFileSaved</tspan>
+    <tspan x="1619.0655396715563" dy="14.0" font-size="3.00">31</tspan>
   </text>
 </g>
 <g>
-  <rect x="1563.6822433778152" y="1790.988882208068" width="20.503725310357503" height="36.21905934051954" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1563.6822433778152" y="1790.988882208068" width="20.503725310357503" height="36.21905934051954" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1563.6822433778152" y="1790.988882208068" width="20.503725310357503" height="36.21905934051954" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1563.6822433778152" y="1790.988882208068" width="20.503725310357503" height="36.21905934051954" fill="transparent" pointer-events="all">
+  <rect x="1563.5737580587127" y="1790.6517367088875" width="20.395239991255078" height="36.41171391147976" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1563.5737580587127" y="1790.6517367088875" width="20.395239991255078" height="36.41171391147976" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1563.5737580587127" y="1790.6517367088875" width="20.395239991255078" height="36.41171391147976" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1563.5737580587127" y="1790.6517367088875" width="20.395239991255078" height="36.41171391147976" fill="transparent" pointer-events="all">
     <title>19 LOC in Method: DataFileController.onFileNew()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1573.934106032994" y="1809.0984118783276" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1573.934106032994" dy="-6.0" font-size="3.00">onFileNew</tspan>
-    <tspan x="1573.934106032994" dy="14.0" font-size="3.00">19</tspan>
+  <text x="1573.7713780543402" y="1808.8575936646273" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1573.7713780543402" dy="-6.0" font-size="3.00">onFileNew</tspan>
+    <tspan x="1573.7713780543402" dy="14.0" font-size="3.00">19</tspan>
   </text>
 </g>
 <g>
-  <rect x="1543.1785180674576" y="1719.8511818810102" width="59.88844229909074" height="38.505727699967" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1543.1785180674576" y="1719.8511818810102" width="59.88844229909074" height="38.505727699967" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1543.1785180674576" y="1719.8511818810102" width="59.88844229909074" height="38.505727699967" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1543.1785180674576" y="1719.8511818810102" width="59.88844229909074" height="38.505727699967" fill="transparent" pointer-events="all">
+  <rect x="1543.1785180674576" y="1719.8511818810102" width="60.17362535765784" height="38.32323609949321" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1543.1785180674576" y="1719.8511818810102" width="60.17362535765784" height="38.32323609949321" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1543.1785180674576" y="1719.8511818810102" width="60.17362535765784" height="38.32323609949321" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1543.1785180674576" y="1719.8511818810102" width="60.17362535765784" height="38.32323609949321" fill="transparent" pointer-events="all">
     <title>59 LOC in Method: DataFileController.onFileOpen()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1573.122739217003" y="1739.1040457309937" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1573.122739217003" dy="-6.0" font-size="9.24">onFileOpen</tspan>
-    <tspan x="1573.122739217003" dy="14.0" font-size="9.24">59</tspan>
+  <text x="1573.2653307462865" y="1739.0127999307567" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1573.2653307462865" dy="-6.0" font-size="9.29">onFileOpen</tspan>
+    <tspan x="1573.2653307462865" dy="14.0" font-size="9.29">59</tspan>
   </text>
 </g>
 <g>
-  <rect x="1543.1785180674576" y="1758.3569095809771" width="59.88844229909074" height="32.631972627090676" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1543.1785180674576" y="1758.3569095809771" width="59.88844229909074" height="32.631972627090676" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1543.1785180674576" y="1758.3569095809771" width="59.88844229909074" height="32.631972627090676" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1543.1785180674576" y="1758.3569095809771" width="59.88844229909074" height="32.631972627090676" fill="transparent" pointer-events="all">
+  <rect x="1543.1785180674576" y="1758.1744179805034" width="60.17362535765784" height="32.477318728384084" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1543.1785180674576" y="1758.1744179805034" width="60.17362535765784" height="32.477318728384084" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1543.1785180674576" y="1758.1744179805034" width="60.17362535765784" height="32.477318728384084" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1543.1785180674576" y="1758.1744179805034" width="60.17362535765784" height="32.477318728384084" fill="transparent" pointer-events="all">
     <title>50 LOC in Method: DataFileController.onSave()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1573.122739217003" y="1774.6728958945225" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1573.122739217003" dy="-6.0" font-size="14.00">onSave</tspan>
-    <tspan x="1573.122739217003" dy="14.0" font-size="14.00">50</tspan>
+  <text x="1573.2653307462865" y="1774.4130773446955" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1573.2653307462865" dy="-6.0" font-size="14.00">onSave</tspan>
+    <tspan x="1573.2653307462865" dy="14.0" font-size="14.00">50</tspan>
   </text>
 </g>
 <g>
-  <rect x="1587.7831134794635" y="1827.2079415485875" width="15.82743708167947" height="27.164294505389655" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1587.7831134794635" y="1827.2079415485875" width="15.82743708167947" height="27.164294505389655" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1587.7831134794635" y="1827.2079415485875" width="15.82743708167947" height="27.164294505389655" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1587.7831134794635" y="1827.2079415485875" width="15.82743708167947" height="27.164294505389655" fill="transparent" pointer-events="all">
-    <title>11 LOC in Method: DataFileController._saveArchiveInPlace()
+  <rect x="1603.2908043574726" y="1790.6517367088875" width="16.451783616214623" height="23.757643005429788" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1603.2908043574726" y="1790.6517367088875" width="16.451783616214623" height="23.757643005429788" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1603.2908043574726" y="1790.6517367088875" width="16.451783616214623" height="23.757643005429788" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1603.2908043574726" y="1790.6517367088875" width="16.451783616214623" height="23.757643005429788" fill="transparent" pointer-events="all">
+    <title>10 LOC in Method: DataFileController._saveArchiveInPlace()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1595.6968320203032" y="1840.7900888012823" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1595.6968320203032" dy="-6.0" font-size="3.00">_saveArchiveInPlace</tspan>
-    <tspan x="1595.6968320203032" dy="14.0" font-size="3.00">11</tspan>
+  <text x="1611.5166961655798" y="1802.5305582116023" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1611.5166961655798" dy="-6.0" font-size="3.00">_saveArchiveInPlace</tspan>
+    <tspan x="1611.5166961655798" dy="14.0" font-size="3.00">10</tspan>
   </text>
 </g>
 <g>
-  <rect x="1603.0669603665483" y="1758.209745782855" width="28.617393470266272" height="32.77913642521285" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1603.0669603665483" y="1758.209745782855" width="28.617393470266272" height="32.77913642521285" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1603.0669603665483" y="1758.209745782855" width="28.617393470266272" height="32.77913642521285" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1603.0669603665483" y="1758.209745782855" width="28.617393470266272" height="32.77913642521285" fill="transparent" pointer-events="all">
-    <title>24 LOC in Method: DataFileController.onSaveAs()
+  <rect x="1637.326506525164" y="1825.6630000853104" width="12.101582992956946" height="16.148945232375038" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1637.326506525164" y="1825.6630000853104" width="12.101582992956946" height="16.148945232375038" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1637.326506525164" y="1825.6630000853104" width="12.101582992956946" height="16.148945232375038" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1637.326506525164" y="1825.6630000853104" width="12.101582992956946" height="16.148945232375038" fill="transparent" pointer-events="all">
+    <title>5 LOC in Method: DataFileController._markEverythingSaved()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1617.3756571016813" y="1774.5993139954614" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1617.3756571016813" dy="-6.0" font-size="3.96">onSaveAs</tspan>
-    <tspan x="1617.3756571016813" dy="14.0" font-size="3.96">24</tspan>
+  <text x="1643.3772980216424" y="1833.7374727014978" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1643.3772980216424" dy="-6.0" font-size="3.00">_markEverythingSaved</tspan>
+    <tspan x="1643.3772980216424" dy="14.0" font-size="3.00">5</tspan>
   </text>
 </g>
 <g>
-  <rect x="1543.1785180674576" y="1827.2079415485875" width="24.46058458077737" height="27.164294505389655" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1543.1785180674576" y="1827.2079415485875" width="24.46058458077737" height="27.164294505389655" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1543.1785180674576" y="1827.2079415485875" width="24.46058458077737" height="27.164294505389655" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1543.1785180674576" y="1827.2079415485875" width="24.46058458077737" height="27.164294505389655" fill="transparent" pointer-events="all">
+  <rect x="1603.3521434251154" y="1758.4059394605474" width="27.87860624368551" height="32.24579724834015" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1603.3521434251154" y="1758.4059394605474" width="27.87860624368551" height="32.24579724834015" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1603.3521434251154" y="1758.4059394605474" width="27.87860624368551" height="32.24579724834015" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1603.3521434251154" y="1758.4059394605474" width="27.87860624368551" height="32.24579724834015" fill="transparent" pointer-events="all">
+    <title>23 LOC in Method: DataFileController.onSaveAs()
+
+File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
+  </rect>
+  <text x="1617.2914465469582" y="1774.5288380847176" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1617.2914465469582" dy="-6.0" font-size="3.80">onSaveAs</tspan>
+    <tspan x="1617.2914465469582" dy="14.0" font-size="3.80">23</tspan>
+  </text>
+</g>
+<g>
+  <rect x="1543.1785180674576" y="1827.0634506203673" width="24.33116349833939" height="27.30878543360982" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1543.1785180674576" y="1827.0634506203673" width="24.33116349833939" height="27.30878543360982" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1543.1785180674576" y="1827.0634506203673" width="24.33116349833939" height="27.30878543360982" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1543.1785180674576" y="1827.0634506203673" width="24.33116349833939" height="27.30878543360982" fill="transparent" pointer-events="all">
     <title>17 LOC in Method: DataFileController._getAllDataAsSqlFileBytes()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1555.4088103578463" y="1840.7900888012823" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1555.4088103578463" dy="-6.0" font-size="3.00">_getAllDataAsSqlFileBytes</tspan>
-    <tspan x="1555.4088103578463" dy="14.0" font-size="3.00">17</tspan>
+  <text x="1555.3440998166272" y="1840.7178433371723" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1555.3440998166272" dy="-6.0" font-size="3.00">_getAllDataAsSqlFileBytes</tspan>
+    <tspan x="1555.3440998166272" dy="14.0" font-size="3.00">17</tspan>
   </text>
 </g>
 <g>
-  <rect x="1621.6799290476267" y="1839.2306570796766" width="15.488038702700539" height="15.14157897430053" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1621.6799290476267" y="1839.2306570796766" width="15.488038702700539" height="15.14157897430053" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1621.6799290476267" y="1839.2306570796766" width="15.488038702700539" height="15.14157897430053" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1621.6799290476267" y="1839.2306570796766" width="15.488038702700539" height="15.14157897430053" fill="transparent" pointer-events="all">
+  <rect x="1620.9893694846721" y="1825.6630000853104" width="16.33713704049187" height="14.354617984333366" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1620.9893694846721" y="1825.6630000853104" width="16.33713704049187" height="14.354617984333366" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1620.9893694846721" y="1825.6630000853104" width="16.33713704049187" height="14.354617984333366" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1620.9893694846721" y="1825.6630000853104" width="16.33713704049187" height="14.354617984333366" fill="transparent" pointer-events="all">
     <title>6 LOC in Method: DataFileController._canSaveInPlace()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1629.423948398977" y="1846.8014465668268" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1629.423948398977" dy="-6.0" font-size="3.00">_canSaveInPlace</tspan>
-    <tspan x="1629.423948398977" dy="14.0" font-size="3.00">6</tspan>
+  <text x="1629.1579380049182" y="1832.840309077477" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1629.1579380049182" dy="-6.0" font-size="3.00">_canSaveInPlace</tspan>
+    <tspan x="1629.1579380049182" dy="14.0" font-size="3.00">6</tspan>
   </text>
 </g>
 <g>
-  <rect x="1603.6105505611429" y="1839.2306570796766" width="18.06937848648396" height="15.14157897430053" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1603.6105505611429" y="1839.2306570796766" width="18.06937848648396" height="15.14157897430053" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1603.6105505611429" y="1839.2306570796766" width="18.06937848648396" height="15.14157897430053" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1603.6105505611429" y="1839.2306570796766" width="18.06937848648396" height="15.14157897430053" fill="transparent" pointer-events="all">
+  <rect x="1603.2908043574726" y="1825.6630000853104" width="17.698565127199526" height="15.458819367743624" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1603.2908043574726" y="1825.6630000853104" width="17.698565127199526" height="15.458819367743624" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1603.2908043574726" y="1825.6630000853104" width="17.698565127199526" height="15.458819367743624" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1603.2908043574726" y="1825.6630000853104" width="17.698565127199526" height="15.458819367743624" fill="transparent" pointer-events="all">
     <title>7 LOC in Method: DataFileController._storageExtensionOf()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1612.6452398043848" y="1846.8014465668268" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1612.6452398043848" dy="-6.0" font-size="3.00">_storageExtensionOf</tspan>
-    <tspan x="1612.6452398043848" dy="14.0" font-size="3.00">7</tspan>
+  <text x="1612.1400869210722" y="1833.3924097691822" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1612.1400869210722" dy="-6.0" font-size="3.00">_storageExtensionOf</tspan>
+    <tspan x="1612.1400869210722" dy="14.0" font-size="3.00">7</tspan>
   </text>
 </g>
 <g>
-  <rect x="1631.6843538368146" y="1758.209745782855" width="27.42500207567185" height="32.77913642521285" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1631.6843538368146" y="1758.209745782855" width="27.42500207567185" height="32.77913642521285" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1631.6843538368146" y="1758.209745782855" width="27.42500207567185" height="32.77913642521285" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1631.6843538368146" y="1758.209745782855" width="27.42500207567185" height="32.77913642521285" fill="transparent" pointer-events="all">
+  <rect x="1631.2307496688009" y="1758.4059394605474" width="27.87860624368551" height="32.24579724834015" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1631.2307496688009" y="1758.4059394605474" width="27.87860624368551" height="32.24579724834015" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1631.2307496688009" y="1758.4059394605474" width="27.87860624368551" height="32.24579724834015" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1631.2307496688009" y="1758.4059394605474" width="27.87860624368551" height="32.24579724834015" fill="transparent" pointer-events="all">
     <title>23 LOC in Method: DataFileController._saveBytesWithDialog()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1645.3968548746504" y="1774.5993139954614" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1645.3968548746504" dy="-6.0" font-size="3.00">_saveBytesWithDialog</tspan>
-    <tspan x="1645.3968548746504" dy="14.0" font-size="3.00">23</tspan>
+  <text x="1645.1700527906437" y="1774.5288380847176" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1645.1700527906437" dy="-6.0" font-size="3.00">_saveBytesWithDialog</tspan>
+    <tspan x="1645.1700527906437" dy="14.0" font-size="3.00">23</tspan>
   </text>
 </g>
 <g>
-  <rect x="1603.6105505611429" y="1790.988882208068" width="24.797338561238632" height="17.338197850970932" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1603.6105505611429" y="1790.988882208068" width="24.797338561238632" height="17.338197850970932" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1603.6105505611429" y="1790.988882208068" width="24.797338561238632" height="17.338197850970932" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1603.6105505611429" y="1790.988882208068" width="24.797338561238632" height="17.338197850970932" fill="transparent" pointer-events="all">
+  <rect x="1587.5471103291354" y="1827.0634506203673" width="15.743694028337252" height="27.30878543360982" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1587.5471103291354" y="1827.0634506203673" width="15.743694028337252" height="27.30878543360982" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1587.5471103291354" y="1827.0634506203673" width="15.743694028337252" height="27.30878543360982" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1587.5471103291354" y="1827.0634506203673" width="15.743694028337252" height="27.30878543360982" fill="transparent" pointer-events="all">
     <title>11 LOC in Method: DataFileController.onShowFileLocation()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1616.0092198417622" y="1799.6579811335534" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1616.0092198417622" dy="-6.0" font-size="3.00">onShowFileLocation</tspan>
-    <tspan x="1616.0092198417622" dy="14.0" font-size="3.00">11</tspan>
+  <text x="1595.418957343304" y="1840.7178433371723" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1595.418957343304" dy="-6.0" font-size="3.00">onShowFileLocation</tspan>
+    <tspan x="1595.418957343304" dy="14.0" font-size="3.00">11</tspan>
   </text>
 </g>
 <g>
-  <rect x="1637.1679677503273" y="1824.089078105376" width="13.16483289729546" height="17.813622322706504" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1637.1679677503273" y="1824.089078105376" width="13.16483289729546" height="17.813622322706504" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1637.1679677503273" y="1824.089078105376" width="13.16483289729546" height="17.813622322706504" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1637.1679677503273" y="1824.089078105376" width="13.16483289729546" height="17.813622322706504" fill="transparent" pointer-events="all">
+  <rect x="1620.9893694846721" y="1840.0176180696437" width="16.33713704049187" height="14.354617984333366" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1620.9893694846721" y="1840.0176180696437" width="16.33713704049187" height="14.354617984333366" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1620.9893694846721" y="1840.0176180696437" width="16.33713704049187" height="14.354617984333366" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1620.9893694846721" y="1840.0176180696437" width="16.33713704049187" height="14.354617984333366" fill="transparent" pointer-events="all">
     <title>6 LOC in Method: DataFileController.setCurrentFileName()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1643.750384198975" y="1832.9958892667294" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1643.750384198975" dy="-6.0" font-size="3.00">setCurrentFileName</tspan>
-    <tspan x="1643.750384198975" dy="14.0" font-size="3.00">6</tspan>
+  <text x="1629.1579380049182" y="1847.1949270618104" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1629.1579380049182" dy="-6.0" font-size="3.00">setCurrentFileName</tspan>
+    <tspan x="1629.1579380049182" dy="14.0" font-size="3.00">6</tspan>
   </text>
 </g>
 <g>
-  <rect x="1652.8403878661552" y="1841.9027004280827" width="6.268968046331171" height="12.469535625894554" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1652.8403878661552" y="1841.9027004280827" width="6.268968046331171" height="12.469535625894554" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1652.8403878661552" y="1841.9027004280827" width="6.268968046331171" height="12.469535625894554" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1652.8403878661552" y="1841.9027004280827" width="6.268968046331171" height="12.469535625894554" fill="transparent" pointer-events="all">
+  <rect x="1652.8856846589658" y="1841.8119453176855" width="6.223671253520713" height="12.560290736291694" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1652.8856846589658" y="1841.8119453176855" width="6.223671253520713" height="12.560290736291694" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1652.8856846589658" y="1841.8119453176855" width="6.223671253520713" height="12.560290736291694" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1652.8856846589658" y="1841.8119453176855" width="6.223671253520713" height="12.560290736291694" fill="transparent" pointer-events="all">
     <title>2 LOC in Method: DataFileController.to()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1655.9748718893209" y="1848.1374682410299" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1655.9748718893209" dy="-6.0" font-size="3.00">to</tspan>
-    <tspan x="1655.9748718893209" dy="14.0" font-size="3.00">2</tspan>
+  <text x="1655.9975202857263" y="1848.0920906858314" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1655.9975202857263" dy="-6.0" font-size="3.00">to</tspan>
+    <tspan x="1655.9975202857263" dy="14.0" font-size="3.00">2</tspan>
   </text>
 </g>
 <g>
-  <rect x="1567.639102648235" y="1827.2079415485875" width="20.144010831228425" height="27.164294505389655" fill="#2e8b57" fill-opacity="0.72"/>
-  <rect x="1567.639102648235" y="1827.2079415485875" width="20.144010831228425" height="27.164294505389655" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
-  <rect x="1567.639102648235" y="1827.2079415485875" width="20.144010831228425" height="27.164294505389655" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-  <rect x="1567.639102648235" y="1827.2079415485875" width="20.144010831228425" height="27.164294505389655" fill="transparent" pointer-events="all">
+  <rect x="1567.509681565797" y="1827.0634506203673" width="20.037428763338323" height="27.30878543360982" fill="#2e8b57" fill-opacity="0.72"/>
+  <rect x="1567.509681565797" y="1827.0634506203673" width="20.037428763338323" height="27.30878543360982" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
+  <rect x="1567.509681565797" y="1827.0634506203673" width="20.037428763338323" height="27.30878543360982" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+  <rect x="1567.509681565797" y="1827.0634506203673" width="20.037428763338323" height="27.30878543360982" fill="transparent" pointer-events="all">
     <title>14 LOC in Method: DataFileController._warnAboutDanglingTransfers()
 
 File: lib/shared/presentation/providers/data_file_controller_provider.dart</title>
   </rect>
-  <text x="1577.7111080638492" y="1840.7900888012823" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="1577.7111080638492" dy="-6.0" font-size="3.00">_warnAboutDanglingTransfers</tspan>
-    <tspan x="1577.7111080638492" dy="14.0" font-size="3.00">14</tspan>
+  <text x="1577.5283959474664" y="1840.7178433371723" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
+    <tspan x="1577.5283959474664" dy="-6.0" font-size="3.00">_warnAboutDanglingTransfers</tspan>
+    <tspan x="1577.5283959474664" dy="14.0" font-size="3.00">14</tspan>
   </text>
 </g>
 </g>

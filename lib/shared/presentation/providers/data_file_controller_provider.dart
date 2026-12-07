@@ -103,11 +103,8 @@ class DataFileController extends ChangeNotifier {
 
   /// Generates next folder path for saving based on current file location.
   Future<String> generateNextFolderToSaveTo() async {
-    if (hasRealFilePath) {
-      final String extension = p.extension(currentLoadedFileName.value);
-      if (extension == '.mmcsv' || extension == '.mmdb') {
-        return p.dirname(currentLoadedFileName.value);
-      }
+    if (hasRealFilePath && _storageExtensionOf(currentLoadedFileName.value) != null) {
+      return p.dirname(currentLoadedFileName.value);
     }
     return '.';
   }
@@ -369,9 +366,14 @@ class DataFileController extends ChangeNotifier {
       SnackBarService.displayError(autoDismiss: false, message: errorMessage);
       return false;
     }
+    _markEverythingSaved();
+    return true;
+  }
+
+  /// Marks the data as matching the file just written: nothing is pending anymore.
+  void _markEverythingSaved() {
     MoneyDataIO().markAllSaved(Data());
     trackMutations.reset();
-    return true;
   }
 
   /// Writes all the data as a new file at a location the user picks, which becomes the open file.
@@ -391,8 +393,7 @@ class DataFileController extends ChangeNotifier {
       // cancelled: nothing was saved, every change is still pending
       return false;
     }
-    MoneyDataIO().markAllSaved(Data());
-    trackMutations.reset();
+    _markEverythingSaved();
     if (savedPath.isNotEmpty) {
       setCurrentFileName(savedPath);
       currentLoadedFileDateTime.value = await MyFileSystems.getFileModifiedTime(savedPath);

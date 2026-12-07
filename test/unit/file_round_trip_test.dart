@@ -230,7 +230,7 @@ void main() {
     await _load(original);
     final Uint8List archive = Uint8List.fromList(MoneyDataIO().getCsvZipAchieveListOfInt(Data()));
     // overwrite part of the compressed transactions table, past its file header
-    final int header = _indexOf(archive, utf8.encode('transactions.csv'));
+    final int header = latin1.decode(archive).indexOf('transactions.csv');
     archive.fillRange(header + 60, header + 260, 0xFF);
     Data().clearExistingData();
 
@@ -319,18 +319,4 @@ void main() {
     db.close();
     expect(File('$file.bak').existsSync(), isTrue);
   });
-}
-
-/// Returns where [needle] first occurs in [haystack], or -1.
-int _indexOf(List<int> haystack, List<int> needle) {
-  for (int start = 0; start <= haystack.length - needle.length; start++) {
-    int matched = 0;
-    while (matched < needle.length && haystack[start + matched] == needle[matched]) {
-      matched++;
-    }
-    if (matched == needle.length) {
-      return start;
-    }
-  }
-  return -1;
 }

@@ -500,6 +500,14 @@ void main() {
   });
 
   group('save', () {
+    /// Saves the loaded data with Save As CSV-ZIP into the test folder and returns the archive path.
+    Future<String> saveAsArchive(WidgetTester tester) async {
+      final String archivePath = '${folder.path}/archive.mmcsv';
+      picker.saveTo = Uri.file(archivePath);
+      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmcsv)), isTrue);
+      return archivePath;
+    }
+
     testWidgets('saving updates the open database in place', (WidgetTester tester) async {
       await pumpApp(tester);
       await loadSample(tester);
@@ -629,10 +637,8 @@ void main() {
       await pumpApp(tester);
       await loadSample(tester);
       addAccount();
-      final String archivePath = '${folder.path}/archive.mmcsv';
-      picker.saveTo = Uri.file(archivePath);
 
-      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmcsv)), isTrue);
+      final String archivePath = await saveAsArchive(tester);
 
       expect(picker.suggestedName, 'sample.mmcsv');
       expect(controller.currentLoadedFileName.value, archivePath);
@@ -655,9 +661,7 @@ void main() {
     testWidgets('saving an open archive updates it in place and keeps a backup', (WidgetTester tester) async {
       await pumpApp(tester);
       await loadSample(tester);
-      final String archivePath = '${folder.path}/archive.mmcsv';
-      picker.saveTo = Uri.file(archivePath);
-      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmcsv)), isTrue);
+      final String archivePath = await saveAsArchive(tester);
       final List<int> firstSave = File(archivePath).readAsBytesSync();
       picker.saveTo = null;
       addAccount();
@@ -676,9 +680,7 @@ void main() {
     testWidgets('saving an open archive refuses when another app changed it', (WidgetTester tester) async {
       await pumpApp(tester);
       await loadSample(tester);
-      final String archivePath = '${folder.path}/archive.mmcsv';
-      picker.saveTo = Uri.file(archivePath);
-      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmcsv)), isTrue);
+      final String archivePath = await saveAsArchive(tester);
       final List<int> savedBytes = File(archivePath).readAsBytesSync();
       addAccount();
       controller.currentLoadedFileDateTime.value = DateTime(2000);
