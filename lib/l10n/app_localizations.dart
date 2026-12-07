@@ -3043,17 +3043,17 @@ abstract class AppLocalizations {
   /// **'Save As...'**
   String get saveAs;
 
-  /// No description provided for @saveToCsv.
+  /// No description provided for @saveAsCsvZip.
   ///
   /// In en, this message translates to:
-  /// **'Export as CSV...'**
-  String get saveToCsv;
+  /// **'Save As CSV-ZIP...'**
+  String get saveAsCsvZip;
 
-  /// No description provided for @saveToSql.
+  /// No description provided for @saveAsSqlite.
   ///
   /// In en, this message translates to:
-  /// **'Save'**
-  String get saveToSql;
+  /// **'Save As SQLite...'**
+  String get saveAsSqlite;
 
   /// No description provided for @savingLabel.
   ///

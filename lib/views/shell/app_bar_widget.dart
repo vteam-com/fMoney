@@ -6,6 +6,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
+import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/imports/import_wizard_view.dart';
@@ -151,9 +152,9 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
           Icons.folder_open_outlined,
         ),
       if (!kIsWeb) ...<PopupMenuItem<int>>[
-        _buildMenuItem(Constants.commandFileSaveSql, AppL10n.tr(AppTranslationKeys.saveToSql), Icons.save),
-        _buildMenuItem(Constants.commandFileSaveAs, AppL10n.tr(AppTranslationKeys.saveAs), Icons.save_as),
-        _buildMenuItem(Constants.commandFileSaveCsv, AppL10n.tr(AppTranslationKeys.saveToCsv), Icons.ios_share),
+        _buildMenuItem(Constants.commandFileSave, AppL10n.tr(AppTranslationKeys.save), Icons.save),
+        _buildMenuItem(Constants.commandFileSaveAsSqlite, AppL10n.tr(AppTranslationKeys.saveAsSqlite), Icons.save_as),
+        _buildMenuItem(Constants.commandFileSaveAsCsvZip, AppL10n.tr(AppTranslationKeys.saveAsCsvZip), Icons.save_as),
       ],
       _buildMenuItem(Constants.commandFileClose, AppL10n.tr(AppTranslationKeys.closeFile), Icons.close),
     ];
@@ -260,14 +261,14 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       case Constants.commandRebalance:
         Data().recalculateBalances();
         break;
-      case Constants.commandFileSaveCsv:
-        DataFileController.to.onSaveToCsv();
+      case Constants.commandFileSave:
+        DataFileController.to.onSave();
         break;
-      case Constants.commandFileSaveSql:
-        DataFileController.to.onSaveToSql();
+      case Constants.commandFileSaveAsSqlite:
+        DataFileController.to.onSaveAs(SharedStrings.fileExtensionMmdb);
         break;
-      case Constants.commandFileSaveAs:
-        DataFileController.to.onSaveAs();
+      case Constants.commandFileSaveAsCsvZip:
+        DataFileController.to.onSaveAs(SharedStrings.fileExtensionMmcsv);
         break;
       case Constants.commandFileClose:
         DataFileController.to.onFileClose().then((bool closed) {

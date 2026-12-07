@@ -23,7 +23,7 @@ const double _segmentLabelWidth = 120.0;
 
 /// Displays a dialog showing pending changes (added, modified, deleted items).
 ///
-/// This dialog allows users to review changes before saving them to SQL or CSV.
+/// This dialog allows users to review changes before saving them to the open file.
 /// It presents the changes grouped by type (inserted, changed, deleted) and
 /// further categorized by the type of data affected (e.g., accounts, transactions).
 class PendingChangesDialog extends StatefulWidget {
@@ -48,22 +48,14 @@ class PendingChangesDialog extends StatefulWidget {
       ),
       actionButtons: <Widget>[
         // Saving writes local files, which the web build cannot do (same rule as the app bar File menu)
-        if (!kIsWeb) ...<Widget>[
+        if (!kIsWeb)
           MyButton(
-            text: AppL10n.tr(AppTranslationKeys.saveToSql),
+            text: AppL10n.tr(AppTranslationKeys.save),
             onPressed: () {
-              DataFileController.to.onSaveToSql();
+              DataFileController.to.onSave();
               Navigator.of(context).pop(true);
             },
           ),
-          MyButton(
-            text: AppL10n.tr(AppTranslationKeys.saveToCsv),
-            onPressed: () {
-              DataFileController.to.onSaveToCsv();
-              Navigator.of(context).pop(true);
-            },
-          ),
-        ],
       ],
     );
   }

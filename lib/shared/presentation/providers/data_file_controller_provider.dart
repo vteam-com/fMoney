@@ -181,7 +181,7 @@ class DataFileController extends ChangeNotifier {
     }
     switch (await showUnsavedChangesDialog(context, trackMutations.numberOfChanges())) {
       case UnsavedChangesChoice.save:
-        return onSaveToSql();
+        return onSave();
       case UnsavedChangesChoice.discard:
         return true;
       case UnsavedChangesChoice.cancel:
@@ -309,34 +309,15 @@ class DataFileController extends ChangeNotifier {
     return false;
   }
 
-  /// Exports the data as a CSV archive to a location the user picks.
+  /// Saves the pending changes into the open file, in that file's own format (.mmdb or .mmcsv).
   ///
-  /// This is an export: the current file and its pending changes are unchanged, unless the user
-  /// saved over the very archive that is currently open.
-  Future<bool> onSaveToCsv() async {
-    final String? savedPath = await _saveBytesWithDialog(
-      bytes: Uint8List.fromList(MoneyDataIO().getCsvZipAchieveListOfInt(Data())),
-      extension: SharedStrings.fileExtensionMmcsv,
-    );
-    if (savedPath == null) {
-      return false;
-    }
-    if (savedPath == currentLoadedFileName.value) {
-      MoneyDataIO().markAllSaved(Data());
-      trackMutations.reset();
-      currentLoadedFileDateTime.value = await MyFileSystems.getFileModifiedTime(savedPath);
-    }
-    return true;
-  }
-
-  /// Saves the pending changes into the open .mmdb file.
-  ///
-  /// New files, archives (.mmcsv) and copies that cannot be written back go through [onSaveAs].
+  /// New files and copies that cannot be written back (mobile, web) go through [onSaveAs], in the open
+  /// file's format (SQLite for a new file).
   /// Refuses (and suggests Save As) when the file vanished or another app changed it since it was opened.
-  Future<bool> onSaveToSql() async {
+  Future<bool> onSave() async {
     final String fileNameAndPath = currentLoadedFileName.value;
     if (!_canSaveInPlace(fileNameAndPath)) {
-      return onSaveAs();
+      return onSaveAs(_storageExtensionOf(fileNameAndPath) ?? SharedStrings.fileExtensionMmdb);
     }
 
     if (!File(fileNameAndPath).existsSync()) {
@@ -361,17 +342,19 @@ class DataFileController extends ChangeNotifier {
       return false;
     }
 
-    final bool result = await MoneyDataIO().saveToSql(
-      Data(),
-      filePath: fileNameAndPath,
-      onSaveCompleted: (bool success, String message) {
-        if (success) {
-          trackMutations.reset();
-        } else {
-          SnackBarService.displayError(autoDismiss: false, message: message);
-        }
-      },
-    );
+    final bool result = _storageExtensionOf(fileNameAndPath) == SharedStrings.fileExtensionMmcsv
+        ? await _saveArchiveInPlace(fileNameAndPath)
+        : await MoneyDataIO().saveToSql(
+            Data(),
+            filePath: fileNameAndPath,
+            onSaveCompleted: (bool success, String message) {
+              if (success) {
+                trackMutations.reset();
+              } else {
+                SnackBarService.displayError(autoDismiss: false, message: message);
+              }
+            },
+          );
     if (result) {
       currentLoadedFileDateTime.value = await MyFileSystems.getFileModifiedTime(fileNameAndPath);
       notifyListeners();
@@ -379,23 +362,31 @@ class DataFileController extends ChangeNotifier {
     return result;
   }
 
-  /// Writes all the data as a new .mmdb file at a location the user picks, which becomes the open file.
-  Future<bool> onSaveAs() async {
-    final Directory temporaryFolder = await getTemporaryDirectory();
-    final String temporaryPath = p.join(
-      temporaryFolder.path,
-      'fmoney_${DateTime.now().millisecondsSinceEpoch}${SharedStrings.fileExtensionMmdb}',
-    );
-    final String? errorMessage = await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: temporaryPath);
+  /// Rewrites the open CSV-ZIP archive at [filePath] with all the data; on success nothing is pending.
+  Future<bool> _saveArchiveInPlace(String filePath) async {
+    final String? errorMessage = await MoneyDataIO().saveToZippedCsvFile(Data(), filePath: filePath);
     if (errorMessage != null) {
       SnackBarService.displayError(autoDismiss: false, message: errorMessage);
       return false;
     }
-    final File temporaryFile = File(temporaryPath);
-    final Uint8List bytes = temporaryFile.readAsBytesSync();
-    temporaryFile.deleteSync();
+    MoneyDataIO().markAllSaved(Data());
+    trackMutations.reset();
+    return true;
+  }
 
-    final String? savedPath = await _saveBytesWithDialog(bytes: bytes, extension: SharedStrings.fileExtensionMmdb);
+  /// Writes all the data as a new file at a location the user picks, which becomes the open file.
+  ///
+  /// [fileExtension] picks the format: [SharedStrings.fileExtensionMmdb] (SQLite)
+  /// or [SharedStrings.fileExtensionMmcsv] (CSV-ZIP).
+  Future<bool> onSaveAs(String fileExtension) async {
+    final Uint8List? bytes = fileExtension == SharedStrings.fileExtensionMmcsv
+        ? Uint8List.fromList(MoneyDataIO().getCsvZipAchieveListOfInt(Data()))
+        : await _getAllDataAsSqlFileBytes();
+    if (bytes == null) {
+      return false;
+    }
+
+    final String? savedPath = await _saveBytesWithDialog(bytes: bytes, extension: fileExtension);
     if (savedPath == null) {
       // cancelled: nothing was saved, every change is still pending
       return false;
@@ -409,13 +400,37 @@ class DataFileController extends ChangeNotifier {
     return true;
   }
 
-  /// True when [filePath] is an .mmdb file on this computer that can be updated in place.
+  /// Returns all the data as the bytes of a new SQLite file, or null (error reported) if it could not be written.
+  Future<Uint8List?> _getAllDataAsSqlFileBytes() async {
+    final Directory temporaryFolder = await getTemporaryDirectory();
+    final String temporaryPath = p.join(
+      temporaryFolder.path,
+      'fmoney_${DateTime.now().millisecondsSinceEpoch}${SharedStrings.fileExtensionMmdb}',
+    );
+    final String? errorMessage = await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: temporaryPath);
+    if (errorMessage != null) {
+      SnackBarService.displayError(autoDismiss: false, message: errorMessage);
+      return null;
+    }
+    final File temporaryFile = File(temporaryPath);
+    final Uint8List bytes = temporaryFile.readAsBytesSync();
+    temporaryFile.deleteSync();
+    return bytes;
+  }
+
+  /// True when [filePath] is a .mmdb or .mmcsv file on this computer that can be updated in place.
   ///
   /// On mobile the opened file is a cache copy the OS may purge, so it is never updated in place.
   bool _canSaveInPlace(String filePath) {
-    return hasRealFilePath &&
-        !isPlatformMobile() &&
-        p.extension(filePath).toLowerCase() == SharedStrings.fileExtensionMmdb;
+    return hasRealFilePath && !isPlatformMobile() && _storageExtensionOf(filePath) != null;
+  }
+
+  /// The storage format of [filePath] as its lowercase extension (.mmdb or .mmcsv), or null for any other file.
+  static String? _storageExtensionOf(String filePath) {
+    final String extension = p.extension(filePath).toLowerCase();
+    return extension == SharedStrings.fileExtensionMmdb || extension == SharedStrings.fileExtensionMmcsv
+        ? extension
+        : null;
   }
 
   /// Lets the user pick where to save [bytes]; returns the saved file path, '' when the platform

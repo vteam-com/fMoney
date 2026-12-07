@@ -84,6 +84,8 @@ The welcome screen offers three choices:
 - **New File** creates an empty file.
 - **Open File** opens an existing file: a MyMoney.Net `.mmdb` (SQLite) file, or an fMoney `.mmcsv` file (a zip archive with one CSV file per table).
 
+Both formats are complete ways to keep your data, and you can work in either one. **Save** writes the open file in its own format, keeps the previous version as `<file>.bak`, and refuses (suggesting Save As) if another app changed the file since you opened it. **Save As SQLite...** (`.mmdb`) and **Save As CSV-ZIP...** (`.mmcsv`) write your data in the chosen format, and the new file becomes the open file.
+
 ### Mobile
 
 iOS and Android builds are not published to the app stores yet. You can [build them from source](#build-from-source).

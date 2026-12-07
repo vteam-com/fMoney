@@ -46,9 +46,9 @@ class Constants {
   static const int commandFileLocation = 2002;
   static const int commandFileNew = 2000;
   static const int commandFileOpen = 2001;
-  static const int commandFileSaveCsv = 2004;
-  static const int commandFileSaveSql = 2005;
-  static const int commandFileSaveAs = 2007;
+  static const int commandFileSaveAsCsvZip = 2004;
+  static const int commandFileSave = 2005;
+  static const int commandFileSaveAsSqlite = 2007;
   static const int commandRebalance = 1500;
   static const int commandSettings = 1100;
   static const int commandInstallPlatforms = 1300;

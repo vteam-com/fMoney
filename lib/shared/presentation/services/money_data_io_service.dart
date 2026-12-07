@@ -22,6 +22,9 @@ class MoneyDataIO {
   /// Suffix of the copy kept of a file before it is overwritten.
   static const String _backupFileSuffix = '.bak';
 
+  /// Suffix of the file a CSV-ZIP save writes before moving it over the real file.
+  static const String _temporaryFileSuffix = '.tmp';
+
   /// Loads data from file path based on file extension.
   Future<bool> loadFromPath(Data data, DataSource dateSource) async {
     try {
@@ -231,21 +234,16 @@ class MoneyDataIO {
   // --- CSV Extension Methods ---
 
   /// Loads data from zipped CSV archive file.
+  ///
+  /// Every entry's checksum is verified: a damaged archive fails to load instead of
+  /// opening with an empty table (the zip decoder otherwise returns no content for it).
   Future<void> loadFromZippedCsv(
     Data data,
     String filePathToLoad,
     Uint8List fileBytes,
   ) async {
-    // Decode the ZIP file
-    late Archive archive;
-    if (fileBytes.isNotEmpty) {
-      archive = ZipDecoder().decodeBytes(fileBytes);
-    } else {
-      final File file = File(filePathToLoad);
-      final List<int> bytes = await file.readAsBytes();
-      archive = ZipDecoder().decodeBytes(bytes);
-    }
-    loadFromArchive(data, archive);
+    final List<int> bytes = fileBytes.isNotEmpty ? fileBytes : await File(filePathToLoad).readAsBytes();
+    loadFromArchive(data, ZipDecoder().decodeBytes(bytes, verify: true));
   }
 
   /// Loads data from archive containing multiple CSV files.
@@ -269,16 +267,33 @@ class MoneyDataIO {
   }
 
   /// Extracts and returns content from a single zip archive file.
+  ///
+  /// Throws when the entry cannot be read: an unreadable table must fail the load,
+  /// not open as an empty table that the next save would write over the real one.
   String getZipSingleFileContent(ArchiveFile file) {
+    final List<int> fileBytes = file.content as List<int>;
+    // Remove UTF-8 BOM if present
+    return removeUtf8Bom(utf8.decode(fileBytes, allowMalformed: true));
+  }
+
+  /// Writes all the data as a CSV-ZIP archive at [filePath], replacing the file there.
+  ///
+  /// The previous file is kept as `<file>.bak`, and the archive is written to a temporary file first,
+  /// then moved over [filePath]: on any error the original file is untouched.
+  /// Pending changes stay pending: call [markAllSaved] once this succeeded.
+  /// Returns null on success, else the error message.
+  Future<String?> saveToZippedCsvFile(Data data, {required String filePath}) async {
+    final File temporaryFile = File('$filePath$_temporaryFileSuffix');
     try {
-      final List<int> fileBytes = file.content as List<int>;
-      String fileContent = utf8.decode(fileBytes, allowMalformed: true);
-      // Remove UTF-8 BOM if present
-      fileContent = removeUtf8Bom(fileContent);
-      return fileContent;
-    } catch (_) {
-      // logger.e(e.toString());
-      return '';
+      await temporaryFile.writeAsBytes(getCsvZipAchieveListOfInt(data), flush: true);
+      _keepBackupOf(filePath);
+      await temporaryFile.rename(filePath);
+      return null;
+    } catch (e) {
+      if (temporaryFile.existsSync()) {
+        temporaryFile.deleteSync();
+      }
+      return e.toString();
     }
   }
 

@@ -500,8 +500,8 @@ abstract class AppTranslationKeys {
   static const String sankeyUntrackedTransfers = 'sankeyUntrackedTransfers';
   static const String save = 'save';
   static const String saveAs = 'saveAs';
-  static const String saveToCsv = 'saveToCsv';
-  static const String saveToSql = 'saveToSql';
+  static const String saveAsCsvZip = 'saveAsCsvZip';
+  static const String saveAsSqlite = 'saveAsSqlite';
   static const String savingLabel = 'savingLabel';
   static const String searchForPayee = 'searchForPayee';
   static const String searchingTransferMatches = 'searchingTransferMatches';

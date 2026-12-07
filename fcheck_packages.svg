@@ -526,7 +526,7 @@
 </g>
 <g>
   <path d="M 349.0 2254.0 H 214.0 Q 208.0 2254.0 208.0 2260.0 V 6018.0 Q 208.0 6024.0 214.0 6024.0 H 529.0" class="edgeVertical"/>
-  <title>pdfrx -> pdfrx_engine v0.10.2</title>
+  <title>pdfrx -> pdfrx_engine v0.10.4</title>
 </g>
 <g>
   <path d="M 349.0 1462.0 H 211.0 Q 205.0 1462.0 205.0 1468.0 V 5314.0 Q 205.0 5320.0 211.0 5320.0 H 529.0" class="edgeVertical"/>
@@ -1957,7 +1957,7 @@
 <g class="packageMetadataPill"><title>Dart ^3.14.0</title><rect x="638.4" y="6037.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="669.0" y="6042" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.14.0</text></g>
 <g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.14.0</title><rect x="655.0" y="6021.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="669.0" y="6027.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
 <text x="537.0" y="6016.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">pdfrx_engine</text>
-<text x="801.0" y="6016.0" class="packageLabelDerivedVersion" text-anchor="end">^0.10.2</text>
+<text x="801.0" y="6016.0" class="packageLabelDerivedVersion" text-anchor="end">^0.10.4</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 535.0,6024.0 L 523.0,6017.0 Q 520.0,6017.0 520.0,6020.0 L 520.0,6028.0 Q 520.0,6031.0 523.0,6031.0 Z" fill="#3b82f6"/>

@@ -1004,7 +1004,7 @@ Future<void> testPendingChanges(WidgetTester tester) async {
   }
   // Save to SQL
   {
-    final bool result = await DataFileController.to.onSaveToSql();
+    final bool result = await DataFileController.to.onSave();
     expect(result, true);
   }
 }

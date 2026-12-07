@@ -11,6 +11,7 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/window_manager_service.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -504,7 +505,7 @@ void main() {
       await loadSample(tester);
       addAccount();
 
-      expect(await run(tester, controller.onSaveToSql), isTrue);
+      expect(await run(tester, controller.onSave), isTrue);
 
       expect(controller.trackMutations.isMutated(), isFalse);
       expect(controller.currentLoadedFileDateTime.value, File(samplePath).statSync().modified);
@@ -523,7 +524,7 @@ void main() {
       addAccount();
       File(samplePath).deleteSync();
 
-      expect(await run(tester, controller.onSaveToSql), isFalse);
+      expect(await run(tester, controller.onSave), isFalse);
 
       expect(controller.trackMutations.isMutated(), isTrue);
       expect(
@@ -540,7 +541,7 @@ void main() {
       addAccount();
       controller.currentLoadedFileDateTime.value = DateTime(2000);
 
-      expect(await run(tester, controller.onSaveToSql), isFalse);
+      expect(await run(tester, controller.onSave), isFalse);
 
       expect(controller.trackMutations.isMutated(), isTrue);
       expect(
@@ -560,7 +561,7 @@ void main() {
       final String savedPath = '${folder.path}/saved.mmdb';
       picker.saveTo = Uri.file(savedPath);
 
-      expect(await run(tester, controller.onSaveToSql), isTrue);
+      expect(await run(tester, controller.onSave), isTrue);
 
       expect(picker.suggestedName, 'mymoney.mmdb');
       expect(picker.initialDirectory, isNull);
@@ -582,7 +583,7 @@ void main() {
       await loadSample(tester);
       picker.saveTo = Uri.file('${folder.path}/copy.mmdb');
 
-      expect(await run(tester, controller.onSaveAs), isTrue);
+      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmdb)), isTrue);
 
       expect(picker.suggestedName, 'sample.mmdb');
       expect(picker.initialDirectory, folder.path);
@@ -594,7 +595,7 @@ void main() {
       useTemporaryFolder(tester, folder.path);
       addAccount();
 
-      expect(await run(tester, controller.onSaveAs), isFalse);
+      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmdb)), isFalse);
 
       expect(controller.trackMutations.isMutated(), isTrue);
       expect(controller.hasRealFilePath, isFalse);
@@ -606,7 +607,7 @@ void main() {
       addAccount();
       picker.saveTo = Uri.parse('content://documents/mymoney.mmdb');
 
-      expect(await run(tester, controller.onSaveAs), isTrue);
+      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmdb)), isTrue);
 
       expect(controller.trackMutations.isMutated(), isFalse);
       expect(controller.hasRealFilePath, isFalse);
@@ -618,47 +619,80 @@ void main() {
       addAccount();
       picker.saveError = Exception('dialog broke');
 
-      expect(await run(tester, controller.onSaveAs), isFalse);
+      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmdb)), isFalse);
 
       expect(controller.trackMutations.isMutated(), isTrue);
       expect(showsMessage('dialog broke'), isTrue);
     });
 
-    testWidgets('exporting to CSV writes an archive and keeps the changes pending', (WidgetTester tester) async {
+    testWidgets('Save As CSV-ZIP writes an archive that becomes the open file', (WidgetTester tester) async {
       await pumpApp(tester);
       await loadSample(tester);
       addAccount();
-      final String archivePath = '${folder.path}/export.mmcsv';
+      final String archivePath = '${folder.path}/archive.mmcsv';
       picker.saveTo = Uri.file(archivePath);
 
-      expect(await run(tester, controller.onSaveToCsv), isTrue);
+      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmcsv)), isTrue);
 
       expect(picker.suggestedName, 'sample.mmcsv');
-      expect(File(archivePath).lengthSync(), greaterThan(0));
-      expect(controller.trackMutations.isMutated(), isTrue);
-      expect(controller.currentLoadedFileName.value, samplePath);
-    });
-
-    testWidgets('exporting over the open archive counts as saving it', (WidgetTester tester) async {
-      await pumpApp(tester);
-      final String archivePath = '${folder.path}/archive.mmcsv';
-      addAccount();
-      controller.setCurrentFileName(archivePath);
-      picker.saveTo = Uri.file(archivePath);
-
-      expect(await run(tester, controller.onSaveToCsv), isTrue);
-
+      expect(controller.currentLoadedFileName.value, archivePath);
       expect(controller.trackMutations.isMutated(), isFalse);
       expect(controller.currentLoadedFileDateTime.value, File(archivePath).statSync().modified);
+      expect(await run(tester, () => controller.loadFile(DataSource(filePath: archivePath))), isTrue);
+      expect(Data().accounts.getByName('Added by test'), isNotNull);
     });
 
-    testWidgets('exporting to CSV does nothing when the user cancels', (WidgetTester tester) async {
+    testWidgets('Save As CSV-ZIP keeps the changes pending when the user cancels', (WidgetTester tester) async {
       await pumpApp(tester);
       addAccount();
 
-      expect(await run(tester, controller.onSaveToCsv), isFalse);
+      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmcsv)), isFalse);
 
       expect(controller.trackMutations.isMutated(), isTrue);
+      expect(controller.hasRealFilePath, isFalse);
+    });
+
+    testWidgets('saving an open archive updates it in place and keeps a backup', (WidgetTester tester) async {
+      await pumpApp(tester);
+      await loadSample(tester);
+      final String archivePath = '${folder.path}/archive.mmcsv';
+      picker.saveTo = Uri.file(archivePath);
+      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmcsv)), isTrue);
+      final List<int> firstSave = File(archivePath).readAsBytesSync();
+      picker.saveTo = null;
+      addAccount();
+
+      expect(await run(tester, controller.onSave), isTrue);
+
+      expect(picker.suggestedName, 'sample.mmcsv', reason: 'saving in place must not ask where');
+      expect(controller.trackMutations.isMutated(), isFalse);
+      expect(controller.currentLoadedFileDateTime.value, File(archivePath).statSync().modified);
+      expect(File('$archivePath.bak').readAsBytesSync(), firstSave);
+      expect(File('$archivePath.tmp').existsSync(), isFalse);
+      expect(await run(tester, () => controller.loadFile(DataSource(filePath: archivePath))), isTrue);
+      expect(Data().accounts.getByName('Added by test'), isNotNull);
+    });
+
+    testWidgets('saving an open archive refuses when another app changed it', (WidgetTester tester) async {
+      await pumpApp(tester);
+      await loadSample(tester);
+      final String archivePath = '${folder.path}/archive.mmcsv';
+      picker.saveTo = Uri.file(archivePath);
+      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmcsv)), isTrue);
+      final List<int> savedBytes = File(archivePath).readAsBytesSync();
+      addAccount();
+      controller.currentLoadedFileDateTime.value = DateTime(2000);
+
+      expect(await run(tester, controller.onSave), isFalse);
+
+      expect(controller.trackMutations.isMutated(), isTrue);
+      expect(File(archivePath).readAsBytesSync(), savedBytes);
+      expect(
+        showsMessage(
+          AppL10n.tr(AppTranslationKeys.fileChangedOnDisk, params: <String, String>{'fileName': archivePath}),
+        ),
+        isTrue,
+      );
     });
   });
 

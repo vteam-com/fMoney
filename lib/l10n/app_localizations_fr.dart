@@ -1677,10 +1677,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saveAs => 'Enregistrer sous...';
 
   @override
-  String get saveToCsv => 'Exporter en CSV...';
+  String get saveAsCsvZip => 'Enregistrer sous CSV-ZIP...';
 
   @override
-  String get saveToSql => 'Enregistrer';
+  String get saveAsSqlite => 'Enregistrer sous SQLite...';
 
   @override
   String get savingLabel => 'Épargne';

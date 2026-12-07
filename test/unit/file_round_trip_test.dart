@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -201,6 +202,41 @@ void main() {
     expect(_differences(original, file), isEmpty);
   });
 
+  test('a CSV-ZIP file saved and reopened keeps every value', () async {
+    await _load(original);
+    final String archive = '${folder.path}/saved.mmcsv';
+    expect(await MoneyDataIO().saveToZippedCsvFile(Data(), filePath: archive), isNull);
+    Data().clearExistingData();
+    await MoneyDataIO().loadFromZippedCsv(Data(), archive, Uint8List(0));
+    Data().recalculateBalances();
+    final String file = '${folder.path}/from_archive.mmdb';
+    expect(await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: file), isNull);
+    expect(_differences(original, file), isEmpty);
+  });
+
+  test('saving a CSV-ZIP into a folder that does not exist reports the error and writes nothing', () async {
+    await _load(original);
+    final String archive = '${folder.path}/no_such_folder/saved.mmcsv';
+
+    final String? error = await MoneyDataIO().saveToZippedCsvFile(Data(), filePath: archive);
+
+    expect(error, isNotNull);
+    expect(error, isNotEmpty);
+    expect(File(archive).existsSync(), isFalse);
+    expect(File('$archive.tmp').existsSync(), isFalse);
+  });
+
+  test('a damaged CSV-ZIP archive fails to load instead of opening with an empty table', () async {
+    await _load(original);
+    final Uint8List archive = Uint8List.fromList(MoneyDataIO().getCsvZipAchieveListOfInt(Data()));
+    // overwrite part of the compressed transactions table, past its file header
+    final int header = _indexOf(archive, utf8.encode('transactions.csv'));
+    archive.fillRange(header + 60, header + 260, 0xFF);
+    Data().clearExistingData();
+
+    await expectLater(MoneyDataIO().loadFromZippedCsv(Data(), '', archive), throwsFormatException);
+  });
+
   test('a deleted row stays deleted in memory after saving', () async {
     final String file = copyOfOriginal('deleted.mmdb');
     await _load(file);
@@ -283,4 +319,18 @@ void main() {
     db.close();
     expect(File('$file.bak').existsSync(), isTrue);
   });
+}
+
+/// Returns where [needle] first occurs in [haystack], or -1.
+int _indexOf(List<int> haystack, List<int> needle) {
+  for (int start = 0; start <= haystack.length - needle.length; start++) {
+    int matched = 0;
+    while (matched < needle.length && haystack[start + matched] == needle[matched]) {
+      matched++;
+    }
+    if (matched == needle.length) {
+      return start;
+    }
+  }
+  return -1;
 }

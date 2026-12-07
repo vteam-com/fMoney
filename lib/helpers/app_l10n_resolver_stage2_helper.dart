@@ -391,10 +391,10 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.save;
     case AppTranslationKeys.saveAs:
       return l10n.saveAs;
-    case AppTranslationKeys.saveToCsv:
-      return l10n.saveToCsv;
-    case AppTranslationKeys.saveToSql:
-      return l10n.saveToSql;
+    case AppTranslationKeys.saveAsCsvZip:
+      return l10n.saveAsCsvZip;
+    case AppTranslationKeys.saveAsSqlite:
+      return l10n.saveAsSqlite;
     case AppTranslationKeys.savingLabel:
       return l10n.savingLabel;
     case AppTranslationKeys.searchForPayee:
