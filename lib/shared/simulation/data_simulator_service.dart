@@ -180,11 +180,6 @@ class DataSimulator {
     return simulator_utils.getRandomAmount(maxValue);
   }
 
-  /// Returns year shifted from today by specified number of years.
-  int getShiftedYearFromNow(int numberOfYearFromToday) {
-    return simulator_utils.getShiftedYearFromNow(numberOfYearFromToday);
-  }
-
   /// Adds an investment transaction to the account.
   void _addInvestment(
     Account account,

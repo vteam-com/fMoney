@@ -61,8 +61,3 @@ DateTime getLastDayOfPreviousMonth(DateTime date) {
 double getRandomAmount(int maxValue) {
   return double.parse((Random().nextDouble() * maxValue).toStringAsFixed(currencyRoundingDecimals));
 }
-
-/// Returns a year offset from now.
-int getShiftedYearFromNow(int numberOfYearFromToday) {
-  return DateTime.now().year + numberOfYearFromToday;
-}

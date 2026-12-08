@@ -52,7 +52,8 @@
         "recalc",
         "Rowcount",
         "svgfolder",
-        "syncfusion"
+        "syncfusion",
+        "WCAG"
     ],
     // "files.exclude": {
     //     "android/": true,
