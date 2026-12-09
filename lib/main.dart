@@ -138,7 +138,7 @@ class MyApp extends StatelessWidget {
               onGenerateRoute: _onGenerateRoute,
               // Map the material_ui theme and localizations for packages that
               // still build on the SDK's deprecated material library.
-              // Remove once fl_chart, flutter_markdown, multi_split_view,
+              // Remove once fl_chart, flutter_markdown_plus, multi_split_view,
               // dotted_border and desktop_drop move to package:material_ui.
               // ignore: deprecated_member_use
               builder: (BuildContext _, Widget? child) => MaterialUiCompatibilityBridge(child: child!),
