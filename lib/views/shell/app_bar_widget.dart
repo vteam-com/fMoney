@@ -1,18 +1,14 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:money/helpers/app_l10n_service.dart';
-import 'package:money/helpers/app_logger_helper.dart';
-import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
-import 'package:money/helpers/shared_strings_helper.dart';
-import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/imports/import_wizard_view.dart';
+import 'package:money/views/shell/app_commands_helper.dart';
 import 'package:money/views/shell/app_title_widget.dart';
-import 'package:money/widgets/components/app_update_banner_widget.dart';
 import 'package:money/widgets/components/popup_menu_icon_button.dart';
 import 'package:money/widgets/components/three_part_label_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
@@ -48,33 +44,9 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
         _buildAddButton(context),
         if (!context.isWidthSmall) _buildToggleClosedAccountsButton(context, preferencesController),
         _buildToggleThemeButton(themeController),
-        _buildSettingsMenu(context),
+        _buildSettingsMenu(),
       ],
     );
-  }
-
-  /// Handles the settings menu actions: settings, install, updates and about.
-  void onAppBarAction(BuildContext context, int value) {
-    switch (value) {
-      case Constants.commandSettings:
-        Navigator.of(context).pushNamed(Constants.routeSettingsPage);
-        break;
-      case Constants.commandInstallPlatforms:
-        Navigator.of(context).pushNamed(Constants.routeInstallPlatformsPage);
-        break;
-      case Constants.commandCheckForUpdates:
-        checkForAppUpdate(fromMenu: true);
-        break;
-      case Constants.commandAbout:
-        Navigator.of(context).pushNamed(Constants.routeAboutPage);
-        break;
-      default:
-        AppLogger.warning(
-          module: 'app_bar_widget',
-          operation: 'onAppBarAction',
-          message: 'Unhandled settings menu item: $value',
-        );
-    }
   }
 
   /// Builds the always-visible Add button: one place to add transactions, by file, bank download, paste,
@@ -172,13 +144,13 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       icon: CupertinoIcons.line_horizontal_3,
       tooltip: AppL10n.tr(AppTranslationKeys.fileMenuTooltip),
       list: menuItems,
-      onSelected: _handleMenuSelection,
+      onSelected: runAppCommand,
     );
   }
 
   /// Builds the settings popup menu: the Settings page and app-level actions (install, updates, about).
   /// Preferences such as theme color and zoom live on the Settings page, not here.
-  Widget _buildSettingsMenu(BuildContext context) {
+  Widget _buildSettingsMenu() {
     final List<PopupMenuItem<int>> actionList = <PopupMenuItem<int>>[
       _buildMenuItem(
         Constants.commandSettings,
@@ -212,7 +184,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       icon: CupertinoIcons.gear,
       tooltip: AppL10n.tr(AppTranslationKeys.settings),
       list: actionList,
-      onSelected: (int value) => onAppBarAction(context, value),
+      onSelected: runAppCommand,
     );
   }
 
@@ -241,56 +213,5 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       onPressed: ThemeController.to.toggleThemeMode,
       tooltip: AppL10n.tr(AppTranslationKeys.toggleBrightness),
     );
-  }
-
-  /// Handles selections from the main file/actions popup menu.
-  void _handleMenuSelection(int index) {
-    switch (index) {
-      case Constants.commandFileNew:
-        DataFileController.to.onFileNew().then((bool created) {
-          if (created) {
-            AppRouter.pushNamedAndRemoveUntil<dynamic>(Constants.routeHomePage);
-          }
-        });
-        break;
-      case Constants.commandFileOpen:
-        DataFileController.to.onFileOpen().then((bool opened) {
-          if (opened) {
-            AppRouter.pushNamedAndRemoveUntil<dynamic>(Constants.routeHomePage);
-          }
-        });
-        break;
-      case Constants.commandFileLocation:
-        DataFileController.to.onShowFileLocation();
-        break;
-      case Constants.commandAddTransactions:
-        showImportTransactionsWizard();
-        break;
-      case Constants.commandRebalance:
-        Data().recalculateBalances();
-        break;
-      case Constants.commandFileSave:
-        DataFileController.to.onSave();
-        break;
-      case Constants.commandFileSaveAsSqlite:
-        DataFileController.to.onSaveAs(SharedStrings.fileExtensionMmdb);
-        break;
-      case Constants.commandFileSaveAsCsvZip:
-        DataFileController.to.onSaveAs(SharedStrings.fileExtensionMmcsv);
-        break;
-      case Constants.commandFileClose:
-        DataFileController.to.onFileClose().then((bool closed) {
-          if (closed) {
-            AppRouter.pushNamedAndRemoveUntil<dynamic>(Constants.routeWelcomePage);
-          }
-        });
-        break;
-      default:
-        AppLogger.warning(
-          module: 'app_bar_widget',
-          operation: '_handleMenuSelection',
-          message: 'Unhandled menu item: $index',
-        );
-    }
   }
 }

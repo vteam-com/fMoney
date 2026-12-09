@@ -164,6 +164,10 @@ class SizeForText {
   static const double large = 20;
 }
 
+/// Font features for numbers in tables, totals and dates: the system font's tabular figures, so digits line up in
+/// columns as they do in Apple's apps, with no separate monospaced font.
+const List<FontFeature> tabularFigures = <FontFeature>[FontFeature.tabularFigures()];
+
 /// The app's only icon-size scale, for icons that override the theme's size.
 class SizeForIcon {
   static const double small = 16;

@@ -6,6 +6,12 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 3; returns [key] when unknown.
 String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, String> _) {
   switch (key) {
+    case AppTranslationKeys.viewPromptDetails:
+      return l10n.viewPromptDetails;
+    case AppTranslationKeys.warning:
+      return l10n.warning;
+    case AppTranslationKeys.welcomeToFmoney:
+      return l10n.welcomeToFmoney;
     case AppTranslationKeys.welcomeToYourAiAccountant:
       return l10n.welcomeToYourAiAccountant;
     case AppTranslationKeys.whoIsGettingYourMoney:
@@ -24,6 +30,12 @@ String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, St
       return l10n.yearUnit;
     case AppTranslationKeys.zoom:
       return l10n.zoom;
+    case AppTranslationKeys.zoomActualSize:
+      return l10n.zoomActualSize;
+    case AppTranslationKeys.zoomIn:
+      return l10n.zoomIn;
+    case AppTranslationKeys.zoomOut:
+      return l10n.zoomOut;
     default:
       return key;
   }

@@ -28,7 +28,7 @@ Widget getFooterForDateRange(DateRange dateRange) {
         style: TextStyle(
           fontSize: SizeForText.tiny,
           color: getColorTheme(context).onSurfaceVariant,
-          fontFamily: 'RobotoMono',
+          fontFeatures: tabularFigures,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -59,7 +59,7 @@ Widget getFooterForAmount(
       prefix + _formatValue(amount, FieldType.amount, iso4217code: iso4217code),
       style: TextStyle(
         color: AppRouter.context!.colorTheme.colorBasedOnValue(amount),
-        fontFamily: 'RobotoMono',
+        fontFeatures: tabularFigures,
       ),
     ),
   );
@@ -77,7 +77,7 @@ Widget getFooterForNumber(
       prefix + _formatValue(value.toDouble(), fieldType),
       style: TextStyle(
         color: applyColorBasedOnValue ? AppRouter.context!.colorTheme.colorBasedOnValue(value) : null,
-        fontFamily: 'RobotoMono',
+        fontFeatures: tabularFigures,
       ),
     ),
   );
@@ -100,7 +100,7 @@ Widget getFooterForNumericRange(
         style: TextStyle(
           fontSize: SizeForText.tiny,
           color: getColorTheme(context).onSurfaceVariant,
-          fontFamily: 'RobotoMono',
+          fontFeatures: tabularFigures,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

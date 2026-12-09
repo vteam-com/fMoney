@@ -193,12 +193,6 @@ abstract class SharedStrings {
   /// Assertion message for generic field collections.
   static const String errorTypeTCannotBeDynamic = 'Type T cannot be dynamic';
 
-  /// Fixed-width font family name used in tables.
-  static const String fontRobotoMono = 'RobotoMono';
-
-  /// Proportional font family name used in tables.
-  static const String fontRobotoFlex = 'RobotoFlex';
-
   /// Footer tooltip suffix used when truncating sample content.
   static const String footerSampleTruncation = '\n...';
 

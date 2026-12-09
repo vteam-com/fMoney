@@ -31,6 +31,27 @@ abstract final class MyWindowManager {
   /// (e.g. the user cancelled the unsaved-changes prompt).
   static Future<bool> Function() confirmClose = () async => true;
 
+  /// Height of the macOS title bar strip, where the window buttons sit over the app's content.
+  static const double macOSTitleBarHeight = 28;
+
+  /// On macOS, where MainFlutterWindow.swift draws the app under a transparent title bar, reserves the title bar
+  /// strip as a top safe area: page bars extend their background under the window buttons, giving Apple's unified
+  /// title bar and toolbar, and no control lands in the strip macOS keeps for dragging the window.
+  /// Elsewhere returns [child] unchanged.
+  static Widget reserveTitleBar(BuildContext context, Widget child) {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.macOS) {
+      return child;
+    }
+    final MediaQueryData data = MediaQuery.of(context);
+    return MediaQuery(
+      data: data.copyWith(
+        padding: data.padding.copyWith(top: macOSTitleBarHeight),
+        viewPadding: data.viewPadding.copyWith(top: macOSTitleBarHeight),
+      ),
+      child: child,
+    );
+  }
+
   /// The app's native window, or null when the platform has none yet.
   static Window? get _window => WindowManager.instance.getCurrent();
 
@@ -198,7 +219,6 @@ abstract final class MyWindowManager {
       ..maximumSize = size.toNative()
       ..center()
       ..isVisibleInTaskbar = true
-      ..titleBarStyle = TitleBarStyle.normal
       ..title = SharedStrings.appWindowTitle
       ..show()
       ..focus();

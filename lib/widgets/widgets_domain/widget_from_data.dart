@@ -70,7 +70,7 @@ class WidgetFromData extends StatelessWidget {
     }
 
     final TextStyle style = TextStyle(
-      fontFamily: 'RobotoMono',
+      fontFeatures: tabularFigures,
       color: context.colorTheme.getTextColorToUse(value, amountModel.autoColor),
       fontSize: fontSize,
       fontWeight: FontWeight.w900,

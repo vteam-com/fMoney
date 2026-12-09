@@ -336,6 +336,9 @@ abstract class AppTranslationKeys {
   static const String matchingTransaction = 'matchingTransaction';
   static const String maxLabel = 'maxLabel';
   static const String memo = 'memo';
+  static const String menuFile = 'menuFile';
+  static const String menuView = 'menuView';
+  static const String menuWindow = 'menuWindow';
   static const String merge = 'merge';
   static const String mergeItems = 'mergeItems';
   static const String mergeTransactionsCount = 'mergeTransactionsCount';
@@ -619,4 +622,7 @@ abstract class AppTranslationKeys {
   static const String yearsUnit = 'yearsUnit';
   static const String yearUnit = 'yearUnit';
   static const String zoom = 'zoom';
+  static const String zoomActualSize = 'zoomActualSize';
+  static const String zoomIn = 'zoomIn';
+  static const String zoomOut = 'zoomOut';
 }

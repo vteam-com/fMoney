@@ -1149,6 +1149,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get memo => 'Nota';
 
   @override
+  String get menuFile => 'Archivo';
+
+  @override
+  String get menuView => 'Visualización';
+
+  @override
+  String get menuWindow => 'Ventana';
+
+  @override
   String get merge => 'Combinar';
 
   @override
@@ -2066,4 +2075,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get zoom => 'Zoom';
+
+  @override
+  String get zoomActualSize => 'Tamaño real';
+
+  @override
+  String get zoomIn => 'Ampliar';
+
+  @override
+  String get zoomOut => 'Reducir';
 }

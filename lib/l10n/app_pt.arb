@@ -328,6 +328,9 @@
   "@memo": {
     "description": "reviewed"
   },
+  "menuFile": "Arquivo",
+  "menuView": "Visualizar",
+  "menuWindow": "Janela",
   "merge": "Mesclar",
   "mergeItems": "Mesclar item(s)",
   "mergeTransactionsCount": "Mesclar {count} transações",
@@ -589,5 +592,8 @@
   "xlsxFileContainsNoValidData": "O arquivo XLSX não contém dados válidos.",
   "xlsxImportCancelled": "Importação XLSX cancelada.",
   "yearsUnit": "anos",
-  "yearUnit": "ano"
+  "yearUnit": "ano",
+  "zoomActualSize": "Tamanho real",
+  "zoomIn": "Ampliar",
+  "zoomOut": "Reduzir"
 }

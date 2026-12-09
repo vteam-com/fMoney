@@ -7,7 +7,6 @@ import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
-import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/widgets/pure/display_date.dart';
 import 'package:money/widgets/pure/quantity_widget.dart';
@@ -196,7 +195,7 @@ Widget buildFieldWidgetForAmount({
             ),
       textAlign: align,
       style: TextStyle(
-        fontFamily: SharedStrings.fontRobotoMono,
+        fontFeatures: tabularFigures,
         color: AppRouter.context?.colorTheme.getTextColorToUse(value as num),
       ),
     ),
@@ -216,7 +215,7 @@ Widget buildFieldWidgetForNumber({
           ? (value is double ? getAmountAsShorthandText(value) : getNumberShorthandText(value))
           : value.toString(),
       textAlign: align,
-      style: const TextStyle(fontFamily: SharedStrings.fontRobotoMono),
+      style: const TextStyle(fontFeatures: tabularFigures),
     ),
     textAlignToAlignment(align),
   );
@@ -233,7 +232,7 @@ Widget buildFieldWidgetForPercentage({double value = 0}) {
         child: Text(
           (value * _percentValueScale).toStringAsFixed(_percentDecimalPlaces),
           textAlign: TextAlign.right,
-          style: const TextStyle(fontFamily: SharedStrings.fontRobotoMono),
+          style: const TextStyle(fontFeatures: tabularFigures),
         ),
       ),
       const Opacity(
@@ -256,7 +255,7 @@ Widget buildFieldWidgetForText({
     overflow: TextOverflow.ellipsis, // Clip with ellipsis
     maxLines: 1, // Restrict to single line,
     style: TextStyle(
-      fontFamily: fixedFont ? SharedStrings.fontRobotoMono : SharedStrings.fontRobotoFlex,
+      fontFeatures: fixedFont ? tabularFigures : null,
     ),
   );
 }

@@ -65,6 +65,12 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.maxLabel;
     case AppTranslationKeys.memo:
       return l10n.memo;
+    case AppTranslationKeys.menuFile:
+      return l10n.menuFile;
+    case AppTranslationKeys.menuView:
+      return l10n.menuView;
+    case AppTranslationKeys.menuWindow:
+      return l10n.menuWindow;
     case AppTranslationKeys.merge:
       return l10n.merge;
     case AppTranslationKeys.mergeItems:
@@ -601,12 +607,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.viewLicenses;
     case AppTranslationKeys.viewMessageDetails:
       return l10n.viewMessageDetails;
-    case AppTranslationKeys.viewPromptDetails:
-      return l10n.viewPromptDetails;
-    case AppTranslationKeys.warning:
-      return l10n.warning;
-    case AppTranslationKeys.welcomeToFmoney:
-      return l10n.welcomeToFmoney;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }

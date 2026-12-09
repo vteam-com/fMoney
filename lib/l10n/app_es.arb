@@ -715,6 +715,9 @@
   "matchingTransaction": "Transacciones coincidentes encontradas",
   "maxLabel": "Máx: ",
   "memo": "Nota",
+  "menuFile": "Archivo",
+  "menuView": "Visualización",
+  "menuWindow": "Ventana",
   "merge": "Combinar",
   "mergeItems": "Combinar elemento(s)",
   "mergeTransactionsCount": "Combinar {count} transacciones",
@@ -1321,5 +1324,8 @@
   "zoom": "Zoom",
   "@zoom": {
     "description": "REVIEWED"
-  }
+  },
+  "zoomActualSize": "Tamaño real",
+  "zoomIn": "Ampliar",
+  "zoomOut": "Reducir"
 }

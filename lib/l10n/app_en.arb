@@ -959,6 +959,9 @@
   "matchingTransaction": "Found matching transactions",
   "maxLabel": "Max: ",
   "memo": "Memo",
+  "menuFile": "File",
+  "menuView": "View",
+  "menuWindow": "Window",
   "merge": "Merge",
   "mergeItems": "Merge item(s)",
   "mergeTransactionsCount": "Merge {count} transactions",
@@ -1651,5 +1654,8 @@
   "zoom": "Zoom",
   "@zoom": {
     "description": "REVIEWED"
-  }
+  },
+  "zoomActualSize": "Actual Size",
+  "zoomIn": "Zoom In",
+  "zoomOut": "Zoom Out"
 }

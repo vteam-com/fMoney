@@ -21,6 +21,7 @@ import 'package:money/views/screens/policy_screen.dart';
 import 'package:money/views/screens/settings_screen.dart';
 import 'package:money/views/screens/splash_screen.dart';
 import 'package:money/views/screens/welcome_screen.dart';
+import 'package:money/views/shell/app_menu_bar_widget.dart';
 import 'package:money/widgets/components/app_update_banner_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
@@ -119,30 +120,34 @@ class MyApp extends StatelessWidget {
         ]),
         builder: (BuildContext _, Widget? _) {
           final Widget app = _WebStartupFocusGuard(
-            child: MaterialApp(
-              navigatorKey: AppRouter.navigatorKey,
-              // The messenger MaterialApp creates is the one its pages' Scaffolds show snack bars and
-              // banners in; a ScaffoldMessenger wrapped around MaterialApp would have no Scaffold to use
-              scaffoldMessengerKey: SnackBarService.scaffoldKey,
-              debugShowCheckedModeBanner: false,
-              theme: _services.themeController.themeDataLight,
-              darkTheme: _services.themeController.themeDataDark,
-              themeMode: _services.themeController.isDarkTheme ? ThemeMode.dark : ThemeMode.light,
-              onGenerateTitle: (BuildContext context) => AppLocalizations.of(context)!.appTitle,
-              locale: Locale(_services.preferenceController.localeCode),
-              supportedLocales: AppLocalizations.supportedLocales,
-              localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-                AppLocalizations.delegate,
-                ...GlobalMaterialLocalizations.delegates,
-              ],
-              initialRoute: '/',
-              onGenerateRoute: _onGenerateRoute,
-              // Map the material_ui theme and localizations for packages that
-              // still build on the SDK's deprecated material library.
-              // Remove once fl_chart, flutter_markdown_plus, multi_split_view,
-              // dotted_border and desktop_drop move to package:material_ui.
-              // ignore: deprecated_member_use
-              builder: (BuildContext _, Widget? child) => MaterialUiCompatibilityBridge(child: child!),
+            child: AppMenuBar(
+              child: MaterialApp(
+                navigatorKey: AppRouter.navigatorKey,
+                // The messenger MaterialApp creates is the one its pages' Scaffolds show snack bars and
+                // banners in; a ScaffoldMessenger wrapped around MaterialApp would have no Scaffold to use
+                scaffoldMessengerKey: SnackBarService.scaffoldKey,
+                debugShowCheckedModeBanner: false,
+                theme: _services.themeController.themeDataLight,
+                darkTheme: _services.themeController.themeDataDark,
+                themeMode: _services.themeController.isDarkTheme ? ThemeMode.dark : ThemeMode.light,
+                onGenerateTitle: (BuildContext context) => AppLocalizations.of(context)!.appTitle,
+                locale: Locale(_services.preferenceController.localeCode),
+                supportedLocales: AppLocalizations.supportedLocales,
+                localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+                  AppLocalizations.delegate,
+                  ...GlobalMaterialLocalizations.delegates,
+                ],
+                navigatorObservers: <NavigatorObserver>[AppRouter.routeObserver],
+                initialRoute: '/',
+                onGenerateRoute: _onGenerateRoute,
+                // Map the material_ui theme and localizations for packages that
+                // still build on the SDK's deprecated material library.
+                // Remove once fl_chart, flutter_markdown_plus, multi_split_view,
+                // dotted_border and desktop_drop move to package:material_ui.
+                builder: (BuildContext context, Widget? child) =>
+                    // ignore: deprecated_member_use
+                    MaterialUiCompatibilityBridge(child: MyWindowManager.reserveTitleBar(context, child!)),
+              ),
             ),
           );
 

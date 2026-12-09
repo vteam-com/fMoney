@@ -1144,6 +1144,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get memo => 'Memo';
 
   @override
+  String get menuFile => 'Arquivo';
+
+  @override
+  String get menuView => 'Visualizar';
+
+  @override
+  String get menuWindow => 'Janela';
+
+  @override
   String get merge => 'Mesclar';
 
   @override
@@ -2058,4 +2067,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get zoom => 'Zoom';
+
+  @override
+  String get zoomActualSize => 'Tamanho real';
+
+  @override
+  String get zoomIn => 'Ampliar';
+
+  @override
+  String get zoomOut => 'Reduzir';
 }

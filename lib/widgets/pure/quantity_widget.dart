@@ -20,7 +20,7 @@ class QuantityWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextStyle style = TextStyle(
-      fontFamily: 'RobotoMono',
+      fontFeatures: tabularFigures,
       color: context.colorTheme.getTextColorToUseQuantity(quantity),
       fontWeight: FontWeight.w900,
     );
