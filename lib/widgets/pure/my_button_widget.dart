@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 
@@ -5,9 +6,9 @@ export 'package:material_ui/material_ui.dart';
 
 const double _iconOpacity = 0.5;
 
-/// The app's one text button for actions, in dialogs and on screens alike: outlined by default, filled when
-/// [isPrimary] marks the main action. Only this file builds a Material [OutlinedButton], [FilledButton] or
-/// [ElevatedButton]; tool/a11y_lint_helper.dart fails on any other.
+/// The app's one text button for actions, in dialogs and on screens alike: an Apple tinted button by default, filled
+/// when [isPrimary] marks the main action. Only this file builds a button of this kind; tool/a11y_lint_helper.dart
+/// fails on a Material [OutlinedButton], [FilledButton] or [ElevatedButton] anywhere else.
 class MyButton extends StatelessWidget {
   const MyButton({
     super.key,
@@ -30,17 +31,16 @@ class MyButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final Widget child = icon == null
         ? Text(text)
-        : IntrinsicWidth(
-            child: Row(
-              children: <Widget>[
-                Opacity(opacity: _iconOpacity, child: Icon(icon)),
-                gapSmall(),
-                Text(text),
-              ],
-            ),
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Opacity(opacity: _iconOpacity, child: Icon(icon)),
+              gapSmall(),
+              Flexible(child: Text(text)),
+            ],
           );
     return isPrimary
-        ? FilledButton(onPressed: onPressed, child: child)
-        : OutlinedButton(onPressed: onPressed, child: child);
+        ? CupertinoButton.filled(sizeStyle: CupertinoButtonSize.medium, onPressed: onPressed, child: child)
+        : CupertinoButton.tinted(sizeStyle: CupertinoButtonSize.medium, onPressed: onPressed, child: child);
   }
 }

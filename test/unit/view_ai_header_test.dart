@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/views/home/ai/ai_header_widget.dart';
@@ -184,7 +185,7 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(Icons.delete_sweep_outlined), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.trash_slash), findsOneWidget);
     });
 
     testWidgets('opens model selector popup when tapped', (WidgetTester tester) async {
@@ -201,7 +202,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(Icons.arrow_drop_down));
+      await tester.tap(find.byIcon(CupertinoIcons.chevron_down));
       await tester.pumpAndSettle();
 
       // Should show popup menu items
@@ -223,7 +224,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(Icons.arrow_drop_down));
+      await tester.tap(find.byIcon(CupertinoIcons.chevron_down));
       await tester.pumpAndSettle();
 
       // Find the popup menu item containing the selected model
@@ -234,7 +235,7 @@ void main() {
 
       // Should contain check icon
       expect(
-        find.descendant(of: selectedItem, matching: find.byIcon(Icons.check)),
+        find.descendant(of: selectedItem, matching: find.byIcon(CupertinoIcons.checkmark)),
         findsOneWidget,
       );
     });
@@ -256,7 +257,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(Icons.arrow_drop_down));
+      await tester.tap(find.byIcon(CupertinoIcons.chevron_down));
       await tester.pumpAndSettle();
 
       // Tap on the second model
@@ -281,7 +282,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(Icons.arrow_drop_down));
+      await tester.tap(find.byIcon(CupertinoIcons.chevron_down));
       await tester.pumpAndSettle();
 
       // Should display model sizes (2.0 GB and 1.0 GB as formatted)

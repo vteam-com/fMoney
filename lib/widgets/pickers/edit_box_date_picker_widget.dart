@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -83,7 +84,7 @@ class _PickerEditBoxDateState extends State<PickerEditBoxDate> {
               widget.onChanged(_textController.text);
             }
           },
-          icon: Icons.edit_calendar,
+          icon: CupertinoIcons.calendar_badge_plus,
           tooltip: AppL10n.tr(AppTranslationKeys.selectDate),
         ),
       ],

@@ -53,7 +53,13 @@ class MyAlertDialog extends StatelessWidget {
               if (title.isNotEmpty || icon != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(SizeForPadding.huge, SizeForPadding.huge, SizeForPadding.huge, 0),
-                  child: icon != null ? Icon(icon) : Text(title, style: Theme.of(context).textTheme.headlineSmall),
+                  child: icon != null
+                      ? Icon(icon)
+                      : Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                        ),
                 ),
               Flexible(
                 child: Padding(

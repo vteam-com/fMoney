@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
@@ -12,7 +13,8 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
 }
 
 /// Returns the text currently shown in the picker's edit box.
-String _shownText(WidgetTester tester) => tester.widget<TextField>(find.byType(TextField)).controller!.text;
+String _shownText(WidgetTester tester) =>
+    tester.widget<CupertinoTextField>(find.byType(CupertinoTextField)).controller!.text;
 
 void main() {
   group('pickerEnum', () {
@@ -43,11 +45,11 @@ void main() {
         ),
       );
 
-      await tester.enterText(find.byType(TextField), 'SE');
+      await tester.enterText(find.byType(CupertinoTextField), 'SE');
       expect(tester.takeException(), isNull);
       expect(selected, isEmpty);
 
-      await tester.enterText(find.byType(TextField), 'SELL');
+      await tester.enterText(find.byType(CupertinoTextField), 'SELL');
       expect(selected, <InvestmentType>[InvestmentType.sell]);
     });
 
@@ -94,7 +96,7 @@ void main() {
     testWidgets('account type', (WidgetTester tester) async {
       final List<AccountType> selected = <AccountType>[];
       await _pump(tester, pickerAccountType(itemSelected: AccountType.checking, onSelected: selected.add));
-      await tester.enterText(find.byType(TextField), 'Che');
+      await tester.enterText(find.byType(CupertinoTextField), 'Che');
       expect(tester.takeException(), isNull);
       expect(selected, isEmpty);
     });
@@ -102,16 +104,16 @@ void main() {
     testWidgets('category type', (WidgetTester tester) async {
       final List<CategoryType> selected = <CategoryType>[];
       await _pump(tester, pickerCategoryType(itemSelected: CategoryType.income, onSelected: selected.add));
-      await tester.enterText(find.byType(TextField), 'Inc');
+      await tester.enterText(find.byType(CupertinoTextField), 'Inc');
       expect(selected, isEmpty);
-      await tester.enterText(find.byType(TextField), 'Expense');
+      await tester.enterText(find.byType(CupertinoTextField), 'Expense');
       expect(selected, <CategoryType>[CategoryType.expense]);
     });
 
     testWidgets('security type', (WidgetTester tester) async {
       final List<SecurityType?> selected = <SecurityType?>[];
       await _pump(tester, pickerSecurityType(itemSelected: SecurityType.equity, onSelected: selected.add));
-      await tester.enterText(find.byType(TextField), 'eq');
+      await tester.enterText(find.byType(CupertinoTextField), 'eq');
       expect(tester.takeException(), isNull);
       expect(selected, isEmpty);
     });

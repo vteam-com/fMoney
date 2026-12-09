@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
-/// Represents switch form field.
+/// A form field showing an Apple [CupertinoSwitch].
 class SwitchFormField extends FormField<bool> {
   SwitchFormField({
     required String title,
@@ -11,7 +11,7 @@ class SwitchFormField extends FormField<bool> {
   }) : super(
          key: UniqueKey(),
          builder: (FormFieldState<bool> state) {
-           return Switch(
+           return CupertinoSwitch(
              value: state.value!,
              onChanged: (bool value) {
                state.didChange(value);

@@ -5,7 +5,6 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/presentation/helpers/mru_dropdown_widget.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
-import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 
@@ -26,7 +25,7 @@ class WelcomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return myScaffold(
       context,
-      AppBar(title: TextTitle(AppL10n.tr(AppTranslationKeys.welcomeToFmoney)), centerTitle: true),
+      myNavigationBar(context, AppL10n.tr(AppTranslationKeys.welcomeToFmoney)),
       _buildWelcomeContent(context),
     );
   }

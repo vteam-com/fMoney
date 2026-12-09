@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
@@ -14,7 +15,6 @@ Future<List<int>> _pumpSelector(
   WidgetTester tester, {
   required Axis direction,
   int selectedId = 0,
-  bool? showSelectedIcon,
   Size size = const Size(800, 600),
 }) async {
   tester.view.physicalSize = size;
@@ -31,7 +31,6 @@ Future<List<int>> _pumpSelector(
             selectedId: selectedId,
             onSelectionChanged: selections.add,
             direction: direction,
-            showSelectedIcon: showSelectedIcon,
           ),
         ),
       ),
@@ -53,29 +52,24 @@ Color? _foreground(WidgetTester tester, Finder label) {
 }
 
 void main() {
-  testWidgets('horizontal: a segmented button that reports the newly selected segment', (WidgetTester tester) async {
+  testWidgets('horizontal: a sliding segmented control that reports the newly selected segment', (
+    WidgetTester tester,
+  ) async {
     final List<int> selections = await _pumpSelector(tester, direction: Axis.horizontal);
 
-    final SegmentedButton<int> button = tester.widget<SegmentedButton<int>>(find.byType(SegmentedButton<int>));
-    expect(button.selected, <int>{0});
-    expect(button.showSelectedIcon, isFalse, reason: 'the check mark is only shown on wide screens');
+    final CupertinoSlidingSegmentedControl<int> control = tester.widget<CupertinoSlidingSegmentedControl<int>>(
+      find.byType(CupertinoSlidingSegmentedControl<int>),
+    );
+    expect(control.groupValue, 0);
 
     await tester.tap(find.text('Chart'));
     expect(selections, <int>[1]);
   });
 
-  testWidgets('horizontal: wide screens show the check mark unless told otherwise', (WidgetTester tester) async {
-    await _pumpSelector(tester, direction: Axis.horizontal, size: const Size(1600, 800));
-    expect(tester.widget<SegmentedButton<int>>(find.byType(SegmentedButton<int>)).showSelectedIcon, isTrue);
-
-    await _pumpSelector(tester, direction: Axis.horizontal, size: const Size(1600, 800), showSelectedIcon: false);
-    expect(tester.widget<SegmentedButton<int>>(find.byType(SegmentedButton<int>)).showSelectedIcon, isFalse);
-  });
-
   testWidgets('vertical: one button per segment, the selected one highlighted', (WidgetTester tester) async {
     final List<int> selections = await _pumpSelector(tester, direction: Axis.vertical, selectedId: 1);
 
-    expect(find.byType(SegmentedButton<int>), findsNothing);
+    expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsNothing);
     expect(find.byType(TextButton), findsNWidgets(3));
     // icon and label together, label only, icon only
     expect(find.byIcon(Icons.list), findsOneWidget);
@@ -92,5 +86,32 @@ void main() {
     await tester.tap(find.byIcon(Icons.table_chart));
     await tester.tap(find.text('List'));
     expect(selections, <int>[2, 0]);
+  });
+
+  testWidgets('a single segment shows as is and keeps its taps from what lies behind', (WidgetTester tester) async {
+    final List<int> selections = <int>[];
+    int taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: GestureDetector(
+            onTap: () => taps++,
+            child: Builder(
+              builder: (BuildContext context) => mySegmentSelector(
+                context: context,
+                segments: const <ButtonSegment<int>>[ButtonSegment<int>(value: 7, label: Text('Details'))],
+                selectedId: 7,
+                onSelectionChanged: selections.add,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsNothing);
+    await tester.tap(find.text('Details'));
+    expect(selections, <int>[7]);
+    expect(taps, 0);
   });
 }

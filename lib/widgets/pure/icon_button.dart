@@ -1,10 +1,12 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 
-/// The app's one icon-only button, so every icon button looks and behaves alike. Only this file builds a Material
-/// [IconButton]; tool/a11y_lint_helper.dart fails on any other.
+/// The app's one icon-only button, so every icon button looks and behaves alike: an Apple plain [CupertinoButton]
+/// under a [Tooltip] (Cupertino has none). tool/a11y_lint_helper.dart fails on a Material [IconButton] anywhere.
 ///
 /// [tooltip] is required: it is the label screen readers announce. [compact] trims the padding and the minimum
 /// touch size, for buttons inside a list row or a dense footer.
@@ -43,23 +45,55 @@ class MyIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color? hover = hoverColor;
-    return IconButton(
-      icon: Icon(icon),
-      iconSize: size ?? (compact ? SizeForIcon.medium : null),
-      color: color,
-      padding: compact ? const EdgeInsets.all(SizeForPadding.small) : null,
-      constraints: compact ? const BoxConstraints() : null,
-      style: ButtonStyle(
-        tapTargetSize: compact ? MaterialTapTargetSize.shrinkWrap : null,
-        foregroundColor: hover == null
-            ? null
-            : WidgetStateProperty.resolveWith(
-                (Set<WidgetState> states) => states.contains(WidgetState.hovered) ? hover : color,
-              ),
+    final double padding = compact ? SizeForPadding.small : SizeForPadding.normal;
+    return Tooltip(
+      message: tooltip,
+      child: _HoverTint(
+        color: color,
+        hoverColor: hoverColor,
+        builder: (Color? tint) => CupertinoButton(
+          padding: EdgeInsets.all(padding),
+          minimumSize: Size.zero,
+          foregroundColor: tint,
+          onPressed: onPressed,
+          child: Icon(icon, size: size ?? (compact ? SizeForIcon.medium : null), semanticLabel: tooltip),
+        ),
       ),
-      tooltip: tooltip,
-      onPressed: onPressed,
+    );
+  }
+}
+
+/// Swaps [color] for [hoverColor] while the pointer is over the child; CupertinoButton has no hover color.
+class _HoverTint extends StatefulWidget {
+  const _HoverTint({required this.color, required this.hoverColor, required this.builder});
+
+  /// Builds the child with the tint to use now.
+  final Widget Function(Color? tint) builder;
+
+  /// Tint at rest; null uses the theme's.
+  final Color? color;
+
+  /// Tint under the pointer; null keeps [color].
+  final Color? hoverColor;
+
+  @override
+  State<_HoverTint> createState() => _HoverTintState();
+}
+
+/// Tracks whether the pointer is over a [_HoverTint].
+class _HoverTintState extends State<_HoverTint> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget child = widget.builder(_isHovered ? widget.hoverColor ?? widget.color : widget.color);
+    if (widget.hoverColor == null) {
+      return child;
+    }
+    return MouseRegion(
+      onEnter: (PointerEnterEvent _) => setState(() => _isHovered = true),
+      onExit: (PointerExitEvent _) => setState(() => _isHovered = false),
+      child: child,
     );
   }
 }
@@ -68,7 +102,7 @@ class MyIconButton extends StatelessWidget {
 /// the user sees it worked; [tooltip] defaults to "Copy list to clipboard"; [compact] as in [MyIconButton].
 Widget buildCopyButton(VoidCallback onCopy, {Key? key, String? tooltip, bool compact = false}) => MyIconButton(
   key: key,
-  icon: Icons.copy_all,
+  icon: CupertinoIcons.doc_on_doc,
   tooltip: tooltip ?? AppL10n.tr(AppTranslationKeys.copyListToClipboard),
   onPressed: onCopy,
   compact: compact,

@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:money/data/models/enable_banking_settings_model.dart';
@@ -65,7 +66,7 @@ Future<bool> showEnableBankingSettingsDialog(BuildContext context, EnableBanking
                 gapLarge(),
                 _labeledInput(AppTranslationKeys.enableBankingApplicationId, applicationId),
                 MyButton(
-                  icon: privateKeyPem.isEmpty ? Icons.key_off : Icons.key,
+                  icon: privateKeyPem.isEmpty ? CupertinoIcons.lock_open : CupertinoIcons.lock,
                   text: AppL10n.tr(
                     privateKeyPem.isEmpty
                         ? AppTranslationKeys.enableBankingChoosePrivateKey

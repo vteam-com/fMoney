@@ -105,7 +105,7 @@ void main() {
     );
     expect(
       (surface.shape! as OutlinedBorder).side,
-      BorderSide(color: Theme.of(context).colorScheme.primary, width: floatingSurfaceBorderWidth),
+      BorderSide(color: Theme.of(context).colorScheme.outline, width: floatingSurfaceBorderWidth),
     );
   });
 
@@ -131,7 +131,7 @@ void main() {
     final BuildContext context = tester.element(find.byType(MyDropdown<String>));
     expect(
       (Theme.of(context).popupMenuTheme.shape! as OutlinedBorder).side.color,
-      Theme.of(context).colorScheme.primary,
+      Theme.of(context).colorScheme.outline,
     );
     await tester.tap(find.widgetWithText(PopupMenuItem<String>, 'Banana'));
     await tester.pumpAndSettle();

@@ -1,5 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/helpers/alias_type_helper.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -96,7 +96,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('key_alias_pattern')), 'ATT*BILL');
     await tester.enterText(
-      find.descendant(of: find.byKey(const Key('key_pick_alias_payee')), matching: find.byType(TextField)),
+      find.descendant(of: find.byKey(const Key('key_pick_alias_payee')), matching: find.byType(CupertinoTextField)),
       'AT&T',
     );
     await tester.pump();

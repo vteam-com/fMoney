@@ -1,5 +1,5 @@
 // ignore: fcheck_one_class_per_file
-import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 const String settingKeyCashflowView = 'keyCashflowView';
 const String settingKeyBudgetViewAsIncomes = 'keyBudgetViewAsIncomes';
@@ -225,31 +225,31 @@ extension ViewExtension on ViewId {
   IconData getIconData() {
     switch (this) {
       case ViewId.viewCashFlow:
-        return Icons.query_stats_outlined;
+        return CupertinoIcons.chart_bar_square;
       case ViewId.viewAccounts:
-        return Icons.account_balance_outlined;
+        return CupertinoIcons.creditcard;
       case ViewId.viewCategories:
-        return Icons.category_outlined;
+        return CupertinoIcons.square_grid_2x2;
       case ViewId.viewPayees:
-        return Icons.groups_3_outlined;
+        return CupertinoIcons.person_3;
       case ViewId.viewAliases:
-        return Icons.how_to_reg_outlined;
+        return CupertinoIcons.person_crop_circle_badge_checkmark;
       case ViewId.viewTransactions:
-        return Icons.receipt_long_outlined;
+        return CupertinoIcons.doc_plaintext;
       case ViewId.viewTransfers:
-        return Icons.swap_horiz_outlined;
+        return CupertinoIcons.arrow_right_arrow_left;
       case ViewId.viewInvestments:
-        return Icons.stacked_line_chart_outlined;
+        return CupertinoIcons.graph_square;
       case ViewId.viewStocks:
-        return Icons.candlestick_chart_outlined;
+        return CupertinoIcons.chart_bar_alt_fill;
       case ViewId.viewRentals:
-        return Icons.location_city_outlined;
+        return CupertinoIcons.building_2_fill;
       case ViewId.viewEvents:
-        return Icons.event_outlined;
+        return CupertinoIcons.calendar;
       case ViewId.viewPolicy:
-        return Icons.policy_outlined;
+        return CupertinoIcons.shield;
       case ViewId.viewAI:
-        return Icons.smart_toy_outlined;
+        return CupertinoIcons.sparkles;
     }
   }
 

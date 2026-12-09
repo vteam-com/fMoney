@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -128,12 +129,12 @@ Widget buildSortIconNameWidget(SortIndicator sortIndicator) {
         alignment: Alignment.center,
         transform: Matrix4.rotationX(pi), // Rotate 180 degrees on both X and Y axes
         child: const Icon(
-          Icons.sort,
+          CupertinoIcons.sort_down,
           size: SizeForIcon.medium,
         ), // Rotate 180 degrees for descending
       );
     case SortIndicator.sortDescending:
-      return const Icon(Icons.sort, size: SizeForIcon.medium);
+      return const Icon(CupertinoIcons.sort_down, size: SizeForIcon.medium);
     case SortIndicator.none:
       return const SizedBox();
   }
@@ -142,7 +143,7 @@ Widget buildSortIconNameWidget(SortIndicator sortIndicator) {
 /// Builds the filter icon adorner when filtering is active.
 Widget _buildAdornerFoFilter(bool filterOn) {
   if (filterOn) {
-    return const Icon(Icons.filter_alt_outlined, size: SizeForIcon.medium);
+    return const Icon(CupertinoIcons.line_horizontal_3_decrease, size: SizeForIcon.medium);
   }
   return const SizedBox();
 }

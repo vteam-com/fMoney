@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
@@ -44,8 +45,8 @@ void main() {
     expect(find.text('Never'), findsOneWidget);
     expect(find.text('Start'), findsNothing);
 
-    final Finder dateInput = find.byType(TextFormField).first;
-    final Finder balanceInput = find.byType(TextFormField).last;
+    final Finder dateInput = find.byType(CupertinoTextField).first;
+    final Finder balanceInput = find.byType(CupertinoTextField).last;
     await tester.enterText(balanceInput, '1,234.50');
     await tester.pump();
     expect(find.text('Start'), findsOneWidget);

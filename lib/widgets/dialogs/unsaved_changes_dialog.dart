@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
@@ -29,7 +30,7 @@ Future<UnsavedChangesChoice> showUnsavedChangesDialog(BuildContext context, int 
           ),
           MyButton(
             text: AppL10n.tr(AppTranslationKeys.save),
-            icon: Icons.save,
+            icon: CupertinoIcons.floppy_disk,
             onPressed: () => close(UnsavedChangesChoice.save),
             isPrimary: true,
           ),

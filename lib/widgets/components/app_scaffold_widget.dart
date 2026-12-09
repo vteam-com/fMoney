@@ -1,5 +1,6 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/color_helper.dart';
-import 'package:money/widgets/components/text_title_widget.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
 // Exports
@@ -23,7 +24,28 @@ Widget myScaffold(
   );
 }
 
-/// Builds a drill-in page (Settings, About, Install app, Policy): a back-button app bar titled [title], over [body]
+/// Builds the app's page title bar: an Apple [CupertinoNavigationBar] titled [title], opaque on the page surface
+/// with a hairline under it, and a back button whenever the page can be popped.
+PreferredSizeWidget myNavigationBar(BuildContext context, String title) {
+  final ColorScheme colors = getColorTheme(context);
+  final bool canPop = ModalRoute.of(context)?.canPop ?? false;
+  return CupertinoNavigationBar(
+    // An explicit back button: the bar's implied chevron reads its glyph by code point only, so release builds
+    // tree-shake it out of the icon font and it draws nothing.
+    leading: canPop
+        ? MyIconButton(
+            icon: CupertinoIcons.back,
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            onPressed: () => Navigator.of(context).maybePop(),
+          )
+        : null,
+    middle: Text(title),
+    backgroundColor: colors.surface,
+    border: Border(bottom: BorderSide(color: colors.outlineVariant, width: 0)),
+  );
+}
+
+/// Builds a drill-in page (Settings, About, Install app, Policy): a back-chevron navigation bar titled [title], over [body]
 /// centered and capped at [maxWidth], from the top. [body] brings its own scrolling.
 Widget myDrillInScaffold(
   BuildContext context, {
@@ -33,11 +55,7 @@ Widget myDrillInScaffold(
 }) {
   return myScaffold(
     context,
-    AppBar(
-      title: TextTitle(title),
-      centerTitle: true,
-      backgroundColor: getColorTheme(context).secondaryContainer,
-    ),
+    myNavigationBar(context, title),
     Align(
       alignment: Alignment.topCenter,
       // A fixed width, narrowed by the screen when smaller, so every card on the page lines up.

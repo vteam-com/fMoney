@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/models/field_filter_model.dart';
 import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -42,7 +43,7 @@ Widget buildCenterMessageForEmptyListDueToFiltersUi({
     selectableHint: true,
     child: MyButton(
       text: AppL10n.tr(AppTranslationKeys.clearFilters),
-      icon: Icons.filter_alt_off_outlined,
+      icon: CupertinoIcons.line_horizontal_3_decrease_circle,
       onPressed: onClearFilters,
     ),
   );

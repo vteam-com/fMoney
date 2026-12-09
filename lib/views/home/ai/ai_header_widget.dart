@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -92,7 +93,7 @@ class ViewAiHeader extends StatelessWidget {
                             ),
                             if (isSelected)
                               Icon(
-                                Icons.check,
+                                CupertinoIcons.checkmark,
                                 size: SizeForIcon.small,
                                 color: Theme.of(context).colorScheme.primary,
                               ),
@@ -132,7 +133,7 @@ class ViewAiHeader extends StatelessWidget {
                         ),
                       ),
                       Icon(
-                        Icons.arrow_drop_down,
+                        CupertinoIcons.chevron_down,
                         color: Theme.of(context).colorScheme.primary,
                         size: SizeForIcon.small,
                       ),
@@ -147,7 +148,7 @@ class ViewAiHeader extends StatelessWidget {
               MyIconButton(
                 onPressed: onClearChat,
                 tooltip: AppL10n.tr(AppTranslationKeys.clearConversation),
-                icon: Icons.delete_sweep_outlined,
+                icon: CupertinoIcons.trash_slash,
               ),
               if (questionCount > 0 || contextTokensCount > 0)
                 Text(

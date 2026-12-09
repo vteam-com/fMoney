@@ -1,4 +1,5 @@
 // ignore: fcheck_dead_code
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -11,17 +12,91 @@ import 'package:money/widgets/state/preferences_controller.dart';
 
 /// Represents themes.
 class _Themes {
-  /// Available primary seed colors for the application theme.
+  /// Available primary seed colors for the application theme: Apple's system palette.
   static final List<Color> themeAsColors = <Color>[
-    Colors.deepPurple,
-    Colors.blue,
-    Colors.teal,
-    Colors.green,
-    Colors.yellow,
-    Colors.orange,
-    Colors.pink,
+    CupertinoColors.systemPurple.color,
+    CupertinoColors.systemBlue.color,
+    CupertinoColors.systemTeal.color,
+    CupertinoColors.systemGreen.color,
+    CupertinoColors.systemYellow.color,
+    CupertinoColors.systemOrange.color,
+    CupertinoColors.systemPink.color,
   ];
 }
+
+/// Apple's neutral surface colors, one per Material surface role they fill.
+class _AppleSurfaces {
+  const _AppleSurfaces({
+    required this.surface,
+    required this.lowest,
+    required this.low,
+    required this.container,
+    required this.high,
+    required this.highest,
+  });
+
+  /// Fills surfaceContainer: the grouped page background.
+  final Color container;
+
+  /// Fills surfaceContainerHigh: dialogs and text field fills.
+  final Color high;
+
+  /// Fills surfaceContainerHighest: the most raised controls.
+  final Color highest;
+
+  /// Fills surfaceContainerLow.
+  final Color low;
+
+  /// Fills surfaceContainerLowest.
+  final Color lowest;
+
+  /// Fills surface: cards, bars and menus.
+  final Color surface;
+}
+
+/// Apple's light-mode surfaces: systemBackground and the systemGray ramp.
+const _AppleSurfaces _appleSurfacesLight = _AppleSurfaces(
+  surface: Color(0xFFFFFFFF),
+  lowest: Color(0xFFFFFFFF),
+  low: Color(0xFFF9F9FB),
+  container: Color(0xFFF2F2F7),
+  high: Color(0xFFEBEBF0),
+  highest: Color(0xFFE5E5EA),
+);
+
+/// Apple's dark-mode surfaces: systemBackground and the secondary and tertiary grouped backgrounds.
+const _AppleSurfaces _appleSurfacesDark = _AppleSurfaces(
+  surface: Color(0xFF1C1C1E),
+  lowest: Color(0xFF000000),
+  low: Color(0xFF1C1C1E),
+  container: Color(0xFF242426),
+  high: Color(0xFF2C2C2E),
+  highest: Color(0xFF3A3A3C),
+);
+
+/// Height of a slider's track.
+const double _sliderTrackHeight = 4;
+
+/// Radius of a slider's knob.
+const double _sliderThumbRadius = 10;
+
+/// Shadow depth under a slider's knob.
+const double _sliderThumbElevation = 2;
+
+/// Width of the focus ring drawn around a focused text field.
+const double _focusBorderWidth = 2;
+
+/// Apple's secondary label color, opaque so it holds 4.5:1 on every surface above.
+const Color _appleSecondaryLabelLight = Color(0xFF48484A);
+
+/// Apple's secondary label color in dark mode, opaque.
+const Color _appleSecondaryLabelDark = Color(0xFFC7C7CC);
+
+/// Apple's control and card corner radius.
+const double _appleRadius = 10;
+
+/// Apple's alert and sheet corner radius.
+const double _appleFloatingRadius = 14;
 
 const int _defaultThemeIndex = 0;
 const double _fontScaleStep = 0.10;
@@ -32,7 +107,7 @@ const int _fontScaleMaxPercent = 400;
 const double _appWindowHeight = 900.0;
 
 /// Width of the border the theme draws around every floating surface: dialogs, popup menus, date pickers, bottom sheets.
-const double floatingSurfaceBorderWidth = 2;
+const double floatingSurfaceBorderWidth = 1;
 
 /// Controller for managing app theme settings including:
 /// - Light/dark mode switching
@@ -139,37 +214,147 @@ class ThemeController extends ChangeNotifier {
     }
   }
 
-  /// Builds a [ThemeData] from brightness and custom money color roles.
+  /// Builds a [ThemeData] from brightness and custom money color roles, styled after Apple's Human Interface
+  /// Guidelines: the system palette, neutral grouped surfaces, flat bars, hairline separators and Cupertino motion.
   ThemeData _buildThemeData({
     required Brightness brightness,
     required MoneyThemeData moneyThemeData,
   }) {
     _ensureValidColorSelection();
-    final ColorScheme colorScheme = ColorScheme.fromSeed(
-      seedColor: _Themes.themeAsColors[colorSelected],
-      brightness: brightness,
-    );
-    // Every surface that floats over the page gets the same border, so it stands out from what is behind it
-    // in both brightnesses (a dark dialog over its dimmed backdrop is otherwise below 3:1).
-    final BorderSide floatingBorder = BorderSide(color: colorScheme.primary, width: floatingSurfaceBorderWidth);
+    final bool isDark = brightness == Brightness.dark;
+    final _AppleSurfaces surfaces = isDark ? _appleSurfacesDark : _appleSurfacesLight;
+    final ColorScheme colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: _Themes.themeAsColors[colorSelected],
+          brightness: brightness,
+        ).copyWith(
+          surface: surfaces.surface,
+          surfaceContainerLowest: surfaces.lowest,
+          surfaceContainerLow: surfaces.low,
+          surfaceContainer: surfaces.container,
+          surfaceContainerHigh: surfaces.high,
+          surfaceContainerHighest: surfaces.highest,
+          onSurface: isDark ? CupertinoColors.white : CupertinoColors.black,
+          onSurfaceVariant: isDark ? _appleSecondaryLabelDark : _appleSecondaryLabelLight,
+          surfaceTint: CupertinoColors.transparent,
+        );
+    // Every surface that floats over the page gets the same hairline border, so it stands out from what is
+    // behind it in both brightnesses (a dark dialog over its dimmed backdrop is otherwise below 3:1).
+    final BorderSide floatingBorder = BorderSide(color: colorScheme.outline, width: floatingSurfaceBorderWidth);
     final RoundedRectangleBorder floatingShape = RoundedRectangleBorder(
-      borderRadius: const BorderRadius.all(Radius.circular(SizeForRadius.normal)),
+      borderRadius: const BorderRadius.all(Radius.circular(_appleFloatingRadius)),
       side: floatingBorder,
+    );
+    const RoundedRectangleBorder controlShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(SizeForRadius.normal)),
+    );
+    const OutlineInputBorder noBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(SizeForRadius.normal)),
+      borderSide: BorderSide.none,
+    );
+    const PageTransitionsTheme cupertinoTransitions = PageTransitionsTheme(
+      builders: <TargetPlatform, PageTransitionsBuilder>{
+        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+      },
     );
     return ThemeData(
       colorScheme: colorScheme,
-      cardTheme: const CardThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(SizeForRadius.normal))),
+      // Apple's San Francisco type ramp (falls back to the platform font where SF is absent).
+      typography: Typography.material2021(platform: TargetPlatform.iOS),
+      scaffoldBackgroundColor: colorScheme.surfaceContainer,
+      canvasColor: colorScheme.surface,
+      splashFactory: NoSplash.splashFactory,
+      pageTransitionsTheme: cupertinoTransitions,
+      cupertinoOverrideTheme: NoDefaultCupertinoThemeData(
+        brightness: brightness,
+        primaryColor: colorScheme.primary,
+        scaffoldBackgroundColor: colorScheme.surfaceContainer,
+        barBackgroundColor: colorScheme.surface,
       ),
-      dialogTheme: DialogThemeData(shape: floatingShape),
-      popupMenuTheme: PopupMenuThemeData(shape: floatingShape),
-      datePickerTheme: DatePickerThemeData(shape: floatingShape),
+      appBarTheme: AppBarTheme(
+        centerTitle: true,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        backgroundColor: colorScheme.surface,
+        foregroundColor: colorScheme.onSurface,
+        shape: Border(bottom: BorderSide(color: colorScheme.outlineVariant, width: 0)),
+      ),
+      cardTheme: CardThemeData(
+        elevation: 0,
+        color: colorScheme.surface,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(_appleRadius))),
+      ),
+      dividerTheme: DividerThemeData(color: colorScheme.outlineVariant, thickness: 0, space: 1),
+      inputDecorationTheme: InputDecorationThemeData(
+        filled: true,
+        fillColor: colorScheme.surfaceContainerHigh,
+        border: noBorder,
+        enabledBorder: noBorder,
+        focusedBorder: OutlineInputBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(SizeForRadius.normal)),
+          borderSide: BorderSide(color: colorScheme.primary, width: _focusBorderWidth),
+        ),
+      ),
+      filledButtonTheme: const FilledButtonThemeData(
+        style: ButtonStyle(shape: WidgetStatePropertyAll<OutlinedBorder>(controlShape)),
+      ),
+      outlinedButtonTheme: const OutlinedButtonThemeData(
+        style: ButtonStyle(shape: WidgetStatePropertyAll<OutlinedBorder>(controlShape)),
+      ),
+      textButtonTheme: const TextButtonThemeData(
+        style: ButtonStyle(shape: WidgetStatePropertyAll<OutlinedBorder>(controlShape)),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(_appleRadius))),
+      ),
+      dialogTheme: DialogThemeData(
+        shape: floatingShape,
+        elevation: 0,
+        backgroundColor: colorScheme.surfaceContainerHigh,
+      ),
+      popupMenuTheme: PopupMenuThemeData(shape: floatingShape, elevation: 0, color: colorScheme.surfaceContainer),
+      datePickerTheme: DatePickerThemeData(shape: floatingShape, elevation: 0),
       bottomSheetTheme: BottomSheetThemeData(
         shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(SizeForRadius.normal)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(_appleFloatingRadius)),
           side: floatingBorder,
         ),
+        elevation: 0,
         clipBehavior: Clip.antiAlias,
+      ),
+      // Apple's slider: a thin track and a plain white knob, no value bubble or tick marks.
+      sliderTheme: SliderThemeData(
+        trackHeight: _sliderTrackHeight,
+        activeTrackColor: colorScheme.primary,
+        inactiveTrackColor: colorScheme.surfaceContainerHighest,
+        thumbColor: CupertinoColors.white,
+        overlayColor: CupertinoColors.transparent,
+        activeTickMarkColor: CupertinoColors.transparent,
+        inactiveTickMarkColor: CupertinoColors.transparent,
+        thumbShape: const RoundSliderThumbShape(
+          enabledThumbRadius: _sliderThumbRadius,
+          elevation: _sliderThumbElevation,
+        ),
+        rangeThumbShape: const RoundRangeSliderThumbShape(
+          enabledThumbRadius: _sliderThumbRadius,
+          elevation: _sliderThumbElevation,
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: const WidgetStatePropertyAll<Color>(CupertinoColors.white),
+        trackOutlineColor: const WidgetStatePropertyAll<Color>(CupertinoColors.transparent),
+        trackColor: WidgetStateProperty.resolveWith(
+          (Set<WidgetState> states) => states.contains(WidgetState.selected)
+              ? CupertinoColors.systemGreen.color
+              : colorScheme.surfaceContainerHighest,
+        ),
       ),
       extensions: <ThemeExtension<dynamic>>[
         moneyThemeData,

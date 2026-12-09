@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
@@ -25,7 +25,7 @@ Widget _keyedIconButton({
 /// Builds an IconButton that applies the selected alias to existing transactions.
 Widget buildApplyAliasButton(void Function() callback) => _keyedIconButton(
   key: Constants.keyApplyAliasButton,
-  icon: Icons.published_with_changes,
+  icon: CupertinoIcons.arrow_2_squarepath,
   tooltip: AppL10n.tr(AppTranslationKeys.applyAliasToTransactions),
   onPressed: callback,
 );
@@ -33,7 +33,7 @@ Widget buildApplyAliasButton(void Function() callback) => _keyedIconButton(
 /// Builds an IconButton that lists the payees similar to the selected one.
 Widget buildFindSimilarPayeesButton(void Function() callback) => _keyedIconButton(
   key: Constants.keyFindSimilarPayeesButton,
-  icon: Icons.manage_search,
+  icon: CupertinoIcons.doc_text_search,
   tooltip: AppL10n.tr(AppTranslationKeys.findSimilarPayees),
   onPressed: callback,
 );
@@ -41,7 +41,7 @@ Widget buildFindSimilarPayeesButton(void Function() callback) => _keyedIconButto
 /// Builds an IconButton for merging items with a key and tooltip.
 Widget buildMergeButton(void Function() callback) => _keyedIconButton(
   key: Constants.keyMergeButton,
-  icon: Icons.merge_outlined,
+  icon: CupertinoIcons.arrow_merge,
   tooltip: AppL10n.tr(AppTranslationKeys.mergeItems),
   onPressed: callback,
 );
@@ -52,7 +52,7 @@ Widget buildAddItemButton(
   String tooltip,
 ) => _keyedIconButton(
   key: Constants.keyAddNewItem,
-  icon: Icons.add_circle_outline,
+  icon: CupertinoIcons.add_circled,
   tooltip: tooltip,
   onPressed: callback,
 );
@@ -60,7 +60,7 @@ Widget buildAddItemButton(
 /// Builds an IconButton for adding new transactions with a key and tooltip.
 Widget buildAddTransactionsButton(void Function() callback) => _keyedIconButton(
   key: Constants.keyButtonAddTransactions,
-  icon: Icons.post_add_outlined,
+  icon: CupertinoIcons.doc_on_clipboard,
   tooltip: AppL10n.tr(AppTranslationKeys.addNewTransactions),
   onPressed: callback,
 );
@@ -68,7 +68,7 @@ Widget buildAddTransactionsButton(void Function() callback) => _keyedIconButton(
 /// Builds an IconButton for editing selected items with a key and tooltip.
 Widget buildEditButton(void Function() callback) => _keyedIconButton(
   key: Constants.keyEditSelectedItems,
-  icon: Icons.edit_outlined,
+  icon: CupertinoIcons.pencil,
   tooltip: AppL10n.tr(AppTranslationKeys.editSelectedItems),
   onPressed: callback,
 );
@@ -76,7 +76,7 @@ Widget buildEditButton(void Function() callback) => _keyedIconButton(
 /// Builds an IconButton for deleting selected items with a key and tooltip.
 Widget buildDeleteButton(void Function() callback) => _keyedIconButton(
   key: Constants.keyDeleteSelectedItems,
-  icon: Icons.delete_outline,
+  icon: CupertinoIcons.trash,
   tooltip: AppL10n.tr(AppTranslationKeys.deleteSelectedItems),
   onPressed: callback,
 );

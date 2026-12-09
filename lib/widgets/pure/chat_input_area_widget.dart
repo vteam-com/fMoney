@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
@@ -184,7 +185,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         Text(accountsCaption),
-                        const Icon(Icons.arrow_drop_down),
+                        const Icon(CupertinoIcons.chevron_down),
                       ],
                     ),
                   ),
@@ -213,7 +214,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                 MyIconButton(
                   onPressed: widget.onCancel,
                   tooltip: AppL10n.tr(AppTranslationKeys.stop),
-                  icon: Icons.cancel,
+                  icon: CupertinoIcons.xmark_circle_fill,
                   color: getColorTheme(context).primary,
                 )
               else
@@ -225,7 +226,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                     }
                   },
                   tooltip: AppL10n.tr(AppTranslationKeys.send),
-                  icon: Icons.send,
+                  icon: CupertinoIcons.paperplane,
                   color: getColorTheme(context).primary,
                 ),
             ],

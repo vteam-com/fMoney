@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
@@ -11,16 +12,16 @@ const double _messageMaxWidth = 400;
 /// Why an area has nothing to show; picks the icon and, when the caller gives none, the hint.
 enum CenterMessageKind {
   /// The data does not exist yet, or the selection has none.
-  noData(Icons.inbox_outlined),
+  noData(CupertinoIcons.tray),
 
   /// Nothing is selected, so there is nothing to detail.
-  noSelection(Icons.ads_click_outlined),
+  noSelection(CupertinoIcons.hand_point_right),
 
   /// The search or filters exclude everything.
-  noMatch(Icons.search_off_outlined),
+  noMatch(CupertinoIcons.search_circle),
 
   /// A plain statement about the area, such as a count or a lookup that failed.
-  notice(Icons.info_outline);
+  notice(CupertinoIcons.info);
 
   /// Creates a kind drawn with [icon].
   const CenterMessageKind(this.icon);

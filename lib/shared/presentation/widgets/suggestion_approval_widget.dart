@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -118,7 +119,7 @@ class _SuggestionApprovalState extends State<SuggestionApproval> with SingleTick
             /// Optional Accept Suggestion
             if (widget.onApproved != null)
               MyIconButton(
-                icon: Icons.thumb_up,
+                icon: CupertinoIcons.hand_thumbsup,
                 tooltip: AppL10n.tr(AppTranslationKeys.approveCategory),
                 hoverColor: context.colorTheme.success,
                 onPressed: _fadeOutAndApproved,
@@ -127,7 +128,7 @@ class _SuggestionApprovalState extends State<SuggestionApproval> with SingleTick
             // Optional Dropdown button
             if (widget.onChooseCategory != null)
               MyIconButton(
-                icon: Icons.arrow_drop_down,
+                icon: CupertinoIcons.chevron_down,
                 tooltip: AppL10n.tr(AppTranslationKeys.selectCategory),
                 hoverColor: context.colorTheme.info,
                 onPressed: () {

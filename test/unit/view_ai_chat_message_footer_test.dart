@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/ai_chat_model.dart';
@@ -180,7 +181,7 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(Icons.copy_all), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.doc_on_doc), findsOneWidget);
     });
 
     testWidgets('contains view details button with comment icon for user message', (WidgetTester tester) async {
@@ -195,8 +196,8 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(Icons.comment), findsOneWidget);
-      expect(find.byIcon(Icons.info), findsNothing);
+      expect(find.byIcon(CupertinoIcons.chat_bubble_text), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.info_circle_fill), findsNothing);
     });
 
     testWidgets('contains view details button with info icon for AI message', (WidgetTester tester) async {
@@ -211,8 +212,8 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(Icons.info), findsOneWidget);
-      expect(find.byIcon(Icons.comment), findsNothing);
+      expect(find.byIcon(CupertinoIcons.info_circle_fill), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.chat_bubble_text), findsNothing);
     });
 
     testWidgets('calls onViewDetails when view details button is tapped', (WidgetTester tester) async {
@@ -229,7 +230,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(Icons.info));
+      await tester.tap(find.byIcon(CupertinoIcons.info_circle_fill));
       await tester.pump();
 
       expect(onViewDetailsCalled, true);
@@ -247,12 +248,12 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(Icons.copy_all));
+      await tester.tap(find.byIcon(CupertinoIcons.doc_on_doc));
       await tester.pump();
 
       // Verify clipboard was set (requires proper clipboard mocking in real tests)
       // This test verifies the button exists and can be tapped
-      expect(find.byIcon(Icons.copy_all), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.doc_on_doc), findsOneWidget);
     });
 
     testWidgets('has proper tooltips', (WidgetTester tester) async {
@@ -290,7 +291,7 @@ void main() {
       expect(find.byType(Row), findsNWidgets(3)); // Main row + left side row + right side row
 
       // Should have IconButtons with proper constraints
-      expect(find.byType(IconButton), findsNWidgets(2)); // Copy and view details
+      expect(find.byType(CupertinoButton), findsNWidgets(2)); // Copy and view details
     });
 
     testWidgets('displays elapsed time with proper opacity', (WidgetTester tester) async {

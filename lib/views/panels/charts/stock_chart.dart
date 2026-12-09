@@ -276,7 +276,7 @@ class _StockChartWidgetState extends State<StockChartWidget> {
                 padding: const EdgeInsets.symmetric(
                   horizontal: SizeForPadding.medium,
                 ),
-                child: _refreshing ? const CupertinoActivityIndicator() : const Icon(Icons.refresh_outlined),
+                child: _refreshing ? const CupertinoActivityIndicator() : const Icon(CupertinoIcons.arrow_clockwise),
               ),
               Text(getElapsedTime(latestPriceHistoryData.lastDateTime)),
             ],

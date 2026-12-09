@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
@@ -68,7 +69,7 @@ void main() {
 
     expect(find.text(AppL10n.tr(AppTranslationKeys.date)), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), '2024-02-20');
+    await tester.enterText(find.byType(CupertinoTextField), '2024-02-20');
 
     expect(picked, DateTime(2024, 2, 20));
   });
@@ -89,10 +90,10 @@ void main() {
       ),
     );
 
-    await tester.enterText(find.byType(TextField), 'Unknown');
+    await tester.enterText(find.byType(CupertinoTextField), 'Unknown');
     expect(picked, isNull);
 
-    await tester.enterText(find.byType(TextField), 'Groceries');
+    await tester.enterText(find.byType(CupertinoTextField), 'Groceries');
     expect(picked, same(groceries));
   });
 
@@ -117,7 +118,7 @@ void main() {
     expect(find.byType(KeyboardListener), findsNothing);
 
     await tester.enterText(
-      find.descendant(of: find.byKey(Constants.keyAccountPicker), matching: find.byType(TextField)),
+      find.descendant(of: find.byKey(Constants.keyAccountPicker), matching: find.byType(CupertinoTextField)),
       'Brokerage',
     );
     await tester.pump();

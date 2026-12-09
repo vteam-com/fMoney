@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -28,7 +29,7 @@ class MultipleSelectionToggle extends StatelessWidget {
               message: SharedStrings.tooltipToggleMultiSelection,
               child: TextButton.icon(
                 key: Constants.keyMultiSelectionToggle,
-                icon: const Icon(Icons.checklist),
+                icon: const Icon(CupertinoIcons.checkmark_rectangle),
                 label: Text(
                   getIntAsText(multipleSelection!.selectedItems.value.length),
                 ),

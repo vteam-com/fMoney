@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'dart:ui';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -38,7 +39,7 @@ class _PasteImageOcrState extends State<PasteImageOcr> {
       alignment: Alignment.bottomCenter, // Optional: Position the scaled button
       child: MyButton(
         onPressed: _recognizeTextFromClipboard,
-        icon: Icons.content_paste_go_outlined,
+        icon: CupertinoIcons.doc_on_clipboard_fill,
         text: AppL10n.tr(AppTranslationKeys.ocr),
       ),
     );

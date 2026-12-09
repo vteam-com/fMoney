@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
@@ -104,7 +105,7 @@ Widget _buildRevealContentOption(
       Opacity(
         opacity: _revealIconOpacity,
         child: Icon(
-          hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+          hidden ? CupertinoIcons.eye : CupertinoIcons.eye_slash,
           size: SizeForIcon.small,
           color: color,
         ),

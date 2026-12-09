@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -191,7 +192,7 @@ class MyApp extends StatelessWidget {
       page = const WelcomePage();
     }
 
-    return MaterialPageRoute<dynamic>(
+    return CupertinoPageRoute<dynamic>(
       builder: (BuildContext _) => page,
       settings: settings,
     );

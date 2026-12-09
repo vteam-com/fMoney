@@ -6,8 +6,8 @@ import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/columns/input_values_widget.dart';
 import 'package:money/widgets/columns/value_parser.dart';
+import 'package:money/widgets/components/my_segment_widget.dart';
 
-const int _tabCount = 2;
 const int _threeColumnsTabIndex = 0;
 const int _freeStyleTabIndex = 1;
 const int _descriptionColumnFlex = 2;
@@ -83,49 +83,42 @@ class _InputByColumnsOrFreeStyleState extends State<InputByColumnsOrFreeStyle> {
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: _tabCount,
-      initialIndex: _freeStyleInput ? _freeStyleTabIndex : _threeColumnsTabIndex,
-      child: Column(
-        children: <Widget>[
-          TabBar(
-            tabs: <Widget>[
-              const Tab(
-                key: Key('key_import_tab_three_columns'),
-                child: Text(SharedStrings.threeColumnsLabel),
-              ),
-              Tab(
-                key: const Key('key_import_tab_free_style'),
-                child: Text(AppL10n.tr(AppTranslationKeys.freeStyle)),
-              ),
-            ],
-            onTap: (int index) {
+    return Column(
+      children: <Widget>[
+        mySegmentSelector(
+          context: context,
+          segments: <ButtonSegment<int>>[
+            const ButtonSegment<int>(
+              value: _threeColumnsTabIndex,
+              label: Text(key: Key('key_import_tab_three_columns'), SharedStrings.threeColumnsLabel),
+            ),
+            ButtonSegment<int>(
+              value: _freeStyleTabIndex,
+              label: Text(key: const Key('key_import_tab_free_style'), AppL10n.tr(AppTranslationKeys.freeStyle)),
+            ),
+          ],
+          selectedId: _freeStyleInput ? _freeStyleTabIndex : _threeColumnsTabIndex,
+          onSelectionChanged: (int index) {
+            setState(() {
               _freeStyleInput = index == _freeStyleTabIndex;
               if (_freeStyleInput) {
                 _fromThreeToOneColumn();
               } else {
                 _fromOneToThreeColumn();
               }
-              _notifyChanged();
-            },
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: SizeForPadding.normal,
-              ),
-              child: TabBarView(
-                children: <Widget>[
-                  // Content for 3 columns
-                  _buildInputFor3Columns(),
-                  // Content for 1 column
-                  _buildInputFor1Column(),
-                ],
-              ),
+            });
+            _notifyChanged();
+          },
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: SizeForPadding.normal,
             ),
+            child: _freeStyleInput ? _buildInputFor1Column() : _buildInputFor3Columns(),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

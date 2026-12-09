@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_logger_helper.dart';
@@ -41,7 +42,6 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     return AppBar(
       toolbarHeight: _appBarHeight,
-      backgroundColor: getColorTheme(context).secondaryContainer,
       leading: _buildPopupMenu(),
       title: AppTitle(),
       actions: <Widget>[
@@ -84,7 +84,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
     if (context.isWidthSmall) {
       return MyIconButton(
         key: Constants.keyAppBarAddButton,
-        icon: Icons.add,
+        icon: CupertinoIcons.add,
         tooltip: AppL10n.tr(AppTranslationKeys.addNewTransactions),
         onPressed: onPressed,
       );
@@ -92,7 +92,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
     return MyButton(
       key: Constants.keyAppBarAddButton,
       text: AppL10n.tr(AppTranslationKeys.add),
-      icon: Icons.add,
+      icon: CupertinoIcons.add,
       isPrimary: true,
       onPressed: onPressed,
     );
@@ -124,44 +124,52 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       _buildMenuItem(
         Constants.commandFileNew,
         AppL10n.tr(AppTranslationKeys.newMenuItem),
-        Icons.note_add_outlined,
+        CupertinoIcons.doc_text_viewfinder,
         shortcut: AppL10n.tr(AppTranslationKeys.shortcutNewFile),
       ),
       _buildMenuItem(
         Constants.commandFileOpen,
         AppL10n.tr(AppTranslationKeys.openMenuItem),
-        Icons.file_open_outlined,
+        CupertinoIcons.doc,
         shortcut: AppL10n.tr(AppTranslationKeys.shortcutOpenFile),
       ),
       _buildMenuItem(
         Constants.commandAddTransactions,
         AppL10n.tr(AppTranslationKeys.addTransactionsMenuItem),
-        Icons.post_add_outlined,
+        CupertinoIcons.doc_on_clipboard,
         shortcut: AppL10n.tr(AppTranslationKeys.shortcutAddTransactions),
       ),
       _buildMenuItem(
         Constants.commandRebalance,
         AppL10n.tr(AppTranslationKeys.rebalanceMenuItem),
-        Icons.refresh_outlined,
+        CupertinoIcons.arrow_clockwise,
         shortcut: AppL10n.tr(AppTranslationKeys.shortcutRebalance),
       ),
       if (!kIsWeb && !isPlatformMobile())
         _buildMenuItem(
           Constants.commandFileLocation,
           AppL10n.tr(AppTranslationKeys.fileLocationMenuItem),
-          Icons.folder_open_outlined,
+          CupertinoIcons.folder_open,
         ),
       if (!kIsWeb) ...<PopupMenuItem<int>>[
-        _buildMenuItem(Constants.commandFileSave, AppL10n.tr(AppTranslationKeys.save), Icons.save),
-        _buildMenuItem(Constants.commandFileSaveAsSqlite, AppL10n.tr(AppTranslationKeys.saveAsSqlite), Icons.save_as),
-        _buildMenuItem(Constants.commandFileSaveAsCsvZip, AppL10n.tr(AppTranslationKeys.saveAsCsvZip), Icons.save_as),
+        _buildMenuItem(Constants.commandFileSave, AppL10n.tr(AppTranslationKeys.save), CupertinoIcons.floppy_disk),
+        _buildMenuItem(
+          Constants.commandFileSaveAsSqlite,
+          AppL10n.tr(AppTranslationKeys.saveAsSqlite),
+          CupertinoIcons.floppy_disk,
+        ),
+        _buildMenuItem(
+          Constants.commandFileSaveAsCsvZip,
+          AppL10n.tr(AppTranslationKeys.saveAsCsvZip),
+          CupertinoIcons.floppy_disk,
+        ),
       ],
-      _buildMenuItem(Constants.commandFileClose, AppL10n.tr(AppTranslationKeys.closeFile), Icons.close),
+      _buildMenuItem(Constants.commandFileClose, AppL10n.tr(AppTranslationKeys.closeFile), CupertinoIcons.xmark),
     ];
 
     return myPopupMenuIconButton(
       key: const Key('key_menu_button'),
-      icon: Icons.menu,
+      icon: CupertinoIcons.line_horizontal_3,
       tooltip: AppL10n.tr(AppTranslationKeys.fileMenuTooltip),
       list: menuItems,
       onSelected: _handleMenuSelection,
@@ -175,33 +183,33 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       _buildMenuItem(
         Constants.commandSettings,
         AppL10n.tr(AppTranslationKeys.settingsMenuItem),
-        Icons.settings_outlined,
+        CupertinoIcons.gear,
         key: const Key('key_settings'),
       ),
       _buildMenuItem(
         Constants.commandInstallPlatforms,
         AppL10n.tr(AppTranslationKeys.installAppMenuItem),
-        Icons.install_desktop,
+        CupertinoIcons.desktopcomputer,
         key: Constants.keyPlatformsButton,
       ),
       if (!kIsWeb && !isPlatformMobile())
         _buildMenuItem(
           Constants.commandCheckForUpdates,
           AppL10n.tr(AppTranslationKeys.checkForUpdatesMenuItem),
-          Icons.system_update,
+          CupertinoIcons.arrow_down_circle,
           key: const Key('key_check_for_updates'),
         ),
       _buildMenuItem(
         Constants.commandAbout,
         AppL10n.tr(AppTranslationKeys.aboutMenuItem),
-        Icons.info_outline,
+        CupertinoIcons.info,
         key: const Key('key_about'),
       ),
     ];
 
     return myPopupMenuIconButton(
       key: Constants.keySettingsButton,
-      icon: Icons.settings_outlined,
+      icon: CupertinoIcons.gear,
       tooltip: AppL10n.tr(AppTranslationKeys.settings),
       list: actionList,
       onSelected: (int value) => onAppBarAction(context, value),
@@ -215,7 +223,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
   ) {
     final double opacity = preferencesController.includeClosedAccounts ? _opacityEnabled : _opacityDisabled;
     return MyIconButton(
-      icon: Icons.inventory,
+      icon: CupertinoIcons.archivebox_fill,
       size: SizeForIcon.medium,
       color: getColorTheme(context).onSurfaceVariant.withValues(alpha: opacity),
       onPressed: () => preferencesController.includeClosedAccounts = !preferencesController.includeClosedAccounts,
@@ -229,7 +237,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget _buildToggleThemeButton(ThemeController themeController) {
     return MyIconButton(
       key: const Key('key_toggle_mode'),
-      icon: themeController.isDarkTheme ? Icons.wb_sunny : Icons.mode_night,
+      icon: themeController.isDarkTheme ? CupertinoIcons.sun_max : CupertinoIcons.moon_fill,
       onPressed: ThemeController.to.toggleThemeMode,
       tooltip: AppL10n.tr(AppTranslationKeys.toggleBrightness),
     );

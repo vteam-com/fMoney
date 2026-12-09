@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -58,7 +59,7 @@ void showUpdateCheckResult(GitHubRelease? latest, {required bool fromMenu}) {
   messenger.clearMaterialBanners();
   messenger.showMaterialBanner(
     MaterialBanner(
-      leading: const Icon(Icons.system_update),
+      leading: const Icon(CupertinoIcons.arrow_down_circle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

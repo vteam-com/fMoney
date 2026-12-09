@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -211,7 +212,7 @@ class RecurringCard extends StatelessWidget {
                   }
                 },
                 tooltip: AppL10n.tr(AppTranslationKeys.showPayeeTransactions),
-                icon: Icons.open_in_new,
+                icon: CupertinoIcons.arrow_up_right_square,
               ),
             ],
           ),

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/ai_chat_model.dart';
@@ -509,7 +510,7 @@ void main() {
         params: <String, String>{'count': '2'},
       );
       expect(find.text('You paid the condo board twice.'), findsOneWidget);
-      expect(find.widgetWithText(OutlinedButton, buttonLabel), findsOneWidget);
+      expect(find.widgetWithText(CupertinoButton, buttonLabel), findsOneWidget);
 
       await tester.tap(find.text(buttonLabel));
       await _settle(tester);

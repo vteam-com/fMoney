@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -165,15 +166,15 @@ void main() {
     testWidgets('shows send button when not processing', (WidgetTester tester) async {
       await tester.pumpWidget(buildWidget(processing: false));
 
-      expect(find.byIcon(Icons.send), findsOneWidget);
-      expect(find.byIcon(Icons.cancel), findsNothing);
+      expect(find.byIcon(CupertinoIcons.paperplane), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.xmark_circle_fill), findsNothing);
     });
 
     testWidgets('shows cancel button when processing', (WidgetTester tester) async {
       await tester.pumpWidget(buildWidget(processing: true));
 
-      expect(find.byIcon(Icons.cancel), findsOneWidget);
-      expect(find.byIcon(Icons.send), findsNothing);
+      expect(find.byIcon(CupertinoIcons.xmark_circle_fill), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.paperplane), findsNothing);
     });
 
     testWidgets('calls onSendPrompt when account names button is tapped', (WidgetTester tester) async {
@@ -203,7 +204,7 @@ void main() {
       await tester.pumpWidget(buildWidget());
 
       await tester.enterText(find.byType(TextField), testText);
-      await tester.tap(find.byIcon(Icons.send));
+      await tester.tap(find.byIcon(CupertinoIcons.paperplane));
       await tester.pump();
 
       expect(onSendPromptCalled, true);
@@ -215,7 +216,7 @@ void main() {
     ) async {
       await tester.pumpWidget(buildWidget());
 
-      await tester.tap(find.byIcon(Icons.send));
+      await tester.tap(find.byIcon(CupertinoIcons.paperplane));
       await tester.pump();
 
       expect(onSendPromptCalled, false);
@@ -236,7 +237,7 @@ void main() {
     testWidgets('calls onCancel when cancel button is tapped', (WidgetTester tester) async {
       await tester.pumpWidget(buildWidget(processing: true));
 
-      await tester.tap(find.byIcon(Icons.cancel));
+      await tester.tap(find.byIcon(CupertinoIcons.xmark_circle_fill));
       await tester.pump();
 
       expect(onCancelCalled, true);

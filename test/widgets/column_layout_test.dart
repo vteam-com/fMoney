@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_object_model.dart';
@@ -90,8 +91,8 @@ void main() {
 
     expect(tester.takeException(), isNull);
     final Rect labelRect = tester.getRect(find.text(label));
-    final Rect sortRect = tester.getRect(find.byIcon(Icons.sort));
-    final Rect filterRect = tester.getRect(find.byIcon(Icons.filter_alt_outlined));
+    final Rect sortRect = tester.getRect(find.byIcon(CupertinoIcons.sort_down));
+    final Rect filterRect = tester.getRect(find.byIcon(CupertinoIcons.line_horizontal_3_decrease));
     final Rect buttonRect = tester.getRect(find.byType(TextButton));
     expect(labelRect.right, lessThanOrEqualTo(sortRect.left));
     expect(sortRect.right, lessThanOrEqualTo(filterRect.left));

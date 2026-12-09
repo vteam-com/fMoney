@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
@@ -20,21 +21,22 @@ import '../helpers/test_fixtures_helper.dart';
 
 /// Returns the text field of the [index]th account picker (0 = from, 1 = to).
 Finder _accountField(int index) =>
-    find.descendant(of: find.byKey(Constants.keyAccountPicker).at(index), matching: find.byType(TextField));
+    find.descendant(of: find.byKey(Constants.keyAccountPicker).at(index), matching: find.byType(CupertinoTextField));
 
 /// Returns the text field of the plain text input hinted [hintKey] (amount or memo).
 Finder _textInput(String hintKey) => find.descendant(
   of: find.byWidgetPredicate((Widget w) => w is MyTextInput && w.hintText == AppL10n.tr(hintKey)),
-  matching: find.byType(TextField),
+  matching: find.byType(CupertinoTextField),
 );
 
 /// Returns the text field of the date picker.
-Finder _dateField() => find.descendant(of: find.byType(PickerEditBoxDate), matching: find.byType(TextField)).first;
+Finder _dateField() =>
+    find.descendant(of: find.byType(PickerEditBoxDate), matching: find.byType(CupertinoTextField)).first;
 
 /// Returns the text field of the category picker.
 Finder _categoryField() => find.descendant(
   of: find.byWidgetPredicate((Widget w) => w is PickerEditBox && w.title == AppL10n.tr(AppTranslationKeys.category)),
-  matching: find.byType(TextField),
+  matching: find.byType(CupertinoTextField),
 );
 
 void main() {

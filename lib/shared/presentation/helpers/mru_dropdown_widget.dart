@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_source_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -76,7 +77,7 @@ class MruDropdown extends StatelessWidget {
                       dataController.currentLoadedFileName.value,
                       style: tokenStyle,
                     ),
-                    const Icon(Icons.expand_more),
+                    const Icon(CupertinoIcons.chevron_down),
                   ],
                 ),
               ),

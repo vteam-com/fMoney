@@ -1,11 +1,15 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
-import 'package:money/widgets/pure/scale_down_widget.dart';
 
 const double _segmentVisualDensity = -4.0;
 
-/// Builds a segmented control with customizable direction and icons.
+/// Fewest segments a [CupertinoSlidingSegmentedControl] accepts.
+const int _minimumSlidingSegments = 2;
+
+/// Builds a segmented control: an Apple [CupertinoSlidingSegmentedControl] when horizontal, a column of buttons
+/// when vertical. Each segment shows its icon and label (either may be absent) and keeps its tooltip.
 Widget mySegmentSelector({
   required BuildContext context,
   required List<ButtonSegment<int>> segments,
@@ -14,22 +18,30 @@ Widget mySegmentSelector({
   /// returns the new selected segment ID
   required void Function(int) onSelectionChanged,
   Axis direction = Axis.horizontal,
-  bool? showSelectedIcon,
 }) {
-  final bool shouldShowSelectedIcon = showSelectedIcon ?? context.isWidthLarge;
-
+  if (segments.length < _minimumSlidingSegments) {
+    // Nothing to choose between: a sliding control needs two segments, so show the only one as is. It still
+    // takes its taps, as a selected segment would, so they do not reach what lies behind (a collapsible header).
+    if (segments.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final ButtonSegment<int> only = segments.single;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => onSelectionChanged(only.value),
+      child: _segmentContent(only),
+    );
+  }
   if (direction == Axis.horizontal) {
-    return SegmentedButton<int>(
-      style: const ButtonStyle(
-        visualDensity: VisualDensity(horizontal: _segmentVisualDensity, vertical: _segmentVisualDensity),
-      ),
-
-      // only show the checkMark for larger devices
-      showSelectedIcon: shouldShowSelectedIcon,
-      segments: segments,
-      selected: <int>{selectedId},
-      onSelectionChanged: (Set<int> newSelection) {
-        onSelectionChanged(newSelection.first);
+    return CupertinoSlidingSegmentedControl<int>(
+      groupValue: selectedId,
+      onValueChanged: (int? value) {
+        if (value != null) {
+          onSelectionChanged(value);
+        }
+      },
+      children: <int, Widget>{
+        for (final ButtonSegment<int> segment in segments) segment.value: _segmentContent(segment),
       },
     );
   } else {
@@ -64,18 +76,25 @@ Widget mySegmentSelector({
               ),
             ),
           ),
-          child: segment.icon != null && segment.label != null
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    segment.icon!,
-                    gapSmall(),
-                    segment.label!,
-                  ],
-                )
-              : (segment.icon ?? segment.label!),
+          child: _segmentContent(segment),
         );
       }).toList(),
     );
   }
+}
+
+/// The icon and label of [segment] side by side (either may be absent), under its tooltip when it has one.
+Widget _segmentContent(ButtonSegment<int> segment) {
+  final Widget content = segment.icon != null && segment.label != null
+      ? Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            segment.icon!,
+            gapSmall(),
+            segment.label!,
+          ],
+        )
+      : (segment.icon ?? segment.label!);
+  final String? tooltip = segment.tooltip;
+  return tooltip == null ? content : Tooltip(message: tooltip, child: content);
 }

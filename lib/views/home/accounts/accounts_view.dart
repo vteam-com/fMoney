@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/helpers/investment_type_helper.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
@@ -131,7 +132,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
           _reconcileSessionFor(account) == null) {
         list.add(
           MyIconButton(
-            icon: Icons.fact_check_outlined,
+            icon: CupertinoIcons.checkmark_rectangle,
             tooltip: AppL10n.tr(AppTranslationKeys.reconcileWithStatement),
             onPressed: () => _startReconcile(account),
           ),
@@ -349,14 +350,14 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
                       url: 'https://finance.yahoo.com/quote/${summary.symbol}/',
                     ),
                     MenuEntry.customAction(
-                      icon: Icons.refresh,
+                      icon: CupertinoIcons.arrow_clockwise,
                       text: AppL10n.tr(AppTranslationKeys.getLatestPrice),
                       onPressed: () async {
                         await loadFromBackendAndSaveToCache(summary.symbol);
                       },
                     ),
                     MenuEntry.customAction(
-                      icon: Icons.add,
+                      icon: CupertinoIcons.add,
                       text: AppL10n.tr(AppTranslationKeys.addInvestment),
                       onPressed: () async {
                         showImportInvestment(

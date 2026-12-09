@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/services/bank_statement_pdf_service.dart';
@@ -352,7 +353,7 @@ void main() {
       await openTextImport(tester, '2024-06-03; Coffee Shop; -4.50');
 
       await tester.enterText(
-        find.descendant(of: find.byKey(Constants.keyAccountPicker), matching: find.byType(TextField)),
+        find.descendant(of: find.byKey(Constants.keyAccountPicker), matching: find.byType(CupertinoTextField)),
         'Savings',
       );
       await tester.pumpAndSettle();

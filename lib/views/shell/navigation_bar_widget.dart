@@ -1,11 +1,13 @@
 import 'dart:io' show Platform;
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/views/home/ai/suggestions/suggestions_badge_widget.dart';
+import 'package:money/views/shell/app_sidebar_widget.dart';
 import 'package:money/views/shell/navigation_item_model.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
@@ -14,10 +16,9 @@ import 'package:money/widgets/state/preferences_controller.dart';
 export 'package:material_ui/material_ui.dart';
 export 'package:money/widgets/pure/scale_down_widget.dart';
 
-const double _navRailMinWidth = 50.0;
-const double _navBarHeight = 52.0;
+const double _tabBarIconSize = 24.0;
 
-/// A stateless widget for my navigation bar.
+/// The app's main navigation: a macOS-style sidebar when [orientation] is vertical, an iOS tab bar otherwise.
 class MyNavigationBar extends StatelessWidget {
   const MyNavigationBar({
     super.key,
@@ -37,67 +38,26 @@ class MyNavigationBar extends StatelessWidget {
     final List<MyNavigationItem> items = getAppBarDestinations();
     final int? selectedIndex = getSelectedIndex(items);
     if (orientation == Axis.vertical) {
-      final List<NavigationRailDestination> destinations = geMenuItemsFortNavRail(items);
-      return Container(
-        color: getColorTheme(context).secondaryContainer,
-        child: SingleChildScrollView(
-          child: IntrinsicHeight(
-            child: NavigationRail(
-              minWidth: _navRailMinWidth,
-              destinations: destinations,
-              selectedIndex: selectedIndex,
-              useIndicator: true,
-              labelType: context.isWidthLarge ? NavigationRailLabelType.all : NavigationRailLabelType.none,
-              indicatorColor: getColorTheme(context).onSecondary,
-              backgroundColor: getColorTheme(context).secondaryContainer,
-              onDestinationSelected: (int index) {
-                onSelected(items[index].viewId);
-              },
-            ),
-          ),
-        ),
+      return AppSidebar(
+        items: items,
+        selectedIndex: selectedIndex,
+        showLabels: context.isWidthLarge,
+        onSelected: (int index) => onSelected(items[index].viewId),
       );
     }
-    return NavigationBar(
+    return CupertinoTabBar(
       // the bar cannot show "no selection", so a view without a destination highlights the first one
-      selectedIndex: selectedIndex ?? 0,
-      onDestinationSelected: (int index) {
-        onSelected(items[index].viewId);
-      },
-      destinations: geMenuItemsFortNavBar(items),
-      height: _navBarHeight,
-      indicatorColor: getColorTheme(context).onSecondary,
-      backgroundColor: getColorTheme(context).secondaryContainer,
-      labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+      currentIndex: selectedIndex ?? 0,
+      onTap: (int index) => onSelected(items[index].viewId),
+      iconSize: _tabBarIconSize,
+      activeColor: getColorTheme(context).primary,
+      items: <BottomNavigationBarItem>[
+        for (final MyNavigationItem item in items)
+          BottomNavigationBarItem(
+            icon: Tooltip(key: item.key, message: item.tooltip, child: item.icon),
+          ),
+      ],
     );
-  }
-
-  /// Returns bottom navigation bar destinations for [items].
-  List<NavigationDestination> geMenuItemsFortNavBar(List<MyNavigationItem> items) {
-    return items
-        .map(
-          (MyNavigationItem item) => NavigationDestination(
-            key: item.key,
-            label: item.label,
-            tooltip: item.tooltip,
-            icon: item.icon,
-            selectedIcon: item.icon,
-          ),
-        )
-        .toList();
-  }
-
-  /// Returns navigation rail destinations for [items].
-  List<NavigationRailDestination> geMenuItemsFortNavRail(List<MyNavigationItem> items) {
-    return items
-        .map(
-          (MyNavigationItem item) => NavigationRailDestination(
-            icon: Tooltip(message: item.tooltip, child: item.icon),
-            selectedIcon: Tooltip(message: item.tooltip, child: item.icon),
-            label: Text(key: item.key, item.label),
-          ),
-        )
-        .toList();
   }
 
   /// Returns list of navigation items for app bar destinations.

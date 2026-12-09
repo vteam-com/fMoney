@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/helpers/alias_type_helper.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -71,7 +72,7 @@ class _AliasPatternEditorState extends State<AliasPatternEditor> {
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
               key: const Key('key_alias_optimize'),
-              icon: const Icon(Icons.auto_fix_high),
+              icon: const Icon(CupertinoIcons.wand_stars),
               label: Text(AppL10n.tr(AppTranslationKeys.aliasPatternOptimize)),
               onPressed: _optimize,
             ),

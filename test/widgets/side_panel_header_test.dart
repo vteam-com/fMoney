@@ -1,5 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/panels/layout/side_panel_header_widget.dart';
@@ -69,9 +69,9 @@ void main() {
     await pumpHeader(tester, 900);
 
     expect(find.text('Bar'), findsNothing);
-    expect(find.byIcon(Icons.donut_large), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.chart_pie), findsOneWidget);
     expect(find.byTooltip('Money flow'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.alt_route));
+    await tester.tap(find.byIcon(CupertinoIcons.arrow_branch));
     await tester.pumpAndSettle();
     expect(PreferenceController.to.chartViewAs, ChartViewAs.sankey);
   });
@@ -79,7 +79,7 @@ void main() {
   testWidgets('the chart types are hidden when the chart has none', (WidgetTester tester) async {
     await pumpHeader(tester, 1300, showChartViewAs: false);
 
-    expect(find.byIcon(Icons.donut_large), findsNothing);
+    expect(find.byIcon(CupertinoIcons.chart_pie), findsNothing);
   });
 
   testWidgets('a narrow header with every selector fits: the tabs turn into icons too', (WidgetTester tester) async {

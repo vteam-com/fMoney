@@ -42,7 +42,7 @@ class HomePage extends StatelessWidget {
               : DropZone(
                   onFilesDropped: (List<String> filePaths) => handleDroppedFiles(context, filePaths),
                   child: Container(
-                    color: getColorTheme(context).secondaryContainer,
+                    color: getColorTheme(context).surfaceContainer,
                     child: _buildAdaptiveContent(context),
                   ),
                 ),
@@ -88,7 +88,7 @@ class HomePage extends StatelessWidget {
           ),
           Expanded(
             child: Container(
-              color: getColorTheme(context).secondaryContainer,
+              color: getColorTheme(context).surfaceContainer,
               child: _getSubView(),
             ),
           ),

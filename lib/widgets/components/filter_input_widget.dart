@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
 
@@ -28,7 +28,7 @@ class FilterInput extends StatelessWidget {
   Widget build(BuildContext context) {
     return MyTextInput(
       initialValue: initialValue,
-      icon: Icons.search,
+      icon: CupertinoIcons.search,
       isDense: true,
       hintText: hintText,
       onFieldSubmitted: (String text) {

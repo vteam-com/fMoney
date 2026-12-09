@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -44,7 +45,7 @@ class _ZoomIncreaseDecreaseState extends State<ZoomIncreaseDecrease> {
         MyIconButton(
           key: Constants.keyZoomDecrease,
           tooltip: AppL10n.tr(AppTranslationKeys.shortcutZoomDecrease),
-          icon: Icons.text_decrease,
+          icon: CupertinoIcons.textformat_alt,
           onPressed: () {
             setState(() {
               widget.onDecrease();
@@ -68,7 +69,7 @@ class _ZoomIncreaseDecreaseState extends State<ZoomIncreaseDecrease> {
         MyIconButton(
           key: Constants.keyZoomIncrease,
           tooltip: AppL10n.tr(AppTranslationKeys.shortcutZoomIncrease),
-          icon: Icons.text_increase,
+          icon: CupertinoIcons.textformat_size,
           onPressed: () {
             setState(() {
               widget.onIncrease();

@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -62,8 +63,9 @@ void main() {
   }
 
   /// Returns the selected value of the [index]th segmented button.
-  int selectedSegment(WidgetTester tester, int index) =>
-      tester.widget<SegmentedButton<int>>(find.byType(SegmentedButton<int>).at(index)).selected.single;
+  int selectedSegment(WidgetTester tester, int index) => tester
+      .widget<CupertinoSlidingSegmentedControl<int>>(find.byType(CupertinoSlidingSegmentedControl<int>).at(index))
+      .groupValue!;
 
   testWidgets('typing in the free style box parses the new rows', (WidgetTester tester) async {
     final _PanelProbe probe = await pumpPanel(tester, text: '');
@@ -116,17 +118,17 @@ void main() {
   testWidgets('picking another account reports it and parses with its currency', (WidgetTester tester) async {
     final Account euro = createTestAccount('Euro')..fieldCurrency.value = 'EUR';
     final _PanelProbe probe = await pumpPanel(tester, text: '2024-06-03; Coffee; 4.50');
-    expect(find.byType(SegmentedButton<int>), findsOneWidget);
+    expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsNWidgets(2));
 
     await tester.enterText(
-      find.descendant(of: find.byKey(Constants.keyAccountPicker), matching: find.byType(TextField)),
+      find.descendant(of: find.byKey(Constants.keyAccountPicker), matching: find.byType(CupertinoTextField)),
       'Euro',
     );
     await tester.pumpAndSettle();
 
     expect(probe.pickedAccounts, <Account>[euro]);
-    // A non USD account offers both the account currency and USD amount formats.
-    expect(find.byType(SegmentedButton<int>), findsNWidgets(2));
+    // A non USD account offers both the account currency and USD amount formats (next to the input mode switch).
+    expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsNWidgets(3));
   });
 
   group('amount format', () {
@@ -138,59 +140,59 @@ void main() {
 
     testWidgets('a euro sign selects the account currency', (WidgetTester tester) async {
       await pumpEuro(tester, '2024-06-03; Café; €4,50', preferredCurrencyCode: 'USD');
-      expect(selectedSegment(tester, 1), 0);
+      expect(selectedSegment(tester, 2), 0);
     });
 
     testWidgets('a dollar sign selects USD', (WidgetTester tester) async {
       await pumpEuro(tester, '2024-06-03; Coffee; \$4.50', preferredCurrencyCode: 'EUR');
-      expect(selectedSegment(tester, 1), 1);
+      expect(selectedSegment(tester, 2), 1);
     });
 
     testWidgets('European digit grouping selects the account currency', (WidgetTester tester) async {
       final _PanelProbe probe = await pumpEuro(tester, '2024-06-03; Rent; 1234,56', preferredCurrencyCode: 'USD');
-      expect(selectedSegment(tester, 1), 0);
+      expect(selectedSegment(tester, 2), 0);
       expect(probe.amounts, <double>[1234.56]);
     });
 
     testWidgets('European thousands dot selects the account currency', (WidgetTester tester) async {
       final _PanelProbe probe = await pumpEuro(tester, '2024-06-03; Rent; 1.234,56', preferredCurrencyCode: 'USD');
-      expect(selectedSegment(tester, 1), 0);
+      expect(selectedSegment(tester, 2), 0);
       expect(probe.amounts, <double>[1234.56]);
     });
 
     testWidgets('an ungrouped decimal point selects USD', (WidgetTester tester) async {
       await pumpEuro(tester, '2024-06-03; Rent; 1234.56', preferredCurrencyCode: 'EUR');
-      expect(selectedSegment(tester, 1), 1);
+      expect(selectedSegment(tester, 2), 1);
     });
 
     testWidgets('US digit grouping selects USD', (WidgetTester tester) async {
       await pumpEuro(tester, '2024-06-03; Rent; 1,234.56');
-      expect(selectedSegment(tester, 1), 1);
+      expect(selectedSegment(tester, 2), 1);
     });
 
     testWidgets('without a detectable format the preferred currency is used', (WidgetTester tester) async {
       await pumpEuro(tester, '2024-06-03; Rent; 12', preferredCurrencyCode: ' usd ');
-      expect(selectedSegment(tester, 1), 1);
+      expect(selectedSegment(tester, 2), 1);
     });
 
     testWidgets('a blank preferred currency keeps the account currency', (WidgetTester tester) async {
       await pumpEuro(tester, '2024-06-03; Rent; 12', preferredCurrencyCode: '  ');
-      expect(selectedSegment(tester, 1), 0);
+      expect(selectedSegment(tester, 2), 0);
     });
 
     testWidgets('choosing USD sticks even when the text says otherwise', (WidgetTester tester) async {
       final _PanelProbe probe = await pumpEuro(tester, '2024-06-03; Rent; 1234,56');
-      expect(selectedSegment(tester, 1), 0);
+      expect(selectedSegment(tester, 2), 0);
       expect(probe.parser!.lines.single.amount.currency, 'EUR');
 
       await tester.tap(find.text('USD'));
       await tester.pumpAndSettle();
-      expect(selectedSegment(tester, 1), 1);
+      expect(selectedSegment(tester, 2), 1);
       expect(probe.parser!.lines.single.amount.currency, 'USD');
 
       await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.debit)));
       await tester.pumpAndSettle();
-      expect(selectedSegment(tester, 1), 1);
+      expect(selectedSegment(tester, 2), 1);
     });
   });
 }

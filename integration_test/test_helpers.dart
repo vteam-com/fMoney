@@ -302,7 +302,8 @@ Future<Finder> getFirstItemOfList(
 }
 
 Future<void> inputText(WidgetTester tester, String textToEnter) async {
-  final Finder filterInput = find.byType(TextField).at(_zeroIndex);
+  // EditableText is inside every text field, Material or Cupertino.
+  final Finder filterInput = find.byType(EditableText).at(_zeroIndex);
   await inputTextToElement(tester, filterInput, textToEnter);
 }
 

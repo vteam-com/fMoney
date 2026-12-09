@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -102,8 +103,6 @@ class SidePanelHeader extends StatelessWidget {
           ),
       ],
       selectedId: PreferenceController.to.chartViewAs.index,
-      // Icons alone need to stay visible: the check mark would replace the selected one
-      showSelectedIcon: iconsOnly ? false : null,
       onSelectionChanged: (int index) => PreferenceController.to.setChartViewAs(ChartViewAs.values[index]),
     );
   }
@@ -151,7 +150,7 @@ class SidePanelHeader extends StatelessWidget {
       onPressed: () {
         onExpanded(!isExpanded);
       },
-      icon: isExpanded ? Icons.expand_more : Icons.expand_less,
+      icon: isExpanded ? CupertinoIcons.chevron_down : CupertinoIcons.chevron_up,
       tooltip: AppL10n.tr(AppTranslationKeys.sidePanelExpandCollapseTooltip),
     );
   }
@@ -176,7 +175,6 @@ class SidePanelHeader extends StatelessWidget {
           ),
       ],
       selectedId: subViewSelected.index,
-      showSelectedIcon: smallDevice ? false : null,
       onSelectionChanged: (int newSelection) {
         if (!isExpanded) {
           onExpanded(true);
@@ -188,9 +186,9 @@ class SidePanelHeader extends StatelessWidget {
 
   /// Returns the icon of [viewAs].
   static IconData _chartViewAsIcon(ChartViewAs viewAs) => switch (viewAs) {
-    ChartViewAs.bar => Icons.bar_chart,
-    ChartViewAs.pie => Icons.donut_large,
-    ChartViewAs.sankey => Icons.alt_route,
+    ChartViewAs.bar => CupertinoIcons.chart_bar,
+    ChartViewAs.pie => CupertinoIcons.chart_pie,
+    ChartViewAs.sankey => CupertinoIcons.arrow_branch,
   };
 
   /// Returns the translation key of the name of [viewAs].

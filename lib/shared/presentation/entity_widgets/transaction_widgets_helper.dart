@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/data_access_model.dart';
 import 'package:money/data/models/data_object_model.dart';
@@ -235,7 +236,7 @@ Widget transactionBuildPayeeOrTransferWidget(Transaction transaction) {
               compact: true,
               size: SizeForIcon.small,
               color: iconColor,
-              icon: Icons.lightbulb_outline,
+              icon: CupertinoIcons.lightbulb,
               onPressed: () => _showPotentialTransferMatchPanel(
                 context,
                 transaction,

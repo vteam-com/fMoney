@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 
@@ -15,10 +15,10 @@ extension SidePanelSubViewDisplay on SidePanelSubViewEnum {
 
   /// Returns the icon of this sub-view.
   IconData get iconData => switch (this) {
-    SidePanelSubViewEnum.details => Icons.info_outline,
-    SidePanelSubViewEnum.chart => Icons.bar_chart,
-    SidePanelSubViewEnum.transactions => Icons.calendar_view_day,
-    SidePanelSubViewEnum.pnl => Icons.balance,
+    SidePanelSubViewEnum.details => CupertinoIcons.info,
+    SidePanelSubViewEnum.chart => CupertinoIcons.chart_bar,
+    SidePanelSubViewEnum.transactions => CupertinoIcons.calendar_today,
+    SidePanelSubViewEnum.pnl => CupertinoIcons.money_dollar_circle,
     SidePanelSubViewEnum.aliases => ViewId.viewAliases.getIconData(),
   };
 }

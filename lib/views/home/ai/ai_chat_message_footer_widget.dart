@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/models/ai_chat_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -77,7 +78,7 @@ class ChatMessageFooter extends StatelessWidget {
             ),
             MyIconButton(
               onPressed: onViewDetails,
-              icon: isUser ? Icons.comment : Icons.info,
+              icon: isUser ? CupertinoIcons.chat_bubble_text : CupertinoIcons.info_circle_fill,
               compact: true,
               tooltip: isUser
                   ? AppL10n.tr(AppTranslationKeys.viewPromptDetails)

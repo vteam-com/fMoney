@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -274,7 +275,7 @@ void main() {
         showEnableBankingSettingsDialog(tester.element(find.byType(Scaffold)), settings);
 
     /// Returns the text input at [index] in the dialog.
-    Finder field(int index) => find.byType(TextFormField).at(index);
+    Finder field(int index) => find.byType(CupertinoTextField).at(index);
 
     testWidgets('suggests a redirect URL and saves the trimmed values on continue', (WidgetTester tester) async {
       await pumpApp(tester);
@@ -500,7 +501,7 @@ void main() {
 
       expect(launchedUrls, <String>['https://bank.example/approve']);
       expect(find.text(AppL10n.tr(AppTranslationKeys.enableBankingPasteAddress)), findsOneWidget);
-      await tester.enterText(find.byType(TextField).last, 'https://localhost/?state=s&code=auth-code');
+      await tester.enterText(find.byType(CupertinoTextField).last, 'https://localhost/?state=s&code=auth-code');
       await _tapButton(tester, AppTranslationKeys.continueLabel);
 
       expect(api.paths, <String>['/auth', '/sessions', '/accounts/uid-1/transactions']);
@@ -533,7 +534,7 @@ void main() {
 
       await _startDownload(tester, api);
       await _tapButton(tester, AppTranslationKeys.continueLabel);
-      await tester.enterText(find.byType(TextField).last, 'https://localhost/?error=access_denied');
+      await tester.enterText(find.byType(CupertinoTextField).last, 'https://localhost/?error=access_denied');
       await _tapButton(tester, AppTranslationKeys.continueLabel);
 
       _expectSnackBar(AppTranslationKeys.enableBankingNoAuthorizationCode);
@@ -548,7 +549,7 @@ void main() {
 
       await _startDownload(tester, api);
       await _tapButton(tester, AppTranslationKeys.continueLabel);
-      await tester.enterText(find.byType(TextField).last, 'https://localhost/?code=auth-code');
+      await tester.enterText(find.byType(CupertinoTextField).last, 'https://localhost/?code=auth-code');
       await _tapButton(tester, AppTranslationKeys.continueLabel);
 
       _expectSnackBar(AppTranslationKeys.enableBankingNoAccounts);

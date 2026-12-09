@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -214,7 +215,7 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
         hint: AppL10n.tr(AppTranslationKeys.emptyStateHintNoTransactions),
         child: MyButton(
           text: AppL10n.tr(AppTranslationKeys.addTransactionsMenuItem),
-          icon: Icons.post_add_outlined,
+          icon: CupertinoIcons.doc_on_clipboard,
           isPrimary: true,
           onPressed: showImportTransactionsWizard,
         ),

@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
@@ -16,14 +17,14 @@ class InfoBanner extends StatelessWidget {
 
   /// A compact accent-filled banner for neutral information, such as a view's highlighted description.
   factory InfoBanner.note(String message) {
-    return InfoBanner(message: message, icon: Icons.info_outline);
+    return InfoBanner(message: message, icon: CupertinoIcons.info);
   }
 
   factory InfoBanner.error(String message) {
     return InfoBanner(
       type: ColorState.error,
       message: message,
-      icon: Icons.error,
+      icon: CupertinoIcons.exclamationmark_circle_fill,
     );
   }
 
@@ -31,7 +32,7 @@ class InfoBanner extends StatelessWidget {
     return InfoBanner(
       type: ColorState.success,
       message: message,
-      icon: Icons.check_circle,
+      icon: CupertinoIcons.checkmark_circle_fill,
     );
   }
 
@@ -39,7 +40,7 @@ class InfoBanner extends StatelessWidget {
     return InfoBanner(
       type: ColorState.warning,
       message: message,
-      icon: Icons.warning,
+      icon: CupertinoIcons.exclamationmark_triangle_fill,
     );
   }
 

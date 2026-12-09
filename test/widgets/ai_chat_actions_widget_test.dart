@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/ai_chat_action_model.dart';
@@ -32,7 +33,7 @@ void main() {
       AiChatAction(label: 'Groceries', viewId: ViewId.viewCategories),
     ]);
 
-    expect(find.byType(OutlinedButton), findsNWidgets(2));
+    expect(find.byType(CupertinoButton), findsNWidgets(2));
     expect(find.text('Condo fees'), findsOneWidget);
     expect(find.text('Groceries'), findsOneWidget);
     expect(find.byIcon(ViewId.viewCategories.getIconData()), findsOneWidget);

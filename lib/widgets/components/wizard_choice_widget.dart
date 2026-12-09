@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 
@@ -42,7 +43,7 @@ class WizardChoice extends StatelessWidget {
             padding: const EdgeInsets.only(top: SizeForPadding.medium),
             child: Text(description),
           ),
-          trailing: const Icon(Icons.arrow_forward_ios),
+          trailing: const Icon(CupertinoIcons.forward),
         ),
       ),
     );

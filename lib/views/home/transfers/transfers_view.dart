@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -228,7 +229,7 @@ class _ViewTransfersState extends ViewForMoneyObjectsState<Transfer> {
       child: MyIconButton(
         tooltip: tooltip,
         onPressed: _onMagicWandPressed,
-        icon: Icons.auto_fix_high,
+        icon: CupertinoIcons.wand_stars,
       ),
     );
   }

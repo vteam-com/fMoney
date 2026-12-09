@@ -26,7 +26,7 @@ class _FullScreenDialogState extends State<FullScreenDialog> {
     return EscapeToClose(
       child: myScaffold(
         context,
-        AppBar(title: Text(widget.title)),
+        myNavigationBar(context, widget.title),
         Column(
           children: <Widget>[
             Expanded(child: widget.content),

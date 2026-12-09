@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -102,7 +103,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
         controller: _expansion,
         tilePadding: const EdgeInsets.symmetric(horizontal: SizeForPadding.large),
         leading: Icon(
-          isWarning ? Icons.warning_amber_rounded : Icons.lightbulb_outline,
+          isWarning ? CupertinoIcons.exclamationmark_triangle : CupertinoIcons.lightbulb,
           color: isWarning ? colors.error : colors.primary,
         ),
         title: _buildTitle(context),
@@ -117,7 +118,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
               builder: (BuildContext _, Widget? _) => AnimatedRotation(
                 turns: _expansion.isExpanded ? _halfTurn : 0,
                 duration: kThemeAnimationDuration,
-                child: const Icon(Icons.expand_more, size: _arrowSize),
+                child: const Icon(CupertinoIcons.chevron_down, size: _arrowSize),
               ),
             ),
           ],

@@ -1,6 +1,8 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
+import 'package:money/views/shell/app_sidebar_widget.dart';
 import 'package:money/views/shell/navigation_bar_widget.dart';
 import 'package:money/views/shell/navigation_item_model.dart';
 
@@ -48,7 +50,7 @@ void main() {
       expect(items.map((MyNavigationItem item) => item.viewId), isNot(contains(ViewId.viewRentals)));
 
       for (final MyNavigationItem item in items) {
-        // the rail hides its labels at this width, so tap its icon through the tooltip that explains it
+        // the sidebar hides its labels at this width, so tap its icon through the tooltip that explains it
         await tester.tap(orientation == Axis.vertical ? find.byTooltip(item.tooltip) : find.byKey(item.key));
         await tester.pump();
       }
@@ -67,7 +69,7 @@ void main() {
       picked: <ViewId>[],
     );
 
-    final int? index = tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex;
+    final int? index = tester.widget<AppSidebar>(find.byType(AppSidebar)).selectedIndex;
     expect(bar.getAppBarDestinations()[index!].viewId, ViewId.viewStocks);
   });
 
@@ -81,10 +83,10 @@ void main() {
       picked: <ViewId>[],
     );
     expect(rail.getSelectedIndex(rail.getAppBarDestinations()), isNull);
-    expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex, isNull);
+    expect(tester.widget<AppSidebar>(find.byType(AppSidebar)).selectedIndex, isNull);
 
     await pumpNavigationBar(tester, orientation: Axis.horizontal, selectedView: ViewId.viewRentals, picked: <ViewId>[]);
-    expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, 0);
+    expect(tester.widget<CupertinoTabBar>(find.byType(CupertinoTabBar)).currentIndex, 0);
   });
 
   testWidgets('enabling rentals adds its destination before the AI assistant', (WidgetTester tester) async {
@@ -99,6 +101,6 @@ void main() {
 
     final List<ViewId> views = bar.getAppBarDestinations().map((MyNavigationItem item) => item.viewId).toList();
     expect(views.indexOf(ViewId.viewRentals), views.indexOf(ViewId.viewStocks) + 1);
-    expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex, views.indexOf(ViewId.viewRentals));
+    expect(tester.widget<AppSidebar>(find.byType(AppSidebar)).selectedIndex, views.indexOf(ViewId.viewRentals));
   });
 }

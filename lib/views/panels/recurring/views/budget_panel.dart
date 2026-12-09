@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/field_filter_model.dart';
@@ -633,7 +634,7 @@ class _PanelBudgetState extends State<PanelBudget> {
           });
         },
       ),
-    ], icon: Icons.more_vert);
+    ], icon: CupertinoIcons.ellipsis_vertical);
   }
 
   /// Updates the active sort column and direction, then re-sorts the list.

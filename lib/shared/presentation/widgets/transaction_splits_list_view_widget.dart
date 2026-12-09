@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/list_controller.dart';
@@ -58,7 +59,7 @@ class _ListViewTransactionSplitsState extends State<ListViewTransactionSplits> {
           children: <Widget>[
             MyButton(
               text: AppL10n.tr(AppTranslationKeys.refreshList),
-              icon: Icons.refresh,
+              icon: CupertinoIcons.arrow_clockwise,
               onPressed: () {
                 setState(() {
                   // update

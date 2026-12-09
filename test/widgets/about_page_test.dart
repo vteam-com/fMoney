@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/views/screens/about_screen.dart';
@@ -18,7 +19,7 @@ void main() {
 
       // Test that the page renders without crashing
       expect(find.byType(AboutPage), findsOneWidget, reason: 'About page should render');
-      expect(find.byType(AppBar), findsOneWidget, reason: 'Should have an AppBar');
+      expect(find.byType(CupertinoNavigationBar), findsOneWidget, reason: 'Should have a navigation bar');
       expect(find.byType(SingleChildScrollView), findsOneWidget, reason: 'Should be scrollable');
     });
 
@@ -91,10 +92,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // Test AppBar structure
-      expect(find.byType(AppBar), findsOneWidget, reason: 'Should have an AppBar');
+      expect(find.byType(CupertinoNavigationBar), findsOneWidget, reason: 'Should have a navigation bar');
 
-      final AppBar appBar = tester.widget(find.byType(AppBar));
-      expect(appBar.title, isNotNull, reason: 'AppBar should have a title');
+      final CupertinoNavigationBar bar = tester.widget(find.byType(CupertinoNavigationBar));
+      expect(bar.middle, isNotNull, reason: 'The navigation bar should have a title');
     });
 
     testWidgets('About page renders version information card', (WidgetTester tester) async {
@@ -128,7 +129,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final BuildContext appBarContext = tester.element(find.byType(AppBar));
+      final BuildContext appBarContext = tester.element(find.byType(CupertinoNavigationBar));
       expect(MediaQuery.textScalerOf(appBarContext), const TextScaler.linear(1.5));
     });
   });

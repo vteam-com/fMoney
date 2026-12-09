@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
@@ -107,19 +108,19 @@ class ViewHeader extends StatelessWidget {
                 ),
                 if (onScrollToTop != null)
                   MyIconButton(
-                    icon: Icons.first_page,
+                    icon: CupertinoIcons.chevron_left_2,
                     tooltip: SharedStrings.tooltipScrollToTop,
                     onPressed: onScrollToTop!,
                   ),
                 if (onScrollToSelection != null)
                   MyIconButton(
-                    icon: Icons.center_focus_strong,
+                    icon: CupertinoIcons.scope,
                     tooltip: SharedStrings.tooltipScrollToSelection,
                     onPressed: onScrollToSelection!,
                   ),
                 if (onScrollToBottom != null)
                   MyIconButton(
-                    icon: Icons.last_page,
+                    icon: CupertinoIcons.chevron_right_2,
                     tooltip: SharedStrings.tooltipScrollToBottom,
                     onPressed: onScrollToBottom!,
                   ),
@@ -187,7 +188,7 @@ class ViewHeader extends StatelessWidget {
     if (onClearAllFilters != null) {
       widgets.add(
         MyIconButton(
-          icon: Icons.filter_alt_off_outlined,
+          icon: CupertinoIcons.line_horizontal_3_decrease_circle,
           tooltip: '${AppL10n.tr(AppTranslationKeys.clearFilters)}${SharedStrings.lineFeed}$activeFilters'.trim(),
           onPressed: onClearAllFilters,
         ),

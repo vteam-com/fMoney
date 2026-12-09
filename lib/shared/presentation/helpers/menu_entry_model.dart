@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/field_filter_model.dart';
@@ -34,7 +35,7 @@ class MenuEntry {
     Function? onApplyChange,
   }) {
     return MenuEntry(
-      icon: Icons.edit,
+      icon: CupertinoIcons.pencil,
       title: '${AppL10n.tr(AppTranslationKeys.edit)} ${AppL10n.tr(AppTranslationKeys.category)}',
       onPressed: () async {
         myShowDialogAndActionsForMoneyObject(
@@ -211,7 +212,7 @@ class MenuEntry {
 
   factory MenuEntry.toWeb({required String url}) {
     return MenuEntry(
-      icon: Icons.web_asset_outlined,
+      icon: CupertinoIcons.macwindow,
       title: SharedStrings.labelYahooFinance,
       onPressed: () async {
         final Uri urlWebSite = Uri.parse(url);
@@ -247,7 +248,7 @@ FieldFilter transactionsOfCategoriesFilter(List<String> categoryNames) {
 /// Builds a menu button with a dropdown of menu items; [tooltip] defaults to the localized "Switch view".
 Widget buildMenuButton(
   List<MenuEntry> menuItems, {
-  IconData icon = Icons.more_horiz,
+  IconData icon = CupertinoIcons.ellipsis,
   String? tooltip,
 }) {
   final List<PopupMenuItem<int>> list = <PopupMenuItem<int>>[];
@@ -282,7 +283,7 @@ Widget buildJumpToButton(
 ) {
   return buildMenuButton(
     listOfViewToJumpTo,
-    icon: Icons.open_in_new_outlined,
+    icon: CupertinoIcons.arrow_up_right_square,
     tooltip: AppL10n.tr(AppTranslationKeys.switchView),
   );
 }

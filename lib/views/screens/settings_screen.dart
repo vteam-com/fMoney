@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -80,18 +81,18 @@ class SettingsPage extends StatelessWidget {
       children: <Widget>[
         TextTitle.section(AppL10n.tr(AppTranslationKeys.appearance)),
         _buildSwitchRow(
-          icon: themeController.isDarkTheme ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+          icon: themeController.isDarkTheme ? CupertinoIcons.moon : CupertinoIcons.sun_max,
           title: AppL10n.tr(AppTranslationKeys.darkMode),
           value: themeController.isDarkTheme,
           onChanged: (bool _) => themeController.toggleThemeMode(),
         ),
         _buildRow(
-          icon: Icons.palette_outlined,
+          icon: CupertinoIcons.paintbrush,
           title: AppL10n.tr(AppTranslationKeys.themeColor),
           subtitle: _buildThemeColorSwatches(themeController),
         ),
         _buildRow(
-          icon: Icons.text_fields,
+          icon: CupertinoIcons.textformat,
           title: AppL10n.tr(AppTranslationKeys.zoom),
           trailing: ZoomIncreaseDecrease(
             onDecrease: themeController.fontScaleDecrease,
@@ -108,7 +109,7 @@ class SettingsPage extends StatelessWidget {
       children: <Widget>[
         TextTitle.section(AppL10n.tr(AppTranslationKeys.general)),
         _buildRow(
-          icon: Icons.language,
+          icon: CupertinoIcons.globe,
           title: AppL10n.tr(AppTranslationKeys.language),
           trailing: MyDropdown<String>(
             value: _selectedLocaleCode(preferenceController.localeCode),
@@ -119,7 +120,7 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
         _buildSwitchRow(
-          icon: Icons.inventory_2_outlined,
+          icon: CupertinoIcons.archivebox,
           title: AppL10n.tr(AppTranslationKeys.viewClosedAccounts),
           value: preferenceController.includeClosedAccounts,
           onChanged: (bool value) => preferenceController.includeClosedAccounts = value,
@@ -172,7 +173,7 @@ class SettingsPage extends StatelessWidget {
             selected: index == themeController.colorSelected,
             child: MyIconButton(
               key: Key('key_theme_${names[index]}'),
-              icon: index == themeController.colorSelected ? Icons.color_lens : Icons.color_lens_outlined,
+              icon: index == themeController.colorSelected ? CupertinoIcons.paintbrush_fill : CupertinoIcons.paintbrush,
               color: colors[index],
               tooltip: names[index],
               onPressed: () {

@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -51,7 +51,7 @@ class _ViewAliasesState extends ViewForMoneyObjectsState<Alias> with AddNewItemB
     buttons.add(
       MyIconButton(
         key: const Key('key_toggle_alias_rows'),
-        icon: _showOneRowPerPayee ? Icons.unfold_more : Icons.unfold_less,
+        icon: _showOneRowPerPayee ? CupertinoIcons.arrow_up_arrow_down : CupertinoIcons.arrow_down_to_line_alt,
         tooltip: AppL10n.tr(
           _showOneRowPerPayee ? AppTranslationKeys.showEveryPattern : AppTranslationKeys.showOneRowPerPayee,
         ),

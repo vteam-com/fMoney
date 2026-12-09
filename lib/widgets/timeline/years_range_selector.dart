@@ -1,6 +1,7 @@
 // ignore_for_file: unnecessary_this
 import 'dart:math';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -145,7 +146,7 @@ class _YearRangeSliderState extends State<YearRangeSlider> {
           ),
           Opacity(
             opacity: canBeDragged ? _dragHandleOpacity : _dragHandleHiddenOpacity,
-            child: Icon(Icons.drag_indicator_outlined, color: textColor),
+            child: Icon(CupertinoIcons.line_horizontal_3, color: textColor),
           ),
           Text(
             spanAsText,
@@ -153,7 +154,7 @@ class _YearRangeSliderState extends State<YearRangeSlider> {
           ),
           Opacity(
             opacity: canBeDragged ? _dragHandleOpacity : _dragHandleHiddenOpacity,
-            child: Icon(Icons.drag_indicator_outlined, color: textColor),
+            child: Icon(CupertinoIcons.line_horizontal_3, color: textColor),
           ),
           Text(
             _selectedYearRange.max.toString(),

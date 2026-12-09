@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/widgets/components/filter_input_widget.dart';
@@ -25,15 +26,15 @@ void main() {
     await _pumpFilter(tester, autoSubmitAfterSeconds: -1);
 
     expect(find.text('start'), findsOneWidget);
-    expect(find.byIcon(Icons.search), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.search), findsOneWidget);
   });
 
   testWidgets('typing submits only the last text, once the pause is over', (WidgetTester tester) async {
     final List<String> submitted = await _pumpFilter(tester, autoSubmitAfterSeconds: 1);
 
-    await tester.enterText(find.byType(TextFormField), 'ab');
+    await tester.enterText(find.byType(CupertinoTextField), 'ab');
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.enterText(find.byType(TextFormField), 'abc');
+    await tester.enterText(find.byType(CupertinoTextField), 'abc');
     await tester.pump(const Duration(milliseconds: 500));
     expect(submitted, isEmpty);
 
@@ -44,7 +45,7 @@ void main() {
   testWidgets('without auto submit, only pressing enter submits', (WidgetTester tester) async {
     final List<String> submitted = await _pumpFilter(tester, autoSubmitAfterSeconds: -1);
 
-    await tester.enterText(find.byType(TextFormField), 'abc');
+    await tester.enterText(find.byType(CupertinoTextField), 'abc');
     await tester.pump(const Duration(seconds: 5));
     expect(submitted, isEmpty);
 

@@ -62,12 +62,6 @@ const List<String> sidePanelTransactionsColumnNamesWithoutPayee = <String>[
   columnIdAmount,
 ];
 
-/// Minimum height of a pivot toggle.
-const double _pivotToggleMinHeight = 40.0;
-
-/// Minimum width of a pivot toggle.
-const double _pivotToggleMinWidth = 100.0;
-
 /// A stateful widget for view for money objects.
 class ViewForMoneyObjects extends StatefulWidget {
   const ViewForMoneyObjects({super.key, this.includeClosedAccount = false});
@@ -274,9 +268,6 @@ class ViewForMoneyObjectsState<T extends DataObject> extends State<ViewForMoneyO
       key: key,
       isSelected: selectedPivot,
       padding: const EdgeInsets.only(bottom: SizeForPadding.medium),
-      borderRadius: const BorderRadius.all(Radius.circular(SizeForRadius.normal)),
-      minHeight: _pivotToggleMinHeight,
-      minWidth: _pivotToggleMinWidth,
       onPressed: (int index) => updatePivotSelectionAndRefresh(selectedPivot, index),
       children: <Widget>[
         for (final (Key? pivotKey, String label, String total) in pivots)

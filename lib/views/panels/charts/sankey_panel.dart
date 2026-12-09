@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/field_filter_model.dart';
 import 'package:money/data/models/field_filters_model.dart';
@@ -139,7 +140,7 @@ class _SankeyPanelState extends State<SankeyPanel> {
           child: Text(AppL10n.tr(AppTranslationKeys.sankeyAllCategories)),
         ),
         for (int depth = 1; depth <= levels.length; depth++) ...<Widget>[
-          const Icon(Icons.chevron_right),
+          const Icon(CupertinoIcons.chevron_right),
           TextButton(
             onPressed: depth == levels.length
                 ? null

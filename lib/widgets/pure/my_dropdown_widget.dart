@@ -1,6 +1,8 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/constants_helper.dart';
 
-/// The app's one dropdown: an outlined field showing the chosen item, opening the app's popup menu.
+/// The app's one dropdown: an Apple-style pop-up button showing the chosen item, opening the app's popup menu.
 ///
 /// Flutter's [DropdownButton] paints its menu in the page color with no border, so in dark mode it blends into the
 /// page; this menu is a [PopupMenuButton], which has the theme's floating-surface border and closes on Escape like
@@ -45,8 +47,8 @@ class MyDropdown<T> extends StatelessWidget {
         labelText: label,
         hintText: hint,
         isDense: true,
-        border: const OutlineInputBorder(),
-        suffixIcon: const Icon(Icons.arrow_drop_down),
+        border: InputBorder.none,
+        suffixIcon: const Icon(CupertinoIcons.chevron_up_chevron_down, size: SizeForIcon.small),
       ),
       child: chosen == null ? null : Text(chosen, overflow: TextOverflow.ellipsis),
     );

@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/pair_xyz_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -19,7 +20,6 @@ import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/views/panels/list/transaction_aliases_panel.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
-import 'package:money/widgets/pure/my_button_widget.dart';
 
 const double _zeroDouble = 0.0;
 
@@ -82,7 +82,7 @@ class _ViewTransactionsState extends ViewForMoneyObjectsState<Transaction> {
       MenuEntry.toPayee(payeeId: transaction.fieldPayee.value),
       // Search Payee
       MenuEntry(
-        icon: Icons.person_search_outlined,
+        icon: CupertinoIcons.person_crop_circle_badge_checkmark,
         title: AppL10n.tr(AppTranslationKeys.searchForPayee),
         onPressed: () => launchGoogleSearch(transaction.getPayeeOrTransferCaption()),
       ),

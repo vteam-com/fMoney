@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
@@ -103,7 +104,7 @@ class AboutPage extends StatelessWidget {
         const SizedBox(height: SizeForPadding.huge),
         MyButton(
           onPressed: () => _showLicensePage(context),
-          icon: Icons.description,
+          icon: CupertinoIcons.doc_text,
           text: AppL10n.tr(AppTranslationKeys.viewLicenses),
         ),
       ],

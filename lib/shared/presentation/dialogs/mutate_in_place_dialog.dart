@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -107,7 +108,7 @@ class _DialogMutateInPlaceState<T extends DataObject> extends State<DialogMutate
         },
       ),
       MyButton(
-        icon: Icons.delete_outlined,
+        icon: CupertinoIcons.trash,
         text: AppL10n.tr(AppTranslationKeys.delete),
         onPressed: () {
           confirmAndDeleteMoneyObjects(
@@ -121,7 +122,7 @@ class _DialogMutateInPlaceState<T extends DataObject> extends State<DialogMutate
       ),
       if (onDuplicate != null)
         MyButton(
-          icon: Icons.copy_outlined,
+          icon: CupertinoIcons.doc_on_doc,
           text: AppL10n.tr(AppTranslationKeys.duplicate),
           onPressed: () {
             setState(() {
@@ -132,7 +133,7 @@ class _DialogMutateInPlaceState<T extends DataObject> extends State<DialogMutate
         ),
       MyButton(
         key: Constants.keyButtonEdit,
-        icon: Icons.edit_outlined,
+        icon: CupertinoIcons.pencil,
         text: AppL10n.tr(AppTranslationKeys.edit),
         onPressed: () {
           _editSnapshot = EditSnapshot(_moneyObject);

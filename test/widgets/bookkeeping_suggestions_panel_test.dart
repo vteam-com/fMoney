@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -92,7 +93,7 @@ void main() {
     expect(tester.widget<TokenText>(find.descendant(of: row, matching: find.byType(TokenText))).text, 'Misc');
     expect(find.descendant(of: row, matching: find.textContaining('→ ')), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Set the suggested types'));
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Set the suggested types'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(MyButton, 'Set the suggested types').last);
     await tester.pumpAndSettle();
@@ -140,13 +141,13 @@ void main() {
 
     await tester.tap(find.text('Uncategorized transactions whose payee usually has this category'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Apply category'));
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Apply category'));
     await tester.pumpAndSettle();
 
     final Finder chooser = find.byType(ApplyCategoryChooser);
     expect(tester.widget<TokenText>(find.descendant(of: chooser, matching: find.byType(TokenText))).text, 'Food');
 
-    await tester.enterText(find.descendant(of: chooser, matching: find.byType(TextField)), 'Rent');
+    await tester.enterText(find.descendant(of: chooser, matching: find.byType(CupertinoTextField)), 'Rent');
     await tester.pumpAndSettle();
     expect(tester.widget<TokenText>(find.descendant(of: chooser, matching: find.byType(TokenText))).text, 'Rent');
 

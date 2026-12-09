@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/date_helper.dart';
@@ -32,7 +33,8 @@ class _DateOwnerState extends State<_DateOwner> {
 }
 
 /// Returns the text currently shown in the edit box.
-String _shownText(WidgetTester tester) => tester.widget<TextField>(find.byType(TextField)).controller!.text;
+String _shownText(WidgetTester tester) =>
+    tester.widget<CupertinoTextField>(find.byType(CupertinoTextField)).controller!.text;
 
 void main() {
   group('showOwnerValueChange', () {
@@ -81,11 +83,11 @@ void main() {
         ),
       );
 
-      await tester.enterText(find.byType(TextField), '2024-03-1');
+      await tester.enterText(find.byType(CupertinoTextField), '2024-03-1');
       await tester.pump();
       expect(_shownText(tester), '2024-03-1');
 
-      await tester.enterText(find.byType(TextField), '1');
+      await tester.enterText(find.byType(CupertinoTextField), '1');
       await tester.pump();
       expect(_shownText(tester), '1');
     });
@@ -99,8 +101,8 @@ void main() {
         ),
       );
 
-      await tester.enterText(find.byType(TextField), '2023-06-15');
-      await tester.tap(find.byIcon(Icons.edit_calendar));
+      await tester.enterText(find.byType(CupertinoTextField), '2023-06-15');
+      await tester.tap(find.byIcon(CupertinoIcons.calendar_badge_plus));
       await tester.pumpAndSettle();
 
       expect(find.text('June 2023'), findsOneWidget);
