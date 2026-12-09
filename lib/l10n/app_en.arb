@@ -920,6 +920,10 @@
   "@languageFrench": {
     "description": "REVIEWED"
   },
+  "languagePortuguese": "Português",
+  "@languagePortuguese": {
+    "description": "REVIEWED"
+  },
   "languageSpanish": "Español",
   "@languageSpanish": {
     "description": "REVIEWED"

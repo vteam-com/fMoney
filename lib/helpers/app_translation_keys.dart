@@ -315,6 +315,7 @@ abstract class AppTranslationKeys {
   static const String language = 'language';
   static const String languageEnglish = 'languageEnglish';
   static const String languageFrench = 'languageFrench';
+  static const String languagePortuguese = 'languagePortuguese';
   static const String languageSpanish = 'languageSpanish';
   static const String largestTransactions = 'largestTransactions';
   static const String lastReconciled = 'lastReconciled';

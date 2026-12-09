@@ -526,7 +526,7 @@
 </g>
 <g>
   <path d="M 349.0 2254.0 H 214.0 Q 208.0 2254.0 208.0 2260.0 V 6018.0 Q 208.0 6024.0 214.0 6024.0 H 529.0" class="edgeVertical"/>
-  <title>pdfrx -> pdfrx_engine v0.10.5</title>
+  <title>pdfrx -> pdfrx_engine v0.10.6</title>
 </g>
 <g>
   <path d="M 349.0 1462.0 H 211.0 Q 205.0 1462.0 205.0 1468.0 V 5314.0 Q 205.0 5320.0 211.0 5320.0 H 529.0" class="edgeVertical"/>
@@ -606,7 +606,7 @@
 </g>
 <g>
   <path d="M 349.0 2254.0 H 154.0 Q 148.0 2254.0 148.0 2260.0 V 7042.0 Q 148.0 7048.0 154.0 7048.0 H 529.0" class="edgeVertical"/>
-  <title>pdfrx -> synchronized v3.6.1+1</title>
+  <title>pdfrx -> synchronized v3.6.1+2</title>
 </g>
 <g>
   <path d="M 349.0 2694.0 H 151.0 Q 145.0 2694.0 145.0 2700.0 V 7490.0 Q 145.0 7496.0 151.0 7496.0 H 529.0" class="edgeVertical"/>
@@ -698,7 +698,7 @@
 </g>
 <g>
   <path d="M 989.0 582.0 H 1001.0 Q 1007.0 582.0 1007.0 588.0 V 3261.0 Q 1007.0 3267.0 1001.0 3267.0 H 809.0" class="edgeVertical"/>
-  <title>mockito -> build v4.0.11</title>
+  <title>mockito -> build v5.0.0</title>
 </g>
 <g>
   <path d="M 989.0 142.0 H 1004.0 Q 1010.0 142.0 1010.0 148.0 V 3010.0 Q 1010.0 3016.0 1004.0 3016.0 H 809.0" class="edgeVertical"/>
@@ -1033,7 +1033,7 @@
 <g class="packageMetadataPill"><title>Dart ^3.10.1</title><rect x="418.4" y="339.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="449.0" y="344" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.10.1</text></g>
 <g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.10.1</title><rect x="435.0" y="323.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="449.0" y="329.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
 <text x="449.0" y="304.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">csv</text>
-<text x="449.0" y="317.0" class="packageLabelNodeVersion" text-anchor="middle">v8.0.0</text>
+<text x="449.0" y="317.0" class="packageLabelNodeVersion" text-anchor="middle">v8.0.2</text>
 </g>
 <g class="packageNode">
 <rect x="349.0" y="372.0" width="200.0" height="68.0" rx="8.0" ry="8.0" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
@@ -1044,7 +1044,7 @@
 <rect x="349.0" y="460.0" width="200.0" height="68.0" rx="8.0" ry="8.0" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
 <g class="packageMetadataPill"><title>Flutter &gt;=3.47.0</title><rect x="410.2" y="515.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="449.0" y="520" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.47.0</text></g>
 <text x="449.0" y="480.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">cupertino_ui</text>
-<text x="449.0" y="493.0" class="packageLabelNodeVersion" text-anchor="middle">v1.1.7</text>
+<text x="449.0" y="493.0" class="packageLabelNodeVersion" text-anchor="middle">v1.1.8</text>
 </g>
 <g class="packageNode">
 <rect x="349.0" y="548.0" width="200.0" height="68.0" rx="8.0" ry="8.0" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
@@ -1090,7 +1090,7 @@
 <g class="platformBadge platformBadge--windows"><title>Windows</title><rect x="468.0" y="851.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#2563eb" stroke="#1d4ed8" stroke-width="0.6"/><text x="474.5" y="858.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">W</text></g>
 <g class="platformBadge platformBadge--web"><title>Browser</title><rect x="485.0" y="851.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#0891b2" stroke="#0e7490" stroke-width="0.6"/><text x="491.5" y="858.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">B</text></g>
 <text x="449.0" y="832.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">file_picker</text>
-<text x="449.0" y="845.0" class="packageLabelNodeVersion" text-anchor="middle">v13.4.1</text>
+<text x="449.0" y="845.0" class="packageLabelNodeVersion" text-anchor="middle">v13.6.0</text>
 </g>
 <g class="badge outgoingBadge">
   <path d="M 343.0,846.0 L 355.0,839.0 Q 358.0,839.0 358.0,842.0 L 358.0,850.0 Q 358.0,853.0 355.0,853.0 Z" fill="#10b981"/>
@@ -1203,7 +1203,7 @@
 <rect x="349.0" y="1780.0" width="200.0" height="68.0" rx="8.0" ry="8.0" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
 <g class="packageMetadataPill"><title>Flutter &gt;=3.47.0</title><rect x="410.2" y="1835.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="449.0" y="1840" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.47.0</text></g>
 <text x="449.0" y="1800.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">material_ui</text>
-<text x="449.0" y="1813.0" class="packageLabelNodeVersion" text-anchor="middle">v1.12.0</text>
+<text x="449.0" y="1813.0" class="packageLabelNodeVersion" text-anchor="middle">v1.13.0</text>
 </g>
 <g class="badge outgoingBadge">
   <path d="M 343.0,1814.0 L 355.0,1807.0 Q 358.0,1807.0 358.0,1810.0 L 358.0,1818.0 Q 358.0,1821.0 355.0,1821.0 Z" fill="#10b981"/>
@@ -1259,7 +1259,7 @@
 <rect x="349.0" y="2220.0" width="200.0" height="68.0" rx="8.0" ry="8.0" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
 <g class="packageMetadataPill"><title>Flutter &gt;=3.50.0</title><rect x="410.2" y="2275.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="449.0" y="2280" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.50.0</text></g>
 <text x="449.0" y="2240.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">pdfrx</text>
-<text x="449.0" y="2253.0" class="packageLabelNodeVersion" text-anchor="middle">v3.2.0</text>
+<text x="449.0" y="2253.0" class="packageLabelNodeVersion" text-anchor="middle">v3.5.0</text>
 </g>
 <g class="badge outgoingBadge">
   <path d="M 343.0,2254.0 L 355.0,2247.0 Q 358.0,2247.0 358.0,2250.0 L 358.0,2258.0 Q 358.0,2261.0 355.0,2261.0 Z" fill="#10b981"/>
@@ -1298,7 +1298,7 @@
 <g class="platformBadge platformBadge--windows"><title>Windows</title><rect x="468.0" y="2447.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#2563eb" stroke="#1d4ed8" stroke-width="0.6"/><text x="474.5" y="2454.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">W</text></g>
 <g class="platformBadge platformBadge--web"><title>Browser</title><rect x="485.0" y="2447.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#0891b2" stroke="#0e7490" stroke-width="0.6"/><text x="491.5" y="2454.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">B</text></g>
 <text x="449.0" y="2416.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">sqlite3</text>
-<text x="449.0" y="2429.0" class="packageLabelNodeVersion" text-anchor="middle">v3.9.2</text>
+<text x="449.0" y="2429.0" class="packageLabelNodeVersion" text-anchor="middle">v3.9.3</text>
 </g>
 <g class="badge outgoingBadge">
   <path d="M 343.0,2430.0 L 355.0,2423.0 Q 358.0,2423.0 358.0,2426.0 L 358.0,2434.0 Q 358.0,2437.0 355.0,2437.0 Z" fill="#10b981"/>
@@ -1439,7 +1439,7 @@
 <g class="packageMetadataPill"><title>Dart ^3.7.0</title><rect x="860.45" y="603.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="889.0" y="608" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.7.0</text></g>
 <g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.7.0</title><rect x="875.0" y="587.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="889.0" y="593.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
 <text x="889.0" y="568.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">mockito</text>
-<text x="889.0" y="581.0" class="packageLabelNodeVersion" text-anchor="middle">v5.8.1</text>
+<text x="889.0" y="581.0" class="packageLabelNodeVersion" text-anchor="middle">v5.9.0</text>
 </g>
 <g class="badge outgoingBadge">
   <path d="M 995.0,582.0 L 983.0,575.0 Q 980.0,575.0 980.0,578.0 L 980.0,586.0 Q 980.0,589.0 983.0,589.0 Z" fill="#10b981"/>
@@ -1501,7 +1501,7 @@
 <g class="packageMetadataPill"><title>Dart ^3.11.0</title><rect x="638.4" y="3285.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="669.0" y="3290" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.11.0</text></g>
 <g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.11.0</title><rect x="655.0" y="3269.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="669.0" y="3275.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
 <text x="537.0" y="3264.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">build</text>
-<text x="801.0" y="3264.0" class="packageLabelDerivedVersion" text-anchor="end">^4.0.11</text>
+<text x="801.0" y="3264.0" class="packageLabelDerivedVersion" text-anchor="end">^5.0.0</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 803.0,3267.0 L 815.0,3260.0 Q 818.0,3260.0 818.0,3263.0 L 818.0,3271.0 Q 818.0,3274.0 815.0,3274.0 Z" fill="#3b82f6"/>
@@ -1957,7 +1957,7 @@
 <g class="packageMetadataPill"><title>Dart ^3.14.0</title><rect x="638.4" y="6037.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="669.0" y="6042" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.14.0</text></g>
 <g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.14.0</title><rect x="655.0" y="6021.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="669.0" y="6027.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
 <text x="537.0" y="6016.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">pdfrx_engine</text>
-<text x="801.0" y="6016.0" class="packageLabelDerivedVersion" text-anchor="end">^0.10.5</text>
+<text x="801.0" y="6016.0" class="packageLabelDerivedVersion" text-anchor="end">^0.10.6</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 535.0,6024.0 L 523.0,6017.0 Q 520.0,6017.0 520.0,6020.0 L 520.0,6028.0 Q 520.0,6031.0 523.0,6031.0 Z" fill="#3b82f6"/>
@@ -2113,7 +2113,7 @@
 <g class="packageMetadataPill"><title>Dart ^3.12.0</title><rect x="638.4" y="7061.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="669.0" y="7066" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.12.0</text></g>
 <g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.12.0</title><rect x="655.0" y="7045.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="669.0" y="7051.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
 <text x="537.0" y="7040.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">synchronized</text>
-<text x="801.0" y="7040.0" class="packageLabelDerivedVersion" text-anchor="end">^3.6.1+1</text>
+<text x="801.0" y="7040.0" class="packageLabelDerivedVersion" text-anchor="end">^3.6.1+2</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 535.0,7048.0 L 523.0,7041.0 Q 520.0,7041.0 520.0,7044.0 L 520.0,7052.0 Q 520.0,7055.0 523.0,7055.0 Z" fill="#3b82f6"/>

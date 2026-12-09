@@ -18,6 +18,7 @@ const List<_LocaleOption> _localeOptions = <_LocaleOption>[
   _LocaleOption(code: 'en', labelKey: AppTranslationKeys.languageEnglish),
   _LocaleOption(code: 'es', labelKey: AppTranslationKeys.languageSpanish),
   _LocaleOption(code: 'fr', labelKey: AppTranslationKeys.languageFrench),
+  _LocaleOption(code: 'pt', labelKey: AppTranslationKeys.languagePortuguese),
 ];
 
 /// Represents a supported locale option in settings.

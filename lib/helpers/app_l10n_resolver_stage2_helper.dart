@@ -23,6 +23,8 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.languageEnglish;
     case AppTranslationKeys.languageFrench:
       return l10n.languageFrench;
+    case AppTranslationKeys.languagePortuguese:
+      return l10n.languagePortuguese;
     case AppTranslationKeys.languageSpanish:
       return l10n.languageSpanish;
     case AppTranslationKeys.largestTransactions:
@@ -605,8 +607,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.warning;
     case AppTranslationKeys.welcomeToFmoney:
       return l10n.welcomeToFmoney;
-    case AppTranslationKeys.welcomeToYourAiAccountant:
-      return l10n.welcomeToYourAiAccountant;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }
