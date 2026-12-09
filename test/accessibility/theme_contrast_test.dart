@@ -67,7 +67,21 @@ List<String> _contrastFailures(ThemeData theme, String themeName) {
   check('onSecondaryContainer on secondaryContainer', s.onSecondaryContainer, s.secondaryContainer, _textMinimum);
   check('onError on error', s.onError, s.error, _textMinimum);
   check('onErrorContainer on errorContainer', s.onErrorContainer, s.errorContainer, _textMinimum);
-  check('onInverseSurface (tooltips) on inverseSurface', s.onInverseSurface, s.inverseSurface, _textMinimum);
+  // Tooltips: their text on their fill, and their border against the page behind them.
+  final BoxDecoration tooltip = theme.tooltipTheme.decoration! as BoxDecoration;
+  final Border tooltipBorder = tooltip.border! as Border;
+  check('tooltip text on its fill', theme.tooltipTheme.textStyle!.color!, tooltip.color!, _textMinimum);
+  for (final String page in <String>['surface', 'surfaceContainer']) {
+    check('tooltip border against $page', tooltipBorder.top.color, textBackgrounds[page]!, _uiMinimum);
+  }
+  // An unchecked checkbox is only its outline, which must be seen on pages, cards and dialogs.
+  final BorderSide checkboxOutline = WidgetStateProperty.resolveAs<BorderSide?>(
+    theme.checkboxTheme.side,
+    <WidgetState>{},
+  )!;
+  for (final String page in <String>['surface', 'surfaceContainer', 'surfaceContainerHigh']) {
+    check('unchecked checkbox outline on $page', checkboxOutline.color, textBackgrounds[page]!, _uiMinimum);
+  }
 
   // Floating surfaces must stand out from what is behind them (1.4.11): every one has the theme border, and
   // its edge (the border or, failing that, its fill) reaches 3:1 against the page or the dimmed page.

@@ -107,5 +107,40 @@ void main() {
 
       expect(find.text('June 2023'), findsOneWidget);
     });
+
+    testWidgets('choosing a day closes the calendar and puts that day in the box', (WidgetTester tester) async {
+      String? changed;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PickerEditBoxDate(initialValue: '2023-06-15', onChanged: (String text) => changed = text),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byIcon(CupertinoIcons.calendar_badge_plus));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('20'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CalendarDatePicker), findsNothing);
+      expect(_shownText(tester), '2023-06-20');
+      expect(changed, '2023-06-20');
+    });
+
+    testWidgets('opens on the nearest allowed day when the typed date is out of range', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PickerEditBoxDate(initialValue: '1900-01-01', onChanged: (String _) {}),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byIcon(CupertinoIcons.calendar_badge_plus));
+      await tester.pumpAndSettle();
+
+      expect(find.text('January 1950'), findsOneWidget);
+    });
   });
 }

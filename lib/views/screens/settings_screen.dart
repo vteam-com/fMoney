@@ -7,7 +7,6 @@ import 'package:money/shared/presentation/providers/data_file_controller_provide
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/shared/presentation/widgets/zoom_widget.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
-import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/pure/color_palette_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
@@ -62,7 +61,7 @@ class SettingsPage extends StatelessWidget {
             padding: const EdgeInsets.all(SizeForPadding.large),
             children: <Widget>[
               _buildAppearanceSection(themeController),
-              const SizedBox(height: SizeForPadding.large),
+              const SizedBox(height: SizeForPadding.huge),
               _buildGeneralSection(preferenceController),
               if (kDebugMode) ...<Widget>[
                 const SizedBox(height: SizeForPadding.large),
@@ -78,8 +77,9 @@ class SettingsPage extends StatelessWidget {
   /// Builds the Appearance section: dark mode, theme color and text zoom.
   Widget _buildAppearanceSection(ThemeController themeController) {
     return SectionCard(
+      title: AppL10n.tr(AppTranslationKeys.appearance),
+      separated: true,
       children: <Widget>[
-        TextTitle.section(AppL10n.tr(AppTranslationKeys.appearance)),
         _buildSwitchRow(
           icon: themeController.isDarkTheme ? CupertinoIcons.moon : CupertinoIcons.sun_max,
           title: AppL10n.tr(AppTranslationKeys.darkMode),
@@ -106,8 +106,9 @@ class SettingsPage extends StatelessWidget {
   /// Builds the General section: language and closed-account visibility.
   Widget _buildGeneralSection(PreferenceController preferenceController) {
     return SectionCard(
+      title: AppL10n.tr(AppTranslationKeys.general),
+      separated: true,
       children: <Widget>[
-        TextTitle.section(AppL10n.tr(AppTranslationKeys.general)),
         _buildRow(
           icon: CupertinoIcons.globe,
           title: AppL10n.tr(AppTranslationKeys.language),

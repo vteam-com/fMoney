@@ -4,7 +4,6 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/generated_app_version_data.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
-import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/section_card_widget.dart';
 
@@ -94,9 +93,8 @@ class AboutPage extends StatelessWidget {
   Widget _buildLicenseSection(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
     return SectionCard(
+      title: AppL10n.tr(AppTranslationKeys.licenses),
       children: <Widget>[
-        TextTitle.section(AppL10n.tr(AppTranslationKeys.licenses)),
-        const SizedBox(height: SizeForPadding.large),
         Text(
           AppL10n.tr(AppTranslationKeys.licensesDescription),
           style: textTheme.bodyMedium,
@@ -116,9 +114,8 @@ class AboutPage extends StatelessWidget {
   Widget _buildVersionInfo(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
     return SectionCard(
+      title: AppL10n.tr(AppTranslationKeys.versionInformation),
       children: <Widget>[
-        TextTitle.section(AppL10n.tr(AppTranslationKeys.versionInformation)),
-        const SizedBox(height: SizeForPadding.large),
         _buildInfoRow(
           textTheme.bodyMedium,
           AppL10n.tr(AppTranslationKeys.versionLabel),

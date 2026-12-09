@@ -3,11 +3,40 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/date_helper.dart';
+import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pickers/edit_box_picker_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
 
 const int _minDateYear = 1950;
+
+/// Size of the month grid in the calendar popover.
+const Size _calendarSize = Size(330, 360);
+
+/// Shows a month calendar on [initialDate] in a small dialog, as macOS shows its graphical date picker: no header
+/// or text-entry mode (the edit box already takes typing), and choosing a day closes it with that day.
+/// Completes with null when it is dismissed instead.
+Future<DateTime?> _showCalendar(BuildContext context, DateTime initialDate) {
+  final DateTime firstDate = DateTime(_minDateYear);
+  final DateTime lastDate = DateTime.now();
+  return showDialog<DateTime>(
+    context: context,
+    builder: (BuildContext dialogContext) => MyAlertDialog(
+      title: AppL10n.tr(AppTranslationKeys.selectDate),
+      child: SizedBox.fromSize(
+        size: _calendarSize,
+        child: CalendarDatePicker(
+          initialDate: initialDate.isAfter(lastDate)
+              ? lastDate
+              : (initialDate.isBefore(firstDate) ? firstDate : initialDate),
+          firstDate: firstDate,
+          lastDate: lastDate,
+          onDateChanged: (DateTime date) => Navigator.of(dialogContext).pop(date),
+        ),
+      ),
+    ),
+  );
+}
 
 /// A stateful widget for picker edit box date.
 class PickerEditBoxDate extends StatefulWidget {
@@ -73,12 +102,7 @@ class _PickerEditBoxDateState extends State<PickerEditBoxDate> {
         MyIconButton(
           onPressed: () async {
             final DateTime dateSelected = attemptToGetDateFromText(_textController.text) ?? DateTime.now();
-            final DateTime? pickedDate = await showDatePicker(
-              context: context,
-              initialDate: dateSelected,
-              firstDate: DateTime(_minDateYear),
-              lastDate: DateTime.now(),
-            );
+            final DateTime? pickedDate = await _showCalendar(context, dateSelected);
             if (pickedDate != null) {
               _textController.text = dateToString(pickedDate);
               widget.onChanged(_textController.text);

@@ -83,6 +83,15 @@ const double _sliderThumbRadius = 10;
 /// Shadow depth under a slider's knob.
 const double _sliderThumbElevation = 2;
 
+/// Width of a scrollbar's thumb: Apple's thin overlay scroller.
+const double _scrollbarThickness = 6;
+
+/// Corner radius of a scrollbar's thumb: half its thickness, for round ends.
+const double _scrollbarRadius = 3;
+
+/// Opacity of a scrollbar's thumb over the content it scrolls.
+const double _scrollbarThumbAlpha = 0.5;
+
 /// Width of the focus ring drawn around a focused text field.
 const double _focusBorderWidth = 2;
 
@@ -318,6 +327,46 @@ class ThemeController extends ChangeNotifier {
         shape: floatingShape,
         elevation: 0,
         backgroundColor: colorScheme.surfaceContainerHigh,
+      ),
+      // A macOS help tag: a light floating panel with the theme's hairline border, not Material's dark slab.
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: colorScheme.surfaceContainerHigh,
+          border: Border.fromBorderSide(floatingBorder),
+          borderRadius: const BorderRadius.all(Radius.circular(SizeForRadius.small)),
+        ),
+        textStyle: TextStyle(color: colorScheme.onSurface, fontSize: SizeForText.small),
+      ),
+      // Apple's checkbox: a small rounded square, outlined when off and filled with the accent color when on.
+      checkboxTheme: CheckboxThemeData(
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(SizeForRadius.small))),
+        side: WidgetStateBorderSide.resolveWith(
+          (Set<WidgetState> states) => states.contains(WidgetState.selected)
+              ? const BorderSide(color: CupertinoColors.transparent)
+              : BorderSide(color: colorScheme.outline),
+        ),
+        fillColor: WidgetStateProperty.resolveWith(
+          (Set<WidgetState> states) => states.contains(WidgetState.selected) ? colorScheme.primary : null,
+        ),
+        checkColor: WidgetStatePropertyAll<Color>(colorScheme.onPrimary),
+        overlayColor: const WidgetStatePropertyAll<Color>(CupertinoColors.transparent),
+        splashRadius: 0,
+      ),
+      // Apple's tokens: tinted capsules with no outline.
+      chipTheme: ChipThemeData(
+        shape: const StadiumBorder(),
+        side: BorderSide.none,
+        backgroundColor: colorScheme.secondaryContainer,
+        labelStyle: TextStyle(color: colorScheme.onSecondaryContainer),
+      ),
+      // A disclosure row: no lines appear above and below it when it opens.
+      expansionTileTheme: const ExpansionTileThemeData(shape: Border(), collapsedShape: Border()),
+      // Apple's overlay scroller: a thin rounded thumb and no track.
+      scrollbarTheme: ScrollbarThemeData(
+        thickness: const WidgetStatePropertyAll<double>(_scrollbarThickness),
+        radius: const Radius.circular(_scrollbarRadius),
+        thumbColor: WidgetStatePropertyAll<Color>(colorScheme.onSurfaceVariant.withValues(alpha: _scrollbarThumbAlpha)),
+        trackVisibility: const WidgetStatePropertyAll<bool>(false),
       ),
       popupMenuTheme: PopupMenuThemeData(shape: floatingShape, elevation: 0, color: colorScheme.surfaceContainer),
       datePickerTheme: DatePickerThemeData(shape: floatingShape, elevation: 0),
