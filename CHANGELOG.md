@@ -1,5 +1,16 @@
 # Change Log
 
+## [version 1.24.1] 2026-12-09
+
+- update pdfrx dependency to version 3.6.0
+- Replace discontinued flutter_markdown with flutter_markdown_plus
+- Add Portuguese to the settings language selector
+- update packages
+- Remove deprecated getShiftedYearFromNow from data_simulator_service and data_simulator_utils
+- Strongly type entity, field and view APIs
+- DRY empty states: CenterMessage.noData() and noTransaction(hint, child)
+- One empty-state component for every "nothing here" area
+
 ## [version 1.24.0] 2026-12-07
 
 - DRY up the two-format save code
