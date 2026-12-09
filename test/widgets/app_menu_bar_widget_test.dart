@@ -7,7 +7,6 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
-import 'package:money/helpers/window_manager_service.dart';
 import 'package:money/views/shell/app_commands_helper.dart';
 import 'package:money/views/shell/app_menu_bar_widget.dart';
 
@@ -68,28 +67,6 @@ Future<void> _pumpApp(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Pumps [MyWindowManager.reserveTitleBar] and returns the top safe area its child sees.
-Future<double> _pumpTopPadding(WidgetTester tester) async {
-  late double top;
-  await tester.pumpWidget(
-    MediaQuery(
-      data: const MediaQueryData(),
-      child: Builder(
-        builder: (BuildContext context) => MyWindowManager.reserveTitleBar(
-          context,
-          Builder(
-            builder: (BuildContext inner) {
-              top = MediaQuery.paddingOf(inner).top;
-              return const SizedBox();
-            },
-          ),
-        ),
-      ),
-    ),
-  );
-  return top;
-}
-
 void main() {
   testWidgets(
     'the macOS menu bar has the app, File, View and Window menus; file commands need an open file',
@@ -140,15 +117,4 @@ void main() {
     expect(find.byType(PlatformMenuBar), findsNothing);
     expect(menus.lastMenus, isNull);
   });
-
-  testWidgets(
-    'on macOS the title bar strip is a top safe area',
-    (WidgetTester tester) async => expect(await _pumpTopPadding(tester), MyWindowManager.macOSTitleBarHeight),
-    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
-  );
-
-  testWidgets(
-    'elsewhere the window keeps its own title bar: no inset',
-    (WidgetTester tester) async => expect(await _pumpTopPadding(tester), 0),
-  );
 }

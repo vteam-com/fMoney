@@ -31,25 +31,35 @@ abstract final class MyWindowManager {
   /// (e.g. the user cancelled the unsaved-changes prompt).
   static Future<bool> Function() confirmClose = () async => true;
 
-  /// Height of the macOS title bar strip, where the window buttons sit over the app's content.
-  static const double macOSTitleBarHeight = 28;
+  /// Height of Apple's unified toolbar. MainFlutterWindow.swift gives the macOS title bar this height, with the
+  /// window buttons centered in it; the app's bars match it so their controls line up with the buttons.
+  static const double macOSToolbarHeight = 52;
 
-  /// On macOS, where MainFlutterWindow.swift draws the app under a transparent title bar, reserves the title bar
-  /// strip as a top safe area: page bars extend their background under the window buttons, giving Apple's unified
-  /// title bar and toolbar, and no control lands in the strip macOS keeps for dragging the window.
-  /// Elsewhere returns [child] unchanged.
-  static Widget reserveTitleBar(BuildContext context, Widget child) {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.macOS) {
-      return child;
+  /// Width the window buttons take at the leading edge of the macOS title bar, margins included.
+  static const double _macOSWindowButtonsWidth = 78;
+
+  /// Whether the window is full screen, where macOS hides the title bar and its window buttons.
+  static final ValueNotifier<bool> isFullScreen = ValueNotifier<bool>(false);
+
+  /// Whether the app's bars sit in the title bar beside the window buttons, as in Apple's unified toolbar:
+  /// native macOS only.
+  static bool get hasUnifiedToolbar => !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
+
+  /// Leading space a bar leaves for the window buttons: none in full screen, or where the window has its own
+  /// title bar.
+  static double get windowButtonsInset => hasUnifiedToolbar && !isFullScreen.value ? _macOSWindowButtonsWidth : 0;
+
+  /// The background of a bar in the unified toolbar: dragging it moves the window and double-clicking it runs the
+  /// system's title bar action (zoom or minimize). Place it behind the bar's controls, so their taps never wait
+  /// on its double-click. Elsewhere it is empty.
+  static Widget toolbarDragArea() {
+    if (!hasUnifiedToolbar) {
+      return const SizedBox.shrink();
     }
-    final MediaQueryData data = MediaQuery.of(context);
-    return MediaQuery(
-      data: data.copyWith(
-        padding: data.padding.copyWith(top: macOSTitleBarHeight),
-        viewPadding: data.viewPadding.copyWith(top: macOSTitleBarHeight),
-      ),
-      child: child,
-    );
+    // Not const: the Dart front end fails to evaluate a const DragToMoveArea ("A const constructor can't have a
+    // body"), though its constructor is plain.
+    // ignore: prefer_const_constructors
+    return DragToMoveArea(child: const SizedBox.expand());
   }
 
   /// The app's native window, or null when the platform has none yet.
@@ -81,6 +91,14 @@ abstract final class MyWindowManager {
       } else {
         // Intercept close requests so the window bounds are saved first.
         _window?.addListener(_onWindowEvent);
+
+        if (hasUnifiedToolbar) {
+          // The app's bars take over the title bar; the window buttons stay, and drags start from the bars'
+          // backgrounds (toolbarDragArea), never from their controls.
+          _window
+            ?..titleBarStyle = TitleBarStyle.hidden
+            ..isWindowControlButtonsVisible = true;
+        }
 
         // Handle Cmd-Q / OS-initiated quit through Flutter's cooperative exit
         // handshake: save state while the engine is still alive, then let the
@@ -176,6 +194,10 @@ abstract final class MyWindowManager {
   /// Holds a close request open until the window state is saved, then lets
   /// the window close.
   static Future<void> _onWindowEvent(WindowEvent event) async {
+    if (event is WindowEnteredFullScreenEvent || event is WindowExitedFullScreenEvent) {
+      isFullScreen.value = event is WindowEnteredFullScreenEvent;
+      return;
+    }
     // Once the exit handshake has saved state, let the terminate-driven close
     // proceed without touching an engine that is shutting down.
     if (event is! WindowCloseRequestedEvent || _isExiting) {

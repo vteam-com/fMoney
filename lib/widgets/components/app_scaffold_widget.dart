@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/window_manager_service.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
@@ -26,22 +27,55 @@ Widget myScaffold(
 
 /// Builds the app's page title bar: an Apple [CupertinoNavigationBar] titled [title], opaque on the page surface
 /// with a hairline under it, and a back button whenever the page can be popped.
+///
+/// On macOS the bar is Apple's unified toolbar instead: it shares the title bar with the window buttons, beside
+/// them, and its background moves the window.
 PreferredSizeWidget myNavigationBar(BuildContext context, String title) {
   final ColorScheme colors = getColorTheme(context);
   final bool canPop = ModalRoute.of(context)?.canPop ?? false;
+  // An explicit back button: the bar's implied chevron reads its glyph by code point only, so release builds
+  // tree-shake it out of the icon font and it draws nothing.
+  final Widget? backButton = canPop
+      ? MyIconButton(
+          icon: CupertinoIcons.back,
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          onPressed: () => Navigator.of(context).maybePop(),
+        )
+      : null;
+  if (MyWindowManager.hasUnifiedToolbar) {
+    return _unifiedToolbar(context, title, backButton);
+  }
   return CupertinoNavigationBar(
-    // An explicit back button: the bar's implied chevron reads its glyph by code point only, so release builds
-    // tree-shake it out of the icon font and it draws nothing.
-    leading: canPop
-        ? MyIconButton(
-            icon: CupertinoIcons.back,
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            onPressed: () => Navigator.of(context).maybePop(),
-          )
-        : null,
+    leading: backButton,
     middle: Text(title),
     backgroundColor: colors.surface,
     border: Border(bottom: BorderSide(color: colors.outlineVariant, width: 0)),
+  );
+}
+
+/// Builds [myNavigationBar]'s macOS form: a bar titled [title] in the unified toolbar, after the window buttons
+/// (except in full screen, where macOS hides them), starting with [backButton] when there is one.
+PreferredSizeWidget _unifiedToolbar(BuildContext context, String title, Widget? backButton) {
+  return PreferredSize(
+    preferredSize: const Size.fromHeight(MyWindowManager.macOSToolbarHeight),
+    child: ValueListenableBuilder<bool>(
+      valueListenable: MyWindowManager.isFullScreen,
+      builder: (BuildContext _, bool _, Widget? _) {
+        final double inset = MyWindowManager.windowButtonsInset;
+        return AppBar(
+          toolbarHeight: MyWindowManager.macOSToolbarHeight,
+          automaticallyImplyLeading: false,
+          leadingWidth: kToolbarHeight + inset,
+          // The leading slot always keeps the inset, so a long title never runs under the window buttons
+          leading: Padding(
+            padding: EdgeInsetsDirectional.only(start: inset),
+            child: backButton ?? const SizedBox.shrink(),
+          ),
+          title: Text(title, style: CupertinoTheme.of(context).textTheme.navTitleTextStyle),
+          flexibleSpace: MyWindowManager.toolbarDragArea(),
+        );
+      },
+    ),
   );
 }
 

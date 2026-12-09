@@ -5,6 +5,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
+import 'package:money/helpers/window_manager_service.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/imports/import_wizard_view.dart';
 import 'package:money/views/shell/app_commands_helper.dart';
@@ -25,10 +26,6 @@ const double _appBarHeight = 64.0;
 class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
   const MyAppBar({super.key});
 
-  /// The size this widget would prefer if it were otherwise unconstrained.
-  @override
-  final Size preferredSize = const Size.fromHeight(_appBarHeight);
-
   /// Builds the application app bar.
   @override
   Widget build(BuildContext context) {
@@ -36,18 +33,34 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
     final ThemeController themeController = services.themeController;
     final PreferenceController preferencesController = services.preferenceController;
 
-    return AppBar(
-      toolbarHeight: _appBarHeight,
-      leading: _buildPopupMenu(),
-      title: AppTitle(),
-      actions: <Widget>[
-        _buildAddButton(context),
-        if (!context.isWidthSmall) _buildToggleClosedAccountsButton(context, preferencesController),
-        _buildToggleThemeButton(themeController),
-        _buildSettingsMenu(),
-      ],
+    // On macOS the bar sits beside the window buttons, except in full screen where macOS hides them
+    return ValueListenableBuilder<bool>(
+      valueListenable: MyWindowManager.isFullScreen,
+      builder: (BuildContext _, bool _, Widget? _) {
+        final double inset = MyWindowManager.windowButtonsInset;
+        return AppBar(
+          toolbarHeight: _toolbarHeight,
+          leadingWidth: kToolbarHeight + inset,
+          leading: Padding(
+            padding: EdgeInsetsDirectional.only(start: inset),
+            child: _buildPopupMenu(),
+          ),
+          title: AppTitle(),
+          flexibleSpace: MyWindowManager.toolbarDragArea(),
+          actions: <Widget>[
+            _buildAddButton(context),
+            if (!context.isWidthSmall) _buildToggleClosedAccountsButton(context, preferencesController),
+            _buildToggleThemeButton(themeController),
+            _buildSettingsMenu(),
+          ],
+        );
+      },
     );
   }
+
+  /// The size this widget would prefer if it were otherwise unconstrained: Apple's unified toolbar height on macOS.
+  @override
+  Size get preferredSize => Size.fromHeight(_toolbarHeight);
 
   /// Builds the always-visible Add button: one place to add transactions, by file, bank download, paste,
   /// transfer or trade. Narrow screens show it as a + icon. It is tinted, not filled: filled accent marks a selection
@@ -214,4 +227,8 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       tooltip: AppL10n.tr(AppTranslationKeys.toggleBrightness),
     );
   }
+
+  /// The bar's height: on macOS it shares the title bar with the window buttons, so it takes the title bar's height.
+  static double get _toolbarHeight =>
+      MyWindowManager.hasUnifiedToolbar ? MyWindowManager.macOSToolbarHeight : _appBarHeight;
 }

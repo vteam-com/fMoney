@@ -8,11 +8,13 @@ class MainFlutterWindow: NSWindow {
     self.contentViewController = flutterViewController
     self.setFrame(windowFrame, display: true)
 
-    // Apple's unified title bar: the app draws under a transparent title bar, and its toolbar extends behind the
-    // window buttons. Flutter reserves the strip as a top safe area (MyWindowManager.reserveTitleBar).
-    self.titlebarAppearsTransparent = true
-    self.titleVisibility = .hidden
-    self.styleMask.insert(.fullSizeContentView)
+    // Apple's unified toolbar: an empty toolbar makes the title bar 52 pt tall, with the window buttons centered
+    // in it. Flutter draws its own toolbar there, beside the buttons: MyWindowManager hides the title bar (the app
+    // content extends under it) and its bars are MyWindowManager.macOSToolbarHeight tall.
+    let toolbar = NSToolbar(identifier: "MainToolbar")
+    toolbar.allowsUserCustomization = false
+    self.toolbar = toolbar
+    self.toolbarStyle = .unified
 
     RegisterGeneratedPlugins(registry: flutterViewController)
 

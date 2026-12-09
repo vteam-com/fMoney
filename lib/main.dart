@@ -144,9 +144,8 @@ class MyApp extends StatelessWidget {
                 // still build on the SDK's deprecated material library.
                 // Remove once fl_chart, flutter_markdown_plus, multi_split_view,
                 // dotted_border and desktop_drop move to package:material_ui.
-                builder: (BuildContext context, Widget? child) =>
-                    // ignore: deprecated_member_use
-                    MaterialUiCompatibilityBridge(child: MyWindowManager.reserveTitleBar(context, child!)),
+                // ignore: deprecated_member_use
+                builder: (BuildContext _, Widget? child) => MaterialUiCompatibilityBridge(child: child!),
               ),
             ),
           );
