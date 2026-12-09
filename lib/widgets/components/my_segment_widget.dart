@@ -10,6 +10,9 @@ const int _minimumSlidingSegments = 2;
 
 /// Builds a segmented control: an Apple [CupertinoSlidingSegmentedControl] when horizontal, a column of buttons
 /// when vertical. Each segment shows its icon and label (either may be absent) and keeps its tooltip.
+///
+/// The selected segment is drawn in the accent color (primary, with onPrimary content), like the selected sidebar
+/// row, so every selection in the app looks the same.
 Widget mySegmentSelector({
   required BuildContext context,
   required List<ButtonSegment<int>> segments,
@@ -35,13 +38,17 @@ Widget mySegmentSelector({
   if (direction == Axis.horizontal) {
     return CupertinoSlidingSegmentedControl<int>(
       groupValue: selectedId,
+      thumbColor: Theme.of(context).colorScheme.primary,
       onValueChanged: (int? value) {
         if (value != null) {
           onSelectionChanged(value);
         }
       },
       children: <int, Widget>{
-        for (final ButtonSegment<int> segment in segments) segment.value: _segmentContent(segment),
+        for (final ButtonSegment<int> segment in segments)
+          segment.value: segment.value == selectedId
+              ? _onAccent(context, _segmentContent(segment))
+              : _segmentContent(segment),
       },
     );
   } else {
@@ -55,13 +62,13 @@ Widget mySegmentSelector({
           style: ButtonStyle(
             backgroundColor: WidgetStateProperty.resolveWith<Color>((Set<WidgetState> _) {
               if (isSelected) {
-                return Theme.of(context).colorScheme.primaryContainer;
+                return Theme.of(context).colorScheme.primary;
               }
               return Colors.transparent;
             }),
             foregroundColor: WidgetStateProperty.resolveWith<Color>((Set<WidgetState> _) {
               if (isSelected) {
-                return Theme.of(context).colorScheme.onPrimaryContainer;
+                return Theme.of(context).colorScheme.onPrimary;
               }
               return Theme.of(context).colorScheme.onSurface;
             }),
@@ -97,4 +104,23 @@ Widget _segmentContent(ButtonSegment<int> segment) {
       : (segment.icon ?? segment.label!);
   final String? tooltip = segment.tooltip;
   return tooltip == null ? content : Tooltip(message: tooltip, child: content);
+}
+
+/// Draws [child] in the onPrimary color, text and icons alike, for content sitting on the accent color. Labels that
+/// take their style from the text theme get it too, so the theme itself is recolored.
+Widget _onAccent(BuildContext context, Widget child) {
+  final ThemeData theme = Theme.of(context);
+  final Color onPrimary = theme.colorScheme.onPrimary;
+  return Theme(
+    data: theme.copyWith(
+      textTheme: theme.textTheme.apply(bodyColor: onPrimary, displayColor: onPrimary),
+    ),
+    child: IconTheme.merge(
+      data: IconThemeData(color: onPrimary),
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: onPrimary),
+        child: child,
+      ),
+    ),
+  );
 }

@@ -66,6 +66,18 @@ void main() {
     expect(selections, <int>[1]);
   });
 
+  testWidgets('horizontal: the selected segment is drawn on the accent color', (WidgetTester tester) async {
+    await _pumpSelector(tester, direction: Axis.horizontal);
+
+    final ColorScheme colors = Theme.of(tester.element(find.text('Chart'))).colorScheme;
+    final CupertinoSlidingSegmentedControl<int> control = tester.widget<CupertinoSlidingSegmentedControl<int>>(
+      find.byType(CupertinoSlidingSegmentedControl<int>),
+    );
+    expect(control.thumbColor, colors.primary);
+    expect(DefaultTextStyle.of(tester.element(find.text('List'))).style.color, colors.onPrimary);
+    expect(DefaultTextStyle.of(tester.element(find.text('Chart'))).style.color, isNot(colors.onPrimary));
+  });
+
   testWidgets('vertical: one button per segment, the selected one highlighted', (WidgetTester tester) async {
     final List<int> selections = await _pumpSelector(tester, direction: Axis.vertical, selectedId: 1);
 
@@ -78,8 +90,8 @@ void main() {
     expect(find.byIcon(Icons.table_chart), findsOneWidget);
 
     final ColorScheme colors = Theme.of(tester.element(find.text('Chart'))).colorScheme;
-    expect(_background(tester, find.text('Chart')), colors.primaryContainer);
-    expect(_foreground(tester, find.text('Chart')), colors.onPrimaryContainer);
+    expect(_background(tester, find.text('Chart')), colors.primary);
+    expect(_foreground(tester, find.text('Chart')), colors.onPrimary);
     expect(_background(tester, find.text('List')), Colors.transparent);
     expect(_foreground(tester, find.text('List')), colors.onSurface);
 

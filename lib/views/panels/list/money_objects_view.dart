@@ -28,6 +28,7 @@ import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/views/panels/layout/side_panel_widget.dart';
 import 'package:money/views/panels/list/money_objects_view_builders_helper.dart';
 import 'package:money/views/panels/list/money_objects_view_selection_helper.dart';
+import 'package:money/widgets/components/pivot_toggle_row_widget.dart';
 import 'package:money/widgets/components/three_part_label_widget.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
@@ -38,7 +39,6 @@ import 'package:money/widgets/list/view_header_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
-import 'package:money/widgets/pure/pivot_toggle_row_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/widgets_domain/footer_accumulators_helper.dart';
@@ -266,6 +266,7 @@ class ViewForMoneyObjectsState<T extends DataObject> extends State<ViewForMoneyO
   }) {
     return buildPivotToggleRow(
       key: key,
+      context: context,
       isSelected: selectedPivot,
       padding: const EdgeInsets.only(bottom: SizeForPadding.medium),
       onPressed: (int index) => updatePivotSelectionAndRefresh(selectedPivot, index),

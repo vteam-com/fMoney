@@ -78,7 +78,8 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   /// Builds the always-visible Add button: one place to add transactions, by file, bank download, paste,
-  /// transfer or trade. Narrow screens show it as a + icon.
+  /// transfer or trade. Narrow screens show it as a + icon. It is tinted, not filled: filled accent marks a selection
+  /// (sidebar row, segment), and a filled button next to them would read as one.
   Widget _buildAddButton(BuildContext context) {
     void onPressed() => showImportTransactionsWizard(context);
     if (context.isWidthSmall) {
@@ -93,7 +94,6 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       key: Constants.keyAppBarAddButton,
       text: AppL10n.tr(AppTranslationKeys.add),
       icon: CupertinoIcons.add,
-      isPrimary: true,
       onPressed: onPressed,
     );
   }
