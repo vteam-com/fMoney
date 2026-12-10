@@ -168,7 +168,6 @@ abstract class AppTranslationKeys {
   static const String chatTruncatedSuffix = 'chatTruncatedSuffix';
   static const String checkForUpdatesMenuItem = 'checkForUpdatesMenuItem';
   static const String checkingOllamaStatus = 'checkingOllamaStatus';
-  static const String chooseAnOptionToGetStarted = 'chooseAnOptionToGetStarted';
   static const String chooseColumns = 'chooseColumns';
   static const String clearConversation = 'clearConversation';
   static const String clearConversationQuestion = 'clearConversationQuestion';
@@ -755,6 +754,7 @@ abstract class AppTranslationKeys {
   static const String viewMessageDetails = 'viewMessageDetails';
   static const String viewPromptDetails = 'viewPromptDetails';
   static const String warning = 'warning';
+  static const String welcomeTagline = 'welcomeTagline';
   static const String welcomeToFmoney = 'welcomeToFmoney';
   static const String welcomeToYourAiAccountant = 'welcomeToYourAiAccountant';
   static const String whoIsGettingYourMoney = 'whoIsGettingYourMoney';

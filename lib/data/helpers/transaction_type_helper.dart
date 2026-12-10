@@ -6,7 +6,7 @@ enum TransactionStatus { none, electronic, cleared, reconciled, voided }
 String transactionStatusToLetter(TransactionStatus status) {
   switch (status) {
     case TransactionStatus.none:
-      return '_';
+      return '';
     case TransactionStatus.electronic:
       return SharedStrings.transactionStatusLetterElectronic;
     case TransactionStatus.cleared:

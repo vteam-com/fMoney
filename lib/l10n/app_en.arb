@@ -546,7 +546,6 @@
   "chatTruncatedSuffix": "\n...",
   "checkForUpdatesMenuItem": "Check for updates...",
   "checkingOllamaStatus": "Checking Ollama status...",
-  "chooseAnOptionToGetStarted": "Choose an option to get started:",
   "chooseColumns": "Choose Columns",
   "clearConversation": "Clear conversation",
   "clearConversationQuestion": "Clear the whole conversation? This cannot be undone.",
@@ -792,7 +791,7 @@
   "@fieldAccount": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldAccountId": "AccountId",
+  "fieldAccountId": "Account ID",
   "@fieldAccountId": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -808,15 +807,15 @@
   "@fieldActivity": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldActivityAmount": "ActivityAmount",
+  "fieldActivityAmount": "Activity Amount",
   "@fieldActivityAmount": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldActivityDividend": "ActivityDividend",
+  "fieldActivityDividend": "Activity Dividend",
   "@fieldActivityDividend": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldActivityProfit": "ActivityProfit",
+  "fieldActivityProfit": "Activity Profit",
   "@fieldActivityProfit": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -836,7 +835,7 @@
   "@fieldBalance": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldBalanceNative": "BalanceN",
+  "fieldBalanceNative": "Native Balance",
   "@fieldBalanceNative": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -852,11 +851,11 @@
   "@fieldBudget": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldBudgetBalance": "BudgetBalance",
+  "fieldBudgetBalance": "Budget Balance",
   "@fieldBudgetBalance": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldBudgetBalanceDate": "BudgetBalanceDate",
+  "fieldBudgetBalanceDate": "Budget Balance Date",
   "@fieldBudgetBalanceDate": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -936,7 +935,7 @@
   "@fieldEnds": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldEstimatedValue": "EstimatedValue",
+  "fieldEstimatedValue": "Estimated Value",
   "@fieldEstimatedValue": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -988,11 +987,11 @@
   "@fieldHolding": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldHoldingsValue": "HoldingsValue",
+  "fieldHoldingsValue": "Holdings Value",
   "@fieldHoldingsValue": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldHoldingValue": "HoldingValue",
+  "fieldHoldingValue": "Holding Value",
   "@fieldHoldingValue": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1004,11 +1003,11 @@
   "@fieldInterest": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldLandValue": "LandValue",
+  "fieldLandValue": "Land Value",
   "@fieldLandValue": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldLastBalance": "LastBalance",
+  "fieldLastBalance": "Last Balance",
   "@fieldLastBalance": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1016,15 +1015,15 @@
   "@fieldLastPrice": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldLastRatio": "LastRatio",
+  "fieldLastRatio": "Last Ratio",
   "@fieldLastRatio": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldLastSync": "LastSync",
+  "fieldLastSync": "Last Sync",
   "@fieldLastSync": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldLatestPrice": "LatestPrice",
+  "fieldLatestPrice": "Latest Price",
   "@fieldLatestPrice": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1036,7 +1035,7 @@
   "@fieldLoad": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldMarkUpDown": "MarkUpDown",
+  "fieldMarkUpDown": "Markup/Markdown",
   "@fieldMarkUpDown": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1052,7 +1051,7 @@
   "@fieldName": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldNetValue": "NetValue",
+  "fieldNetValue": "Net Value",
   "@fieldNetValue": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1064,11 +1063,11 @@
   "@fieldNumerator": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldOfxAccountId": "OfxAccountId",
+  "fieldOfxAccountId": "OFX Account ID",
   "@fieldOfxAccountId": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldOnlineAccount": "OnlineAccount",
+  "fieldOnlineAccount": "Online Account",
   "@fieldOnlineAccount": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1080,19 +1079,19 @@
   "@fieldOriginalPayee": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldOwnershipName1": "OwnershipName1",
+  "fieldOwnershipName1": "Owner 1",
   "@fieldOwnershipName1": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldOwnershipName2": "OwnershipName2",
+  "fieldOwnershipName2": "Owner 2",
   "@fieldOwnershipName2": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldOwnershipPercentage1": "OwnershipPercentage1",
+  "fieldOwnershipPercentage1": "Owner 1 Share",
   "@fieldOwnershipPercentage1": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldOwnershipPercentage2": "OwnershipPercentage2",
+  "fieldOwnershipPercentage2": "Owner 2 Share",
   "@fieldOwnershipPercentage2": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1100,7 +1099,7 @@
   "@fieldPaidOn": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldParentId": "ParentId",
+  "fieldParentId": "Parent ID",
   "@fieldParentId": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1172,11 +1171,11 @@
   "@fieldRecipientMemo": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldReconciledDate": "ReconciledDate",
+  "fieldReconciledDate": "Reconciled Date",
   "@fieldReconciledDate": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldReconcileWarning": "ReconcileWarning",
+  "fieldReconcileWarning": "Reconcile Warning",
   "@fieldReconcileWarning": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1188,27 +1187,27 @@
   "@fieldReference": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldRentalCategoryForIncome": "CategoryForIncome",
+  "fieldRentalCategoryForIncome": "Income Category",
   "@fieldRentalCategoryForIncome": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldRentalCategoryForInterest": "CategoryForInterest",
+  "fieldRentalCategoryForInterest": "Interest Category",
   "@fieldRentalCategoryForInterest": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldRentalCategoryForMaintenance": "CategoryForMaintenance",
+  "fieldRentalCategoryForMaintenance": "Maintenance Category",
   "@fieldRentalCategoryForMaintenance": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldRentalCategoryForManagement": "CategoryForManagement",
+  "fieldRentalCategoryForManagement": "Management Category",
   "@fieldRentalCategoryForManagement": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldRentalCategoryForRepairs": "CategoryForRepairs",
+  "fieldRentalCategoryForRepairs": "Repairs Category",
   "@fieldRentalCategoryForRepairs": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldRentalCategoryForTaxes": "CategoryForTaxes",
+  "fieldRentalCategoryForTaxes": "Taxes Category",
   "@fieldRentalCategoryForTaxes": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1252,7 +1251,7 @@
   "@fieldStatus": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldStockValue": "StockValue",
+  "fieldStockValue": "Stock Value",
   "@fieldStockValue": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1268,7 +1267,7 @@
   "@fieldSymbol": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldSyncGuid": "SyncGuid",
+  "fieldSyncGuid": "Sync GUID",
   "@fieldSyncGuid": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1280,7 +1279,7 @@
   "@fieldTaxableUpper": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldTaxDate": "TaxDate",
+  "fieldTaxDate": "Tax Date",
   "@fieldTaxDate": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1288,11 +1287,11 @@
   "@fieldTaxes": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldTaxRefNum": "TaxRefNum",
+  "fieldTaxRefNum": "Tax Reference",
   "@fieldTaxRefNum": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldTaxYear": "TaxYear",
+  "fieldTaxYear": "Tax Year",
   "@fieldTaxYear": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1300,7 +1299,7 @@
   "@fieldTrades": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldTradeType": "TradeType",
+  "fieldTradeType": "Trade Type",
   "@fieldTradeType": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1324,7 +1323,7 @@
   "@fieldTransfer": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldTransferSplit": "TransferSplit",
+  "fieldTransferSplit": "Transfer Split",
   "@fieldTransferSplit": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1348,7 +1347,7 @@
   "@fieldUpdated": {
     "description": "Column header and detail-panel label of a data field."
   },
-  "fieldWebSite": "WebSite",
+  "fieldWebSite": "Website",
   "@fieldWebSite": {
     "description": "Column header and detail-panel label of a data field."
   },
@@ -1630,7 +1629,7 @@
   "networth": "Net worth",
   "never": "Never",
   "newBankAccount": "New Bank Account",
-  "newFile": "New File ...",
+  "newFile": "New File...",
   "newItemLabel": "New {item}",
   "@newItemLabel": {
     "placeholders": {
@@ -1708,7 +1707,7 @@
   },
   "ollamaAiAssistant": "Ollama AI Assistant",
   "ollamaIsRequiredToUseTheAiAssistantClickBelowToInstallIt": "Ollama is required to use the AI assistant. Click below to install it.",
-  "openFile": "Open File ...",
+  "openFile": "Open File...",
   "openMenuItem": "Open...",
   "optional": "optional",
   "orChangeToCategory": "or change to category",
@@ -2216,6 +2215,10 @@
   "viewMessageDetails": "View message details",
   "viewPromptDetails": "View prompt details",
   "warning": "Warning",
+  "welcomeTagline": "Your money, private and on your device.",
+  "@welcomeTagline": {
+    "description": "One-line promise under the app name on the welcome page."
+  },
   "welcomeToFmoney": "Welcome to fMoney",
   "welcomeToYourAiAccountant": "Welcome to your AI Accountant",
   "whoIsGettingYourMoney": "Who is getting your money.",

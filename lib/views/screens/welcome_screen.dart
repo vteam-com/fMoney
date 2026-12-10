@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -9,6 +10,12 @@ import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 
 const double _footerOpacity = 0.5;
+
+/// Side of the app icon that opens the welcome page.
+const double _heroIconSize = 96;
+
+/// The app icon shown at the top of the welcome page.
+const String _appIconAssetPath = 'assets/main_icon.png';
 
 /// Represents the welcome page of the fMoney application.
 ///
@@ -37,11 +44,26 @@ class WelcomePage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           const Spacer(),
-          Text(
-            AppL10n.tr(AppTranslationKeys.chooseAnOptionToGetStarted),
-            style: const TextStyle(fontSize: SizeForText.medium),
+          ClipRRect(
+            borderRadius: const BorderRadius.all(Radius.circular(SizeForRadius.large)),
+            child: Image.asset(
+              _appIconAssetPath,
+              width: _heroIconSize,
+              height: _heroIconSize,
+              excludeFromSemantics: true,
+            ),
           ),
           gapLarge(),
+          Text(AppL10n.tr(AppTranslationKeys.appName), style: Theme.of(context).textTheme.headlineMedium),
+          gapSmall(),
+          Text(
+            AppL10n.tr(AppTranslationKeys.welcomeTagline),
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ),
+          gapHuge(),
           Wrap(
             alignment: WrapAlignment.center,
             runAlignment: WrapAlignment.center,
@@ -55,6 +77,8 @@ class WelcomePage extends StatelessWidget {
                   }
                 },
                 text: AppL10n.tr(AppTranslationKeys.newFile),
+                icon: CupertinoIcons.doc_text_viewfinder,
+                isPrimary: true,
               ),
               MyButton(
                 onPressed: () async {
@@ -64,6 +88,7 @@ class WelcomePage extends StatelessWidget {
                   }
                 },
                 text: AppL10n.tr(AppTranslationKeys.openFile),
+                icon: CupertinoIcons.doc,
               ),
               MyButton(
                 onPressed: () async {
@@ -74,6 +99,7 @@ class WelcomePage extends StatelessWidget {
                   AppRouter.pushNamedAndRemoveUntil<dynamic>(Constants.routeHomePage);
                 },
                 text: AppL10n.tr(AppTranslationKeys.useDemoData),
+                icon: CupertinoIcons.play_circle,
               ),
             ],
           ),

@@ -579,9 +579,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get checkingOllamaStatus => 'Vérification du statut Ollama...';
 
   @override
-  String get chooseAnOptionToGetStarted => 'Choisissez une option pour commencer :';
-
-  @override
   String get chooseColumns => 'Choisir les colonnes';
 
   @override
@@ -1724,7 +1721,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get newBankAccount => 'Nouveau compte bancaire';
 
   @override
-  String get newFile => 'Nouveau fichier ...';
+  String get newFile => 'Nouveau fichier...';
 
   @override
   String newItemLabel(String item) {
@@ -1847,7 +1844,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ollama est requis pour utiliser l\'assistant IA. Cliquez ci-dessous pour l\'installer.';
 
   @override
-  String get openFile => 'Ouvrir un fichier ...';
+  String get openFile => 'Ouvrir un fichier...';
 
   @override
   String get openMenuItem => 'Ouvrir...';
@@ -2476,6 +2473,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get warning => 'Avertissement';
+
+  @override
+  String get welcomeTagline => 'Votre argent, privé et sur votre appareil.';
 
   @override
   String get welcomeToFmoney => 'Bienvenue sur fMoney';

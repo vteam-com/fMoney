@@ -84,12 +84,19 @@ void main() {
     expect(missing, isEmpty);
   });
 
-  test('English labels keep the text the fields showed before localization', () {
+  test('English labels read as words, not as the identifiers the fields are stored under', () {
     final AppLocalizations english = AppLocalizationsEn();
+    // A lowercase letter followed by an uppercase one, as in "BalanceNative" or "TaxRefNum".
+    final RegExp camelCaseJoin = RegExp('[a-z][A-Z]');
+    final List<String> identifierLike = <String>[];
     _allEntityFields().forEach((String entity, FieldDefinitions fields) {
       for (final AnyField field in fields.where((AnyField field) => field.labelKey != null)) {
-        expect(resolveAppL10nKey(english, field.labelKey!, <String, String>{}), field.name, reason: '$entity field');
+        final String label = resolveAppL10nKey(english, field.labelKey!, <String, String>{});
+        if (camelCaseJoin.hasMatch(label)) {
+          identifierLike.add('$entity.${field.name}: "$label"');
+        }
       }
     });
+    expect(identifierLike, isEmpty);
   });
 }

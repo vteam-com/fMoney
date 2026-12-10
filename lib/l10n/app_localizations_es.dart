@@ -578,9 +578,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get checkingOllamaStatus => 'Verificando estado de Ollama...';
 
   @override
-  String get chooseAnOptionToGetStarted => 'Elige una opción para comenzar:';
-
-  @override
   String get chooseColumns => 'Elegir columnas';
 
   @override
@@ -2476,6 +2473,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get warning => 'Advertencia';
+
+  @override
+  String get welcomeTagline => 'Tu dinero, privado y en tu dispositivo.';
 
   @override
   String get welcomeToFmoney => 'Bienvenido a fMoney';

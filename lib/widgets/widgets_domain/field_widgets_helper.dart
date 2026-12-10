@@ -128,10 +128,11 @@ Widget buildWidgetFromTypeAndValue({
           fixedFont: true,
         );
       }
-      if (value is AmountModel) {
-        return WidgetFromData(amountModel: value);
-      }
-      return WidgetFromData(amountModel: AmountModel(amount: value as double));
+      // A narrow column shrinks the amount rather than cutting off its last digits
+      return scaleDown(
+        WidgetFromData(amountModel: value is AmountModel ? value : AmountModel(amount: value as double)),
+        Alignment.centerRight,
+      );
 
     // Amount short hand
     case FieldType.amountShorthand:

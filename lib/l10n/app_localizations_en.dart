@@ -575,9 +575,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkingOllamaStatus => 'Checking Ollama status...';
 
   @override
-  String get chooseAnOptionToGetStarted => 'Choose an option to get started:';
-
-  @override
   String get chooseColumns => 'Choose Columns';
 
   @override
@@ -902,7 +899,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldAccount => 'Account';
 
   @override
-  String get fieldAccountId => 'AccountId';
+  String get fieldAccountId => 'Account ID';
 
   @override
   String get fieldAccountIdentifier => 'Account ID';
@@ -914,13 +911,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldActivity => 'Activity';
 
   @override
-  String get fieldActivityAmount => 'ActivityAmount';
+  String get fieldActivityAmount => 'Activity Amount';
 
   @override
-  String get fieldActivityDividend => 'ActivityDividend';
+  String get fieldActivityDividend => 'Activity Dividend';
 
   @override
-  String get fieldActivityProfit => 'ActivityProfit';
+  String get fieldActivityProfit => 'Activity Profit';
 
   @override
   String get fieldAddress => 'Address';
@@ -935,7 +932,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldBalance => 'Balance';
 
   @override
-  String get fieldBalanceNative => 'BalanceN';
+  String get fieldBalanceNative => 'Native Balance';
 
   @override
   String get fieldBalanceNormalized => 'Balance(USD)';
@@ -947,10 +944,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldBudget => 'Budget';
 
   @override
-  String get fieldBudgetBalance => 'BudgetBalance';
+  String get fieldBudgetBalance => 'Budget Balance';
 
   @override
-  String get fieldBudgetBalanceDate => 'BudgetBalanceDate';
+  String get fieldBudgetBalanceDate => 'Budget Balance Date';
 
   @override
   String get fieldBudgetedDate => 'Budgeted Date';
@@ -1010,7 +1007,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldEnds => 'Ends';
 
   @override
-  String get fieldEstimatedValue => 'EstimatedValue';
+  String get fieldEstimatedValue => 'Estimated Value';
 
   @override
   String get fieldExpenseInterest => '  Expense-Interest';
@@ -1049,10 +1046,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldHolding => 'Holding';
 
   @override
-  String get fieldHoldingsValue => 'HoldingsValue';
+  String get fieldHoldingsValue => 'Holdings Value';
 
   @override
-  String get fieldHoldingValue => 'HoldingValue';
+  String get fieldHoldingValue => 'Holding Value';
 
   @override
   String get fieldIncomeTransactionCount => 'I#';
@@ -1061,22 +1058,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldInterest => 'Interest';
 
   @override
-  String get fieldLandValue => 'LandValue';
+  String get fieldLandValue => 'Land Value';
 
   @override
-  String get fieldLastBalance => 'LastBalance';
+  String get fieldLastBalance => 'Last Balance';
 
   @override
   String get fieldLastPrice => 'Last Price';
 
   @override
-  String get fieldLastRatio => 'LastRatio';
+  String get fieldLastRatio => 'Last Ratio';
 
   @override
-  String get fieldLastSync => 'LastSync';
+  String get fieldLastSync => 'Last Sync';
 
   @override
-  String get fieldLatestPrice => 'LatestPrice';
+  String get fieldLatestPrice => 'Latest Price';
 
   @override
   String get fieldLevel => 'Level';
@@ -1085,7 +1082,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldLoad => 'Load';
 
   @override
-  String get fieldMarkUpDown => 'MarkUpDown';
+  String get fieldMarkUpDown => 'Markup/Markdown';
 
   @override
   String get fieldMemo => 'Memo';
@@ -1097,7 +1094,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldName => 'Name';
 
   @override
-  String get fieldNetValue => 'NetValue';
+  String get fieldNetValue => 'Net Value';
 
   @override
   String get fieldNote => 'Note';
@@ -1106,10 +1103,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldNumerator => 'Numerator';
 
   @override
-  String get fieldOfxAccountId => 'OfxAccountId';
+  String get fieldOfxAccountId => 'OFX Account ID';
 
   @override
-  String get fieldOnlineAccount => 'OnlineAccount';
+  String get fieldOnlineAccount => 'Online Account';
 
   @override
   String get fieldOpeningBalance => 'Opening Balance';
@@ -1118,22 +1115,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldOriginalPayee => 'Original Payee';
 
   @override
-  String get fieldOwnershipName1 => 'OwnershipName1';
+  String get fieldOwnershipName1 => 'Owner 1';
 
   @override
-  String get fieldOwnershipName2 => 'OwnershipName2';
+  String get fieldOwnershipName2 => 'Owner 2';
 
   @override
-  String get fieldOwnershipPercentage1 => 'OwnershipPercentage1';
+  String get fieldOwnershipPercentage1 => 'Owner 1 Share';
 
   @override
-  String get fieldOwnershipPercentage2 => 'OwnershipPercentage2';
+  String get fieldOwnershipPercentage2 => 'Owner 2 Share';
 
   @override
   String get fieldPaidOn => 'Paid On';
 
   @override
-  String get fieldParentId => 'ParentId';
+  String get fieldParentId => 'Parent ID';
 
   @override
   String get fieldPattern => 'Pattern';
@@ -1187,10 +1184,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldRecipientMemo => 'Recipient memo';
 
   @override
-  String get fieldReconciledDate => 'ReconciledDate';
+  String get fieldReconciledDate => 'Reconciled Date';
 
   @override
-  String get fieldReconcileWarning => 'ReconcileWarning';
+  String get fieldReconcileWarning => 'Reconcile Warning';
 
   @override
   String get fieldRef => 'Ref';
@@ -1199,22 +1196,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldReference => 'Reference';
 
   @override
-  String get fieldRentalCategoryForIncome => 'CategoryForIncome';
+  String get fieldRentalCategoryForIncome => 'Income Category';
 
   @override
-  String get fieldRentalCategoryForInterest => 'CategoryForInterest';
+  String get fieldRentalCategoryForInterest => 'Interest Category';
 
   @override
-  String get fieldRentalCategoryForMaintenance => 'CategoryForMaintenance';
+  String get fieldRentalCategoryForMaintenance => 'Maintenance Category';
 
   @override
-  String get fieldRentalCategoryForManagement => 'CategoryForManagement';
+  String get fieldRentalCategoryForManagement => 'Management Category';
 
   @override
-  String get fieldRentalCategoryForRepairs => 'CategoryForRepairs';
+  String get fieldRentalCategoryForRepairs => 'Repairs Category';
 
   @override
-  String get fieldRentalCategoryForTaxes => 'CategoryForTaxes';
+  String get fieldRentalCategoryForTaxes => 'Taxes Category';
 
   @override
   String get fieldRenter => 'Renter';
@@ -1247,7 +1244,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldStatus => 'Status';
 
   @override
-  String get fieldStockValue => 'StockValue';
+  String get fieldStockValue => 'Stock Value';
 
   @override
   String get fieldSum => 'Sum';
@@ -1259,7 +1256,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldSymbol => 'Symbol';
 
   @override
-  String get fieldSyncGuid => 'SyncGuid';
+  String get fieldSyncGuid => 'Sync GUID';
 
   @override
   String get fieldTaxable => 'Taxable';
@@ -1268,22 +1265,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldTaxableUpper => 'TAXABLE';
 
   @override
-  String get fieldTaxDate => 'TaxDate';
+  String get fieldTaxDate => 'Tax Date';
 
   @override
   String get fieldTaxes => 'Taxes';
 
   @override
-  String get fieldTaxRefNum => 'TaxRefNum';
+  String get fieldTaxRefNum => 'Tax Reference';
 
   @override
-  String get fieldTaxYear => 'TaxYear';
+  String get fieldTaxYear => 'Tax Year';
 
   @override
   String get fieldTrades => 'Trades';
 
   @override
-  String get fieldTradeType => 'TradeType';
+  String get fieldTradeType => 'Trade Type';
 
   @override
   String get fieldTransaction => 'Transaction';
@@ -1301,7 +1298,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldTransfer => 'Transfer';
 
   @override
-  String get fieldTransferSplit => 'TransferSplit';
+  String get fieldTransferSplit => 'Transfer Split';
 
   @override
   String get fieldTroubleshoot => 'Troubleshoot';
@@ -1319,7 +1316,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldUpdated => 'Updated';
 
   @override
-  String get fieldWebSite => 'WebSite';
+  String get fieldWebSite => 'Website';
 
   @override
   String get fieldWithholding => 'Withholding';
@@ -1716,7 +1713,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newBankAccount => 'New Bank Account';
 
   @override
-  String get newFile => 'New File ...';
+  String get newFile => 'New File...';
 
   @override
   String newItemLabel(String item) {
@@ -1838,7 +1835,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Ollama is required to use the AI assistant. Click below to install it.';
 
   @override
-  String get openFile => 'Open File ...';
+  String get openFile => 'Open File...';
 
   @override
   String get openMenuItem => 'Open...';
@@ -2464,6 +2461,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get warning => 'Warning';
+
+  @override
+  String get welcomeTagline => 'Your money, private and on your device.';
 
   @override
   String get welcomeToFmoney => 'Welcome to fMoney';

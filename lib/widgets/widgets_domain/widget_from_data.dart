@@ -73,7 +73,7 @@ class WidgetFromData extends StatelessWidget {
       fontFeatures: tabularFigures,
       color: context.colorTheme.getTextColorToUse(value, amountModel.autoColor),
       fontSize: fontSize,
-      fontWeight: FontWeight.w900,
+      fontWeight: FontWeight.w600,
     );
 
     final (String leftSideOfDecimalPointAsString, String rightOfDecimalPoint) = getAmountAsStringPartsUsingCurrency(

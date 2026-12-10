@@ -1058,12 +1058,6 @@ abstract class AppLocalizations {
   /// **'Checking Ollama status...'**
   String get checkingOllamaStatus;
 
-  /// No description provided for @chooseAnOptionToGetStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose an option to get started:'**
-  String get chooseAnOptionToGetStarted;
-
   /// No description provided for @chooseColumns.
   ///
   /// In en, this message translates to:
@@ -1625,7 +1619,7 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'AccountId'**
+  /// **'Account ID'**
   String get fieldAccountId;
 
   /// Column header and detail-panel label of a data field.
@@ -1649,19 +1643,19 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'ActivityAmount'**
+  /// **'Activity Amount'**
   String get fieldActivityAmount;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'ActivityDividend'**
+  /// **'Activity Dividend'**
   String get fieldActivityDividend;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'ActivityProfit'**
+  /// **'Activity Profit'**
   String get fieldActivityProfit;
 
   /// Column header and detail-panel label of a data field.
@@ -1691,7 +1685,7 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'BalanceN'**
+  /// **'Native Balance'**
   String get fieldBalanceNative;
 
   /// Column header and detail-panel label of a data field.
@@ -1715,13 +1709,13 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'BudgetBalance'**
+  /// **'Budget Balance'**
   String get fieldBudgetBalance;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'BudgetBalanceDate'**
+  /// **'Budget Balance Date'**
   String get fieldBudgetBalanceDate;
 
   /// Column header and detail-panel label of a data field.
@@ -1841,7 +1835,7 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'EstimatedValue'**
+  /// **'Estimated Value'**
   String get fieldEstimatedValue;
 
   /// Column header and detail-panel label of a data field.
@@ -1919,13 +1913,13 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'HoldingsValue'**
+  /// **'Holdings Value'**
   String get fieldHoldingsValue;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'HoldingValue'**
+  /// **'Holding Value'**
   String get fieldHoldingValue;
 
   /// Column header and detail-panel label of a data field.
@@ -1943,13 +1937,13 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'LandValue'**
+  /// **'Land Value'**
   String get fieldLandValue;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'LastBalance'**
+  /// **'Last Balance'**
   String get fieldLastBalance;
 
   /// Column header and detail-panel label of a data field.
@@ -1961,19 +1955,19 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'LastRatio'**
+  /// **'Last Ratio'**
   String get fieldLastRatio;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'LastSync'**
+  /// **'Last Sync'**
   String get fieldLastSync;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'LatestPrice'**
+  /// **'Latest Price'**
   String get fieldLatestPrice;
 
   /// Column header and detail-panel label of a data field.
@@ -1991,7 +1985,7 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'MarkUpDown'**
+  /// **'Markup/Markdown'**
   String get fieldMarkUpDown;
 
   /// Column header and detail-panel label of a data field.
@@ -2015,7 +2009,7 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'NetValue'**
+  /// **'Net Value'**
   String get fieldNetValue;
 
   /// Column header and detail-panel label of a data field.
@@ -2033,13 +2027,13 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'OfxAccountId'**
+  /// **'OFX Account ID'**
   String get fieldOfxAccountId;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'OnlineAccount'**
+  /// **'Online Account'**
   String get fieldOnlineAccount;
 
   /// Column header and detail-panel label of a data field.
@@ -2057,25 +2051,25 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'OwnershipName1'**
+  /// **'Owner 1'**
   String get fieldOwnershipName1;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'OwnershipName2'**
+  /// **'Owner 2'**
   String get fieldOwnershipName2;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'OwnershipPercentage1'**
+  /// **'Owner 1 Share'**
   String get fieldOwnershipPercentage1;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'OwnershipPercentage2'**
+  /// **'Owner 2 Share'**
   String get fieldOwnershipPercentage2;
 
   /// Column header and detail-panel label of a data field.
@@ -2087,7 +2081,7 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'ParentId'**
+  /// **'Parent ID'**
   String get fieldParentId;
 
   /// Column header and detail-panel label of a data field.
@@ -2195,13 +2189,13 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'ReconciledDate'**
+  /// **'Reconciled Date'**
   String get fieldReconciledDate;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'ReconcileWarning'**
+  /// **'Reconcile Warning'**
   String get fieldReconcileWarning;
 
   /// Column header and detail-panel label of a data field.
@@ -2219,37 +2213,37 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'CategoryForIncome'**
+  /// **'Income Category'**
   String get fieldRentalCategoryForIncome;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'CategoryForInterest'**
+  /// **'Interest Category'**
   String get fieldRentalCategoryForInterest;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'CategoryForMaintenance'**
+  /// **'Maintenance Category'**
   String get fieldRentalCategoryForMaintenance;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'CategoryForManagement'**
+  /// **'Management Category'**
   String get fieldRentalCategoryForManagement;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'CategoryForRepairs'**
+  /// **'Repairs Category'**
   String get fieldRentalCategoryForRepairs;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'CategoryForTaxes'**
+  /// **'Taxes Category'**
   String get fieldRentalCategoryForTaxes;
 
   /// Column header and detail-panel label of a data field.
@@ -2315,7 +2309,7 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'StockValue'**
+  /// **'Stock Value'**
   String get fieldStockValue;
 
   /// Column header and detail-panel label of a data field.
@@ -2339,7 +2333,7 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'SyncGuid'**
+  /// **'Sync GUID'**
   String get fieldSyncGuid;
 
   /// Column header and detail-panel label of a data field.
@@ -2357,7 +2351,7 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'TaxDate'**
+  /// **'Tax Date'**
   String get fieldTaxDate;
 
   /// Column header and detail-panel label of a data field.
@@ -2369,13 +2363,13 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'TaxRefNum'**
+  /// **'Tax Reference'**
   String get fieldTaxRefNum;
 
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'TaxYear'**
+  /// **'Tax Year'**
   String get fieldTaxYear;
 
   /// Column header and detail-panel label of a data field.
@@ -2387,7 +2381,7 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'TradeType'**
+  /// **'Trade Type'**
   String get fieldTradeType;
 
   /// Column header and detail-panel label of a data field.
@@ -2423,7 +2417,7 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'TransferSplit'**
+  /// **'Transfer Split'**
   String get fieldTransferSplit;
 
   /// Column header and detail-panel label of a data field.
@@ -2459,7 +2453,7 @@ abstract class AppLocalizations {
   /// Column header and detail-panel label of a data field.
   ///
   /// In en, this message translates to:
-  /// **'WebSite'**
+  /// **'Website'**
   String get fieldWebSite;
 
   /// Column header and detail-panel label of a data field.
@@ -3197,7 +3191,7 @@ abstract class AppLocalizations {
   /// No description provided for @newFile.
   ///
   /// In en, this message translates to:
-  /// **'New File ...'**
+  /// **'New File...'**
   String get newFile;
 
   /// No description provided for @newItemLabel.
@@ -3419,7 +3413,7 @@ abstract class AppLocalizations {
   /// No description provided for @openFile.
   ///
   /// In en, this message translates to:
-  /// **'Open File ...'**
+  /// **'Open File...'**
   String get openFile;
 
   /// No description provided for @openMenuItem.
@@ -4561,6 +4555,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Warning'**
   String get warning;
+
+  /// One-line promise under the app name on the welcome page.
+  ///
+  /// In en, this message translates to:
+  /// **'Your money, private and on your device.'**
+  String get welcomeTagline;
 
   /// No description provided for @welcomeToFmoney.
   ///

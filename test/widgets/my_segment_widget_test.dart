@@ -4,8 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
 
 /// Segments: an icon with a label, a label only, and an icon only.
+/// The first label sets its own color, as the pending-changes dialog's colored counts do.
 const List<ButtonSegment<int>> _segments = <ButtonSegment<int>>[
-  ButtonSegment<int>(value: 0, icon: Icon(Icons.list), label: Text('List')),
+  ButtonSegment<int>(
+    value: 0,
+    icon: Icon(Icons.list),
+    label: Text('List', style: TextStyle(color: Colors.green)),
+  ),
   ButtonSegment<int>(value: 1, label: Text('Chart')),
   ButtonSegment<int>(value: 2, icon: Icon(Icons.table_chart)),
 ];
@@ -51,6 +56,12 @@ Color? _foreground(WidgetTester tester, Finder label) {
   return button.style!.foregroundColor!.resolve(<WidgetState>{});
 }
 
+/// The color filter painted over the segment that shows [label], or null when it is drawn in its own colors.
+ColorFilter? _accentFilter(WidgetTester tester, Finder label) {
+  final Finder filtered = find.ancestor(of: label, matching: find.byType(ColorFiltered));
+  return filtered.evaluate().isEmpty ? null : tester.widget<ColorFiltered>(filtered).colorFilter;
+}
+
 void main() {
   testWidgets('horizontal: a sliding segmented control that reports the newly selected segment', (
     WidgetTester tester,
@@ -74,8 +85,9 @@ void main() {
       find.byType(CupertinoSlidingSegmentedControl<int>),
     );
     expect(control.thumbColor, colors.primary);
-    expect(DefaultTextStyle.of(tester.element(find.text('List'))).style.color, colors.onPrimary);
-    expect(DefaultTextStyle.of(tester.element(find.text('Chart'))).style.color, isNot(colors.onPrimary));
+    // the selected segment is painted in onPrimary, even its label that sets its own color
+    expect(_accentFilter(tester, find.text('List')), ColorFilter.mode(colors.onPrimary, BlendMode.srcIn));
+    expect(_accentFilter(tester, find.text('Chart')), isNull);
   });
 
   testWidgets('vertical: one button per segment, the selected one highlighted', (WidgetTester tester) async {
@@ -92,6 +104,8 @@ void main() {
     final ColorScheme colors = Theme.of(tester.element(find.text('Chart'))).colorScheme;
     expect(_background(tester, find.text('Chart')), colors.primary);
     expect(_foreground(tester, find.text('Chart')), colors.onPrimary);
+    expect(_accentFilter(tester, find.text('Chart')), ColorFilter.mode(colors.onPrimary, BlendMode.srcIn));
+    expect(_accentFilter(tester, find.text('List')), isNull);
     expect(_background(tester, find.text('List')), Colors.transparent);
     expect(_foreground(tester, find.text('List')), colors.onSurface);
 

@@ -336,7 +336,6 @@
   "chatTruncatedSuffix": "\n(suite...)",
   "checkForUpdatesMenuItem": "Rechercher des mises à jour...",
   "checkingOllamaStatus": "Vérification du statut Ollama...",
-  "chooseAnOptionToGetStarted": "Choisissez une option pour commencer :",
   "chooseColumns": "Choisir les colonnes",
   "clearConversation": "Effacer la conversation",
   "clearConversationQuestion": "Effacer toute la conversation ? Cette action est irréversible.",
@@ -997,7 +996,7 @@
   "networth": "Patrimoine",
   "never": "Jamais",
   "newBankAccount": "Nouveau compte bancaire",
-  "newFile": "Nouveau fichier ...",
+  "newFile": "Nouveau fichier...",
   "newItemLabel": "Nouveau {item}",
   "@newItemLabel": {
     "placeholders": {
@@ -1075,7 +1074,7 @@
   },
   "ollamaAiAssistant": "Assistant IA Ollama",
   "ollamaIsRequiredToUseTheAiAssistantClickBelowToInstallIt": "Ollama est requis pour utiliser l'assistant IA. Cliquez ci-dessous pour l'installer.",
-  "openFile": "Ouvrir un fichier ...",
+  "openFile": "Ouvrir un fichier...",
   "openMenuItem": "Ouvrir...",
   "optional": "optionnel",
   "orChangeToCategory": "ou changer vers la catégorie",
@@ -1497,6 +1496,7 @@
   "viewMessageDetails": "Voir les détails du message",
   "viewPromptDetails": "Voir les détails du prompt",
   "warning": "Avertissement",
+  "welcomeTagline": "Votre argent, privé et sur votre appareil.",
   "welcomeToFmoney": "Bienvenue sur fMoney",
   "welcomeToYourAiAccountant": "Bienvenue dans votre comptable IA",
   "whoIsGettingYourMoney": "Qui reçoit votre argent.",

@@ -37,12 +37,15 @@ class BadgePendingChanges extends StatelessWidget {
       message: getTooltipText(),
       // ignore: a11y_button - a compact badge that shows the change counts, not an action label
       child: ElevatedButton(
+        // A flat capsule that sits on the title's line, not a raised button
         style: ElevatedButton.styleFrom(
-          padding: EdgeInsets.zero,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.small),
+          minimumSize: const Size(SizeForIcon.medium, SizeForIcon.medium),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(SizeForRadius.small),
-          ),
+          visualDensity: VisualDensity.compact,
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+          shape: const StadiumBorder(),
         ),
         onPressed: () {
           PendingChangesDialog.show(context);

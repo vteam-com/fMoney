@@ -22,7 +22,7 @@ class QuantityWidget extends StatelessWidget {
     final TextStyle style = TextStyle(
       fontFeatures: tabularFigures,
       color: context.colorTheme.getTextColorToUseQuantity(quantity),
-      fontWeight: FontWeight.w900,
+      fontWeight: FontWeight.w600,
     );
 
     // formatDoubleUpToFiveZero always formats with the en_US '.' decimal separator
