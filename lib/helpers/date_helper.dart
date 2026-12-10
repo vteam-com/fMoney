@@ -1,4 +1,5 @@
 // ignore: fcheck_dead_code
+// Dead code: oldestDate, the counterpart of newestDate, kept for parity and covered by tests.
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:intl/date_time_patterns.dart';
@@ -90,11 +91,6 @@ List<String> generateAllDateFormats() {
   }
 
   return allFormats;
-}
-
-/// Returns possible date formats for a single date string.
-List<String> getPossibleDateFormats(String dateString) {
-  return getPossibleDateFormatsForAllValues(<String>[dateString]);
 }
 
 /// Returns possible date formats for multiple date strings.
@@ -441,9 +437,6 @@ extension DateTimeExtension on DateTime {
   /// DateTime.now() -> 2019-09-30 17:15:20.294
   /// DateTime.now().startOfDay -> 2019-09-30 00:00:00.000
   DateTime get startOfDay => DateTime(year, month, day);
-
-  /// Returns DateTime with time component set to start of day.
-  DateTime get dropTime => startOfDay;
 
   /// Returns end of a day.
   /// DateTime.now() -> 2019-09-30 17:15:20.294

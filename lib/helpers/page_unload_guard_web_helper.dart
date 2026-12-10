@@ -1,4 +1,3 @@
-// ignore: fcheck_dead_code
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 

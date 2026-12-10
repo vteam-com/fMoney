@@ -1,5 +1,3 @@
-// ignore: fcheck_dead_code
-// ignore: fcheck_one_class_per_file
 import 'dart:async';
 import 'dart:io';
 
@@ -172,20 +170,6 @@ class Debouncer {
 
   /// Drops the pending callback, if any; call it when the owner is disposed.
   void cancel() => _timer?.cancel();
-}
-
-/// Represents time lapse.
-class TimeLapse {
-  TimeLapse() {
-    stopwatch = Stopwatch()..start();
-  }
-
-  Stopwatch? stopwatch;
-
-  /// Ends stopwatch and prints elapsed time.
-  void endAndPrint() {
-    // print('Elapsed time: ${stopwatch?.elapsedMilliseconds} milliseconds');
-  }
 }
 
 /// Returns true if value is considered zero within epsilon tolerance.

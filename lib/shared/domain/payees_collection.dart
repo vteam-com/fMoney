@@ -1,4 +1,3 @@
-// ignore: fcheck_dead_code
 import 'package:collection/collection.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -74,14 +73,5 @@ class Payees extends MoneyObjects<Payee> with NamedMoneyObjects<Payee> {
       );
     }
     return payee;
-  }
-
-  /// if not found returns -1
-  int getPayeeIdFromName(String name) {
-    final Payee? payee = getByName(name);
-    if (payee == null) {
-      return -1;
-    }
-    return payee.uniqueId;
   }
 }

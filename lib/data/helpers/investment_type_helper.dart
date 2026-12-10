@@ -1,4 +1,5 @@
 // ignore: fcheck_dead_code
+// Dead code: getInvestmentTradeTypeText/FromValue, the counterparts of the InvestmentType helpers, kept for parity and covered by tests.
 import 'package:money/helpers/list_helper.dart';
 
 enum SecurityType {
@@ -56,16 +57,6 @@ String getInvestmentTradeTypeText(InvestmentTradeType type) {
 /// Returns InvestmentTradeType from integer value.
 InvestmentTradeType getInvestmentTradeTypeFromValue(int value) {
   return enumFromIndex(InvestmentTradeType.values, value, InvestmentTradeType.none);
-}
-
-/// Returns InvestmentTradeType from string name.
-InvestmentTradeType getInvestmentTradeTypeFromText(String name) {
-  return InvestmentTradeType.values.byName(name);
-}
-
-/// Returns list of all investment trade type names.
-List<String> getInvestmentTradeTypeNames() {
-  return enumToStringList(InvestmentTradeType.values);
 }
 
 /// Converts InvestmentType to InvestmentTradeType.

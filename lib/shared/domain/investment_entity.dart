@@ -1,14 +1,12 @@
 // ignore: fcheck_layers
 // Layers: an investment and its transaction reference each other.
 // ignore_for_file: unnecessary_this
-// ignore: fcheck_dead_code
 import 'dart:ui' show TextAlign;
 
 import 'package:money/data/helpers/investment_type_helper.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
-import 'package:money/data/models/stock_cumulative_model.dart';
 import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
@@ -485,32 +483,6 @@ class Investment extends DataObject {
   /// Returns the field definitions for Investment column view.
   static Fields<Investment> get fieldsForColumnView => _fieldDefinitionCache.fieldsForColumnView;
 
-  /// Returns the final cumulative amount for this investment.
-  StockCumulative get finalAmount {
-    final StockCumulative cumulative = StockCumulative();
-    cumulative.quantity = _negativeMultiplier * effectiveUnits * this.fieldUnitPrice.value.asDouble();
-    cumulative.amount += this.fieldCommission.value.asDouble();
-    return cumulative;
-  }
-
-  /// Returns the original (pre-split) cost basis for this investment.
-  double get originalCostBasis {
-    // looking for the original un-split cost basis at the date of this transaction.
-    final double proceeds = this.fieldUnitPrice.value.asDouble() * this.fieldUnits.value;
-
-    final Transaction? transaction = transactionInstance;
-    if (transaction != null && transaction.fieldAmount.value.asDouble() != _zeroDouble) {
-      // We may have paid more for the stock than "price" in a buy transaction because of brokerage fees and
-      // this can be included in the cost basis.  We may have also received less than "price" in a sale
-      // transaction, and that can also reduce our capital gain, so we use the transaction amount if we
-      // have one.
-      return transaction.fieldAmount.value.asDouble().abs();
-    }
-
-    // But if the sale proceeds were not recorded for some reason, then we fall back on the proceeds.
-    return proceeds;
-  }
-
   /// Sorts investments by date, then by investment type.
   static int sortByDateAndInvestmentType(Investment a, Investment b, bool ascending) {
     int result = sortByDate(a.date, b.date, ascending);
@@ -524,14 +496,6 @@ class Investment extends DataObject {
       );
     }
 
-    // if (result == _zeroInt) {
-    //   // then if needed sort by amount
-    //   result = sortByValue(
-    //     a.finalAmount.amount.abs(),
-    //     b.finalAmount.amount.abs(),
-    //     !ascending,
-    //   );
-    // }
     return result;
   }
 

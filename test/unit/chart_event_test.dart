@@ -29,6 +29,7 @@ void main() {
       expect(chartEvent.dates.min, DateTime(2023, 1, 1));
       expect(chartEvent.amount, 100.0);
       expect(chartEvent.isBuy, true);
+      expect(chartEvent.isSell, false);
       // Same as the theme's quantityPositive color used by QuantityWidget.
       expect(chartEvent.colorToUse(_theme), Colors.blue);
     });
@@ -43,6 +44,9 @@ void main() {
       );
 
       expect(chartEvent.amount, 0.0);
+      // No quantity is neither a buy nor a sell.
+      expect(chartEvent.isBuy, false);
+      expect(chartEvent.isSell, false);
     });
 
     test('creates ChartEvent with negative value', () {
@@ -55,6 +59,7 @@ void main() {
       );
 
       expect(chartEvent.amount, -100.0);
+      expect(chartEvent.isBuy, false);
       expect(chartEvent.isSell, true);
       // Same as the theme's quantityNegative color used by QuantityWidget.
       expect(chartEvent.colorToUse(_theme), Colors.orange);

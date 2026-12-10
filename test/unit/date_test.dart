@@ -61,52 +61,52 @@ void main() {
 
   group('getPossibleDateFormats', () {
     test('returns an empty list for an empty string', () {
-      expect(getPossibleDateFormats(''), isEmpty);
-      expect(getPossibleDateFormats('   '), isEmpty);
+      expect(getPossibleDateFormatsForAllValues(<String>['']), isEmpty);
+      expect(getPossibleDateFormatsForAllValues(<String>['   ']), isEmpty);
     });
 
     test('returns correct formats for 4-digit year dates with dashes', () {
-      expect(getPossibleDateFormats('2023-05-15'), <String>[
+      expect(getPossibleDateFormatsForAllValues(<String>['2023-05-15']), <String>[
         'yyyy-MM-dd',
         'yyyy-MM-d',
       ]);
-      expect(getPossibleDateFormats('05-15-2023'), <String>[
+      expect(getPossibleDateFormatsForAllValues(<String>['05-15-2023']), <String>[
         'MM-dd-yyyy',
         'MM-d-yyyy',
       ]);
-      expect(getPossibleDateFormats('15-05-2023'), <String>[
+      expect(getPossibleDateFormatsForAllValues(<String>['15-05-2023']), <String>[
         'dd-MM-yyyy',
         'd-MM-yyyy',
       ]);
     });
 
     test('returns correct formats for 4-digit year dates with slashes', () {
-      expect(getPossibleDateFormats('2023/05/15'), <String>[
+      expect(getPossibleDateFormatsForAllValues(<String>['2023/05/15']), <String>[
         'yyyy/MM/dd',
         'yyyy/MM/d',
       ]);
-      expect(getPossibleDateFormats('05/15/2023'), <String>[
+      expect(getPossibleDateFormatsForAllValues(<String>['05/15/2023']), <String>[
         'MM/dd/yyyy',
         'MM/d/yyyy',
       ]);
-      expect(getPossibleDateFormats('15/05/2023'), <String>[
+      expect(getPossibleDateFormatsForAllValues(<String>['15/05/2023']), <String>[
         'dd/MM/yyyy',
         'd/MM/yyyy',
       ]);
     });
 
     test('returns correct formats for 2-digit year dates with dashes', () {
-      expect(getPossibleDateFormats('23-05-15'), <String>[
+      expect(getPossibleDateFormatsForAllValues(<String>['23-05-15']), <String>[
         'yy-MM-dd',
         'dd-MM-yy',
         'yy-MM-d',
         'd-MM-yy',
       ]);
-      expect(getPossibleDateFormats('05-15-23'), <String>[
+      expect(getPossibleDateFormatsForAllValues(<String>['05-15-23']), <String>[
         'MM-dd-yy',
         'MM-d-yy',
       ]);
-      expect(getPossibleDateFormats('15-05-23'), <String>[
+      expect(getPossibleDateFormatsForAllValues(<String>['15-05-23']), <String>[
         'yy-MM-dd',
         'dd-MM-yy',
         'yy-MM-d',
@@ -115,17 +115,17 @@ void main() {
     });
 
     test('returns correct formats for 2-digit year dates with slashes', () {
-      expect(getPossibleDateFormats('23/05/15'), <String>[
+      expect(getPossibleDateFormatsForAllValues(<String>['23/05/15']), <String>[
         'yy/MM/dd',
         'dd/MM/yy',
         'yy/MM/d',
         'd/MM/yy',
       ]);
-      expect(getPossibleDateFormats('05/15/23'), <String>[
+      expect(getPossibleDateFormatsForAllValues(<String>['05/15/23']), <String>[
         'MM/dd/yy',
         'MM/d/yy',
       ]);
-      expect(getPossibleDateFormats('15/05/23'), <String>[
+      expect(getPossibleDateFormatsForAllValues(<String>['15/05/23']), <String>[
         'yy/MM/dd',
         'dd/MM/yy',
         'yy/MM/d',
@@ -136,11 +136,11 @@ void main() {
     test(
       'returns multiple formats if the date string matches multiple formats',
       () {
-        expect(getPossibleDateFormats('05/15/2023'), <String>[
+        expect(getPossibleDateFormatsForAllValues(<String>['05/15/2023']), <String>[
           'MM/dd/yyyy',
           'MM/d/yyyy',
         ]);
-        expect(getPossibleDateFormats('15/05/23'), <String>[
+        expect(getPossibleDateFormatsForAllValues(<String>['15/05/23']), <String>[
           'yy/MM/dd',
           'dd/MM/yy',
           'yy/MM/d',
@@ -150,9 +150,9 @@ void main() {
     );
 
     test('returns an empty list for invalid date strings', () {
-      expect(getPossibleDateFormats(''), isEmpty);
-      expect(getPossibleDateFormats('hello'), isEmpty);
-      expect(getPossibleDateFormats('1111/1111/1111'), isEmpty);
+      expect(getPossibleDateFormatsForAllValues(<String>['']), isEmpty);
+      expect(getPossibleDateFormatsForAllValues(<String>['hello']), isEmpty);
+      expect(getPossibleDateFormatsForAllValues(<String>['1111/1111/1111']), isEmpty);
     });
 
     test('Relative dates', () {
@@ -160,12 +160,14 @@ void main() {
       final DateTime dateRecent = DateTime(2020, 1, 1);
 
       expect(oldestDate(dateOld, dateRecent), dateOld);
+      expect(oldestDate(dateRecent, dateOld), dateOld);
+      expect(oldestDate(null, dateRecent), dateRecent);
+      expect(oldestDate(dateOld, null), dateOld);
+      expect(oldestDate(null, null), isNull);
       expect(newestDate(dateOld, dateRecent), dateRecent);
 
       expect(isSameDateWithoutTime(dateOld, dateRecent), false);
       expect(isSameDateWithoutTime(dateOld, dateOld), true);
-
-      expect(dateOld.dropTime.hour, 0);
     });
 
     test('Elsapse time', () {

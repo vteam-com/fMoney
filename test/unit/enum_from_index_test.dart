@@ -28,6 +28,7 @@ void main() {
     expect(getInvestmentTypeFromValue(2), InvestmentType.buy);
     expect(getInvestmentTradeTypeFromValue(99), InvestmentTradeType.none);
     expect(getInvestmentTradeTypeFromValue(5), InvestmentTradeType.sell);
+    expect(getInvestmentTradeTypeText(InvestmentTradeType.sellShort), 'SELLSHORT');
     expect(Account.fromJson(<String, dynamic>{'Type': 99}).fieldType.value, AccountType.checking);
     expect(Account.fromJson(<String, dynamic>{'Type': 4}).fieldType.value, AccountType.credit);
     expect(Transaction.fromJSon(<String, dynamic>{'Status': 99}, 0).fieldStatus.value, TransactionStatus.none);

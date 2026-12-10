@@ -1,5 +1,4 @@
 // ignore: fcheck_one_class_per_file
-// ignore: fcheck_dead_code
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -20,17 +19,6 @@ class AccumulatorList<K, V> {
   /// Returns true if the accumulator contains the specified key.
   bool containsKey(K key) {
     return values.containsKey(key);
-  }
-
-  /// Returns true if the accumulator contains the specified key-value pair.
-  bool containsKeyValue(K key, V value) {
-    final Set<V>? setFound = values[key];
-    if (setFound == null) {
-      // the key is not a match
-      return false;
-    }
-
-    return setFound.contains(value);
   }
 
   /// Adds a value of type `V` to the set associated with the provided `key` of type `K`.
@@ -100,28 +88,6 @@ class AccumulatorSum<K, V> {
   ///
   /// Each entry in the list is a [MapEntry] containing a key of type [K] and a value of type [V].
   List<MapEntry<K, V>> getEntries() => values.entries.toList();
-
-  /// Returns the key with the largest accumulated sum value.
-  ///
-  /// If multiple keys have the same maximum sum, any of them may be returned.
-  /// If the accumulator is empty, returns null.
-  K? getKeyWithLargestSum() {
-    K? keyFound;
-    V? maxFound;
-
-    values.forEach((K key, V value) {
-      if (keyFound == null) {
-        keyFound = key;
-        maxFound = value;
-      } else {
-        if ((maxFound as num) < (value as num)) {
-          keyFound = key;
-          maxFound = value;
-        }
-      }
-    });
-    return keyFound;
-  }
 
   /// Returns the accumulated value for the specified key, or 0 if not found.
   dynamic getValue(K key) => values[key] ?? 0;

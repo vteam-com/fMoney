@@ -224,24 +224,19 @@ class DataSimulator {
 
   /// Adds a new account to the data.
   Account _addNewAccount(
-    int id,
     String name,
     String accountId,
     int type,
     String currency,
   ) {
     final Account account = Account.fromJson(<String, dynamic>{
-      'Id': id,
+      'Id': DataSimulatorConstants.unsetId,
       'Name': name,
       'AccountId': accountId,
       'Type': type,
       'Currency': currency,
     });
-    if (id == DataSimulatorConstants.unsetId) {
-      Data().accounts.appendNewMoneyObject(account, fireNotification: false);
-    } else {
-      Data().accounts.appendMoneyObject(account);
-    }
+    Data().accounts.appendNewMoneyObject(account, fireNotification: false);
 
     return account;
   }
@@ -283,7 +278,6 @@ class DataSimulator {
   /// Buys a home and adds related transactions.
   void _buyHome(Payee payeeForHomeLoan, DateTime date) {
     final Account accountAssetHome = _addNewAccount(
-      DataSimulatorConstants.unsetId,
       SharedSimulationStrings.simAccountMainHome,
       'A0001',
       AccountType.asset.index,

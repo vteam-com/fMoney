@@ -1,4 +1,3 @@
-// ignore: fcheck_dead_code
 import 'dart:math';
 
 import 'package:money/helpers/string_helper.dart';
@@ -96,14 +95,6 @@ List<Pair<T, U>> convertMapToListOfPair<T, U>(Map<dynamic, dynamic> map) {
   return list;
 }
 
-/// Returns list with min and max values from the input list.
-List<num> getMinMaxValues(List<double> list) {
-  if (list.isEmpty) {
-    return <num>[0, 0];
-  }
-  return <num>[list.reduce(min), list.reduce(max)];
-}
-
 /// Checks if index is within valid range for the array.
 bool isIndexInRange(List<dynamic> array, int index) {
   return index >= 0 && index < array.length;
@@ -175,11 +166,6 @@ int Function(Object, Object, bool) sortOnString<T>(Object? Function(T item) key)
 /// Returns a sort callback comparing items of type [T] by the number produced by [key].
 int Function(Object, Object, bool) sortOnValue<T>(num Function(T item) key) =>
     (Object a, Object b, bool ascending) => sortByValue(key(a as T), key(b as T), ascending);
-
-/// Converts enum values to list of strings.
-List<String> enumToStringList<T>(List<T> enumValues) {
-  return enumValues.map((T e) => e.toString().split('.').last).toList();
-}
 
 /// Returns the value of [values] at [index], or [fallback] when [index] is out of range.
 T enumFromIndex<T extends Enum>(List<T> values, int index, T fallback) {

@@ -63,25 +63,12 @@ class SnackBarService {
     ),
   };
 
-  // For testing: allow injection of custom scaffold messenger state
-  static ScaffoldMessengerState? _testScaffoldMessengerState;
-
   // Testing mode - skip showing snackbars in integration tests
   static bool _testingMode = false;
 
   // Queue to manage multiple snackbars
   static final List<_QueuedSnackBar> _queue = <_QueuedSnackBar>[];
   static bool _flushScheduled = false;
-
-  // /// Set test scaffold messenger state for testing purposes
-  // static void setTestScaffoldMessengerState(ScaffoldMessengerState? scaffoldMessengerState) {
-  //   _testScaffoldMessengerState = scaffoldMessengerState;
-  // }
-
-  /// Clear test scaffold messenger state
-  static void clearTestScaffoldMessengerState() {
-    _testScaffoldMessengerState = null;
-  }
 
   /// Enable testing mode - skip showing snackbars (useful for integration tests)
   static void enableTestingMode() {
@@ -144,7 +131,7 @@ class SnackBarService {
             textColor: textColor,
             onPressed: () {
               // Dismiss current snackbar
-              final ScaffoldMessengerState? state = scaffoldKey.currentState ?? _testScaffoldMessengerState;
+              final ScaffoldMessengerState? state = scaffoldKey.currentState;
               if (state != null) {
                 state.hideCurrentSnackBar();
               }
@@ -180,7 +167,7 @@ class SnackBarService {
   /// Internal method to show snackbar, handling queue and test mode
   static void _showSnackBar(SnackBar snackBar) {
     // Use test scaffold messenger if available, otherwise use the app's
-    final ScaffoldMessengerState? state = _testScaffoldMessengerState ?? scaffoldKey.currentState;
+    final ScaffoldMessengerState? state = scaffoldKey.currentState;
 
     if (state == null) {
       // Queue the snackbar if no scaffold messenger is available
@@ -300,12 +287,6 @@ class SnackBarService {
       title: title,
       autoDismiss: autoDismiss,
     );
-  }
-
-  /// Hide current snackbar
-  static void hideCurrent() {
-    final ScaffoldMessengerState? state = scaffoldKey.currentState ?? _testScaffoldMessengerState;
-    state?.hideCurrentSnackBar();
   }
 
   /// Clear all queued snackbars

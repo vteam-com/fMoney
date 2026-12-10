@@ -1,4 +1,5 @@
 // ignore: fcheck_dead_code
+// Dead code: isSell, the counterpart of isBuy, kept for parity and covered by tests.
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';

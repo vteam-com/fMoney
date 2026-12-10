@@ -476,11 +476,11 @@ void main() {
   });
 
   test('clearing categories forgets the cached Split category', () {
-    Data().categories.splitCategoryId(); // caches the Split category of the first "file"
+    Data().categories.split; // caches the Split category of the first "file"
     Data().clearExistingData();
     _createCategory('Something');
 
-    expect(Data().categories.get(Data().categories.splitCategoryId()), same(Data().categories.split));
+    expect(Data().categories.get(Data().categories.split.uniqueId), same(Data().categories.split));
   });
 
   test('new split ids are unique within their transaction', () {

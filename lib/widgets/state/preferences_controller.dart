@@ -1,10 +1,8 @@
-// ignore: fcheck_dead_code
 import 'package:flutter/widgets.dart';
 import 'package:money/data/models/data_access_model.dart';
 import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/constants_helper.dart';
-import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -208,13 +206,6 @@ class PreferenceController extends ChangeNotifier {
   /// Returns a string list from preferences with optional default.
   Future<List<String>> getStringList(String key) async => _preferences?.getStringList(key) ?? <String>[];
 
-  /// Returns a unique state string combining key preference values.
-  String get getUniqueState =>
-      '${SharedStrings.preferenceStateReady}$isReady '
-      '${SharedStrings.preferenceStateRental}$includeRentalManagement '
-      '${SharedStrings.preferenceStateIncludeClosedAccounts}$includeClosedAccounts '
-      '${SharedStrings.preferenceStateTextScale}$textScale';
-
   ///---------------------------------
   /// Show or Hide Account that are marked as Closed
   /// Hide/Show Closed Accounts
@@ -334,16 +325,6 @@ class PreferenceController extends ChangeNotifier {
   /// Sets an integer preference value by key.
   Future<void> setInt(String key, int value) async {
     await _preferences?.setInt(key, value);
-  }
-
-  /// Sets a raw JSON string preference value by key.
-  Future<void> setMyJson(String key, String value) async {
-    await _preferences?.setString(key, value);
-  }
-
-  /// Sets a JSON map preference value by key.
-  Future<void> setMapOfMyJson(String key, Map<String, dynamic> value) async {
-    await _preferences?.setString(key, json.encode(value));
   }
 
   // Set a string value to preferences

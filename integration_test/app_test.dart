@@ -675,8 +675,6 @@ Future<void> testEvents(WidgetTester tester) async {
 }
 
 Future<void> testPayees(WidgetTester tester) async {
-  Data().payees.getPayeeIdFromName('NASA');
-
   await tapOnKeyString(tester, 'key_menu_payees');
   // Test Side Panel with not row selected
   await sidePanelTabs(tester);

@@ -108,11 +108,6 @@ abstract class DataObject extends DataInterface {
   /// True if this object is marked as deleted.
   bool get isDeleted => mutation == MutationType.deleted;
 
-  /// Returns true if any fields differ from the stashed values.
-  bool isMutated<T>() {
-    return getMutatedDiff<T>().keys.isNotEmpty;
-  }
-
   /// Mutates a field by name and optionally triggers balance recalculation.
   void mutateField(
     String fieldName,

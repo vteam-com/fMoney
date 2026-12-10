@@ -29,6 +29,20 @@ void main() {
     expect(acc.values, <int, int>{1: 5});
   });
 
+  test('MapAccumulatorSet: level 1 groups the sets of each first key', () {
+    final MapAccumulatorSet<int, String, int> acc = MapAccumulatorSet<int, String, int>();
+    acc.cumulate(1, 'a', 10);
+    acc.cumulate(1, 'a', 11);
+    acc.cumulate(1, 'b', 20);
+
+    expect(acc.getLevel1(1)!.values, <String, Set<int>>{
+      'a': <int>{10, 11},
+      'b': <int>{20},
+    });
+    expect(acc.getLevel1(2), isNull);
+    expect(acc.find(1, 'a'), <int>{10, 11});
+  });
+
   group('calculateSpread', () {
     test('returns correct spread for valid input', () {
       const double start = 1.0;
@@ -60,25 +74,6 @@ void main() {
         Pair<String, int>('c', 3),
       ];
       expect(convertMapToListOfPair<String, int>(map), expected);
-    });
-  });
-
-  group('getMinMaxValues', () {
-    test('returns correct min and max values for non-empty list', () {
-      final List<double> list = <double>[3.0, 1.0, 4.0, 1.5, 9.0, 2.6];
-      expect(getMinMaxValues(list), <double>[1.0, 9.0]);
-    });
-
-    test('returns [0, 0] for empty list', () {
-      expect(getMinMaxValues(<double>[]), <int>[0, 0]);
-    });
-
-    test('returns single value for list with one element', () {
-      expect(getMinMaxValues(<double>[5.0]), <double>[5.0, 5.0]);
-    });
-
-    test('scans the whole list when the first two values are ascending', () {
-      expect(getMinMaxValues(<double>[1.0, 3.0, 9.0, -2.0]), <double>[-2.0, 9.0]);
     });
   });
 }

@@ -1,4 +1,3 @@
-// ignore: fcheck_dead_code
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';

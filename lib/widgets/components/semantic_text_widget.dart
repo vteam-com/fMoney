@@ -1,4 +1,3 @@
-// igno. re: fcheck_dead_code
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 

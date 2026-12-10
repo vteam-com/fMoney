@@ -202,18 +202,6 @@ abstract class SharedStrings {
   /// Footer value prefix for averages.
   static const String footerAveragePrefix = 'Av ';
 
-  /// Unique-state prefix label for readiness.
-  static const String preferenceStateReady = 'isReady:';
-
-  /// Unique-state segment label for rental feature.
-  static const String preferenceStateRental = 'Rental:';
-
-  /// Unique-state segment label for closed-account inclusion.
-  static const String preferenceStateIncludeClosedAccounts = 'IncludeClosedAccounts:';
-
-  /// Unique-state segment label for text scale.
-  static const String preferenceStateTextScale = 'TextScale:';
-
   /// Default app locale code.
   static const String localeCodeEnglish = 'en';
 

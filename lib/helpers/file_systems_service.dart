@@ -1,5 +1,4 @@
 // Function to open a folder in the FileExplorer/Finder
-// ignore: fcheck_dead_code
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -30,29 +29,6 @@ class MyFileSystems {
     return await file.exists();
   }
 
-  /// Initially check if there is already a local file.
-  /// If not, create one
-  static Future<File> ensureFileIsExistOrCreateIt(
-    String pathToFile,
-  ) async {
-    final String containerFolder = p.dirname(pathToFile);
-    await MyFileSystems.ensureFolderExist(containerFolder);
-
-    final File file = File(pathToFile);
-
-    if (!await file.exists()) {
-      // read the file from assets first and create the local file with its contents
-      await file.create();
-    }
-
-    return file;
-  }
-
-  /// Ensures folder exists at the specified path, creates if necessary.
-  static Future<Directory> ensureFolderExist(String fullPath) async {
-    return await Directory(fullPath).create(recursive: true);
-  }
-
   /// Returns file extension from file path.
   static String getFileExtension(String filePath) {
     return p.extension(filePath);
@@ -77,44 +53,6 @@ class MyFileSystems {
     return p.basename(filePath);
   }
 
-  /// Returns folder path from file path.
-  static String getFolderFromFilePath(String filePath) {
-    return p.dirname(filePath);
-  }
-
   /// Returns the system path separator.
   static String get pathSeparator => p.separator;
-
-  /// Reads file content as string from the specified path.
-  static Future<String> readFile(String pathToFile) async {
-    if (await MyFileSystems.doesFileExist(pathToFile)) {
-      final File file = File(pathToFile);
-      return await file.readAsString();
-    }
-    return '';
-  }
-
-  /// Writes content to a file in the specified folder.
-  static Future<void> writeFileContentIntoFolder(
-    String folder,
-    String fileName,
-    String content,
-  ) {
-    final String fullPathToFile = MyFileSystems.append(folder, fileName);
-    return MyFileSystems.writeToFile(fullPathToFile, content);
-  }
-
-  /// Generic text file write
-  static Future<void> writeToFile(
-    String pathToFile,
-    String data,
-  ) async {
-    final File file = File(pathToFile);
-
-    if (!await file.exists()) {
-      await file.create();
-    }
-
-    await file.writeAsString(data, flush: true);
-  }
 }

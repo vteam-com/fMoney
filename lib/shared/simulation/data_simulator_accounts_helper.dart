@@ -27,7 +27,6 @@ class DataSimulatorAccountsBundle {
 
 /// Callback for adding a new account instance.
 typedef AddNewAccountCallback = Account Function(
-  int id,
   String name,
   String accountId,
   int type,
@@ -41,7 +40,6 @@ DataSimulatorAccountsBundle generateSimulatorAccounts({
   required ShiftedDateCallback getDateShiftedByYears,
 }) {
   final Account accountBankUSA = addNewAccount(
-    DataSimulatorConstants.unsetId,
     SharedSimulationStrings.simBankOfAmerica,
     'B0001',
     AccountType.checking.index,
@@ -49,7 +47,6 @@ DataSimulatorAccountsBundle generateSimulatorAccounts({
   );
 
   final Account accountBankCanada = addNewAccount(
-    DataSimulatorConstants.unsetId,
     SharedSimulationStrings.simBankOfMontreal,
     'B0002',
     AccountType.savings.index,
@@ -76,7 +73,6 @@ DataSimulatorAccountsBundle generateSimulatorAccounts({
   );
 
   final Account accountCreditCardUSD = addNewAccount(
-    DataSimulatorConstants.unsetId,
     SharedSimulationStrings.simAccountVisaCard,
     '0002',
     AccountType.credit.index,
@@ -84,7 +80,6 @@ DataSimulatorAccountsBundle generateSimulatorAccounts({
   );
 
   final Account accountForInvestments = addNewAccount(
-    DataSimulatorConstants.unsetId,
     SharedSimulationStrings.simAccountFidelity,
     '0003',
     AccountType.investment.index,
@@ -92,7 +87,6 @@ DataSimulatorAccountsBundle generateSimulatorAccounts({
   );
 
   final Account accountStartupLoan = addNewAccount(
-    DataSimulatorConstants.unsetId,
     SharedSimulationStrings.simAccountStartup,
     '0004',
     AccountType.loan.index,

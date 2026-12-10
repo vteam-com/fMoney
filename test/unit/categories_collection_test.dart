@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/payee_entity.dart';
@@ -27,5 +28,22 @@ void main() {
     final Payee amazon = Data().payees.getOrCreate('Amazon');
     expect(Data().payees.getOrCreate('AMAZON'), same(amazon));
     expect(Data().payees.length, 1);
+  });
+
+  test('a category is either an income or an expense, by its type', () {
+    final Category salary = Data().categories.addNewCategory(name: 'Salary', type: CategoryType.income);
+    final Category rent = Data().categories.addNewCategory(name: 'Rent', type: CategoryType.expense);
+
+    expect(Data().categories.isCategoryAnIncome(salary.uniqueId), isTrue);
+    expect(Data().categories.isCategoryAnExpense(salary.uniqueId), isFalse);
+    expect(Data().categories.isCategoryAnIncome(rent.uniqueId), isFalse);
+    expect(Data().categories.isCategoryAnExpense(rent.uniqueId), isTrue);
+    expect(Data().categories.isCategoryAnIncome(-1), isFalse);
+    expect(Data().categories.isCategoryAnExpense(-1), isFalse);
+  });
+
+  test('Payee.getName returns the name, or empty text without a payee', () {
+    expect(Payee.getName(Data().payees.getOrCreate('Amazon')), 'Amazon');
+    expect(Payee.getName(null), '');
   });
 }

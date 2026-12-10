@@ -1,11 +1,6 @@
-// ignore: fcheck_dead_code
-import 'dart:io';
-
-import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
-import 'package:path_provider/path_provider.dart';
 
 const int _singleCharLength = 1;
 const int _zeroInt = 0;
@@ -96,15 +91,6 @@ String getAmountAsShorthandText(
   decimalDigits: decimalDigits,
   symbol: symbol, // if you want to add currency symbol then pass that in this else leave it empty.
 ).format(value);
-
-/// Returns the application document directory path.
-Future<String> getDocumentDirectory() async {
-  if (kIsWeb) {
-    return '';
-  }
-  final Directory directory = await getApplicationDocumentsDirectory();
-  return directory.path;
-}
 
 /// Converts integer to formatted string with optional plus sign.
 String getIntAsText(int value, {bool showPlusSign = false}) =>

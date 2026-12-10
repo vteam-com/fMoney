@@ -4,7 +4,6 @@ import 'dart:ui' show TextAlign;
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
-import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
@@ -196,23 +195,6 @@ class Event extends DataObject {
 
   /// Returns the category name for this event.
   String get categoryName => data!.getCategoryNameFromId(this.fieldCategoryId.value);
-
-  /// Updates the category for an event and notifies listeners.
-  static void changeCategory(Event item, int categoryId) {
-    // record the change
-    item.stashValueBeforeEditing();
-
-    // Make change
-    item.fieldCategoryId.value = categoryId;
-    item.possibleMatchingCategoryId = -1;
-
-    // inform of changes
-    item.data!.notifyMutationChanged(
-      mutation: MutationType.changed,
-      moneyObject: item,
-      recalculateBalances: true,
-    );
-  }
 
   /// Returns the event duration as a [DateRange].
   DateRange get durationInDateRange => DateRange(

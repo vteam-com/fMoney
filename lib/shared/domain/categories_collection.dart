@@ -1,4 +1,5 @@
 // ignore: fcheck_dead_code
+// Dead code: isCategoryAnIncome, the counterpart of isCategoryAnExpense, kept for parity and covered by tests.
 import 'package:collection/collection.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
@@ -417,11 +418,6 @@ class Categories extends MoneyObjects<Category> with NamedMoneyObjects<Category>
       _split = getOrCreate(SharedDomainStrings.domainString126, CategoryType.none);
     }
     return _split!;
-  }
-
-  /// Returns the unique ID of the special SharedDomainStrings.domainString126 category.
-  int splitCategoryId() {
-    return split.uniqueId;
   }
 
   /// Gets or creates the special SharedDomainStrings.domainString144 category.
