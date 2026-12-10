@@ -7,6 +7,7 @@ import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/amount_model.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -76,28 +77,33 @@ class Security extends DataObject {
   }
 
   final FieldMoney<Security> fieldHoldingValue = FieldMoney<Security>(
+    labelKey: AppTranslationKeys.fieldHoldingsValue,
     name: 'HoldingsValue',
     getValueForDisplay: (Security instance) => AmountModel(amount: instance.holdingValue),
   );
 
   List<Dividend> dividends = <Dividend>[];
   FieldMoney<Security> fieldActivityDividend = FieldMoney<Security>(
+    labelKey: AppTranslationKeys.fieldDividend,
     name: 'Dividend',
     getValueForDisplay: (Security instance) => instance.fieldActivityDividend.value,
   );
 
   FieldMoney<Security> fieldActivityProfit = FieldMoney<Security>(
+    labelKey: AppTranslationKeys.fieldActivityProfit,
     name: 'ActivityProfit',
     getValueForDisplay: (Security instance) => instance.fieldActivityProfit.value,
   );
 
   // 5
   FieldString<Security> fieldCuspid = FieldString<Security>(
+    labelKey: AppTranslationKeys.fieldCuspid,
     serializeName: SharedDomainStrings.domainString027,
     getValueForDisplay: (Security instance) => instance.fieldCuspid.value,
   );
 
   FieldQuantity<Security> fieldHoldingShares = FieldQuantity<Security>(
+    labelKey: AppTranslationKeys.fieldHolding,
     name: 'Holding',
     columnWidth: ColumnWidth.small,
     getValueForDisplay: (Security instance) => instance.fieldHoldingShares.value,
@@ -110,6 +116,7 @@ class Security extends DataObject {
 
   // 4
   FieldMoney<Security> fieldLastPrice = FieldMoney<Security>(
+    labelKey: AppTranslationKeys.fieldLastPrice,
     name: 'Last Price',
     serializeName: SharedDomainStrings.domainString079,
     columnWidth: ColumnWidth.small,
@@ -122,6 +129,7 @@ class Security extends DataObject {
 
   // 1
   FieldString<Security> fieldName = FieldString<Security>(
+    labelKey: AppTranslationKeys.fieldName,
     serializeName: SharedDomainStrings.domainString088,
     columnWidth: ColumnWidth.largest,
     getValueForDisplay: (Security instance) => instance.fieldName.value,
@@ -133,6 +141,7 @@ class Security extends DataObject {
   // Not persisted fields
 
   FieldInt<Security> fieldNumberOfTrades = FieldInt<Security>(
+    labelKey: AppTranslationKeys.fieldTrades,
     name: 'Trades',
     columnWidth: ColumnWidth.nano,
     getValueForDisplay: (Security instance) => instance.fieldNumberOfTrades.value,
@@ -140,6 +149,7 @@ class Security extends DataObject {
 
   // 3
   FieldMoney<Security> fieldPrice = FieldMoney<Security>(
+    labelKey: AppTranslationKeys.fieldPrice,
     columnWidth: ColumnWidth.small,
     serializeName: SharedDomainStrings.domainString108,
     getValueForDisplay: (Security instance) => instance.fieldPrice.value,
@@ -149,6 +159,7 @@ class Security extends DataObject {
 
   // 8
   FieldDate<Security> fieldPriceDate = FieldDate<Security>(
+    labelKey: AppTranslationKeys.fieldLatestPrice,
     name: 'LatestPrice',
     serializeName: SharedDomainStrings.domainString109,
     getValueForDisplay: (Security instance) => instance.fieldPriceDate.value,
@@ -164,6 +175,7 @@ class Security extends DataObject {
   double get profit =>
       this.fieldActivityProfit.value.asDouble() + this.fieldActivityDividend.value.asDouble() + this.holdingValue;
   FieldMoney<Security> fieldProfit = FieldMoney<Security>(
+    labelKey: AppTranslationKeys.fieldProfit,
     name: 'Profit',
     getValueForDisplay: (Security instance) => AmountModel(amount: instance.profit),
   );
@@ -183,6 +195,7 @@ class Security extends DataObject {
   */
   // 6
   FieldInt<Security> fieldSecurityType = FieldInt<Security>(
+    labelKey: AppTranslationKeys.fieldType,
     name: SharedDomainStrings.domainString146,
     serializeName: SharedDomainStrings.domainString120,
     columnWidth: ColumnWidth.tiny,
@@ -199,6 +212,7 @@ class Security extends DataObject {
 
   // 2
   FieldString<Security> fieldSymbol = FieldString<Security>(
+    labelKey: AppTranslationKeys.fieldSymbol,
     serializeName: SharedDomainStrings.domainString131,
     getValueForDisplay: (Security instance) => instance.fieldSymbol.value,
     setValue: (Security instance, dynamic value) {
@@ -207,6 +221,7 @@ class Security extends DataObject {
   );
 
   Field<Security, DateRange> fieldTransactionDateRange = Field<Security, DateRange>(
+    labelKey: AppTranslationKeys.fieldDates,
     name: 'Dates',
     defaultValue: DateRange(),
     type: FieldType.dateRange,
@@ -218,6 +233,7 @@ class Security extends DataObject {
   List<StockSplit> splitsHistory = <StockSplit>[];
   // 7
   FieldInt<Security> taxable = FieldInt<Security>(
+    labelKey: AppTranslationKeys.fieldTaxableUpper,
     serializeName: SharedDomainStrings.columnSecurityTaxable,
     useAsDetailPanels: defaultCallbackValueFalse,
     getValueForDisplay: (Security instance) => instance.taxable.value,

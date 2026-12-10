@@ -6,6 +6,7 @@ import 'package:money/data/helpers/alias_type_helper.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -66,6 +67,7 @@ class Alias extends DataObject {
 
   /// SQL [2] SharedDomainStrings.domainString055 INT
   FieldInt<Alias> fieldFlags = FieldInt<Alias>(
+    labelKey: AppTranslationKeys.fieldFlags,
     type: FieldType.text,
     align: TextAlign.center,
     serializeName: SharedDomainStrings.domainString055,
@@ -85,6 +87,7 @@ class Alias extends DataObject {
   /// Pattern
   /// SQL[1] "Pattern"  nvarchar(255)
   FieldString<Alias> fieldPattern = FieldString<Alias>(
+    labelKey: AppTranslationKeys.fieldPattern,
     type: FieldType.text,
     serializeName: SharedDomainStrings.domainString104,
     getValueForDisplay: (Alias instance) => instance.fieldPattern.value,
@@ -94,6 +97,7 @@ class Alias extends DataObject {
   /// Payee
   /// 3 Payee INT 1 0
   FieldInt<Alias> fieldPayeeId = FieldInt<Alias>(
+    labelKey: AppTranslationKeys.fieldPayee,
     type: FieldType.text,
     footer: FooterType.count,
     serializeName: SharedDomainStrings.domainString105,
@@ -110,6 +114,7 @@ class Alias extends DataObject {
 
   /// How many aliases map to this alias's payee; computed by [Aliases.updatePatternCounts], not stored.
   FieldInt<Alias> fieldPatternCount = FieldInt<Alias>(
+    labelKey: AppTranslationKeys.fieldPatterns,
     name: SharedDomainStrings.domainString164,
     columnWidth: ColumnWidth.small,
     getValueForDisplay: (Alias instance) => instance.fieldPatternCount.value,

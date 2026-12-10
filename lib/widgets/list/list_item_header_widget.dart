@@ -74,7 +74,7 @@ class MyListItemHeader<T> extends StatelessWidget {
                             final AnyField col = columns[i];
                             return buildColumnHeaderButton(
                               context: layoutCtx,
-                              text: col.name,
+                              text: col.label,
                               textAlign: col.align,
                               flex: col.columnWidth.index,
                               fixedWidth: width,

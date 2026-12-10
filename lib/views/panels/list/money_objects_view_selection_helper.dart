@@ -9,13 +9,25 @@ import 'package:money/data/models/field_model.dart';
 const int _maxDescribedFilterValues = 10;
 
 /// Returns the active filters, one per line: the quoted [filterByText], then each column filter of
-/// [filterByFieldsValue] as its field name and values (a date range as "from - to"), long lists shortened.
-String describeActiveFilters(String filterByText, FieldFilters filterByFieldsValue) {
+/// [filterByFieldsValue] as its field label and values (a date range as "from - to"), long lists shortened.
+///
+/// A filter is labelled by the translated label of its field in [fields], or by its field name when absent.
+String describeActiveFilters(
+  String filterByText,
+  FieldFilters filterByFieldsValue, {
+  FieldDefinitions fields = const <AnyField>[],
+}) {
   final List<String> lines = <String>[
     if (filterByText.isNotEmpty) '"$filterByText"',
-    for (final FieldFilter filter in filterByFieldsValue.list) '${filter.fieldName}: ${_describeFilterValues(filter)}',
+    for (final FieldFilter filter in filterByFieldsValue.list)
+      '${_describeFilterField(filter, fields)}: ${_describeFilterValues(filter)}',
   ];
   return lines.join('\n');
+}
+
+/// Returns the label of the field [filter] applies to, looked up by name in [fields], else its field name.
+String _describeFilterField(FieldFilter filter, FieldDefinitions fields) {
+  return fields.firstWhereOrNull((AnyField field) => field.name == filter.fieldName)?.label ?? filter.fieldName;
 }
 
 /// Returns the values of [filter], at most [_maxDescribedFilterValues] of them followed by the count left out.

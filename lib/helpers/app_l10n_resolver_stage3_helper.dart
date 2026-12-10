@@ -4,8 +4,292 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/l10n/app_localizations.dart';
 
 /// Continues [resolveAppL10nKey] for the keys of stage 3; returns [key] when unknown.
-String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, String> _) {
+String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.reconciledTransactionsCount:
+      return l10n.reconciledTransactionsCount(p['count'] ?? '');
+    case AppTranslationKeys.reconcileInstructions:
+      return l10n.reconcileInstructions;
+    case AppTranslationKeys.reconcileWithStatement:
+      return l10n.reconcileWithStatement;
+    case AppTranslationKeys.recordATransferBetweenTwoAccounts:
+      return l10n.recordATransferBetweenTwoAccounts;
+    case AppTranslationKeys.recordTransfer:
+      return l10n.recordTransfer;
+    case AppTranslationKeys.recurring:
+      return l10n.recurring;
+    case AppTranslationKeys.refreshList:
+      return l10n.refreshList;
+    case AppTranslationKeys.rental:
+      return l10n.rental;
+    case AppTranslationKeys.rentalPropertyNotFound:
+      return l10n.rentalPropertyNotFound;
+    case AppTranslationKeys.rentals:
+      return l10n.rentals;
+    case AppTranslationKeys.renters:
+      return l10n.renters;
+    case AppTranslationKeys.repairs:
+      return l10n.repairs;
+    case AppTranslationKeys.requestWasCancelled:
+      return l10n.requestWasCancelled;
+    case AppTranslationKeys.resumeSearch:
+      return l10n.resumeSearch;
+    case AppTranslationKeys.rowIndex:
+      return l10n.rowIndex(p['index'] ?? '');
+    case AppTranslationKeys.runOllama:
+      return l10n.runOllama;
+    case AppTranslationKeys.sankey:
+      return l10n.sankey;
+    case AppTranslationKeys.sankeyAllCategories:
+      return l10n.sankeyAllCategories;
+    case AppTranslationKeys.sankeyAveragePerMonth:
+      return l10n.sankeyAveragePerMonth;
+    case AppTranslationKeys.sankeyAveragePerYear:
+      return l10n.sankeyAveragePerYear;
+    case AppTranslationKeys.sankeyBankAndCash:
+      return l10n.sankeyBankAndCash;
+    case AppTranslationKeys.sankeyChangeVsPrevious:
+      return l10n.sankeyChangeVsPrevious;
+    case AppTranslationKeys.sankeyCoverage:
+      return l10n.sankeyCoverage(p['percent'] ?? '');
+    case AppTranslationKeys.sankeyDebtPaydown:
+      return l10n.sankeyDebtPaydown;
+    case AppTranslationKeys.sankeyEarnedIncome:
+      return l10n.sankeyEarnedIncome;
+    case AppTranslationKeys.sankeyHint:
+      return l10n.sankeyHint;
+    case AppTranslationKeys.sankeyInvestmentIncome:
+      return l10n.sankeyInvestmentIncome;
+    case AppTranslationKeys.sankeyMoneyIn:
+      return l10n.sankeyMoneyIn;
+    case AppTranslationKeys.sankeyMoneyOut:
+      return l10n.sankeyMoneyOut;
+    case AppTranslationKeys.sankeyOfIncome:
+      return l10n.sankeyOfIncome(p['percent'] ?? '');
+    case AppTranslationKeys.sankeyOther:
+      return l10n.sankeyOther(p['count'] ?? '');
+    case AppTranslationKeys.sankeyOverspent:
+      return l10n.sankeyOverspent;
+    case AppTranslationKeys.sankeySaved:
+      return l10n.sankeySaved;
+    case AppTranslationKeys.sankeyShare:
+      return l10n.sankeyShare;
+    case AppTranslationKeys.sankeyUncategorized:
+      return l10n.sankeyUncategorized;
+    case AppTranslationKeys.sankeyUntrackedTransfers:
+      return l10n.sankeyUntrackedTransfers;
+    case AppTranslationKeys.save:
+      return l10n.save;
+    case AppTranslationKeys.saveAs:
+      return l10n.saveAs;
+    case AppTranslationKeys.saveAsCsvZip:
+      return l10n.saveAsCsvZip;
+    case AppTranslationKeys.saveAsSqlite:
+      return l10n.saveAsSqlite;
+    case AppTranslationKeys.savingLabel:
+      return l10n.savingLabel;
+    case AppTranslationKeys.searchForPayee:
+      return l10n.searchForPayee;
+    case AppTranslationKeys.searchingTransferMatches:
+      return l10n.searchingTransferMatches;
+    case AppTranslationKeys.securitySymbolInvalid:
+      return l10n.securitySymbolInvalid(p['symbol'] ?? '');
+    case AppTranslationKeys.selectAllCount:
+      return l10n.selectAllCount(p['count'] ?? '');
+    case AppTranslationKeys.selectARentalPropertyToSeeItsPL:
+      return l10n.selectARentalPropertyToSeeItsPL;
+    case AppTranslationKeys.selectCategory:
+      return l10n.selectCategory;
+    case AppTranslationKeys.selectColumn:
+      return l10n.selectColumn;
+    case AppTranslationKeys.selectDate:
+      return l10n.selectDate;
+    case AppTranslationKeys.selectHeaderRow:
+      return l10n.selectHeaderRow;
+    case AppTranslationKeys.selectTheRowThatContainsTheColumnHeadersAutomaticallySelectedBasedOnContent:
+      return l10n.selectTheRowThatContainsTheColumnHeadersAutomaticallySelectedBasedOnContent;
+    case AppTranslationKeys.selectValidAccounts:
+      return l10n.selectValidAccounts;
+    case AppTranslationKeys.send:
+      return l10n.send;
+    case AppTranslationKeys.sender:
+      return l10n.sender;
+    case AppTranslationKeys.setApiKey:
+      return l10n.setApiKey;
+    case AppTranslationKeys.settings:
+      return l10n.settings;
+    case AppTranslationKeys.settingsMenuItem:
+      return l10n.settingsMenuItem;
+    case AppTranslationKeys.shares:
+      return l10n.shares;
+    case AppTranslationKeys.shortcutAddTransactions:
+      return l10n.shortcutAddTransactions;
+    case AppTranslationKeys.shortcutNewFile:
+      return l10n.shortcutNewFile;
+    case AppTranslationKeys.shortcutOpenFile:
+      return l10n.shortcutOpenFile;
+    case AppTranslationKeys.shortcutRebalance:
+      return l10n.shortcutRebalance;
+    case AppTranslationKeys.shortcutZoomDecrease:
+      return l10n.shortcutZoomDecrease;
+    case AppTranslationKeys.shortcutZoomIncrease:
+      return l10n.shortcutZoomIncrease;
+    case AppTranslationKeys.shortcutZoomReset:
+      return l10n.shortcutZoomReset;
+    case AppTranslationKeys.showClosedAccounts:
+      return l10n.showClosedAccounts;
+    case AppTranslationKeys.showEveryPattern:
+      return l10n.showEveryPattern;
+    case AppTranslationKeys.showingFirstMaxrowsOfRowcountEligibleRows:
+      return l10n.showingFirstMaxrowsOfRowcountEligibleRows(p['maxRows'] ?? '', p['rowCount'] ?? '');
+    case AppTranslationKeys.showingRowcountEligibleRowsExcludedRowsWith3Columns:
+      return l10n.showingRowcountEligibleRowsExcludedRowsWith3Columns(p['rowCount'] ?? '');
+    case AppTranslationKeys.showList:
+      return l10n.showList;
+    case AppTranslationKeys.showOneRowPerPayee:
+      return l10n.showOneRowPerPayee;
+    case AppTranslationKeys.showPayeeTransactions:
+      return l10n.showPayeeTransactions;
+    case AppTranslationKeys.sidePanelExpandCollapseTooltip:
+      return l10n.sidePanelExpandCollapseTooltip;
+    case AppTranslationKeys.skippingDuplicate:
+      return l10n.skippingDuplicate;
+    case AppTranslationKeys.smallScreenContentGoesHere:
+      return l10n.smallScreenContentGoesHere;
+    case AppTranslationKeys.split:
+      return l10n.split;
+    case AppTranslationKeys.splitRatio:
+      return l10n.splitRatio(p['numerator'] ?? '', p['denominator'] ?? '');
+    case AppTranslationKeys.splits:
+      return l10n.splits;
+    case AppTranslationKeys.start:
+      return l10n.start;
+    case AppTranslationKeys.statementDate:
+      return l10n.statementDate;
+    case AppTranslationKeys.stock:
+      return l10n.stock;
+    case AppTranslationKeys.stocks:
+      return l10n.stocks;
+    case AppTranslationKeys.stocksTrackingDescription:
+      return l10n.stocksTrackingDescription;
+    case AppTranslationKeys.stop:
+      return l10n.stop;
+    case AppTranslationKeys.success:
+      return l10n.success;
+    case AppTranslationKeys.suggestion:
+      return l10n.suggestion;
+    case AppTranslationKeys.switchView:
+      return l10n.switchView;
+    case AppTranslationKeys.symbol:
+      return l10n.symbol;
+    case AppTranslationKeys.taxes:
+      return l10n.taxes;
+    case AppTranslationKeys.teachingCancelled:
+      return l10n.teachingCancelled;
+    case AppTranslationKeys.teachingFailedPartially:
+      return l10n.teachingFailedPartially;
+    case AppTranslationKeys.themeColor:
+      return l10n.themeColor;
+    case AppTranslationKeys.themeColorBlue:
+      return l10n.themeColorBlue;
+    case AppTranslationKeys.themeColorGreen:
+      return l10n.themeColorGreen;
+    case AppTranslationKeys.themeColorOrange:
+      return l10n.themeColorOrange;
+    case AppTranslationKeys.themeColorPink:
+      return l10n.themeColorPink;
+    case AppTranslationKeys.themeColorPurple:
+      return l10n.themeColorPurple;
+    case AppTranslationKeys.themeColorTeal:
+      return l10n.themeColorTeal;
+    case AppTranslationKeys.themeColorYellow:
+      return l10n.themeColorYellow;
+    case AppTranslationKeys.thinking:
+      return l10n.thinking;
+    case AppTranslationKeys.timeline:
+      return l10n.timeline;
+    case AppTranslationKeys.timestampTimestamp:
+      return l10n.timestampTimestamp(p['timestamp'] ?? '');
+    case AppTranslationKeys.toAccount:
+      return l10n.toAccount;
+    case AppTranslationKeys.toCategory:
+      return l10n.toCategory;
+    case AppTranslationKeys.toggleBrightness:
+      return l10n.toggleBrightness;
+    case AppTranslationKeys.toPayee:
+      return l10n.toPayee;
+    case AppTranslationKeys.total:
+      return l10n.total;
+    case AppTranslationKeys.totalTransactionAmount:
+      return l10n.totalTransactionAmount;
+    case AppTranslationKeys.trackYourStockPortfolioDescription:
+      return l10n.trackYourStockPortfolioDescription;
+    case AppTranslationKeys.transaction:
+      return l10n.transaction;
+    case AppTranslationKeys.transactions:
+      return l10n.transactions;
+    case AppTranslationKeys.transactionsAddedCount:
+      return l10n.transactionsAddedCount(p['count'] ?? '');
+    case AppTranslationKeys.transactionsAveraging:
+      return l10n.transactionsAveraging(p['count'] ?? '');
+    case AppTranslationKeys.transactionsDescription:
+      return l10n.transactionsDescription;
+    case AppTranslationKeys.transactionsFoundInFileToImport:
+      return l10n.transactionsFoundInFileToImport(p['count'] ?? '', p['fileType'] ?? '', p['account'] ?? '');
+    case AppTranslationKeys.transactionSplit:
+      return l10n.transactionSplit;
+    case AppTranslationKeys.transactionsUpdatedCount:
+      return l10n.transactionsUpdatedCount(p['count'] ?? '');
+    case AppTranslationKeys.transfer:
+      return l10n.transfer;
+    case AppTranslationKeys.transfers:
+      return l10n.transfers;
+    case AppTranslationKeys.transfersBetweenAccountsDescription:
+      return l10n.transfersBetweenAccountsDescription;
+    case AppTranslationKeys.transferScanPaused:
+      return l10n.transferScanPaused;
+    case AppTranslationKeys.transferScanReady:
+      return l10n.transferScanReady;
+    case AppTranslationKeys.transferScanSummary:
+      return l10n.transferScanSummary(p['candidates'] ?? '', p['accounts'] ?? '');
+    case AppTranslationKeys.trend:
+      return l10n.trend;
+    case AppTranslationKeys.unableToOpenFile:
+      return l10n.unableToOpenFile(p['fileName'] ?? '');
+    case AppTranslationKeys.units:
+      return l10n.units;
+    case AppTranslationKeys.unknown:
+      return l10n.unknown;
+    case AppTranslationKeys.unsavedChanges:
+      return l10n.unsavedChanges;
+    case AppTranslationKeys.unsavedChangesMessage:
+      return l10n.unsavedChangesMessage(p['count'] ?? '');
+    case AppTranslationKeys.unselectAllCount:
+      return l10n.unselectAllCount(p['count'] ?? '');
+    case AppTranslationKeys.unsupportedFileType:
+      return l10n.unsupportedFileType(p['fileType'] ?? '');
+    case AppTranslationKeys.unsupportedImportFile:
+      return l10n.unsupportedImportFile(p['fileName'] ?? '');
+    case AppTranslationKeys.updateAvailableMessage:
+      return l10n.updateAvailableMessage(p['version'] ?? '', p['currentVersion'] ?? '');
+    case AppTranslationKeys.updateCannotInstallHere:
+      return l10n.updateCannotInstallHere;
+    case AppTranslationKeys.updateCheckFailed:
+      return l10n.updateCheckFailed;
+    case AppTranslationKeys.updateFailed:
+      return l10n.updateFailed(p['error'] ?? '');
+    case AppTranslationKeys.useDemoData:
+      return l10n.useDemoData;
+    case AppTranslationKeys.value:
+      return l10n.value;
+    case AppTranslationKeys.versionInformation:
+      return l10n.versionInformation;
+    case AppTranslationKeys.versionLabel:
+      return l10n.versionLabel;
+    case AppTranslationKeys.viewClosedAccounts:
+      return l10n.viewClosedAccounts;
+    case AppTranslationKeys.viewLicenses:
+      return l10n.viewLicenses;
     case AppTranslationKeys.viewMessageDetails:
       return l10n.viewMessageDetails;
     case AppTranslationKeys.viewPromptDetails:

@@ -1,5 +1,6 @@
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
@@ -77,6 +78,7 @@ class OnlineAccount extends DataObject {
 
   // 1
   FieldString<OnlineAccount> fieldName = FieldString<OnlineAccount>(
+    labelKey: AppTranslationKeys.fieldName,
     serializeName: SharedDomainStrings.domainString088,
     getValueForSerialization: (OnlineAccount instance) => instance.fieldName.value,
   );

@@ -1,5 +1,6 @@
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
@@ -53,6 +54,7 @@ class Currency extends DataObject {
   /// 5
   /// 5    CultureCode  nvarchar(80)
   FieldString<Currency> fieldCultureCode = FieldString<Currency>(
+    labelKey: AppTranslationKeys.fieldCultureCode,
     name: 'Culture Code',
     serializeName: SharedDomainStrings.domainString040,
     getValueForDisplay: (Currency instance) => instance.fieldCultureCode.value,
@@ -65,6 +67,7 @@ class Currency extends DataObject {
 
   // 4
   FieldDouble<Currency> fieldLastRatio = FieldDouble<Currency>(
+    labelKey: AppTranslationKeys.fieldLastRatio,
     serializeName: SharedDomainStrings.domainString080,
     getValueForDisplay: (Currency instance) => instance.fieldLastRatio.value,
   );
@@ -72,18 +75,21 @@ class Currency extends DataObject {
   /// 2
   /// 2    name       nchar(20)
   FieldString<Currency> fieldName = FieldString<Currency>(
+    labelKey: AppTranslationKeys.fieldName,
     serializeName: SharedDomainStrings.domainString088,
     getValueForDisplay: (Currency instance) => instance.fieldName.value,
   );
 
   /// 3    Ratio        money
   FieldDouble<Currency> fieldRatio = FieldDouble<Currency>(
+    labelKey: AppTranslationKeys.fieldRatio,
     serializeName: SharedDomainStrings.domainString113,
     getValueForDisplay: (Currency instance) => instance.fieldRatio.value,
   );
 
   /// 1    Symbol       nchar(20)
   FieldString<Currency> fieldSymbol = FieldString<Currency>(
+    labelKey: AppTranslationKeys.fieldSymbol,
     serializeName: SharedDomainStrings.domainString131,
     getValueForDisplay: (Currency instance) => instance.fieldSymbol.value,
   );

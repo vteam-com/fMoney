@@ -904,6 +904,432 @@ class AppLocalizationsFr extends AppLocalizations {
   String get failedToExtractTextFromImage => 'Impossible d\'extraire le texte de l\'image.';
 
   @override
+  String get fieldAccount => 'Compte';
+
+  @override
+  String get fieldAccountId => 'ID du compte';
+
+  @override
+  String get fieldAccountIdentifier => 'ID du compte';
+
+  @override
+  String get fieldAccountIsOpen => 'Compte ouvert';
+
+  @override
+  String get fieldActivity => 'Activité';
+
+  @override
+  String get fieldActivityAmount => 'Montant de l\'activité';
+
+  @override
+  String get fieldActivityDividend => 'Dividende de l\'activité';
+
+  @override
+  String get fieldActivityProfit => 'Profit de l\'activité';
+
+  @override
+  String get fieldAddress => 'Adresse';
+
+  @override
+  String get fieldAmount => 'Montant';
+
+  @override
+  String get fieldAmountNormalized => 'Montant(USD)';
+
+  @override
+  String get fieldBalance => 'Solde';
+
+  @override
+  String get fieldBalanceNative => 'SoldeN';
+
+  @override
+  String get fieldBalanceNormalized => 'Solde(USD)';
+
+  @override
+  String get fieldBegins => 'Début';
+
+  @override
+  String get fieldBudget => 'Budget';
+
+  @override
+  String get fieldBudgetBalance => 'Solde du budget';
+
+  @override
+  String get fieldBudgetBalanceDate => 'Date du solde budgétaire';
+
+  @override
+  String get fieldBudgetedDate => 'Date budgétée';
+
+  @override
+  String get fieldBuilding => 'Immeuble';
+
+  @override
+  String get fieldCategories => 'Catégories';
+
+  @override
+  String get fieldCategory => 'Catégorie';
+
+  @override
+  String get fieldCategoryForInterest => 'Catégorie des intérêts';
+
+  @override
+  String get fieldCategoryForPrincipal => 'Catégorie du capital';
+
+  @override
+  String get fieldColor => 'Couleur';
+
+  @override
+  String get fieldCommission => 'Commission';
+
+  @override
+  String get fieldCultureCode => 'Code de culture';
+
+  @override
+  String get fieldCurrency => 'Devise';
+
+  @override
+  String get fieldCuspid => 'CUSPID';
+
+  @override
+  String get fieldDate => 'Date';
+
+  @override
+  String get fieldDateReceived => 'Date de réception';
+
+  @override
+  String get fieldDates => 'Dates';
+
+  @override
+  String get fieldDenominator => 'Dénominateur';
+
+  @override
+  String get fieldDescription => 'Description';
+
+  @override
+  String get fieldDividend => 'Dividende';
+
+  @override
+  String get fieldDuration => 'Durée';
+
+  @override
+  String get fieldEnds => 'Fin';
+
+  @override
+  String get fieldEstimatedValue => 'Valeur estimée';
+
+  @override
+  String get fieldExpenseInterest => '  Dépense-Intérêts';
+
+  @override
+  String get fieldExpenseMaintenance => '  Dépense-Entretien';
+
+  @override
+  String get fieldExpenseManagement => '  Dépense-Gestion';
+
+  @override
+  String get fieldExpenseRepair => '  Dépense-Réparations';
+
+  @override
+  String get fieldExpenses => 'Dépenses';
+
+  @override
+  String get fieldExpenseTaxes => '  Dépense-Taxes';
+
+  @override
+  String get fieldExpenseTransactionCount => 'D#';
+
+  @override
+  String get fieldFees => 'Frais';
+
+  @override
+  String get fieldFitid => 'FITID';
+
+  @override
+  String get fieldFlags => 'Indicateurs';
+
+  @override
+  String get fieldFrequency => 'Fréquence';
+
+  @override
+  String get fieldHolding => 'Détention';
+
+  @override
+  String get fieldHoldingsValue => 'Valeur des avoirs';
+
+  @override
+  String get fieldHoldingValue => 'Valeur détenue';
+
+  @override
+  String get fieldIncomeTransactionCount => 'R#';
+
+  @override
+  String get fieldInterest => 'Intérêts';
+
+  @override
+  String get fieldLandValue => 'Valeur du terrain';
+
+  @override
+  String get fieldLastBalance => 'Dernier solde';
+
+  @override
+  String get fieldLastPrice => 'Dernier prix';
+
+  @override
+  String get fieldLastRatio => 'Dernier taux';
+
+  @override
+  String get fieldLastSync => 'Dernière synchro';
+
+  @override
+  String get fieldLatestPrice => 'Prix le plus récent';
+
+  @override
+  String get fieldLevel => 'Niveau';
+
+  @override
+  String get fieldLoad => 'Frais d’entrée';
+
+  @override
+  String get fieldMarkUpDown => 'Majoration/minoration';
+
+  @override
+  String get fieldMemo => 'Mémo';
+
+  @override
+  String get fieldMergeDate => 'Date de fusion';
+
+  @override
+  String get fieldName => 'Nom';
+
+  @override
+  String get fieldNetValue => 'Valeur nette';
+
+  @override
+  String get fieldNote => 'Note';
+
+  @override
+  String get fieldNumerator => 'Numérateur';
+
+  @override
+  String get fieldOfxAccountId => 'ID de compte OFX';
+
+  @override
+  String get fieldOnlineAccount => 'Compte en ligne';
+
+  @override
+  String get fieldOpeningBalance => 'Solde d\'ouverture';
+
+  @override
+  String get fieldOriginalPayee => 'Bénéficiaire original';
+
+  @override
+  String get fieldOwnershipName1 => 'Propriétaire 1';
+
+  @override
+  String get fieldOwnershipName2 => 'Propriétaire 2';
+
+  @override
+  String get fieldOwnershipPercentage1 => 'Part du propriétaire 1';
+
+  @override
+  String get fieldOwnershipPercentage2 => 'Part du propriétaire 2';
+
+  @override
+  String get fieldPaidOn => 'Payé le';
+
+  @override
+  String get fieldParentId => 'ID du parent';
+
+  @override
+  String get fieldPattern => 'Motif';
+
+  @override
+  String get fieldPatterns => 'Motifs';
+
+  @override
+  String get fieldPayee => 'Bénéficiaire';
+
+  @override
+  String get fieldPayeeOrTransfer => 'Bénéficiaire/Virement';
+
+  @override
+  String get fieldPayment => 'Paiement';
+
+  @override
+  String get fieldPeople => 'Personnes';
+
+  @override
+  String get fieldPrice => 'Prix';
+
+  @override
+  String get fieldPriceAdjusted => 'Prix A.F.';
+
+  @override
+  String get fieldPrincipal => 'Capital';
+
+  @override
+  String get fieldProfit => 'Profit';
+
+  @override
+  String get fieldPurchasedDate => 'Date d\'achat';
+
+  @override
+  String get fieldPurchasedPrice => 'Prix d\'achat';
+
+  @override
+  String get fieldRatePercent => 'Taux %';
+
+  @override
+  String get fieldRatio => 'Taux';
+
+  @override
+  String get fieldReceiverStatus => 'ÉD';
+
+  @override
+  String get fieldRecipientAccount => 'Compte du destinataire';
+
+  @override
+  String get fieldRecipientMemo => 'Mémo du destinataire';
+
+  @override
+  String get fieldReconciledDate => 'Date de rapprochement';
+
+  @override
+  String get fieldReconcileWarning => 'Alerte de rapprochement';
+
+  @override
+  String get fieldRef => 'Réf';
+
+  @override
+  String get fieldReference => 'Référence';
+
+  @override
+  String get fieldRentalCategoryForIncome => 'Catégorie des revenus';
+
+  @override
+  String get fieldRentalCategoryForInterest => 'Catégorie des intérêts';
+
+  @override
+  String get fieldRentalCategoryForMaintenance => 'Catégorie d\'entretien';
+
+  @override
+  String get fieldRentalCategoryForManagement => 'Catégorie de gestion';
+
+  @override
+  String get fieldRentalCategoryForRepairs => 'Catégorie des réparations';
+
+  @override
+  String get fieldRentalCategoryForTaxes => 'Catégorie des taxes';
+
+  @override
+  String get fieldRenter => 'Locataire';
+
+  @override
+  String get fieldRevenue => 'Revenus';
+
+  @override
+  String get fieldSalesTax => 'Taxe de vente';
+
+  @override
+  String get fieldSecurity => 'Titre';
+
+  @override
+  String get fieldSender => 'Expéditeur';
+
+  @override
+  String get fieldSenderMemo => 'Mémo de l\'expéditeur';
+
+  @override
+  String get fieldSenderStatus => 'ÉE';
+
+  @override
+  String get fieldSentOn => 'Envoyé le';
+
+  @override
+  String get fieldSplit => 'Fractionnement';
+
+  @override
+  String get fieldStatus => 'Statut';
+
+  @override
+  String get fieldStockValue => 'Valeur des actions';
+
+  @override
+  String get fieldSum => 'Somme';
+
+  @override
+  String get fieldSumRollup => 'Somme~';
+
+  @override
+  String get fieldSymbol => 'Symbole';
+
+  @override
+  String get fieldSyncGuid => 'GUID de synchro';
+
+  @override
+  String get fieldTaxable => 'Imposable';
+
+  @override
+  String get fieldTaxableUpper => 'IMPOSABLE';
+
+  @override
+  String get fieldTaxDate => 'Date d\'imposition';
+
+  @override
+  String get fieldTaxes => 'Taxes';
+
+  @override
+  String get fieldTaxRefNum => 'Réf. fiscale';
+
+  @override
+  String get fieldTaxYear => 'Année d\'imposition';
+
+  @override
+  String get fieldTrades => 'Opérations';
+
+  @override
+  String get fieldTradeType => 'Type d\'opération';
+
+  @override
+  String get fieldTransaction => 'Transaction';
+
+  @override
+  String get fieldTransactionCount => '#T';
+
+  @override
+  String get fieldTransactionCountRollup => '#T~';
+
+  @override
+  String get fieldTransactions => 'Transactions';
+
+  @override
+  String get fieldTransfer => 'Virement';
+
+  @override
+  String get fieldTransferSplit => 'Ventilation du virement';
+
+  @override
+  String get fieldTroubleshoot => 'Dépannage';
+
+  @override
+  String get fieldType => 'Type';
+
+  @override
+  String get fieldUnits => 'Unités';
+
+  @override
+  String get fieldUnitsAdjusted => 'Unités A.F.';
+
+  @override
+  String get fieldUpdated => 'Mis à jour';
+
+  @override
+  String get fieldWebSite => 'Site web';
+
+  @override
+  String get fieldWithholding => 'Retenue';
+
+  @override
   String fileChangedOnDisk(String fileName) {
     return '$fileName a été modifié par une autre application depuis son ouverture. Utilisez Enregistrer sous pour enregistrer vos modifications dans un nouveau fichier.';
   }

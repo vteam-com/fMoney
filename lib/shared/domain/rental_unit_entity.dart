@@ -1,5 +1,6 @@
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
@@ -33,6 +34,7 @@ class RentUnit extends DataObject {
   /// Building Id
   /// 1|Building|INT|1||0
   FieldInt<RentUnit> fieldBuilding = FieldInt<RentUnit>(
+    labelKey: AppTranslationKeys.fieldBuilding,
     serializeName: SharedDomainStrings.domainString026,
     getValueForSerialization: (RentUnit instance) => instance.fieldBuilding.value,
   );
@@ -46,6 +48,7 @@ class RentUnit extends DataObject {
   /// 2
   /// 2|Name|nvarchar(255)|1||0
   FieldString<RentUnit> fieldName = FieldString<RentUnit>(
+    labelKey: AppTranslationKeys.fieldName,
     serializeName: SharedDomainStrings.domainString088,
     getValueForSerialization: (RentUnit instance) => instance.fieldName.value,
   );
@@ -53,6 +56,7 @@ class RentUnit extends DataObject {
   /// 4
   /// 4|Note|nvarchar(255)|0||0
   FieldString<RentUnit> fieldNote = FieldString<RentUnit>(
+    labelKey: AppTranslationKeys.fieldNote,
     serializeName: SharedDomainStrings.domainString091,
     getValueForSerialization: (RentUnit instance) => instance.fieldNote.value,
   );
@@ -60,6 +64,7 @@ class RentUnit extends DataObject {
   /// 3
   /// 3|Renter|nvarchar(255)|0||0
   FieldString<RentUnit> fieldRenter = FieldString<RentUnit>(
+    labelKey: AppTranslationKeys.fieldRenter,
     serializeName: SharedDomainStrings.domainString119,
     getValueForSerialization: (RentUnit instance) => instance.fieldRenter.value,
   );

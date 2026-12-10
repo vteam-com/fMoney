@@ -788,6 +788,574 @@
   "expensePredictions": "Expense predictions",
   "expenses": "Expenses",
   "failedToExtractTextFromImage": "Failed to extract text from image.",
+  "fieldAccount": "Account",
+  "@fieldAccount": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldAccountId": "AccountId",
+  "@fieldAccountId": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldAccountIdentifier": "Account ID",
+  "@fieldAccountIdentifier": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldAccountIsOpen": "Account is open",
+  "@fieldAccountIsOpen": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldActivity": "Activity",
+  "@fieldActivity": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldActivityAmount": "ActivityAmount",
+  "@fieldActivityAmount": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldActivityDividend": "ActivityDividend",
+  "@fieldActivityDividend": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldActivityProfit": "ActivityProfit",
+  "@fieldActivityProfit": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldAddress": "Address",
+  "@fieldAddress": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldAmount": "Amount",
+  "@fieldAmount": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldAmountNormalized": "Amount(USD)",
+  "@fieldAmountNormalized": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldBalance": "Balance",
+  "@fieldBalance": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldBalanceNative": "BalanceN",
+  "@fieldBalanceNative": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldBalanceNormalized": "Balance(USD)",
+  "@fieldBalanceNormalized": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldBegins": "Begins",
+  "@fieldBegins": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldBudget": "Budget",
+  "@fieldBudget": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldBudgetBalance": "BudgetBalance",
+  "@fieldBudgetBalance": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldBudgetBalanceDate": "BudgetBalanceDate",
+  "@fieldBudgetBalanceDate": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldBudgetedDate": "Budgeted Date",
+  "@fieldBudgetedDate": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldBuilding": "Building",
+  "@fieldBuilding": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldCategories": "Categories",
+  "@fieldCategories": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldCategory": "Category",
+  "@fieldCategory": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldCategoryForInterest": "Category for Interest",
+  "@fieldCategoryForInterest": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldCategoryForPrincipal": "Category for Principal",
+  "@fieldCategoryForPrincipal": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldColor": "Color",
+  "@fieldColor": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldCommission": "Commission",
+  "@fieldCommission": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldCultureCode": "Culture Code",
+  "@fieldCultureCode": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldCurrency": "Currency",
+  "@fieldCurrency": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldCuspid": "CUSPID",
+  "@fieldCuspid": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldDate": "Date",
+  "@fieldDate": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldDateReceived": "Date Received",
+  "@fieldDateReceived": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldDates": "Dates",
+  "@fieldDates": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldDenominator": "Denominator",
+  "@fieldDenominator": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldDescription": "Description",
+  "@fieldDescription": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldDividend": "Dividend",
+  "@fieldDividend": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldDuration": "Duration",
+  "@fieldDuration": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldEnds": "Ends",
+  "@fieldEnds": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldEstimatedValue": "EstimatedValue",
+  "@fieldEstimatedValue": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldExpenseInterest": "  Expense-Interest",
+  "@fieldExpenseInterest": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldExpenseMaintenance": "  Expense-Maintenance",
+  "@fieldExpenseMaintenance": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldExpenseManagement": "  Expense-Management",
+  "@fieldExpenseManagement": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldExpenseRepair": "  Expense-Repair",
+  "@fieldExpenseRepair": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldExpenses": "Expenses",
+  "@fieldExpenses": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldExpenseTaxes": "  Expense-Taxes",
+  "@fieldExpenseTaxes": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldExpenseTransactionCount": "E#",
+  "@fieldExpenseTransactionCount": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldFees": "Fees",
+  "@fieldFees": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldFitid": "FITID",
+  "@fieldFitid": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldFlags": "Flags",
+  "@fieldFlags": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldFrequency": "Frequency",
+  "@fieldFrequency": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldHolding": "Holding",
+  "@fieldHolding": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldHoldingsValue": "HoldingsValue",
+  "@fieldHoldingsValue": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldHoldingValue": "HoldingValue",
+  "@fieldHoldingValue": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldIncomeTransactionCount": "I#",
+  "@fieldIncomeTransactionCount": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldInterest": "Interest",
+  "@fieldInterest": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldLandValue": "LandValue",
+  "@fieldLandValue": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldLastBalance": "LastBalance",
+  "@fieldLastBalance": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldLastPrice": "Last Price",
+  "@fieldLastPrice": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldLastRatio": "LastRatio",
+  "@fieldLastRatio": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldLastSync": "LastSync",
+  "@fieldLastSync": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldLatestPrice": "LatestPrice",
+  "@fieldLatestPrice": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldLevel": "Level",
+  "@fieldLevel": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldLoad": "Load",
+  "@fieldLoad": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldMarkUpDown": "MarkUpDown",
+  "@fieldMarkUpDown": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldMemo": "Memo",
+  "@fieldMemo": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldMergeDate": "Merge Date",
+  "@fieldMergeDate": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldName": "Name",
+  "@fieldName": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldNetValue": "NetValue",
+  "@fieldNetValue": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldNote": "Note",
+  "@fieldNote": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldNumerator": "Numerator",
+  "@fieldNumerator": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldOfxAccountId": "OfxAccountId",
+  "@fieldOfxAccountId": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldOnlineAccount": "OnlineAccount",
+  "@fieldOnlineAccount": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldOpeningBalance": "Opening Balance",
+  "@fieldOpeningBalance": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldOriginalPayee": "Original Payee",
+  "@fieldOriginalPayee": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldOwnershipName1": "OwnershipName1",
+  "@fieldOwnershipName1": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldOwnershipName2": "OwnershipName2",
+  "@fieldOwnershipName2": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldOwnershipPercentage1": "OwnershipPercentage1",
+  "@fieldOwnershipPercentage1": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldOwnershipPercentage2": "OwnershipPercentage2",
+  "@fieldOwnershipPercentage2": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldPaidOn": "Paid On",
+  "@fieldPaidOn": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldParentId": "ParentId",
+  "@fieldParentId": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldPattern": "Pattern",
+  "@fieldPattern": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldPatterns": "Patterns",
+  "@fieldPatterns": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldPayee": "Payee",
+  "@fieldPayee": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldPayeeOrTransfer": "Payee/Transfer",
+  "@fieldPayeeOrTransfer": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldPayment": "Payment",
+  "@fieldPayment": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldPeople": "People",
+  "@fieldPeople": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldPrice": "Price",
+  "@fieldPrice": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldPriceAdjusted": "Price A.S.",
+  "@fieldPriceAdjusted": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldPrincipal": "Principal",
+  "@fieldPrincipal": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldProfit": "Profit",
+  "@fieldProfit": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldPurchasedDate": "Purchased Date",
+  "@fieldPurchasedDate": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldPurchasedPrice": "Purchased Price",
+  "@fieldPurchasedPrice": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldRatePercent": "Rate %",
+  "@fieldRatePercent": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldRatio": "Ratio",
+  "@fieldRatio": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldReceiverStatus": "RS",
+  "@fieldReceiverStatus": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldRecipientAccount": "Recipient account",
+  "@fieldRecipientAccount": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldRecipientMemo": "Recipient memo",
+  "@fieldRecipientMemo": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldReconciledDate": "ReconciledDate",
+  "@fieldReconciledDate": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldReconcileWarning": "ReconcileWarning",
+  "@fieldReconcileWarning": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldRef": "Ref",
+  "@fieldRef": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldReference": "Reference",
+  "@fieldReference": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldRentalCategoryForIncome": "CategoryForIncome",
+  "@fieldRentalCategoryForIncome": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldRentalCategoryForInterest": "CategoryForInterest",
+  "@fieldRentalCategoryForInterest": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldRentalCategoryForMaintenance": "CategoryForMaintenance",
+  "@fieldRentalCategoryForMaintenance": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldRentalCategoryForManagement": "CategoryForManagement",
+  "@fieldRentalCategoryForManagement": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldRentalCategoryForRepairs": "CategoryForRepairs",
+  "@fieldRentalCategoryForRepairs": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldRentalCategoryForTaxes": "CategoryForTaxes",
+  "@fieldRentalCategoryForTaxes": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldRenter": "Renter",
+  "@fieldRenter": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldRevenue": "Revenue",
+  "@fieldRevenue": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldSalesTax": "Sales Tax",
+  "@fieldSalesTax": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldSecurity": "Security",
+  "@fieldSecurity": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldSender": "Sender",
+  "@fieldSender": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldSenderMemo": "Sender memo",
+  "@fieldSenderMemo": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldSenderStatus": "SS",
+  "@fieldSenderStatus": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldSentOn": "Sent on",
+  "@fieldSentOn": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldSplit": "Split",
+  "@fieldSplit": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldStatus": "Status",
+  "@fieldStatus": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldStockValue": "StockValue",
+  "@fieldStockValue": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldSum": "Sum",
+  "@fieldSum": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldSumRollup": "Sum~",
+  "@fieldSumRollup": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldSymbol": "Symbol",
+  "@fieldSymbol": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldSyncGuid": "SyncGuid",
+  "@fieldSyncGuid": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldTaxable": "Taxable",
+  "@fieldTaxable": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldTaxableUpper": "TAXABLE",
+  "@fieldTaxableUpper": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldTaxDate": "TaxDate",
+  "@fieldTaxDate": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldTaxes": "Taxes",
+  "@fieldTaxes": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldTaxRefNum": "TaxRefNum",
+  "@fieldTaxRefNum": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldTaxYear": "TaxYear",
+  "@fieldTaxYear": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldTrades": "Trades",
+  "@fieldTrades": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldTradeType": "TradeType",
+  "@fieldTradeType": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldTransaction": "Transaction",
+  "@fieldTransaction": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldTransactionCount": "#T",
+  "@fieldTransactionCount": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldTransactionCountRollup": "#T~",
+  "@fieldTransactionCountRollup": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldTransactions": "Transactions",
+  "@fieldTransactions": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldTransfer": "Transfer",
+  "@fieldTransfer": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldTransferSplit": "TransferSplit",
+  "@fieldTransferSplit": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldTroubleshoot": "Troubleshoot",
+  "@fieldTroubleshoot": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldType": "Type",
+  "@fieldType": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldUnits": "Units",
+  "@fieldUnits": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldUnitsAdjusted": "Units A.S.",
+  "@fieldUnitsAdjusted": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldUpdated": "Updated",
+  "@fieldUpdated": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldWebSite": "WebSite",
+  "@fieldWebSite": {
+    "description": "Column header and detail-panel label of a data field."
+  },
+  "fieldWithholding": "Withholding",
+  "@fieldWithholding": {
+    "description": "Column header and detail-panel label of a data field."
+  },
   "fileChangedOnDisk": "{fileName} was changed by another app since it was opened. Use Save As to save your changes to a new file.",
   "@fileChangedOnDisk": {
     "placeholders": {

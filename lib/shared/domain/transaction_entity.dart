@@ -9,6 +9,7 @@ import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/data/models/mergeable_item_interface.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/amount_model.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
@@ -164,6 +165,7 @@ class Transaction extends DataObject implements MergeableItem {
   /// Account Id
   /// SQLite  1|Account|INT|1||0
   FieldInt<Transaction> fieldAccountId = FieldInt<Transaction>(
+    labelKey: AppTranslationKeys.fieldAccount,
     type: FieldType.text,
     serializeName: SharedDomainStrings.domainString011,
     align: TextAlign.left,
@@ -179,6 +181,7 @@ class Transaction extends DataObject implements MergeableItem {
   /// Amount
   /// 14|Amount|money|1||0
   FieldMoney<Transaction> fieldAmount = FieldMoney<Transaction>(
+    labelKey: AppTranslationKeys.fieldAmount,
     name: columnIdAmount,
     serializeName: SharedDomainStrings.domainString017,
     getValueForDisplay: (Transaction instance) => AmountModel(
@@ -196,6 +199,7 @@ class Transaction extends DataObject implements MergeableItem {
 
   /// Amount Normalized to USD
   FieldMoney<Transaction> fieldAmountAsTextNormalized = FieldMoney<Transaction>(
+    labelKey: AppTranslationKeys.fieldAmountNormalized,
     name: columnIdAmountNormalized,
     columnWidth: ColumnWidth.small,
     useAsDetailPanels: defaultCallbackValueFalse,
@@ -210,6 +214,7 @@ class Transaction extends DataObject implements MergeableItem {
 
   /// Balance native
   FieldMoney<Transaction> fieldBalanceNative = FieldMoney<Transaction>(
+    labelKey: AppTranslationKeys.fieldBalance,
     name: columnIdBalance,
     columnWidth: ColumnWidth.small,
     footer: FooterType.range,
@@ -222,6 +227,7 @@ class Transaction extends DataObject implements MergeableItem {
 
   /// Balance Normalized to USD
   FieldMoney<Transaction> fieldBalanceNormalized = FieldMoney<Transaction>(
+    labelKey: AppTranslationKeys.fieldBalanceNormalized,
     name: columnIdBalanceNormalized,
     columnWidth: ColumnWidth.small,
     footer: FooterType.range,
@@ -238,6 +244,7 @@ class Transaction extends DataObject implements MergeableItem {
   /// Budget Balance Date
   /// 10|BudgetBalanceDate|datetime|0||0
   FieldDate<Transaction> fieldBudgetBalanceDate = FieldDate<Transaction>(
+    labelKey: AppTranslationKeys.fieldBudgetBalanceDate,
     serializeName: SharedDomainStrings.domainString025,
     getValueForDisplay: (Transaction instance) => dateToIso8601OrDefaultString(
       instance.fieldBudgetBalanceDate.value,
@@ -248,6 +255,7 @@ class Transaction extends DataObject implements MergeableItem {
   /// Category Id
   /// SQLite 6|Category|INT|0||0
   FieldInt<Transaction> fieldCategoryId = FieldInt<Transaction>(
+    labelKey: AppTranslationKeys.fieldCategory,
     type: FieldType.widget,
     columnWidth: ColumnWidth.large,
     align: TextAlign.left,
@@ -263,6 +271,7 @@ class Transaction extends DataObject implements MergeableItem {
   );
 
   FieldString<Transaction> fieldCurrency = FieldString<Transaction>(
+    labelKey: AppTranslationKeys.fieldCurrency,
     type: FieldType.widget,
     name: SharedDomainStrings.domainString042,
     align: TextAlign.center,
@@ -275,6 +284,7 @@ class Transaction extends DataObject implements MergeableItem {
   /// Date
   /// SQLite 2|Date|datetime|1||0
   FieldDate<Transaction> fieldDateTime = FieldDate<Transaction>(
+    labelKey: AppTranslationKeys.fieldDate,
     serializeName: SharedDomainStrings.domainString044,
     getValueForDisplay: (Transaction instance) => instance.fieldDateTime.value,
     getValueForSerialization: (Transaction instance) => dateToSqliteFormat(instance.fieldDateTime.value),
@@ -286,6 +296,7 @@ class Transaction extends DataObject implements MergeableItem {
   /// FITID
   /// 12|FITID|nchar(40)|0||0
   FieldString<Transaction> fieldFitid = FieldString<Transaction>(
+    labelKey: AppTranslationKeys.fieldFitid,
     serializeName: SharedDomainStrings.domainString051,
     getValueForDisplay: (Transaction instance) => instance.fieldFitid.value,
   );
@@ -293,6 +304,7 @@ class Transaction extends DataObject implements MergeableItem {
   /// Flags
   /// 13|Flags|INT|1||0
   FieldInt<Transaction> fieldFlags = FieldInt<Transaction>(
+    labelKey: AppTranslationKeys.fieldFlags,
     serializeName: SharedDomainStrings.domainString055,
     useAsDetailPanels: defaultCallbackValueFalse,
     getValueForDisplay: (Transaction instance) => instance.fieldFlags.value,
@@ -307,6 +319,7 @@ class Transaction extends DataObject implements MergeableItem {
   /// Memo
   /// 7|Memo|nvarchar(255)|0||0
   FieldString<Transaction> fieldMemo = FieldString<Transaction>(
+    labelKey: AppTranslationKeys.fieldMemo,
     serializeName: SharedDomainStrings.domainString086,
     getValueForDisplay: (Transaction instance) => instance.fieldMemo.value,
     setValue: (Transaction instance, dynamic newValue) => instance.fieldMemo.value = newValue as String,
@@ -315,6 +328,7 @@ class Transaction extends DataObject implements MergeableItem {
   /// MergeDate
   /// 17|MergeDate|datetime|0||0
   FieldDate<Transaction> fieldMergeDate = FieldDate<Transaction>(
+    labelKey: AppTranslationKeys.fieldMergeDate,
     name: 'Merge Date',
     serializeName: SharedDomainStrings.domainString087,
     useAsDetailPanels: defaultCallbackValueFalse,
@@ -324,6 +338,7 @@ class Transaction extends DataObject implements MergeableItem {
   /// Number
   /// 8|Number|nchar(10)|0||0
   FieldString<Transaction> fieldNumber = FieldString<Transaction>(
+    labelKey: AppTranslationKeys.fieldRef,
     name: 'Ref',
     serializeName: SharedDomainStrings.domainString092,
     columnWidth: ColumnWidth.nano,
@@ -334,12 +349,14 @@ class Transaction extends DataObject implements MergeableItem {
   /// before auto-aliasing, helps with future merging.
   /// SQLite 5|OriginalPayee|nvarchar(255)|0||0
   FieldString<Transaction> fieldOriginalPayee = FieldString<Transaction>(
+    labelKey: AppTranslationKeys.fieldOriginalPayee,
     name: 'Original Payee',
     serializeName: SharedDomainStrings.domainString100,
     getValueForDisplay: (Transaction instance) => instance.fieldOriginalPayee.value,
   );
 
   FieldString<Transaction> fieldPaidOn = FieldString<Transaction>(
+    labelKey: AppTranslationKeys.fieldPaidOn,
     type: FieldType.text,
     name: columnIdPaidOn,
     align: TextAlign.right,
@@ -353,6 +370,7 @@ class Transaction extends DataObject implements MergeableItem {
   /// Payee Id (displayed as Text name of the Payee)
   /// SQLite 4|Payee|INT|0||0
   FieldInt<Transaction> fieldPayee = FieldInt<Transaction>(
+    labelKey: AppTranslationKeys.fieldPayeeOrTransfer,
     name: columnIdPayee,
     serializeName: SharedDomainStrings.domainString105,
     defaultValue: _unsetId,
@@ -394,6 +412,7 @@ class Transaction extends DataObject implements MergeableItem {
   /// Reconciled Date
   /// 9|ReconciledDate|datetime|0||0
   FieldDate<Transaction> fieldReconciledDate = FieldDate<Transaction>(
+    labelKey: AppTranslationKeys.fieldReconciledDate,
     serializeName: SharedDomainStrings.domainString116,
     getValueForDisplay: (Transaction instance) => dateToIso8601OrDefaultString(
       instance.fieldReconciledDate.value,
@@ -404,6 +423,7 @@ class Transaction extends DataObject implements MergeableItem {
   /// Sales Tax
   /// 15|SalesTax|money|0||0
   FieldMoney<Transaction> fieldSalesTax = FieldMoney<Transaction>(
+    labelKey: AppTranslationKeys.fieldSalesTax,
     name: 'Sales Tax',
     serializeName: SharedDomainStrings.domainString121,
     getValueForDisplay: (Transaction instance) => instance.fieldSalesTax.value,
@@ -414,6 +434,7 @@ class Transaction extends DataObject implements MergeableItem {
   /// Status N | E | C | R
   /// SQLite 3|Status|INT|0||0
   Field<Transaction, TransactionStatus> fieldStatus = Field<Transaction, TransactionStatus>(
+    labelKey: AppTranslationKeys.fieldStatus,
     type: FieldType.widget,
     align: TextAlign.center,
     columnWidth: ColumnWidth.tiny,
@@ -434,6 +455,7 @@ class Transaction extends DataObject implements MergeableItem {
   /// Transfer
   /// 11|Transfer|bigint|0||0
   Field<Transaction, int> fieldTransfer = Field<Transaction, int>(
+    labelKey: AppTranslationKeys.fieldTransfer,
     serializeName: SharedDomainStrings.domainString144,
     defaultValue: _unsetId,
     useAsDetailPanels: defaultCallbackValueFalse,
@@ -443,6 +465,7 @@ class Transaction extends DataObject implements MergeableItem {
   /// Transfer Split
   /// 16|TransferSplit|INT|0||0
   FieldInt<Transaction> fieldTransferSplit = FieldInt<Transaction>(
+    labelKey: AppTranslationKeys.fieldTransferSplit,
     serializeName: SharedDomainStrings.domainString145,
     useAsDetailPanels: defaultCallbackValueFalse,
     getValueForDisplay: (Transaction instance) => instance.fieldTransferSplit.value,

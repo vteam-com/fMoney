@@ -7,6 +7,7 @@ import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/amount_model.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
@@ -64,6 +65,7 @@ class Account extends DataObject {
   // Account ID
   // 1|AccountId|nchar(20)|0||0
   FieldString<Account> fieldAccountId = FieldString<Account>(
+    labelKey: AppTranslationKeys.fieldAccountIdentifier,
     name: 'Account ID',
     serializeName: SharedDomainStrings.domainString013,
     getValueForDisplay: (Account instance) => instance.fieldAccountId.value,
@@ -72,6 +74,7 @@ class Account extends DataObject {
 
   /// Balance in Native currency
   FieldMoney<Account> fieldBalanceNative = FieldMoney<Account>(
+    labelKey: AppTranslationKeys.fieldBalanceNative,
     name: 'BalanceN',
     footer: FooterType.range,
     getValueForDisplay: (Account instance) {
@@ -85,6 +88,7 @@ class Account extends DataObject {
 
   /// Balance Normalized use in the List view
   FieldMoney<Account> fieldBalanceNormalized = FieldMoney<Account>(
+    labelKey: AppTranslationKeys.fieldBalanceNormalized,
     name: 'Balance(USD)',
     footer: FooterType.range,
     useAsDetailPanels: defaultCallbackValueFalse,
@@ -100,6 +104,7 @@ class Account extends DataObject {
   /// categoryIdForInterest
   /// 16|CategoryIdForInterest|INT|0||0
   FieldInt<Account> fieldCategoryIdForInterest = FieldInt<Account>(
+    labelKey: AppTranslationKeys.fieldCategoryForInterest,
     name: 'Category for Interest',
     serializeName: SharedDomainStrings.domainString036,
     type: FieldType.text,
@@ -114,6 +119,7 @@ class Account extends DataObject {
   /// categoryIdForPrincipal
   /// 15 | CategoryIdForPrincipal|INT|0||0
   FieldInt<Account> fieldCategoryIdForPrincipal = FieldInt<Account>(
+    labelKey: AppTranslationKeys.fieldCategoryForPrincipal,
     name: 'Category for Principal',
     serializeName: SharedDomainStrings.domainString037,
     type: FieldType.text,
@@ -130,6 +136,7 @@ class Account extends DataObject {
 
   /// Transaction Count
   FieldInt<Account> fieldCount = FieldInt<Account>(
+    labelKey: AppTranslationKeys.fieldTransactions,
     name: SharedDomainStrings.domainString143,
     columnWidth: ColumnWidth.tiny,
     useAsDetailPanels: defaultCallbackValueFalse,
@@ -139,6 +146,7 @@ class Account extends DataObject {
   /// Currency
   /// 7|Currency|nchar(3)|0||0
   FieldString<Account> fieldCurrency = FieldString<Account>(
+    labelKey: AppTranslationKeys.fieldCurrency,
     serializeName: SharedDomainStrings.domainString042,
     align: TextAlign.center,
     columnWidth: ColumnWidth.tiny,
@@ -154,6 +162,7 @@ class Account extends DataObject {
   // Description
   // 4|Description|nvarchar(255)|0||0
   FieldString<Account> fieldDescription = FieldString<Account>(
+    labelKey: AppTranslationKeys.fieldDescription,
     serializeName: SharedDomainStrings.domainString046,
     setValue: (Account instance, dynamic value) => instance.fieldDescription.value = value as String,
     getValueForDisplay: (Account instance) => instance.fieldDescription.value,
@@ -162,6 +171,7 @@ class Account extends DataObject {
   /// Flags
   /// 13|Flags|INT|0||0
   FieldInt<Account> fieldFlags = FieldInt<Account>(
+    labelKey: AppTranslationKeys.fieldFlags,
     serializeName: SharedDomainStrings.domainString055,
     useAsDetailPanels: defaultCallbackValueFalse,
     getValueForDisplay: (Account instance) => instance.fieldFlags.value,
@@ -174,6 +184,7 @@ class Account extends DataObject {
   );
 
   Field<Account, bool> fieldIsAccountOpen = Field<Account, bool>(
+    labelKey: AppTranslationKeys.fieldAccountIsOpen,
     name: 'Account is open',
     defaultValue: false,
     useAsDetailPanels: defaultCallbackValueTrue,
@@ -191,6 +202,7 @@ class Account extends DataObject {
   /// Last Balance date
   /// 14|LastBalance|datetime|0||0
   FieldDate<Account> fieldLastBalance = FieldDate<Account>(
+    labelKey: AppTranslationKeys.fieldLastBalance,
     serializeName: SharedDomainStrings.domainString078,
     getValueForDisplay: (Account instance) => dateToIso8601OrDefaultString(
       instance.fieldLastBalance.value,
@@ -201,6 +213,7 @@ class Account extends DataObject {
   /// LastSync Date & Time
   /// 11|LastSync|datetime|0||0
   FieldDate<Account> fieldLastSync = FieldDate<Account>(
+    labelKey: AppTranslationKeys.fieldLastSync,
     serializeName: SharedDomainStrings.domainString081,
     getValueForDisplay: (Account instance) => instance.fieldLastSync.value,
     getValueForSerialization: (Account instance) => dateToSqliteFormat(instance.fieldLastSync.value),
@@ -209,6 +222,7 @@ class Account extends DataObject {
   // Name
   // 3|Name|nvarchar(80)|1||0
   FieldString<Account> fieldName = FieldString<Account>(
+    labelKey: AppTranslationKeys.fieldName,
     serializeName: SharedDomainStrings.domainString088,
     columnWidth: ColumnWidth.large,
     type: FieldType.widget,
@@ -221,6 +235,7 @@ class Account extends DataObject {
   // OFX Account Id
   // 2|OfxAccountId|nvarchar(50)|0||0
   FieldString<Account> fieldOfxAccountId = FieldString<Account>(
+    labelKey: AppTranslationKeys.fieldOfxAccountId,
     serializeName: SharedDomainStrings.domainString095,
     getValueForDisplay: (Account instance) => instance.fieldOfxAccountId.value,
     setValue: (Account instance, dynamic value) => instance.fieldOfxAccountId.value = value as String,
@@ -229,6 +244,7 @@ class Account extends DataObject {
   /// OnlineAccount
   /// 8|OnlineAccount|INT|0||0
   FieldInt<Account> fieldOnlineAccount = FieldInt<Account>(
+    labelKey: AppTranslationKeys.fieldOnlineAccount,
     serializeName: SharedDomainStrings.domainString098,
     getValueForSerialization: (Account instance) => instance.fieldOnlineAccount.value,
   );
@@ -236,6 +252,7 @@ class Account extends DataObject {
   // 6 Open Balance
   // 6|OpeningBalance|money|0||0
   FieldMoney<Account> fieldOpeningBalance = FieldMoney<Account>(
+    labelKey: AppTranslationKeys.fieldOpeningBalance,
     name: 'Opening Balance',
     serializeName: SharedDomainStrings.domainString099,
     getValueForDisplay: (Account instance) => instance.fieldOpeningBalance.value,
@@ -245,12 +262,14 @@ class Account extends DataObject {
   /// ReconcileWarning
   /// 10|ReconcileWarning|INT|0||0
   FieldInt<Account> fieldReconcileWarning = FieldInt<Account>(
+    labelKey: AppTranslationKeys.fieldReconcileWarning,
     serializeName: SharedDomainStrings.domainString115,
     useAsDetailPanels: defaultCallbackValueFalse,
     getValueForSerialization: (Account instance) => instance.fieldReconcileWarning.value,
   );
 
   FieldMoney<Account> fieldStockHoldingEstimation = FieldMoney<Account>(
+    labelKey: AppTranslationKeys.fieldStockValue,
     name: 'StockValue',
     getValueForDisplay: (Account instance) => instance.fieldStockHoldingEstimation.value,
   );
@@ -258,6 +277,7 @@ class Account extends DataObject {
   /// SyncGuid
   /// 12|SyncGuid|uniqueidentifier|0||0
   FieldString<Account> fieldSyncGuid = FieldString<Account>(
+    labelKey: AppTranslationKeys.fieldSyncGuid,
     serializeName: SharedDomainStrings.domainString132,
     useAsDetailPanels: defaultCallbackValueFalse,
     getValueForSerialization: (Account instance) =>
@@ -268,6 +288,7 @@ class Account extends DataObject {
   // Type of account
   // 5|Type|INT|1||0
   Field<Account, AccountType> fieldType = Field<Account, AccountType>(
+    labelKey: AppTranslationKeys.fieldType,
     type: FieldType.text,
     align: TextAlign.center,
     columnWidth: ColumnWidth.small,
@@ -281,6 +302,7 @@ class Account extends DataObject {
   );
 
   FieldDate<Account> fieldUpdatedOn = FieldDate<Account>(
+    labelKey: AppTranslationKeys.fieldUpdated,
     name: 'Updated',
     columnWidth: ColumnWidth.tiny,
     getValueForDisplay: (Account instance) {
@@ -297,6 +319,7 @@ class Account extends DataObject {
   /// WebSite
   /// 9|WebSite|nvarchar(512)|0||0
   FieldString<Account> fieldWebSite = FieldString<Account>(
+    labelKey: AppTranslationKeys.fieldWebSite,
     serializeName: SharedDomainStrings.domainString152,
     getValueForDisplay: (Account instance) => instance.fieldWebSite.value,
   );

@@ -43,7 +43,7 @@ Widget? buildAliasFieldEditWidget(
   if (field.isSameDefinition(alias.fieldFlags)) {
     return pickerEnum<AliasType>(
       key: const Key('key_pick_alias_type'),
-      title: field.name,
+      title: field.label,
       values: AliasType.values,
       selected: alias.type,
       toText: getAliasTypeAsString,

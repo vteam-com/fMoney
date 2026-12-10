@@ -10,6 +10,7 @@ import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/data/models/stock_cumulative_model.dart';
 import 'package:money/helpers/amount_model.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -94,17 +95,20 @@ class Investment extends DataObject {
   final TransactionData? data;
 
   FieldMoney<Investment> fieldActivityDividend = FieldMoney<Investment>(
+    labelKey: AppTranslationKeys.fieldActivityDividend,
     name: 'ActivityDividend',
     getValueForDisplay: (Investment instance) => AmountModel(amount: instance.activityDividend),
   );
 
   FieldMoney<Investment> fieldActivityAmount = FieldMoney<Investment>(
+    labelKey: AppTranslationKeys.fieldActivityAmount,
     name: SharedStrings.investmentFieldActivityAmount,
     getValueForDisplay: (Investment instance) => AmountModel(amount: instance.activityAmount),
   );
 
   /// 4    Commission      money   0                    0
   FieldMoney<Investment> fieldCommission = FieldMoney<Investment>(
+    labelKey: AppTranslationKeys.fieldCommission,
     serializeName: SharedDomainStrings.domainString039,
     getValueForDisplay: (Investment instance) => instance.fieldCommission.value,
     getValueForSerialization: (Investment instance) => instance.fieldCommission.value.asDouble(),
@@ -112,18 +116,21 @@ class Investment extends DataObject {
 
   /// 7    Fees            money   0                    0
   FieldMoney<Investment> fieldFees = FieldMoney<Investment>(
+    labelKey: AppTranslationKeys.fieldFees,
     serializeName: SharedDomainStrings.domainString053,
     getValueForDisplay: (Investment instance) => instance.fieldFees.value,
     getValueForSerialization: (Investment instance) => instance.fieldFees.value.asDouble(),
   );
 
   FieldQuantity<Investment> fieldHoldingShares = FieldQuantity<Investment>(
+    labelKey: AppTranslationKeys.fieldHolding,
     name: SharedStrings.investmentFieldHolding,
     footer: FooterType.average,
     getValueForDisplay: (Investment instance) => instance.fieldHoldingShares.value,
   );
 
   FieldMoney<Investment> fieldHoldingSharesValue = FieldMoney<Investment>(
+    labelKey: AppTranslationKeys.fieldHoldingValue,
     name: SharedStrings.investmentFieldHoldingValue,
     footer: FooterType.average,
     getValueForDisplay: (Investment instance) {
@@ -141,6 +148,7 @@ class Investment extends DataObject {
 
   /// 9    InvestmentType  INT     1                    0
   FieldInt<Investment> fieldInvestmentType = FieldInt<Investment>(
+    labelKey: AppTranslationKeys.fieldActivity,
     name: SharedStrings.investmentFieldActivity,
     serializeName: SharedDomainStrings.domainString060,
     align: TextAlign.center,
@@ -157,6 +165,7 @@ class Investment extends DataObject {
 
   /// 8    Load            money   0                    0
   FieldMoney<Investment> fieldLoad = FieldMoney<Investment>(
+    labelKey: AppTranslationKeys.fieldLoad,
     serializeName: SharedDomainStrings.domainString082,
     getValueForDisplay: (Investment instance) => instance.fieldLoad.value,
     getValueForSerialization: (Investment instance) => instance.fieldLoad.value.asDouble(),
@@ -164,11 +173,13 @@ class Investment extends DataObject {
 
   /// 5    MarkUpDown      money   0                    0
   FieldMoney<Investment> fieldMarkUpDown = FieldMoney<Investment>(
+    labelKey: AppTranslationKeys.fieldMarkUpDown,
     serializeName: SharedDomainStrings.domainString085,
     getValueForDisplay: (Investment instance) => instance.fieldMarkUpDown.value.asDouble(),
   );
 
   FieldMoney<Investment> fieldNetValueOfEvent = FieldMoney<Investment>(
+    labelKey: AppTranslationKeys.fieldNetValue,
     name: 'NetValue',
     footer: FooterType.average,
     getValueForDisplay: (Investment instance) {
@@ -178,11 +189,13 @@ class Investment extends DataObject {
 
   /// 1    Security        INT     1                    0
   FieldInt<Investment> fieldSecurity = FieldInt<Investment>(
+    labelKey: AppTranslationKeys.fieldSecurity,
     serializeName: SharedDomainStrings.domainString125,
     getValueForDisplay: (Investment instance) => instance.fieldSecurity.value,
   );
 
   FieldString<Investment> fieldSecuritySymbol = FieldString<Investment>(
+    labelKey: AppTranslationKeys.fieldSymbol,
     name: SharedStrings.investmentFieldSymbol,
     columnWidth: ColumnWidth.tiny,
     getValueForDisplay: (Investment instance) => instance.symbol,
@@ -202,6 +215,7 @@ class Investment extends DataObject {
   );
 
   FieldString<Investment> fieldSplitRatioAsText = FieldString<Investment>(
+    labelKey: AppTranslationKeys.fieldSplit,
     name: SharedStrings.investmentFieldSplit,
     align: TextAlign.right,
     columnWidth: ColumnWidth.tiny,
@@ -212,6 +226,7 @@ class Investment extends DataObject {
 
   /// 11   TaxExempt       bit     0                    0
   FieldInt<Investment> fieldTaxExempt = FieldInt<Investment>(
+    labelKey: AppTranslationKeys.fieldTaxable,
     name: SharedDomainStrings.domainString137,
     serializeName: SharedDomainStrings.domainString134,
     columnWidth: ColumnWidth.nano,
@@ -225,6 +240,7 @@ class Investment extends DataObject {
 
   /// 6    Taxes           money   0                    0
   FieldMoney<Investment> fieldTaxes = FieldMoney<Investment>(
+    labelKey: AppTranslationKeys.fieldTaxes,
     serializeName: SharedDomainStrings.domainString138,
     getValueForDisplay: (Investment instance) => instance.fieldTaxes.value,
     getValueForSerialization: (Investment instance) => instance.fieldTaxes.value.asDouble(),
@@ -232,6 +248,7 @@ class Investment extends DataObject {
 
   /// 10   TradeType       INT     0                    0
   FieldInt<Investment> fieldTradeType = FieldInt<Investment>(
+    labelKey: AppTranslationKeys.fieldTradeType,
     serializeName: SharedDomainStrings.domainString140,
     type: FieldType.text,
     getValueForDisplay: (Investment instance) =>
@@ -244,6 +261,7 @@ class Investment extends DataObject {
   );
 
   FieldString<Investment> fieldTransactionAccountName = FieldString<Investment>(
+    labelKey: AppTranslationKeys.fieldAccount,
     name: SharedStrings.investmentFieldAccount,
     columnWidth: ColumnWidth.largest,
     getValueForDisplay: (Investment instance) {
@@ -252,6 +270,7 @@ class Investment extends DataObject {
   );
 
   FieldDate<Investment> fieldTransactionDate = FieldDate<Investment>(
+    labelKey: AppTranslationKeys.fieldDate,
     name: SharedStrings.investmentFieldDate,
     columnWidth: ColumnWidth.small,
     getValueForDisplay: (Investment instance) => instance.date,
@@ -260,6 +279,7 @@ class Investment extends DataObject {
 
   /// 2    UnitPrice       money   1
   FieldMoney<Investment> fieldUnitPrice = FieldMoney<Investment>(
+    labelKey: AppTranslationKeys.fieldPrice,
     name: SharedStrings.investmentFieldPrice,
     serializeName: SharedDomainStrings.domainString148,
     footer: FooterType.average,
@@ -272,6 +292,7 @@ class Investment extends DataObject {
   );
 
   FieldMoney<Investment> fieldUnitPriceAdjusted = FieldMoney<Investment>(
+    labelKey: AppTranslationKeys.fieldPriceAdjusted,
     name: SharedStrings.investmentFieldPriceAdjusted,
     footer: FooterType.average,
     getValueForDisplay: (Investment instance) => AmountModel(amount: instance.unitPriceAdjusted),
@@ -279,6 +300,7 @@ class Investment extends DataObject {
 
   /// 3    Units           money   0                    0
   FieldQuantity<Investment> fieldUnits = FieldQuantity<Investment>(
+    labelKey: AppTranslationKeys.fieldUnits,
     serializeName: SharedDomainStrings.domainString149,
     getValueForDisplay: (Investment instance) => instance.effectiveUnits,
     getValueForSerialization: (Investment instance) => instance.fieldUnits.value,
@@ -289,12 +311,14 @@ class Investment extends DataObject {
   );
 
   FieldQuantity<Investment> fieldUnitsAdjusted = FieldQuantity<Investment>(
+    labelKey: AppTranslationKeys.fieldUnitsAdjusted,
     name: SharedStrings.investmentFieldUnitsAdjusted,
     getValueForDisplay: (Investment instance) => instance.effectiveUnitsAdjusted,
   );
 
   /// 12   Withholding     money   0                    0
   FieldMoney<Investment> fieldWithholding = FieldMoney<Investment>(
+    labelKey: AppTranslationKeys.fieldWithholding,
     serializeName: SharedDomainStrings.domainString153,
     getValueForDisplay: (Investment instance) => instance.fieldWithholding.value,
     getValueForSerialization: (Investment instance) => instance.fieldWithholding.value.asDouble(),

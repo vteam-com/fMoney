@@ -6,6 +6,7 @@ import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/data/models/ranges_model.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -68,6 +69,7 @@ class Event extends DataObject {
 
   /// Category Id
   FieldInt<Event> fieldCategoryId = FieldInt<Event>(
+    labelKey: AppTranslationKeys.fieldCategory,
     type: FieldType.widget,
     align: TextAlign.left,
     footer: FooterType.count,
@@ -86,6 +88,7 @@ class Event extends DataObject {
   FieldDate<Event> fieldDateBegin = _createDateField(
     SharedDomainStrings.domainString022,
     SharedDomainStrings.domainString021,
+    AppTranslationKeys.fieldBegins,
     (Event event) => event.fieldDateBegin,
   );
 
@@ -93,10 +96,12 @@ class Event extends DataObject {
   FieldDate<Event> fieldDateEnd = _createDateField(
     SharedDomainStrings.domainString048,
     SharedDomainStrings.domainString047,
+    AppTranslationKeys.fieldEnds,
     (Event event) => event.fieldDateEnd,
   );
 
   FieldString<Event> fieldDuration = FieldString<Event>(
+    labelKey: AppTranslationKeys.fieldDuration,
     name: 'Duration',
     align: TextAlign.center,
     columnWidth: ColumnWidth.small,
@@ -111,6 +116,7 @@ class Event extends DataObject {
 
   /// Memo
   FieldString<Event> fieldMemo = FieldString<Event>(
+    labelKey: AppTranslationKeys.fieldMemo,
     serializeName: SharedDomainStrings.domainString086,
     columnWidth: ColumnWidth.large,
     getValueForDisplay: (Event instance) => instance.fieldMemo.value,
@@ -118,6 +124,7 @@ class Event extends DataObject {
 
   /// Name
   FieldString<Event> fieldName = FieldString<Event>(
+    labelKey: AppTranslationKeys.fieldName,
     serializeName: SharedDomainStrings.domainString088,
     type: FieldType.widget,
     getValueForDisplay: (Event instance) => instance.eventName,
@@ -128,6 +135,7 @@ class Event extends DataObject {
 
   /// People
   FieldString<Event> fieldPeople = FieldString<Event>(
+    labelKey: AppTranslationKeys.fieldPeople,
     serializeName: SharedDomainStrings.domainString107,
     getValueForDisplay: (Event instance) => instance.fieldPeople.value,
   );
@@ -239,14 +247,16 @@ class Event extends DataObject {
   /// Returns the field definitions for Event column view.
   static Fields<Event> get fieldsForColumnView => _fieldDefinitionCache.fieldsForColumnView;
 
-  /// Creates a date field definition with picker/editor and serialization behavior.
+  /// Creates a date field definition with picker/editor and serialization behavior, labelled by [labelKey].
   static FieldDate<Event> _createDateField(
     String name,
     String serializeName,
+    String labelKey,
     FieldDate<Event> Function(Event) getField,
   ) {
     return FieldDate<Event>(
       name: name,
+      labelKey: labelKey,
       serializeName: serializeName,
       columnWidth: ColumnWidth.small,
       getValueForDisplay: (Event instance) => getField(instance).value,

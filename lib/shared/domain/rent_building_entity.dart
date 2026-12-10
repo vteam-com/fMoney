@@ -7,6 +7,7 @@ import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/amount_model.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -115,12 +116,14 @@ class RentBuilding extends DataObject {
   /// Address
   // 2    Address                 nvarchar(255)  0                    0
   FieldString<RentBuilding> fieldAddress = FieldString<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldAddress,
     serializeName: SharedDomainStrings.domainString015,
     getValueForDisplay: (RentBuilding instance) => instance.fieldAddress.value,
   );
 
   /// Currency
   FieldString<RentBuilding> fieldCurrency = FieldString<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldCurrency,
     name: SharedDomainStrings.domainString042,
     type: FieldType.widget,
     align: TextAlign.center,
@@ -132,6 +135,7 @@ class RentBuilding extends DataObject {
   /// EstimatedValue
   // 6    EstimatedValue          money
   FieldMoney<RentBuilding> fieldEstimatedValue = FieldMoney<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldEstimatedValue,
     serializeName: SharedDomainStrings.domainString049,
     getValueForDisplay: (RentBuilding instance) => instance.fieldEstimatedValue.value,
     getValueForSerialization: (RentBuilding instance) => instance.fieldEstimatedValue.value.asDouble(),
@@ -140,6 +144,7 @@ class RentBuilding extends DataObject {
 
   /// Expenses
   FieldMoney<RentBuilding> fieldExpense = FieldMoney<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldExpenses,
     name: 'Expenses',
     getValueForDisplay: (RentBuilding instance) => AmountModel(amount: instance.lifeTimePnL.expenses),
   );
@@ -153,6 +158,7 @@ class RentBuilding extends DataObject {
   /// LandValue
   // 5    LandValue          money
   FieldMoney<RentBuilding> fieldLandValue = FieldMoney<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldLandValue,
     serializeName: SharedDomainStrings.domainString077,
     getValueForDisplay: (RentBuilding instance) => instance.fieldLandValue.value,
     getValueForSerialization: (RentBuilding instance) => instance.fieldLandValue.value.asDouble(),
@@ -161,6 +167,7 @@ class RentBuilding extends DataObject {
 
   /// Expenses-Interest
   FieldMoney<RentBuilding> fieldLifeTimeExpenseInterest = FieldMoney<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldExpenseInterest,
     name: '  Expense-Interest',
     getValueForDisplay: (RentBuilding instance) => AmountModel(
       amount: instance.lifeTimePnL.expenseInterest,
@@ -169,6 +176,7 @@ class RentBuilding extends DataObject {
 
   /// Expenses-Maintenance
   FieldMoney<RentBuilding> fieldLifeTimeExpenseMaintenance = FieldMoney<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldExpenseMaintenance,
     name: '  Expense-Maintenance',
     getValueForDisplay: (RentBuilding instance) => AmountModel(
       amount: instance.lifeTimePnL.expenseMaintenance,
@@ -177,6 +185,7 @@ class RentBuilding extends DataObject {
 
   /// Expenses-Management
   FieldMoney<RentBuilding> fieldLifeTimeExpenseManagement = FieldMoney<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldExpenseManagement,
     name: '  Expense-Management',
     getValueForDisplay: (RentBuilding instance) => AmountModel(
       amount: instance.lifeTimePnL.expenseManagement,
@@ -185,6 +194,7 @@ class RentBuilding extends DataObject {
 
   /// Expenses-Repair
   FieldMoney<RentBuilding> fieldLifeTimeExpenseRepair = FieldMoney<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldExpenseRepair,
     name: '  Expense-Repair',
     getValueForDisplay: (RentBuilding instance) => AmountModel(
       amount: instance.lifeTimePnL.expenseRepairs,
@@ -193,6 +203,7 @@ class RentBuilding extends DataObject {
 
   /// Expenses-Taxes
   FieldMoney<RentBuilding> fieldLifeTimeExpenseTaxes = FieldMoney<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldExpenseTaxes,
     name: '  Expense-Taxes',
     getValueForDisplay: (RentBuilding instance) => AmountModel(
       amount: instance.lifeTimePnL.expenseTaxes,
@@ -202,6 +213,7 @@ class RentBuilding extends DataObject {
   /// Name
   // 1    Name                    nvarchar(255)  1                    0
   FieldString<RentBuilding> fieldName = FieldString<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldName,
     serializeName: SharedDomainStrings.domainString088,
     getValueForDisplay: (RentBuilding instance) => instance.fieldName.value,
   );
@@ -209,6 +221,7 @@ class RentBuilding extends DataObject {
   /// OwnershipName1
   // 7    OwnershipName1          money
   FieldString<RentBuilding> fieldOwnershipName1 = FieldString<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldOwnershipName1,
     serializeName: 'OwnershipName1',
     getValueForDisplay: (RentBuilding instance) => instance.fieldOwnershipName1.value,
   );
@@ -216,6 +229,7 @@ class RentBuilding extends DataObject {
   /// OwnershipName2
   // 8    OwnershipName2          money
   FieldString<RentBuilding> fieldOwnershipName2 = FieldString<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldOwnershipName2,
     serializeName: 'OwnershipName2',
     getValueForDisplay: (RentBuilding instance) => instance.fieldOwnershipName2.value,
   );
@@ -223,6 +237,7 @@ class RentBuilding extends DataObject {
   /// OwnershipPercentage1
   // 9    OwnershipPercentage1          money
   FieldDouble<RentBuilding> fieldOwnershipPercentage1 = FieldDouble<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldOwnershipPercentage1,
     serializeName: 'OwnershipPercentage1',
     getValueForDisplay: (RentBuilding instance) => instance.fieldOwnershipPercentage1.value,
   );
@@ -230,12 +245,14 @@ class RentBuilding extends DataObject {
   /// OwnershipPercentage2
   // 10    OwnershipPercentage2          money
   FieldDouble<RentBuilding> fieldOwnershipPercentage2 = FieldDouble<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldOwnershipPercentage2,
     serializeName: 'OwnershipPercentage2',
     getValueForDisplay: (RentBuilding instance) => instance.fieldOwnershipPercentage2.value,
   );
 
   /// Profit
   FieldMoney<RentBuilding> fieldProfit = FieldMoney<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldProfit,
     name: 'Profit',
     getValueForDisplay: (RentBuilding instance) => AmountModel(amount: instance.lifeTimePnL.profit),
   );
@@ -243,6 +260,7 @@ class RentBuilding extends DataObject {
   /// PurchasedDate
   // 3    PurchasedDate           datetime       0                    0
   FieldDate<RentBuilding> fieldPurchasedDate = FieldDate<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldPurchasedDate,
     name: 'Purchased Date',
     serializeName: SharedDomainStrings.domainString111,
     getValueForDisplay: (RentBuilding instance) => dateToIso8601OrDefaultString(
@@ -254,6 +272,7 @@ class RentBuilding extends DataObject {
   /// PurchasedPrice
   // 4    PurchasedPrice          money
   FieldMoney<RentBuilding> fieldPurchasedPrice = FieldMoney<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldPurchasedPrice,
     name: 'Purchased Price',
     serializeName: SharedDomainStrings.domainString112,
     getValueForDisplay: (RentBuilding instance) => instance.fieldPurchasedPrice.value,
@@ -262,16 +281,19 @@ class RentBuilding extends DataObject {
 
   /// Revenue
   FieldMoney<RentBuilding> fieldRevenue = FieldMoney<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldRevenue,
     name: 'Revenue',
     getValueForDisplay: (RentBuilding instance) => AmountModel(amount: instance.lifeTimePnL.income),
   );
 
   FieldInt<RentBuilding> fieldTransactionsForExpenses = FieldInt<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldExpenseTransactionCount,
     name: 'E#',
     getValueForDisplay: (RentBuilding instance) => instance.fieldTransactionsForExpenses.value,
   );
 
   FieldInt<RentBuilding> fieldTransactionsForIncomes = FieldInt<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldIncomeTransactionCount,
     name: 'I#',
     getValueForDisplay: (RentBuilding instance) => instance.fieldTransactionsForIncomes.value,
   );
@@ -282,6 +304,7 @@ class RentBuilding extends DataObject {
   /// Note
   // 11    Note          money
   FieldString<RentBuilding> note = FieldString<RentBuilding>(
+    labelKey: AppTranslationKeys.fieldNote,
     serializeName: SharedDomainStrings.domainString091,
     getValueForDisplay: (RentBuilding instance) => instance.note.value,
   );
@@ -470,6 +493,7 @@ class RentBuilding extends DataObject {
 
   /// Builds the field storing the category id of [role] in the role's column.
   static FieldInt<RentBuilding> _categoryFieldFor(RentalCategoryRole role) => FieldInt<RentBuilding>(
+    labelKey: role.labelKey,
     serializeName: role.columnName,
     getValueForDisplay: (RentBuilding instance) => instance.getCategoryName(instance.categoryFieldOf(role).value),
     getValueForSerialization: (RentBuilding instance) => instance.categoryFieldOf(role).value,

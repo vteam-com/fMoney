@@ -1,5 +1,6 @@
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
@@ -29,10 +30,12 @@ class AccountAlias extends DataObject {
   }
 
   FieldString<AccountAlias> fieldAccountId = FieldString<AccountAlias>(
+    labelKey: AppTranslationKeys.fieldAccountId,
     serializeName: SharedDomainStrings.domainString013,
   );
 
   FieldInt<AccountAlias> fieldFlags = FieldInt<AccountAlias>(
+    labelKey: AppTranslationKeys.fieldFlags,
     serializeName: SharedDomainStrings.domainString055,
     defaultValue: 0,
   );
@@ -42,6 +45,7 @@ class AccountAlias extends DataObject {
   );
 
   FieldString<AccountAlias> fieldPattern = FieldString<AccountAlias>(
+    labelKey: AppTranslationKeys.fieldPattern,
     serializeName: SharedDomainStrings.domainString104,
   );
 

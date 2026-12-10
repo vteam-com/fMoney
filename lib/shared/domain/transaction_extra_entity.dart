@@ -1,5 +1,6 @@
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -55,6 +56,7 @@ class TransactionExtra extends DataObject {
 
   // 4
   FieldDate<TransactionExtra> fieldTaxDate = FieldDate<TransactionExtra>(
+    labelKey: AppTranslationKeys.fieldTaxDate,
     serializeName: SharedDomainStrings.domainString133,
     // Text, like the other ISO dates, so SQL statements quote it; null stays NULL.
     getValueForSerialization: (TransactionExtra instance) => dateToSqliteFormat(instance.fieldTaxDate.value),
@@ -62,12 +64,14 @@ class TransactionExtra extends DataObject {
 
   // 2
   FieldInt<TransactionExtra> fieldTaxYear = FieldInt<TransactionExtra>(
+    labelKey: AppTranslationKeys.fieldTaxYear,
     serializeName: SharedDomainStrings.domainString136,
     getValueForSerialization: (TransactionExtra instance) => instance.fieldTaxYear.value,
   );
 
   // 1
   FieldInt<TransactionExtra> fieldTransaction = FieldInt<TransactionExtra>(
+    labelKey: AppTranslationKeys.fieldTransaction,
     serializeName: SharedDomainStrings.domainString141,
     getValueForSerialization: (TransactionExtra instance) => instance.fieldTransaction.value,
   );

@@ -97,7 +97,7 @@ Widget _buildWidgetNameValueFromFieldDefinition({
   final bool isReadOnly = onEdited == null || !fieldDefinition.canSetValue;
 
   final InputDecoration decoration = myFormFieldDecoration(
-    fieldName: fieldDefinition.name,
+    fieldName: fieldDefinition.label,
     isReadOnly: isReadOnly,
   );
 
@@ -108,7 +108,7 @@ Widget _buildWidgetNameValueFromFieldDefinition({
       // Editing mode and the MoneyObject has a custom edit widget
       return InputDecorator(
         decoration: InputDecoration(
-          labelText: fieldDefinition.name,
+          labelText: fieldDefinition.label,
           border: const OutlineInputBorder(),
         ),
         child: editWidget,
@@ -121,7 +121,7 @@ Widget _buildWidgetNameValueFromFieldDefinition({
     case FieldType.toggle:
       if (isReadOnly) {
         return MyFormFieldForWidget(
-          title: fieldDefinition.name,
+          title: fieldDefinition.label,
           valueAsText: fieldDefinition.getValueForDisplay(objectInstance).toString(),
           isReadOnly: true,
           onChanged: (String _) {},
@@ -129,11 +129,11 @@ Widget _buildWidgetNameValueFromFieldDefinition({
       }
       return InputDecorator(
         decoration: InputDecoration(
-          labelText: fieldDefinition.name,
+          labelText: fieldDefinition.label,
           border: const OutlineInputBorder(),
         ),
         child: SwitchFormField(
-          title: fieldDefinition.name,
+          title: fieldDefinition.label,
           initialValue: fieldDefinition.getValueForDisplay(objectInstance) as bool,
           isReadOnly: isReadOnly,
           validator: (bool? _) {
@@ -152,7 +152,7 @@ Widget _buildWidgetNameValueFromFieldDefinition({
       return Opacity(
         opacity: isReadOnly ? _readOnlyOpacity : _editableOpacity,
         child: MyFormFieldForWidget(
-          title: fieldDefinition.name,
+          title: fieldDefinition.label,
           valueAsText: valueAsString,
           isReadOnly: isReadOnly,
           onChanged: (String value) {
@@ -233,7 +233,7 @@ Widget _buildNameValuePair(
                 SizeForPadding.normal,
                 0,
               ),
-              child: Text(fieldDefinition.name),
+              child: Text(fieldDefinition.label),
             ),
           ),
           Expanded(

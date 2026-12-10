@@ -1616,6 +1616,858 @@ abstract class AppLocalizations {
   /// **'Failed to extract text from image.'**
   String get failedToExtractTextFromImage;
 
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get fieldAccount;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'AccountId'**
+  String get fieldAccountId;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Account ID'**
+  String get fieldAccountIdentifier;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Account is open'**
+  String get fieldAccountIsOpen;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get fieldActivity;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'ActivityAmount'**
+  String get fieldActivityAmount;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'ActivityDividend'**
+  String get fieldActivityDividend;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'ActivityProfit'**
+  String get fieldActivityProfit;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get fieldAddress;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get fieldAmount;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount(USD)'**
+  String get fieldAmountNormalized;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get fieldBalance;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'BalanceN'**
+  String get fieldBalanceNative;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance(USD)'**
+  String get fieldBalanceNormalized;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Begins'**
+  String get fieldBegins;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget'**
+  String get fieldBudget;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'BudgetBalance'**
+  String get fieldBudgetBalance;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'BudgetBalanceDate'**
+  String get fieldBudgetBalanceDate;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgeted Date'**
+  String get fieldBudgetedDate;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Building'**
+  String get fieldBuilding;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get fieldCategories;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get fieldCategory;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Category for Interest'**
+  String get fieldCategoryForInterest;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Category for Principal'**
+  String get fieldCategoryForPrincipal;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get fieldColor;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission'**
+  String get fieldCommission;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Culture Code'**
+  String get fieldCultureCode;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get fieldCurrency;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'CUSPID'**
+  String get fieldCuspid;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get fieldDate;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Date Received'**
+  String get fieldDateReceived;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get fieldDates;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Denominator'**
+  String get fieldDenominator;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get fieldDescription;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Dividend'**
+  String get fieldDividend;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get fieldDuration;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get fieldEnds;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'EstimatedValue'**
+  String get fieldEstimatedValue;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'  Expense-Interest'**
+  String get fieldExpenseInterest;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'  Expense-Maintenance'**
+  String get fieldExpenseMaintenance;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'  Expense-Management'**
+  String get fieldExpenseManagement;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'  Expense-Repair'**
+  String get fieldExpenseRepair;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get fieldExpenses;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'  Expense-Taxes'**
+  String get fieldExpenseTaxes;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'E#'**
+  String get fieldExpenseTransactionCount;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees'**
+  String get fieldFees;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'FITID'**
+  String get fieldFitid;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Flags'**
+  String get fieldFlags;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get fieldFrequency;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding'**
+  String get fieldHolding;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'HoldingsValue'**
+  String get fieldHoldingsValue;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'HoldingValue'**
+  String get fieldHoldingValue;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'I#'**
+  String get fieldIncomeTransactionCount;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest'**
+  String get fieldInterest;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'LandValue'**
+  String get fieldLandValue;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'LastBalance'**
+  String get fieldLastBalance;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Price'**
+  String get fieldLastPrice;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'LastRatio'**
+  String get fieldLastRatio;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'LastSync'**
+  String get fieldLastSync;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'LatestPrice'**
+  String get fieldLatestPrice;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get fieldLevel;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get fieldLoad;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'MarkUpDown'**
+  String get fieldMarkUpDown;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Memo'**
+  String get fieldMemo;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge Date'**
+  String get fieldMergeDate;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fieldName;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'NetValue'**
+  String get fieldNetValue;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get fieldNote;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Numerator'**
+  String get fieldNumerator;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'OfxAccountId'**
+  String get fieldOfxAccountId;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'OnlineAccount'**
+  String get fieldOnlineAccount;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Balance'**
+  String get fieldOpeningBalance;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Original Payee'**
+  String get fieldOriginalPayee;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'OwnershipName1'**
+  String get fieldOwnershipName1;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'OwnershipName2'**
+  String get fieldOwnershipName2;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'OwnershipPercentage1'**
+  String get fieldOwnershipPercentage1;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'OwnershipPercentage2'**
+  String get fieldOwnershipPercentage2;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid On'**
+  String get fieldPaidOn;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'ParentId'**
+  String get fieldParentId;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern'**
+  String get fieldPattern;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Patterns'**
+  String get fieldPatterns;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Payee'**
+  String get fieldPayee;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Payee/Transfer'**
+  String get fieldPayeeOrTransfer;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get fieldPayment;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get fieldPeople;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get fieldPrice;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Price A.S.'**
+  String get fieldPriceAdjusted;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Principal'**
+  String get fieldPrincipal;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit'**
+  String get fieldProfit;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchased Date'**
+  String get fieldPurchasedDate;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchased Price'**
+  String get fieldPurchasedPrice;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate %'**
+  String get fieldRatePercent;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratio'**
+  String get fieldRatio;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'RS'**
+  String get fieldReceiverStatus;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient account'**
+  String get fieldRecipientAccount;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient memo'**
+  String get fieldRecipientMemo;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'ReconciledDate'**
+  String get fieldReconciledDate;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'ReconcileWarning'**
+  String get fieldReconcileWarning;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Ref'**
+  String get fieldRef;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get fieldReference;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'CategoryForIncome'**
+  String get fieldRentalCategoryForIncome;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'CategoryForInterest'**
+  String get fieldRentalCategoryForInterest;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'CategoryForMaintenance'**
+  String get fieldRentalCategoryForMaintenance;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'CategoryForManagement'**
+  String get fieldRentalCategoryForManagement;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'CategoryForRepairs'**
+  String get fieldRentalCategoryForRepairs;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'CategoryForTaxes'**
+  String get fieldRentalCategoryForTaxes;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Renter'**
+  String get fieldRenter;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue'**
+  String get fieldRevenue;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Tax'**
+  String get fieldSalesTax;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get fieldSecurity;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender'**
+  String get fieldSender;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender memo'**
+  String get fieldSenderMemo;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'SS'**
+  String get fieldSenderStatus;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent on'**
+  String get fieldSentOn;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get fieldSplit;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get fieldStatus;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'StockValue'**
+  String get fieldStockValue;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Sum'**
+  String get fieldSum;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Sum~'**
+  String get fieldSumRollup;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol'**
+  String get fieldSymbol;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'SyncGuid'**
+  String get fieldSyncGuid;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Taxable'**
+  String get fieldTaxable;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'TAXABLE'**
+  String get fieldTaxableUpper;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'TaxDate'**
+  String get fieldTaxDate;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Taxes'**
+  String get fieldTaxes;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'TaxRefNum'**
+  String get fieldTaxRefNum;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'TaxYear'**
+  String get fieldTaxYear;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Trades'**
+  String get fieldTrades;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'TradeType'**
+  String get fieldTradeType;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction'**
+  String get fieldTransaction;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'#T'**
+  String get fieldTransactionCount;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'#T~'**
+  String get fieldTransactionCountRollup;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get fieldTransactions;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get fieldTransfer;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'TransferSplit'**
+  String get fieldTransferSplit;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Troubleshoot'**
+  String get fieldTroubleshoot;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get fieldType;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get fieldUnits;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Units A.S.'**
+  String get fieldUnitsAdjusted;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get fieldUpdated;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'WebSite'**
+  String get fieldWebSite;
+
+  /// Column header and detail-panel label of a data field.
+  ///
+  /// In en, this message translates to:
+  /// **'Withholding'**
+  String get fieldWithholding;
+
   /// No description provided for @fileChangedOnDisk.
   ///
   /// In en, this message translates to:

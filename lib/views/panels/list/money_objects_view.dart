@@ -227,7 +227,11 @@ class ViewForMoneyObjectsState<T extends DataObject> extends State<ViewForMoneyO
       getActionButtons: _buildActionButtons,
       textFilter: _filterByText,
       onTextFilterChanged: _onFilterTextChanged,
-      activeFilters: describeActiveFilters(_filterByText, _filterByFieldsValue),
+      activeFilters: describeActiveFilters(
+        _filterByText,
+        _filterByFieldsValue,
+        fields: _fieldToDisplay.definitions,
+      ),
       onClearAllFilters: areFiltersOn()
           ? () {
               // remove any filters from the view
@@ -611,7 +615,7 @@ class ViewForMoneyObjectsState<T extends DataObject> extends State<ViewForMoneyO
       context: context,
       title: AppL10n.tr(
         AppTranslationKeys.columnFilterName,
-        params: <String, String>{'name': fieldDefinition.name},
+        params: <String, String>{'name': fieldDefinition.label},
       ),
       child: content,
       actionButtons: <Widget>[

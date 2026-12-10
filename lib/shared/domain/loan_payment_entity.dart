@@ -3,6 +3,7 @@
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -61,6 +62,7 @@ class LoanPayment extends DataObject {
 
   /// 1|AccountId|INT|1||0
   Field<LoanPayment, int> fieldAccountId = Field<LoanPayment, int>(
+    labelKey: AppTranslationKeys.fieldAccount,
     name: SharedDomainStrings.domainString011,
     serializeName: SharedDomainStrings.domainString013,
     defaultValue: -1,
@@ -70,6 +72,7 @@ class LoanPayment extends DataObject {
   );
 
   FieldMoney<LoanPayment> fieldBalance = FieldMoney<LoanPayment>(
+    labelKey: AppTranslationKeys.fieldBalance,
     name: SharedDomainStrings.domainString019,
     footer: FooterType.range,
     getValueForDisplay: (LoanPayment instance) => instance.fieldBalance.value.asDouble(),
@@ -78,6 +81,7 @@ class LoanPayment extends DataObject {
   /// Date
   /// 2|Date|datetime|1||0
   FieldDate<LoanPayment> fieldDate = FieldDate<LoanPayment>(
+    labelKey: AppTranslationKeys.fieldDate,
     serializeName: SharedDomainStrings.domainString044,
     getValueForDisplay: (LoanPayment instance) => instance.fieldDate.value,
     getValueForSerialization: (LoanPayment instance) => dateToSqliteFormat(instance.fieldDate.value),
@@ -92,6 +96,7 @@ class LoanPayment extends DataObject {
   /// Interest
   /// 4|Interest|money|0||0
   FieldMoney<LoanPayment> fieldInterest = FieldMoney<LoanPayment>(
+    labelKey: AppTranslationKeys.fieldInterest,
     serializeName: SharedDomainStrings.domainString059,
     getValueForDisplay: (LoanPayment instance) => instance.fieldInterest.value,
     getValueForSerialization: (LoanPayment instance) => instance.fieldInterest.value.asDouble(),
@@ -100,6 +105,7 @@ class LoanPayment extends DataObject {
   // 5
   // 5|Memo|nvarchar(255)|0||0
   Field<LoanPayment, String> fieldMemo = Field<LoanPayment, String>(
+    labelKey: AppTranslationKeys.fieldMemo,
     type: FieldType.text,
     serializeName: SharedDomainStrings.domainString086,
     defaultValue: '',
@@ -109,23 +115,27 @@ class LoanPayment extends DataObject {
   /// 3
   /// 3|Principal|money|0||0
   FieldMoney<LoanPayment> fieldPrincipal = FieldMoney<LoanPayment>(
+    labelKey: AppTranslationKeys.fieldPrincipal,
     serializeName: SharedDomainStrings.domainString110,
     getValueForDisplay: (LoanPayment instance) => instance.fieldPrincipal.value,
     getValueForSerialization: (LoanPayment instance) => instance.fieldPrincipal.value.asDouble(),
   );
 
   FieldPercentage<LoanPayment> fieldRate = FieldPercentage<LoanPayment>(
+    labelKey: AppTranslationKeys.fieldRatePercent,
     name: 'Rate %',
     getValueForDisplay: (LoanPayment instance) => instance.getRate(),
   );
 
   FieldString<LoanPayment> fieldReference = FieldString<LoanPayment>(
+    labelKey: AppTranslationKeys.fieldReference,
     name: 'Reference',
     columnWidth: ColumnWidth.largest,
     getValueForDisplay: (LoanPayment instance) => instance.fieldReference.value,
   );
 
   FieldMoney<LoanPayment> payment = FieldMoney<LoanPayment>(
+    labelKey: AppTranslationKeys.fieldPayment,
     name: 'Payment',
     getValueForDisplay: (LoanPayment instance) => instance._totalPrincipalAndInterest,
   );

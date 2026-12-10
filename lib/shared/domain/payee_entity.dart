@@ -26,11 +26,13 @@ class Payee extends DataObject {
 
   Set<String> categories = <String>{};
   FieldString<Payee> fieldCategoriesAsText = FieldString<Payee>(
+    labelKey: AppTranslationKeys.fieldCategories,
     name: SharedDomainStrings.domainString028,
     getValueForDisplay: (Payee instance) => instance.getCategoriesAsString(),
   );
 
   FieldInt<Payee> fieldCount = FieldInt<Payee>(
+    labelKey: AppTranslationKeys.fieldTransactions,
     name: SharedDomainStrings.domainString143,
     columnWidth: ColumnWidth.small,
     getValueForDisplay: (Payee instance) => instance.fieldCount.value,
@@ -43,12 +45,14 @@ class Payee extends DataObject {
 
   // 1
   FieldString<Payee> fieldName = FieldString<Payee>(
+    labelKey: AppTranslationKeys.fieldName,
     serializeName: SharedDomainStrings.domainString088,
     getValueForDisplay: (Payee instance) => instance.fieldName.value,
     setValue: (Payee instance, dynamic value) => instance.fieldName.value = value as String,
   );
 
   FieldMoney<Payee> fieldSum = FieldMoney<Payee>(
+    labelKey: AppTranslationKeys.fieldSum,
     name: 'Sum',
     getValueForDisplay: (Payee instance) => instance.fieldSum.value,
   );

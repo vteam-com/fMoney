@@ -6,6 +6,7 @@ import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -42,6 +43,7 @@ class Transfer extends DataObject {
 
   /// Status
   FieldString<Transfer> fieldAccountStatusDestination = FieldString<Transfer>(
+    labelKey: AppTranslationKeys.fieldReceiverStatus,
     name: 'RS',
     align: TextAlign.center,
     columnWidth: ColumnWidth.nano,
@@ -52,6 +54,7 @@ class Transfer extends DataObject {
 
   /// memo
   FieldString<Transfer> fieldMemoDestination = FieldString<Transfer>(
+    labelKey: AppTranslationKeys.fieldRecipientMemo,
     name: 'Recipient memo',
     columnWidth: ColumnWidth.largest,
     getValueForDisplay: (Transfer instance) => instance.getMemoDestination(),
@@ -59,6 +62,7 @@ class Transfer extends DataObject {
 
   /// Account
   Field<Transfer, int> fieldReceiverAccountId = Field<Transfer, int>(
+    labelKey: AppTranslationKeys.fieldRecipientAccount,
     type: FieldType.text,
     name: 'Recipient account',
     defaultValue: _unsetId,
@@ -71,12 +75,14 @@ class Transfer extends DataObject {
 
   /// Date received
   FieldDate<Transfer> fieldReceiverTransactionDate = FieldDate<Transfer>(
+    labelKey: AppTranslationKeys.fieldDateReceived,
     name: 'Date Received',
     getValueForDisplay: (Transfer instance) => instance.receiverTransactionDate,
   );
 
   /// Account
   Field<Transfer, int> fieldSenderAccountId = Field<Transfer, int>(
+    labelKey: AppTranslationKeys.fieldSender,
     type: FieldType.text,
     name: 'Sender',
     defaultValue: _unsetId,
@@ -87,12 +93,14 @@ class Transfer extends DataObject {
   // SENDER
   //
   FieldDate<Transfer> fieldSenderTransactionDate = FieldDate<Transfer>(
+    labelKey: AppTranslationKeys.fieldSentOn,
     name: 'Sent on',
     getValueForDisplay: (Transfer instance) => instance.geSenderTransactionDate(),
   );
 
   /// memo
   FieldString<Transfer> fieldSenderTransactionMemo = FieldString<Transfer>(
+    labelKey: AppTranslationKeys.fieldSenderMemo,
     name: 'Sender memo',
     columnWidth: ColumnWidth.largest,
     getValueForDisplay: (Transfer instance) => instance.getMemoSource(),
@@ -100,6 +108,7 @@ class Transfer extends DataObject {
 
   /// Status
   FieldString<Transfer> fieldSenderTransactionStatus = FieldString<Transfer>(
+    labelKey: AppTranslationKeys.fieldSenderStatus,
     name: 'SS',
     align: TextAlign.center,
     columnWidth: ColumnWidth.nano,
@@ -110,6 +119,7 @@ class Transfer extends DataObject {
 
   /// Transfer amount
   FieldMoney<Transfer> fieldTransactionAmount = FieldMoney<Transfer>(
+    labelKey: AppTranslationKeys.fieldAmount,
     name: SharedDomainStrings.domainString017,
     columnWidth: ColumnWidth.small,
     getValueForDisplay: (Transfer instance) => instance.source!.fieldAmount.value,
@@ -121,6 +131,7 @@ class Transfer extends DataObject {
 
   /// Troubleshoot
   FieldString<Transfer> fieldTroubleshoot = FieldString<Transfer>(
+    labelKey: AppTranslationKeys.fieldTroubleshoot,
     name: 'Troubleshoot',
     getValueForDisplay: (Transfer instance) => instance.getTroubleshoot(),
   );

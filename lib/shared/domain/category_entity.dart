@@ -6,6 +6,7 @@ import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart' show getColorFromString;
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
@@ -72,6 +73,7 @@ class Category extends DataObject {
   /// Budget
   /// 6|Budget|money|0||0
   FieldMoney<Category> fieldBudget = FieldMoney<Category>(
+    labelKey: AppTranslationKeys.fieldBudget,
     serializeName: SharedDomainStrings.domainString024,
     getValueForDisplay: (Category instance) => instance.fieldBudget.value,
     getValueForSerialization: (Category instance) => instance.fieldBudget.value.asDouble(),
@@ -83,6 +85,7 @@ class Category extends DataObject {
   /// Budget Balance
   /// 7|Balance|money|0||0
   FieldMoney<Category> fieldBudgetBalance = FieldMoney<Category>(
+    labelKey: AppTranslationKeys.fieldBudgetBalance,
     name: 'BudgetBalance',
     serializeName: SharedDomainStrings.domainString019,
     getValueForDisplay: (Category instance) => instance.fieldBudgetBalance.value,
@@ -92,6 +95,7 @@ class Category extends DataObject {
   /// Color
   /// 5|Color|nchar(10)|0||0
   Field<Category, String> fieldColor = Field<Category, String>(
+    labelKey: AppTranslationKeys.fieldColor,
     serializeName: SharedDomainStrings.domainString038,
     type: FieldType.widget,
     align: TextAlign.center,
@@ -108,6 +112,7 @@ class Category extends DataObject {
   /// Description
   /// 3|Description|nvarchar(255)|0||0
   FieldString<Category> fieldDescription = FieldString<Category>(
+    labelKey: AppTranslationKeys.fieldDescription,
     columnWidth: ColumnWidth.large,
     serializeName: SharedDomainStrings.domainString046,
     getValueForDisplay: (Category instance) => instance.fieldDescription.value,
@@ -116,6 +121,7 @@ class Category extends DataObject {
 
   /// 8|Frequency|INT|0||0
   FieldInt<Category> fieldFrequency = FieldInt<Category>(
+    labelKey: AppTranslationKeys.fieldFrequency,
     serializeName: SharedDomainStrings.domainString056,
     useAsDetailPanels: defaultCallbackValueFalse,
     getValueForSerialization: (Category instance) => instance.fieldFrequency.value,
@@ -132,6 +138,7 @@ class Category extends DataObject {
 
   /// Level
   FieldInt<Category> fieldLevel = FieldInt<Category>(
+    labelKey: AppTranslationKeys.fieldLevel,
     align: TextAlign.center,
     name: 'Level',
     columnWidth: ColumnWidth.nano,
@@ -144,6 +151,7 @@ class Category extends DataObject {
   /// Name
   /// 2|Name|nvarchar(80)|1||0
   FieldString<Category> fieldName = FieldString<Category>(
+    labelKey: AppTranslationKeys.fieldName,
     columnWidth: ColumnWidth.largest,
     serializeName: SharedDomainStrings.domainString088,
     type: FieldType.widget,
@@ -155,24 +163,28 @@ class Category extends DataObject {
 
   /// 1|ParentId|INT|0||0
   FieldInt<Category> fieldParentId = FieldInt<Category>(
+    labelKey: AppTranslationKeys.fieldParentId,
     serializeName: SharedDomainStrings.domainString102,
     getValueForDisplay: (Category instance) => instance.fieldParentId.value,
   );
 
   /// Running Balance
   FieldMoney<Category> fieldSum = FieldMoney<Category>(
+    labelKey: AppTranslationKeys.fieldSum,
     name: 'Sum',
     getValueForDisplay: (Category instance) => instance.fieldSum.value,
   );
 
   /// Running Balance
   FieldMoney<Category> fieldSumRollup = FieldMoney<Category>(
+    labelKey: AppTranslationKeys.fieldSumRollup,
     name: 'Sum~',
     getValueForDisplay: (Category instance) => instance.fieldSumRollup.value,
   );
 
   /// 9|TaxRefNum|INT|0||0
   FieldInt<Category> fieldTaxRefNum = FieldInt<Category>(
+    labelKey: AppTranslationKeys.fieldTaxRefNum,
     serializeName: SharedDomainStrings.domainString135,
     useAsDetailPanels: defaultCallbackValueFalse,
     getValueForSerialization: (Category instance) => instance.fieldTaxRefNum.value,
@@ -180,6 +192,7 @@ class Category extends DataObject {
 
   /// Count
   FieldInt<Category> fieldTransactionCount = FieldInt<Category>(
+    labelKey: AppTranslationKeys.fieldTransactionCount,
     name: '#T',
     columnWidth: ColumnWidth.tiny,
     getValueForDisplay: (Category instance) => instance.fieldTransactionCount.value,
@@ -187,6 +200,7 @@ class Category extends DataObject {
 
   /// Count
   FieldInt<Category> fieldTransactionCountRollup = FieldInt<Category>(
+    labelKey: AppTranslationKeys.fieldTransactionCountRollup,
     name: '#T~',
     columnWidth: ColumnWidth.tiny,
     getValueForDisplay: (Category instance) => instance.fieldTransactionCountRollup.value,
@@ -195,6 +209,7 @@ class Category extends DataObject {
   /// Type
   /// 4|Type|INT|1||0
   Field<Category, CategoryType> fieldType = Field<Category, CategoryType>(
+    labelKey: AppTranslationKeys.fieldType,
     type: FieldType.text,
     align: TextAlign.center,
     serializeName: SharedDomainStrings.domainString146,

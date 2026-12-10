@@ -4,6 +4,7 @@ import 'dart:ui' show TextAlign;
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -118,6 +119,7 @@ class TransactionSplit extends DataObject {
 
   // 4
   FieldMoney<TransactionSplit> fieldAmount = FieldMoney<TransactionSplit>(
+    labelKey: AppTranslationKeys.fieldAmount,
     serializeName: SharedDomainStrings.domainString017,
     getValueForDisplay: (TransactionSplit instance) => instance.fieldAmount.value,
     getValueForSerialization: (TransactionSplit instance) => instance.fieldAmount.value.asDouble(),
@@ -126,6 +128,7 @@ class TransactionSplit extends DataObject {
 
   // 8
   FieldDate<TransactionSplit> fieldBudgetBalanceDate = FieldDate<TransactionSplit>(
+    labelKey: AppTranslationKeys.fieldBudgetedDate,
     name: 'Budgeted Date',
     serializeName: SharedDomainStrings.domainString025,
     columnWidth: ColumnWidth.hidden,
@@ -135,6 +138,7 @@ class TransactionSplit extends DataObject {
 
   // 2
   FieldInt<TransactionSplit> fieldCategoryId = FieldInt<TransactionSplit>(
+    labelKey: AppTranslationKeys.fieldCategory,
     serializeName: SharedDomainStrings.domainString029,
     type: FieldType.text,
     align: TextAlign.left,
@@ -146,6 +150,7 @@ class TransactionSplit extends DataObject {
 
   // 7
   FieldInt<TransactionSplit> fieldFlags = FieldInt<TransactionSplit>(
+    labelKey: AppTranslationKeys.fieldFlags,
     serializeName: SharedDomainStrings.domainString055,
     columnWidth: ColumnWidth.hidden,
     align: TextAlign.center,
@@ -159,6 +164,7 @@ class TransactionSplit extends DataObject {
 
   // 6
   FieldString<TransactionSplit> fieldMemo = FieldString<TransactionSplit>(
+    labelKey: AppTranslationKeys.fieldMemo,
     serializeName: SharedDomainStrings.domainString086,
     getValueForDisplay: (TransactionSplit instance) => instance.fieldMemo.value,
     setValue: (TransactionSplit instance, dynamic newValue) => instance.fieldMemo.value = newValue as String,
@@ -166,6 +172,7 @@ class TransactionSplit extends DataObject {
 
   // 3
   FieldInt<TransactionSplit> fieldPayeeId = FieldInt<TransactionSplit>(
+    labelKey: AppTranslationKeys.fieldPayee,
     serializeName: SharedDomainStrings.domainString105,
     type: FieldType.text,
     align: TextAlign.left,
@@ -175,6 +182,7 @@ class TransactionSplit extends DataObject {
 
   // 0
   FieldInt<TransactionSplit> fieldTransactionId = FieldInt<TransactionSplit>(
+    labelKey: AppTranslationKeys.fieldTransaction,
     serializeName: SharedDomainStrings.domainString141,
     columnWidth: ColumnWidth.hidden,
     getValueForDisplay: (TransactionSplit instance) => instance.fieldTransactionId.value,
@@ -182,6 +190,7 @@ class TransactionSplit extends DataObject {
 
   // 5
   FieldInt<TransactionSplit> fieldTransferId = FieldInt<TransactionSplit>(
+    labelKey: AppTranslationKeys.fieldTransfer,
     serializeName: SharedDomainStrings.domainString144,
     columnWidth: ColumnWidth.hidden,
     getValueForDisplay: (TransactionSplit instance) => instance.fieldTransferId.value,

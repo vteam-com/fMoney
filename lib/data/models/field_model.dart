@@ -8,6 +8,7 @@ import 'package:money/data/models/field_filter_model.dart';
 import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/helpers/amount_model.dart';
+import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -50,6 +51,7 @@ class Field<O extends DataInterface, T> {
     // Value related
     required T defaultValue,
     this.name = '',
+    this.labelKey,
     this.serializeName = '',
     this.type = FieldType.text,
     this.align = TextAlign.left,
@@ -165,7 +167,14 @@ class Field<O extends DataInterface, T> {
   String? getJumpBarText(O row) => _getJumpBarText?.call(row);
 
   // Static properties
+  /// Stable identifier of the field: filters, edits and lookups match on it, so it is never translated.
   String name;
+
+  /// Translation key of the text shown for this field in headers and forms; null shows [name].
+  final String? labelKey;
+
+  /// Returns the text shown for this field, translated in the current language.
+  String get label => labelKey == null ? name : AppL10n.tr(labelKey!);
 
   String serializeName;
   FieldType type;
@@ -238,6 +247,7 @@ class Field<O extends DataInterface, T> {
 class FieldDate<O extends DataInterface> extends Field<O, DateTime?> {
   FieldDate({
     super.name,
+    super.labelKey,
     super.serializeName,
     super.getValueForDisplay,
     super.getValueForSerialization,
@@ -257,6 +267,7 @@ class FieldDate<O extends DataInterface> extends Field<O, DateTime?> {
 class FieldDouble<O extends DataInterface> extends Field<O, double> {
   FieldDouble({
     super.name,
+    super.labelKey,
     super.serializeName,
     super.getValueForDisplay,
     super.getValueForSerialization,
@@ -270,6 +281,7 @@ class FieldDouble<O extends DataInterface> extends Field<O, double> {
 class FieldPercentage<O extends DataInterface> extends Field<O, double> {
   FieldPercentage({
     super.name,
+    super.labelKey,
     super.serializeName,
     super.getValueForDisplay,
     super.getValueForSerialization,
@@ -298,6 +310,7 @@ class FieldId<O extends DataInterface> extends Field<O, int> {
 class FieldInt<O extends DataInterface> extends Field<O, int> {
   FieldInt({
     super.name,
+    super.labelKey,
     super.serializeName,
     super.getValueForDisplay,
     super.getValueForSerialization,
@@ -318,6 +331,7 @@ class FieldInt<O extends DataInterface> extends Field<O, int> {
 class FieldMoney<O extends DataInterface> extends Field<O, AmountModel> {
   FieldMoney({
     super.name,
+    super.labelKey,
     super.serializeName,
     super.getValueForDisplay,
     super.getValueForSerialization,
@@ -340,6 +354,7 @@ class FieldMoney<O extends DataInterface> extends Field<O, AmountModel> {
 class FieldQuantity<O extends DataInterface> extends Field<O, double> {
   FieldQuantity({
     super.name,
+    super.labelKey,
     super.serializeName,
     super.getValueForDisplay,
     super.getValueForSerialization,
@@ -358,6 +373,7 @@ class FieldQuantity<O extends DataInterface> extends Field<O, double> {
 class FieldString<O extends DataInterface> extends Field<O, String> {
   FieldString({
     super.name,
+    super.labelKey,
     super.serializeName,
     super.getValueForDisplay,
     super.getValueForReading,
