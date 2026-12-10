@@ -70,8 +70,8 @@ void main() {
       await tapOnText(tester, 'Close file');
       await tester.pumpAndSettle();
       // the import left unsaved changes: closing now asks first
-      if (find.text('Discard').evaluate().isNotEmpty) {
-        await tapOnText(tester, 'Discard');
+      if (find.text("Don't Save").evaluate().isNotEmpty) {
+        await tapOnText(tester, "Don't Save");
         await tester.pumpAndSettle();
       }
 
@@ -325,7 +325,7 @@ Future<void> testWelcomeScreen(WidgetTester tester) async {
 
   //------------------------------------------------------------------------
   // Tap the "New File"
-  await tapOnText(tester, 'New File ...');
+  await tapOnText(tester, 'New File...');
   await tester.myPump();
 }
 
@@ -730,8 +730,7 @@ Future<void> testStocks(WidgetTester tester) async {
     const Key('key_single_input_dialog'),
     Constants.fakeStockApiKey,
   );
-
-  await tapOnText(tester, 'Continue');
+  // entering the text presses Return, which already submits and closes the dialog
 
   await tapOnTextFromParentType(tester, ListView, 'Ford');
   await tapOnTextFromParentType(tester, ListView, 'AAPL');
