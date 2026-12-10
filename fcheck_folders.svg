@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="9914.0" height="20284.0" viewBox="0 0 9914.0 20284.0" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+<svg width="9917.0" height="20284.0" viewBox="0 0 9917.0 20284.0" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
 <defs>
   <filter id="whiteShadow" x="-20%" y="-20%" width="140%" height="140%">
     <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
@@ -12360,943 +12360,947 @@
   <title>lib/views/home/cashflow/cashflow_view.dart ▶ lib/widgets/pure/my_button_widget.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 570.0 H 5527.0 Q 5533.0 570.0 5533.0 576.0 V 16233.0 Q 5533.0 16239.0 5527.0 16239.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1462.0 H 5527.0 Q 5533.0 1462.0 5533.0 1468.0 V 17123.0 Q 5533.0 17129.0 5527.0 17129.0 H 885.0" class="edgeVertical"/>
+  <title>lib/views/home/cashflow/cashflow_view.dart ▶ lib/widgets/pure/gaps_helper.dart</title>
+</g>
+<g>
+  <path d="M 1065.0 570.0 H 5530.0 Q 5536.0 570.0 5536.0 576.0 V 16233.0 Q 5536.0 16239.0 5530.0 16239.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/screens/settings_screen.dart ▶ lib/widgets/state/preferences_controller.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3454.0 H 5530.0 Q 5536.0 3454.0 5536.0 3460.0 V 19129.0 Q 5536.0 19135.0 5530.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3454.0 H 5533.0 Q 5539.0 3454.0 5539.0 3460.0 V 19129.0 Q 5539.0 19135.0 5533.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/policy/policy_view.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1828.0 H 5533.0 Q 5539.0 1828.0 5539.0 1834.0 V 17505.0 Q 5539.0 17511.0 5533.0 17511.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1828.0 H 5536.0 Q 5542.0 1828.0 5542.0 1834.0 V 17505.0 Q 5542.0 17511.0 5536.0 17511.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/accounts/accounts_view.dart ▶ lib/data/helpers/transaction_type_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3576.0 H 5536.0 Q 5542.0 3576.0 5542.0 3582.0 V 19257.0 Q 5542.0 19263.0 5536.0 19263.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3576.0 H 5539.0 Q 5545.0 3576.0 5545.0 3582.0 V 19257.0 Q 5545.0 19263.0 5539.0 19263.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/investments/investments_view.dart ▶ lib/helpers/list_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 538.0 H 5539.0 Q 5545.0 538.0 5545.0 544.0 V 16233.0 Q 5545.0 16239.0 5539.0 16239.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 538.0 H 5542.0 Q 5548.0 538.0 5548.0 544.0 V 16233.0 Q 5548.0 16239.0 5542.0 16239.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/screens/home_screen.dart ▶ lib/widgets/state/preferences_controller.dart</title>
 </g>
 <g>
-  <path d="M 953.0 4106.0 H 5542.0 Q 5548.0 4106.0 5548.0 4112.0 V 19833.0 Q 5548.0 19839.0 5542.0 19839.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 953.0 4106.0 H 5545.0 Q 5551.0 4106.0 5551.0 4112.0 V 19833.0 Q 5551.0 19839.0 5545.0 19839.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/imports/investment/investment_import_view.dart ▶ lib/helpers/app_router_service.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1828.0 H 5545.0 Q 5551.0 1828.0 5551.0 1834.0 V 17569.0 Q 5551.0 17575.0 5545.0 17575.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1828.0 H 5548.0 Q 5554.0 1828.0 5554.0 1834.0 V 17569.0 Q 5554.0 17575.0 5548.0 17575.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/accounts/accounts_view.dart ▶ lib/data/helpers/investment_type_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2508.0 H 5548.0 Q 5554.0 2508.0 5554.0 2514.0 V 18255.0 Q 5554.0 18261.0 5548.0 18261.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1017.0 2508.0 H 5551.0 Q 5557.0 2508.0 5557.0 2514.0 V 18255.0 Q 5557.0 18261.0 5551.0 18261.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/ai/tools/ai_tool_prompt_helper.dart ▶ lib/data/models/ai_chat_model.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1340.0 H 5551.0 Q 5557.0 1340.0 5557.0 1346.0 V 17091.0 Q 5557.0 17097.0 5551.0 17097.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1340.0 H 5554.0 Q 5560.0 1340.0 5560.0 1346.0 V 17091.0 Q 5560.0 17097.0 5554.0 17097.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/payees/payees_view.dart ▶ lib/widgets/pure/my_button_widget.dart</title>
 </g>
 <g>
-  <path d="M 953.0 4138.0 H 5554.0 Q 5560.0 4138.0 5560.0 4144.0 V 19897.0 Q 5560.0 19903.0 5554.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 953.0 4138.0 H 5557.0 Q 5563.0 4138.0 5563.0 4144.0 V 19897.0 Q 5563.0 19903.0 5557.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/imports/investment/investment_import_panel.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 852.0 H 5557.0 Q 5563.0 852.0 5563.0 858.0 V 16611.0 Q 5563.0 16617.0 5557.0 16617.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 852.0 H 5560.0 Q 5566.0 852.0 5566.0 858.0 V 16611.0 Q 5566.0 16617.0 5560.0 16617.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/shell/app_bar_widget.dart ▶ lib/widgets/pure/icon_button.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3332.0 H 5560.0 Q 5566.0 3332.0 5566.0 3338.0 V 19097.0 Q 5566.0 19103.0 5560.0 19103.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3332.0 H 5563.0 Q 5569.0 3332.0 5569.0 3338.0 V 19097.0 Q 5569.0 19103.0 5563.0 19103.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/categories/categories_view.dart ▶ lib/helpers/currency_helper.dart</title>
 </g>
 <g>
-  <path d="M 953.0 4138.0 H 5563.0 Q 5569.0 4138.0 5569.0 4144.0 V 19929.0 Q 5569.0 19935.0 5563.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 953.0 4138.0 H 5566.0 Q 5572.0 4138.0 5572.0 4144.0 V 19929.0 Q 5572.0 19935.0 5566.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/imports/investment/investment_import_panel.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 953.0 4106.0 H 5566.0 Q 5572.0 4106.0 5572.0 4112.0 V 19897.0 Q 5572.0 19903.0 5566.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 953.0 4106.0 H 5569.0 Q 5575.0 4106.0 5575.0 4112.0 V 19897.0 Q 5575.0 19903.0 5569.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/imports/investment/investment_import_view.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3332.0 H 5569.0 Q 5575.0 3332.0 5575.0 3338.0 V 19129.0 Q 5575.0 19135.0 5569.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3332.0 H 5572.0 Q 5578.0 3332.0 5578.0 3338.0 V 19129.0 Q 5578.0 19135.0 5572.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/categories/categories_view.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1089.0 364.0 H 5572.0 Q 5578.0 364.0 5578.0 370.0 V 16169.0 Q 5578.0 16175.0 5572.0 16175.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1089.0 364.0 H 5575.0 Q 5581.0 364.0 5581.0 370.0 V 16169.0 Q 5581.0 16175.0 5575.0 16175.0 H 885.0" class="edgeVertical"/>
   <title>lib/main.dart ▶ lib/widgets/state/theme_controller.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 570.0 H 5575.0 Q 5581.0 570.0 5581.0 576.0 V 16387.0 Q 5581.0 16393.0 5575.0 16393.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 570.0 H 5578.0 Q 5584.0 570.0 5584.0 576.0 V 16387.0 Q 5584.0 16393.0 5578.0 16393.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/screens/settings_screen.dart ▶ lib/widgets/pure/color_palette_widget.dart</title>
 </g>
 <g>
-  <path d="M 1089.0 364.0 H 5578.0 Q 5584.0 364.0 5584.0 370.0 V 16233.0 Q 5584.0 16239.0 5578.0 16239.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1089.0 364.0 H 5581.0 Q 5587.0 364.0 5587.0 370.0 V 16233.0 Q 5587.0 16239.0 5581.0 16239.0 H 885.0" class="edgeVertical"/>
   <title>lib/main.dart ▶ lib/widgets/state/preferences_controller.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2002.0 H 5581.0 Q 5587.0 2002.0 5587.0 2008.0 V 17877.0 Q 5587.0 17883.0 5581.0 17883.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1017.0 2002.0 H 5584.0 Q 5590.0 2002.0 5590.0 2008.0 V 17877.0 Q 5590.0 17883.0 5584.0 17883.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_view.dart ▶ lib/data/services/ollama_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2822.0 H 5584.0 Q 5590.0 2822.0 5590.0 2828.0 V 18703.0 Q 5590.0 18709.0 5584.0 18709.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1017.0 2822.0 H 5587.0 Q 5593.0 2822.0 5593.0 2828.0 V 18703.0 Q 5593.0 18709.0 5587.0 18709.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_move_to_account_dialog.dart ▶ lib/data/models/account_types_enum.dart</title>
 </g>
 <g>
-  <path d="M 953.0 3952.0 H 5587.0 Q 5593.0 3952.0 5593.0 3958.0 V 19833.0 Q 5593.0 19839.0 5587.0 19839.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 953.0 3952.0 H 5590.0 Q 5596.0 3952.0 5596.0 3958.0 V 19833.0 Q 5596.0 19839.0 5590.0 19839.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/imports/import_wizard_view.dart ▶ lib/helpers/app_router_service.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1218.0 H 5590.0 Q 5596.0 1218.0 5596.0 1224.0 V 17123.0 Q 5596.0 17129.0 5590.0 17129.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1218.0 H 5593.0 Q 5599.0 1218.0 5599.0 1224.0 V 17123.0 Q 5599.0 17129.0 5593.0 17129.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/rentals/rentals_view.dart ▶ lib/widgets/pure/gaps_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2380.0 H 5593.0 Q 5599.0 2380.0 5599.0 2386.0 V 18287.0 Q 5599.0 18293.0 5593.0 18293.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1017.0 2380.0 H 5596.0 Q 5602.0 2380.0 5602.0 2386.0 V 18287.0 Q 5602.0 18293.0 5596.0 18293.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/ai/tools/ai_ui_hook_tools_helper.dart ▶ lib/data/models/ai_chat_action_model.dart</title>
 </g>
 <g>
-  <path d="M 953.0 3984.0 H 5596.0 Q 5602.0 3984.0 5602.0 3990.0 V 19897.0 Q 5602.0 19903.0 5596.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 953.0 3984.0 H 5599.0 Q 5605.0 3984.0 5605.0 3990.0 V 19897.0 Q 5605.0 19903.0 5599.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/imports/import_file_dispatcher.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3210.0 H 5599.0 Q 5605.0 3210.0 5605.0 3216.0 V 19129.0 Q 5605.0 19135.0 5599.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3210.0 H 5602.0 Q 5608.0 3210.0 5608.0 3216.0 V 19129.0 Q 5608.0 19135.0 5602.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/aliases/aliases_view.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2380.0 H 5602.0 Q 5608.0 2380.0 5608.0 2386.0 V 18319.0 Q 5608.0 18325.0 5602.0 18325.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1017.0 2380.0 H 5605.0 Q 5611.0 2380.0 5611.0 2386.0 V 18319.0 Q 5611.0 18325.0 5605.0 18325.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/ai/tools/ai_ui_hook_tools_helper.dart ▶ lib/data/models/field_filters_model.dart</title>
 </g>
 <g>
-  <path d="M 953.0 3952.0 H 5605.0 Q 5611.0 3952.0 5611.0 3958.0 V 19897.0 Q 5611.0 19903.0 5605.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 953.0 3952.0 H 5608.0 Q 5614.0 3952.0 5614.0 3958.0 V 19897.0 Q 5614.0 19903.0 5608.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/imports/import_wizard_view.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2380.0 H 5608.0 Q 5614.0 2380.0 5614.0 2386.0 V 18351.0 Q 5614.0 18357.0 5608.0 18357.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1017.0 2380.0 H 5611.0 Q 5617.0 2380.0 5617.0 2386.0 V 18351.0 Q 5617.0 18357.0 5611.0 18357.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/ai/tools/ai_ui_hook_tools_helper.dart ▶ lib/data/models/field_filter_model.dart</title>
 </g>
 <g>
-  <path d="M 953.0 3952.0 H 5611.0 Q 5617.0 3952.0 5617.0 3958.0 V 19929.0 Q 5617.0 19935.0 5611.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 953.0 3952.0 H 5614.0 Q 5620.0 3952.0 5620.0 3958.0 V 19929.0 Q 5620.0 19935.0 5614.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/imports/import_wizard_view.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 538.0 H 5614.0 Q 5620.0 538.0 5620.0 544.0 V 16515.0 Q 5620.0 16521.0 5614.0 16521.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 538.0 H 5617.0 Q 5623.0 538.0 5623.0 544.0 V 16515.0 Q 5623.0 16521.0 5617.0 16521.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/screens/home_screen.dart ▶ lib/widgets/pure/drop_zone_widget.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1462.0 H 5617.0 Q 5623.0 1462.0 5623.0 1468.0 V 17473.0 Q 5623.0 17479.0 5617.0 17479.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1462.0 H 5620.0 Q 5626.0 1462.0 5626.0 1468.0 V 17473.0 Q 5626.0 17479.0 5620.0 17479.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/cashflow/cashflow_view.dart ▶ lib/data/helpers/category_type_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3088.0 H 5620.0 Q 5626.0 3088.0 5626.0 3094.0 V 19129.0 Q 5626.0 19135.0 5620.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3088.0 H 5623.0 Q 5629.0 3088.0 5629.0 3094.0 V 19129.0 Q 5629.0 19135.0 5623.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/events/events_view.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 570.0 H 5623.0 Q 5629.0 570.0 5629.0 576.0 V 16611.0 Q 5629.0 16617.0 5623.0 16617.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 570.0 H 5626.0 Q 5632.0 570.0 5632.0 576.0 V 16611.0 Q 5632.0 16617.0 5626.0 16617.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/screens/settings_screen.dart ▶ lib/widgets/pure/icon_button.dart</title>
 </g>
 <g>
-  <path d="M 1089.0 364.0 H 5626.0 Q 5632.0 364.0 5632.0 370.0 V 16483.0 Q 5632.0 16489.0 5626.0 16489.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1089.0 364.0 H 5629.0 Q 5635.0 364.0 5635.0 370.0 V 16483.0 Q 5635.0 16489.0 5629.0 16489.0 H 885.0" class="edgeVertical"/>
   <title>lib/main.dart ▶ lib/widgets/pure/snack_bar_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2162.0 H 5629.0 Q 5635.0 2162.0 5635.0 2168.0 V 18287.0 Q 5635.0 18293.0 5629.0 18293.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1017.0 2162.0 H 5632.0 Q 5638.0 2162.0 5638.0 2168.0 V 18287.0 Q 5638.0 18293.0 5632.0 18293.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_chat_actions_widget.dart ▶ lib/data/models/ai_chat_action_model.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 916.0 H 5635.0 Q 5641.0 916.0 5641.0 922.0 V 17059.0 Q 5641.0 17065.0 5635.0 17065.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 916.0 H 5638.0 Q 5644.0 916.0 5644.0 922.0 V 17059.0 Q 5644.0 17065.0 5638.0 17065.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/shell/navigation_bar_widget.dart ▶ lib/widgets/pure/scale_down_widget.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 916.0 H 5635.0 Q 5641.0 916.0 5641.0 922.0 V 17059.0 Q 5641.0 17065.0 5635.0 17065.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 916.0 H 5638.0 Q 5644.0 916.0 5644.0 922.0 V 17059.0 Q 5644.0 17065.0 5638.0 17065.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/shell/navigation_bar_widget.dart ▶ lib/widgets/pure/scale_down_widget.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2098.0 H 5638.0 Q 5644.0 2098.0 5644.0 2104.0 V 18255.0 Q 5644.0 18261.0 5638.0 18261.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1017.0 2098.0 H 5641.0 Q 5647.0 2098.0 5647.0 2104.0 V 18255.0 Q 5647.0 18261.0 5641.0 18261.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_chat_message_footer_widget.dart ▶ lib/data/models/ai_chat_model.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2002.0 H 5641.0 Q 5647.0 2002.0 5647.0 2008.0 V 18159.0 Q 5647.0 18165.0 5641.0 18165.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1017.0 2002.0 H 5644.0 Q 5650.0 2002.0 5650.0 2008.0 V 18159.0 Q 5650.0 18165.0 5644.0 18165.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_view.dart ▶ lib/data/models/data_access_model.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3730.0 H 5644.0 Q 5650.0 3730.0 5650.0 3736.0 V 19897.0 Q 5650.0 19903.0 5644.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3730.0 H 5647.0 Q 5653.0 3730.0 5653.0 3736.0 V 19897.0 Q 5653.0 19903.0 5647.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/transactions/transaction_actions_helper.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3698.0 H 5647.0 Q 5653.0 3698.0 5653.0 3704.0 V 19865.0 Q 5653.0 19871.0 5647.0 19871.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3698.0 H 5650.0 Q 5656.0 3698.0 5656.0 3704.0 V 19865.0 Q 5656.0 19871.0 5650.0 19871.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/transactions/transactions_view.dart ▶ lib/helpers/misc_helpers.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 884.0 H 5650.0 Q 5656.0 884.0 5656.0 890.0 V 17059.0 Q 5656.0 17065.0 5650.0 17065.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 884.0 H 5653.0 Q 5659.0 884.0 5659.0 890.0 V 17059.0 Q 5659.0 17065.0 5653.0 17065.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/shell/app_title_widget.dart ▶ lib/widgets/pure/scale_down_widget.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2002.0 H 5653.0 Q 5659.0 2002.0 5659.0 2008.0 V 18191.0 Q 5659.0 18197.0 5653.0 18197.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1017.0 2002.0 H 5656.0 Q 5662.0 2002.0 5662.0 2008.0 V 18191.0 Q 5662.0 18197.0 5656.0 18197.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_view.dart ▶ lib/data/models/account_type_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3698.0 H 5656.0 Q 5662.0 3698.0 5662.0 3704.0 V 19897.0 Q 5662.0 19903.0 5656.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3698.0 H 5659.0 Q 5665.0 3698.0 5665.0 3704.0 V 19897.0 Q 5665.0 19903.0 5659.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/transactions/transactions_view.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1828.0 H 5659.0 Q 5665.0 1828.0 5665.0 1834.0 V 18031.0 Q 5665.0 18037.0 5659.0 18037.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1828.0 H 5662.0 Q 5668.0 1828.0 5668.0 1834.0 V 18031.0 Q 5668.0 18037.0 5662.0 18037.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/accounts/accounts_view.dart ▶ lib/data/models/data_object_model.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 852.0 H 5662.0 Q 5668.0 852.0 5668.0 858.0 V 17059.0 Q 5668.0 17065.0 5662.0 17065.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 852.0 H 5665.0 Q 5671.0 852.0 5671.0 858.0 V 17059.0 Q 5671.0 17065.0 5665.0 17065.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/shell/app_bar_widget.dart ▶ lib/widgets/pure/scale_down_widget.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2034.0 H 5665.0 Q 5671.0 2034.0 5671.0 2040.0 V 18255.0 Q 5671.0 18261.0 5665.0 18261.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1017.0 2034.0 H 5668.0 Q 5674.0 2034.0 5674.0 2040.0 V 18255.0 Q 5674.0 18261.0 5668.0 18261.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_chat_message_widget.dart ▶ lib/data/models/ai_chat_model.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3698.0 H 5668.0 Q 5674.0 3698.0 5674.0 3704.0 V 19929.0 Q 5674.0 19935.0 5668.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3698.0 H 5671.0 Q 5677.0 3698.0 5677.0 3704.0 V 19929.0 Q 5677.0 19935.0 5671.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/transactions/transactions_view.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1828.0 H 5671.0 Q 5677.0 1828.0 5677.0 1834.0 V 18063.0 Q 5677.0 18069.0 5671.0 18069.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1828.0 H 5674.0 Q 5680.0 1828.0 5680.0 1834.0 V 18063.0 Q 5680.0 18069.0 5674.0 18069.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/accounts/accounts_view.dart ▶ lib/data/models/field_model.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 852.0 H 5674.0 Q 5680.0 852.0 5680.0 858.0 V 17091.0 Q 5680.0 17097.0 5674.0 17097.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 852.0 H 5677.0 Q 5683.0 852.0 5683.0 858.0 V 17091.0 Q 5683.0 17097.0 5677.0 17097.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/shell/app_bar_widget.dart ▶ lib/widgets/pure/my_button_widget.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 884.0 H 5677.0 Q 5683.0 884.0 5683.0 890.0 V 17123.0 Q 5683.0 17129.0 5677.0 17129.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 884.0 H 5680.0 Q 5686.0 884.0 5686.0 890.0 V 17123.0 Q 5686.0 17129.0 5680.0 17129.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/shell/app_title_widget.dart ▶ lib/widgets/pure/gaps_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2002.0 H 5680.0 Q 5686.0 2002.0 5686.0 2008.0 V 18255.0 Q 5686.0 18261.0 5680.0 18261.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1017.0 2002.0 H 5683.0 Q 5689.0 2002.0 5689.0 2008.0 V 18255.0 Q 5689.0 18261.0 5683.0 18261.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_view.dart ▶ lib/data/models/ai_chat_model.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2854.0 H 5683.0 Q 5689.0 2854.0 5689.0 2860.0 V 19129.0 Q 5689.0 19135.0 5683.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2854.0 H 5686.0 Q 5692.0 2854.0 5692.0 2860.0 V 19129.0 Q 5692.0 19135.0 5686.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_apply_category_dialog.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2002.0 H 5686.0 Q 5692.0 2002.0 5692.0 2008.0 V 18287.0 Q 5692.0 18293.0 5686.0 18293.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1017.0 2002.0 H 5689.0 Q 5695.0 2002.0 5695.0 2008.0 V 18287.0 Q 5695.0 18293.0 5689.0 18293.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_view.dart ▶ lib/data/models/ai_chat_action_model.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 634.0 H 5689.0 Q 5695.0 634.0 5695.0 640.0 V 16931.0 Q 5695.0 16937.0 5689.0 16937.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 634.0 H 5692.0 Q 5698.0 634.0 5698.0 640.0 V 16931.0 Q 5698.0 16937.0 5692.0 16937.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/screens/about_screen.dart ▶ lib/widgets/pure/section_card_widget.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2822.0 H 5692.0 Q 5698.0 2822.0 5698.0 2828.0 V 19129.0 Q 5698.0 19135.0 5692.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2822.0 H 5695.0 Q 5701.0 2822.0 5701.0 2828.0 V 19129.0 Q 5701.0 19135.0 5695.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_move_to_account_dialog.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2790.0 H 5695.0 Q 5701.0 2790.0 5701.0 2796.0 V 19097.0 Q 5701.0 19103.0 5695.0 19103.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2790.0 H 5698.0 Q 5704.0 2790.0 5704.0 2796.0 V 19097.0 Q 5704.0 19103.0 5698.0 19103.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_suggestion_card.dart ▶ lib/helpers/currency_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3576.0 H 5698.0 Q 5704.0 3576.0 5704.0 3582.0 V 19897.0 Q 5704.0 19903.0 5698.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3576.0 H 5701.0 Q 5707.0 3576.0 5707.0 3582.0 V 19897.0 Q 5707.0 19903.0 5701.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/investments/investments_view.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3088.0 H 5701.0 Q 5707.0 3088.0 5707.0 3094.0 V 19417.0 Q 5707.0 19423.0 5701.0 19423.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3088.0 H 5704.0 Q 5710.0 3088.0 5710.0 3094.0 V 19417.0 Q 5710.0 19423.0 5704.0 19423.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/events/events_view.dart ▶ lib/helpers/date_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2790.0 H 5704.0 Q 5710.0 2790.0 5710.0 2796.0 V 19129.0 Q 5710.0 19135.0 5704.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2790.0 H 5707.0 Q 5713.0 2790.0 5713.0 2796.0 V 19129.0 Q 5713.0 19135.0 5707.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_suggestion_card.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3576.0 H 5707.0 Q 5713.0 3576.0 5713.0 3582.0 V 19929.0 Q 5713.0 19935.0 5707.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3576.0 H 5710.0 Q 5716.0 3576.0 5716.0 3582.0 V 19929.0 Q 5716.0 19935.0 5710.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/investments/investments_view.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1706.0 H 5710.0 Q 5716.0 1706.0 5716.0 1712.0 V 18063.0 Q 5716.0 18069.0 5710.0 18069.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1706.0 H 5713.0 Q 5719.0 1706.0 5719.0 1712.0 V 18063.0 Q 5719.0 18069.0 5713.0 18069.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/transfers/transfers_view.dart ▶ lib/data/models/field_model.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 570.0 H 5713.0 Q 5719.0 570.0 5719.0 576.0 V 16931.0 Q 5719.0 16937.0 5713.0 16937.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 570.0 H 5716.0 Q 5722.0 570.0 5722.0 576.0 V 16931.0 Q 5722.0 16937.0 5716.0 16937.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/screens/settings_screen.dart ▶ lib/widgets/pure/section_card_widget.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2758.0 H 5716.0 Q 5722.0 2758.0 5722.0 2764.0 V 19129.0 Q 5722.0 19135.0 5716.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2758.0 H 5719.0 Q 5725.0 2758.0 5725.0 2764.0 V 19129.0 Q 5725.0 19135.0 5719.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_suggestions_panel.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 570.0 H 5719.0 Q 5725.0 570.0 5725.0 576.0 V 16963.0 Q 5725.0 16969.0 5719.0 16969.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 570.0 H 5722.0 Q 5728.0 570.0 5728.0 576.0 V 16963.0 Q 5728.0 16969.0 5722.0 16969.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/screens/settings_screen.dart ▶ lib/widgets/pure/my_dropdown_widget.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2886.0 H 5722.0 Q 5728.0 2886.0 5728.0 2892.0 V 19289.0 Q 5728.0 19295.0 5722.0 19295.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2886.0 H 5725.0 Q 5731.0 2886.0 5731.0 2892.0 V 19289.0 Q 5731.0 19295.0 5725.0 19295.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/suggestions_badge_widget.dart ▶ lib/helpers/string_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 698.0 H 5725.0 Q 5731.0 698.0 5731.0 704.0 V 17123.0 Q 5731.0 17129.0 5725.0 17129.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 698.0 H 5728.0 Q 5734.0 698.0 5734.0 704.0 V 17123.0 Q 5734.0 17129.0 5728.0 17129.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/screens/splash_screen.dart ▶ lib/widgets/pure/gaps_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3454.0 H 5728.0 Q 5734.0 3454.0 5734.0 3460.0 V 19897.0 Q 5734.0 19903.0 5728.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3454.0 H 5731.0 Q 5737.0 3454.0 5737.0 3460.0 V 19897.0 Q 5737.0 19903.0 5731.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/policy/policy_view.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 634.0 H 5731.0 Q 5737.0 634.0 5737.0 640.0 V 17091.0 Q 5737.0 17097.0 5731.0 17097.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 634.0 H 5734.0 Q 5740.0 634.0 5740.0 640.0 V 17091.0 Q 5740.0 17097.0 5734.0 17097.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/screens/about_screen.dart ▶ lib/widgets/pure/my_button_widget.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3454.0 H 5734.0 Q 5740.0 3454.0 5740.0 3460.0 V 19929.0 Q 5740.0 19935.0 5734.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3454.0 H 5737.0 Q 5743.0 3454.0 5743.0 3460.0 V 19929.0 Q 5743.0 19935.0 5737.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/policy/policy_view.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1584.0 H 5737.0 Q 5743.0 1584.0 5743.0 1590.0 V 18063.0 Q 5743.0 18069.0 5737.0 18069.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1584.0 H 5740.0 Q 5746.0 1584.0 5746.0 1590.0 V 18063.0 Q 5746.0 18069.0 5740.0 18069.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/stocks/stocks_view.dart ▶ lib/data/models/field_model.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 602.0 H 5740.0 Q 5746.0 602.0 5746.0 608.0 V 17091.0 Q 5746.0 17097.0 5740.0 17097.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 602.0 H 5743.0 Q 5749.0 602.0 5749.0 608.0 V 17091.0 Q 5749.0 17097.0 5743.0 17097.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/screens/welcome_screen.dart ▶ lib/widgets/pure/my_button_widget.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2790.0 H 5743.0 Q 5749.0 2790.0 5749.0 2796.0 V 19289.0 Q 5749.0 19295.0 5743.0 19295.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2790.0 H 5746.0 Q 5752.0 2790.0 5752.0 2796.0 V 19289.0 Q 5752.0 19295.0 5746.0 19295.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_suggestion_card.dart ▶ lib/helpers/string_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 698.0 H 5746.0 Q 5752.0 698.0 5752.0 704.0 V 17219.0 Q 5752.0 17225.0 5746.0 17225.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 698.0 H 5749.0 Q 5755.0 698.0 5755.0 704.0 V 17219.0 Q 5755.0 17225.0 5749.0 17225.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/screens/splash_screen.dart ▶ lib/widgets/pure/working_indicator_widget.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 602.0 H 5749.0 Q 5755.0 602.0 5755.0 608.0 V 17123.0 Q 5755.0 17129.0 5749.0 17129.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 602.0 H 5752.0 Q 5758.0 602.0 5758.0 608.0 V 17123.0 Q 5758.0 17129.0 5752.0 17129.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/screens/welcome_screen.dart ▶ lib/widgets/pure/gaps_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 666.0 H 5752.0 Q 5758.0 666.0 5758.0 672.0 V 17219.0 Q 5758.0 17225.0 5752.0 17225.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 666.0 H 5755.0 Q 5761.0 666.0 5761.0 672.0 V 17219.0 Q 5761.0 17225.0 5755.0 17225.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/screens/platforms_screen.dart ▶ lib/widgets/pure/working_indicator_widget.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1828.0 H 5755.0 Q 5761.0 1828.0 5761.0 1834.0 V 18383.0 Q 5761.0 18389.0 5755.0 18389.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1828.0 H 5758.0 Q 5764.0 1828.0 5764.0 1834.0 V 18383.0 Q 5764.0 18389.0 5758.0 18389.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/accounts/accounts_view.dart ▶ lib/data/models/ranges_model.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3332.0 H 5758.0 Q 5764.0 3332.0 5764.0 3338.0 V 19897.0 Q 5764.0 19903.0 5758.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3332.0 H 5761.0 Q 5767.0 3332.0 5767.0 3338.0 V 19897.0 Q 5767.0 19903.0 5761.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/categories/categories_view.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3332.0 H 5761.0 Q 5767.0 3332.0 5767.0 3338.0 V 19929.0 Q 5767.0 19935.0 5761.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3332.0 H 5764.0 Q 5770.0 3332.0 5770.0 3338.0 V 19929.0 Q 5770.0 19935.0 5764.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/categories/categories_view.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2854.0 H 5764.0 Q 5770.0 2854.0 5770.0 2860.0 V 19481.0 Q 5770.0 19487.0 5764.0 19487.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2854.0 H 5767.0 Q 5773.0 2854.0 5773.0 2860.0 V 19481.0 Q 5773.0 19487.0 5767.0 19487.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_apply_category_dialog.dart ▶ lib/helpers/color_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2790.0 H 5767.0 Q 5773.0 2790.0 5773.0 2796.0 V 19417.0 Q 5773.0 19423.0 5767.0 19423.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2790.0 H 5770.0 Q 5776.0 2790.0 5776.0 2796.0 V 19417.0 Q 5776.0 19423.0 5770.0 19423.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_suggestion_card.dart ▶ lib/helpers/date_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1828.0 H 5770.0 Q 5776.0 1828.0 5776.0 1834.0 V 18479.0 Q 5776.0 18485.0 5770.0 18485.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1828.0 H 5773.0 Q 5779.0 1828.0 5779.0 1834.0 V 18479.0 Q 5779.0 18485.0 5773.0 18485.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/accounts/accounts_view.dart ▶ lib/data/models/stock_summary_model.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2822.0 H 5773.0 Q 5779.0 2822.0 5779.0 2828.0 V 19481.0 Q 5779.0 19487.0 5773.0 19487.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2822.0 H 5776.0 Q 5782.0 2822.0 5782.0 2828.0 V 19481.0 Q 5782.0 19487.0 5776.0 19487.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_move_to_account_dialog.dart ▶ lib/helpers/color_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 538.0 H 5776.0 Q 5782.0 538.0 5782.0 544.0 V 17219.0 Q 5782.0 17225.0 5776.0 17225.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1065.0 538.0 H 5779.0 Q 5785.0 538.0 5785.0 544.0 V 17219.0 Q 5785.0 17225.0 5779.0 17225.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/screens/home_screen.dart ▶ lib/widgets/pure/working_indicator_widget.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3210.0 H 5779.0 Q 5785.0 3210.0 5785.0 3216.0 V 19897.0 Q 5785.0 19903.0 5779.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3210.0 H 5782.0 Q 5788.0 3210.0 5788.0 3216.0 V 19897.0 Q 5788.0 19903.0 5782.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/aliases/aliases_view.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2790.0 H 5782.0 Q 5788.0 2790.0 5788.0 2796.0 V 19481.0 Q 5788.0 19487.0 5782.0 19487.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2790.0 H 5785.0 Q 5791.0 2790.0 5791.0 2796.0 V 19481.0 Q 5791.0 19487.0 5785.0 19487.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_suggestion_card.dart ▶ lib/helpers/color_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1340.0 H 5785.0 Q 5791.0 1340.0 5791.0 1346.0 V 18031.0 Q 5791.0 18037.0 5785.0 18037.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1340.0 H 5788.0 Q 5794.0 1340.0 5794.0 1346.0 V 18031.0 Q 5794.0 18037.0 5788.0 18037.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/payees/payees_view.dart ▶ lib/data/models/data_object_model.dart</title>
 </g>
 <g>
-  <path d="M 1089.0 364.0 H 5788.0 Q 5794.0 364.0 5794.0 370.0 V 17059.0 Q 5794.0 17065.0 5788.0 17065.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1089.0 364.0 H 5791.0 Q 5797.0 364.0 5797.0 370.0 V 17059.0 Q 5797.0 17065.0 5791.0 17065.0 H 885.0" class="edgeVertical"/>
   <title>lib/main.dart ▶ lib/widgets/pure/scale_down_widget.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2002.0 H 5791.0 Q 5797.0 2002.0 5797.0 2008.0 V 18703.0 Q 5797.0 18709.0 5791.0 18709.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1017.0 2002.0 H 5794.0 Q 5800.0 2002.0 5800.0 2008.0 V 18703.0 Q 5800.0 18709.0 5794.0 18709.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_view.dart ▶ lib/data/models/account_types_enum.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3210.0 H 5794.0 Q 5800.0 3210.0 5800.0 3216.0 V 19929.0 Q 5800.0 19935.0 5794.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3210.0 H 5797.0 Q 5803.0 3210.0 5803.0 3216.0 V 19929.0 Q 5803.0 19935.0 5797.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/aliases/aliases_view.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2758.0 H 5797.0 Q 5803.0 2758.0 5803.0 2764.0 V 19481.0 Q 5803.0 19487.0 5797.0 19487.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2758.0 H 5800.0 Q 5806.0 2758.0 5806.0 2764.0 V 19481.0 Q 5806.0 19487.0 5800.0 19487.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_suggestions_panel.dart ▶ lib/helpers/color_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1340.0 H 5800.0 Q 5806.0 1340.0 5806.0 1346.0 V 18063.0 Q 5806.0 18069.0 5800.0 18069.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1340.0 H 5803.0 Q 5809.0 1340.0 5809.0 1346.0 V 18063.0 Q 5809.0 18069.0 5803.0 18069.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/payees/payees_view.dart ▶ lib/data/models/field_model.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2348.0 H 5803.0 Q 5809.0 2348.0 5809.0 2354.0 V 19129.0 Q 5809.0 19135.0 5803.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2348.0 H 5806.0 Q 5812.0 2348.0 5812.0 2354.0 V 19129.0 Q 5812.0 19135.0 5806.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/tools/ai_write_tools_helper.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1584.0 H 5806.0 Q 5812.0 1584.0 5812.0 1590.0 V 18383.0 Q 5812.0 18389.0 5806.0 18389.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1584.0 H 5809.0 Q 5815.0 1584.0 5815.0 1590.0 V 18383.0 Q 5815.0 18389.0 5809.0 18389.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/stocks/stocks_view.dart ▶ lib/data/models/ranges_model.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3088.0 H 5809.0 Q 5815.0 3088.0 5815.0 3094.0 V 19897.0 Q 5815.0 19903.0 5809.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3088.0 H 5812.0 Q 5818.0 3088.0 5818.0 3094.0 V 19897.0 Q 5818.0 19903.0 5812.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/events/events_view.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1218.0 H 5812.0 Q 5818.0 1218.0 5818.0 1224.0 V 18031.0 Q 5818.0 18037.0 5812.0 18037.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1218.0 H 5815.0 Q 5821.0 1218.0 5821.0 1224.0 V 18031.0 Q 5821.0 18037.0 5815.0 18037.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/rentals/rentals_view.dart ▶ lib/data/models/data_object_model.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 3088.0 H 5815.0 Q 5821.0 3088.0 5821.0 3094.0 V 19929.0 Q 5821.0 19935.0 5815.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 3088.0 H 5818.0 Q 5824.0 3088.0 5824.0 3094.0 V 19929.0 Q 5824.0 19935.0 5818.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/events/events_view.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1828.0 H 5818.0 Q 5824.0 1828.0 5824.0 1834.0 V 18671.0 Q 5824.0 18677.0 5818.0 18677.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1828.0 H 5821.0 Q 5827.0 1828.0 5827.0 1834.0 V 18671.0 Q 5827.0 18677.0 5821.0 18677.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/accounts/accounts_view.dart ▶ lib/data/models/pair_xyz_model.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1218.0 H 5821.0 Q 5827.0 1218.0 5827.0 1224.0 V 18063.0 Q 5827.0 18069.0 5821.0 18069.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1218.0 H 5824.0 Q 5830.0 1218.0 5830.0 1224.0 V 18063.0 Q 5830.0 18069.0 5824.0 18069.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/rentals/rentals_view.dart ▶ lib/data/models/field_model.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1828.0 H 5824.0 Q 5830.0 1828.0 5830.0 1834.0 V 18703.0 Q 5830.0 18709.0 5824.0 18709.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1828.0 H 5827.0 Q 5833.0 1828.0 5833.0 1834.0 V 18703.0 Q 5833.0 18709.0 5827.0 18709.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/accounts/accounts_view.dart ▶ lib/data/models/account_types_enum.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2508.0 H 5827.0 Q 5833.0 2508.0 5833.0 2514.0 V 19417.0 Q 5833.0 19423.0 5827.0 19423.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2508.0 H 5830.0 Q 5836.0 2508.0 5836.0 2514.0 V 19417.0 Q 5836.0 19423.0 5830.0 19423.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/tools/ai_tool_prompt_helper.dart ▶ lib/helpers/date_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1462.0 H 5830.0 Q 5836.0 1462.0 5836.0 1468.0 V 18383.0 Q 5836.0 18389.0 5830.0 18389.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1462.0 H 5833.0 Q 5839.0 1462.0 5839.0 1468.0 V 18383.0 Q 5839.0 18389.0 5833.0 18389.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/cashflow/cashflow_view.dart ▶ lib/data/models/ranges_model.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2194.0 H 5833.0 Q 5839.0 2194.0 5839.0 2200.0 V 19129.0 Q 5839.0 19135.0 5833.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2194.0 H 5836.0 Q 5842.0 2194.0 5842.0 2200.0 V 19129.0 Q 5842.0 19135.0 5836.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_change_confirm_dialog.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2508.0 H 5836.0 Q 5842.0 2508.0 5842.0 2514.0 V 19449.0 Q 5842.0 19455.0 5836.0 19455.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2508.0 H 5839.0 Q 5845.0 2508.0 5845.0 2514.0 V 19449.0 Q 5845.0 19455.0 5839.0 19455.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/tools/ai_tool_prompt_helper.dart ▶ lib/helpers/shared_strings_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2476.0 H 5839.0 Q 5845.0 2476.0 5845.0 2482.0 V 19417.0 Q 5845.0 19423.0 5839.0 19423.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2476.0 H 5842.0 Q 5848.0 2476.0 5848.0 2482.0 V 19417.0 Q 5848.0 19423.0 5842.0 19423.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/tools/ai_transaction_query_model.dart ▶ lib/helpers/date_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2162.0 H 5842.0 Q 5848.0 2162.0 5848.0 2168.0 V 19129.0 Q 5848.0 19135.0 5842.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2162.0 H 5845.0 Q 5851.0 2162.0 5851.0 2168.0 V 19129.0 Q 5851.0 19135.0 5845.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_chat_actions_widget.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2444.0 H 5845.0 Q 5851.0 2444.0 5851.0 2450.0 V 19417.0 Q 5851.0 19423.0 5845.0 19423.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2444.0 H 5848.0 Q 5854.0 2444.0 5854.0 2450.0 V 19417.0 Q 5854.0 19423.0 5848.0 19423.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/tools/ai_related_transactions_tool_helper.dart ▶ lib/helpers/date_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2130.0 H 5848.0 Q 5854.0 2130.0 5854.0 2136.0 V 19129.0 Q 5854.0 19135.0 5848.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2130.0 H 5851.0 Q 5857.0 2130.0 5857.0 2136.0 V 19129.0 Q 5857.0 19135.0 5851.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_instructions_widget.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2412.0 H 5851.0 Q 5857.0 2412.0 5857.0 2418.0 V 19417.0 Q 5857.0 19423.0 5851.0 19423.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2412.0 H 5854.0 Q 5860.0 2412.0 5860.0 2418.0 V 19417.0 Q 5860.0 19423.0 5854.0 19423.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/tools/ai_data_tools_helper.dart ▶ lib/helpers/date_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2918.0 H 5854.0 Q 5860.0 2918.0 5860.0 2924.0 V 19929.0 Q 5860.0 19935.0 5854.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2918.0 H 5857.0 Q 5863.0 2918.0 5863.0 2924.0 V 19929.0 Q 5863.0 19935.0 5857.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_advisor_service.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1584.0 H 5857.0 Q 5863.0 1584.0 5863.0 1590.0 V 18607.0 Q 5863.0 18613.0 5857.0 18613.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1584.0 H 5860.0 Q 5866.0 1584.0 5866.0 1590.0 V 18607.0 Q 5866.0 18613.0 5860.0 18613.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/stocks/stocks_view.dart ▶ lib/data/models/dividend_model.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2098.0 H 5860.0 Q 5866.0 2098.0 5866.0 2104.0 V 19129.0 Q 5866.0 19135.0 5860.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2098.0 H 5863.0 Q 5869.0 2098.0 5869.0 2104.0 V 19129.0 Q 5869.0 19135.0 5863.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_chat_message_footer_widget.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2380.0 H 5863.0 Q 5869.0 2380.0 5869.0 2386.0 V 19417.0 Q 5869.0 19423.0 5863.0 19423.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2380.0 H 5866.0 Q 5872.0 2380.0 5872.0 2386.0 V 19417.0 Q 5872.0 19423.0 5866.0 19423.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/tools/ai_ui_hook_tools_helper.dart ▶ lib/helpers/date_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2854.0 H 5866.0 Q 5872.0 2854.0 5872.0 2860.0 V 19897.0 Q 5872.0 19903.0 5866.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2854.0 H 5869.0 Q 5875.0 2854.0 5875.0 2860.0 V 19897.0 Q 5875.0 19903.0 5869.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_apply_category_dialog.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2066.0 H 5869.0 Q 5875.0 2066.0 5875.0 2072.0 V 19129.0 Q 5875.0 19135.0 5869.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2066.0 H 5872.0 Q 5878.0 2066.0 5878.0 2072.0 V 19129.0 Q 5878.0 19135.0 5872.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_header_widget.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2380.0 H 5872.0 Q 5878.0 2380.0 5878.0 2386.0 V 19449.0 Q 5878.0 19455.0 5872.0 19455.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2380.0 H 5875.0 Q 5881.0 2380.0 5881.0 2386.0 V 19449.0 Q 5881.0 19455.0 5875.0 19455.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/tools/ai_ui_hook_tools_helper.dart ▶ lib/helpers/shared_strings_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2348.0 H 5875.0 Q 5881.0 2348.0 5881.0 2354.0 V 19417.0 Q 5881.0 19423.0 5875.0 19423.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2348.0 H 5878.0 Q 5884.0 2348.0 5884.0 2354.0 V 19417.0 Q 5884.0 19423.0 5878.0 19423.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/tools/ai_write_tools_helper.dart ▶ lib/helpers/date_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2822.0 H 5878.0 Q 5884.0 2822.0 5884.0 2828.0 V 19897.0 Q 5884.0 19903.0 5878.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2822.0 H 5881.0 Q 5887.0 2822.0 5887.0 2828.0 V 19897.0 Q 5887.0 19903.0 5881.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_move_to_account_dialog.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2034.0 H 5881.0 Q 5887.0 2034.0 5887.0 2040.0 V 19129.0 Q 5887.0 19135.0 5881.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2034.0 H 5884.0 Q 5890.0 2034.0 5890.0 2040.0 V 19129.0 Q 5890.0 19135.0 5884.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_chat_message_widget.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2822.0 H 5884.0 Q 5890.0 2822.0 5890.0 2828.0 V 19929.0 Q 5890.0 19935.0 5884.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2822.0 H 5887.0 Q 5893.0 2822.0 5893.0 2828.0 V 19929.0 Q 5893.0 19935.0 5887.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_move_to_account_dialog.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2790.0 H 5887.0 Q 5893.0 2790.0 5893.0 2796.0 V 19897.0 Q 5893.0 19903.0 5887.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2790.0 H 5890.0 Q 5896.0 2790.0 5896.0 2796.0 V 19897.0 Q 5896.0 19903.0 5890.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_suggestion_card.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2002.0 H 5890.0 Q 5896.0 2002.0 5896.0 2008.0 V 19129.0 Q 5896.0 19135.0 5890.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2002.0 H 5893.0 Q 5899.0 2002.0 5899.0 2008.0 V 19129.0 Q 5899.0 19135.0 5893.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_view.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2790.0 H 5893.0 Q 5899.0 2790.0 5899.0 2796.0 V 19929.0 Q 5899.0 19935.0 5893.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2790.0 H 5896.0 Q 5902.0 2790.0 5902.0 2796.0 V 19929.0 Q 5902.0 19935.0 5896.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_suggestion_card.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2758.0 H 5896.0 Q 5902.0 2758.0 5902.0 2764.0 V 19897.0 Q 5902.0 19903.0 5896.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2758.0 H 5899.0 Q 5905.0 2758.0 5905.0 2764.0 V 19897.0 Q 5905.0 19903.0 5899.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_suggestions_panel.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2758.0 H 5899.0 Q 5905.0 2758.0 5905.0 2764.0 V 19929.0 Q 5905.0 19935.0 5899.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2758.0 H 5902.0 Q 5908.0 2758.0 5908.0 2764.0 V 19929.0 Q 5908.0 19935.0 5902.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/suggestions/bookkeeping_suggestions_panel.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2066.0 H 5902.0 Q 5908.0 2066.0 5908.0 2072.0 V 19289.0 Q 5908.0 19295.0 5902.0 19295.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2066.0 H 5905.0 Q 5911.0 2066.0 5911.0 2072.0 V 19289.0 Q 5911.0 19295.0 5905.0 19295.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_header_widget.dart ▶ lib/helpers/string_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2002.0 H 5905.0 Q 5911.0 2002.0 5911.0 2008.0 V 19225.0 Q 5911.0 19231.0 5905.0 19231.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2002.0 H 5908.0 Q 5914.0 2002.0 5914.0 2008.0 V 19225.0 Q 5914.0 19231.0 5908.0 19231.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_view.dart ▶ lib/helpers/app_logger_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1828.0 H 5908.0 Q 5914.0 1828.0 5914.0 1834.0 V 19065.0 Q 5914.0 19071.0 5908.0 19071.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1828.0 H 5911.0 Q 5917.0 1828.0 5917.0 1834.0 V 19065.0 Q 5917.0 19071.0 5911.0 19071.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/accounts/accounts_view.dart ▶ lib/helpers/amount_model.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1828.0 H 5911.0 Q 5917.0 1828.0 5917.0 1834.0 V 19097.0 Q 5917.0 19103.0 5911.0 19103.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1828.0 H 5914.0 Q 5920.0 1828.0 5920.0 1834.0 V 19097.0 Q 5920.0 19103.0 5914.0 19103.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/accounts/accounts_view.dart ▶ lib/helpers/currency_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1828.0 H 5914.0 Q 5920.0 1828.0 5920.0 1834.0 V 19129.0 Q 5920.0 19135.0 5914.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1828.0 H 5917.0 Q 5923.0 1828.0 5923.0 1834.0 V 19129.0 Q 5923.0 19135.0 5917.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/accounts/accounts_view.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2098.0 H 5917.0 Q 5923.0 2098.0 5923.0 2104.0 V 19417.0 Q 5923.0 19423.0 5917.0 19423.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2098.0 H 5920.0 Q 5926.0 2098.0 5926.0 2104.0 V 19417.0 Q 5926.0 19423.0 5920.0 19423.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_chat_message_footer_widget.dart ▶ lib/helpers/date_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1340.0 H 5920.0 Q 5926.0 1340.0 5926.0 1346.0 V 18671.0 Q 5926.0 18677.0 5920.0 18677.0 H 885.0" class="edgeVertical"/>
+  <path d="M 1041.0 1340.0 H 5923.0 Q 5929.0 1340.0 5929.0 1346.0 V 18671.0 Q 5929.0 18677.0 5923.0 18677.0 H 885.0" class="edgeVertical"/>
   <title>lib/views/home/payees/payees_view.dart ▶ lib/data/models/pair_xyz_model.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2098.0 H 5923.0 Q 5929.0 2098.0 5929.0 2104.0 V 19481.0 Q 5929.0 19487.0 5923.0 19487.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2098.0 H 5926.0 Q 5932.0 2098.0 5932.0 2104.0 V 19481.0 Q 5932.0 19487.0 5926.0 19487.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_chat_message_footer_widget.dart ▶ lib/helpers/color_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2034.0 H 5926.0 Q 5932.0 2034.0 5932.0 2040.0 V 19417.0 Q 5932.0 19423.0 5926.0 19423.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2034.0 H 5929.0 Q 5935.0 2034.0 5935.0 2040.0 V 19417.0 Q 5935.0 19423.0 5929.0 19423.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_chat_message_widget.dart ▶ lib/helpers/date_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1706.0 H 5929.0 Q 5935.0 1706.0 5935.0 1712.0 V 19129.0 Q 5935.0 19135.0 5929.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1706.0 H 5932.0 Q 5938.0 1706.0 5938.0 1712.0 V 19129.0 Q 5938.0 19135.0 5932.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/transfers/transfers_view.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2034.0 H 5932.0 Q 5938.0 2034.0 5938.0 2040.0 V 19481.0 Q 5938.0 19487.0 5932.0 19487.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2034.0 H 5935.0 Q 5941.0 2034.0 5941.0 2040.0 V 19481.0 Q 5941.0 19487.0 5935.0 19487.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_chat_message_widget.dart ▶ lib/helpers/color_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2002.0 H 5935.0 Q 5941.0 2002.0 5941.0 2008.0 V 19449.0 Q 5941.0 19455.0 5935.0 19455.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2002.0 H 5938.0 Q 5944.0 2002.0 5944.0 2008.0 V 19449.0 Q 5944.0 19455.0 5938.0 19455.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_view.dart ▶ lib/helpers/shared_strings_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2002.0 H 5938.0 Q 5944.0 2002.0 5944.0 2008.0 V 19481.0 Q 5944.0 19487.0 5938.0 19487.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2002.0 H 5941.0 Q 5947.0 2002.0 5947.0 2008.0 V 19481.0 Q 5947.0 19487.0 5941.0 19487.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_view.dart ▶ lib/helpers/color_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1584.0 H 5941.0 Q 5947.0 1584.0 5947.0 1590.0 V 19097.0 Q 5947.0 19103.0 5941.0 19103.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1584.0 H 5944.0 Q 5950.0 1584.0 5950.0 1590.0 V 19097.0 Q 5950.0 19103.0 5944.0 19103.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/stocks/stocks_view.dart ▶ lib/helpers/currency_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1584.0 H 5944.0 Q 5950.0 1584.0 5950.0 1590.0 V 19129.0 Q 5950.0 19135.0 5944.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1584.0 H 5947.0 Q 5953.0 1584.0 5953.0 1590.0 V 19129.0 Q 5953.0 19135.0 5947.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/stocks/stocks_view.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2380.0 H 5947.0 Q 5953.0 2380.0 5953.0 2386.0 V 19929.0 Q 5953.0 19935.0 5947.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2380.0 H 5950.0 Q 5956.0 2380.0 5956.0 2386.0 V 19929.0 Q 5956.0 19935.0 5950.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/tools/ai_ui_hook_tools_helper.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2348.0 H 5950.0 Q 5956.0 2348.0 5956.0 2354.0 V 19897.0 Q 5956.0 19903.0 5950.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2348.0 H 5953.0 Q 5959.0 2348.0 5959.0 2354.0 V 19897.0 Q 5959.0 19903.0 5953.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/tools/ai_write_tools_helper.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2002.0 H 5953.0 Q 5959.0 2002.0 5959.0 2008.0 V 19577.0 Q 5959.0 19583.0 5953.0 19583.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2002.0 H 5956.0 Q 5962.0 2002.0 5962.0 2008.0 V 19577.0 Q 5962.0 19583.0 5956.0 19583.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_view.dart ▶ lib/helpers/scroll_end_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1462.0 H 5956.0 Q 5962.0 1462.0 5962.0 1468.0 V 19129.0 Q 5962.0 19135.0 5956.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1462.0 H 5959.0 Q 5965.0 1462.0 5965.0 1468.0 V 19129.0 Q 5965.0 19135.0 5959.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/cashflow/cashflow_view.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2194.0 H 5959.0 Q 5965.0 2194.0 5965.0 2200.0 V 19897.0 Q 5965.0 19903.0 5959.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2194.0 H 5962.0 Q 5968.0 2194.0 5968.0 2200.0 V 19897.0 Q 5968.0 19903.0 5962.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_change_confirm_dialog.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1706.0 H 5962.0 Q 5968.0 1706.0 5968.0 1712.0 V 19417.0 Q 5968.0 19423.0 5962.0 19423.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1706.0 H 5965.0 Q 5971.0 1706.0 5971.0 1712.0 V 19417.0 Q 5971.0 19423.0 5965.0 19423.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/transfers/transfers_view.dart ▶ lib/helpers/date_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2162.0 H 5965.0 Q 5971.0 2162.0 5971.0 2168.0 V 19897.0 Q 5971.0 19903.0 5965.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2162.0 H 5968.0 Q 5974.0 2162.0 5974.0 2168.0 V 19897.0 Q 5974.0 19903.0 5968.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_chat_actions_widget.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2162.0 H 5968.0 Q 5974.0 2162.0 5974.0 2168.0 V 19929.0 Q 5974.0 19935.0 5968.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2162.0 H 5971.0 Q 5977.0 2162.0 5977.0 2168.0 V 19929.0 Q 5977.0 19935.0 5971.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_chat_actions_widget.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2130.0 H 5971.0 Q 5977.0 2130.0 5977.0 2136.0 V 19897.0 Q 5977.0 19903.0 5971.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2130.0 H 5974.0 Q 5980.0 2130.0 5980.0 2136.0 V 19897.0 Q 5980.0 19903.0 5974.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_instructions_widget.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1706.0 H 5974.0 Q 5980.0 1706.0 5980.0 1712.0 V 19481.0 Q 5980.0 19487.0 5974.0 19487.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1706.0 H 5977.0 Q 5983.0 1706.0 5983.0 1712.0 V 19481.0 Q 5983.0 19487.0 5977.0 19487.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/transfers/transfers_view.dart ▶ lib/helpers/color_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1340.0 H 5977.0 Q 5983.0 1340.0 5983.0 1346.0 V 19129.0 Q 5983.0 19135.0 5977.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1340.0 H 5980.0 Q 5986.0 1340.0 5986.0 1346.0 V 19129.0 Q 5986.0 19135.0 5980.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/payees/payees_view.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2098.0 H 5980.0 Q 5986.0 2098.0 5986.0 2104.0 V 19897.0 Q 5986.0 19903.0 5980.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2098.0 H 5983.0 Q 5989.0 2098.0 5989.0 2104.0 V 19897.0 Q 5989.0 19903.0 5983.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_chat_message_footer_widget.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2130.0 H 5983.0 Q 5989.0 2130.0 5989.0 2136.0 V 19929.0 Q 5989.0 19935.0 5983.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2130.0 H 5986.0 Q 5992.0 2130.0 5992.0 2136.0 V 19929.0 Q 5992.0 19935.0 5986.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_instructions_widget.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2098.0 H 5986.0 Q 5992.0 2098.0 5992.0 2104.0 V 19929.0 Q 5992.0 19935.0 5986.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2098.0 H 5989.0 Q 5995.0 2098.0 5995.0 2104.0 V 19929.0 Q 5995.0 19935.0 5989.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_chat_message_footer_widget.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2066.0 H 5989.0 Q 5995.0 2066.0 5995.0 2072.0 V 19897.0 Q 5995.0 19903.0 5989.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2066.0 H 5992.0 Q 5998.0 2066.0 5998.0 2072.0 V 19897.0 Q 5998.0 19903.0 5992.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_header_widget.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2034.0 H 5992.0 Q 5998.0 2034.0 5998.0 2040.0 V 19897.0 Q 5998.0 19903.0 5992.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2034.0 H 5995.0 Q 6001.0 2034.0 6001.0 2040.0 V 19897.0 Q 6001.0 19903.0 5995.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_chat_message_widget.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2066.0 H 5995.0 Q 6001.0 2066.0 6001.0 2072.0 V 19929.0 Q 6001.0 19935.0 5995.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2066.0 H 5998.0 Q 6004.0 2066.0 6004.0 2072.0 V 19929.0 Q 6004.0 19935.0 5998.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_header_widget.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2002.0 H 5998.0 Q 6004.0 2002.0 6004.0 2008.0 V 19865.0 Q 6004.0 19871.0 5998.0 19871.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2002.0 H 6001.0 Q 6007.0 2002.0 6007.0 2008.0 V 19865.0 Q 6007.0 19871.0 6001.0 19871.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_view.dart ▶ lib/helpers/misc_helpers.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1584.0 H 6001.0 Q 6007.0 1584.0 6007.0 1590.0 V 19449.0 Q 6007.0 19455.0 6001.0 19455.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1584.0 H 6004.0 Q 6010.0 1584.0 6010.0 1590.0 V 19449.0 Q 6010.0 19455.0 6004.0 19455.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/stocks/stocks_view.dart ▶ lib/helpers/shared_strings_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2034.0 H 6004.0 Q 6010.0 2034.0 6010.0 2040.0 V 19929.0 Q 6010.0 19935.0 6004.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2034.0 H 6007.0 Q 6013.0 2034.0 6013.0 2040.0 V 19929.0 Q 6013.0 19935.0 6007.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_chat_message_widget.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2002.0 H 6007.0 Q 6013.0 2002.0 6013.0 2008.0 V 19897.0 Q 6013.0 19903.0 6007.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2002.0 H 6010.0 Q 6016.0 2002.0 6016.0 2008.0 V 19897.0 Q 6016.0 19903.0 6010.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_view.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1584.0 H 6010.0 Q 6016.0 1584.0 6016.0 1590.0 V 19481.0 Q 6016.0 19487.0 6010.0 19487.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1584.0 H 6013.0 Q 6019.0 1584.0 6019.0 1590.0 V 19481.0 Q 6019.0 19487.0 6013.0 19487.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/stocks/stocks_view.dart ▶ lib/helpers/color_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1218.0 H 6013.0 Q 6019.0 1218.0 6019.0 1224.0 V 19129.0 Q 6019.0 19135.0 6013.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1218.0 H 6016.0 Q 6022.0 1218.0 6022.0 1224.0 V 19129.0 Q 6022.0 19135.0 6016.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/rentals/rentals_view.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1017.0 2002.0 H 6016.0 Q 6022.0 2002.0 6022.0 2008.0 V 19929.0 Q 6022.0 19935.0 6016.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1017.0 2002.0 H 6019.0 Q 6025.0 2002.0 6025.0 2008.0 V 19929.0 Q 6025.0 19935.0 6019.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/ai/ai_view.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1462.0 H 6019.0 Q 6025.0 1462.0 6025.0 1468.0 V 19481.0 Q 6025.0 19487.0 6019.0 19487.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1462.0 H 6022.0 Q 6028.0 1462.0 6028.0 1468.0 V 19481.0 Q 6028.0 19487.0 6022.0 19487.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/cashflow/cashflow_view.dart ▶ lib/helpers/color_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1828.0 H 6022.0 Q 6028.0 1828.0 6028.0 1834.0 V 19897.0 Q 6028.0 19903.0 6022.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1828.0 H 6025.0 Q 6031.0 1828.0 6031.0 1834.0 V 19897.0 Q 6031.0 19903.0 6025.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/accounts/accounts_view.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1828.0 H 6025.0 Q 6031.0 1828.0 6031.0 1834.0 V 19929.0 Q 6031.0 19935.0 6025.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1828.0 H 6028.0 Q 6034.0 1828.0 6034.0 1834.0 V 19929.0 Q 6034.0 19935.0 6028.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/accounts/accounts_view.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1706.0 H 6028.0 Q 6034.0 1706.0 6034.0 1712.0 V 19865.0 Q 6034.0 19871.0 6028.0 19871.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1706.0 H 6031.0 Q 6037.0 1706.0 6037.0 1712.0 V 19865.0 Q 6037.0 19871.0 6031.0 19871.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/transfers/transfers_view.dart ▶ lib/helpers/misc_helpers.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 852.0 H 6031.0 Q 6037.0 852.0 6037.0 858.0 V 19033.0 Q 6037.0 19039.0 6031.0 19039.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 852.0 H 6034.0 Q 6040.0 852.0 6040.0 858.0 V 19033.0 Q 6040.0 19039.0 6034.0 19039.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_bar_widget.dart ▶ lib/helpers/window_manager_service.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 948.0 H 6034.0 Q 6040.0 948.0 6040.0 954.0 V 19129.0 Q 6040.0 19135.0 6034.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 948.0 H 6037.0 Q 6043.0 948.0 6043.0 954.0 V 19129.0 Q 6043.0 19135.0 6037.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_menu_bar_widget.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 884.0 H 6037.0 Q 6043.0 884.0 6043.0 890.0 V 19065.0 Q 6043.0 19071.0 6037.0 19071.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 884.0 H 6040.0 Q 6046.0 884.0 6046.0 890.0 V 19065.0 Q 6046.0 19071.0 6040.0 19071.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_title_widget.dart ▶ lib/helpers/amount_model.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1706.0 H 6040.0 Q 6046.0 1706.0 6046.0 1712.0 V 19897.0 Q 6046.0 19903.0 6040.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1706.0 H 6043.0 Q 6049.0 1706.0 6049.0 1712.0 V 19897.0 Q 6049.0 19903.0 6043.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/transfers/transfers_view.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 916.0 H 6043.0 Q 6049.0 916.0 6049.0 922.0 V 19129.0 Q 6049.0 19135.0 6043.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 916.0 H 6046.0 Q 6052.0 916.0 6052.0 922.0 V 19129.0 Q 6052.0 19135.0 6046.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/navigation_bar_widget.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1706.0 H 6046.0 Q 6052.0 1706.0 6052.0 1712.0 V 19929.0 Q 6052.0 19935.0 6046.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1706.0 H 6049.0 Q 6055.0 1706.0 6055.0 1712.0 V 19929.0 Q 6055.0 19935.0 6049.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/transfers/transfers_view.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 980.0 H 6049.0 Q 6055.0 980.0 6055.0 986.0 V 19225.0 Q 6055.0 19231.0 6049.0 19231.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 980.0 H 6052.0 Q 6058.0 980.0 6058.0 986.0 V 19225.0 Q 6058.0 19231.0 6052.0 19231.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_commands_helper.dart ▶ lib/helpers/app_logger_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 852.0 H 6052.0 Q 6058.0 852.0 6058.0 858.0 V 19129.0 Q 6058.0 19135.0 6052.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 852.0 H 6055.0 Q 6061.0 852.0 6061.0 858.0 V 19129.0 Q 6061.0 19135.0 6055.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_bar_widget.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1584.0 H 6055.0 Q 6061.0 1584.0 6061.0 1590.0 V 19865.0 Q 6061.0 19871.0 6055.0 19871.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1584.0 H 6058.0 Q 6064.0 1584.0 6064.0 1590.0 V 19865.0 Q 6064.0 19871.0 6058.0 19871.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/stocks/stocks_view.dart ▶ lib/helpers/misc_helpers.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1584.0 H 6058.0 Q 6064.0 1584.0 6064.0 1590.0 V 19897.0 Q 6064.0 19903.0 6058.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1584.0 H 6061.0 Q 6067.0 1584.0 6067.0 1590.0 V 19897.0 Q 6067.0 19903.0 6061.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/stocks/stocks_view.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 666.0 H 6061.0 Q 6067.0 666.0 6067.0 672.0 V 19001.0 Q 6067.0 19007.0 6061.0 19007.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 666.0 H 6064.0 Q 6070.0 666.0 6070.0 672.0 V 19001.0 Q 6070.0 19007.0 6064.0 19007.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/platforms_screen.dart ▶ lib/helpers/github_artifacts_service.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1584.0 H 6064.0 Q 6070.0 1584.0 6070.0 1590.0 V 19929.0 Q 6070.0 19935.0 6064.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1584.0 H 6067.0 Q 6073.0 1584.0 6073.0 1590.0 V 19929.0 Q 6073.0 19935.0 6067.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/stocks/stocks_view.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1340.0 H 6067.0 Q 6073.0 1340.0 6073.0 1346.0 V 19737.0 Q 6073.0 19743.0 6067.0 19743.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1340.0 H 6070.0 Q 6076.0 1340.0 6076.0 1346.0 V 19737.0 Q 6076.0 19743.0 6070.0 19743.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/payees/payees_view.dart ▶ lib/helpers/shared_strings_domain.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 730.0 H 6070.0 Q 6076.0 730.0 6076.0 736.0 V 19129.0 Q 6076.0 19135.0 6070.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 730.0 H 6073.0 Q 6079.0 730.0 6079.0 736.0 V 19129.0 Q 6079.0 19135.0 6073.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/policy_screen.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1462.0 H 6073.0 Q 6079.0 1462.0 6079.0 1468.0 V 19865.0 Q 6079.0 19871.0 6073.0 19871.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1462.0 H 6076.0 Q 6082.0 1462.0 6082.0 1468.0 V 19865.0 Q 6082.0 19871.0 6076.0 19871.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/cashflow/cashflow_view.dart ▶ lib/helpers/misc_helpers.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 698.0 H 6076.0 Q 6082.0 698.0 6082.0 704.0 V 19129.0 Q 6082.0 19135.0 6076.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 698.0 H 6079.0 Q 6085.0 698.0 6085.0 704.0 V 19129.0 Q 6085.0 19135.0 6079.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/splash_screen.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1462.0 H 6079.0 Q 6085.0 1462.0 6085.0 1468.0 V 19897.0 Q 6085.0 19903.0 6079.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1462.0 H 6082.0 Q 6088.0 1462.0 6088.0 1468.0 V 19897.0 Q 6088.0 19903.0 6082.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/cashflow/cashflow_view.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 666.0 H 6082.0 Q 6088.0 666.0 6088.0 672.0 V 19129.0 Q 6088.0 19135.0 6082.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 666.0 H 6085.0 Q 6091.0 666.0 6091.0 672.0 V 19129.0 Q 6091.0 19135.0 6085.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/platforms_screen.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1462.0 H 6085.0 Q 6091.0 1462.0 6091.0 1468.0 V 19929.0 Q 6091.0 19935.0 6085.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1462.0 H 6088.0 Q 6094.0 1462.0 6094.0 1468.0 V 19929.0 Q 6094.0 19935.0 6088.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/cashflow/cashflow_view.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 980.0 H 6088.0 Q 6094.0 980.0 6094.0 986.0 V 19449.0 Q 6094.0 19455.0 6088.0 19455.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 980.0 H 6091.0 Q 6097.0 980.0 6097.0 986.0 V 19449.0 Q 6097.0 19455.0 6091.0 19455.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_commands_helper.dart ▶ lib/helpers/shared_strings_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 1012.0 H 6091.0 Q 6097.0 1012.0 6097.0 1018.0 V 19481.0 Q 6097.0 19487.0 6091.0 19487.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 1012.0 H 6094.0 Q 6100.0 1012.0 6100.0 1018.0 V 19481.0 Q 6100.0 19487.0 6094.0 19487.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_sidebar_widget.dart ▶ lib/helpers/color_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 634.0 H 6094.0 Q 6100.0 634.0 6100.0 640.0 V 19129.0 Q 6100.0 19135.0 6094.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 634.0 H 6097.0 Q 6103.0 634.0 6103.0 640.0 V 19129.0 Q 6103.0 19135.0 6097.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/about_screen.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 602.0 H 6097.0 Q 6103.0 602.0 6103.0 608.0 V 19129.0 Q 6103.0 19135.0 6097.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 602.0 H 6100.0 Q 6106.0 602.0 6106.0 608.0 V 19129.0 Q 6106.0 19135.0 6100.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/welcome_screen.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1340.0 H 6100.0 Q 6106.0 1340.0 6106.0 1346.0 V 19897.0 Q 6106.0 19903.0 6100.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1340.0 H 6103.0 Q 6109.0 1340.0 6109.0 1346.0 V 19897.0 Q 6109.0 19903.0 6103.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/payees/payees_view.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 570.0 H 6103.0 Q 6109.0 570.0 6109.0 576.0 V 19129.0 Q 6109.0 19135.0 6103.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 570.0 H 6106.0 Q 6112.0 570.0 6112.0 576.0 V 19129.0 Q 6112.0 19135.0 6106.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/settings_screen.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 916.0 H 6106.0 Q 6112.0 916.0 6112.0 922.0 V 19481.0 Q 6112.0 19487.0 6106.0 19487.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 916.0 H 6109.0 Q 6115.0 916.0 6115.0 922.0 V 19481.0 Q 6115.0 19487.0 6109.0 19487.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/navigation_bar_widget.dart ▶ lib/helpers/color_helper.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1340.0 H 6109.0 Q 6115.0 1340.0 6115.0 1346.0 V 19929.0 Q 6115.0 19935.0 6109.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1340.0 H 6112.0 Q 6118.0 1340.0 6118.0 1346.0 V 19929.0 Q 6118.0 19935.0 6112.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/payees/payees_view.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 884.0 H 6112.0 Q 6118.0 884.0 6118.0 890.0 V 19481.0 Q 6118.0 19487.0 6112.0 19487.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 884.0 H 6115.0 Q 6121.0 884.0 6121.0 890.0 V 19481.0 Q 6121.0 19487.0 6115.0 19487.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_title_widget.dart ▶ lib/helpers/color_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 852.0 H 6115.0 Q 6121.0 852.0 6121.0 858.0 V 19481.0 Q 6121.0 19487.0 6115.0 19487.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 852.0 H 6118.0 Q 6124.0 852.0 6124.0 858.0 V 19481.0 Q 6124.0 19487.0 6118.0 19487.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_bar_widget.dart ▶ lib/helpers/color_helper.dart</title>
 </g>
 <g>
-  <path d="M 1089.0 364.0 H 6118.0 Q 6124.0 364.0 6124.0 370.0 V 19033.0 Q 6124.0 19039.0 6118.0 19039.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1089.0 364.0 H 6121.0 Q 6127.0 364.0 6127.0 370.0 V 19033.0 Q 6127.0 19039.0 6121.0 19039.0 H 1085.0" class="edgeVertical"/>
   <title>lib/main.dart ▶ lib/helpers/window_manager_service.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1218.0 H 6121.0 Q 6127.0 1218.0 6127.0 1224.0 V 19897.0 Q 6127.0 19903.0 6121.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1218.0 H 6124.0 Q 6130.0 1218.0 6130.0 1224.0 V 19897.0 Q 6130.0 19903.0 6124.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/rentals/rentals_view.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1041.0 1218.0 H 6124.0 Q 6130.0 1218.0 6130.0 1224.0 V 19929.0 Q 6130.0 19935.0 6124.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1041.0 1218.0 H 6127.0 Q 6133.0 1218.0 6133.0 1224.0 V 19929.0 Q 6133.0 19935.0 6127.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/home/rentals/rentals_view.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 948.0 H 6127.0 Q 6133.0 948.0 6133.0 954.0 V 19673.0 Q 6133.0 19679.0 6127.0 19679.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 948.0 H 6130.0 Q 6136.0 948.0 6136.0 954.0 V 19673.0 Q 6136.0 19679.0 6130.0 19679.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_menu_bar_widget.dart ▶ lib/helpers/app_intents_model.dart</title>
 </g>
 <g>
-  <path d="M 1089.0 364.0 H 6130.0 Q 6136.0 364.0 6136.0 370.0 V 19129.0 Q 6136.0 19135.0 6130.0 19135.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1089.0 364.0 H 6133.0 Q 6139.0 364.0 6139.0 370.0 V 19129.0 Q 6139.0 19135.0 6133.0 19135.0 H 1085.0" class="edgeVertical"/>
   <title>lib/main.dart ▶ lib/helpers/app_l10n_service.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 666.0 H 6133.0 Q 6139.0 666.0 6139.0 672.0 V 19449.0 Q 6139.0 19455.0 6133.0 19455.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 666.0 H 6136.0 Q 6142.0 666.0 6142.0 672.0 V 19449.0 Q 6142.0 19455.0 6136.0 19455.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/platforms_screen.dart ▶ lib/helpers/shared_strings_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 980.0 H 6136.0 Q 6142.0 980.0 6142.0 986.0 V 19833.0 Q 6142.0 19839.0 6136.0 19839.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 980.0 H 6139.0 Q 6145.0 980.0 6145.0 986.0 V 19833.0 Q 6145.0 19839.0 6139.0 19839.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_commands_helper.dart ▶ lib/helpers/app_router_service.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 948.0 H 6139.0 Q 6145.0 948.0 6145.0 954.0 V 19833.0 Q 6145.0 19839.0 6139.0 19839.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 948.0 H 6142.0 Q 6148.0 948.0 6148.0 954.0 V 19833.0 Q 6148.0 19839.0 6142.0 19839.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_menu_bar_widget.dart ▶ lib/helpers/app_router_service.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 1044.0 H 6142.0 Q 6148.0 1044.0 6148.0 1050.0 V 19929.0 Q 6148.0 19935.0 6142.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 1044.0 H 6145.0 Q 6151.0 1044.0 6151.0 1050.0 V 19929.0 Q 6151.0 19935.0 6145.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/navigation_item_model.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 1012.0 H 6145.0 Q 6151.0 1012.0 6151.0 1018.0 V 19929.0 Q 6151.0 19935.0 6145.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 1012.0 H 6148.0 Q 6154.0 1012.0 6154.0 1018.0 V 19929.0 Q 6154.0 19935.0 6148.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_sidebar_widget.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 538.0 H 6148.0 Q 6154.0 538.0 6154.0 544.0 V 19481.0 Q 6154.0 19487.0 6148.0 19487.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 538.0 H 6151.0 Q 6157.0 538.0 6157.0 544.0 V 19481.0 Q 6157.0 19487.0 6151.0 19487.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/home_screen.dart ▶ lib/helpers/color_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 980.0 H 6151.0 Q 6157.0 980.0 6157.0 986.0 V 19929.0 Q 6157.0 19935.0 6151.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 980.0 H 6154.0 Q 6160.0 980.0 6160.0 986.0 V 19929.0 Q 6160.0 19935.0 6154.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_commands_helper.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 948.0 H 6154.0 Q 6160.0 948.0 6160.0 954.0 V 19897.0 Q 6160.0 19903.0 6154.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 948.0 H 6157.0 Q 6163.0 948.0 6163.0 954.0 V 19897.0 Q 6163.0 19903.0 6157.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_menu_bar_widget.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 948.0 H 6157.0 Q 6163.0 948.0 6163.0 954.0 V 19929.0 Q 6163.0 19935.0 6157.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 948.0 H 6160.0 Q 6166.0 948.0 6166.0 954.0 V 19929.0 Q 6166.0 19935.0 6160.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_menu_bar_widget.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 916.0 H 6160.0 Q 6166.0 916.0 6166.0 922.0 V 19897.0 Q 6166.0 19903.0 6160.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 916.0 H 6163.0 Q 6169.0 916.0 6169.0 922.0 V 19897.0 Q 6169.0 19903.0 6163.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/navigation_bar_widget.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 852.0 H 6163.0 Q 6169.0 852.0 6169.0 858.0 V 19865.0 Q 6169.0 19871.0 6163.0 19871.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 852.0 H 6166.0 Q 6172.0 852.0 6172.0 858.0 V 19865.0 Q 6172.0 19871.0 6166.0 19871.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_bar_widget.dart ▶ lib/helpers/misc_helpers.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 916.0 H 6166.0 Q 6172.0 916.0 6172.0 922.0 V 19929.0 Q 6172.0 19935.0 6166.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 916.0 H 6169.0 Q 6175.0 916.0 6175.0 922.0 V 19929.0 Q 6175.0 19935.0 6169.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/navigation_bar_widget.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1089.0 364.0 H 6169.0 Q 6175.0 364.0 6175.0 370.0 V 19385.0 Q 6175.0 19391.0 6169.0 19391.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1089.0 364.0 H 6172.0 Q 6178.0 364.0 6178.0 370.0 V 19385.0 Q 6178.0 19391.0 6172.0 19391.0 H 1085.0" class="edgeVertical"/>
   <title>lib/main.dart ▶ lib/helpers/list_controller.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 852.0 H 6172.0 Q 6178.0 852.0 6178.0 858.0 V 19897.0 Q 6178.0 19903.0 6172.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 852.0 H 6175.0 Q 6181.0 852.0 6181.0 858.0 V 19897.0 Q 6181.0 19903.0 6175.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_bar_widget.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 884.0 H 6175.0 Q 6181.0 884.0 6181.0 890.0 V 19929.0 Q 6181.0 19935.0 6175.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 884.0 H 6178.0 Q 6184.0 884.0 6184.0 890.0 V 19929.0 Q 6184.0 19935.0 6178.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_title_widget.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 852.0 H 6178.0 Q 6184.0 852.0 6184.0 858.0 V 19929.0 Q 6184.0 19935.0 6178.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 852.0 H 6181.0 Q 6187.0 852.0 6187.0 858.0 V 19929.0 Q 6187.0 19935.0 6181.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/shell/app_bar_widget.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 634.0 H 6181.0 Q 6187.0 634.0 6187.0 640.0 V 19801.0 Q 6187.0 19807.0 6181.0 19807.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 634.0 H 6184.0 Q 6190.0 634.0 6190.0 640.0 V 19801.0 Q 6190.0 19807.0 6184.0 19807.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/about_screen.dart ▶ lib/helpers/generated_app_version_data.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 730.0 H 6184.0 Q 6190.0 730.0 6190.0 736.0 V 19897.0 Q 6190.0 19903.0 6184.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 730.0 H 6187.0 Q 6193.0 730.0 6193.0 736.0 V 19897.0 Q 6193.0 19903.0 6187.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/policy_screen.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 698.0 H 6187.0 Q 6193.0 698.0 6193.0 704.0 V 19897.0 Q 6193.0 19903.0 6187.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 698.0 H 6190.0 Q 6196.0 698.0 6196.0 704.0 V 19897.0 Q 6196.0 19903.0 6190.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/splash_screen.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 666.0 H 6190.0 Q 6196.0 666.0 6196.0 672.0 V 19897.0 Q 6196.0 19903.0 6190.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 666.0 H 6193.0 Q 6199.0 666.0 6199.0 672.0 V 19897.0 Q 6199.0 19903.0 6193.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/platforms_screen.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 602.0 H 6193.0 Q 6199.0 602.0 6199.0 608.0 V 19833.0 Q 6199.0 19839.0 6193.0 19839.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 602.0 H 6196.0 Q 6202.0 602.0 6202.0 608.0 V 19833.0 Q 6202.0 19839.0 6196.0 19839.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/welcome_screen.dart ▶ lib/helpers/app_router_service.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 634.0 H 6196.0 Q 6202.0 634.0 6202.0 640.0 V 19897.0 Q 6202.0 19903.0 6196.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 634.0 H 6199.0 Q 6205.0 634.0 6205.0 640.0 V 19897.0 Q 6205.0 19903.0 6199.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/about_screen.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 666.0 H 6199.0 Q 6205.0 666.0 6205.0 672.0 V 19929.0 Q 6205.0 19935.0 6199.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 666.0 H 6202.0 Q 6208.0 666.0 6208.0 672.0 V 19929.0 Q 6208.0 19935.0 6202.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/platforms_screen.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 634.0 H 6202.0 Q 6208.0 634.0 6208.0 640.0 V 19929.0 Q 6208.0 19935.0 6202.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 634.0 H 6205.0 Q 6211.0 634.0 6211.0 640.0 V 19929.0 Q 6211.0 19935.0 6205.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/about_screen.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 602.0 H 6205.0 Q 6211.0 602.0 6211.0 608.0 V 19897.0 Q 6211.0 19903.0 6205.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 602.0 H 6208.0 Q 6214.0 602.0 6214.0 608.0 V 19897.0 Q 6214.0 19903.0 6208.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/welcome_screen.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1089.0 364.0 H 6208.0 Q 6214.0 364.0 6214.0 370.0 V 19673.0 Q 6214.0 19679.0 6208.0 19679.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1089.0 364.0 H 6211.0 Q 6217.0 364.0 6217.0 370.0 V 19673.0 Q 6217.0 19679.0 6211.0 19679.0 H 1085.0" class="edgeVertical"/>
   <title>lib/main.dart ▶ lib/helpers/app_intents_model.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 570.0 H 6211.0 Q 6217.0 570.0 6217.0 576.0 V 19897.0 Q 6217.0 19903.0 6211.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 570.0 H 6214.0 Q 6220.0 570.0 6220.0 576.0 V 19897.0 Q 6220.0 19903.0 6214.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/settings_screen.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 602.0 H 6214.0 Q 6220.0 602.0 6220.0 608.0 V 19929.0 Q 6220.0 19935.0 6214.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 602.0 H 6217.0 Q 6223.0 602.0 6223.0 608.0 V 19929.0 Q 6223.0 19935.0 6217.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/welcome_screen.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 570.0 H 6217.0 Q 6223.0 570.0 6223.0 576.0 V 19929.0 Q 6223.0 19935.0 6217.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 570.0 H 6220.0 Q 6226.0 570.0 6226.0 576.0 V 19929.0 Q 6226.0 19935.0 6220.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/settings_screen.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1065.0 538.0 H 6220.0 Q 6226.0 538.0 6226.0 544.0 V 19929.0 Q 6226.0 19935.0 6220.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1065.0 538.0 H 6223.0 Q 6229.0 538.0 6229.0 544.0 V 19929.0 Q 6229.0 19935.0 6223.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/views/screens/home_screen.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <g>
-  <path d="M 1089.0 364.0 H 6223.0 Q 6229.0 364.0 6229.0 370.0 V 19833.0 Q 6229.0 19839.0 6223.0 19839.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1089.0 364.0 H 6226.0 Q 6232.0 364.0 6232.0 370.0 V 19833.0 Q 6232.0 19839.0 6226.0 19839.0 H 1085.0" class="edgeVertical"/>
   <title>lib/main.dart ▶ lib/helpers/app_router_service.dart</title>
 </g>
 <g>
-  <path d="M 1089.0 364.0 H 6226.0 Q 6232.0 364.0 6232.0 370.0 V 19897.0 Q 6232.0 19903.0 6226.0 19903.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1089.0 364.0 H 6229.0 Q 6235.0 364.0 6235.0 370.0 V 19897.0 Q 6235.0 19903.0 6229.0 19903.0 H 1085.0" class="edgeVertical"/>
   <title>lib/main.dart ▶ lib/helpers/app_translation_keys.dart</title>
 </g>
 <g>
-  <path d="M 1089.0 364.0 H 6229.0 Q 6235.0 364.0 6235.0 370.0 V 19929.0 Q 6235.0 19935.0 6229.0 19935.0 H 1085.0" class="edgeVertical"/>
+  <path d="M 1089.0 364.0 H 6232.0 Q 6238.0 364.0 6238.0 370.0 V 19929.0 Q 6238.0 19935.0 6232.0 19935.0 H 1085.0" class="edgeVertical"/>
   <title>lib/main.dart ▶ lib/helpers/constants_helper.dart</title>
 </g>
 <text x="751.0" y="184.0" text-anchor="middle" dominant-baseline="middle" class="textNormal">main_test.dart</text>
@@ -17588,7 +17592,7 @@
   <text x="884.68" y="17109.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. lib/widgets/pure/gaps_helper.dart</title></g><text x="703.0" y="17102.0" text-anchor="middle" dominant-baseline="middle" class="textNormal">my_button_widget.dart</text>
 <g class="badge incomingBadge">
   <path d="M 877.0,17129.0 L 893.0,17121.4 Q 896.0,17121.4 896.0,17124.4 L 896.0,17133.6 Q 896.0,17136.6 893.0,17136.6 Z" fill="#3b82f6"/>
-  <text x="890.28" y="17130.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold" textLength="10.120000000000001" lengthAdjust="spacingAndGlyphs">53</text><title>1. lib/shared/presentation/dialogs/merge_payees_dialog.dart
+  <text x="890.28" y="17130.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold" textLength="10.120000000000001" lengthAdjust="spacingAndGlyphs">54</text><title>1. lib/shared/presentation/dialogs/merge_payees_dialog.dart
 2. lib/shared/presentation/entity_widgets/alias_pattern_editor_widget.dart
 3. lib/shared/presentation/entity_widgets/category_widgets_helper.dart
 4. lib/shared/presentation/helpers/menu_entry_model.dart
@@ -17605,42 +17609,43 @@
 15. lib/views/home/ai/suggestions/bookkeeping_move_to_account_dialog.dart
 16. lib/views/home/ai/suggestions/bookkeeping_suggestion_card.dart
 17. lib/views/home/ai/suggestions/bookkeeping_suggestions_panel.dart
-18. lib/views/home/rentals/rentals_view.dart
-19. lib/views/home/transactions/transaction_actions_helper.dart
-20. lib/views/imports/bank/enable_banking_settings_dialog.dart
-21. lib/views/imports/import_wizard_view.dart
-22. lib/views/imports/shared/import_form_helper.dart
-23. lib/views/imports/shared/transactions_import_list_preview_widget.dart
-24. lib/views/imports/shared/transactions_import_panel.dart
-25. lib/views/imports/shared/transactions_text_import_view.dart
-26. lib/views/imports/transfer/transfer_import_panel.dart
-27. lib/views/panels/cards/rental_pnl_card.dart
-28. lib/views/panels/charts/breakdown_chart.dart
-29. lib/views/panels/charts/distribution_bar_chart.dart
-30. lib/views/panels/charts/donut_chart.dart
-31. lib/views/panels/charts/transaction_timeline_chart.dart
-32. lib/views/panels/dialogs/merge_categories_dialog.dart
-33. lib/views/panels/dialogs/pending_changes_dialog.dart
-34. lib/views/panels/dialogs/reconcile_dialog.dart
-35. lib/views/panels/layout/side_panel_header_widget.dart
-36. lib/views/panels/list/reconcile_bar_widget.dart
-37. lib/views/panels/recurring/widgets/recurring_card.dart
-38. lib/views/screens/splash_screen.dart
-39. lib/views/screens/welcome_screen.dart
-40. lib/views/shell/app_title_widget.dart
-41. lib/widgets/components/my_segment_widget.dart
-42. lib/widgets/components/processing_indicator_widget.dart
-43. lib/widgets/dialogs/confirmation_dialog.dart
-44. lib/widgets/dialogs/single_text_input_dialog.dart
-45. lib/widgets/list/column_filter_panel.dart
-46. lib/widgets/pickers/mutate_field_color_widget.dart
-47. lib/widgets/pickers/number_picker_widget.dart
-48. lib/widgets/pickers/payee_or_transfer_picker_widget.dart
-49. lib/widgets/pickers/picker_panel.dart
-50. lib/widgets/pure/center_message_widget.dart
-51. lib/widgets/pure/color_palette_widget.dart
-52. lib/widgets/pure/currency_label_widget.dart
-53. lib/widgets/pure/my_button_widget.dart</title></g><g class="badge outgoingBadge">
+18. lib/views/home/cashflow/cashflow_view.dart
+19. lib/views/home/rentals/rentals_view.dart
+20. lib/views/home/transactions/transaction_actions_helper.dart
+21. lib/views/imports/bank/enable_banking_settings_dialog.dart
+22. lib/views/imports/import_wizard_view.dart
+23. lib/views/imports/shared/import_form_helper.dart
+24. lib/views/imports/shared/transactions_import_list_preview_widget.dart
+25. lib/views/imports/shared/transactions_import_panel.dart
+26. lib/views/imports/shared/transactions_text_import_view.dart
+27. lib/views/imports/transfer/transfer_import_panel.dart
+28. lib/views/panels/cards/rental_pnl_card.dart
+29. lib/views/panels/charts/breakdown_chart.dart
+30. lib/views/panels/charts/distribution_bar_chart.dart
+31. lib/views/panels/charts/donut_chart.dart
+32. lib/views/panels/charts/transaction_timeline_chart.dart
+33. lib/views/panels/dialogs/merge_categories_dialog.dart
+34. lib/views/panels/dialogs/pending_changes_dialog.dart
+35. lib/views/panels/dialogs/reconcile_dialog.dart
+36. lib/views/panels/layout/side_panel_header_widget.dart
+37. lib/views/panels/list/reconcile_bar_widget.dart
+38. lib/views/panels/recurring/widgets/recurring_card.dart
+39. lib/views/screens/splash_screen.dart
+40. lib/views/screens/welcome_screen.dart
+41. lib/views/shell/app_title_widget.dart
+42. lib/widgets/components/my_segment_widget.dart
+43. lib/widgets/components/processing_indicator_widget.dart
+44. lib/widgets/dialogs/confirmation_dialog.dart
+45. lib/widgets/dialogs/single_text_input_dialog.dart
+46. lib/widgets/list/column_filter_panel.dart
+47. lib/widgets/pickers/mutate_field_color_widget.dart
+48. lib/widgets/pickers/number_picker_widget.dart
+49. lib/widgets/pickers/payee_or_transfer_picker_widget.dart
+50. lib/widgets/pickers/picker_panel.dart
+51. lib/widgets/pure/center_message_widget.dart
+52. lib/widgets/pure/color_palette_widget.dart
+53. lib/widgets/pure/currency_label_widget.dart
+54. lib/widgets/pure/my_button_widget.dart</title></g><g class="badge outgoingBadge">
   <path d="M 895.0,17140.0 L 883.0,17133.0 Q 880.0,17133.0 880.0,17136.0 L 880.0,17144.0 Q 880.0,17147.0 883.0,17147.0 Z" fill="#10b981"/>
   <text x="884.68" y="17141.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. lib/helpers/constants_helper.dart</title></g><text x="703.0" y="17134.0" text-anchor="middle" dominant-baseline="middle" class="textNormal">gaps_helper.dart</text>
 <g class="badge incomingBadge">
@@ -19007,7 +19012,7 @@
   <path d="M 1031.0,1451.0 L 1043.0,1444.0 Q 1046.0,1444.0 1046.0,1447.0 L 1046.0,1455.0 Q 1046.0,1458.0 1043.0,1458.0 Z" fill="#3b82f6"/>
   <text x="1041.32" y="1452.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. lib/views/screens/home_screen.dart</title></g><g class="badge outgoingBadge">
   <path d="M 1049.0,1462.0 L 1033.0,1454.4 Q 1030.0,1454.4 1030.0,1457.4 L 1030.0,1466.6 Q 1030.0,1469.6 1033.0,1469.6 Z" fill="#10b981"/>
-  <text x="1035.72" y="1463.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold" textLength="10.120000000000001" lengthAdjust="spacingAndGlyphs">24</text><title>1. lib/data/helpers/category_type_helper.dart
+  <text x="1035.72" y="1463.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold" textLength="10.120000000000001" lengthAdjust="spacingAndGlyphs">25</text><title>1. lib/data/helpers/category_type_helper.dart
 2. lib/data/models/ranges_model.dart
 3. lib/helpers/app_l10n_service.dart
 4. lib/helpers/app_translation_keys.dart
@@ -19028,9 +19033,10 @@
 19. lib/widgets/list/view_header_widget.dart
 20. lib/widgets/pickers/number_picker_widget.dart
 21. lib/widgets/pure/center_message_widget.dart
-22. lib/widgets/pure/my_button_widget.dart
-23. lib/widgets/state/preferences_controller.dart
-24. lib/widgets/timeline/years_range_selector.dart</title></g><text x="811.0" y="1456.0" text-anchor="middle" dominant-baseline="middle" class="textNormal">cashflow_view.dart</text>
+22. lib/widgets/pure/gaps_helper.dart
+23. lib/widgets/pure/my_button_widget.dart
+24. lib/widgets/state/preferences_controller.dart
+25. lib/widgets/timeline/years_range_selector.dart</title></g><text x="811.0" y="1456.0" text-anchor="middle" dominant-baseline="middle" class="textNormal">cashflow_view.dart</text>
 <g class="badge incomingBadge">
   <path d="M 1031.0,1573.0 L 1043.0,1566.0 Q 1046.0,1566.0 1046.0,1569.0 L 1046.0,1577.0 Q 1046.0,1580.0 1043.0,1580.0 Z" fill="#3b82f6"/>
   <text x="1041.32" y="1574.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. lib/views/screens/home_screen.dart</title></g><g class="badge outgoingBadge">
