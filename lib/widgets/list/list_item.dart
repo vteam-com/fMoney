@@ -15,11 +15,9 @@ const double _adornmentCapThickness = 3;
 /// A Row for a Table view
 class MyListItem extends StatefulWidget {
   const MyListItem({
-    required this.onListViewKeyEvent,
     required this.isSelected,
     required this.child,
     super.key,
-    this.autoFocus = false,
     this.onTap,
     this.onDoubleTap,
     this.onLongPress,
@@ -30,14 +28,12 @@ class MyListItem extends StatefulWidget {
     this.showRightAdornmentBottomCap = false,
   });
   final Color adornmentColor;
-  final bool autoFocus;
   final Widget child;
   final bool isSelected;
 
   /// Called on a right-click (secondary tap) with its screen position.
   final void Function(Offset globalPosition)? onContextMenu;
   final GestureTapCallback? onDoubleTap;
-  final KeyEventResult Function(FocusNode, KeyEvent) onListViewKeyEvent;
   final GestureTapCallback? onLongPress;
   final GestureTapCallback? onTap;
   final Color rightAdornmentColor;
@@ -77,83 +73,74 @@ class _MyListItemState extends State<MyListItem> {
 
     return ExcludeFocus(
       excluding: kIsWeb,
-      child: Focus(
-        autofocus: !kIsWeb && widget.autoFocus,
-        canRequestFocus: !kIsWeb,
-        skipTraversal: kIsWeb,
-        onFocusChange: (bool value) {
-          if (value) {}
-        },
-        onKeyEvent: widget.onListViewKeyEvent,
-        child: MouseRegion(
-          onHover: (PointerHoverEvent _) => setState(() => _hovering = true),
-          onExit: (PointerExitEvent _) => setState(() => _hovering = false),
-          child: GestureDetector(
-            onTap: () {
-              setState(() {
-                isSelected = !isSelected;
-              });
-              widget.onTap?.call();
-            },
-            onDoubleTap: widget.onDoubleTap,
-            onLongPress: widget.onLongPress,
-            onSecondaryTapUp: widget.onContextMenu == null
-                ? null
-                : (TapUpDetails details) => widget.onContextMenu!(details.globalPosition),
-            child: Stack(
-              fit: StackFit.expand,
-              children: <Widget>[
-                DecoratedBox(
-                  // height: 40,
-                  decoration: BoxDecoration(
-                    color: backgroundColor,
-                    border: Border(
-                      top: BorderSide(
-                        width: _rowDividerWidth,
-                        color: getColorTheme(
-                          context,
-                        ).outline.withValues(alpha: _rowDividerAlpha),
-                      ),
-                      left: BorderSide(
-                        width: _adornmentWidth,
-                        color: widget.adornmentColor,
-                      ),
-                      right: BorderSide(
-                        width: _adornmentWidth,
-                        color: widget.rightAdornmentColor,
-                      ),
-                      bottom: BorderSide(
-                        width: _rowDividerWidth,
-                        color: getColorTheme(
-                          context,
-                        ).outline.withValues(alpha: _rowDividerAlpha),
-                      ),
+      child: MouseRegion(
+        onHover: (PointerHoverEvent _) => setState(() => _hovering = true),
+        onExit: (PointerExitEvent _) => setState(() => _hovering = false),
+        child: GestureDetector(
+          onTap: () {
+            setState(() {
+              isSelected = !isSelected;
+            });
+            widget.onTap?.call();
+          },
+          onDoubleTap: widget.onDoubleTap,
+          onLongPress: widget.onLongPress,
+          onSecondaryTapUp: widget.onContextMenu == null
+              ? null
+              : (TapUpDetails details) => widget.onContextMenu!(details.globalPosition),
+          child: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              DecoratedBox(
+                // height: 40,
+                decoration: BoxDecoration(
+                  color: backgroundColor,
+                  border: Border(
+                    top: BorderSide(
+                      width: _rowDividerWidth,
+                      color: getColorTheme(
+                        context,
+                      ).outline.withValues(alpha: _rowDividerAlpha),
+                    ),
+                    left: BorderSide(
+                      width: _adornmentWidth,
+                      color: widget.adornmentColor,
+                    ),
+                    right: BorderSide(
+                      width: _adornmentWidth,
+                      color: widget.rightAdornmentColor,
+                    ),
+                    bottom: BorderSide(
+                      width: _rowDividerWidth,
+                      color: getColorTheme(
+                        context,
+                      ).outline.withValues(alpha: _rowDividerAlpha),
                     ),
                   ),
-                  child: widget.child,
                 ),
-                if (widget.showRightAdornmentTopCap)
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: ColoredBox(
-                      color: widget.rightAdornmentColor,
-                      child: const SizedBox(height: _adornmentCapThickness),
-                    ),
+                child: widget.child,
+              ),
+              if (widget.showRightAdornmentTopCap)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: ColoredBox(
+                    color: widget.rightAdornmentColor,
+                    child: const SizedBox(height: _adornmentCapThickness),
                   ),
-                if (widget.showRightAdornmentBottomCap)
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    child: ColoredBox(
-                      color: widget.rightAdornmentColor,
-                      child: const SizedBox(height: _adornmentCapThickness),
-                    ),
+                ),
+              if (widget.showRightAdornmentBottomCap)
+                Positioned(
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  child: ColoredBox(
+                    color: widget.rightAdornmentColor,
+                    child: const SizedBox(height: _adornmentCapThickness),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),
