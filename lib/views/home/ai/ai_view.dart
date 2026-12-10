@@ -305,7 +305,8 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.all(SizeForPadding.normal),
-          child: Align(alignment: Alignment.centerLeft, child: _buildModeSelector()),
+          // Scrolls sideways when the captions are wider than a small screen, so they never wrap.
+          child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: _buildModeSelector()),
         ),
         Expanded(
           child: switch (_group) {
