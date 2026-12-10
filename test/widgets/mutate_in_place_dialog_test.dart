@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_object_model.dart';
@@ -50,7 +51,9 @@ void main() {
     return Data().splits.appendNewMoneyObject(split, fireNotification: false);
   }
 
-  testWidgets('dismissing the split dialog mid-edit rolls the split back', (WidgetTester tester) async {
+  testWidgets('a click outside keeps the split dialog open; Escape mid-edit rolls the split back', (
+    WidgetTester tester,
+  ) async {
     final TransactionSplit split = createSplit('before');
     final BuildContext context = await pumpPage(tester);
     showSplitAndActions(context: context, split: split);
@@ -60,6 +63,10 @@ void main() {
     await tester.pumpAndSettle();
     split.fieldMemo.value = 'after';
     await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(find.byKey(Constants.keyButtonApplyOrDone), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
 
     expect(find.byKey(Constants.keyButtonApplyOrDone), findsNothing);

@@ -21,6 +21,7 @@ Future<dynamic> showTransactionAndActions({
 }) {
   return showDialog(
     context: context,
+    barrierDismissible: false,
     builder: (BuildContext _) {
       return DialogMutateInPlace<Transaction>(
         moneyObject: transaction,

@@ -8,9 +8,6 @@ import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-const double _dialogWidth = 400;
-const double _dialogHeight = 200;
-
 /// Shows a modal dialog with a single text input field.
 Future<void> showTextInputDialog({
   required BuildContext context,
@@ -22,11 +19,21 @@ Future<void> showTextInputDialog({
 }) async {
   return showDialog(
     context: context,
+    barrierDismissible: false,
     builder: (BuildContext context) {
       final TextEditingController textEditingController = TextEditingController();
       textEditingController.text = initialValue;
+
+      /// Closes the dialog and hands the typed text to [onContinue].
+      void submit() {
+        final String text = textEditingController.text;
+        Navigator.pop(context);
+        onContinue(text);
+      }
+
       return MyAlertDialog(
         title: title,
+        isCompact: true,
         actions: <Widget>[
           MyButton(
             text: AppL10n.tr(AppTranslationKeys.cancel),
@@ -37,42 +44,37 @@ Future<void> showTextInputDialog({
           ),
           MyButton(
             text: AppL10n.tr(AppTranslationKeys.continueLabel),
-            onPressed: () {
-              final String text = textEditingController.text;
-              Navigator.pop(context);
-              onContinue(text);
-            },
+            onPressed: submit,
             isPrimary: true,
           ),
         ],
-        child: SizedBox(
-          width: _dialogWidth,
-          height: _dialogHeight,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Expanded(
-                child: Markdown(
-                  data: subTitle,
-                  selectable: true,
-                  onTapLink: (String text, String? href, String title) {
-                    if (text.isEmpty && title.isEmpty) {
-                      // keep callback signature variables explicit for readability
-                    }
-                    launchUrl(Uri.parse(href!));
-                  },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (subTitle.isNotEmpty) ...<Widget>[
+              Flexible(
+                child: SingleChildScrollView(
+                  child: MarkdownBody(
+                    data: subTitle,
+                    selectable: true,
+                    onTapLink: (String _, String? href, String _) {
+                      if (href != null) {
+                        launchUrl(Uri.parse(href));
+                      }
+                    },
+                  ),
                 ),
               ),
               gapLarge(),
-              Expanded(
-                child: MyTextInput(
-                  key: const Key('key_single_input_dialog'),
-                  controller: textEditingController,
-                  hintText: AppL10n.tr(AppTranslationKeys.enterValueFor, params: <String, String>{'name': title}),
-                ),
-              ),
             ],
-          ),
+            MyTextInput(
+              key: const Key('key_single_input_dialog'),
+              controller: textEditingController,
+              hintText: AppL10n.tr(AppTranslationKeys.enterValueFor, params: <String, String>{'name': title}),
+              onFieldSubmitted: (String _) => submit(),
+            ),
+          ],
         ),
       );
     },

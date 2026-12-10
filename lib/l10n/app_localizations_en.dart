@@ -722,7 +722,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get difference => 'Difference';
 
   @override
-  String get discardChanges => 'Discard';
+  String get discardChanges => 'Don\'t Save';
 
   @override
   String get dividend => 'Dividend';

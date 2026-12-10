@@ -16,9 +16,13 @@ class MyButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.isPrimary = false,
+    this.isDestructive = false,
   });
 
   final IconData? icon;
+
+  /// Whether this button deletes or discards something, drawn in red like Apple's destructive actions.
+  final bool isDestructive;
 
   /// Whether this button is the main action, drawn filled to stand out.
   final bool isPrimary;
@@ -39,8 +43,21 @@ class MyButton extends StatelessWidget {
               Flexible(child: Text(text)),
             ],
           );
+    final Color? destructiveColor = isDestructive
+        ? CupertinoDynamicColor.resolve(CupertinoColors.destructiveRed, context)
+        : null;
     return isPrimary
-        ? CupertinoButton.filled(sizeStyle: CupertinoButtonSize.medium, onPressed: onPressed, child: child)
-        : CupertinoButton.tinted(sizeStyle: CupertinoButtonSize.medium, onPressed: onPressed, child: child);
+        ? CupertinoButton.filled(
+            sizeStyle: CupertinoButtonSize.medium,
+            color: destructiveColor,
+            onPressed: onPressed,
+            child: child,
+          )
+        : CupertinoButton.tinted(
+            sizeStyle: CupertinoButtonSize.medium,
+            foregroundColor: destructiveColor,
+            onPressed: onPressed,
+            child: child,
+          );
   }
 }

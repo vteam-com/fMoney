@@ -291,6 +291,7 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
         title: AppL10n.tr(AppTranslationKeys.clearConversation),
         question: AppL10n.tr(AppTranslationKeys.clearConversationQuestion),
         buttonText: AppL10n.tr(AppTranslationKeys.clearConversation),
+        isDestructive: true,
         onConfirmation: () => unawaited(_clearChat()),
       ),
       questionCount: questionCount,

@@ -726,7 +726,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get difference => 'Écart';
 
   @override
-  String get discardChanges => 'Ignorer';
+  String get discardChanges => 'Ne pas enregistrer';
 
   @override
   String get dividend => 'Dividende';

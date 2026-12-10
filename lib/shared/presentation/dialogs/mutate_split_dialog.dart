@@ -11,6 +11,7 @@ Future<dynamic> showSplitAndActions({
 }) {
   return showDialog(
     context: context,
+    barrierDismissible: false,
     builder: (BuildContext _) {
       return DialogMutateInPlace<TransactionSplit>(
         moneyObject: split,

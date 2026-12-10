@@ -25,6 +25,9 @@ const double _barWidthDivisor = 2;
 const double _maxBarWidth = 30;
 const double _minBarWidth = 5;
 const double _gridLineWidth = 1;
+
+/// How far from a whole number of label intervals a value may be and still count as on the interval.
+const double _intervalTolerance = 1e-6;
 const double _legendMaxWidth = 60;
 const double _horizontalLineAlpha = 0.3;
 
@@ -247,8 +250,15 @@ FlBorderData getBorders(double min, double max) => FlBorderData(
 Color getHorizontalLineColorBasedOnValue(double value) =>
     AppRouter.context!.colorTheme.colorBasedOnValue(value).withValues(alpha: _horizontalLineAlpha);
 
-/// Builds a chart axis label showing [value] in [iso4217code].
+/// Builds a chart axis label showing [value] in [iso4217code], in whole units.
+///
+/// The axis ends get a label only when they fall on the label interval: an off-grid end, such as a maximum of
+/// 5,422,560 next to the 5,400,000 gridline, would be drawn over its neighbor.
 Widget getWidgetChartAmount(double value, TitleMeta meta, {String iso4217code = Constants.defaultCurrency}) {
+  final bool isAxisEnd = value == meta.min || value == meta.max;
+  if (isAxisEnd && !_isOnInterval(value, meta.appliedInterval)) {
+    return const SizedBox.shrink();
+  }
   final Widget widget = Text(
     getAmountAsStringUsingCurrency(value, iso4217code: iso4217code, decimalDigits: 0),
     textAlign: TextAlign.end,
@@ -257,4 +267,13 @@ Widget getWidgetChartAmount(double value, TitleMeta meta, {String iso4217code = 
   );
 
   return SideTitleWidget(meta: meta, child: widget);
+}
+
+/// Whether [value] is a whole multiple of [interval], within floating-point noise.
+bool _isOnInterval(double value, double interval) {
+  if (interval <= 0) {
+    return true;
+  }
+  final double steps = value / interval;
+  return (steps - steps.roundToDouble()).abs() < _intervalTolerance;
 }

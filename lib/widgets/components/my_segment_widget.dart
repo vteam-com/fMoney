@@ -13,6 +13,9 @@ const int _minimumSlidingSegments = 2;
 ///
 /// The selected segment is drawn in the accent color (primary, with onPrimary content), like the selected sidebar
 /// row, so every selection in the app looks the same.
+///
+/// [isCompact] marks a secondary choice nested under a page's main one, as Apple does with a small control: each
+/// segment is as wide as its own label, in smaller type.
 Widget mySegmentSelector({
   required BuildContext context,
   required List<ButtonSegment<int>> segments,
@@ -21,6 +24,7 @@ Widget mySegmentSelector({
   /// returns the new selected segment ID
   required void Function(int) onSelectionChanged,
   Axis direction = Axis.horizontal,
+  bool isCompact = false,
 }) {
   if (segments.length < _minimumSlidingSegments) {
     // Nothing to choose between: a sliding control needs two segments, so show the only one as is. It still
@@ -38,6 +42,7 @@ Widget mySegmentSelector({
   if (direction == Axis.horizontal) {
     return CupertinoSlidingSegmentedControl<int>(
       groupValue: selectedId,
+      proportionalWidth: isCompact,
       thumbColor: Theme.of(context).colorScheme.primary,
       onValueChanged: (int? value) {
         if (value != null) {
@@ -46,9 +51,10 @@ Widget mySegmentSelector({
       },
       children: <int, Widget>{
         for (final ButtonSegment<int> segment in segments)
-          segment.value: segment.value == selectedId
-              ? _onAccent(context, _segmentContent(segment))
-              : _segmentContent(segment),
+          segment.value: _compactText(
+            isCompact,
+            segment.value == selectedId ? _onAccent(context, _segmentContent(segment)) : _segmentContent(segment),
+          ),
       },
     );
   } else {
@@ -88,6 +94,16 @@ Widget mySegmentSelector({
       }).toList(),
     );
   }
+}
+
+/// Sets [child] in the compact control's smaller type when [isCompact], else returns it as is.
+Widget _compactText(bool isCompact, Widget child) {
+  return isCompact
+      ? DefaultTextStyle.merge(
+          style: const TextStyle(fontSize: SizeForText.small),
+          child: child,
+        )
+      : child;
 }
 
 /// The icon and label of [segment] side by side (either may be absent), under its tooltip when it has one.

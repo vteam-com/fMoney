@@ -113,6 +113,7 @@ class _SankeyPanelState extends State<SankeyPanel> {
   Widget _buildAveragingSelector() {
     return mySegmentSelector(
       context: context,
+      isCompact: true,
       segments: <ButtonSegment<int>>[
         ButtonSegment<int>(value: SankeyAveraging.total.index, label: Text(AppL10n.tr(AppTranslationKeys.total))),
         ButtonSegment<int>(

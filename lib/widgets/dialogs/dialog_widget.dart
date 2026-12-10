@@ -4,11 +4,16 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/dialogs/dialog_full_screen.dart';
 import 'package:money/widgets/dialogs/escape_to_close_widget.dart';
+import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 
 const double _dialogMinSize = 500;
 const double _dialogMaxSize = 1000;
+
+/// Width range of a compact alert: a short question and its buttons, like an Apple alert.
+const double _alertMinWidth = 300;
+const double _alertMaxWidth = 420;
 const double _fullScreenPadding = SizeForPadding.normal;
 const int _actionButtonInsertIndex = 0;
 
@@ -16,6 +21,9 @@ const int _actionButtonInsertIndex = 0;
 /// [FullScreenDialog] on small screens), so all look and behave alike: the theme's border, and Escape closes it.
 ///
 /// On small screens it spans the whole window, without inset.
+///
+/// With [isCompact] it is an alert (a short message and its buttons) and stays narrow; otherwise it is a sheet, wide
+/// enough for a form or a list. Escape closes it; Return runs [onReturn], the default button.
 ///
 /// Uses [Dialog] (not [AlertDialog]) to avoid the framework-imposed
 /// [IntrinsicWidth] wrapper that [AlertDialog] always applies. That wrapper
@@ -28,22 +36,42 @@ class MyAlertDialog extends StatelessWidget {
     required this.child,
     this.icon,
     this.actions,
+    this.leadingAction,
+    this.isCompact = false,
+    this.onReturn,
   });
 
+  /// The buttons, end-aligned; the last one is the default.
   final List<Widget>? actions;
+
+  /// The content.
   final Widget child;
+
+  /// An optional symbol shown above the title.
   final IconData? icon;
+
+  /// Whether this is a narrow alert rather than a sheet.
+  final bool isCompact;
+
+  /// An optional button set apart at the start of the button row, such as "Don't Save".
+  final Widget? leadingAction;
+
+  /// The default action, run when Return is pressed.
+  final VoidCallback? onReturn;
+
+  /// The title, in bold; empty for none.
   final String title;
 
   @override
   Widget build(BuildContext context) {
     return EscapeToClose(
+      onReturn: onReturn,
       child: Dialog(
         insetPadding: context.isWidthSmall ? EdgeInsets.zero : null,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: _dialogMinSize,
-            maxWidth: _dialogMaxSize,
+          constraints: BoxConstraints(
+            minWidth: isCompact ? _alertMinWidth : _dialogMinSize,
+            maxWidth: isCompact ? _alertMaxWidth : _dialogMaxSize,
             maxHeight: _dialogMaxSize,
           ),
           child: Column(
@@ -53,13 +81,18 @@ class MyAlertDialog extends StatelessWidget {
               if (title.isNotEmpty || icon != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(SizeForPadding.huge, SizeForPadding.huge, SizeForPadding.huge, 0),
-                  child: icon != null
-                      ? Icon(icon)
-                      : Text(
+                  child: Column(
+                    children: <Widget>[
+                      if (icon != null) Icon(icon),
+                      if (icon != null && title.isNotEmpty) gapMedium(),
+                      if (title.isNotEmpty)
+                        Text(
                           title,
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                         ),
+                    ],
+                  ),
                 ),
               Flexible(
                 child: Padding(
@@ -72,7 +105,7 @@ class MyAlertDialog extends StatelessWidget {
                   child: child,
                 ),
               ),
-              if (actions != null && actions!.isNotEmpty)
+              if ((actions != null && actions!.isNotEmpty) || leadingAction != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     SizeForPadding.normal,
@@ -80,7 +113,12 @@ class MyAlertDialog extends StatelessWidget {
                     SizeForPadding.normal,
                     SizeForPadding.normal,
                   ),
-                  child: dialogActionButtons(actions!),
+                  child: Row(
+                    children: <Widget>[
+                      ?leadingAction,
+                      Expanded(child: dialogActionButtons(actions ?? <Widget>[])),
+                    ],
+                  ),
                 ),
             ],
           ),
@@ -93,6 +131,7 @@ class MyAlertDialog extends StatelessWidget {
 /// Shows a responsive dialog with adaptive sizing and optional actions; completes when it closes.
 ///
 /// A close button captioned [captionForClose] (default: localized "Close") is added unless [showCloseButton] is false.
+/// With [isCompact] it is a narrow alert; Return runs [onReturn], or closes it when there are no other buttons.
 Future<void> adaptiveScreenSizeDialog({
   required BuildContext context,
   String title = '',
@@ -100,7 +139,15 @@ Future<void> adaptiveScreenSizeDialog({
   List<Widget>? actionButtons,
   bool showCloseButton = true,
   String? captionForClose,
+  bool isCompact = false,
+  VoidCallback? onReturn,
 }) {
+  // A dialog with only its Close button closes on Return, like an OK alert.
+  final VoidCallback? returnAction =
+      onReturn ??
+      (showCloseButton && (actionButtons == null || actionButtons.isEmpty)
+          ? () => Navigator.of(context).pop(false)
+          : null);
   actionButtons ??= <Widget>[];
 
   // in modal always offer a close button
@@ -144,6 +191,8 @@ Future<void> adaptiveScreenSizeDialog({
       return MyAlertDialog(
         title: title,
         actions: actionButtons,
+        isCompact: isCompact,
+        onReturn: returnAction,
         child: child,
       );
     },

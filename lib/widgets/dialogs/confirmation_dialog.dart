@@ -4,7 +4,10 @@ import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 
-/// Shows a confirmation dialog with a single action button.
+/// Shows a confirmation dialog: [title], the [question], then Cancel and the [buttonText] action.
+///
+/// Without [content] it is a compact alert. Return confirms, unless [isDestructive] marks an action that deletes or
+/// discards: then the action is drawn in red and Return cancels, as in Apple's apps.
 void showConfirmationDialog({
   required BuildContext context,
   required String title,
@@ -12,24 +15,31 @@ void showConfirmationDialog({
   required void Function() onConfirmation,
   String question = '',
   Widget? content,
+  bool isDestructive = false,
 }) {
+  /// Runs the confirmed action and closes the dialog.
+  void confirm() {
+    onConfirmation();
+    Navigator.of(context).pop();
+  }
+
   adaptiveScreenSizeDialog(
     context: context,
     title: title,
     captionForClose: AppL10n.tr(AppTranslationKeys.cancel),
+    isCompact: content == null,
+    onReturn: isDestructive ? () => Navigator.of(context).pop() : confirm,
     actionButtons: <Widget>[
       MyButton(
         text: buttonText,
-        onPressed: () {
-          onConfirmation();
-          Navigator.of(context).pop();
-        },
-        isPrimary: true,
+        onPressed: confirm,
+        isPrimary: !isDestructive,
+        isDestructive: isDestructive,
       ),
-    ], // this will hide the close button
+    ],
     child: ConfirmationDialog(
       question: question,
-      content: content ?? const SizedBox(),
+      content: content,
       onConfirm: () {},
     ),
   );
@@ -61,8 +71,8 @@ class ConfirmationDialog extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(question, style: Theme.of(context).textTheme.titleMedium),
-        gapLarge(),
+        if (question.isNotEmpty) Text(question, textAlign: content == null ? TextAlign.center : TextAlign.start),
+        if (question.isNotEmpty && content != null) gapLarge(),
         // optional Content
         if (content != null) Flexible(child: content!),
       ],

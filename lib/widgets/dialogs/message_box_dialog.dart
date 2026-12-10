@@ -3,7 +3,11 @@ import 'package:money/widgets/pure/my_button_widget.dart';
 
 /// Shows [message] to the user in the app's dialog, with a Close button.
 void messageBox(BuildContext context, String message) {
-  adaptiveScreenSizeDialog(context: context, child: Text(message));
+  adaptiveScreenSizeDialog(
+    context: context,
+    isCompact: true,
+    child: Text(message, textAlign: TextAlign.center),
+  );
 }
 
 /// Represents dialog service.

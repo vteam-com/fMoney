@@ -182,10 +182,11 @@ class _PanelBudgetState extends State<PanelBudget> {
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.all(SizeForPadding.normal),
-          child: headerText(context, widget.title, large: true),
+          child: headerText(context, widget.title),
         ),
         mySegmentSelector(
           context: context,
+          isCompact: true,
           segments: <ButtonSegment<int>>[
             ButtonSegment<int>(
               value: BudgetViewAs.list.index,

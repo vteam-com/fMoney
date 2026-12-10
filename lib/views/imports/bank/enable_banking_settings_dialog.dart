@@ -34,6 +34,7 @@ Future<bool> showEnableBankingSettingsDialog(BuildContext context, EnableBanking
 
   final bool? confirmed = await showDialog<bool>(
     context: context,
+    barrierDismissible: false,
     builder: (BuildContext dialogContext) => StatefulBuilder(
       builder: (BuildContext _, StateSetter setState) => MyAlertDialog(
         title: AppL10n.tr(AppTranslationKeys.enableBankingSettings),

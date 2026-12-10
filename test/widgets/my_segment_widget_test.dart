@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
 
 /// Segments: an icon with a label, a label only, and an icon only.
@@ -21,6 +22,7 @@ Future<List<int>> _pumpSelector(
   required Axis direction,
   int selectedId = 0,
   Size size = const Size(800, 600),
+  bool isCompact = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -36,6 +38,7 @@ Future<List<int>> _pumpSelector(
             selectedId: selectedId,
             onSelectionChanged: selections.add,
             direction: direction,
+            isCompact: isCompact,
           ),
         ),
       ),
@@ -139,5 +142,24 @@ void main() {
     await tester.tap(find.text('Details'));
     expect(selections, <int>[7]);
     expect(taps, 0);
+  });
+
+  testWidgets('a compact selector sizes each segment to its label, in smaller type', (WidgetTester tester) async {
+    await _pumpSelector(tester, direction: Axis.horizontal, isCompact: true);
+
+    final CupertinoSlidingSegmentedControl<int> control = tester.widget<CupertinoSlidingSegmentedControl<int>>(
+      find.byType(CupertinoSlidingSegmentedControl<int>),
+    );
+    expect(control.proportionalWidth, isTrue);
+    expect(DefaultTextStyle.of(tester.element(find.text('Chart'))).style.fontSize, SizeForText.small);
+  });
+
+  testWidgets('a regular selector keeps equal-width segments', (WidgetTester tester) async {
+    await _pumpSelector(tester, direction: Axis.horizontal);
+
+    final CupertinoSlidingSegmentedControl<int> control = tester.widget<CupertinoSlidingSegmentedControl<int>>(
+      find.byType(CupertinoSlidingSegmentedControl<int>),
+    );
+    expect(control.proportionalWidth, isFalse);
   });
 }

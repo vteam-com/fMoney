@@ -283,12 +283,14 @@ class _ViewTransfersState extends ViewForMoneyObjectsState<Transfer> {
                   ),
                 ),
                 Expanded(
-                  child: SwitchListTile.adaptive(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(AppL10n.tr(AppTranslationKeys.includeClosedAccountsInFinder)),
-                    value: _includeClosedAccountsInFinder,
-                    onChanged: _setIncludeClosedAccountsInFinder,
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(child: Text(AppL10n.tr(AppTranslationKeys.includeClosedAccountsInFinder))),
+                      CupertinoSwitch(
+                        value: _includeClosedAccountsInFinder,
+                        onChanged: _setIncludeClosedAccountsInFinder,
+                      ),
+                    ],
                   ),
                 ),
               ],

@@ -1319,7 +1319,7 @@ abstract class AppLocalizations {
   /// No description provided for @discardChanges.
   ///
   /// In en, this message translates to:
-  /// **'Discard'**
+  /// **'Don\'t Save'**
   String get discardChanges;
 
   /// No description provided for @dividend.

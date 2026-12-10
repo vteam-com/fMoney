@@ -171,13 +171,9 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Checkbox.adaptive(
+        CupertinoSwitch(
           value: PreferenceController.to.trendIncludeAssetAccounts,
-          onChanged: (bool? newValue) {
-            if (newValue != null) {
-              PreferenceController.to.setTrendIncludeAssetAccounts(newValue);
-            }
-          },
+          onChanged: PreferenceController.to.setTrendIncludeAssetAccounts,
         ),
         gapSmall(),
         Text(AppL10n.tr(AppTranslationKeys.includeAssetAccounts)),

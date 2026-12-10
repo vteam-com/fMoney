@@ -724,7 +724,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get difference => 'Diferença';
 
   @override
-  String get discardChanges => 'Descartar';
+  String get discardChanges => 'Não salvar';
 
   @override
   String get dividend => 'Dividendo';

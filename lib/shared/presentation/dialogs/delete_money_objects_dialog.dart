@@ -68,6 +68,7 @@ void confirmAndDeleteMoneyObjects({
     question: question,
     content: content,
     buttonText: AppL10n.tr(AppTranslationKeys.delete),
+    isDestructive: true,
     onConfirmation: () {
       Data().deleteItems(moneyObjects);
       onDeleted?.call();

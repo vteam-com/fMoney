@@ -158,7 +158,7 @@ class SettingsPage extends StatelessWidget {
     return _buildRow(
       icon: icon,
       title: title,
-      trailing: Switch.adaptive(value: value, onChanged: onChanged),
+      trailing: CupertinoSwitch(value: value, onChanged: onChanged),
       onTap: () => onChanged(!value),
     );
   }

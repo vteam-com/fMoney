@@ -19,7 +19,6 @@ import 'package:money/views/panels/models/recurring_expenses_model.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
-import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 const int _unsetId = -1;
 const int _oneInt = 1;
@@ -213,13 +212,11 @@ class _PanelTrendState extends State<PanelTrend> {
   /// Builds axis title configuration for the bar chart.
   FlTitlesData _buildTitlesData() {
     return FlTitlesData(
-      leftTitles: AxisTitles(
+      leftTitles: const AxisTitles(
         sideTitles: SideTitles(
           showTitles: true,
           reservedSize: _axisReservedWidth,
-          getTitlesWidget: (double value, TitleMeta _) {
-            return WidgetFromData.fromDouble(value);
-          },
+          getTitlesWidget: getWidgetChartAmount,
         ),
       ),
       bottomTitles: AxisTitles(

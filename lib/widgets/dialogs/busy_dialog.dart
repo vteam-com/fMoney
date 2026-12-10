@@ -15,6 +15,7 @@ Future<T> runWithBusyDialog<T>(BuildContext context, String message, Future<T> F
       canPop: false,
       child: MyAlertDialog(
         title: '',
+        isCompact: true,
         child: Row(
           children: <Widget>[
             const WorkingIndicator(),
