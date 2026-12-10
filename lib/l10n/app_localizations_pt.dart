@@ -351,6 +351,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String assistantAssetsAndLoansTab(String count) {
+    return 'Ativos e empréstimos ($count)';
+  }
+
+  @override
   String get assistantAttachToParent => 'Anexar ao pai';
 
   @override

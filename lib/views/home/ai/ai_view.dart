@@ -63,6 +63,7 @@ final int _chatMode = SuggestionGroup.values.length;
 
 /// Translation key of the segment caption of each suggestion group.
 const Map<SuggestionGroup, String> _groupCaptionKeys = <SuggestionGroup, String>{
+  SuggestionGroup.assetsAndLoans: AppTranslationKeys.assistantAssetsAndLoansTab,
   SuggestionGroup.transfers: AppTranslationKeys.assistantTransfersTab,
   SuggestionGroup.categories: AppTranslationKeys.assistantCategoriesTab,
 };

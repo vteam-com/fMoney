@@ -310,6 +310,15 @@
       }
     }
   },
+  "assistantAssetsAndLoansTab": "Assets & loans ({count})",
+  "@assistantAssetsAndLoansTab": {
+    "description": "Bookkeeping suggestions",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "assistantAttachToParent": "Attach to parent",
   "@assistantAttachToParent": {
     "description": "Bookkeeping suggestions"

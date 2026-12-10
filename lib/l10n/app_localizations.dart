@@ -665,6 +665,12 @@ abstract class AppLocalizations {
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
+  /// **'Assets & loans ({count})'**
+  String assistantAssetsAndLoansTab(String count);
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
   /// **'Attach to parent'**
   String get assistantAttachToParent;
 

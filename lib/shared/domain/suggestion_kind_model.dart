@@ -3,7 +3,7 @@ import 'package:money/shared/domain/suggestion_group_model.dart';
 /// Which bookkeeping rule produced a suggestion, and the group it is listed under.
 enum SuggestionKind {
   /// Large amounts in income or expense categories that look like buying or selling something owned, or a loan.
-  wealthMovement(SuggestionGroup.transfers),
+  wealthMovement(SuggestionGroup.assetsAndLoans),
 
   /// Pairs of transactions in two accounts that look like the two sides of one transfer.
   unlinkedTransfer(SuggestionGroup.transfers),

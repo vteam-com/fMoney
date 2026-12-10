@@ -52,7 +52,7 @@ void main() {
     WidgetTester tester,
   ) async {
     addHousePurchaseAndSale();
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers));
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.assetsAndLoans));
 
     expect(find.text('Large amounts that look like buying, selling or borrowing'), findsOneWidget);
     final Finder title = find.text('House');

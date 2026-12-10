@@ -350,6 +350,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String assistantAssetsAndLoansTab(String count) {
+    return 'Assets & loans ($count)';
+  }
+
+  @override
   String get assistantAttachToParent => 'Attach to parent';
 
   @override

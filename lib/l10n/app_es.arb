@@ -241,6 +241,7 @@
   "assistantApplyCategory": "Aplicar categoría",
   "assistantApplyCategoryQuestion": "Dar a estas {count} transacciones la categoría de abajo. Elija otra si la sugerencia es incorrecta. Los cambios quedan pendientes hasta que guarde.",
   "assistantApplyFixQuestion": "{fix}: se modificarán {count} elementos. Los cambios quedan pendientes hasta que guarde.",
+  "assistantAssetsAndLoansTab": "Activos y préstamos ({count})",
   "assistantAttachToParent": "Adjuntar al padre",
   "assistantCategoriesTab": "Categorías ({count})",
   "assistantCategoryTransactionCount": "{count} movimientos",

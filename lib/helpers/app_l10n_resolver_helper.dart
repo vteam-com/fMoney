@@ -197,6 +197,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.assistantApplyCategoryQuestion(p['count'] ?? '');
     case AppTranslationKeys.assistantApplyFixQuestion:
       return l10n.assistantApplyFixQuestion(p['fix'] ?? '', p['count'] ?? '');
+    case AppTranslationKeys.assistantAssetsAndLoansTab:
+      return l10n.assistantAssetsAndLoansTab(p['count'] ?? '');
     case AppTranslationKeys.assistantAttachToParent:
       return l10n.assistantAttachToParent;
     case AppTranslationKeys.assistantCategoriesTab:
@@ -605,8 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.interest;
     case AppTranslationKeys.investment:
       return l10n.investment;
-    case AppTranslationKeys.investments:
-      return l10n.investments;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

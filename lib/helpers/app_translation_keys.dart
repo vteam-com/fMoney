@@ -102,6 +102,7 @@ abstract class AppTranslationKeys {
   static const String assistantApplyCategory = 'assistantApplyCategory';
   static const String assistantApplyCategoryQuestion = 'assistantApplyCategoryQuestion';
   static const String assistantApplyFixQuestion = 'assistantApplyFixQuestion';
+  static const String assistantAssetsAndLoansTab = 'assistantAssetsAndLoansTab';
   static const String assistantAttachToParent = 'assistantAttachToParent';
   static const String assistantCategoriesTab = 'assistantCategoriesTab';
   static const String assistantCategoryTransactionCount = 'assistantCategoryTransactionCount';
