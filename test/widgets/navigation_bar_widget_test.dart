@@ -103,4 +103,16 @@ void main() {
     expect(views.indexOf(ViewId.viewRentals), views.indexOf(ViewId.viewStocks) + 1);
     expect(tester.widget<AppSidebar>(find.byType(AppSidebar)).selectedIndex, views.indexOf(ViewId.viewRentals));
   });
+
+  testWidgets('the sidebar and the toolbar share the window shell color', (WidgetTester tester) async {
+    await pumpNavigationBar(tester, orientation: Axis.vertical, selectedView: ViewId.viewCashFlow, picked: <ViewId>[]);
+
+    final BuildContext context = tester.element(find.byType(AppSidebar));
+    final Container sidebar = tester.widget<Container>(
+      find.descendant(of: find.byType(AppSidebar), matching: find.byType(Container)).first,
+    );
+    final Color? shell = Theme.of(context).appBarTheme.backgroundColor;
+    expect(shell, isNotNull);
+    expect((sidebar.decoration! as BoxDecoration).color, shell);
+  });
 }

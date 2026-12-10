@@ -271,6 +271,9 @@ class ThemeController extends ChangeNotifier {
         TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
       },
     );
+    // The window's shell, around the content: toolbars, navigation and tab bars, and the sidebar
+    // (AppSidebar reads it from appBarTheme). One color, as in Apple's apps.
+    final Color shell = colorScheme.surfaceContainerHigh;
     return ThemeData(
       colorScheme: colorScheme,
       // Apple's San Francisco type ramp (falls back to the platform font where SF is absent).
@@ -283,13 +286,13 @@ class ThemeController extends ChangeNotifier {
         brightness: brightness,
         primaryColor: colorScheme.primary,
         scaffoldBackgroundColor: colorScheme.surfaceContainer,
-        barBackgroundColor: colorScheme.surface,
+        barBackgroundColor: shell,
       ),
       appBarTheme: AppBarTheme(
         centerTitle: true,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: colorScheme.surface,
+        backgroundColor: shell,
         foregroundColor: colorScheme.onSurface,
         shape: Border(bottom: BorderSide(color: colorScheme.outlineVariant, width: 0)),
       ),

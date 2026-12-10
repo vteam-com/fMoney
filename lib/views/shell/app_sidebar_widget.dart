@@ -37,7 +37,8 @@ class AppSidebar extends StatelessWidget {
     return Container(
       width: showLabels ? _sidebarWidth : _sidebarIconOnlyWidth,
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHigh,
+        // The window's shell color, shared with the toolbar
+        color: Theme.of(context).appBarTheme.backgroundColor,
         border: Border(right: BorderSide(color: colors.outlineVariant, width: 0)),
       ),
       // A scrolling Column, not a ListView: lists of rows are the app's data lists, and tests find them as such.

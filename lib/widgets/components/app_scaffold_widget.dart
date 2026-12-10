@@ -25,8 +25,8 @@ Widget myScaffold(
   );
 }
 
-/// Builds the app's page title bar: an Apple [CupertinoNavigationBar] titled [title], opaque on the page surface
-/// with a hairline under it, and a back button whenever the page can be popped.
+/// Builds the app's page title bar: an Apple [CupertinoNavigationBar] titled [title], opaque in the window's shell
+/// color (the theme's app bar color) with a hairline under it, and a back button whenever the page can be popped.
 ///
 /// On macOS the bar is Apple's unified toolbar instead: it shares the title bar with the window buttons, beside
 /// them, and its background moves the window.
@@ -48,7 +48,7 @@ PreferredSizeWidget myNavigationBar(BuildContext context, String title) {
   return CupertinoNavigationBar(
     leading: backButton,
     middle: Text(title),
-    backgroundColor: colors.surface,
+    backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
     border: Border(bottom: BorderSide(color: colors.outlineVariant, width: 0)),
   );
 }
