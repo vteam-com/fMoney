@@ -2012,6 +2012,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refreshList => 'Rafraîchir la liste';
 
   @override
+  String get refreshPrice => 'Rafraîchir le cours';
+
+  @override
   String get rental => 'Location';
 
   @override

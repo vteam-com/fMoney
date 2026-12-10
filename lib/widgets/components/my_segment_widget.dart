@@ -63,6 +63,7 @@ Widget mySegmentSelector({
       mainAxisSize: MainAxisSize.min,
       children: segments.map<Widget>((ButtonSegment<int> segment) {
         final bool isSelected = segment.value == selectedId;
+        // ignore: a11y_button - one segment of the app's segmented control, drawn selected or not
         return TextButton(
           onPressed: () => onSelectionChanged(segment.value),
           style: ButtonStyle(

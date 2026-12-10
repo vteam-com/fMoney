@@ -20,7 +20,7 @@ import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/list/view_header_widget.dart';
 import 'package:money/widgets/pickers/number_picker_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
-import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/labeled_switch_widget.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/timeline/years_range_selector.dart';
@@ -168,16 +168,10 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
 
   /// Builds the trend asset-account toggle.
   Widget _buildIncludeAssetAccountsToggle() {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        CupertinoSwitch(
-          value: PreferenceController.to.trendIncludeAssetAccounts,
-          onChanged: PreferenceController.to.setTrendIncludeAssetAccounts,
-        ),
-        gapSmall(),
-        Text(AppL10n.tr(AppTranslationKeys.includeAssetAccounts)),
-      ],
+    return LabeledSwitch(
+      label: AppL10n.tr(AppTranslationKeys.includeAssetAccounts),
+      value: PreferenceController.to.trendIncludeAssetAccounts,
+      onChanged: PreferenceController.to.setTrendIncludeAssetAccounts,
     );
   }
 

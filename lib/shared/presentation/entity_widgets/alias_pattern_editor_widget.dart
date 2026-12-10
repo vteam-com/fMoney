@@ -10,6 +10,7 @@ import 'package:money/shared/domain/alias_pattern_suggestion_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/entity_widgets/alias_pattern_explanation_helper.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 /// Indent of each explanation level.
 const double _explanationIndent = 16;
@@ -70,11 +71,12 @@ class _AliasPatternEditorState extends State<AliasPatternEditor> {
         if (suggestion == null)
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
+            child: MyButton(
               key: const Key('key_alias_optimize'),
-              icon: const Icon(CupertinoIcons.wand_stars),
-              label: Text(AppL10n.tr(AppTranslationKeys.aliasPatternOptimize)),
+              icon: CupertinoIcons.wand_stars,
+              text: AppL10n.tr(AppTranslationKeys.aliasPatternOptimize),
               onPressed: _optimize,
+              isPlain: true,
             ),
           )
         else
@@ -109,10 +111,11 @@ class _AliasPatternEditorState extends State<AliasPatternEditor> {
       Row(
         children: <Widget>[
           Expanded(child: SelectableText(pattern)),
-          TextButton(
+          MyButton(
             key: const Key('key_alias_use_suggestion'),
+            text: AppL10n.tr(AppTranslationKeys.aliasPatternUseSuggestion),
             onPressed: () => _use(pattern),
-            child: Text(AppL10n.tr(AppTranslationKeys.aliasPatternUseSuggestion)),
+            isPlain: true,
           ),
         ],
       ),

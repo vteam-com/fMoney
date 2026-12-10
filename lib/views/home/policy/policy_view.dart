@@ -1,8 +1,8 @@
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/widgets/pure/my_markdown_widget.dart';
 
 /// A stateless widget for policy screen.
 class PolicyScreen extends StatelessWidget {
@@ -13,7 +13,7 @@ class PolicyScreen extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(SizeForPadding.large),
-        child: Markdown(data: getMDContext(), selectable: true),
+        child: SingleChildScrollView(child: MyMarkdown(getMDContext())),
       ),
     );
   }

@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:money/data/models/ai_chat_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -13,6 +12,7 @@ import 'package:money/widgets/components/chat_bubble_widget.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/my_markdown_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
 const int _maxLinesBeforeTruncate = 100;
@@ -69,17 +69,12 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                 crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  MarkdownBody(
-                    data: shouldTruncate && !message.isExpanded
+                  MyMarkdown(
+                    shouldTruncate && !message.isExpanded
                         ? '${message.message.trim().split('\n').take(_truncatePreviewLines).join('\n')}'
                               '${AppL10n.tr(AppTranslationKeys.chatTruncatedSuffix)}'
                         : message.message.trim(),
-                    styleSheet: MarkdownStyleSheet(
-                      p: TextStyle(
-                        color: isUser ? getColorTheme(context).onPrimaryContainer : getColorTheme(context).onSurface,
-                      ),
-                    ),
-                    selectable: true,
+                    textColor: isUser ? getColorTheme(context).onPrimaryContainer : getColorTheme(context).onSurface,
                   ),
                   if (message.actions.isNotEmpty) AiChatActions(actions: message.actions),
                   Divider(color: getColorTheme(context).onPrimaryContainer.withAlpha(_dividerAlpha)),

@@ -2005,6 +2005,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get refreshList => 'Atualizar lista';
 
   @override
+  String get refreshPrice => 'Atualizar preço';
+
+  @override
   String get rental => 'Aluguel';
 
   @override

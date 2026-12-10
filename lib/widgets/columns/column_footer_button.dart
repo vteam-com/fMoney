@@ -15,6 +15,7 @@ Widget buildColumnFooterButton({
   required Widget? child,
   double? fixedWidth,
 }) {
+  // ignore: a11y_button - a list column footer cell, sized and aligned to its column
   final Widget inner = TextButton(
     style: ButtonStyle(
       shape: WidgetStateProperty.all<OutlinedBorder>(

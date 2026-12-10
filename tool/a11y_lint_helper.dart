@@ -54,7 +54,8 @@ const List<String> _rawIconButtonCalls = <String>[
 /// The app's one icon button (MyIconButton).
 const String _iconButtonFile = 'lib/widgets/pure/icon_button.dart';
 
-/// Material action buttons: only [_buttonFile] may build one (MyButton), so actions look alike on every screen.
+/// Material action and link buttons: only [_buttonFile] may build one (MyButton), so actions look alike on every
+/// screen.
 const List<String> _rawButtonCalls = <String>[
   'ElevatedButton',
   'ElevatedButton.icon',
@@ -63,6 +64,8 @@ const List<String> _rawButtonCalls = <String>[
   'FilledButton.tonal',
   'OutlinedButton',
   'OutlinedButton.icon',
+  'TextButton',
+  'TextButton.icon',
 ];
 
 /// The app's one action button (MyButton).

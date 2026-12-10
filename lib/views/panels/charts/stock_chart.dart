@@ -28,6 +28,7 @@ import 'package:money/widgets/charts/chart_event_model.dart';
 import 'package:money/widgets/charts/my_line_chart.dart';
 import 'package:money/widgets/dialogs/single_text_input_dialog.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
@@ -86,17 +87,13 @@ class StockChartWidget extends StatefulWidget {
 
 class _StockChartWidgetState extends State<StockChartWidget> {
   bool _refreshing = false;
-
   List<FlSpot> dataPoints = <FlSpot>[];
-
   StockPriceHistoryCache latestPriceHistoryData = StockPriceHistoryCache(
     '',
     StockLookupStatus.notFoundInCache,
     null,
   );
-
   late Security? security = Data().securities.getBySymbol(widget.symbol);
-
   @override
   void initState() {
     super.initState();
@@ -258,70 +255,24 @@ class _StockChartWidgetState extends State<StockChartWidget> {
       );
     }
     return scaleDown(
-      IntrinsicWidth(
-        child: TextButton(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SizeForPadding.medium,
-                ),
-                child: Text(
-                  '${widget.symbol} ${getAmountAsStringUsingCurrency(dataPoints.last.y)}',
-                  style: const TextStyle(fontSize: SizeForText.large),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SizeForPadding.medium,
-                ),
-                child: _refreshing ? const CupertinoActivityIndicator() : const Icon(CupertinoIcons.arrow_clockwise),
-              ),
-              Text(getElapsedTime(latestPriceHistoryData.lastDateTime)),
-            ],
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: SizeForPadding.medium,
+        children: <Widget>[
+          Text(
+            '${widget.symbol} ${getAmountAsStringUsingCurrency(dataPoints.last.y)}',
+            style: const TextStyle(fontSize: SizeForText.large),
           ),
-          onPressed: () async {
-            setState(() {
-              _refreshing = true;
-            });
-            try {
-              final StockPriceHistoryCache priceResult = await loadFromBackendAndSaveToCache(widget.symbol);
-              // Cache fresh price at module level so it survives widget recreation
-              _recentlyFetchedPrices[widget.symbol.toLowerCase()] = priceResult;
-              fromPriceHistoryToChartDataPoints(priceResult);
-
-              // Fetch Historical Stock Splits
-              List<StockSplit> splits = <StockSplit>[];
-              if (PreferenceController.to.useYahooStock) {
-                splits = await _fetchStockSplitsFromYahoo(widget.symbol);
-              } else {
-                splits = await _fetchSplitsFromTwelveData(widget.symbol);
-              }
-              if (mounted) {
-                setState(() {
-                  _refreshing = false;
-
-                  // update the data model
-                  Data().stockSplits.setStockSplits(security!.uniqueId, splits);
-                });
-
-                // Read after adding the splits: a new split is a pending change that the holdings must reflect.
-                // Call updateAll AFTER setState completes to avoid destroying widget mid-render
-                if (DataFileController.to.trackMutations.isMutated()) {
-                  Data().updateAll();
-                }
-              }
-            } catch (error) {
-              if (mounted) {
-                setState(() {
-                  _refreshing = false;
-                });
-              }
-              logger.e('Failed to refresh stock price: $error');
-            }
-          },
-        ),
+          if (_refreshing)
+            const CupertinoActivityIndicator()
+          else
+            MyIconButton(
+              icon: CupertinoIcons.arrow_clockwise,
+              tooltip: AppL10n.tr(AppTranslationKeys.refreshPrice),
+              onPressed: _refreshPrice,
+            ),
+          Text(getElapsedTime(latestPriceHistoryData.lastDateTime)),
+        ],
       ),
     );
   }
@@ -463,6 +414,48 @@ class _StockChartWidgetState extends State<StockChartWidget> {
       widget.symbol,
     );
     fromPriceHistoryToChartDataPoints(priceCache);
+  }
+
+  /// Fetches the latest prices and splits of the symbol, then updates the chart and the stock splits.
+  Future<void> _refreshPrice() async {
+    setState(() {
+      _refreshing = true;
+    });
+    try {
+      final StockPriceHistoryCache priceResult = await loadFromBackendAndSaveToCache(widget.symbol);
+      // Cache fresh price at module level so it survives widget recreation
+      _recentlyFetchedPrices[widget.symbol.toLowerCase()] = priceResult;
+      fromPriceHistoryToChartDataPoints(priceResult);
+
+      // Fetch Historical Stock Splits
+      List<StockSplit> splits = <StockSplit>[];
+      if (PreferenceController.to.useYahooStock) {
+        splits = await _fetchStockSplitsFromYahoo(widget.symbol);
+      } else {
+        splits = await _fetchSplitsFromTwelveData(widget.symbol);
+      }
+      if (mounted) {
+        setState(() {
+          _refreshing = false;
+
+          // update the data model
+          Data().stockSplits.setStockSplits(security!.uniqueId, splits);
+        });
+
+        // Read after adding the splits: a new split is a pending change that the holdings must reflect.
+        // Call updateAll AFTER setState completes to avoid destroying widget mid-render
+        if (DataFileController.to.trackMutations.isMutated()) {
+          Data().updateAll();
+        }
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _refreshing = false;
+        });
+      }
+      logger.e('Failed to refresh stock price: $error');
+    }
   }
 }
 

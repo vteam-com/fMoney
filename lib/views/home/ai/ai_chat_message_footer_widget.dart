@@ -2,10 +2,10 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/models/ai_chat_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
 const double _footerOpacity = 0.7;
@@ -38,23 +38,12 @@ class ChatMessageFooter extends StatelessWidget {
           spacing: SizeForPadding.large,
           children: <Widget>[
             if (shouldTruncate)
-              TextButton(
+              MyButton(
+                text: message.isExpanded
+                    ? AppL10n.tr(AppTranslationKeys.readLess)
+                    : AppL10n.tr(AppTranslationKeys.readMore),
                 onPressed: onToggleExpanded,
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: Text(
-                  message.isExpanded
-                      ? AppL10n.tr(AppTranslationKeys.readLess)
-                      : AppL10n.tr(AppTranslationKeys.readMore),
-                  style: TextStyle(
-                    color: getColorTheme(context).primary,
-                    fontSize: SizeForText.small,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+                isPlain: true,
               ),
             Opacity(
               opacity: _footerOpacity,

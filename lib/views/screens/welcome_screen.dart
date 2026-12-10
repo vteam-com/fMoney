@@ -111,18 +111,20 @@ class WelcomePage extends StatelessWidget {
               opacity: _footerOpacity,
               child: Row(
                 children: <Widget>[
-                  TextButton(
+                  MyButton(
+                    text: AppL10n.tr(AppTranslationKeys.privacyPolicy),
                     onPressed: () {
                       AppRouter.pushNamed<dynamic>(Constants.routePolicyPage);
                     },
-                    child: Text(AppL10n.tr(AppTranslationKeys.privacyPolicy)),
+                    isPlain: true,
                   ),
                   gapLarge(),
-                  TextButton(
+                  MyButton(
+                    text: AppL10n.tr(AppTranslationKeys.licenses),
                     onPressed: () {
                       showLicensePage(context: context);
                     },
-                    child: Text(AppL10n.tr(AppTranslationKeys.licenses)),
+                    isPlain: true,
                   ),
                 ],
               ),

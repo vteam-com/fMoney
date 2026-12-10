@@ -27,6 +27,7 @@ class MultipleSelectionToggle extends StatelessWidget {
           ) {
             return Tooltip(
               message: SharedStrings.tooltipToggleMultiSelection,
+              // ignore: a11y_button - a toggle drawn filled while multiple selection is on
               child: TextButton.icon(
                 key: Constants.keyMultiSelectionToggle,
                 icon: const Icon(CupertinoIcons.checkmark_rectangle),

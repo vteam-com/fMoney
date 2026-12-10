@@ -24,6 +24,7 @@ Widget buildColumnHeaderButton({
 }) {
   final Widget inner = Tooltip(
     message: '$text${SharedStrings.lineFeed}${_getTooltipText(sortIndicator, hasFilters)}'.trim(),
+    // ignore: a11y_button - a list column header cell with sort and filter, sized to its column
     child: TextButton(
       style: ButtonStyle(
         shape: WidgetStateProperty.all<OutlinedBorder>(

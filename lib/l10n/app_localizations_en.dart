@@ -2003,6 +2003,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refreshList => 'Refresh list';
 
   @override
+  String get refreshPrice => 'Refresh price';
+
+  @override
   String get rental => 'Rental';
 
   @override

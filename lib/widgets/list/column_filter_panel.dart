@@ -1,9 +1,9 @@
 import 'package:collection/collection.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
 
 // Exports
@@ -62,8 +62,12 @@ class _ColumnFilterPanelState extends State<ColumnFilterPanel> {
         gapLarge(),
 
         // Clear All / Select  All
-        TextButton(
+        MyButton(
           key: const Key('key_select_unselect_all'),
+          text: AppL10n.tr(
+            areAllItemSelected() ? AppTranslationKeys.unselectAllCount : AppTranslationKeys.selectAllCount,
+            params: <String, String>{'count': getItemCounts()},
+          ),
           onPressed: () {
             setState(() {
               final bool setAs = !areAllItemSelected();
@@ -72,12 +76,7 @@ class _ColumnFilterPanelState extends State<ColumnFilterPanel> {
               }
             });
           },
-          child: Text(
-            AppL10n.tr(
-              areAllItemSelected() ? AppTranslationKeys.unselectAllCount : AppTranslationKeys.selectAllCount,
-              params: <String, String>{'count': getItemCounts()},
-            ),
-          ),
+          isPlain: true,
         ),
         Expanded(
           child: SizedBox(

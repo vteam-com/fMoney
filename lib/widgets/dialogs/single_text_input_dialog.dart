@@ -1,12 +1,11 @@
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
+import 'package:money/widgets/pure/my_markdown_widget.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Shows a modal dialog with a single text input field.
 Future<void> showTextInputDialog({
@@ -55,15 +54,7 @@ Future<void> showTextInputDialog({
             if (subTitle.isNotEmpty) ...<Widget>[
               Flexible(
                 child: SingleChildScrollView(
-                  child: MarkdownBody(
-                    data: subTitle,
-                    selectable: true,
-                    onTapLink: (String _, String? href, String _) {
-                      if (href != null) {
-                        launchUrl(Uri.parse(href));
-                      }
-                    },
-                  ),
+                  child: MyMarkdown(subTitle),
                 ),
               ),
               gapLarge(),

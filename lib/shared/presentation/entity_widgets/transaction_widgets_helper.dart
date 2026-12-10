@@ -111,6 +111,7 @@ Widget buildTransactionSmallScreenWidget(Transaction transaction) {
 
 /// Builds transaction status toggle widget.
 Widget transactionBuildStatusButtonToggle(Transaction transaction) {
+  // ignore: a11y_button - a one-letter status cell sized to fit the list row
   return TextButton(
     style: OutlinedButton.styleFrom(
       padding: EdgeInsets.zero,

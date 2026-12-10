@@ -19,6 +19,7 @@ import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/labeled_switch_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
 const int _potentialTransferPausePollMilliseconds = 100;
@@ -283,14 +284,11 @@ class _ViewTransfersState extends ViewForMoneyObjectsState<Transfer> {
                   ),
                 ),
                 Expanded(
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(child: Text(AppL10n.tr(AppTranslationKeys.includeClosedAccountsInFinder))),
-                      CupertinoSwitch(
-                        value: _includeClosedAccountsInFinder,
-                        onChanged: _setIncludeClosedAccountsInFinder,
-                      ),
-                    ],
+                  child: LabeledSwitch(
+                    label: AppL10n.tr(AppTranslationKeys.includeClosedAccountsInFinder),
+                    value: _includeClosedAccountsInFinder,
+                    onChanged: _setIncludeClosedAccountsInFinder,
+                    expand: true,
                   ),
                 ),
               ],

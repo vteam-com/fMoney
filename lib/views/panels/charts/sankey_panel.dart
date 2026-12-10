@@ -15,6 +15,7 @@ import 'package:money/views/panels/charts/trend_tooltip_widget.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/color_swatch_box_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/sankey/sankey_painter_widget.dart';
 import 'package:money/widgets/state/theme_controller.dart';
@@ -136,17 +137,19 @@ class _SankeyPanelState extends State<SankeyPanel> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        TextButton(
+        MyButton(
+          text: AppL10n.tr(AppTranslationKeys.sankeyAllCategories),
           onPressed: () => setState(() => _drillPath = null),
-          child: Text(AppL10n.tr(AppTranslationKeys.sankeyAllCategories)),
+          isPlain: true,
         ),
         for (int depth = 1; depth <= levels.length; depth++) ...<Widget>[
           const Icon(CupertinoIcons.chevron_right),
-          TextButton(
+          MyButton(
+            text: levels[depth - 1],
             onPressed: depth == levels.length
                 ? null
                 : () => setState(() => _drillPath = levels.take(depth).join(_pathSeparator)),
-            child: Text(levels[depth - 1]),
+            isPlain: true,
           ),
         ],
       ],

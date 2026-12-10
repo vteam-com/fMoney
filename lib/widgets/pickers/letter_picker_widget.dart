@@ -33,6 +33,7 @@ class _PickerLettersState extends State<PickerLetters> {
       final bool isSelected = widget.selected == letter;
       final ColorScheme theme = getColorTheme(context);
       buttons.add(
+        // ignore: a11y_button - a fixed-size letter cell of the jump bar, filled when selected
         TextButton(
           onPressed: () {
             if (isSelected) {

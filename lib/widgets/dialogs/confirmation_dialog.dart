@@ -8,22 +8,27 @@ import 'package:money/widgets/pure/my_button_widget.dart';
 ///
 /// Without [content] it is a compact alert. Return confirms, unless [isDestructive] marks an action that deletes or
 /// discards: then the action is drawn in red and Return cancels, as in Apple's apps.
-void showConfirmationDialog({
+///
+/// Completes when the dialog closes: true when the user confirmed, after [onConfirmation] ran; false otherwise.
+Future<bool> showConfirmationDialog({
   required BuildContext context,
   required String title,
   required String buttonText,
-  required void Function() onConfirmation,
+  void Function()? onConfirmation,
   String question = '',
   Widget? content,
   bool isDestructive = false,
-}) {
+}) async {
+  bool confirmed = false;
+
   /// Runs the confirmed action and closes the dialog.
   void confirm() {
-    onConfirmation();
+    confirmed = true;
+    onConfirmation?.call();
     Navigator.of(context).pop();
   }
 
-  adaptiveScreenSizeDialog(
+  await adaptiveScreenSizeDialog(
     context: context,
     title: title,
     captionForClose: AppL10n.tr(AppTranslationKeys.cancel),
@@ -43,6 +48,7 @@ void showConfirmationDialog({
       onConfirm: () {},
     ),
   );
+  return confirmed;
 }
 
 /// Show a dialog box with a question for the user to take action on

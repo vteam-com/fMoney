@@ -202,7 +202,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(CupertinoIcons.chevron_down));
+      await tester.tap(find.text(selectedModel));
       await tester.pumpAndSettle();
 
       // Should show popup menu items
@@ -224,7 +224,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(CupertinoIcons.chevron_down));
+      await tester.tap(find.text(selectedModel));
       await tester.pumpAndSettle();
 
       // Find the popup menu item containing the selected model
@@ -257,7 +257,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(CupertinoIcons.chevron_down));
+      await tester.tap(find.text(selectedModel));
       await tester.pumpAndSettle();
 
       // Tap on the second model
@@ -268,7 +268,7 @@ void main() {
       expect(selectedModelValue, 'llama3.2:1b');
     });
 
-    testWidgets('displays model size in chips', (WidgetTester tester) async {
+    testWidgets('displays each model size in the menu', (WidgetTester tester) async {
       await tester.pumpWidget(
         DummyHostingApp(
           child: ViewAiHeader(
@@ -282,7 +282,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(CupertinoIcons.chevron_down));
+      await tester.tap(find.text(selectedModel));
       await tester.pumpAndSettle();
 
       // Should display model sizes (2.0 GB and 1.0 GB as formatted)

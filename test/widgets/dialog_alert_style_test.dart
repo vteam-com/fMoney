@@ -72,6 +72,24 @@ void main() {
     expect(find.text('Delete 3 payees?'), findsNothing);
   });
 
+  testWidgets('a confirmation answers true when confirmed and false when cancelled', (WidgetTester tester) async {
+    final List<bool> answers = <bool>[];
+    await _pumpOpener(
+      tester,
+      (BuildContext context) async =>
+          answers.add(await showConfirmationDialog(context: context, title: 'Apply', buttonText: 'Apply fix')),
+    );
+    await tester.tap(find.text('Apply fix'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.cancel)));
+    await tester.pumpAndSettle();
+
+    expect(answers, <bool>[true, false]);
+  });
+
   testWidgets('Return in a focused text field is left to the field', (WidgetTester tester) async {
     final List<String> submitted = <String>[];
     await _pumpOpener(

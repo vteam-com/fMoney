@@ -1,6 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:money/data/models/enable_banking_settings_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -9,8 +8,8 @@ import 'package:money/views/imports/shared/import_file_reader_helper.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
+import 'package:money/widgets/pure/my_markdown_widget.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 const double _dialogWidth = 500;
 
@@ -55,15 +54,7 @@ Future<bool> showEnableBankingSettingsDialog(BuildContext context, EnableBanking
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                MarkdownBody(
-                  data: AppL10n.tr(AppTranslationKeys.enableBankingSettingsHelp),
-                  selectable: true,
-                  onTapLink: (String _, String? href, String _) {
-                    if (href != null) {
-                      launchUrl(Uri.parse(href));
-                    }
-                  },
-                ),
+                MyMarkdown(AppL10n.tr(AppTranslationKeys.enableBankingSettingsHelp)),
                 gapLarge(),
                 _labeledInput(AppTranslationKeys.enableBankingApplicationId, applicationId),
                 MyButton(

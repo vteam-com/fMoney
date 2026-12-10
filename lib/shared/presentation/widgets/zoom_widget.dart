@@ -1,10 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
@@ -56,14 +56,15 @@ class _ZoomIncreaseDecreaseState extends State<ZoomIncreaseDecrease> {
         Tooltip(
           key: Constants.keyZoomNormal,
           message: AppL10n.tr(AppTranslationKeys.shortcutZoomReset),
-          child: TextButton(
+          child: MyButton(
+            text: zoomValueAsText,
             onPressed: () {
               setState(() {
                 ThemeController.to.setFontScaleTo(_defaultTextScale);
                 updateZoomTextFromValue();
               });
             },
-            child: Text(zoomValueAsText),
+            isPlain: true,
           ),
         ),
         MyIconButton(

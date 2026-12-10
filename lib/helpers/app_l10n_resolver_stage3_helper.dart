@@ -18,6 +18,8 @@ String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, St
       return l10n.recurring;
     case AppTranslationKeys.refreshList:
       return l10n.refreshList;
+    case AppTranslationKeys.refreshPrice:
+      return l10n.refreshPrice;
     case AppTranslationKeys.rental:
       return l10n.rental;
     case AppTranslationKeys.rentalPropertyNotFound:

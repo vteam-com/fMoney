@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/app_update_service.dart';
@@ -9,6 +8,7 @@ import 'package:money/helpers/generated_app_version_data.dart';
 import 'package:money/helpers/github_artifacts_service.dart';
 import 'package:money/helpers/github_release_model.dart';
 import 'package:money/helpers/window_manager_service.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -77,11 +77,13 @@ void showUpdateCheckResult(GitHubRelease? latest, {required bool fromMenu}) {
         ],
       ),
       actions: <Widget>[
-        TextButton(
+        MyButton(
+          text: AppL10n.tr(AppTranslationKeys.later),
           onPressed: messenger.hideCurrentMaterialBanner,
-          child: Text(AppL10n.tr(AppTranslationKeys.later)),
         ),
-        TextButton(
+        MyButton(
+          text: AppL10n.tr(canInstall ? AppTranslationKeys.installAndRestart : AppTranslationKeys.download),
+          isPrimary: true,
           onPressed: () {
             messenger.hideCurrentMaterialBanner();
             if (canInstall) {
@@ -90,9 +92,6 @@ void showUpdateCheckResult(GitHubRelease? latest, {required bool fromMenu}) {
               launchUrl(Uri.parse(release.pageUrl));
             }
           },
-          child: Text(
-            AppL10n.tr(canInstall ? AppTranslationKeys.installAndRestart : AppTranslationKeys.download),
-          ),
         ),
       ],
     ),

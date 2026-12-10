@@ -1818,6 +1818,7 @@
   "recordTransfer": "Move money between accounts",
   "recurring": "Recurring",
   "refreshList": "Refresh list",
+  "refreshPrice": "Refresh price",
   "rental": "Rental",
   "rentalPropertyNotFound": "Rental property not found",
   "rentals": "Rentals",

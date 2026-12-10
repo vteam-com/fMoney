@@ -3728,6 +3728,12 @@ abstract class AppLocalizations {
   /// **'Refresh list'**
   String get refreshList;
 
+  /// No description provided for @refreshPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh price'**
+  String get refreshPrice;
+
   /// No description provided for @rental.
   ///
   /// In en, this message translates to:

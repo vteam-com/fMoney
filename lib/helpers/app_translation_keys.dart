@@ -614,6 +614,7 @@ abstract class AppTranslationKeys {
   static const String recordTransfer = 'recordTransfer';
   static const String recurring = 'recurring';
   static const String refreshList = 'refreshList';
+  static const String refreshPrice = 'refreshPrice';
   static const String rental = 'rental';
   static const String rentalPropertyNotFound = 'rentalPropertyNotFound';
   static const String rentals = 'rentals';
