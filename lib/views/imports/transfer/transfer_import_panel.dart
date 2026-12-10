@@ -67,7 +67,7 @@ class _ImportFieldsForTransferPanelState extends State<ImportFieldsForTransferPa
             ),
             // Display balance of the account
             WidgetFromData.fromDouble(widget.inputFields.accountFrom.balance),
-            gapMedium(),
+            gapNormal(),
             // To Account
             buildImportAccountField(
               title: AppL10n.tr(AppTranslationKeys.toAccount),
@@ -76,7 +76,7 @@ class _ImportFieldsForTransferPanelState extends State<ImportFieldsForTransferPa
             ),
             // Display balance of the account
             WidgetFromData.fromDouble(widget.inputFields.accountTo.balance),
-            gapMedium(),
+            gapNormal(),
 
             if (!validAccounts)
               Text(

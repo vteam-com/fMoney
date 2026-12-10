@@ -57,7 +57,7 @@ Future<void> showTextInputDialog({
                   child: MyMarkdown(subTitle),
                 ),
               ),
-              gapLarge(),
+              gapHuge(),
             ],
             MyTextInput(
               key: const Key('key_single_input_dialog'),

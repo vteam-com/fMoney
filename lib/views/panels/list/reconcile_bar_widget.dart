@@ -83,7 +83,7 @@ class ReconcileBar extends StatelessWidget {
   Widget _buildValue(String caption, Widget value) {
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: <Widget>[Text(caption), gapMedium(), value],
+      children: <Widget>[Text(caption), gapNormal(), value],
     );
   }
 }

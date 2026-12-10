@@ -132,7 +132,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                   ),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-                gapMedium(),
+                gapNormal(),
                 Text(
                   AppL10n.tr(
                     AppTranslationKeys.elapsedElapsed,
@@ -142,12 +142,12 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                   ),
                   style: const TextStyle(fontStyle: FontStyle.italic),
                 ),
-                gapMedium(),
+                gapNormal(),
                 Text(
                   AppL10n.tr(AppTranslationKeys.content),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-                gapSmall(),
+                gapMedium(),
                 SelectableText(widget.message.message),
               ],
             ),

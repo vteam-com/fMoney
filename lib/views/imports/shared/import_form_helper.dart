@@ -25,7 +25,7 @@ void showImportFormDialog({
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        gapLarge(),
+        gapHuge(),
         Expanded(child: panel),
       ],
     ),

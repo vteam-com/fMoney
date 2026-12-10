@@ -56,7 +56,7 @@ class BreakdownChart extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           for (int index = 0; index < sides.length; index++) ...<Widget>[
-            if (index > 0) gapHuge(),
+            if (index > 0) gapGiant(),
             Expanded(
               child: DonutChart(
                 side: sides[index],

@@ -68,7 +68,7 @@ class _DistributionBarState extends State<DistributionBar> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         _buildHorizontalBar(),
-        gapSmall(),
+        gapMedium(),
         _buildRowOfDetails(),
       ],
     );
@@ -84,7 +84,7 @@ class _DistributionBarState extends State<DistributionBar> {
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        gapSmall(),
+        gapMedium(),
         Expanded(flex: _detailFlex, child: buildCategoryColorAndNameWidget(category)),
         Expanded(
           child: WidgetFromData(amountModel: AmountModel(amount: value)),

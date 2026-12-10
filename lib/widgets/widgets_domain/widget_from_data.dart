@@ -4,6 +4,7 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
 import 'package:money/helpers/locale_helper.dart';
 import 'package:money/widgets/pure/currency_label_widget.dart';
+import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 
 const double _decimalFontScale = 0.8;
@@ -42,7 +43,7 @@ class WidgetFromData extends StatelessWidget {
       return Row(
         children: <Widget>[
           _amountAsText(context),
-          const SizedBox(width: SizeForPadding.normal),
+          gapNormal(),
           buildCurrencyWidget(amountModel.iso4217),
         ],
       );

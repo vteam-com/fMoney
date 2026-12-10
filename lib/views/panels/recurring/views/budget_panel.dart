@@ -22,6 +22,7 @@ import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/pickers/token_text_widget.dart';
 import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
+import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
@@ -283,7 +284,7 @@ class _PanelBudgetState extends State<PanelBudget> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(widget.title, style: getTextTheme(context).headlineLarge),
-            const SizedBox(height: SizeForPadding.normal),
+            gapNormal(),
             Text(
               AppL10n.tr(AppTranslationKeys.monthlyBudgeted),
               style: getTextTheme(context).bodyLarge,
@@ -292,7 +293,7 @@ class _PanelBudgetState extends State<PanelBudget> {
               sumForAllCategoriesBudget,
               DataWidgetSize.header,
             ),
-            const SizedBox(height: SizeForPadding.normal),
+            gapNormal(),
             Text(
               AppL10n.tr(AppTranslationKeys.monthlyActual),
               style: getTextTheme(context).bodyLarge,
@@ -301,7 +302,7 @@ class _PanelBudgetState extends State<PanelBudget> {
               sumForAllCategoriesActual,
               DataWidgetSize.header,
             ),
-            const SizedBox(height: SizeForPadding.normal),
+            gapNormal(),
             Text(
               calculateBudgetAccuracy(
                 sumForAllCategoriesBudget,

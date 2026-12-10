@@ -194,7 +194,7 @@ class _SuggestionApprovalState extends State<SuggestionApproval> with SingleTick
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(widget.transactionString),
-            gapLarge(),
+            gapHuge(),
             SizedBox(
               height: _splitDialogHeight,
               width: _splitDialogWidth,

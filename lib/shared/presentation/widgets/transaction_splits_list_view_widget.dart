@@ -95,7 +95,7 @@ class _ListViewTransactionSplitsState extends State<ListViewTransactionSplits> {
       return Row(
         children: <Widget>[
           Text(AppL10n.tr(AppTranslationKeys.amountIsMatching)),
-          gapSmall(),
+          gapMedium(),
           WidgetFromData.fromDouble(sumOfSplits),
         ],
       );
@@ -103,7 +103,7 @@ class _ListViewTransactionSplitsState extends State<ListViewTransactionSplits> {
       return Row(
         children: <Widget>[
           Text(AppL10n.tr(AppTranslationKeys.amountIsOffBy)),
-          gapSmall(),
+          gapMedium(),
           WidgetFromData.fromDouble(amountDelta),
         ],
       );

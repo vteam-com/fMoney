@@ -61,13 +61,13 @@ class _AliasPatternEditorState extends State<AliasPatternEditor> {
             widget.onEdited(false);
           },
         ),
-        gapMedium(),
+        gapNormal(),
         for (final AliasExplanationLine line in explainAliasPattern(widget.alias))
           Padding(
             padding: EdgeInsets.only(left: line.depth * _explanationIndent, bottom: SizeForPadding.nano),
             child: Text(line.text, style: explanationStyle),
           ),
-        gapSmall(),
+        gapMedium(),
         if (suggestion == null)
           Align(
             alignment: Alignment.centerLeft,

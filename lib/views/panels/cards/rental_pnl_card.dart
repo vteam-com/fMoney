@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/rental_category_role_enum.dart';
 import 'package:money/shared/domain/rental_pnl_model.dart';
 import 'package:money/widgets/components/box_with_scrolling_content_widget.dart';
@@ -29,7 +28,7 @@ class RentalPnLCard extends StatelessWidget {
       children: <Widget>[
         Row(
           children: <Widget>[
-            gap(SizeForPadding.massive),
+            gapMassive(),
             Expanded(
               child: Text(
                 customTitle == null ? pnl.date.year.toString() : customTitle!,
@@ -49,13 +48,13 @@ class RentalPnLCard extends StatelessWidget {
           currencyIso4217: pnl.currency,
           onCaptionTap: _tapHandlerForAmountType(RentalCategoryRole.income),
         ),
-        gapLarge(),
+        gapHuge(),
         LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.expenseLabel),
           amount: pnl.expenses,
           currencyIso4217: pnl.currency,
         ),
-        gapMedium(),
+        gapNormal(),
         LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.interest),
           amount: pnl.expenseInterest,
@@ -91,13 +90,13 @@ class RentalPnLCard extends StatelessWidget {
           onCaptionTap: _tapHandlerForAmountType(RentalCategoryRole.taxes),
           small: true,
         ),
-        gapLarge(),
+        gapHuge(),
         LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.profit),
           amount: pnl.profit,
           currencyIso4217: pnl.currency,
         ),
-        gapMedium(),
+        gapNormal(),
         distribution(),
       ],
     );

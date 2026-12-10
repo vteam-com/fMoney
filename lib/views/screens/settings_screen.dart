@@ -8,6 +8,7 @@ import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/shared/presentation/widgets/zoom_widget.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
 import 'package:money/widgets/pure/color_palette_widget.dart';
+import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/pure/section_card_widget.dart';
@@ -61,10 +62,10 @@ class SettingsPage extends StatelessWidget {
             padding: const EdgeInsets.all(SizeForPadding.large),
             children: <Widget>[
               _buildAppearanceSection(themeController),
-              const SizedBox(height: SizeForPadding.huge),
+              gapHuge(),
               _buildGeneralSection(preferenceController),
               if (kDebugMode) ...<Widget>[
-                const SizedBox(height: SizeForPadding.large),
+                gapLarge(),
                 const SectionCard(children: <Widget>[ColorPalette()]),
               ],
             ],

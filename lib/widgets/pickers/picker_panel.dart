@@ -106,7 +106,7 @@ class _PickerPanelState extends State<PickerPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           _buildFilterTextField(),
-          gapLarge(),
+          gapHuge(),
           Expanded(child: _buildPickerContent(context)),
         ],
       ),

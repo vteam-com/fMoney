@@ -67,7 +67,7 @@ class _TransactionTimelineChartState extends State<TransactionTimelineChart> {
               },
               items: <TimelineScale, String>{for (final TimelineScale value in TimelineScale.values) value: value.name},
             ),
-            gapMedium(),
+            gapNormal(),
             buildCopyButton(() => _copyToClipboard(sumByPeriod), key: const Key('key_timeline_copy_to_clipboard')),
           ],
         ),

@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/views/shell/navigation_item_model.dart';
+import 'package:money/widgets/pure/gaps_helper.dart';
 
 const double _sidebarIconOnlyWidth = 56.0;
 const double _sidebarWidth = 180.0;
@@ -92,7 +93,7 @@ class _SidebarRow extends StatelessWidget {
               children: <Widget>[
                 item.icon,
                 if (showLabel) ...<Widget>[
-                  const SizedBox(width: SizeForPadding.normal),
+                  gapNormal(),
                   Expanded(
                     child: Text(
                       item.label,

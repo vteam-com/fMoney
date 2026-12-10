@@ -63,13 +63,13 @@ class ApplyCategoryChooser extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(question),
-        gapLarge(),
+        gapHuge(),
         pickerCategory(
           categoryNames: Data().getCategoriesAsStrings(),
           selectedName: chosenName.value,
           onSelected: (String? name) => chosenName.value = name ?? '',
         ),
-        gapLarge(),
+        gapHuge(),
         ValueListenableBuilder<String>(
           valueListenable: chosenName,
           builder: (BuildContext context, String name, Widget? _) {

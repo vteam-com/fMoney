@@ -93,7 +93,7 @@ class _MergeTransactionsDialogState<T extends MergeableItem> extends State<Merge
               ),
             ],
           ),
-          gapLarge(),
+          gapHuge(),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
@@ -112,7 +112,7 @@ class _MergeTransactionsDialogState<T extends MergeableItem> extends State<Merge
               ),
             ],
           ),
-          gapLarge(),
+          gapHuge(),
           _buildCategoryChoices(),
           const Spacer(),
           dialogActionButtons(<Widget>[
@@ -170,7 +170,7 @@ class _MergeTransactionsDialogState<T extends MergeableItem> extends State<Merge
                   AppL10n.tr(AppTranslationKeys.orChangeToCategory),
                   style: getTextTheme(context).bodySmall,
                 ),
-                gapMedium(),
+                gapNormal(),
                 Expanded(
                   child: Align(
                     alignment: Alignment.centerLeft,

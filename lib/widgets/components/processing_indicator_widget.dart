@@ -34,7 +34,7 @@ class ProcessingIndicator extends StatelessWidget {
                   fontStyle: FontStyle.italic,
                 ),
               ),
-              gapLarge(),
+              gapHuge(),
               const WorkingIndicator(size: _processingIndicatorSize),
             ],
           ),

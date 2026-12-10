@@ -4,6 +4,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/generated_app_version_data.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
+import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/section_card_widget.dart';
 
@@ -24,9 +25,9 @@ class AboutPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             _buildAppInfo(context),
-            const SizedBox(height: SizeForPadding.huge),
+            gapHuge(),
             _buildVersionInfo(context),
-            const SizedBox(height: SizeForPadding.huge),
+            gapHuge(),
             _buildLicenseSection(context),
           ],
         ),
@@ -44,12 +45,12 @@ class AboutPage extends StatelessWidget {
           AppL10n.tr(AppTranslationKeys.appName),
           style: textTheme.headlineMedium,
         ),
-        const SizedBox(height: SizeForPadding.normal),
+        gapNormal(),
         Text(
           AppL10n.tr(AppTranslationKeys.appDescription),
           style: textTheme.bodyLarge,
         ),
-        const SizedBox(height: SizeForPadding.normal),
+        gapNormal(),
         Text(
           AppL10n.tr(AppTranslationKeys.appLongDescription),
           style: textTheme.bodyMedium,
@@ -99,7 +100,7 @@ class AboutPage extends StatelessWidget {
           AppL10n.tr(AppTranslationKeys.licensesDescription),
           style: textTheme.bodyMedium,
         ),
-        const SizedBox(height: SizeForPadding.huge),
+        gapHuge(),
         MyButton(
           onPressed: () => _showLicensePage(context),
           icon: CupertinoIcons.doc_text,

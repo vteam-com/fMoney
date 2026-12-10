@@ -33,7 +33,7 @@ class BookkeepingSuggestionsPanel extends StatelessWidget {
           padding: const EdgeInsets.all(SizeForPadding.normal),
           children: <Widget>[
             Text(AppL10n.tr(AppTranslationKeys.assistantSuggestionsIntro), style: getTextTheme(context).bodyMedium),
-            gapMedium(),
+            gapNormal(),
             for (final BookkeepingSuggestion suggestion in suggestions)
               BookkeepingSuggestionCard(key: ValueKey<String>(suggestion.key), suggestion: suggestion),
           ],

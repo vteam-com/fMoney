@@ -41,7 +41,7 @@ class AppTitle extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 IntrinsicWidth(child: _buildNetWorthToggle(context)),
-                gapSmall(),
+                gapMedium(),
                 buildPendingChangesBadge(dataController),
               ],
             ),
@@ -66,7 +66,7 @@ class AppTitle extends StatelessWidget {
             child: IntrinsicWidth(child: _buildNetWorthToggle(context)),
           ),
         ),
-        gapSmall(),
+        gapMedium(),
         buildPendingChangesBadge(dataController),
       ],
     );
@@ -101,7 +101,7 @@ Widget _buildRevealContentOption(
     crossAxisAlignment: CrossAxisAlignment.center,
     children: <Widget>[
       Text(text, style: textStyle),
-      gapSmall(),
+      gapMedium(),
       Opacity(
         opacity: _revealIconOpacity,
         child: Icon(

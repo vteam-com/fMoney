@@ -84,7 +84,7 @@ class MyAlertDialog extends StatelessWidget {
                   child: Column(
                     children: <Widget>[
                       if (icon != null) Icon(icon),
-                      if (icon != null && title.isNotEmpty) gapMedium(),
+                      if (icon != null && title.isNotEmpty) gapNormal(),
                       if (title.isNotEmpty)
                         Text(
                           title,

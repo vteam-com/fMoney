@@ -18,6 +18,7 @@ import 'package:money/views/panels/cards/transfer_sender_receiver_card.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
+import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/labeled_switch_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
@@ -304,7 +305,7 @@ class _ViewTransfersState extends ViewForMoneyObjectsState<Transfer> {
                     )
                   : ListView.separated(
                       itemCount: _cachedSuggestions.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: SizeForPadding.normal),
+                      separatorBuilder: (_, _) => gapNormal(),
                       itemBuilder: (BuildContext _, int index) {
                         final Transfer preview = _cachedSuggestions[index];
                         return buildPotentialTransferCard(

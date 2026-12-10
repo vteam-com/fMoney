@@ -25,7 +25,7 @@ class CurrencyLabel extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             Text(threeLetterCurrencySymbol),
-            gapSmall(),
+            gapMedium(),
             if (flagId.isNotEmpty)
               Image.asset('assets/flags/$flagId.png', height: _flagHeight, excludeFromSemantics: true),
           ],

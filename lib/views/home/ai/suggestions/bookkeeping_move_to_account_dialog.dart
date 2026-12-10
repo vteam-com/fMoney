@@ -5,7 +5,6 @@ import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
-import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
@@ -113,7 +112,7 @@ class MoveToAccountChooser extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(question),
-          gapLarge(),
+          gapHuge(),
           MyDropdown<int>(
             expand: true,
             value: accountId.value,
@@ -124,9 +123,9 @@ class MoveToAccountChooser extends StatelessWidget {
             onChanged: (int id) => accountId.value = id,
           ),
           if (accountId.value == _newAccountId) ...<Widget>[
-            gapLarge(),
+            gapHuge(),
             MyTextInput(controller: newName, hintText: AppL10n.tr(AppTranslationKeys.assistantNewAccountName)),
-            gapLarge(),
+            gapHuge(),
             mySegmentSelector(
               context: context,
               segments: <ButtonSegment<int>>[
@@ -137,7 +136,7 @@ class MoveToAccountChooser extends StatelessWidget {
               onSelectionChanged: (int index) => newType.value = AccountType.values[index],
             ),
           ],
-          gap(SizeForPadding.normal),
+          gapNormal(),
           Text(
             AppL10n.tr(AppTranslationKeys.assistantSuggestionsIntro),
             style: getTextTheme(context).bodySmall,

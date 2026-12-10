@@ -68,7 +68,7 @@ class _ReconcileDialogState extends State<ReconcileDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(widget.account.fieldName.value, style: getTextTheme(context).titleMedium),
-        gapLarge(),
+        gapHuge(),
         _buildRow(
           AppL10n.tr(AppTranslationKeys.lastReconciled),
           Text(lastReconciled == null ? AppL10n.tr(AppTranslationKeys.never) : dateToString(lastReconciled)),
@@ -82,7 +82,7 @@ class _ReconcileDialogState extends State<ReconcileDialog> {
             ),
           ),
         ),
-        gapLarge(),
+        gapHuge(),
         _buildRow(
           AppL10n.tr(AppTranslationKeys.statementDate),
           PickerEditBoxDate(
@@ -90,14 +90,14 @@ class _ReconcileDialogState extends State<ReconcileDialog> {
             onChanged: (String text) => setState(() => _statementDate = attemptToGetDateFromText(text)),
           ),
         ),
-        gapLarge(),
+        gapHuge(),
         _buildRow(
           AppL10n.tr(AppTranslationKeys.aiStatementBalance),
           MyTextInput(
             onChanged: (String text) => setState(() => _statementBalance = parseAmountFlexible(text)),
           ),
         ),
-        gapLarge(),
+        gapHuge(),
         dialogActionButtons(<Widget>[
           MyButton(
             text: AppL10n.tr(AppTranslationKeys.cancel),

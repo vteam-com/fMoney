@@ -271,9 +271,9 @@ Future<void> _showUnmatchedAccountDialog({
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(AppL10n.tr(AppTranslationKeys.aiStatementAccountFoundLabel)),
-        gapSmall(),
-        SelectableText(accountIdentifier),
         gapMedium(),
+        SelectableText(accountIdentifier),
+        gapNormal(),
         Text(AppL10n.tr(AppTranslationKeys.aiStatementAccountNotFoundSelectDestinationAccount)),
       ],
     ),

@@ -7,6 +7,7 @@ import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/widgets/list/list_item_card.dart';
 import 'package:money/widgets/pickers/picker_account_type.dart';
 import 'package:money/widgets/pickers/token_text_widget.dart';
+import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 /// Returns the [Account]-specific display widget for [field], or null for the generic one.
@@ -57,7 +58,7 @@ Widget buildAccountSmallScreenWidget(Account account) {
               iso4217code: account.fieldCurrency.value,
             ),
           ),
-          const SizedBox(width: SizeForPadding.small),
+          gapSmall(),
           buildCurrencyWidget(account.fieldCurrency.value),
         ],
       ),

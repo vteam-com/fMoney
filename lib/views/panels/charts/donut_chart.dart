@@ -83,8 +83,8 @@ class _DonutChartState extends State<DonutChart> {
               );
               // The legend goes beside the donut when both fit, else under it
               return constraints.maxWidth >= _sideBySideMinWidth
-                  ? Row(children: <Widget>[donut, gapLarge(), legend])
-                  : Column(children: <Widget>[donut, gapMedium(), legend]);
+                  ? Row(children: <Widget>[donut, gapHuge(), legend])
+                  : Column(children: <Widget>[donut, gapNormal(), legend]);
             },
           ),
         ),
@@ -176,7 +176,7 @@ class _DonutChartState extends State<DonutChart> {
                 children: <Widget>[
                   ColorSwatchBox(colors[index]),
                   Expanded(child: Text(entries[index].xText, overflow: TextOverflow.ellipsis)),
-                  gapMedium(),
+                  gapNormal(),
                   if (amounts != null)
                     SizedBox(
                       width: amountWidth,

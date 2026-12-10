@@ -7,6 +7,7 @@ import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 
 const int _defaultDurationSeconds = 5;
@@ -113,7 +114,7 @@ class SnackBarService {
               fontSize: SizeForText.medium,
             ),
           ),
-          const SizedBox(height: SizeForPadding.medium),
+          gapMedium(),
           SelectableText(
             message,
             style: TextStyle(color: textColor, fontSize: SizeForText.small),

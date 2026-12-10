@@ -78,7 +78,7 @@ class ConfirmationDialog extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (question.isNotEmpty) Text(question, textAlign: content == null ? TextAlign.center : TextAlign.start),
-        if (question.isNotEmpty && content != null) gapLarge(),
+        if (question.isNotEmpty && content != null) gapHuge(),
         // optional Content
         if (content != null) Flexible(child: content!),
       ],

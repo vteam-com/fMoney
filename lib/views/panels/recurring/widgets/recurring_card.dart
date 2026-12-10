@@ -154,7 +154,7 @@ class RecurringCard extends StatelessWidget {
           ),
           const Divider(height: _dividerHeight, thickness: _dividerHeight),
           _buildDateRangeRow(payment.dateRangeFound, _dateRangePadding, _dateRangePadding, false),
-          gapLarge(),
+          gapHuge(),
           _buildTextAmountRow(
             context,
             AppL10n.tr(
@@ -217,7 +217,7 @@ class RecurringCard extends StatelessWidget {
             ],
           ),
         ),
-        gapLarge(),
+        gapHuge(),
         WidgetFromData(amountModel: AmountModel(amount: payment.total)),
       ],
     );

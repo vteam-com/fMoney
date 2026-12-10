@@ -45,8 +45,8 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
             ),
           ],
         ),
-        gapLarge(),
-        gapLarge(),
+        gapHuge(),
+        gapHuge(),
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
@@ -84,9 +84,9 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Padding(padding: const EdgeInsets.all(SizeForPadding.normal), child: action),
-          gapMedium(),
+          gapNormal(),
           Text(text),
-          gapMedium(),
+          gapNormal(),
         ],
       ),
     );
@@ -137,7 +137,7 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
               },
             ),
           ),
-          gapLarge(),
+          gapHuge(),
           // Merge
           _buildActionOffering(
             AppL10n.tr(

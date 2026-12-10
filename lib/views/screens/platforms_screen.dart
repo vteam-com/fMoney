@@ -4,6 +4,7 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/github_artifacts_service.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
+import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -60,7 +61,7 @@ class _PlatformsPageState extends State<PlatformsPage> {
                   AppL10n.tr(AppTranslationKeys.platformDesktopSoftware),
                   artifactUrls[SharedStrings.platformKeyLinux]!,
                 ),
-                const SizedBox(height: SizeForPadding.massive),
+                gapMassive(),
                 _buildPlatformItem(
                   AppL10n.tr(AppTranslationKeys.platformIos),
                   'assets/images/platforms/platformMobileIOS.png',
@@ -73,7 +74,7 @@ class _PlatformsPageState extends State<PlatformsPage> {
                   AppL10n.tr(AppTranslationKeys.platformMobileApp),
                   'https://play.google.com/store/apps/details?id=com.vteam.cookingtimerflutter',
                 ),
-                const SizedBox(height: SizeForPadding.massive),
+                gapMassive(),
                 _buildPlatformItem(
                   AppL10n.tr(AppTranslationKeys.platformWebBrowser),
                   'assets/images/platforms/platformWeb.png',

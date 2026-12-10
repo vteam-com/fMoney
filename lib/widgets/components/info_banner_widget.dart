@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 
 /// The app's one banner: an icon and a message in a rounded strip.
@@ -70,7 +71,7 @@ class InfoBanner extends StatelessWidget {
       child: Row(
         children: <Widget>[
           Icon(icon, color: color),
-          const SizedBox(width: SizeForPadding.normal),
+          gapNormal(),
           Expanded(
             child: Text(message, style: TextStyle(color: color)),
           ),
@@ -93,7 +94,7 @@ class InfoBanner extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Icon(icon, size: style.fontSize, color: colors.onPrimaryContainer),
-          const SizedBox(width: SizeForPadding.medium),
+          gapMedium(),
           Flexible(child: Text(message, style: style)),
         ],
       ),

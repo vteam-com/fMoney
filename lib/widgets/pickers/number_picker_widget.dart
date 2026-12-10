@@ -33,7 +33,7 @@ class NumberPicker extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.start,
           children: <Widget>[
             Text('$title:'),
-            gapSmall(),
+            gapMedium(),
             Expanded(
               child: MyDropdown<int>(
                 value: selectedNumber,

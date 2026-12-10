@@ -38,7 +38,7 @@ class LabeledSwitch extends StatelessWidget {
         mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
         children: <Widget>[
           if (expand) Expanded(child: text) else Flexible(child: text),
-          gapSmall(),
+          gapMedium(),
           CupertinoSwitch(value: value, onChanged: onChanged),
         ],
       ),

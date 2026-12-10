@@ -96,7 +96,7 @@ Future<void> showTransactionActionsMenu(BuildContext context, Offset position, L
           child: Row(
             children: <Widget>[
               Expanded(child: Text(action.label)),
-              gapLarge(),
+              gapHuge(),
               Text(_shortcutLabel(action)),
             ],
           ),
@@ -150,7 +150,7 @@ void _changeCategory(BuildContext context, List<Transaction> transactions) {
             selectedName: chosenName,
             onSelected: (String? name) => chosenName = name ?? '',
           ),
-          gapLarge(),
+          gapHuge(),
           categorySuggestions(
             categoryNames: suggestedCategoryNamesForPayee(transactions.first.fieldPayee.value),
             onSelected: (String name) => setState(() => chosenName = name),

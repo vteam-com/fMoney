@@ -43,7 +43,7 @@ class MyButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Opacity(opacity: _iconOpacity, child: Icon(icon)),
-              gapSmall(),
+              gapMedium(),
               Flexible(child: Text(text)),
             ],
           );

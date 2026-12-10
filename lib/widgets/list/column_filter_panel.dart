@@ -59,7 +59,7 @@ class _ColumnFilterPanelState extends State<ColumnFilterPanel> {
           },
         ),
 
-        gapLarge(),
+        gapHuge(),
 
         // Clear All / Select  All
         MyButton(

@@ -103,9 +103,9 @@ class _ViewRentalsState extends ViewForMoneyObjectsState<RentBuilding> {
           mainAxisAlignment: MainAxisAlignment.start,
           children: <Widget>[
             Text(renter.fieldName.value),
-            gapLarge(),
+            gapHuge(),
             Expanded(child: Text(renter.fieldRenter.value)),
-            gapLarge(),
+            gapHuge(),
             Text(renter.fieldNote.value),
           ],
         );

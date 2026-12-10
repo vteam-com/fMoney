@@ -112,7 +112,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Text(_formatAmount(suggestion.amount, _currency)),
-            const SizedBox(width: SizeForPadding.normal),
+            gapNormal(),
             ListenableBuilder(
               listenable: _expansion,
               builder: (BuildContext _, Widget? _) => AnimatedRotation(
@@ -127,7 +127,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
         childrenPadding: const EdgeInsets.symmetric(vertical: SizeForPadding.normal),
         children: <Widget>[
           _padded(Text(_explanation())),
-          gapMedium(),
+          gapNormal(),
           if (showsCategories)
             for (final Category category in suggestion.categories.take(_maxRows)) _buildCategoryRow(category)
           else
@@ -204,7 +204,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
     final Widget? subject = category != null
         ? Row(
             mainAxisSize: MainAxisSize.min,
-            children: <Widget>[buildCategoryColorWidget(category), gapMedium(), buildCategoryNameWidget(category)],
+            children: <Widget>[buildCategoryColorWidget(category), gapNormal(), buildCategoryNameWidget(category)],
           )
         : suggestion.subject.isNotEmpty
         ? Text(suggestion.subject)
@@ -218,7 +218,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
           decoration: ShapeDecoration(color: getColorTheme(context).secondaryContainer, shape: const StadiumBorder()),
           child: Text(getIntAsText(_count), style: getTextTheme(context).labelLarge),
         ),
-        gapLarge(),
+        gapHuge(),
         Expanded(
           child: Column(
             mainAxisSize: MainAxisSize.min,

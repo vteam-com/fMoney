@@ -91,9 +91,9 @@ class _PendingChangesDialogState extends State<PendingChangesDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _buildColumnSelection(),
-        gapLarge(),
+        gapHuge(),
         _buildSubSegmentsButtons(selectedMutationType),
-        gapLarge(),
+        gapHuge(),
         Expanded(
           child: _buildListOfDetailsOfSelectedGroup(selectedMutationType),
         ),

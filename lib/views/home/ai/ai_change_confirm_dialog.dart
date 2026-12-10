@@ -23,9 +23,9 @@ Future<bool> showAiChangeConfirmDialog(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(summary, style: Theme.of(context).textTheme.titleSmall),
-          gapMedium(),
+          gapNormal(),
           for (final String line in details) Text(line),
-          gapLarge(),
+          gapHuge(),
           Text(
             AppL10n.tr(AppTranslationKeys.aiConfirmChangePendingNote),
             style: const TextStyle(fontStyle: FontStyle.italic),

@@ -26,7 +26,7 @@ class SplashScreen extends StatelessWidget {
           child: Column(
             children: <Widget>[
               TextTitle(AppL10n.tr(AppTranslationKeys.fmoney)),
-              gapHuge(),
+              gapGiant(),
               const WorkingIndicator(),
             ],
           ),

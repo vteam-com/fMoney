@@ -86,7 +86,7 @@ Widget buildCategorySmallScreenWidget(Category category) {
     rightBottomAsWidget: Row(
       children: <Widget>[
         Text(category.getTypeAsText()),
-        gapMedium(),
+        gapNormal(),
         buildCategoryColorWidget(category),
       ],
     ),
@@ -98,7 +98,7 @@ Widget buildCategoryColorAndNameWidget(Category category) {
   return Row(
     children: <Widget>[
       buildCategoryColorWidget(category),
-      gapMedium(),
+      gapNormal(),
       Expanded(child: buildCategoryNameWidget(category)),
     ],
   );

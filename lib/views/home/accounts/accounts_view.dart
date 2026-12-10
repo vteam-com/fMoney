@@ -379,7 +379,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
                   ]),
                 ],
               ),
-              gapMedium(),
+              gapNormal(),
 
               // number of shares
               LabelAndValue.quantity(caption: AppL10n.tr(AppTranslationKeys.shares), quantity: summary.shares),
@@ -397,7 +397,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
               ),
 
               // Hold value
-              gapMedium(),
+              gapNormal(),
               const Divider(),
               LabelAndValue.amount(
                 caption: AppL10n.tr(AppTranslationKeys.value),
@@ -421,7 +421,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
       BoxWithScrollingContent(
         height: _summaryPanelHeight,
         children: <Widget>[
-          gapMedium(),
+          gapNormal(),
           // Cash
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -436,7 +436,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
               ),
             ],
           ),
-          gapMedium(),
+          gapNormal(),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
@@ -450,7 +450,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
               ),
             ],
           ),
-          gapMedium(),
+          gapNormal(),
           const Divider(),
           LabelAndValue.amount(caption: AppL10n.tr(AppTranslationKeys.value), amount: account.balance),
         ],

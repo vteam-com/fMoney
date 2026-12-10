@@ -47,7 +47,7 @@ class MoneyObjectCard<T extends DataObject> extends StatelessWidget {
     if (moneyObject == null) {
       widgets.add(Text(AppL10n.tr(AppTranslationKeys.notFound)));
     } else {
-      widgets.add(gapLarge());
+      widgets.add(gapHuge());
       widgets.addAll(
         buildListOfNamesValuesWidgets(moneyObject!, builders: entityWidgetBuilders, onEdit: null, compact: true),
       );

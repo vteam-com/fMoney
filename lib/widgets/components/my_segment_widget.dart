@@ -114,7 +114,7 @@ Widget _segmentContent(ButtonSegment<int> segment) {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             segment.icon!,
-            gapSmall(),
+            gapMedium(),
             segment.label!,
           ],
         )

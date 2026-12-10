@@ -93,10 +93,10 @@ class CenterMessage extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Icon(kind.icon, size: SizeForIcon.large, color: colors.onSurfaceVariant),
-                gapLarge(),
+                gapHuge(),
                 Text(message, textAlign: TextAlign.center, style: textTheme.titleMedium),
                 if (hintText != null && hintText.isNotEmpty) ...<Widget>[
-                  gapMedium(),
+                  gapNormal(),
                   if (selectableHint)
                     SelectableText(
                       hintText,
@@ -110,7 +110,7 @@ class CenterMessage extends StatelessWidget {
                       style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                     ),
                 ],
-                if (child != null) ...<Widget>[gapHuge(), child!],
+                if (child != null) ...<Widget>[gapGiant(), child!],
               ],
             ),
           ),

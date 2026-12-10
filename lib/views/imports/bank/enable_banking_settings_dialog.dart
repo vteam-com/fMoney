@@ -55,7 +55,7 @@ Future<bool> showEnableBankingSettingsDialog(BuildContext context, EnableBanking
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 MyMarkdown(AppL10n.tr(AppTranslationKeys.enableBankingSettingsHelp)),
-                gapLarge(),
+                gapHuge(),
                 _labeledInput(AppTranslationKeys.enableBankingApplicationId, applicationId),
                 MyButton(
                   icon: privateKeyPem.isEmpty ? CupertinoIcons.lock_open : CupertinoIcons.lock,
@@ -81,7 +81,7 @@ Future<bool> showEnableBankingSettingsDialog(BuildContext context, EnableBanking
                     setState(() => privateKeyPem = pem);
                   },
                 ),
-                gapMedium(),
+                gapNormal(),
                 _labeledInput(AppTranslationKeys.enableBankingRedirectUrl, redirectUrl),
                 _labeledInput(AppTranslationKeys.enableBankingCountry, country),
                 _labeledInput(AppTranslationKeys.enableBankingBankName, bankName),
@@ -122,7 +122,7 @@ Widget _labeledInput(String labelKey, TextEditingController controller) => Paddi
     crossAxisAlignment: CrossAxisAlignment.start,
     children: <Widget>[
       Text(AppL10n.tr(labelKey)),
-      gapSmall(),
+      gapMedium(),
       MyTextInput(controller: controller),
     ],
   ),

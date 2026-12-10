@@ -1,29 +1,35 @@
+// ignore: fcheck_dead_code
+// gapNano completes the SizeForPadding scale beside the used gaps; covered by gaps_helper_test.
 import 'package:flutter/widgets.dart';
 import 'package:money/helpers/constants_helper.dart';
 
-const double _gapHuge = 55;
+/// The app's spacers, one per [SizeForPadding] step and named after it: `gapNormal()` is `SizeForPadding.normal`.
+///
+/// Each is a square, so the same gap works between the children of a [Row] or of a [Column].
 
-/// Returns a SizedBox square of the given [size].
-Widget gap(double size) {
-  return SizedBox(width: size, height: size);
-}
+/// Returns a square spacer of [size].
+Widget _gap(double size) => SizedBox(width: size, height: size);
 
-/// Returns a small gap widget.
-Widget gapSmall() {
-  return gap(SizeForPadding.medium);
-}
+/// Returns a [SizeForPadding.nano] spacer.
+Widget gapNano() => _gap(SizeForPadding.nano);
 
-/// Returns a medium gap widget.
-Widget gapMedium() {
-  return gap(SizeForPadding.normal);
-}
+/// Returns a [SizeForPadding.small] spacer.
+Widget gapSmall() => _gap(SizeForPadding.small);
 
-/// Returns a large gap widget.
-Widget gapLarge() {
-  return gap(SizeForPadding.huge);
-}
+/// Returns a [SizeForPadding.medium] spacer.
+Widget gapMedium() => _gap(SizeForPadding.medium);
 
-/// Returns a huge gap widget.
-Widget gapHuge() {
-  return gap(_gapHuge);
-}
+/// Returns a [SizeForPadding.normal] spacer.
+Widget gapNormal() => _gap(SizeForPadding.normal);
+
+/// Returns a [SizeForPadding.large] spacer.
+Widget gapLarge() => _gap(SizeForPadding.large);
+
+/// Returns a [SizeForPadding.huge] spacer.
+Widget gapHuge() => _gap(SizeForPadding.huge);
+
+/// Returns a [SizeForPadding.massive] spacer.
+Widget gapMassive() => _gap(SizeForPadding.massive);
+
+/// Returns a [SizeForPadding.giant] spacer.
+Widget gapGiant() => _gap(SizeForPadding.giant);

@@ -61,9 +61,9 @@ class _PickPayeeOrTransferState extends State<PickPayeeOrTransfer> {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        gapMedium(),
+        gapNormal(),
         SizedBox(width: _choiceWidth, child: buildChoice()),
-        gapSmall(),
+        gapMedium(),
         Expanded(child: buildIInput()),
       ],
     );
@@ -131,7 +131,7 @@ class _PickPayeeOrTransferState extends State<PickPayeeOrTransfer> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
         if (caption.isNotEmpty) SizedBox(width: _captionWidth, child: Text(caption)),
-        gapMedium(),
+        gapNormal(),
         Expanded(child: widget),
       ],
     );

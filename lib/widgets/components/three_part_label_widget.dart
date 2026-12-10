@@ -1,5 +1,5 @@
 import 'package:money/helpers/color_helper.dart';
-import 'package:money/helpers/constants_helper.dart';
+import 'package:money/widgets/pure/gaps_helper.dart';
 
 const double _iconSlotWidth = 40;
 
@@ -31,7 +31,7 @@ class ThreePartLabel extends StatelessWidget {
               SizedBox(width: icon == null ? null : _iconSlotWidth, child: icon),
               // Text1 <space> Text2
               renderText1(context),
-              const SizedBox(width: SizeForPadding.huge),
+              gapHuge(),
               renderText2(context),
             ],
           );

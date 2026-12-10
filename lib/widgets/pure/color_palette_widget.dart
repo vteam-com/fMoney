@@ -163,7 +163,7 @@ class ColorPalette extends StatelessWidget {
                           color: foreground,
                         ),
                       ),
-                      gapSmall(),
+                      gapMedium(),
                       Flexible(
                         child: Text(
                           colorNameForeground,

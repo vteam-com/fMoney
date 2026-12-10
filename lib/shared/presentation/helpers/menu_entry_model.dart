@@ -260,7 +260,7 @@ Widget buildMenuButton(
           mainAxisAlignment: MainAxisAlignment.start,
           children: <Widget>[
             Icon(menuItems[i].icon),
-            gapLarge(),
+            gapHuge(),
             Expanded(child: Text(menuItems[i].title)),
           ],
         ),

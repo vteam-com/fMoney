@@ -4,6 +4,7 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/dialogs/csv_column_mapper_dialog.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
+import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 
 const int _minHeaderColumnCount = 3;
@@ -89,7 +90,7 @@ class _XlsxHeaderRowSelectorDialogState extends State<XlsxHeaderRowSelectorDialo
               ),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: SizeForPadding.normal),
+            gapNormal(),
             if (_originalIndices.isEmpty)
               Text(
                 AppL10n.tr(AppTranslationKeys.noRowsFoundWith3OrMoreColumns),

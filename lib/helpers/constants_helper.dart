@@ -133,6 +133,7 @@ class SizeForPadding {
   static const double large = 13;
   static const double huge = 21;
   static const double massive = 34;
+  static const double giant = 55;
 }
 
 /// The app's only corner-radius scale.

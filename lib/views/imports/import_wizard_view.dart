@@ -58,7 +58,7 @@ void showImportTransactionsWizard([BuildContext? context]) {
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: SizeForPadding.massive,
         children: <Widget>[
-          gapMedium(),
+          gapNormal(),
           WizardChoice(
             title: AppL10n.tr(AppTranslationKeys.importFromQfxQifXlsxCsvFile),
             description: AppL10n.tr(AppTranslationKeys.importFromQfxQifXlsxCsvDescription),

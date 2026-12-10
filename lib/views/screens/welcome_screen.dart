@@ -53,9 +53,9 @@ class WelcomePage extends StatelessWidget {
               excludeFromSemantics: true,
             ),
           ),
-          gapLarge(),
+          gapHuge(),
           Text(AppL10n.tr(AppTranslationKeys.appName), style: Theme.of(context).textTheme.headlineMedium),
-          gapSmall(),
+          gapMedium(),
           Text(
             AppL10n.tr(AppTranslationKeys.welcomeTagline),
             textAlign: TextAlign.center,
@@ -63,7 +63,7 @@ class WelcomePage extends StatelessWidget {
               context,
             ).textTheme.bodyLarge!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
-          gapHuge(),
+          gapGiant(),
           Wrap(
             alignment: WrapAlignment.center,
             runAlignment: WrapAlignment.center,
@@ -103,7 +103,7 @@ class WelcomePage extends StatelessWidget {
               ),
             ],
           ),
-          gapLarge(),
+          gapHuge(),
           const MruDropdown(),
           const Spacer(),
           IntrinsicWidth(
@@ -118,7 +118,7 @@ class WelcomePage extends StatelessWidget {
                     },
                     isPlain: true,
                   ),
-                  gapLarge(),
+                  gapHuge(),
                   MyButton(
                     text: AppL10n.tr(AppTranslationKeys.licenses),
                     onPressed: () {
@@ -130,7 +130,7 @@ class WelcomePage extends StatelessWidget {
               ),
             ),
           ),
-          gapLarge(),
+          gapHuge(),
         ],
       ),
     );

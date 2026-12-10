@@ -106,7 +106,7 @@ List<Widget> buildWhatWasMutatedWidgets(List<DataObject> objects) {
               ),
             ],
           ),
-          gapSmall(),
+          gapMedium(),
           Padding(
             padding: const EdgeInsets.only(left: SizeForPadding.normal),
             child: Wrap(

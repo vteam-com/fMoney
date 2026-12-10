@@ -110,7 +110,7 @@ class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
         children: <Widget>[
           _buildHeaderAndAccountPicker(),
 
-          gapMedium(),
+          gapNormal(),
 
           Expanded(
             flex: 1,
@@ -139,14 +139,14 @@ class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
                   _buildChoiceOfDateFormat(),
                   const Spacer(),
                   _buildChoiceOfDebitVsCredit(),
-                  gapLarge(),
+                  gapHuge(),
                   _buildChoiceOfAmountFormat(),
                 ],
               ),
             ),
 
           const Divider(),
-          gapMedium(),
+          gapNormal(),
 
           // Results
           Expanded(
@@ -319,7 +319,7 @@ class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
           AppL10n.tr(AppTranslationKeys.importTransactionToAccount),
           style: getTextTheme(context).bodyLarge,
         ),
-        gapLarge(),
+        gapHuge(),
         Expanded(
           child: pickerAccount(
             accountNames: Data().accounts.getSortedAccountNames(),

@@ -37,14 +37,14 @@ class ViewAIInstructions extends StatelessWidget {
               size: _ollamaLogoSize,
               color: Theme.of(context).colorScheme.primary,
             ),
-            gapLarge(),
+            gapHuge(),
             TextTitle(AppL10n.tr(AppTranslationKeys.ollamaAiAssistant)),
-            gapMedium(),
+            gapNormal(),
             Text(
               AppL10n.tr(AppTranslationKeys.ollamaIsRequiredToUseTheAiAssistantClickBelowToInstallIt),
               textAlign: TextAlign.center,
             ),
-            gapLarge(),
+            gapHuge(),
             if (!isOllamaInstalled)
               MyButton(text: AppL10n.tr(AppTranslationKeys.installOllamaNow), onPressed: onInstall, isPrimary: true),
             if (!isOllamaRunning)

@@ -2,6 +2,7 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
+import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
@@ -192,7 +193,7 @@ class _CsvColumnMapperDialogState extends State<CsvColumnMapperDialog> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               _buildMappingDropdowns(),
-              const SizedBox(height: SizeForPadding.huge),
+              gapHuge(),
               Text(
                 AppL10n.tr(AppTranslationKeys.dataPreviewFirst5Rows),
                 style: const TextStyle(fontWeight: FontWeight.bold),

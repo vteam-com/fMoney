@@ -120,7 +120,7 @@ class _ImportTransactionsListPreviewState extends State<ImportTransactionsListPr
                   textAlign: TextAlign.right,
                   style: const TextStyle(fontSize: SizeForText.nano),
                 ),
-                gapSmall(),
+                gapMedium(),
                 WidgetFromData(
                   amountModel: AmountModel(
                     amount: sumOfValues(),

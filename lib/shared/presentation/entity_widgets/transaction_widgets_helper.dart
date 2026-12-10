@@ -23,6 +23,7 @@ import 'package:money/widgets/pickers/category_picker_widget.dart';
 import 'package:money/widgets/pickers/edit_box_date_picker_widget.dart';
 import 'package:money/widgets/pickers/payee_or_transfer_picker_widget.dart';
 import 'package:money/widgets/pickers/picker_panel.dart';
+import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/pure/section_card_widget.dart';
@@ -460,7 +461,7 @@ Widget _buildTransferPreviewObjectCard({
   return SectionCard(
     children: <Widget>[
       Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-      const SizedBox(height: SizeForPadding.normal),
+      gapNormal(),
       ...details,
     ],
   );

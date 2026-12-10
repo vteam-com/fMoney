@@ -71,14 +71,14 @@ class SidePanelHeader extends StatelessWidget {
                     child: Row(
                       children: <Widget>[
                         _buildViewSelections(context, constraints),
-                        if (showChartViewAs) ...<Widget>[gapLarge(), _buildChartViewAs(context, constraints)],
+                        if (showChartViewAs) ...<Widget>[gapHuge(), _buildChartViewAs(context, constraints)],
                       ],
                     ),
                   ),
                 ),
-                gapMedium(),
+                gapNormal(),
                 IntrinsicWidth(child: Row(children: actionButtons(true))),
-                gapMedium(),
+                gapNormal(),
                 _buildCurrencySelections(context, constraints),
               ],
             ),
