@@ -1,5 +1,16 @@
 # Change Log
 
+## [version 1.24.2] 2026-12-10
+
+- Scroll the Assistant mode selector instead of wrapping its captions
+- Give asset and loan suggestions their own Assistant segment
+- Give the toolbar and sidebar one shell color
+- Put the macOS toolbar in the title bar, beside the window buttons
+- Style settings, tooltips, checkboxes, chips and the date picker after Apple
+- Add native macOS menu bar, unified title bar and system typography
+- Draw selected segments in the accent color, like the sidebar
+- Convert to Apple Cupertino UI
+
 ## [version 1.24.1] 2026-12-09
 
 - update pdfrx dependency to version 3.6.0
