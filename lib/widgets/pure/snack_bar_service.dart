@@ -1,4 +1,5 @@
 // ignore: fcheck_dead_code
+// Dead code: testing mode, clearQueue and queueLength are test hooks; fcheck does not count test callers.
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:money/helpers/app_l10n_service.dart';

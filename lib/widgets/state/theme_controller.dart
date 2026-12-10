@@ -1,4 +1,5 @@
 // ignore: fcheck_dead_code
+// Dead code: setAppSizeTo* size the window for the integration tests; fcheck does not count test callers.
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';

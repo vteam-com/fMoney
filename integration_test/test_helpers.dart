@@ -1,4 +1,3 @@
-// ignore: fcheck_dead_code
 import 'dart:async';
 
 import 'package:flutter/services.dart';

@@ -74,8 +74,8 @@ class BudgetAnalyzer {
   ) {
     final List<DateTime> dates = transactions.map((Transaction t) => t.fieldDateTime.value!).toList();
     return (
-      start: dates.reduce((DateTime a, DateTime b) => a.isBefore(b) ? a : b),
-      end: dates.reduce((DateTime a, DateTime b) => a.isAfter(b) ? a : b),
+      start: dates.reduce((DateTime a, DateTime b) => oldestDate(a, b)!),
+      end: dates.reduce((DateTime a, DateTime b) => newestDate(a, b)!),
     );
   }
 

@@ -1,4 +1,5 @@
 // ignore: fcheck_dead_code
+// Dead code: getInvestmentCategoryFromOfxType is tested but not yet used by the QFX import.
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -87,7 +88,6 @@ class OfxBankInfo {
   }
 }
 
-// ignore: fcheck_dead_code
 /// Returns investment category ID based on OFX transaction type.
 int getInvestmentCategoryFromOfxType(ImportEntry ofxTransaction) {
   int categoryId = -1;

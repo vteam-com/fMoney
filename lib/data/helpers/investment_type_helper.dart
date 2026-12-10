@@ -1,5 +1,3 @@
-// ignore: fcheck_dead_code
-// Dead code: getInvestmentTradeTypeText/FromValue, the counterparts of the InvestmentType helpers, kept for parity and covered by tests.
 import 'package:money/helpers/list_helper.dart';
 
 enum SecurityType {

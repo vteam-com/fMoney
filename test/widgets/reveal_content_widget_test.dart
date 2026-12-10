@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -6,6 +5,8 @@ import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/widgets/components/reveal_content_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
+
+import '../helpers/test_fixtures_helper.dart';
 
 /// Pumps a [RevealContent] cycling through 'one', 'two' and 'three', copying [textForClipboard] on long press.
 Future<void> _pumpReveal(WidgetTester tester, {String textForClipboard = ''}) async {
@@ -21,19 +22,6 @@ Future<void> _pumpReveal(WidgetTester tester, {String textForClipboard = ''}) as
       ),
     ),
   );
-}
-
-/// Records the text copied to the clipboard by the app.
-List<String> _recordClipboard(WidgetTester tester) {
-  final List<String> copied = <String>[];
-  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (MethodCall call) async {
-    if (call.method == 'Clipboard.setData') {
-      copied.add((call.arguments as Map<Object?, Object?>)['text']! as String);
-    }
-    return null;
-  });
-  addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
-  return copied;
 }
 
 void main() {
@@ -55,7 +43,7 @@ void main() {
   });
 
   testWidgets('a long press copies the text and says so', (WidgetTester tester) async {
-    final List<String> copied = _recordClipboard(tester);
+    final List<String> copied = recordClipboard(tester);
     await _pumpReveal(tester, textForClipboard: '1234.56');
 
     await tester.longPress(find.byType(InkWell));
@@ -69,7 +57,7 @@ void main() {
   });
 
   testWidgets('a long press copies nothing when there is no text to copy', (WidgetTester tester) async {
-    final List<String> copied = _recordClipboard(tester);
+    final List<String> copied = recordClipboard(tester);
     await _pumpReveal(tester);
 
     await tester.longPress(find.byType(InkWell));

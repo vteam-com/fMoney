@@ -266,5 +266,57 @@ void main() {
       expect(find.text('Deferred'), findsOneWidget);
       expect(SnackBarService.queueLength, 0);
     });
+
+    testWidgets('queues snackbar while no app messenger exists', (WidgetTester tester) async {
+      await tester.pumpWidget(const SizedBox.shrink());
+
+      SnackBarService.display(title: 'Early', message: 'Before the app');
+      expect(SnackBarService.queueLength, 1);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          scaffoldMessengerKey: SnackBarService.scaffoldKey,
+          home: const Scaffold(body: SizedBox.shrink()),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Early'), findsOneWidget);
+      expect(SnackBarService.queueLength, 0);
+    });
+
+    testWidgets('shows queued snackbars one after the other', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          scaffoldMessengerKey: SnackBarService.scaffoldKey,
+          home: const SizedBox.shrink(),
+        ),
+      );
+      SnackBarService.display(title: 'First', message: 'one', duration: 2);
+      SnackBarService.display(title: 'Second', message: 'two', duration: 2);
+      expect(SnackBarService.queueLength, 2);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          scaffoldMessengerKey: SnackBarService.scaffoldKey,
+          home: const Scaffold(body: SizedBox.shrink()),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pump();
+      expect(find.text('First'), findsOneWidget);
+      expect(SnackBarService.queueLength, 1);
+
+      // The next one is handed over once the first snackbar's duration has passed.
+      await tester.pump(const Duration(seconds: 2));
+      expect(SnackBarService.queueLength, 0);
+      // The messenger shows it once the first one has timed out and slid away.
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('First'), findsNothing);
+      expect(find.text('Second'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+    });
   });
 }

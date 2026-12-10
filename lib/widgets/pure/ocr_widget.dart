@@ -66,28 +66,7 @@ class _PasteImageOcrState extends State<PasteImageOcr> {
           image: inputImage,
           supportedCharacters: widget.allowedCharacters,
         );
-        text.trim();
-        if (text.isNotEmpty) {
-          if (widget.expectAmountAsInputValues) {
-            final List<String> allAmounts = text.split('\n');
-
-            for (final String amount in allAmounts) {
-              final String cleanedAmount = amount
-                  .replaceAll(RegExp(r'\((?!\))'), ',')
-                  .replaceAll(RegExp(r'\(\)'), '')
-                  .replaceAll(',,', ',')
-                  .trim();
-              if (cleanedAmount.isNotEmpty && cleanedAmount != ',' && cleanedAmount != '1') {
-                widget.textController.text += '$cleanedAmount${SharedStrings.lineFeed}';
-              }
-            }
-          } else {
-            if (widget.textController.text.isNotEmpty) {
-              widget.textController.text += SharedStrings.lineFeed;
-            }
-            widget.textController.text += text;
-          }
-        }
+        appendRecognizedText(widget.textController, text, expectAmounts: widget.expectAmountAsInputValues);
       } on Exception catch (e) {
         // Handle potential errors
         logger.e('Error recognizing text: $e');
@@ -101,5 +80,31 @@ class _PasteImageOcrState extends State<PasteImageOcr> {
         message: AppL10n.tr(AppTranslationKeys.noImageFoundInClipboard),
       );
     }
+  }
+}
+
+/// Appends the [text] OCR read to [controller]: one cleaned amount per line when [expectAmounts], else the trimmed
+/// text on a line of its own. Blank text changes nothing.
+void appendRecognizedText(TextEditingController controller, String text, {required bool expectAmounts}) {
+  final String trimmed = text.trim();
+  if (trimmed.isEmpty) {
+    return;
+  }
+  if (expectAmounts) {
+    for (final String amount in trimmed.split('\n')) {
+      final String cleanedAmount = amount
+          .replaceAll(RegExp(r'\((?!\))'), ',')
+          .replaceAll(RegExp(r'\(\)'), '')
+          .replaceAll(',,', ',')
+          .trim();
+      if (cleanedAmount.isNotEmpty && cleanedAmount != ',' && cleanedAmount != '1') {
+        controller.text += '$cleanedAmount${SharedStrings.lineFeed}';
+      }
+    }
+  } else {
+    if (controller.text.isNotEmpty) {
+      controller.text += SharedStrings.lineFeed;
+    }
+    controller.text += trimmed;
   }
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -57,14 +56,7 @@ void main() {
   testWidgets('the copy button puts the rows, in their original order, on the clipboard', (
     WidgetTester tester,
   ) async {
-    final List<String> copied = <String>[];
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (MethodCall call) async {
-      if (call.method == 'Clipboard.setData') {
-        copied.add((call.arguments as Map<Object?, Object?>)['text']! as String);
-      }
-      return null;
-    });
-    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    final List<String> copied = recordClipboard(tester);
 
     await pumpPreview(tester, <ValuesQuality>[
       _row('2024-06-02', 'Second', '2.00'),

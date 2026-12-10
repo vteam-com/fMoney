@@ -135,6 +135,7 @@ graph.dot
 !**/converage/cc.txt
 test_output_sqlite.db
 test_output_sqlite.MyMoney.mmdb
+test_output_sqlite.MyMoney.mmdb.bak
 
 # Downloads
 web/downloads/mymoney-app-linux.zip

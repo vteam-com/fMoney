@@ -250,7 +250,7 @@ class Investment extends DataObject {
     serializeName: SharedDomainStrings.domainString140,
     type: FieldType.text,
     getValueForDisplay: (Investment instance) =>
-        InvestmentTradeType.values[instance.fieldTradeType.value].name.toUpperCase(),
+        getInvestmentTradeTypeText(getInvestmentTradeTypeFromValue(instance.fieldTradeType.value)),
     getValueForSerialization: (Investment instance) => instance.fieldTradeType.value,
     setValue: (Investment instance, dynamic value) {
       // instance.stashValueBeforeEditing();

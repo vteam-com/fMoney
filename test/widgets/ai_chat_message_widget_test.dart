@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +13,8 @@ import 'package:money/views/home/ai/ai_chat_actions_widget.dart';
 import 'package:money/views/home/ai/ai_chat_message_widget.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
+
+import '../helpers/test_fixtures_helper.dart';
 
 /// Returns a message of [type] with [text], the [payload] sent for it and the [actions] it offers.
 ChatMessage _message(
@@ -57,17 +58,6 @@ Future<void> _pumpMessage(WidgetTester tester, ChatMessage message) async {
 
 /// Returns the markdown text the bubble shows.
 String _shownMarkdown(WidgetTester tester) => tester.widget<MarkdownBody>(find.byType(MarkdownBody)).data;
-
-/// Records every text the app copies to the clipboard into [copied].
-void _captureClipboard(WidgetTester tester, List<String> copied) {
-  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (MethodCall call) async {
-    if (call.method == 'Clipboard.setData') {
-      copied.add((call.arguments as Map<Object?, Object?>)['text']! as String);
-    }
-    return null;
-  });
-  addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
-}
 
 void main() {
   testWidgets('a short message is shown whole, trimmed, with no Read More', (WidgetTester tester) async {
@@ -123,8 +113,7 @@ void main() {
   testWidgets('AI details show the time, elapsed time and content, copy the message, and close', (
     WidgetTester tester,
   ) async {
-    final List<String> copied = <String>[];
-    _captureClipboard(tester, copied);
+    final List<String> copied = recordClipboard(tester);
     final ChatMessage message = _message('The total is 42.', ChatFrom.ai);
     await _pumpMessage(tester, message);
 
@@ -171,8 +160,7 @@ void main() {
   });
 
   testWidgets('user details show the prompt sent as indented JSON, copy it, and close', (WidgetTester tester) async {
-    final List<String> copied = <String>[];
-    _captureClipboard(tester, copied);
+    final List<String> copied = recordClipboard(tester);
     final Map<String, dynamic> payload = <String, dynamic>{'model': 'llama', 'stream': false};
     await _pumpMessage(tester, _message('What did I spend?', ChatFrom.user, payload: payload));
 

@@ -579,16 +579,10 @@ class Data implements DataAbstract {
   Category? getCategory(int id) => categories.get(id);
 
   @override
-  bool isCategoryExpense(int id) {
-    final Category? c = categories.get(id);
-    return c?.isExpense ?? false;
-  }
+  bool isCategoryExpense(int id) => categories.isCategoryAnExpense(id);
 
   @override
-  bool isCategoryIncome(int id) {
-    final Category? c = categories.get(id);
-    return c?.isIncome ?? false;
-  }
+  bool isCategoryIncome(int id) => categories.isCategoryAnIncome(id);
 
   @override
   String getSecuritySymbolFromId(int id) => securities.getSymbolFromId(id);

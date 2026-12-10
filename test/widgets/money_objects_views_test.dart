@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/helpers/investment_type_helper.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
@@ -209,18 +208,11 @@ void main() {
   ) async {
     _createSecurity('ACME');
     services.preferenceController.selectedSidePanelTabId = SidePanelSubViewEnum.transactions;
-    String? copiedText;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (MethodCall call) async {
-      if (call.method == 'Clipboard.setData') {
-        copiedText = (call.arguments as Map<dynamic, dynamic>)['text'] as String;
-      }
-      return null;
-    });
-    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    final List<String> copied = recordClipboard(tester);
     await pumpTestApp(tester, services, const ViewStocks());
     await tester.tap(find.byKey(Constants.keyCopyListToClipboardHeaderSidePanel));
     await tester.pump();
-    expect(copiedText, '\uFEFF');
+    expect(copied.single, '\uFEFF');
     await dismissSnackBars(tester);
   });
 

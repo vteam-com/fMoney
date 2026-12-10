@@ -1,5 +1,3 @@
-// ignore: fcheck_dead_code
-// Dead code: oldestDate, the counterpart of newestDate, kept for parity and covered by tests.
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:intl/date_time_patterns.dart';

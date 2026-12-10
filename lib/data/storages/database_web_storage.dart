@@ -1,30 +1,34 @@
 // ignore_for_file: avoid_web_libraries_in_flutter
-// ignore: fcheck_dead_code
 import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 import 'dart:typed_data';
 
+import 'package:money/data/models/database_interface.dart';
 import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 
 /// implement the Sqlite3 WASM Web Support see https://pub.dev/packages/sqlite3#wasm-web-support
 /// Web database implementation (no-op for web environment).
-class MyDatabaseImplementation {
+class MyDatabaseImplementation implements DatabaseInterface {
   /// No-op dispose method for web environment.
   void dispose() {}
 
   /// No-op execute method for web environment.
-  void execute(String query) {}
+  @override
+  void execute(String command) {}
 
   /// SQL Delete
+  @override
   void itemDelete(String tableName, String whereClause) {}
 
   /// SQL Insert
+  @override
   void itemInsert(String tableName, MyJson data) {}
 
   /// SQL Update
+  @override
   void itemUpdate(
     String tableName,
     MyJson jsonMap,

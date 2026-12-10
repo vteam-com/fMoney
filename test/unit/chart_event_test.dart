@@ -2,18 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/widgets/charts/chart_event_model.dart';
-import 'package:money/widgets/pure/theme_custom_model.dart';
 
-/// Theme with distinct colors so each role is recognizable in assertions.
-const MoneyThemeData _theme = MoneyThemeData(
-  success: Colors.green,
-  warning: Colors.amber,
-  error: Colors.red,
-  disabled: Colors.grey,
-  quantityPositive: Colors.blue,
-  quantityNegative: Colors.orange,
-  info: Colors.cyan,
-);
+import '../helpers/test_fixtures_helper.dart';
 
 void main() {
   group('ChartEvent', () {
@@ -31,7 +21,7 @@ void main() {
       expect(chartEvent.isBuy, true);
       expect(chartEvent.isSell, false);
       // Same as the theme's quantityPositive color used by QuantityWidget.
-      expect(chartEvent.colorToUse(_theme), Colors.blue);
+      expect(chartEvent.colorToUse(testMoneyTheme), Colors.blue);
     });
 
     test('creates ChartEvent with zero value', () {
@@ -62,7 +52,7 @@ void main() {
       expect(chartEvent.isBuy, false);
       expect(chartEvent.isSell, true);
       // Same as the theme's quantityNegative color used by QuantityWidget.
-      expect(chartEvent.colorToUse(_theme), Colors.orange);
+      expect(chartEvent.colorToUse(testMoneyTheme), Colors.orange);
     });
 
     test('compares ChartEvents correctly', () {
@@ -92,6 +82,21 @@ void main() {
 
       expect(event1 == event2, true);
       expect(event1 == event3, false);
+      expect(event1.hashCode, event2.hashCode);
+    });
+
+    test('without quantity coloring, the amount sign picks the color', () {
+      ChartEvent byAmount(double amount) => ChartEvent(
+        dates: DateRange(min: DateTime(2023, 1, 1)),
+        amount: amount,
+        quantity: 0,
+        description: 'Cash',
+        colorBasedOnQuantity: false,
+      );
+
+      expect(byAmount(10).colorToUse(testMoneyTheme), Colors.blue);
+      expect(byAmount(-10).colorToUse(testMoneyTheme), Colors.orange);
+      expect(byAmount(0).colorToUse(testMoneyTheme), Colors.grey);
     });
   });
 }

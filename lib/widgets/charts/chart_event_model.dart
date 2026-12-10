@@ -1,5 +1,3 @@
-// ignore: fcheck_dead_code
-// Dead code: isSell, the counterpart of isBuy, kept for parity and covered by tests.
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
@@ -48,7 +46,7 @@ class ChartEvent {
   Color colorToUse(MoneyThemeData theme) {
     if (this.color == null) {
       return colorBasedOnQuantity
-          ? (quantity == 0 ? theme.disabled : (isBuy ? theme.quantityPositive : theme.quantityNegative))
+          ? (isBuy ? theme.quantityPositive : (isSell ? theme.quantityNegative : theme.disabled))
           : (amount == 0 ? theme.disabled : (amount.isNegative ? theme.quantityNegative : theme.quantityPositive));
     }
     return this.color!;

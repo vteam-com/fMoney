@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_object_model.dart';
@@ -25,14 +24,7 @@ void main() {
   testWidgets('the card actions are the shared keyed buttons, with tooltips', (WidgetTester tester) async {
     final Account account = createTestAccount();
     final List<String> calls = <String>[];
-    String? copied;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (MethodCall call) async {
-      if (call.method == 'Clipboard.setData') {
-        copied = (call.arguments as Map<Object?, Object?>)['text'] as String?;
-      }
-      return null;
-    });
-    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    final List<String> copied = recordClipboard(tester);
 
     await pumpTestApp(
       tester,
@@ -60,7 +52,7 @@ void main() {
     expect(tester.widget<MyIconButton>(copyButton).tooltip, AppL10n.tr(AppTranslationKeys.copyToClipboard));
     await tester.tap(copyButton);
     await tester.pump();
-    expect(copied, account.getPersistableJSon().toString());
+    expect(copied.single, account.getPersistableJSon().toString());
     await dismissSnackBars(tester);
   });
 }

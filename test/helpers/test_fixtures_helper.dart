@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/helpers/alias_type_helper.dart';
@@ -13,8 +14,20 @@ import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
+import 'package:money/widgets/pure/theme_custom_model.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
+
+/// Theme with a distinct color per role, so each role is recognizable in assertions.
+const MoneyThemeData testMoneyTheme = MoneyThemeData(
+  success: Colors.green,
+  warning: Colors.amber,
+  error: Colors.red,
+  disabled: Colors.grey,
+  quantityPositive: Colors.blue,
+  quantityNegative: Colors.orange,
+  info: Colors.cyan,
+);
 
 /// Window size that fits the list views' columns.
 const Size testWindowSize = Size(1100, 700);
@@ -107,4 +120,17 @@ Future<void> pumpTestApp(WidgetTester tester, AppServices services, Widget page)
 Future<void> dismissSnackBars(WidgetTester tester) async {
   SnackBarService.clearQueue();
   await tester.pumpAndSettle(const Duration(seconds: 10));
+}
+
+/// Mocks the platform clipboard for this test and returns the list each text the app copies is added to.
+List<String> recordClipboard(WidgetTester tester) {
+  final List<String> copied = <String>[];
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (MethodCall call) async {
+    if (call.method == 'Clipboard.setData') {
+      copied.add((call.arguments as Map<Object?, Object?>)['text']! as String);
+    }
+    return null;
+  });
+  addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+  return copied;
 }

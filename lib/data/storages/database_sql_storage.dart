@@ -1,12 +1,13 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:money/data/models/database_interface.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 /// local client SQLite access
-class MyDatabaseImplementation {
+class MyDatabaseImplementation implements DatabaseInterface {
   late final Database _db;
 
   /// Whether [load] opened [_db]; when opening failed there is nothing to close.
@@ -22,6 +23,7 @@ class MyDatabaseImplementation {
   }
 
   /// Executes SQL command on the database.
+  @override
   void execute(String command) {
     _db.execute(command);
   }
@@ -33,6 +35,7 @@ class MyDatabaseImplementation {
   }
 
   /// SQL Delete
+  @override
   void itemDelete(String tableName, String whereClause) {
     final String statement = SharedSqlStrings.sqlDeleteTemplate
         .replaceAll(SharedSqlStrings.sqlPlaceholderTable, tableName)
@@ -65,6 +68,7 @@ class MyDatabaseImplementation {
   }
 
   /// SQL Insert
+  @override
   void itemInsert(String tableName, MyJson data) {
     _ensureColumns(tableName, data.keys);
     final String columnNames = data.keys.map((String key) => '"$key"').join(', ');
@@ -77,6 +81,7 @@ class MyDatabaseImplementation {
   }
 
   /// SQL Update
+  @override
   void itemUpdate(
     String tableName,
     MyJson jsonMap,
