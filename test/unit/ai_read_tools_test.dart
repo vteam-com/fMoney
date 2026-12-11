@@ -103,8 +103,70 @@ void main() {
       'group_by': 'year',
     });
     expect(summary['groups'], <Map<String, Object>>[
-      <String, Object>{'key': '2014', 'count': 2, 'total': 0.0},
-      <String, Object>{'key': '2024', 'count': 1, 'total': -50.0},
+      <String, Object>{'key': '2014', 'count': 2, 'total': 0.0, 'first_date': '2014-03-06', 'last_date': '2014-03-06'},
+      <String, Object>{
+        'key': '2024',
+        'count': 1,
+        'total': -50.0,
+        'first_date': '2024-01-15',
+        'last_date': '2024-01-15',
+      },
+    ]);
+  });
+
+  test('summarize_transactions spans the dates of what is not reconciled yet, per account', () async {
+    hydro.fieldStatus.value = TransactionStatus.reconciled;
+    createAiTestTransaction(bank, payee: 'Bakery', amount: -12, date: DateTime(2019, 6, 1));
+
+    final Map<String, dynamic> summary = await runAiTool(tools, 'summarize_transactions', <String, dynamic>{
+      'group_by': 'account',
+      'account_ids': <int>[bank.uniqueId],
+      'reconciled': false,
+    });
+
+    expect(summary['groups'], <Map<String, Object>>[
+      <String, Object>{
+        'key': bank.fieldName.value,
+        'count': 2,
+        'total': -235019.5,
+        'first_date': '2014-03-06',
+        'last_date': '2019-06-01',
+      },
+    ]);
+  });
+
+  test('search_transactions keeps only reconciled transactions when asked', () async {
+    hydro.fieldStatus.value = TransactionStatus.reconciled;
+
+    final Map<String, dynamic> found = await runAiTool(tools, 'search_transactions', <String, dynamic>{
+      'reconciled': true,
+    });
+
+    expect(found['total_matches'], 1);
+  });
+
+  test('find_statement_gaps lists the months an account active every month has no transactions', () async {
+    final Map<String, dynamic> none = await runAiTool(tools, 'find_statement_gaps', <String, dynamic>{});
+    expect(none['gaps'], isEmpty);
+    expect(none['note'], isNotNull);
+
+    final Account old = createTestAccount('Old checking')..isOpen = false;
+    for (final int month in <int>[1, 2, 3, 6, 7, 8]) {
+      createAiTestTransaction(old, payee: 'Fees', amount: -10, date: DateTime(2013, month, 15));
+    }
+    final Map<String, dynamic> found = await runAiTool(tools, 'find_statement_gaps', <String, dynamic>{
+      'account_ids': <int>[old.uniqueId],
+    });
+
+    expect(found['gaps'], <Map<String, Object>>[
+      <String, Object>{
+        'account': old.fieldName.value,
+        'account_id': old.uniqueId,
+        'missing': 'no transactions downloaded',
+        'from': '2013-04-01',
+        'to': '2013-05-31',
+        'missing_statements': 2,
+      },
     ]);
   });
 

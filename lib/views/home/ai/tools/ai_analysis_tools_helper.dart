@@ -1,5 +1,6 @@
 // ignore: fcheck_hardcoded_strings
 // Tool names, descriptions and results are written for the AI model, in English; the user never sees them.
+import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/budget_analyzer_service.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -9,6 +10,9 @@ import 'package:money/shared/domain/reconcile_service.dart';
 import 'package:money/shared/domain/rent_building_entity.dart';
 import 'package:money/shared/domain/rental_pnl_model.dart';
 import 'package:money/shared/domain/similar_payees_helper.dart';
+import 'package:money/shared/domain/statement_gap_kind_model.dart';
+import 'package:money/shared/domain/statement_gap_model.dart';
+import 'package:money/shared/domain/statement_gaps_helper.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/views/home/ai/tools/ai_data_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_found_transactions_model.dart';
@@ -16,6 +20,9 @@ import 'package:money/views/home/ai/tools/ai_related_transactions_tool_helper.da
 import 'package:money/views/home/ai/tools/ai_tool_args_helper.dart';
 import 'package:money/views/home/ai/tools/ai_tool_model.dart';
 import 'package:money/views/home/ai/tools/ai_transaction_query_model.dart';
+
+/// Argument: only these accounts.
+const String _argAccountIds = 'account_ids';
 
 /// Argument: a transaction id.
 const String _argTransactionId = 'transaction_id';
@@ -94,6 +101,17 @@ List<AiTool> aiAnalysisTools([AiFoundTransactions? found]) => <AiTool>[
     parameters: <String, Map<String, Object>>{_argAccountId: aiIntParam('Account id (from list_accounts).')},
     required: <String>[_argAccountId],
     run: (Map<String, dynamic> args) async => _reconciledBalance(args),
+  ),
+  AiTool(
+    name: 'find_statement_gaps',
+    description:
+        'Finds missing bank statements: months without any transaction in accounts that have some nearly every '
+        'month (a statement never downloaded, often why an account no longer balances), and stretches without a '
+        'reconciled statement for longer than the account is usually reconciled, up to today.',
+    parameters: <String, Map<String, Object>>{
+      _argAccountIds: aiIntListParam('Only these account ids (from list_accounts). Omit to check every account.'),
+    },
+    run: (Map<String, dynamic> args) async => _findStatementGaps(args),
   ),
 ];
 
@@ -181,6 +199,31 @@ Map<String, Object> _reconciledBalance(Map<String, dynamic> args) {
     'balance': aiRoundToCents(account.balance),
     'reconciled_balance': aiRoundToCents(reconciled),
     'not_reconciled': aiRoundToCents(account.balance - reconciled),
+  };
+}
+
+/// Returns the statement gaps of the accounts [args] names, or of every account.
+Map<String, Object> _findStatementGaps(Map<String, dynamic> args) {
+  final Set<int> ids = args.intListArg(_argAccountIds).toSet();
+  final List<StatementGap> gaps = findStatementGaps(
+    accounts: Data().accounts.iterableList().where((Account a) => ids.isEmpty || ids.contains(a.uniqueId)),
+    transactions: Data().transactions.iterableList(),
+    today: DateTime.now(),
+  );
+  return <String, Object>{
+    'gaps': gaps
+        .map(
+          (StatementGap gap) => <String, Object>{
+            'account': gap.account.fieldName.value,
+            'account_id': gap.account.uniqueId,
+            'missing': gap.kind == StatementGapKind.noTransactions ? 'no transactions downloaded' : 'not reconciled',
+            'from': dateToString(gap.from),
+            'to': dateToString(gap.to),
+            'missing_statements': gap.missingStatements,
+          },
+        )
+        .toList(),
+    if (gaps.isEmpty) 'note': 'No account misses a statement.',
   };
 }
 

@@ -106,8 +106,9 @@ List<AiTool> aiDataTools([AiFoundTransactions? found]) => <AiTool>[
   AiTool(
     name: 'summarize_transactions',
     description:
-        'Totals and counts the matching transactions per month, year, category, payee or account, without '
-        'listing them. Use it for "how much" questions; split transactions count per split line.',
+        'Totals and counts the matching transactions per month, year, category, payee or account, with the first '
+        'and last date of each group, without listing them. Use it for "how much" and "since when" questions; '
+        'split transactions count per split line.',
     parameters: <String, Map<String, Object>>{
       ...AiTransactionQuery.parameters,
       _argGroupBy: aiStringParam(
@@ -301,19 +302,18 @@ Map<String, Object> _searchTransactions(Map<String, dynamic> args, AiFoundTransa
 Map<String, Object> _summarizeTransactions(Map<String, dynamic> args) {
   final AiTransactionQuery query = AiTransactionQuery.fromArgs(args);
   final String groupBy = args.stringArg(_argGroupBy);
-  final Map<String, ({int count, double total})> groups = <String, ({int count, double total})>{};
+  final Map<String, _SummaryGroup> groups = <String, _SummaryGroup>{};
   double grandTotal = 0;
   int count = 0;
   for (final Transaction t in Data().transactions.getListFlattenSplits(whereClause: query.matches)) {
     final double amount = t.fieldAmount.value.asDouble();
-    final ({int count, double total}) group = groups[_groupKeyOf(t, groupBy)] ?? (count: 0, total: 0);
-    groups[_groupKeyOf(t, groupBy)] = (count: group.count + 1, total: group.total + amount);
+    groups.putIfAbsent(_groupKeyOf(t, groupBy), _SummaryGroup.new).add(amount, t.fieldDateTime.value);
     grandTotal += amount;
     count++;
   }
-  final List<MapEntry<String, ({int count, double total})>> sorted = groups.entries.toList()
+  final List<MapEntry<String, _SummaryGroup>> sorted = groups.entries.toList()
     ..sort(
-      (MapEntry<String, ({int count, double total})> a, MapEntry<String, ({int count, double total})> b) =>
+      (MapEntry<String, _SummaryGroup> a, MapEntry<String, _SummaryGroup> b) =>
           groupBy == _groupMonth || groupBy == _groupYear
           ? a.key.compareTo(b.key)
           : b.value.total.abs().compareTo(a.value.total.abs()),
@@ -323,14 +323,45 @@ Map<String, Object> _summarizeTransactions(Map<String, dynamic> args) {
     'total': aiRoundToCents(grandTotal),
     'groups': sorted
         .take(_maxGroups)
-        .map(
-          (MapEntry<String, ({int count, double total})> entry) => <String, Object>{
-            'key': entry.key,
-            'count': entry.value.count,
-            'total': aiRoundToCents(entry.value.total),
-          },
-        )
+        .map((MapEntry<String, _SummaryGroup> entry) => <String, Object>{'key': entry.key, ...entry.value.toRow()})
         .toList(),
     if (sorted.length > _maxGroups) 'note': 'Only the $_maxGroups largest of ${sorted.length} groups are listed.',
+  };
+}
+
+/// The running count, total and date span of one group of [_summarizeTransactions].
+class _SummaryGroup {
+  /// Number of transactions in the group.
+  int count = 0;
+
+  /// Earliest date in the group, or null when none has a date.
+  DateTime? first;
+
+  /// Latest date in the group, or null when none has a date.
+  DateTime? last;
+
+  /// Sum of the amounts in the group.
+  double total = 0;
+
+  /// Adds a transaction of [amount] dated [date] to the group.
+  void add(double amount, DateTime? date) {
+    count++;
+    total += amount;
+    if (date != null) {
+      if (first == null || date.isBefore(first!)) {
+        first = date;
+      }
+      if (last == null || date.isAfter(last!)) {
+        last = date;
+      }
+    }
+  }
+
+  /// Returns the group as the fields of a tool result row.
+  Map<String, Object> toRow() => <String, Object>{
+    'count': count,
+    'total': aiRoundToCents(total),
+    if (first != null) 'first_date': dateToString(first),
+    if (last != null) 'last_date': dateToString(last),
   };
 }

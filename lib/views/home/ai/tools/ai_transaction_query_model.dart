@@ -1,5 +1,6 @@
 // ignore: fcheck_hardcoded_strings
 // Tool names, descriptions and results are written for the AI model, in English; the user never sees them.
+import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -40,6 +41,9 @@ const String aiArgIsTransfer = 'is_transfer';
 /// Argument: only transactions without a category.
 const String aiArgUncategorized = 'uncategorized';
 
+/// Argument: only reconciled transactions (true) or only those not reconciled yet (false).
+const String aiArgReconciled = 'reconciled';
+
 /// Category id of a transaction without a category.
 const int _noCategoryId = -1;
 
@@ -67,7 +71,8 @@ class AiTransactionQuery {
       minAmount = args.doubleArg(aiArgMinAmount),
       maxAmount = args.doubleArg(aiArgMaxAmount),
       isTransfer = args.boolArg(aiArgIsTransfer),
-      uncategorizedOnly = args.boolArg(aiArgUncategorized) ?? false;
+      uncategorizedOnly = args.boolArg(aiArgUncategorized) ?? false,
+      reconciled = args.boolArg(aiArgReconciled);
 
   /// Accounts to keep; empty keeps all.
   final Set<int> accountIds;
@@ -83,6 +88,9 @@ class AiTransactionQuery {
 
   /// Last date kept (whole day), or null.
   final DateTime? dateTo;
+
+  /// True keeps only reconciled transactions, false only those not reconciled yet, null both.
+  final bool? reconciled;
 
   /// True keeps only transfers, false only non-transfers, null both.
   final bool? isTransfer;
@@ -120,6 +128,7 @@ class AiTransactionQuery {
     aiArgMaxAmount: aiNumberParam('Largest amount kept, compared without its sign.'),
     aiArgIsTransfer: aiBoolParam('true for transfers between accounts only, false to exclude them.'),
     aiArgUncategorized: aiBoolParam('true for transactions without a category only.'),
+    aiArgReconciled: aiBoolParam('true for reconciled transactions only, false for those not reconciled yet.'),
   };
 
   /// Returns true when [t] passes every filter.
@@ -128,6 +137,9 @@ class AiTransactionQuery {
       return false;
     }
     if (!_isInDateRange(t.fieldDateTime.value) || !_isInAmountRange(t.fieldAmount.value.asDouble().abs())) {
+      return false;
+    }
+    if (reconciled != null && (t.fieldStatus.value == TransactionStatus.reconciled) != reconciled) {
       return false;
     }
     if ((isTransfer != null && t.isTransfer != isTransfer) ||
