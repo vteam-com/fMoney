@@ -1,5 +1,4 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/foundation.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
@@ -7,7 +6,6 @@ import 'package:money/shared/presentation/providers/data_file_controller_provide
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/shared/presentation/widgets/zoom_widget.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
-import 'package:money/widgets/pure/color_palette_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
@@ -64,10 +62,6 @@ class SettingsPage extends StatelessWidget {
               _buildAppearanceSection(themeController),
               gapHuge(),
               _buildGeneralSection(preferenceController),
-              if (kDebugMode) ...<Widget>[
-                gapLarge(),
-                const SectionCard(children: <Widget>[ColorPalette()]),
-              ],
             ],
           ),
         );

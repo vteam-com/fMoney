@@ -11,7 +11,12 @@ echo --------------- Pub Get
 flutter pub get > /dev/null || { echo "Pub get failed"; exit 1; }
 
 echo --------------- Generate Localization Keys
-flutter gen-l10n > /dev/null
+untranslated=$(flutter gen-l10n 2>&1 | grep "untranslated message" || true)
+if [ -n "$untranslated" ]; then
+  echo "$untranslated"
+  echo "Missing translations: every key in lib/l10n/app_en.arb must exist in every app_*.arb"
+  exit 1
+fi
 dart run tool/l10n_keys_generator_helper.dart > /dev/null
 
 echo --------------- Pub Upgrade

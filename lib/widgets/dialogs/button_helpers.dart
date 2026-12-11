@@ -8,7 +8,8 @@ import 'package:money/widgets/pure/icon_button.dart';
 Widget dialogActionButtons(List<Widget> actionsButtons) {
   return OverflowBar(
     alignment: MainAxisAlignment.end,
-    spacing: SizeForPadding.normal,
+    spacing: SizeForPadding.large,
+    overflowSpacing: SizeForPadding.normal,
     overflowAlignment: OverflowBarAlignment.end,
     children: actionsButtons,
   );

@@ -5,7 +5,7 @@ import 'package:money/widgets/dialogs/dialog_widget.dart';
 
 void main() {
   /// Pumps a [MyAlertDialog] with two actions in a window [width] wide.
-  Future<void> pumpDialog(WidgetTester tester, double width) async {
+  Future<void> pumpDialog(WidgetTester tester, double width, {bool isCompact = false, int buttonCount = 2}) async {
     tester.view.physicalSize = Size(width, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -14,11 +14,11 @@ void main() {
         home: Scaffold(
           body: MyAlertDialog(
             title: 'Title',
+            isCompact: isCompact,
             actions: <Widget>[
-              TextButton(onPressed: () {}, child: const Text('One')),
-              TextButton(onPressed: () {}, child: const Text('Two')),
+              for (int i = 1; i <= buttonCount; i++) TextButton(onPressed: () {}, child: Text('Button $i')),
             ],
-            child: const Text('Body'),
+            child: const SizedBox(width: double.infinity, child: Text('Body')),
           ),
         ),
       ),
@@ -31,7 +31,7 @@ void main() {
     final OverflowBar row = tester.widget<OverflowBar>(find.byType(OverflowBar));
     expect(row.alignment, MainAxisAlignment.end);
     expect(row.overflowAlignment, OverflowBarAlignment.end);
-    expect(row.spacing, SizeForPadding.normal);
+    expect(row.spacing, SizeForPadding.large);
     expect(tester.widget<Dialog>(find.byType(Dialog)).insetPadding, isNull);
   });
 
@@ -39,5 +39,38 @@ void main() {
     await pumpDialog(tester, 400);
 
     expect(tester.widget<Dialog>(find.byType(Dialog)).insetPadding, EdgeInsets.zero);
+  });
+
+  testWidgets('the buttons keep the content side and bottom margins', (WidgetTester tester) async {
+    await pumpDialog(tester, 1100);
+
+    final Rect dialog = tester.getRect(find.descendant(of: find.byType(Dialog), matching: find.byType(Material)).first);
+    final Rect body = tester.getRect(find.text('Body'));
+    final Rect lastButton = tester.getRect(find.byType(TextButton).last);
+    expect(body.left - dialog.left, SizeForPadding.huge);
+    expect(dialog.right - lastButton.right, SizeForPadding.huge);
+    expect(dialog.bottom - lastButton.bottom, SizeForPadding.huge);
+  });
+
+  testWidgets('a compact alert puts two buttons side by side in equal widths', (WidgetTester tester) async {
+    await pumpDialog(tester, 1100, isCompact: true);
+
+    final Rect first = tester.getRect(find.byType(TextButton).first);
+    final Rect second = tester.getRect(find.byType(TextButton).last);
+    expect(first.width, second.width);
+    expect(first.top, second.top);
+    expect(second.left - first.right, SizeForPadding.normal);
+  });
+
+  testWidgets('a compact alert stacks three buttons with the default on top', (WidgetTester tester) async {
+    await pumpDialog(tester, 1100, isCompact: true, buttonCount: 3);
+
+    final double defaultTop = tester.getRect(find.widgetWithText(TextButton, 'Button 3')).top;
+    final double firstTop = tester.getRect(find.widgetWithText(TextButton, 'Button 1')).top;
+    expect(defaultTop, lessThan(firstTop));
+    expect(
+      tester.getRect(find.widgetWithText(TextButton, 'Button 3')).width,
+      tester.getRect(find.widgetWithText(TextButton, 'Button 1')).width,
+    );
   });
 }

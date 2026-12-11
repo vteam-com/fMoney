@@ -34,9 +34,11 @@
 - Use standard Flutter localization (`AppLocalizations`) through project helper (`AppL10n.tr(AppTranslationKeys.someKey)`), not raw `.tr` literals.
 - `AppTranslationKeys` values must be stable key IDs (for example `'settings'`), never English display strings.
 - `AppTranslationKeys` and the `app_l10n_resolver*_helper.dart` files are generated from the ARB: after `flutter gen-l10n`, run `dart run tool/l10n_keys_generator_helper.dart` (also run by `tool/check.sh`); never edit them by hand.
-- Every new key must be added to both:
+- Every new key must be added to every locale ARB (`tool/check.sh` fails otherwise):
   - `lib/l10n/app_en.arb`
   - `lib/l10n/app_fr.arb`
+  - `lib/l10n/app_es.arb`
+  - `lib/l10n/app_pt.arb`
 - For parameterized strings, use placeholders in ARB and `AppL10n.tr(..., params: {...})`.
 - After localization edits, always run:
   - `flutter gen-l10n`

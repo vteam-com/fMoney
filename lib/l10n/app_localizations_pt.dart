@@ -278,7 +278,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get allLabel => 'Tudo';
 
   @override
-  String get allTime => 'All time';
+  String get allTime => 'Todo o período';
 
   @override
   String get allYourMajorLifeEventsDescription => 'Todos os seus eventos de vida importantes';
@@ -468,7 +468,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get averageCost => 'Custo médio';
 
   @override
-  String get averages => 'Averages';
+  String get averages => 'Médias';
 
   @override
   String get avgLabel => 'Média: ';
@@ -486,13 +486,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get begin => 'Iniciar';
 
   @override
-  String get budget => 'Budget';
+  String get budget => 'Orçamento';
 
   @override
-  String get budgetAccuracyActualZero => 'Actual amount is zero. Cannot calculate percentages.';
+  String get budgetAccuracyActualZero => 'O valor real é zero. Não é possível calcular percentuais.';
 
   @override
-  String get budgetAccuracyBothZero => 'Both budgeted and actual amounts are zero. Accuracy is undefined.';
+  String get budgetAccuracyBothZero => 'Os valores orçado e real são zero. A precisão é indefinida.';
 
   @override
   String budgetAccuracyPercent(String value) {
@@ -511,7 +511,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get budgetVarianceUndefined => 'Budgeted amount is zero. Variance is undefined.';
+  String get budgetVarianceUndefined => 'O valor orçado é zero. A variação é indefinida.';
 
   @override
   String get buildNumberLabel => 'Número da comp.:';
@@ -682,7 +682,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get date => 'Data';
 
   @override
-  String get day => 'Day';
+  String get day => 'Dia';
 
   @override
   String get debit => 'Débito';
@@ -856,7 +856,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get error => 'Error';
+  String get error => 'Erro';
 
   @override
   String errorImportingCsvError(String error) {
@@ -1474,7 +1474,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get installOllamaNow => 'Instalar Ollama agora';
 
   @override
-  String get interest => 'Interest';
+  String get interest => 'Juros';
 
   @override
   String get investment => 'Investimento';
@@ -1529,7 +1529,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'fMoney é construído usando software de código aberto. Veja as licenças de todos os pacotes usados neste aplicativo.';
 
   @override
-  String get lifeTimePnl => 'Lifetime profit & loss';
+  String get lifeTimePnl => 'Lucros e perdas totais';
 
   @override
   String get list => 'Lista';
@@ -1538,16 +1538,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get loanPayment => 'Pagamento do Empréstimo';
 
   @override
-  String get loss => 'Loss';
+  String get loss => 'Perda';
 
   @override
   String get magicWand => 'Varinha mágica';
 
   @override
-  String get maintenance => 'Maintenance';
+  String get maintenance => 'Manutenção';
 
   @override
-  String get management => 'Management';
+  String get management => 'Gestão';
 
   @override
   String get manageTheExpensesAndRentalIncomeOfProperties =>
@@ -1606,7 +1606,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get missingTransfer => 'Transferência ausente';
 
   @override
-  String get month => 'Month';
+  String get month => 'Mês';
 
   @override
   String get monthlyActual => 'Real mensal';
@@ -1628,13 +1628,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get mutationAdded => 'added';
+  String get mutationAdded => 'adicionado';
 
   @override
-  String get mutationDeleted => 'deleted';
+  String get mutationDeleted => 'excluído';
 
   @override
-  String get mutationModified => 'modified';
+  String get mutationModified => 'modificado';
 
   @override
   String get navAccounts => 'Contas';
@@ -1694,7 +1694,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navStocksTooltip => 'Suas ações e fundos, com seus preços';
 
   @override
-  String get navTransactions => 'Transactions';
+  String get navTransactions => 'Transações';
 
   @override
   String get navTransactionsTooltip => 'Cada transação, de todas as suas contas';
@@ -1777,7 +1777,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noMatchingTransactions => 'Nenhuma transação correspondente';
 
   @override
-  String get noNeedToMergeCategoryToItself => 'No need to merge to itself, select a different category.';
+  String get noNeedToMergeCategoryToItself => 'Não é necessário mesclar consigo mesma; selecione outra categoria.';
 
   @override
   String get noneLabel => 'Nenhum';
@@ -1872,7 +1872,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get pendingChanges => 'Unsaved changes';
+  String get pendingChanges => 'Alterações não salvas';
 
   @override
   String get pickAccountToImportTo => 'Escolher conta para importar';
@@ -1922,7 +1922,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pleaseSelectDifferentAccounts => 'Por favor, selecione contas diferentes';
 
   @override
-  String get pnl => 'Profit & loss';
+  String get pnl => 'Lucros e perdas';
 
   @override
   String get policy => 'Política';
@@ -1944,7 +1944,7 @@ class AppLocalizationsPt extends AppLocalizations {
       '**Política de Privacidade do fMoney App**\n\n## 1. Nenhuma Informação Coletada:\nO fMoney não coleta nenhuma informação pessoal de seus usuários. Não exigimos que os usuários forneçam quaisquer dados pessoais, como nome, endereço de e-mail ou qualquer outra informação de identificação.\n\n## 2. Uso de Informações:\nComo não coletamos nenhuma informação pessoal, não usamos nem compartilhamos nenhuma informação sobre nossos usuários.\n\n## 3. Nenhum Dado Registrado:\nO fMoney não registra nenhum dado de seus usuários.\n\n## 4. Contate-nos:\nSe você tiver alguma dúvida ou sugestão sobre nossa Política de Privacidade, não hesite em entrar em contato conosco em questions@vteam.com.\n\n_________________\n\n\nAo usar o fMoney, você sinaliza sua aceitação desta Política de Privacidade. Se você não concorda com esta política, por favor, não use nosso aplicativo. O uso continuado do aplicativo após a publicação de alterações nesta política será considerado sua aceitação dessas alterações.\n';
 
   @override
-  String get profit => 'Profit';
+  String get profit => 'Lucro';
 
   @override
   String get propertiesToRentDescription => 'Propriedades para alugar.';
@@ -1958,7 +1958,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get range => 'Range';
+  String get range => 'Intervalo';
 
   @override
   String get readLess => 'Ler Menos';
@@ -2020,7 +2020,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get renters => 'Inquilinos';
 
   @override
-  String get repairs => 'Repairs';
+  String get repairs => 'Reparos';
 
   @override
   String get requestWasCancelled => 'A solicitação foi cancelada.';
@@ -2037,7 +2037,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get runOllama => 'Executar Ollama';
 
   @override
-  String get sankey => 'Money flow';
+  String get sankey => 'Fluxo de dinheiro';
 
   @override
   String get sankeyAllCategories => 'Todas as categorias';
@@ -2262,7 +2262,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get success => 'Sucesso';
 
   @override
-  String get suggestion => 'Suggestion';
+  String get suggestion => 'Sugestão';
 
   @override
   String get switchView => 'Alternar visualização';
@@ -2271,7 +2271,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get symbol => 'Símbolo';
 
   @override
-  String get taxes => 'Taxes';
+  String get taxes => 'Impostos';
 
   @override
   String get teachingCancelled => 'Ensino cancelado.';
@@ -2289,7 +2289,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get themeColorGreen => 'Verde';
 
   @override
-  String get themeColorOrange => 'Orange';
+  String get themeColorOrange => 'Laranja';
 
   @override
   String get themeColorPink => 'Rosa';
@@ -2307,7 +2307,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thinking => 'Pensando...';
 
   @override
-  String get timeline => 'Timeline';
+  String get timeline => 'Linha do tempo';
 
   @override
   String timestampTimestamp(String timestamp) {
@@ -2339,7 +2339,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get transaction => 'Transação';
 
   @override
-  String get transactions => 'Transactions';
+  String get transactions => 'Transações';
 
   @override
   String transactionsAddedCount(String count) {
@@ -2491,7 +2491,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get xlsxImportCancelled => 'Importação XLSX cancelada.';
 
   @override
-  String get year => 'Year';
+  String get year => 'Ano';
 
   @override
   String get yearsUnit => 'anos';

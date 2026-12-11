@@ -14,7 +14,10 @@ const double _dialogMaxSize = 1000;
 /// Width range of a compact alert: a short question and its buttons, like an Apple alert.
 const double _alertMinWidth = 300;
 const double _alertMaxWidth = 420;
-const double _fullScreenPadding = SizeForPadding.normal;
+const double _fullScreenPadding = SizeForPadding.huge;
+
+/// The most buttons a compact alert puts side by side before it stacks them.
+const int _maxSideBySideAlertButtons = 2;
 const int _actionButtonInsertIndex = 0;
 
 /// The app's one dialog frame: an optional title, the [child], then the [actions] row. Every dialog uses it (or
@@ -22,8 +25,8 @@ const int _actionButtonInsertIndex = 0;
 ///
 /// On small screens it spans the whole window, without inset.
 ///
-/// With [isCompact] it is an alert (a short message and its buttons) and stays narrow; otherwise it is a sheet, wide
-/// enough for a form or a list. Escape closes it; Return runs [onReturn], the default button.
+/// With [isCompact] it is an alert (a short message and its buttons) and stays narrow, its buttons in equal widths;
+/// otherwise it is a sheet, wide enough for a form or a list. The buttons keep the content's margins. Escape closes it; Return runs [onReturn], the default button.
 ///
 /// Uses [Dialog] (not [AlertDialog]) to avoid the framework-imposed
 /// [IntrinsicWidth] wrapper that [AlertDialog] always applies. That wrapper
@@ -41,7 +44,7 @@ class MyAlertDialog extends StatelessWidget {
     this.onReturn,
   });
 
-  /// The buttons, end-aligned; the last one is the default.
+  /// The buttons, end-aligned (equal widths in a compact alert); the last one is the default.
   final List<Widget>? actions;
 
   /// The content.
@@ -107,18 +110,16 @@ class MyAlertDialog extends StatelessWidget {
               ),
               if ((actions != null && actions!.isNotEmpty) || leadingAction != null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    SizeForPadding.normal,
-                    0,
-                    SizeForPadding.normal,
-                    SizeForPadding.normal,
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      ?leadingAction,
-                      Expanded(child: dialogActionButtons(actions ?? <Widget>[])),
-                    ],
-                  ),
+                  // The same margin as the content, so the buttons line up with its edges.
+                  padding: const EdgeInsets.fromLTRB(SizeForPadding.huge, 0, SizeForPadding.huge, SizeForPadding.huge),
+                  child: isCompact
+                      ? _alertButtons(<Widget>[?leadingAction, ...?actions])
+                      : Row(
+                          children: <Widget>[
+                            ?leadingAction,
+                            Expanded(child: dialogActionButtons(actions ?? <Widget>[])),
+                          ],
+                        ),
                 ),
             ],
           ),
@@ -126,6 +127,22 @@ class MyAlertDialog extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Lays out a compact alert's [buttons] as Apple's alerts do: side by side in equal widths when there are at most
+/// [_maxSideBySideAlertButtons], otherwise stacked full width with the default (last) button on top.
+Widget _alertButtons(List<Widget> buttons) {
+  if (buttons.length <= _maxSideBySideAlertButtons) {
+    return Row(
+      spacing: SizeForPadding.normal,
+      children: <Widget>[for (final Widget button in buttons) Expanded(child: button)],
+    );
+  }
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: SizeForPadding.normal,
+    children: buttons.reversed.toList(),
+  );
 }
 
 /// Shows a responsive dialog with adaptive sizing and optional actions; completes when it closes.

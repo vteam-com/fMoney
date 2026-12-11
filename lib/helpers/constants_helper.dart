@@ -125,15 +125,18 @@ class Constants {
 }
 
 /// The app's only spacing scale: use it for every padding, margin, gap and `spacing:`.
+///
+/// Apple's grid: multiples of 4 points (2 for hairline nudges). [normal] (8) separates related controls, [large] (12)
+/// separates buttons in a row, and [huge] (20) is the margin from a window, sheet or alert edge to its content.
 class SizeForPadding {
   static const double nano = 2;
-  static const double small = 3;
-  static const double medium = 5;
+  static const double small = 4;
+  static const double medium = 6;
   static const double normal = 8;
-  static const double large = 13;
-  static const double huge = 21;
-  static const double massive = 34;
-  static const double giant = 55;
+  static const double large = 12;
+  static const double huge = 20;
+  static const double massive = 32;
+  static const double giant = 48;
 }
 
 /// The app's only corner-radius scale.
