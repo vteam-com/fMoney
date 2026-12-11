@@ -1,4 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
@@ -25,20 +24,11 @@ const double _pressedGrowth = 12;
 /// How long a knob takes to swell or settle.
 const Duration _motion = Duration(milliseconds: 180);
 
-/// Opacity of a slider that cannot be used.
-const double _disabledOpacity = 0.4;
-
-/// Width of the ring drawn around the active knob while the slider has keyboard focus.
-const double _focusRingWidth = 3;
-
-/// Opacity of the focus ring's accent color.
-const double _focusRingAlpha = 0.5;
-
 /// Share of the range one arrow key moves a knob when the slider has no divisions.
 const double _keyboardStepShare = 0.05;
 
-/// Half of a length.
-const double _half = 2;
+/// Decimals a screen reader announces for a value that does not snap to whole steps.
+const int _describedDecimals = 2;
 
 /// Put between a range's two values when a screen reader announces it.
 const String _rangeSeparator = ' – ';
@@ -135,12 +125,15 @@ class _MySliderState extends State<MySlider> {
           canRequestFocus: _isEnabled,
           onFocusChange: (bool isFocused) => setState(() => _isFocused = isFocused),
           child: Opacity(
-            opacity: _isEnabled ? 1 : _disabledOpacity,
+            opacity: _isEnabled ? 1 : glassControlDisabledOpacity,
             child: SizedBox(
               height: _height,
               child: LayoutBuilder(
-                builder: (BuildContext _, BoxConstraints constraints) =>
-                    _buildSlider(colors, constraints.maxWidth - sliderTrackInset * _half, constraints.maxHeight),
+                builder: (BuildContext _, BoxConstraints constraints) => _buildSlider(
+                  colors,
+                  constraints.maxWidth - sliderTrackInset * glassControlHalf,
+                  constraints.maxHeight,
+                ),
               ),
             ),
           ),
@@ -158,8 +151,8 @@ class _MySliderState extends State<MySlider> {
     const double roomHeight = _knobHeight + _pressedGrowth;
     // The knob follows the finger exactly; only its swelling into glass is animated.
     return Positioned(
-      left: centerX - roomWidth / _half,
-      top: (height - roomHeight) / _half,
+      left: centerX - roomWidth / glassControlHalf,
+      top: (height - roomHeight) / glassControlHalf,
       width: roomWidth,
       height: roomHeight,
       child: Center(
@@ -170,13 +163,7 @@ class _MySliderState extends State<MySlider> {
           height: isGlass ? roomHeight : _knobHeight,
           child: GlassKnob(
             isGlass: isGlass,
-            side: _isFocused && isActive
-                ? BorderSide(
-                    color: colors.primary.withValues(alpha: _focusRingAlpha),
-                    width: _focusRingWidth,
-                    strokeAlign: BorderSide.strokeAlignOutside,
-                  )
-                : BorderSide.none,
+            side: _isFocused && isActive ? glassControlFocusRing(colors.primary) : BorderSide.none,
           ),
         ),
       ),
@@ -187,7 +174,7 @@ class _MySliderState extends State<MySlider> {
   /// taps.
   Widget _buildSlider(ColorScheme colors, double trackWidth, double height) {
     final List<double> values = _values;
-    final double trackTop = (height - _trackHeight) / _half;
+    final double trackTop = (height - _trackHeight) / glassControlHalf;
     final double fillStart = values.length == 1 ? 0 : _offsetOf(values.first, trackWidth);
     final double fillEnd = _offsetOf(values.last, trackWidth);
     return GestureDetector(
@@ -210,21 +197,14 @@ class _MySliderState extends State<MySlider> {
               top: trackTop,
               width: trackWidth,
               height: _trackHeight,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  shape: const StadiumBorder(),
-                  color: CupertinoColors.systemFill.resolveFrom(context),
-                ),
-              ),
+              child: DecoratedBox(decoration: glassControlTrack(context)),
             ),
             Positioned(
               left: sliderTrackInset + fillStart,
               top: trackTop,
               width: fillEnd - fillStart,
               height: _trackHeight,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(shape: const StadiumBorder(), color: colors.primary),
-              ),
+              child: DecoratedBox(decoration: glassControlTrack(context, color: colors.primary)),
             ),
           ],
           for (int index = 0; index < values.length; index++)
@@ -235,7 +215,7 @@ class _MySliderState extends State<MySlider> {
   }
 
   /// Returns [value] as screen readers announce it: whole numbers when it snaps to whole steps.
-  String _describe(double value) => _step >= 1 ? value.round().toString() : value.toStringAsFixed(_half.toInt());
+  String _describe(double value) => _step >= 1 ? value.round().toString() : value.toStringAsFixed(_describedDecimals);
 
   /// Whether the slider can be used.
   bool get _isEnabled => widget.onValueChanged != null || widget.onRangeChanged != null;

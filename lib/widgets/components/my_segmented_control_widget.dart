@@ -18,9 +18,6 @@ const double _draggedGrowth = 2;
 /// How long the thumb takes to slide to a newly picked segment.
 const Duration _slide = Duration(milliseconds: 260);
 
-/// Half of a length.
-const double _half = 2;
-
 /// Apple's Liquid Glass segmented control: the segments on a capsule of glass, the picked one under a capsule thumb
 /// in [thumbColor] with its label in the theme's onPrimary. Tap a segment to pick it, or drag across: the thumb
 /// turns to clear glass and follows the finger, then settles on the segment it is let go over.
@@ -205,7 +202,7 @@ class _MySegmentedControlState extends State<MySegmentedControl> {
     final double right = _segmentRects.values
         .map((Rect rect) => rect.right)
         .fold(0, (double a, double b) => a > b ? a : b);
-    final double left = (dragX - under.width / _half).clamp(0, right - under.width);
+    final double left = (dragX - under.width / glassControlHalf).clamp(0, right - under.width);
     return Rect.fromLTWH(left, under.top, under.width, under.height).inflate(_draggedGrowth);
   }
 }

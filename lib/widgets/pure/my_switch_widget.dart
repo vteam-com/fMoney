@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/widgets/pure/glass_knob_widget.dart';
 
@@ -24,18 +23,6 @@ const double _pressedGrowth = 10;
 
 /// How long the knob takes to slide, swell or settle.
 const Duration _motion = Duration(milliseconds: 220);
-
-/// Opacity of a switch that cannot be used.
-const double _disabledOpacity = 0.4;
-
-/// Width of the ring drawn around the switch while it has keyboard focus.
-const double _focusRingWidth = 3;
-
-/// Opacity of the focus ring's accent color.
-const double _focusRingAlpha = 0.5;
-
-/// Half of a length: the middle of the track.
-const double _half = 2;
 
 /// The app's one on/off switch, Apple's Liquid Glass switch: a capsule track, accent-colored when on, and a white
 /// pill knob that swells into clear glass while pressed or dragged, bending the track behind it. Tap it to flip it,
@@ -76,11 +63,11 @@ class _MySwitchState extends State<MySwitch> {
   Widget build(BuildContext context) {
     final ColorScheme colors = getColorTheme(context);
     final double position = _dragPosition ?? (widget.value ? 1 : 0);
-    final bool isOn = position >= 1 / _half;
+    final bool isOn = position >= 1 / glassControlHalf;
     final double knobWidth = _knobWidth + (_isPressed ? _pressedGrowth : 0);
     final double knobHeight = _knobHeight + (_isPressed ? _pressedGrowth : 0);
-    final double travel = _trackWidth - _knobInset * _half - _knobWidth;
-    final double knobCenterX = _knobInset + _knobWidth / _half + travel * position;
+    final double travel = _trackWidth - _knobInset * glassControlHalf - _knobWidth;
+    final double knobCenterX = _knobInset + _knobWidth / glassControlHalf + travel * position;
     return Semantics(
       toggled: widget.value,
       enabled: _isEnabled,
@@ -107,7 +94,7 @@ class _MySwitchState extends State<MySwitch> {
                 })
               : null,
           child: Opacity(
-            opacity: _isEnabled ? 1 : _disabledOpacity,
+            opacity: _isEnabled ? 1 : glassControlDisabledOpacity,
             child: SizedBox(
               width: _trackWidth,
               height: _trackHeight,
@@ -117,25 +104,18 @@ class _MySwitchState extends State<MySwitch> {
                   Positioned.fill(
                     child: AnimatedContainer(
                       duration: _motion,
-                      decoration: ShapeDecoration(
-                        shape: StadiumBorder(
-                          side: _isFocused
-                              ? BorderSide(
-                                  color: colors.primary.withValues(alpha: _focusRingAlpha),
-                                  width: _focusRingWidth,
-                                  strokeAlign: BorderSide.strokeAlignOutside,
-                                )
-                              : BorderSide.none,
-                        ),
-                        color: isOn ? colors.primary : CupertinoColors.systemFill.resolveFrom(context),
+                      decoration: glassControlTrack(
+                        context,
+                        color: isOn ? colors.primary : null,
+                        side: _isFocused ? glassControlFocusRing(colors.primary) : BorderSide.none,
                       ),
                     ),
                   ),
                   AnimatedPositioned(
                     duration: _dragPosition == null ? _motion : Duration.zero,
                     curve: Curves.easeOutBack,
-                    left: knobCenterX - knobWidth / _half,
-                    top: (_trackHeight - knobHeight) / _half,
+                    left: knobCenterX - knobWidth / glassControlHalf,
+                    top: (_trackHeight - knobHeight) / glassControlHalf,
                     width: knobWidth,
                     height: knobHeight,
                     child: GlassKnob(isGlass: _isPressed),
@@ -159,7 +139,7 @@ class _MySwitchState extends State<MySwitch> {
 
   /// Ends a drag: the switch takes the side the knob was let go on.
   void _endDrag() {
-    final bool newValue = (_dragPosition ?? (widget.value ? 1 : 0)) >= 1 / _half;
+    final bool newValue = (_dragPosition ?? (widget.value ? 1 : 0)) >= 1 / glassControlHalf;
     setState(() {
       _isPressed = false;
       _dragPosition = null;
