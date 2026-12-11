@@ -5,16 +5,18 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/presentation/entity_widgets/entity_widgets_helper.dart';
-import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
-import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/widgets_domain/data_object_widgets_helper.dart';
 
 const double _adaptiveBoxHeight = 300.0;
+
+/// The card is as wide as a sheet's content, not the whole panel.
+const double _cardMaxWidth = 500.0;
 const int _dividerAlpha = 100;
 
 /// A card showing the fields of a [T] money object, with its edit, merge and delete actions.
@@ -36,52 +38,33 @@ class MoneyObjectCard<T extends DataObject> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Widget> widgets = <Widget>[];
-
-    // Header
-    if (title.isNotEmpty) {
-      widgets.add(_buildCardHeader(context));
-    }
-
-    // Content
-    if (moneyObject == null) {
-      widgets.add(Text(AppL10n.tr(AppTranslationKeys.notFound)));
-    } else {
-      widgets.add(gapHuge());
-      widgets.addAll(
-        buildListOfNamesValuesWidgets(moneyObject!, builders: entityWidgetBuilders, onEdit: null, compact: true),
-      );
-    }
-
-    return Box(
-      color: getColorTheme(context).primaryContainer,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: widgets,
+    final T? instance = moneyObject;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _cardMaxWidth),
+      // Apple's inset grouped list: the title and actions above, the fields as rows between hairlines.
+      child: SectionCard(
+        title: title.isEmpty ? null : title,
+        trailing: instance == null ? null : _buildActions(context, instance),
+        separated: true,
+        children: instance == null
+            ? <Widget>[Text(AppL10n.tr(AppTranslationKeys.notFound))]
+            : buildListOfNamesValuesWidgets(instance, builders: entityWidgetBuilders, onEdit: null, compact: true),
       ),
     );
   }
 
-  /// Header Object [Name, Id, Actions]
-  Widget _buildCardHeader(BuildContext context) {
+  /// Builds the card's merge, edit, delete and copy buttons for [instance].
+  Widget _buildActions(BuildContext context, T instance) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Title
-        TextTitle(title),
-
-        // Header Action buttons
-        Row(
-          children: <Widget>[
-            if (onMergeWith != null) buildMergeButton(() => onMergeWith?.call(context, moneyObject)),
-            if (onEdit != null) buildEditButton(() => onEdit?.call(context, <T>[moneyObject!])),
-            if (onDelete != null) buildDeleteButton(() => onDelete?.call(context, <T>[moneyObject!])),
-            buildCopyButton(
-              () => copyToClipboardAndInformUser(context, moneyObject!.getPersistableJSon().toString()),
-              key: const Key('key_copy_money_object_card'),
-              tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
-            ),
-          ],
+        if (onMergeWith != null) buildMergeButton(() => onMergeWith?.call(context, instance)),
+        if (onEdit != null) buildEditButton(() => onEdit?.call(context, <T>[instance])),
+        if (onDelete != null) buildDeleteButton(() => onDelete?.call(context, <T>[instance])),
+        buildCopyButton(
+          () => copyToClipboardAndInformUser(context, instance.getPersistableJSon().toString()),
+          key: const Key('key_copy_money_object_card'),
+          tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
         ),
       ],
     );

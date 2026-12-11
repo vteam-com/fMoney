@@ -7,6 +7,7 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/entity_widgets/entity_widgets_helper.dart';
 import 'package:money/widgets/dialogs/confirmation_dialog.dart';
 import 'package:money/widgets/dialogs/message_box_dialog.dart';
+import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/widgets_domain/data_object_widgets_helper.dart';
 
@@ -46,8 +47,9 @@ void confirmAndDeleteMoneyObjects({
           AppTranslationKeys.deleteSelectedItemsQuestion,
           params: <String, String>{'count': getIntAsText(moneyObjects.length), 'items': namePlural},
         );
-  final RenderObjectWidget content = moneyObjects.length == 1
-      ? Column(
+  final Widget content = moneyObjects.length == 1
+      ? SectionCard(
+          separated: true,
           children: buildListOfNamesValuesWidgets(
             moneyObjects.first,
             builders: entityWidgetBuilders,

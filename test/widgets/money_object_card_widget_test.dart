@@ -29,12 +29,15 @@ void main() {
     await pumpTestApp(
       tester,
       services,
-      MoneyObjectCard<Account>(
-        title: 'Account',
-        moneyObject: account,
-        onMergeWith: (BuildContext _, DataObject? _) => calls.add('merge'),
-        onEdit: (BuildContext _, List<DataObject> _) => calls.add('edit'),
-        onDelete: (BuildContext _, List<DataObject> _) => calls.add('delete'),
+      // Scrolls, as in the side panel: an account has more rows than the test window is tall.
+      SingleChildScrollView(
+        child: MoneyObjectCard<Account>(
+          title: 'Account',
+          moneyObject: account,
+          onMergeWith: (BuildContext _, DataObject? _) => calls.add('merge'),
+          onEdit: (BuildContext _, List<DataObject> _) => calls.add('edit'),
+          onDelete: (BuildContext _, List<DataObject> _) => calls.add('delete'),
+        ),
       ),
     );
 

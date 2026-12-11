@@ -59,7 +59,8 @@ class SidePanelHeader extends StatelessWidget {
             onExpanded(!isExpanded);
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.medium),
+            // Room on the sides only: the panel centers the header in the glass's height.
+            padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.normal),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: <Widget>[

@@ -13,7 +13,6 @@ import 'package:money/widgets/widgets_domain/field_widgets_helper.dart';
 
 const double _readOnlyOpacity = 0.5;
 const double _editableOpacity = 1.0;
-const double _dividerAlpha = 0.5;
 const int _valueFlex = 2;
 
 ///
@@ -205,7 +204,8 @@ Widget _buildWidgetNameValueFromFieldDefinition({
   }
 }
 
-/// Builds a compact name/value row used by detail panels.
+/// Builds a compact name/value row used by detail panels: the name in the secondary label color, the value at the
+/// end, as in a row of Apple's grouped list. Hosts such as `SectionCard` draw the hairlines between rows.
 Widget _buildNameValuePair(
   DataObject objectInstance,
   AnyField fieldDefinition,
@@ -213,33 +213,23 @@ Widget _buildNameValuePair(
   DataObjectWidgetBuilders builders,
 ) {
   return Builder(
-    builder: (BuildContext context) => DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: getColorTheme(context).outline.withValues(alpha: _dividerAlpha),
-          ),
-        ),
-      ),
+    builder: (BuildContext context) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: SizeForPadding.medium),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
         children: <Widget>[
           Expanded(
-            flex: 1,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                0,
-                0,
-                SizeForPadding.normal,
-                0,
+              padding: const EdgeInsetsDirectional.only(end: SizeForPadding.normal),
+              child: Text(
+                fieldDefinition.label,
+                style: TextStyle(color: getColorTheme(context).onSurfaceVariant),
               ),
-              child: Text(fieldDefinition.label),
             ),
           ),
           Expanded(
             flex: _valueFlex,
             child: Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child:
                   builders.buildFieldWidget(objectInstance, fieldDefinition) ??
                   buildFieldValueWidgetForDetailView(fieldDefinition, fieldValue),

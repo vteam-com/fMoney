@@ -56,7 +56,8 @@ class Constants {
   static const int commandCheckForUpdates = 1700;
   static const int flex2x = 2;
 
-  static const int sidePanelHeightCollapsedDefault = 52;
+  /// The collapsed side panel: its header row, its padding and the glass panel's inset from the window.
+  static const int sidePanelHeightCollapsedDefault = 64;
   static const int sidePanelHeightExpandedDefault = 380;
   static int sidePanelHeightWhenCollapsed = sidePanelHeightCollapsedDefault;
   static int sidePanelHeightWhenExpanded = sidePanelHeightExpandedDefault;

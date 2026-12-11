@@ -12,6 +12,7 @@ class SectionCard extends StatelessWidget {
     this.spacing = 0,
     this.title,
     this.separated = false,
+    this.trailing,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class SectionCard extends StatelessWidget {
 
   /// The section's heading, shown above the card; none when null.
   final String? title;
+
+  /// Shown at the end of the [title] row, such as the section's action buttons; ignored without a [title].
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -55,14 +59,21 @@ class SectionCard extends StatelessWidget {
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.fromLTRB(SizeForPadding.large, 0, SizeForPadding.large, SizeForPadding.normal),
-          child: Semantics(
-            header: true,
-            child: Text(
-              heading,
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: colors.onSurfaceVariant),
-            ),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    heading,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: colors.onSurfaceVariant),
+                  ),
+                ),
+              ),
+              ?trailing,
+            ],
           ),
         ),
         card,

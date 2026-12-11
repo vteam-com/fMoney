@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/widgets/pure/glass_knob_widget.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
@@ -79,33 +80,41 @@ class _MySegmentedControlState extends State<MySegmentedControl> {
       ],
     );
     final Rect? thumb = _thumbRect();
-    return LiquidGlass(
-      radius: liquidGlassCapsuleRadius,
-      child: Padding(
-        padding: const EdgeInsets.all(_trackInset),
-        child: GestureDetector(
-          onHorizontalDragStart: (DragStartDetails details) => setState(() => _dragX = details.localPosition.dx),
-          onHorizontalDragUpdate: (DragUpdateDetails details) => setState(() => _dragX = details.localPosition.dx),
-          onHorizontalDragEnd: (DragEndDetails _) => _endDrag(),
-          onHorizontalDragCancel: () => setState(() => _dragX = null),
-          child: Stack(
-            key: _areaKey,
-            clipBehavior: Clip.none,
-            children: <Widget>[
-              if (thumb != null)
-                AnimatedPositioned.fromRect(
-                  duration: _dragX == null ? _slide : Duration.zero,
-                  curve: Curves.easeOutCubic,
-                  rect: thumb,
-                  child: GlassKnob(isGlass: _dragX != null, color: widget.thumbColor),
-                ),
-              // A regular control: every segment as wide as the widest.
-              if (widget.proportionalWidth) row else IntrinsicWidth(child: row),
-            ],
-          ),
+    final Widget track = Padding(
+      padding: const EdgeInsets.all(_trackInset),
+      child: GestureDetector(
+        onHorizontalDragStart: (DragStartDetails details) => setState(() => _dragX = details.localPosition.dx),
+        onHorizontalDragUpdate: (DragUpdateDetails details) => setState(() => _dragX = details.localPosition.dx),
+        onHorizontalDragEnd: (DragEndDetails _) => _endDrag(),
+        onHorizontalDragCancel: () => setState(() => _dragX = null),
+        child: Stack(
+          key: _areaKey,
+          clipBehavior: Clip.none,
+          children: <Widget>[
+            if (thumb != null)
+              AnimatedPositioned.fromRect(
+                duration: _dragX == null ? _slide : Duration.zero,
+                curve: Curves.easeOutCubic,
+                rect: thumb,
+                child: GlassKnob(isGlass: _dragX != null, color: widget.thumbColor),
+              ),
+            // A regular control: every segment as wide as the widest.
+            if (widget.proportionalWidth) row else IntrinsicWidth(child: row),
+          ],
         ),
       ),
     );
+    // Already on glass (a glass panel): a plain filled track, as Apple never stacks glass on glass.
+    if (LiquidGlass.isOnGlass(context)) {
+      return DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: const StadiumBorder(),
+          color: CupertinoDynamicColor.resolve(CupertinoColors.tertiarySystemFill, context),
+        ),
+        child: track,
+      );
+    }
+    return LiquidGlass(radius: liquidGlassCapsuleRadius, child: track);
   }
 
   /// Builds the segment of [value]: its label, on the accent color when it is the picked one at rest.
