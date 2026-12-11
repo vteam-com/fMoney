@@ -1,8 +1,8 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
+import 'package:money/widgets/components/my_segmented_control_widget.dart';
 
 /// Segments: an icon with a label, a label only, an icon only, and a label beside a colored picture.
 /// The first label takes its style from the text theme, as the pivot rows' labels do; the picture stands in for a
@@ -95,8 +95,8 @@ void main() {
   ) async {
     final List<int> selections = await _pumpSelector(tester, direction: Axis.horizontal);
 
-    final CupertinoSlidingSegmentedControl<int> control = tester.widget<CupertinoSlidingSegmentedControl<int>>(
-      find.byType(CupertinoSlidingSegmentedControl<int>),
+    final MySegmentedControl control = tester.widget<MySegmentedControl>(
+      find.byType(MySegmentedControl),
     );
     expect(control.groupValue, 0);
 
@@ -108,8 +108,8 @@ void main() {
     await _pumpSelector(tester, direction: Axis.horizontal);
 
     final ColorScheme colors = Theme.of(tester.element(find.text('Chart'))).colorScheme;
-    final CupertinoSlidingSegmentedControl<int> control = tester.widget<CupertinoSlidingSegmentedControl<int>>(
-      find.byType(CupertinoSlidingSegmentedControl<int>),
+    final MySegmentedControl control = tester.widget<MySegmentedControl>(
+      find.byType(MySegmentedControl),
     );
     expect(control.thumbColor, colors.primary);
     // the selected segment's text and icon are drawn in onPrimary, even a label styled from the text theme
@@ -131,7 +131,7 @@ void main() {
   testWidgets('vertical: one button per segment, the selected one highlighted', (WidgetTester tester) async {
     final List<int> selections = await _pumpSelector(tester, direction: Axis.vertical, selectedId: 1);
 
-    expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsNothing);
+    expect(find.byType(MySegmentedControl), findsNothing);
     expect(find.byType(TextButton), findsNWidgets(4));
     // icon and label together, label only, icon only
     expect(find.byIcon(Icons.list), findsOneWidget);
@@ -173,7 +173,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsNothing);
+    expect(find.byType(MySegmentedControl), findsNothing);
     await tester.tap(find.text('Details'));
     expect(selections, <int>[7]);
     expect(taps, 0);
@@ -182,8 +182,8 @@ void main() {
   testWidgets('a compact selector sizes each segment to its label, in smaller type', (WidgetTester tester) async {
     await _pumpSelector(tester, direction: Axis.horizontal, isCompact: true);
 
-    final CupertinoSlidingSegmentedControl<int> control = tester.widget<CupertinoSlidingSegmentedControl<int>>(
-      find.byType(CupertinoSlidingSegmentedControl<int>),
+    final MySegmentedControl control = tester.widget<MySegmentedControl>(
+      find.byType(MySegmentedControl),
     );
     expect(control.proportionalWidth, isTrue);
     expect(DefaultTextStyle.of(tester.element(find.text('Chart'))).style.fontSize, SizeForText.small);
@@ -192,8 +192,8 @@ void main() {
   testWidgets('a regular selector keeps equal-width segments', (WidgetTester tester) async {
     await _pumpSelector(tester, direction: Axis.horizontal);
 
-    final CupertinoSlidingSegmentedControl<int> control = tester.widget<CupertinoSlidingSegmentedControl<int>>(
-      find.byType(CupertinoSlidingSegmentedControl<int>),
+    final MySegmentedControl control = tester.widget<MySegmentedControl>(
+      find.byType(MySegmentedControl),
     );
     expect(control.proportionalWidth, isFalse);
   });

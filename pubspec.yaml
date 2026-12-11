@@ -90,6 +90,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  shaders:
+    # Liquid Glass: bends what is behind the glass along its rim (Impeller only).
+    - shaders/liquid_glass.frag
+
   # assets section
   assets:
     - assets/main_icon.png

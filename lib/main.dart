@@ -23,6 +23,7 @@ import 'package:money/views/screens/splash_screen.dart';
 import 'package:money/views/screens/welcome_screen.dart';
 import 'package:money/views/shell/app_menu_bar_widget.dart';
 import 'package:money/widgets/components/app_update_banner_widget.dart';
+import 'package:money/widgets/pure/liquid_glass_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
@@ -30,9 +31,10 @@ import 'package:money/widgets/state/theme_controller.dart';
 
 /// The main entry point for the MoneyFlutter application.
 /// Sets up the app structure, theming, and initial routes.
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   MyWindowManager.setupMainWindow();
+  await LiquidGlass.prepare();
 
   runApp(MyApp());
 

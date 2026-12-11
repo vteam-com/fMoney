@@ -118,6 +118,14 @@ void main() {
     expect(failures, isEmpty, reason: failures.join('\n'));
   });
 
+  test('the window shell is tinted with the chosen theme color', () {
+    final Set<Color> shells = <Color>{
+      for (int colorIndex = 0; colorIndex < _themeColorCount; colorIndex++)
+        (ThemeController()..colorSelected = colorIndex).themeDataDark.colorScheme.surfaceContainer,
+    };
+    expect(shells, hasLength(_themeColorCount));
+  });
+
   test('contrastColor picks the text color with the higher WCAG ratio', () {
     expect(contrastColor(Colors.white), Colors.black);
     expect(contrastColor(Colors.black), Colors.white);

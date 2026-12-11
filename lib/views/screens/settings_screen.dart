@@ -9,6 +9,7 @@ import 'package:money/widgets/components/app_scaffold_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
+import 'package:money/widgets/pure/my_switch_widget.dart';
 import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
@@ -153,7 +154,7 @@ class SettingsPage extends StatelessWidget {
     return _buildRow(
       icon: icon,
       title: title,
-      trailing: CupertinoSwitch(value: value, onChanged: onChanged),
+      trailing: MySwitch(value: value, onChanged: onChanged),
       onTap: () => onChanged(!value),
     );
   }

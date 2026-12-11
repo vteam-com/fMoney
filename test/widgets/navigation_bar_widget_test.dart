@@ -5,6 +5,7 @@ import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/shell/app_sidebar_widget.dart';
 import 'package:money/views/shell/navigation_bar_widget.dart';
 import 'package:money/views/shell/navigation_item_model.dart';
+import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -104,15 +105,48 @@ void main() {
     expect(tester.widget<AppSidebar>(find.byType(AppSidebar)).selectedIndex, views.indexOf(ViewId.viewRentals));
   });
 
-  testWidgets('the sidebar and the toolbar share the window shell color', (WidgetTester tester) async {
+  testWidgets('the sidebar sits on the window shell, the tab bar floats on Liquid Glass', (WidgetTester tester) async {
     await pumpNavigationBar(tester, orientation: Axis.vertical, selectedView: ViewId.viewCashFlow, picked: <ViewId>[]);
+    expect(find.descendant(of: find.byType(AppSidebar), matching: find.byType(LiquidGlass)), findsNothing);
 
-    final BuildContext context = tester.element(find.byType(AppSidebar));
-    final Container sidebar = tester.widget<Container>(
-      find.descendant(of: find.byType(AppSidebar), matching: find.byType(Container)).first,
+    await pumpNavigationBar(
+      tester,
+      orientation: Axis.horizontal,
+      selectedView: ViewId.viewCashFlow,
+      picked: <ViewId>[],
     );
-    final Color? shell = Theme.of(context).appBarTheme.backgroundColor;
-    expect(shell, isNotNull);
-    expect((sidebar.decoration! as BoxDecoration).color, shell);
+    expect(find.ancestor(of: find.byType(CupertinoTabBar), matching: find.byType(LiquidGlass)), findsOneWidget);
+  });
+
+  testWidgets('the labeled sidebar fits its labels and grows with the text scale', (WidgetTester tester) async {
+    final List<MyNavigationItem> items = MyNavigationBar(
+      orientation: Axis.vertical,
+      selectedView: ViewId.viewCashFlow,
+      onSelected: (ViewId _) {},
+    ).getAppBarDestinations();
+
+    /// Returns the sidebar's width at [scale], with or without [showLabels].
+    Future<double> widthAt(double scale, {required bool showLabels}) async {
+      await pumpTestApp(
+        tester,
+        services,
+        MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          child: Row(
+            children: <Widget>[
+              AppSidebar(items: items, selectedIndex: 0, showLabels: showLabels, onSelected: (int _) {}),
+            ],
+          ),
+        ),
+      );
+      return tester.getSize(find.byType(AppSidebar)).width;
+    }
+
+    final double small = await widthAt(0.6, showLabels: true);
+    final double normal = await widthAt(1, showLabels: true);
+    final double large = await widthAt(1.6, showLabels: true);
+    expect(small, lessThan(normal));
+    expect(normal, lessThan(large));
+    expect(await widthAt(1, showLabels: false), lessThan(small));
   });
 }

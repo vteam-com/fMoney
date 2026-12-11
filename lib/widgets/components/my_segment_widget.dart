@@ -1,14 +1,14 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/widgets/components/my_segmented_control_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 
 const double _segmentVisualDensity = -4.0;
 
-/// Fewest segments a [CupertinoSlidingSegmentedControl] accepts.
+/// Fewest segments a sliding control needs: one alone has nothing to slide between.
 const int _minimumSlidingSegments = 2;
 
-/// Builds a segmented control: an Apple [CupertinoSlidingSegmentedControl] when horizontal, a column of buttons
+/// Builds a segmented control: Apple's Liquid Glass [MySegmentedControl] when horizontal, a column of buttons
 /// when vertical. Each segment shows its icon and label (either may be absent) and keeps its tooltip.
 ///
 /// The selected segment is drawn in the accent color (primary, with onPrimary content), like the selected sidebar
@@ -40,21 +40,14 @@ Widget mySegmentSelector({
     );
   }
   if (direction == Axis.horizontal) {
-    return CupertinoSlidingSegmentedControl<int>(
+    return MySegmentedControl(
       groupValue: selectedId,
       proportionalWidth: isCompact,
       thumbColor: Theme.of(context).colorScheme.primary,
-      onValueChanged: (int? value) {
-        if (value != null) {
-          onSelectionChanged(value);
-        }
-      },
+      onValueChanged: onSelectionChanged,
       children: <int, Widget>{
         for (final ButtonSegment<int> segment in segments)
-          segment.value: _compactText(
-            isCompact,
-            segment.value == selectedId ? _onAccent(context, _segmentContent(segment)) : _segmentContent(segment),
-          ),
+          segment.value: _compactText(isCompact, _segmentContent(segment)),
       },
     );
   } else {
@@ -90,7 +83,7 @@ Widget mySegmentSelector({
               ),
             ),
           ),
-          child: isSelected ? _onAccent(context, _segmentContent(segment)) : _segmentContent(segment),
+          child: isSelected ? onAccentColors(context, _segmentContent(segment)) : _segmentContent(segment),
         );
       }).toList(),
     );
@@ -121,22 +114,4 @@ Widget _segmentContent(ButtonSegment<int> segment) {
       : (segment.icon ?? segment.label!);
   final String? tooltip = segment.tooltip;
   return tooltip == null ? content : Tooltip(message: tooltip, child: content);
-}
-
-/// Draws the text and icons of [child] in the onPrimary color, for content sitting on the accent color. The theme's
-/// text styles are recolored too, so a label styled from the text theme stays readable; images (a currency flag)
-/// keep their own colors. A label that sets an explicit color must drop it when its segment is selected.
-Widget _onAccent(BuildContext context, Widget child) {
-  final ThemeData theme = Theme.of(context);
-  final Color onAccent = theme.colorScheme.onPrimary;
-  return Theme(
-    data: theme.copyWith(
-      textTheme: theme.textTheme.apply(bodyColor: onAccent, displayColor: onAccent),
-      iconTheme: theme.iconTheme.copyWith(color: onAccent),
-    ),
-    child: DefaultTextStyle.merge(
-      style: TextStyle(color: onAccent),
-      child: child,
-    ),
-  );
 }

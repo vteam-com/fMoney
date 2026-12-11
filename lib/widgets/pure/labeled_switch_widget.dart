@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/my_switch_widget.dart';
 
 /// The app's one on/off option with its text: the [label], then an Apple switch at the end, as in Apple's settings.
 ///
@@ -39,7 +40,7 @@ class LabeledSwitch extends StatelessWidget {
         children: <Widget>[
           if (expand) Expanded(child: text) else Flexible(child: text),
           gapMedium(),
-          CupertinoSwitch(value: value, onChanged: onChanged),
+          MySwitch(value: value, onChanged: onChanged),
         ],
       ),
     );

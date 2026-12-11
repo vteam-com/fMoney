@@ -132,7 +132,7 @@ void main() {
     SnackBarService.enableTestingMode();
     Directory(_outputDirectory).createSync(recursive: true);
 
-    app.main();
+    await app.main();
     await tester.pumpAndSettle();
     ThemeController.to.setThemeColor(_themeTealIndex);
     MyWindowManager.setAppWindowSize(_windowWidth, _windowHeight);

@@ -1,13 +1,14 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
 export 'package:material_ui/material_ui.dart';
 
 const double _iconOpacity = 0.5;
 
-/// The app's one text button for actions, in dialogs and on screens alike: an Apple tinted button by default, filled
-/// when [isPrimary] marks the main action, borderless when [isPlain] marks an inline link such as "Read more". Only this file builds a button of this kind; tool/a11y_lint_helper.dart
+/// The app's one text button for actions, in dialogs and on screens alike: a Liquid Glass capsule by default (a tinted
+/// capsule when it already sits on glass), an accent-filled capsule when [isPrimary] marks the main action, borderless when [isPlain] marks an inline link such as "Read more". Only this file builds a button of this kind; tool/a11y_lint_helper.dart
 /// fails on a Material [OutlinedButton], [FilledButton] or [ElevatedButton] anywhere else.
 class MyButton extends StatelessWidget {
   const MyButton({
@@ -58,18 +59,34 @@ class MyButton extends StatelessWidget {
         child: child,
       );
     }
-    return isPrimary
-        ? CupertinoButton.filled(
-            sizeStyle: CupertinoButtonSize.medium,
-            color: destructiveColor,
-            onPressed: onPressed,
-            child: child,
-          )
-        : CupertinoButton.tinted(
-            sizeStyle: CupertinoButtonSize.medium,
-            foregroundColor: destructiveColor,
-            onPressed: onPressed,
-            child: child,
-          );
+    const BorderRadius capsule = BorderRadius.all(Radius.circular(liquidGlassCapsuleRadius));
+    if (isPrimary) {
+      return CupertinoButton.filled(
+        sizeStyle: CupertinoButtonSize.medium,
+        color: destructiveColor,
+        borderRadius: capsule,
+        onPressed: onPressed,
+        child: child,
+      );
+    }
+    // Already on glass (a toolbar group, a dialog): a tinted capsule, as Apple never stacks glass on glass.
+    if (LiquidGlass.isOnGlass(context)) {
+      return CupertinoButton.tinted(
+        sizeStyle: CupertinoButtonSize.medium,
+        foregroundColor: destructiveColor,
+        borderRadius: capsule,
+        onPressed: onPressed,
+        child: child,
+      );
+    }
+    return LiquidGlass(
+      radius: liquidGlassCapsuleRadius,
+      child: CupertinoButton(
+        sizeStyle: CupertinoButtonSize.medium,
+        foregroundColor: destructiveColor,
+        onPressed: onPressed,
+        child: child,
+      ),
+    );
   }
 }

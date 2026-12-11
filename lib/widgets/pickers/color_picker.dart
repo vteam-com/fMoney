@@ -2,6 +2,7 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/models/pairs_model.dart';
+import 'package:money/widgets/pure/my_slider_widget.dart';
 
 const double _maxHue = 359.7;
 const double _hueMin = 0;
@@ -13,7 +14,6 @@ const double _brightnessMin = 0;
 const double _brightnessMax = 1;
 const double _brightnessDefault = 0.5;
 const int _brightnessDivisions = 100;
-const int _brightnessPercentScale = 100;
 
 /// A stateful widget for color picker.
 class ColorPicker extends StatefulWidget {
@@ -74,12 +74,13 @@ class _ColorPickerState extends State<ColorPicker> {
               height: _sliderHeight,
               child: CustomPaint(
                 painter: _HueGradientPainter(),
-                child: Slider(
+                // The hue gradient behind it is the track.
+                child: MySlider(
+                  showsTrack: false,
                   value: hue,
                   min: _hueMin,
                   max: _maxHue,
                   divisions: _hueDivisions,
-                  label: hue.floor().toString(),
                   onChanged: (double value) {
                     setState(() {
                       hue = value;
@@ -96,12 +97,13 @@ class _ColorPickerState extends State<ColorPicker> {
               height: _sliderHeight,
               child: CustomPaint(
                 painter: _BrightnessGradientPainter(hue: hue),
-                child: Slider(
+                // The brightness gradient behind it is the track.
+                child: MySlider(
+                  showsTrack: false,
                   value: brightness,
                   min: _brightnessMin,
                   max: _brightnessMax,
                   divisions: _brightnessDivisions,
-                  label: (brightness * _brightnessPercentScale).round().toString(),
                   onChanged: (double value) {
                     setState(() {
                       brightness = value;

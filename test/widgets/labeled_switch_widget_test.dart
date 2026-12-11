@@ -1,7 +1,7 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/widgets/pure/labeled_switch_widget.dart';
+import 'package:money/widgets/pure/my_switch_widget.dart';
 
 /// Pumps a [LabeledSwitch] captioned 'Include closed' that starts at [value] and records each flip in [flips].
 Future<void> _pumpSwitch(WidgetTester tester, {required bool value, required List<bool> flips}) async {
@@ -22,7 +22,7 @@ void main() {
 
     expect(
       tester.getCenter(find.text('Include closed')).dx,
-      lessThan(tester.getCenter(find.byType(CupertinoSwitch)).dx),
+      lessThan(tester.getCenter(find.byType(MySwitch)).dx),
     );
   });
 
@@ -39,7 +39,7 @@ void main() {
     final List<bool> flips = <bool>[];
     await _pumpSwitch(tester, value: true, flips: flips);
 
-    await tester.tap(find.byType(CupertinoSwitch));
+    await tester.tap(find.byType(MySwitch));
     await tester.pumpAndSettle();
 
     expect(flips, <bool>[false]);

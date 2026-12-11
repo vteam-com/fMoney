@@ -41,7 +41,7 @@ class HomePage extends StatelessWidget {
               ? const WorkingIndicator()
               : DropZone(
                   onFilesDropped: (List<String> filePaths) => handleDroppedFiles(context, filePaths),
-                  child: Container(
+                  child: ColoredBox(
                     color: getColorTheme(context).surfaceContainer,
                     child: _buildAdaptiveContent(context),
                   ),
@@ -56,8 +56,10 @@ class HomePage extends StatelessWidget {
   /// This method uses the `Obx` widget to rebuild the content area when the screen size changes.
   /// It returns either the large-screen layout or the small-screen layout based on the current screen size.
   Widget _buildAdaptiveContent(BuildContext context) {
+    final AppServices services = AppScope.of(context);
+    // The content shows the view picked in the preferences, at the size the theme controller tracks.
     return ListenableBuilder(
-      listenable: AppScope.of(context).themeController,
+      listenable: Listenable.merge(<Listenable>[services.themeController, services.preferenceController]),
       builder: (BuildContext context, Widget? _) {
         if (context.isWidthSmall) {
           // small screens
@@ -73,7 +75,7 @@ class HomePage extends StatelessWidget {
   /// Builds the large-screen layout with a vertical navigation bar.
   ///
   /// This method returns a `SafeArea` widget with a `Row` child, containing the vertical navigation bar and the main content area.
-  Widget _buildContentForLargeSurface(BuildContext context) {
+  Widget _buildContentForLargeSurface(BuildContext _) {
     return SafeArea(
       bottom: false,
       top: false,
@@ -86,12 +88,7 @@ class HomePage extends StatelessWidget {
             onSelected: _handleSubViewSelectionChanged,
             selectedView: PreferenceController.to.currentView,
           ),
-          Expanded(
-            child: Container(
-              color: getColorTheme(context).surfaceContainer,
-              child: _getSubView(),
-            ),
-          ),
+          Expanded(child: _getSubView()),
         ],
       ),
     );

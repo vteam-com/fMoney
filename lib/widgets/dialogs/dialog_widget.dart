@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
@@ -5,8 +6,10 @@ import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/dialogs/dialog_full_screen.dart';
 import 'package:money/widgets/dialogs/escape_to_close_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/liquid_glass_widget.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
+import 'package:money/widgets/state/theme_controller.dart';
 
 const double _dialogMinSize = 500;
 const double _dialogMaxSize = 1000;
@@ -20,8 +23,11 @@ const double _fullScreenPadding = SizeForPadding.huge;
 const int _maxSideBySideAlertButtons = 2;
 const int _actionButtonInsertIndex = 0;
 
+/// Opacity of the dialog's glass tint: enough for its text to read over any content.
+const double _dialogTintAlpha = 0.75;
+
 /// The app's one dialog frame: an optional title, the [child], then the [actions] row. Every dialog uses it (or
-/// [FullScreenDialog] on small screens), so all look and behave alike: the theme's border, and Escape closes it.
+/// [FullScreenDialog] on small screens), so all look and behave alike: tinted Liquid Glass, and Escape closes it.
 ///
 /// On small screens it spans the whole window, without inset.
 ///
@@ -71,57 +77,74 @@ class MyAlertDialog extends StatelessWidget {
       onReturn: onReturn,
       child: Dialog(
         insetPadding: context.isWidthSmall ? EdgeInsets.zero : null,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: isCompact ? _alertMinWidth : _dialogMinSize,
-            maxWidth: isCompact ? _alertMaxWidth : _dialogMaxSize,
-            maxHeight: _dialogMaxSize,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              if (title.isNotEmpty || icon != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(SizeForPadding.huge, SizeForPadding.huge, SizeForPadding.huge, 0),
-                  child: Column(
-                    children: <Widget>[
-                      if (icon != null) Icon(icon),
-                      if (icon != null && title.isNotEmpty) gapNormal(),
-                      if (title.isNotEmpty)
-                        Text(
-                          title,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                    ],
+        // The glass is the dialog's background, under the theme's border.
+        backgroundColor: CupertinoColors.transparent,
+        child: LiquidGlass(
+          radius: floatingSurfaceRadius,
+          // Tinted glass: the text on it stays readable over any content.
+          tint: Theme.of(context).dialogTheme.backgroundColor?.withValues(alpha: _dialogTintAlpha),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: isCompact ? _alertMinWidth : _dialogMinSize,
+              maxWidth: isCompact ? _alertMaxWidth : _dialogMaxSize,
+              maxHeight: _dialogMaxSize,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (title.isNotEmpty || icon != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      SizeForPadding.huge,
+                      SizeForPadding.huge,
+                      SizeForPadding.huge,
+                      0,
+                    ),
+                    child: Column(
+                      children: <Widget>[
+                        if (icon != null) Icon(icon),
+                        if (icon != null && title.isNotEmpty) gapNormal(),
+                        if (title.isNotEmpty)
+                          Text(
+                            title,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                      ],
+                    ),
+                  ),
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      SizeForPadding.huge,
+                      SizeForPadding.large,
+                      SizeForPadding.huge,
+                      SizeForPadding.huge,
+                    ),
+                    child: child,
                   ),
                 ),
-              Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    SizeForPadding.huge,
-                    SizeForPadding.large,
-                    SizeForPadding.huge,
-                    SizeForPadding.huge,
+                if ((actions != null && actions!.isNotEmpty) || leadingAction != null)
+                  Padding(
+                    // The same margin as the content, so the buttons line up with its edges.
+                    padding: const EdgeInsets.fromLTRB(
+                      SizeForPadding.huge,
+                      0,
+                      SizeForPadding.huge,
+                      SizeForPadding.huge,
+                    ),
+                    child: isCompact
+                        ? _alertButtons(<Widget>[?leadingAction, ...?actions])
+                        : Row(
+                            children: <Widget>[
+                              ?leadingAction,
+                              Expanded(child: dialogActionButtons(actions ?? <Widget>[])),
+                            ],
+                          ),
                   ),
-                  child: child,
-                ),
-              ),
-              if ((actions != null && actions!.isNotEmpty) || leadingAction != null)
-                Padding(
-                  // The same margin as the content, so the buttons line up with its edges.
-                  padding: const EdgeInsets.fromLTRB(SizeForPadding.huge, 0, SizeForPadding.huge, SizeForPadding.huge),
-                  child: isCompact
-                      ? _alertButtons(<Widget>[?leadingAction, ...?actions])
-                      : Row(
-                          children: <Widget>[
-                            ?leadingAction,
-                            Expanded(child: dialogActionButtons(actions ?? <Widget>[])),
-                          ],
-                        ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -75,14 +75,8 @@ const _AppleSurfaces _appleSurfacesDark = _AppleSurfaces(
   highest: Color(0xFF3A3A3C),
 );
 
-/// Height of a slider's track.
-const double _sliderTrackHeight = 4;
-
-/// Radius of a slider's knob.
-const double _sliderThumbRadius = 10;
-
-/// Shadow depth under a slider's knob.
-const double _sliderThumbElevation = 2;
+/// Opacity of the theme color mixed into the window's shell (surfaceContainer).
+const double _shellTintAlpha = 0.08;
 
 /// Width of a scrollbar's thumb: Apple's thin overlay scroller.
 const double _scrollbarThickness = 6;
@@ -105,9 +99,6 @@ const Color _appleSecondaryLabelDark = Color(0xFFC7C7CC);
 /// Apple's control and card corner radius.
 const double _appleRadius = 10;
 
-/// Apple's alert and sheet corner radius.
-const double _appleFloatingRadius = 14;
-
 const int _defaultThemeIndex = 0;
 const double _fontScaleStep = 0.10;
 const int _fontScalePercentFactor = 100;
@@ -118,6 +109,9 @@ const double _appWindowHeight = 900.0;
 
 /// Width of the border the theme draws around every floating surface: dialogs, popup menus, date pickers, bottom sheets.
 const double floatingSurfaceBorderWidth = 1;
+
+/// Apple's alert and sheet corner radius, the theme's shape for every floating surface.
+const double floatingSurfaceRadius = 14;
 
 /// Controller for managing app theme settings including:
 /// - Light/dark mode switching
@@ -233,26 +227,27 @@ class ThemeController extends ChangeNotifier {
     _ensureValidColorSelection();
     final bool isDark = brightness == Brightness.dark;
     final _AppleSurfaces surfaces = isDark ? _appleSurfacesDark : _appleSurfacesLight;
-    final ColorScheme colorScheme =
-        ColorScheme.fromSeed(
-          seedColor: _Themes.themeAsColors[colorSelected],
-          brightness: brightness,
-        ).copyWith(
-          surface: surfaces.surface,
-          surfaceContainerLowest: surfaces.lowest,
-          surfaceContainerLow: surfaces.low,
-          surfaceContainer: surfaces.container,
-          surfaceContainerHigh: surfaces.high,
-          surfaceContainerHighest: surfaces.highest,
-          onSurface: isDark ? CupertinoColors.white : CupertinoColors.black,
-          onSurfaceVariant: isDark ? _appleSecondaryLabelDark : _appleSecondaryLabelLight,
-          surfaceTint: CupertinoColors.transparent,
-        );
+    final ColorScheme seeded = ColorScheme.fromSeed(
+      seedColor: _Themes.themeAsColors[colorSelected],
+      brightness: brightness,
+    );
+    final ColorScheme colorScheme = seeded.copyWith(
+      surface: surfaces.surface,
+      surfaceContainerLowest: surfaces.lowest,
+      surfaceContainerLow: surfaces.low,
+      // The window's shell (toolbar, sidebar, view headers) is one color, tinted with the chosen theme color.
+      surfaceContainer: Color.alphaBlend(seeded.primary.withValues(alpha: _shellTintAlpha), surfaces.container),
+      surfaceContainerHigh: surfaces.high,
+      surfaceContainerHighest: surfaces.highest,
+      onSurface: isDark ? CupertinoColors.white : CupertinoColors.black,
+      onSurfaceVariant: isDark ? _appleSecondaryLabelDark : _appleSecondaryLabelLight,
+      surfaceTint: CupertinoColors.transparent,
+    );
     // Every surface that floats over the page gets the same hairline border, so it stands out from what is
     // behind it in both brightnesses (a dark dialog over its dimmed backdrop is otherwise below 3:1).
     final BorderSide floatingBorder = BorderSide(color: colorScheme.outline, width: floatingSurfaceBorderWidth);
     final RoundedRectangleBorder floatingShape = RoundedRectangleBorder(
-      borderRadius: const BorderRadius.all(Radius.circular(_appleFloatingRadius)),
+      borderRadius: const BorderRadius.all(Radius.circular(floatingSurfaceRadius)),
       side: floatingBorder,
     );
     const RoundedRectangleBorder controlShape = RoundedRectangleBorder(
@@ -272,9 +267,9 @@ class ThemeController extends ChangeNotifier {
         TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
       },
     );
-    // The window's shell, around the content: toolbars, navigation and tab bars, and the sidebar
-    // (AppSidebar reads it from appBarTheme). One color, as in Apple's apps.
-    final Color shell = colorScheme.surfaceContainerHigh;
+    // The window's shell, around the content: toolbars and navigation bars. Liquid Glass gives bars no backdrop of
+    // their own, so they take the page's color and their controls float on glass (see LiquidGlass).
+    final Color shell = colorScheme.surfaceContainer;
     return ThemeData(
       colorScheme: colorScheme,
       // Apple's San Francisco type ramp (falls back to the platform font where SF is absent).
@@ -297,7 +292,6 @@ class ThemeController extends ChangeNotifier {
         scrolledUnderElevation: 0,
         backgroundColor: shell,
         foregroundColor: colorScheme.onSurface,
-        shape: Border(bottom: BorderSide(color: colorScheme.outlineVariant, width: 0)),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
@@ -378,29 +372,11 @@ class ThemeController extends ChangeNotifier {
       datePickerTheme: DatePickerThemeData(shape: floatingShape, elevation: 0),
       bottomSheetTheme: BottomSheetThemeData(
         shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(_appleFloatingRadius)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(floatingSurfaceRadius)),
           side: floatingBorder,
         ),
         elevation: 0,
         clipBehavior: Clip.antiAlias,
-      ),
-      // Apple's slider: a thin track and a plain white knob, no value bubble or tick marks.
-      sliderTheme: SliderThemeData(
-        trackHeight: _sliderTrackHeight,
-        activeTrackColor: colorScheme.primary,
-        inactiveTrackColor: colorScheme.surfaceContainerHighest,
-        thumbColor: CupertinoColors.white,
-        overlayColor: CupertinoColors.transparent,
-        activeTickMarkColor: CupertinoColors.transparent,
-        inactiveTickMarkColor: CupertinoColors.transparent,
-        thumbShape: const RoundSliderThumbShape(
-          enabledThumbRadius: _sliderThumbRadius,
-          elevation: _sliderThumbElevation,
-        ),
-        rangeThumbShape: const RoundRangeSliderThumbShape(
-          enabledThumbRadius: _sliderThumbRadius,
-          elevation: _sliderThumbElevation,
-        ),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: const WidgetStatePropertyAll<Color>(CupertinoColors.white),

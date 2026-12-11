@@ -7,6 +7,7 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/widgets/pure/my_slider_widget.dart';
 
 const double _sliderHeight = 58;
 const double _dragHandleOpacity = 0.5;
@@ -55,7 +56,8 @@ class _YearRangeSliderState extends State<YearRangeSlider> {
     max: widget.initialRange.max,
   );
 
-  final double sliderEdgePadding = SizeForPadding.huge;
+  /// Gap between the slider's track and its edges, which the year labels under it line up with.
+  final double sliderEdgePadding = sliderTrackInset;
 
   @override
   Widget build(BuildContext context) {
@@ -77,16 +79,12 @@ class _YearRangeSliderState extends State<YearRangeSlider> {
           child: Stack(
             alignment: AlignmentDirectional.bottomStart,
             children: <Widget>[
-              RangeSlider(
+              MySlider.range(
                 min: widget.yearRange.min.toDouble(),
                 max: widget.yearRange.max.toDouble(),
                 values: RangeValues(
                   _selectedYearRange.min.toDouble(),
                   _selectedYearRange.max.toDouble(),
-                ),
-                labels: RangeLabels(
-                  _selectedYearRange.min.toString(),
-                  _selectedYearRange.max.toString(),
                 ),
                 // One stop per year: a range of n years has n - 1 steps.
                 divisions: widget.yearRange.span > 1 ? widget.yearRange.span.toInt() - 1 : null,

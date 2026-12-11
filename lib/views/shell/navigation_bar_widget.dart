@@ -9,6 +9,7 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/views/home/ai/suggestions/suggestions_badge_widget.dart';
 import 'package:money/views/shell/app_sidebar_widget.dart';
 import 'package:money/views/shell/navigation_item_model.dart';
+import 'package:money/widgets/pure/liquid_glass_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
@@ -18,7 +19,8 @@ export 'package:money/widgets/pure/scale_down_widget.dart';
 
 const double _tabBarIconSize = 24.0;
 
-/// The app's main navigation: a macOS-style sidebar when [orientation] is vertical, an iOS tab bar otherwise.
+/// The app's main navigation: Apple's sidebar when [orientation] is vertical, else Apple's tab bar as a floating
+/// Liquid Glass capsule.
 class MyNavigationBar extends StatelessWidget {
   const MyNavigationBar({
     super.key,
@@ -45,18 +47,35 @@ class MyNavigationBar extends StatelessWidget {
         onSelected: (int index) => onSelected(items[index].viewId),
       );
     }
-    return CupertinoTabBar(
-      // the bar cannot show "no selection", so a view without a destination highlights the first one
-      currentIndex: selectedIndex ?? 0,
-      onTap: (int index) => onSelected(items[index].viewId),
-      iconSize: _tabBarIconSize,
-      activeColor: getColorTheme(context).primary,
-      items: <BottomNavigationBarItem>[
-        for (final MyNavigationItem item in items)
-          BottomNavigationBarItem(
-            icon: Tooltip(key: item.key, message: item.tooltip, child: item.icon),
+    // The capsule floats above the home indicator, so the safe area goes around it, not inside it.
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.all(SizeForPadding.normal),
+        child: LiquidGlass(
+          radius: liquidGlassCapsuleRadius,
+          child: MediaQuery.removePadding(
+            context: context,
+            removeBottom: true,
+            child: CupertinoTabBar(
+              // the bar cannot show "no selection", so a view without a destination highlights the first one
+              currentIndex: selectedIndex ?? 0,
+              onTap: (int index) => onSelected(items[index].viewId),
+              iconSize: _tabBarIconSize,
+              activeColor: getColorTheme(context).primary,
+              // The glass is the bar's background and edge.
+              backgroundColor: CupertinoColors.transparent,
+              border: null,
+              items: <BottomNavigationBarItem>[
+                for (final MyNavigationItem item in items)
+                  BottomNavigationBarItem(
+                    icon: Tooltip(key: item.key, message: item.tooltip, child: item.icon),
+                  ),
+              ],
+            ),
           ),
-      ],
+        ),
+      ),
     );
   }
 

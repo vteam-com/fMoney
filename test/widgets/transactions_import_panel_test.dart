@@ -9,6 +9,7 @@ import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/imports/shared/transactions_import_panel.dart';
 import 'package:money/widgets/columns/value_parser.dart';
 import 'package:money/widgets/columns/value_quality.dart';
+import 'package:money/widgets/components/my_segmented_control_widget.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
 
 import '../helpers/test_fixtures_helper.dart';
@@ -63,9 +64,8 @@ void main() {
   }
 
   /// Returns the selected value of the [index]th segmented button.
-  int selectedSegment(WidgetTester tester, int index) => tester
-      .widget<CupertinoSlidingSegmentedControl<int>>(find.byType(CupertinoSlidingSegmentedControl<int>).at(index))
-      .groupValue!;
+  int selectedSegment(WidgetTester tester, int index) =>
+      tester.widget<MySegmentedControl>(find.byType(MySegmentedControl).at(index)).groupValue;
 
   testWidgets('typing in the free style box parses the new rows', (WidgetTester tester) async {
     final _PanelProbe probe = await pumpPanel(tester, text: '');
@@ -118,7 +118,7 @@ void main() {
   testWidgets('picking another account reports it and parses with its currency', (WidgetTester tester) async {
     final Account euro = createTestAccount('Euro')..fieldCurrency.value = 'EUR';
     final _PanelProbe probe = await pumpPanel(tester, text: '2024-06-03; Coffee; 4.50');
-    expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsNWidgets(2));
+    expect(find.byType(MySegmentedControl), findsNWidgets(2));
 
     await tester.enterText(
       find.descendant(of: find.byKey(Constants.keyAccountPicker), matching: find.byType(CupertinoTextField)),
@@ -128,7 +128,7 @@ void main() {
 
     expect(probe.pickedAccounts, <Account>[euro]);
     // A non USD account offers both the account currency and USD amount formats (next to the input mode switch).
-    expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsNWidgets(3));
+    expect(find.byType(MySegmentedControl), findsNWidgets(3));
   });
 
   group('amount format', () {

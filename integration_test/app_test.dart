@@ -46,7 +46,7 @@ void main() {
       // Enable snackbar testing mode to skip showing snackbars in integration tests
       SnackBarService.enableTestingMode();
 
-      app.main();
+      await app.main();
       await tester.pumpAndSettle();
 
       //*************************************************************************
