@@ -9,9 +9,11 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/views/home/ai/ai_answer_links_helper.dart';
 import 'package:money/views/home/ai/ai_chat_actions_widget.dart';
 import 'package:money/views/home/ai/ai_chat_message_widget.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
+import 'package:money/widgets/pure/my_markdown_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
 import '../helpers/test_fixtures_helper.dart';
@@ -92,6 +94,18 @@ void main() {
 
     expect(_shownMarkdown(tester), _lines(100));
     expect(find.text(AppL10n.tr(AppTranslationKeys.readMore)), findsNothing);
+  });
+
+  testWidgets('the answer links its account names and date ranges, the user message does not', (
+    WidgetTester tester,
+  ) async {
+    await _pumpMessage(tester, _message('From 2022-11-16 to 2026-12-11', ChatFrom.ai));
+    expect(tester.widget<MyMarkdown>(find.byType(MyMarkdown)).onTapLink, openAiAnswerLink);
+    expect(tester.widget<MarkdownBody>(find.byType(MarkdownBody)).inlineSyntaxes!.single, isA<AiAnswerLinkSyntax>());
+
+    await _pumpMessage(tester, _message('From 2022-11-16 to 2026-12-11', ChatFrom.user));
+    expect(tester.widget<MyMarkdown>(find.byType(MyMarkdown)).onTapLink, isNull);
+    expect(tester.widget<MarkdownBody>(find.byType(MarkdownBody)).inlineSyntaxes, isNull);
   });
 
   testWidgets('the buttons the answer offers are shown only when it has some', (WidgetTester tester) async {
