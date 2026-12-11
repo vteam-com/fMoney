@@ -602,7 +602,7 @@
 </g>
 <g>
   <path d="M 346.0 2166.0 H 154.0 Q 148.0 2166.0 148.0 2172.0 V 6954.0 Q 148.0 6960.0 154.0 6960.0 H 526.0" class="edgeVertical"/>
-  <title>pdfrx -> synchronized v3.6.1+2</title>
+  <title>pdfrx -> synchronized v3.6.1+3</title>
 </g>
 <g>
   <path d="M 346.0 2606.0 H 151.0 Q 145.0 2606.0 145.0 2612.0 V 7402.0 Q 145.0 7408.0 151.0 7408.0 H 526.0" class="edgeVertical"/>
@@ -2100,7 +2100,7 @@
 <g class="packageMetadataPill"><title>Dart ^3.12.0</title><rect x="635.4" y="6973.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="666.0" y="6978" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.12.0</text></g>
 <g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.12.0</title><rect x="652.0" y="6957.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="666.0" y="6963.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
 <text x="534.0" y="6952.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">synchronized</text>
-<text x="798.0" y="6952.0" class="packageLabelDerivedVersion" text-anchor="end">^3.6.1+2</text>
+<text x="798.0" y="6952.0" class="packageLabelDerivedVersion" text-anchor="end">^3.6.1+3</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 532.0,6960.0 L 520.0,6953.0 Q 517.0,6953.0 517.0,6956.0 L 517.0,6964.0 Q 517.0,6967.0 520.0,6967.0 Z" fill="#3b82f6"/>

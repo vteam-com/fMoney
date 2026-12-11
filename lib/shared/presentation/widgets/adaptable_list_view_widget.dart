@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -21,6 +22,9 @@ export 'package:material_ui/material_ui.dart';
 
 const double _zeroDouble = 0.0;
 const double _sidePanelExpandedMinExtra = 100.0;
+
+/// Height the list pane keeps above the side panel: its view header, column header and footer, and a few rows.
+const double _listPaneMinHeight = 240;
 
 /// A stateful widget for adaptive view with list.
 class AdaptiveViewWithList extends StatefulWidget {
@@ -76,6 +80,9 @@ class AdaptiveViewWithList extends StatefulWidget {
 class _AdaptiveViewWithListState extends State<AdaptiveViewWithList> {
   bool _isPersistingSidePanelHeight = false;
   final FocusNode _keyboardFocusNode = FocusNode();
+
+  /// The tallest the side panel can be in the height the view has, so the list keeps [_listPaneMinHeight].
+  double? _sidePanelMaxHeight;
   final MultiSplitViewController _splitController = MultiSplitViewController();
   @override
   void initState() {
@@ -111,11 +118,9 @@ class _AdaptiveViewWithListState extends State<AdaptiveViewWithList> {
       );
     }
 
-    // Extract panel configuration to a separate method for clarity
-    _configureSplitPanelAreas();
-
     return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints _) {
+      builder: (BuildContext context, BoxConstraints constraints) {
+        _configureSplitPanelAreas(constraints.maxHeight);
         final bool displayAsColumns = context.isWidthSmall == false;
 
         return Focus(
@@ -204,21 +209,35 @@ class _AdaptiveViewWithListState extends State<AdaptiveViewWithList> {
     );
   }
 
-  /// Configures the split controller areas based on persisted side panel state.
-  void _configureSplitPanelAreas() {
+  /// Configures the split controller areas based on persisted side panel state, in a view [height] tall: the side
+  /// panel never takes so much that the list above it cannot show its header, footer and a few rows.
+  void _configureSplitPanelAreas(double height) {
     final double minSize = PreferenceController.to.isSidePanelExpanded
         ? Constants.sidePanelHeightWhenCollapsed + _sidePanelExpandedMinExtra
         : Constants.sidePanelHeightWhenCollapsed + _zeroDouble;
     final double targetSize = PreferenceController.to.isSidePanelExpanded
         ? PreferenceController.to.sidePanelHeight.toDouble()
         : Constants.sidePanelHeightWhenCollapsed.toDouble();
+    // In a view too short for both, the side panel keeps its own minimum.
+    final double? maxSize = height.isFinite
+        ? math.max(minSize, height - _listPaneMinHeight - MultiSplitViewThemeData.defaultDividerThickness)
+        : null;
+    _sidePanelMaxHeight = maxSize;
 
-    if (_splitController.areas[1].min != minSize) {
-      _splitController.areas[1].min = minSize;
+    final Area panel = _splitController.areas[1];
+    if (panel.min != minSize) {
+      // The max goes first: the area refuses a max below its min, so it must not linger above the new min.
+      panel.max = null;
+      panel.min = minSize;
+    }
+    if (panel.max != maxSize) {
+      panel.max = maxSize;
     }
 
-    if (_splitController.areas[1].size != targetSize) {
-      _splitController.areas[1].size = targetSize;
+    // The area clamps a size it is given, not the one it has when its max changes.
+    final double size = maxSize == null ? targetSize : math.min(targetSize, maxSize);
+    if (panel.size != size) {
+      panel.size = size;
     }
   }
 
@@ -241,6 +260,12 @@ class _AdaptiveViewWithListState extends State<AdaptiveViewWithList> {
     return KeyEventResult.ignored;
   }
 
+  /// Whether the side panel's [size] is its maximum, below the height the user picked.
+  bool _isHeldAtMax(double size) {
+    final double? max = _sidePanelMaxHeight;
+    return max != null && size >= max && PreferenceController.to.sidePanelHeight > max;
+  }
+
   /// Persists side panel size changes after the current frame.
   void _persistSidePanelHeightIfNeeded() {
     if (!mounted || _isPersistingSidePanelHeight || !PreferenceController.to.isSidePanelExpanded) {
@@ -253,7 +278,8 @@ class _AdaptiveViewWithListState extends State<AdaptiveViewWithList> {
     }
 
     final int newHeight = currentSize.toInt();
-    if (PreferenceController.to.sidePanelHeight == newHeight) {
+    // A side panel held at its maximum by a short window keeps the height the user picked, for a taller window.
+    if (PreferenceController.to.sidePanelHeight == newHeight || _isHeldAtMax(currentSize)) {
       return;
     }
 
@@ -270,7 +296,7 @@ class _AdaptiveViewWithListState extends State<AdaptiveViewWithList> {
       }
 
       final int scheduledHeight = scheduledSize.toInt();
-      if (PreferenceController.to.sidePanelHeight != scheduledHeight) {
+      if (PreferenceController.to.sidePanelHeight != scheduledHeight && !_isHeldAtMax(scheduledSize)) {
         PreferenceController.to.sidePanelHeight = scheduledHeight;
       }
     });

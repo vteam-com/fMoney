@@ -24,15 +24,17 @@ class ThreePartLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return isVertical
         ? Column(children: <Widget>[renderText1(context), renderText2(context)])
+        // Shrink-wrapped, the first text can give way where the width is bounded (a menu, in a longer language) and
+        // still sizes to its content where it is not (a header row).
         : Row(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
               // Icon
               SizedBox(width: icon == null ? null : _iconSlotWidth, child: icon),
-              // Text1 <space> Text2
-              renderText1(context),
-              gapHuge(),
-              renderText2(context),
+              // Text1 <space> Text2; no space before an empty second text
+              Flexible(child: renderText1(context)),
+              if (text2.isNotEmpty) ...<Widget>[gapHuge(), renderText2(context)],
             ],
           );
   }
