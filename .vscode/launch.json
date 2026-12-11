@@ -52,8 +52,7 @@
             "args": [
                 "-d",
                 "macos",
-                "--release",
-                "--enable-impeller"
+                "--release"
             ]
         }
     ]

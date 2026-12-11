@@ -123,11 +123,20 @@ Widget _segmentContent(ButtonSegment<int> segment) {
   return tooltip == null ? content : Tooltip(message: tooltip, child: content);
 }
 
-/// Draws [child] in the onPrimary color, for content sitting on the accent color. The whole segment is painted in
-/// onPrimary, text and icons alike, so a label that sets its own color (a green "added" count) stays readable.
+/// Draws the text and icons of [child] in the onPrimary color, for content sitting on the accent color. The theme's
+/// text styles are recolored too, so a label styled from the text theme stays readable; images (a currency flag)
+/// keep their own colors. A label that sets an explicit color must drop it when its segment is selected.
 Widget _onAccent(BuildContext context, Widget child) {
-  return ColorFiltered(
-    colorFilter: ColorFilter.mode(Theme.of(context).colorScheme.onPrimary, BlendMode.srcIn),
-    child: child,
+  final ThemeData theme = Theme.of(context);
+  final Color onAccent = theme.colorScheme.onPrimary;
+  return Theme(
+    data: theme.copyWith(
+      textTheme: theme.textTheme.apply(bodyColor: onAccent, displayColor: onAccent),
+      iconTheme: theme.iconTheme.copyWith(color: onAccent),
+    ),
+    child: DefaultTextStyle.merge(
+      style: TextStyle(color: onAccent),
+      child: child,
+    ),
   );
 }

@@ -149,7 +149,8 @@ class _PendingChangesDialogState extends State<PendingChangesDialog> {
         child: Text(
           mutations.fullTitle,
           textAlign: TextAlign.center,
-          style: TextStyle(color: mutations.typeOfMutation.getColor(context)),
+          // the selected segment sits on the accent color, so it takes the selector's onPrimary text color
+          style: id == _displayMutationType ? null : TextStyle(color: mutations.typeOfMutation.getColor(context)),
         ),
       ),
     );
