@@ -34,6 +34,9 @@ const double _windowHeight = 900;
 /// Index of Teal in the theme color list of the Settings screen.
 const int _themeTealIndex = 2;
 
+/// Other theme colors shown in the video, by screenshot name, as indexes in the theme color list.
+const Map<String, int> _paletteShots = <String, int>{'palette_purple': 0, 'palette_orange': 5, 'palette_pink': 6};
+
 const int _settleMs = 400;
 const int _startupMs = 1500;
 const int _slowViewMs = 1000;
@@ -177,6 +180,7 @@ void main() {
 
     await tapOnKey(tester, Constants.keySettingsButton);
     await tapOnKeyString(tester, 'key_settings');
+    await _shot(tester, 'settings_theme');
     await tapOnText(tester, 'English');
     await _shot(tester, 'language_menu');
     await tapOnText(tester, 'English', lastOneFound: true);
@@ -193,10 +197,12 @@ void main() {
 
     await tapOnKeyString(tester, 'key_menu_cash flow');
     await tapOnText(tester, 'Trend');
+    for (final MapEntry<String, int> palette in _paletteShots.entries) {
+      ThemeController.to.setThemeColor(palette.value);
+      await _shot(tester, palette.key);
+    }
+    ThemeController.to.setThemeColor(_themeTealIndex);
     await tapOnKeyString(tester, 'key_toggle_mode');
     await _shot(tester, 'dark_cash_flow');
-    await tapOnKeyString(tester, 'key_menu_accounts');
-    await tapOnTextFromParentType(tester, ListView, 'Paris Checking');
-    await _shot(tester, 'dark_accounts');
   });
 }
