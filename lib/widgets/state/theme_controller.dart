@@ -288,6 +288,8 @@ class ThemeController extends ChangeNotifier {
         primaryColor: colorScheme.primary,
         scaffoldBackgroundColor: colorScheme.surfaceContainer,
         barBackgroundColor: shell,
+        // Apple tints switches with the app's accent color (green is only the system default).
+        applyThemeToAll: true,
       ),
       appBarTheme: AppBarTheme(
         centerTitle: true,
