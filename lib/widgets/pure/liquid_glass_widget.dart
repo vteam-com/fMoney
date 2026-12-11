@@ -53,6 +53,9 @@ const double _halfSide = 2;
 /// The shader's own floats come after the size the engine sets (two floats).
 const int _firstShaderFloat = 2;
 
+/// The blur under the bend, shared by every piece of glass: it never changes.
+final ui.ImageFilter _blur = ui.ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma);
+
 /// A corner radius past half the height of any control: the glass is clamped to a capsule.
 const double liquidGlassCapsuleRadius = 999;
 
@@ -62,14 +65,22 @@ const double liquidGlassCapsuleRadius = 999;
 ///
 /// The bending needs a shader filter (Impeller), loaded by [prepare]; elsewhere (other renderers, widget tests) the
 /// glass is blurred but not bent.
+///
+/// Blurring and bending what is behind is a backdrop filter, the costliest thing the app paints, run again on every
+/// frame. Only glass that [floatsOverContent] does it; glass laid out on a plain background (a toolbar, a side panel, a
+/// field in a header) would blur a flat color into the same flat color, so it paints only its tint, sheen and rim.
 class LiquidGlass extends StatelessWidget {
-  const LiquidGlass({super.key, required this.radius, required this.child, this.tint});
+  const LiquidGlass({super.key, required this.radius, required this.child, this.tint, this.floatsOverContent = false});
 
   /// The loaded shader program, or null where the renderer cannot run it.
   static ui.FragmentProgram? _program;
 
   /// What sits on the glass.
   final Widget child;
+
+  /// Whether the glass floats over content that shows through it (a dialog over the page, a knob over its track),
+  /// so it blurs and bends what is behind it; else it sits on a plain background and skips the backdrop filter.
+  final bool floatsOverContent;
 
   /// Corner radius; [liquidGlassCapsuleRadius] (or any radius past half the height) makes a capsule.
   final double radius;
@@ -83,6 +94,27 @@ class LiquidGlass extends StatelessWidget {
     final BorderRadius corners = BorderRadius.all(Radius.circular(radius));
     // Clear glass is milky in the light theme; tinted glass keeps its color.
     final List<double> sheen = isDark || tint != null ? _darkSheen : _lightSheen;
+    final Widget surface = CustomPaint(
+      foregroundPainter: _RimPainter(radius: radius, light: isDark ? _darkRimLight : _rimLight),
+      // The tint and the sheen are two layers: a decoration with a gradient ignores its color.
+      child: ColoredBox(
+        color: tint ?? CupertinoColors.transparent,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[for (final double alpha in sheen) CupertinoColors.white.withValues(alpha: alpha)],
+            ),
+          ),
+          // List tiles and ink on the glass paint on this, not under the tint.
+          child: Material(
+            type: MaterialType.transparency,
+            child: _OnGlass(child: child),
+          ),
+        ),
+      ),
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: corners,
@@ -90,31 +122,9 @@ class LiquidGlass extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: corners,
-        child: _GlassBackdrop(
-          radius: radius,
-          pixelRatio: MediaQuery.devicePixelRatioOf(context),
-          child: CustomPaint(
-            foregroundPainter: _RimPainter(radius: radius, light: isDark ? _darkRimLight : _rimLight),
-            // The tint and the sheen are two layers: a decoration with a gradient ignores its color.
-            child: ColoredBox(
-              color: tint ?? CupertinoColors.transparent,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: <Color>[for (final double alpha in sheen) CupertinoColors.white.withValues(alpha: alpha)],
-                  ),
-                ),
-                // List tiles and ink on the glass paint on this, not under the tint.
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: _OnGlass(child: child),
-                ),
-              ),
-            ),
-          ),
-        ),
+        child: floatsOverContent
+            ? _GlassBackdrop(radius: radius, pixelRatio: MediaQuery.devicePixelRatioOf(context), child: surface)
+            : surface,
       ),
     );
   }
@@ -182,10 +192,9 @@ class _RenderGlassBackdrop extends RenderProxyBox {
   /// The blur, then the bend along the rim where the shader is loaded. The shader works in the backdrop's pixels,
   /// so it is told where the glass is on screen.
   ui.ImageFilter _filter() {
-    final ui.ImageFilter blur = ui.ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma);
     final ui.FragmentShader? shader = _shader;
     if (shader == null) {
-      return blur;
+      return _blur;
     }
     final Rect glass = MatrixUtils.transformRect(getTransformTo(null), Offset.zero & size);
     int i = _firstShaderFloat;
@@ -201,7 +210,7 @@ class _RenderGlassBackdrop extends RenderProxyBox {
     ]) {
       shader.setFloat(i++, value * pixelRatio);
     }
-    return ui.ImageFilter.compose(outer: ui.ImageFilter.shader(shader), inner: blur);
+    return ui.ImageFilter.compose(outer: ui.ImageFilter.shader(shader), inner: _blur);
   }
 
   @override

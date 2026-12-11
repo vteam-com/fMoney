@@ -133,6 +133,12 @@ class ThemeController extends ChangeNotifier {
   Color primaryColor = Colors.grey;
   PreferenceController? _preferenceController;
 
+  /// The themes built for [_themesColor], by brightness; see [_themeFor].
+  final Map<Brightness, ThemeData> _themes = <Brightness, ThemeData>{};
+
+  /// The [colorSelected] the [_themes] were built for.
+  int? _themesColor;
+
   /// Global access to the live theme controller.
   static ThemeController? instance;
 
@@ -425,19 +431,26 @@ class ThemeController extends ChangeNotifier {
     );
   }
 
-  /// Builds and returns the dark theme data for the selected color seed.
-  ThemeData get themeDataDark {
-    return _buildThemeData(
-      brightness: Brightness.dark,
-      moneyThemeData: _buildMoneyThemeData(Brightness.dark),
-    );
-  }
+  /// Returns the dark theme data for the selected color seed.
+  ThemeData get themeDataDark => _themeFor(Brightness.dark);
 
-  /// Builds and returns the light theme data for the selected color seed.
-  ThemeData get themeDataLight {
-    return _buildThemeData(
-      brightness: Brightness.light,
-      moneyThemeData: _buildMoneyThemeData(Brightness.light),
+  /// Returns the light theme data for the selected color seed.
+  ThemeData get themeDataLight => _themeFor(Brightness.light);
+
+  /// Returns the theme of [brightness] for the selected color seed, built once per seed.
+  ///
+  /// A theme built again is equal in content but not `==` (its extensions have no equality), and [MaterialApp]
+  /// animates from the old theme to such a new one for 200 ms, rebuilding every widget that reads the theme on each
+  /// frame: the app rebuilt its themes on every preference change and window resize frame, and stuttered.
+  ThemeData _themeFor(Brightness brightness) {
+    _ensureValidColorSelection();
+    if (_themesColor != colorSelected) {
+      _themes.clear();
+      _themesColor = colorSelected;
+    }
+    return _themes[brightness] ??= _buildThemeData(
+      brightness: brightness,
+      moneyThemeData: _buildMoneyThemeData(brightness),
     );
   }
 

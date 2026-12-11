@@ -81,6 +81,8 @@ class MyAlertDialog extends StatelessWidget {
         backgroundColor: CupertinoColors.transparent,
         child: LiquidGlass(
           radius: floatingSurfaceRadius,
+          // It floats over the page, which shows through it, blurred.
+          floatsOverContent: true,
           // Tinted glass: the text on it stays readable over any content.
           tint: Theme.of(context).dialogTheme.backgroundColor?.withValues(alpha: _dialogTintAlpha),
           child: ConstrainedBox(

@@ -9,6 +9,9 @@ import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
+/// Finds the bottom tab bar, whatever subclass of [CupertinoTabBar] the navigation bar uses.
+final Finder _tabBar = find.byWidgetPredicate((Widget widget) => widget is CupertinoTabBar);
+
 void main() {
   late AppServices services;
 
@@ -87,7 +90,7 @@ void main() {
     expect(tester.widget<AppSidebar>(find.byType(AppSidebar)).selectedIndex, isNull);
 
     await pumpNavigationBar(tester, orientation: Axis.horizontal, selectedView: ViewId.viewRentals, picked: <ViewId>[]);
-    expect(tester.widget<CupertinoTabBar>(find.byType(CupertinoTabBar)).currentIndex, 0);
+    expect(tester.widget<CupertinoTabBar>(_tabBar).currentIndex, 0);
   });
 
   testWidgets('enabling rentals adds its destination before the AI assistant', (WidgetTester tester) async {
@@ -115,7 +118,9 @@ void main() {
       selectedView: ViewId.viewCashFlow,
       picked: <ViewId>[],
     );
-    expect(find.ancestor(of: find.byType(CupertinoTabBar), matching: find.byType(LiquidGlass)), findsOneWidget);
+    expect(find.ancestor(of: _tabBar, matching: find.byType(LiquidGlass)), findsOneWidget);
+    // The glass is the bar's background: the bar adds no blur of its own under it.
+    expect(find.descendant(of: _tabBar, matching: find.byType(BackdropFilter)), findsNothing);
   });
 
   testWidgets('the labeled sidebar fits its labels and grows with the text scale', (WidgetTester tester) async {

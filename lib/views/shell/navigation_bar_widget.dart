@@ -57,7 +57,7 @@ class MyNavigationBar extends StatelessWidget {
           child: MediaQuery.removePadding(
             context: context,
             removeBottom: true,
-            child: CupertinoTabBar(
+            child: _GlassTabBar(
               // the bar cannot show "no selection", so a view without a destination highlights the first one
               currentIndex: selectedIndex ?? 0,
               onTap: (int index) => onSelected(items[index].viewId),
@@ -167,4 +167,22 @@ class MyNavigationBar extends StatelessWidget {
     final int index = items.indexWhere((MyNavigationItem item) => item.viewId == selectedView);
     return index < 0 ? null : index;
   }
+}
+
+/// Apple's tab bar on Liquid Glass: its background is clear, and it reports itself opaque so it does not add a blur of
+/// its own under the glass (a [CupertinoTabBar] with a clear background blurs what is behind it, the costliest thing
+/// it could paint, and here only a flat color).
+class _GlassTabBar extends CupertinoTabBar {
+  const _GlassTabBar({
+    required super.items,
+    super.onTap,
+    super.currentIndex,
+    super.backgroundColor,
+    super.activeColor,
+    super.iconSize,
+    super.border,
+  });
+
+  @override
+  bool opaque(BuildContext context) => true;
 }

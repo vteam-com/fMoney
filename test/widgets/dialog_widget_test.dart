@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
+import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
 void main() {
   /// Pumps a [MyAlertDialog] with two actions in a window [width] wide.
@@ -33,6 +34,12 @@ void main() {
     expect(row.overflowAlignment, OverflowBarAlignment.end);
     expect(row.spacing, SizeForPadding.large);
     expect(tester.widget<Dialog>(find.byType(Dialog)).insetPadding, isNull);
+  });
+
+  testWidgets('the dialog is glass that floats over the page, which shows through it', (WidgetTester tester) async {
+    await pumpDialog(tester, 1100);
+
+    expect(tester.widget<LiquidGlass>(find.byType(LiquidGlass)).floatsOverContent, isTrue);
   });
 
   testWidgets('on a small screen the dialog frame spans the window', (WidgetTester tester) async {

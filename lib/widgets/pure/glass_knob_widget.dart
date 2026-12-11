@@ -64,7 +64,13 @@ class GlassKnob extends StatelessWidget {
     return AnimatedSwitcher(
       duration: _morph,
       child: isGlass
-          ? const LiquidGlass(key: ValueKey<bool>(true), radius: liquidGlassCapsuleRadius, child: SizedBox.expand())
+          ? const LiquidGlass(
+              key: ValueKey<bool>(true),
+              radius: liquidGlassCapsuleRadius,
+              // It lenses the track and the labels it slides over.
+              floatsOverContent: true,
+              child: SizedBox.expand(),
+            )
           : DecoratedBox(
               key: const ValueKey<bool>(false),
               decoration: ShapeDecoration(
