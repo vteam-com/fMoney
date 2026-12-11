@@ -23,6 +23,7 @@ import 'package:money/views/home/investments/investments_view.dart';
 import 'package:money/views/home/payees/payees_view.dart';
 import 'package:money/views/home/rentals/rentals_view.dart';
 import 'package:money/views/home/stocks/stocks_view.dart';
+import 'package:money/views/panels/layout/side_panel_header_widget.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/list/view_header_widget.dart';
@@ -216,7 +217,22 @@ void main() {
     await dismissSnackBars(tester);
   });
 
-  testWidgets('the stock details add the splits and dividends to the editable card', (WidgetTester tester) async {
+  testWidgets('the details tab puts the selected item actions in the side panel header', (WidgetTester tester) async {
+    final Security acme = _createSecurity('ACME');
+    services.preferenceController.selectedSidePanelTabId = SidePanelSubViewEnum.details;
+    await services.preferenceController.setInt(
+      ViewId.viewStocks.getViewPreferenceId(settingKeySelectedListItemId),
+      acme.uniqueId,
+    );
+    await pumpTestApp(tester, services, const ViewStocks());
+
+    final Finder header = find.byType(SidePanelHeader);
+    for (final Key key in <Key>[Constants.keyEditSelectedItems, const Key('key_copy_money_object_card')]) {
+      expect(find.descendant(of: header, matching: find.byKey(key)), findsOneWidget);
+    }
+  });
+
+  testWidgets('the stock details add the splits and dividends to the card', (WidgetTester tester) async {
     final Security acme = _createSecurity('ACME');
     await pumpTestApp(tester, services, const ViewStocks());
 
@@ -228,7 +244,8 @@ void main() {
 
     expect(find.text(_noItems(AppTranslationKeys.splits)), findsOneWidget);
     expect(find.text(_noItems(AppTranslationKeys.dividend)), findsOneWidget);
-    expect(find.byKey(Constants.keyEditSelectedItems), findsOneWidget);
+    // The side panel's header has the card's actions.
+    expect(find.byKey(Constants.keyEditSelectedItems), findsNothing);
   });
 
   testWidgets('the rental details list the renters next to the card', (WidgetTester tester) async {

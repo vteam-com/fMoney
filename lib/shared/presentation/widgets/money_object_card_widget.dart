@@ -28,14 +28,16 @@ class MoneyObjectCard<T extends DataObject> extends StatelessWidget {
     this.onEdit,
     this.onMergeWith,
     this.onDelete,
+    this.showActions = true,
   });
-
   final T? moneyObject;
   final void Function(BuildContext, List<T>)? onDelete;
   final void Function(BuildContext, List<T>)? onEdit;
   final void Function(BuildContext, T?)? onMergeWith;
-  final String title;
 
+  /// False to leave the actions to the host, such as the side panel's header.
+  final bool showActions;
+  final String title;
   @override
   Widget build(BuildContext context) {
     final T? instance = moneyObject;
@@ -44,7 +46,18 @@ class MoneyObjectCard<T extends DataObject> extends StatelessWidget {
       // Apple's inset grouped list: the title and actions above, the fields as rows between hairlines.
       child: SectionCard(
         title: title.isEmpty ? null : title,
-        trailing: instance == null ? null : _buildActions(context, instance),
+        trailing: instance == null || !showActions
+            ? null
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: buildMoneyObjectCardActions<T>(
+                  context,
+                  instance,
+                  onEdit: onEdit,
+                  onMergeWith: onMergeWith,
+                  onDelete: onDelete,
+                ),
+              ),
         separated: true,
         children: instance == null
             ? <Widget>[Text(AppL10n.tr(AppTranslationKeys.notFound))]
@@ -52,23 +65,26 @@ class MoneyObjectCard<T extends DataObject> extends StatelessWidget {
       ),
     );
   }
+}
 
-  /// Builds the card's merge, edit, delete and copy buttons for [instance].
-  Widget _buildActions(BuildContext context, T instance) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        if (onMergeWith != null) buildMergeButton(() => onMergeWith?.call(context, instance)),
-        if (onEdit != null) buildEditButton(() => onEdit?.call(context, <T>[instance])),
-        if (onDelete != null) buildDeleteButton(() => onDelete?.call(context, <T>[instance])),
-        buildCopyButton(
-          () => copyToClipboardAndInformUser(context, instance.getPersistableJSon().toString()),
-          key: const Key('key_copy_money_object_card'),
-          tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
-        ),
-      ],
-    );
-  }
+/// Builds the merge, edit, delete and copy buttons of [instance], for its card or a header showing its details.
+List<Widget> buildMoneyObjectCardActions<T extends DataObject>(
+  BuildContext context,
+  T instance, {
+  void Function(BuildContext, List<T>)? onEdit,
+  void Function(BuildContext, T?)? onMergeWith,
+  void Function(BuildContext, List<T>)? onDelete,
+}) {
+  return <Widget>[
+    if (onMergeWith != null) buildMergeButton(() => onMergeWith(context, instance)),
+    if (onEdit != null) buildEditButton(() => onEdit(context, <T>[instance])),
+    if (onDelete != null) buildDeleteButton(() => onDelete(context, <T>[instance])),
+    buildCopyButton(
+      () => copyToClipboardAndInformUser(context, instance.getPersistableJSon().toString()),
+      key: const Key('key_copy_money_object_card'),
+      tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
+    ),
+  ];
 }
 
 /// Builds an adaptive box titled [title] listing [count] rows made by [itemBuilder], separated by dividers.

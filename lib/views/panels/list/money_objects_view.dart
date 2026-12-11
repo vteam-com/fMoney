@@ -376,6 +376,20 @@ class ViewForMoneyObjectsState<T extends DataObject> extends State<ViewForMoneyO
           ),
         );
       }
+      if (PreferenceController.to.selectedSidePanelTabId == SidePanelSubViewEnum.details) {
+        /// The Details tab's Edit, Delete and Copy act on the one selected item, as the card's buttons do on mobile.
+        final T? selected = _selectedItemsByUniqueId.value.length == 1 ? getFirstSelectedItem() : null;
+        if (selected != null) {
+          widgets.addAll(
+            buildMoneyObjectCardActions<T>(
+              context,
+              selected,
+              onEdit: _onUserRequestToEdit,
+              onDelete: _onUserRequestedToDelete,
+            ),
+          );
+        }
+      }
     }
     /// Main header
     else {
@@ -505,47 +519,9 @@ class ViewForMoneyObjectsState<T extends DataObject> extends State<ViewForMoneyO
     return <DataObject>[];
   }
 
-  /// Builds side panel view details for the selected items.
+  /// Builds side panel view details for the selected items; their actions are in the side panel's header.
   Widget getSidePanelViewDetails({required List<int> selectedIds}) {
-    if (selectedIds.length > 1) {
-      return CenterMessage(
-        kind: CenterMessageKind.notice,
-        message: AppL10n.tr(
-          AppTranslationKeys.multipleSelectionCount,
-          params: <String, String>{'count': selectedIds.length.toString()},
-        ),
-      );
-    }
-
-    final T? moneyObject = findObjectById(
-      selectedIds.firstOrNull,
-      list,
-    );
-
-    if (moneyObject == null) {
-      return CenterMessage.noSelection(AppL10n.tr(AppTranslationKeys.noItemSelected));
-    }
-
-    final Widget card = MoneyObjectCard<T>(
-      title: getClassNameSingular(),
-      moneyObject: moneyObject,
-      onEdit: _onUserRequestToEdit,
-      onDelete: _onUserRequestedToDelete,
-    );
-    final List<Widget> extraPanels = getSidePanelDetailsExtraPanels(moneyObject);
-    return SingleChildScrollView(
-      key: Key('detail_panel_${moneyObject.uniqueId}'),
-      child: extraPanels.isEmpty
-          ? card
-          : Center(
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                runSpacing: SizeForPadding.massive,
-                spacing: SizeForPadding.massive,
-                children: <Widget>[card, ...extraPanels],
-              ),
-            ),
-    );
+    return _buildViewDetails(selectedIds: selectedIds, inSidePanel: true);
   }
 
   /// Returns the unique ID of the first selected item.
@@ -775,6 +751,51 @@ class ViewForMoneyObjectsState<T extends DataObject> extends State<ViewForMoneyO
     return buildMoneyObjectsLoadingScreen(header: buildHeader());
   }
 
+  /// Builds the details of the selected items: the card is titled and carries its own actions unless
+  /// [inSidePanel], where the panel's header has them.
+  Widget _buildViewDetails({required List<int> selectedIds, required bool inSidePanel}) {
+    if (selectedIds.length > 1) {
+      return CenterMessage(
+        kind: CenterMessageKind.notice,
+        message: AppL10n.tr(
+          AppTranslationKeys.multipleSelectionCount,
+          params: <String, String>{'count': selectedIds.length.toString()},
+        ),
+      );
+    }
+
+    final T? moneyObject = findObjectById(
+      selectedIds.firstOrNull,
+      list,
+    );
+
+    if (moneyObject == null) {
+      return CenterMessage.noSelection(AppL10n.tr(AppTranslationKeys.noItemSelected));
+    }
+
+    final Widget card = MoneyObjectCard<T>(
+      title: inSidePanel ? '' : getClassNameSingular(),
+      moneyObject: moneyObject,
+      onEdit: _onUserRequestToEdit,
+      onDelete: _onUserRequestedToDelete,
+      showActions: !inSidePanel,
+    );
+    final List<Widget> extraPanels = getSidePanelDetailsExtraPanels(moneyObject);
+    return SingleChildScrollView(
+      key: Key('detail_panel_${moneyObject.uniqueId}'),
+      child: extraPanels.isEmpty
+          ? card
+          : Center(
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                runSpacing: SizeForPadding.massive,
+                spacing: SizeForPadding.massive,
+                children: <Widget>[card, ...extraPanels],
+              ),
+            ),
+    );
+  }
+
   /// Changes sort order based on the tapped column and persists the choice.
   void _changeListSortOrder(int columnNumber) {
     setState(() {
@@ -812,7 +833,7 @@ class ViewForMoneyObjectsState<T extends DataObject> extends State<ViewForMoneyO
         context: context,
         title: '${getClassNameSingular()} #${uniqueId + 1}',
         actionButtons: <Widget>[],
-        child: getSidePanelViewDetails(selectedIds: <int>[uniqueId]),
+        child: _buildViewDetails(selectedIds: <int>[uniqueId], inSidePanel: false),
       );
     }
   }

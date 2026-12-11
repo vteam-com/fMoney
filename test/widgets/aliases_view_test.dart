@@ -72,7 +72,7 @@ void main() {
     await pumpTestApp(tester, services, const ViewAliases());
     await tester.selectMoneyObject<ViewAliases>(alias.uniqueId);
 
-    await tester.tap(find.byKey(Constants.keyEditSelectedItems));
+    await tester.tap(find.byKey(Constants.keyEditSelectedItems).first);
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('key_alias_pattern')), 'ATT.*');
     await tester.pump();
