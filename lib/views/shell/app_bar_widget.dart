@@ -9,6 +9,7 @@ import 'package:money/helpers/window_manager_service.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/imports/import_wizard_view.dart';
 import 'package:money/views/shell/app_commands_helper.dart';
+import 'package:money/views/shell/app_menu_bar_widget.dart';
 import 'package:money/views/shell/app_title_widget.dart';
 import 'package:money/widgets/components/popup_menu_icon_button.dart';
 import 'package:money/widgets/components/three_part_label_widget.dart';
@@ -39,13 +40,20 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       valueListenable: MyWindowManager.isFullScreen,
       builder: (BuildContext _, bool _, Widget? _) {
         final double inset = MyWindowManager.windowButtonsInset;
+        // Where the native menu bar holds the File commands, the file menu button goes and the title starts the bar
+        final bool hasFileMenu = !AppMenuBar.isNative;
         return AppBar(
           toolbarHeight: _toolbarHeight,
-          leadingWidth: kToolbarHeight + inset,
-          leading: Padding(
-            padding: EdgeInsetsDirectional.only(start: inset),
-            child: Center(child: _buildGlassGroup(<Widget>[_buildPopupMenu()])),
-          ),
+          automaticallyImplyLeading: hasFileMenu,
+          leadingWidth: hasFileMenu ? kToolbarHeight + inset : null,
+          leading: hasFileMenu
+              ? Padding(
+                  padding: EdgeInsetsDirectional.only(start: inset),
+                  child: Center(child: _buildGlassGroup(<Widget>[_buildPopupMenu()])),
+                )
+              : null,
+          centerTitle: hasFileMenu ? null : false,
+          titleSpacing: hasFileMenu ? null : inset + SizeForPadding.normal,
           title: AppTitle(),
           flexibleSpace: MyWindowManager.toolbarDragArea(),
           actions: <Widget>[

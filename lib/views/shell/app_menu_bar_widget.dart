@@ -18,10 +18,9 @@ class AppMenuBar extends StatelessWidget {
 
   /// The app the menu bar drives.
   final Widget child;
-
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.macOS) {
+    if (!isNative) {
       return child;
     }
     return ValueListenableBuilder<List<String>>(
@@ -33,6 +32,9 @@ class AppMenuBar extends StatelessWidget {
       child: child,
     );
   }
+
+  /// Whether the platform shows this native menu bar, so in-app menus that repeat its File commands can go.
+  static bool get isNative => !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
 
   /// Builds the app menu, then File, View and Window; [isFileOpen] enables the commands that need an open file.
   List<PlatformMenuItem> _buildMenus({required bool isFileOpen}) {

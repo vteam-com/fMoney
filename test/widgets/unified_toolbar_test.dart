@@ -4,13 +4,17 @@ import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/window_manager_service.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/shell/app_bar_widget.dart';
+import 'package:money/views/shell/app_title_widget.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
-/// The key of the home toolbar's file menu button, its leading control.
+/// The key of the home toolbar's file menu button, its leading control where there is no native menu bar.
 const Key _fileMenuKey = Key('key_menu_button');
+
+/// Space the title keeps from the window buttons on macOS (SizeForPadding.normal).
+const double _titleGap = 8;
 
 /// Width of the window buttons the bars leave room for on macOS (MyWindowManager's inset).
 const double _windowButtonsWidth = 78;
@@ -37,7 +41,9 @@ void main() {
       await pumpTestApp(tester, services, const Scaffold(appBar: MyAppBar(), body: SizedBox()));
 
       expect(tester.getSize(find.byType(AppBar)).height, MyWindowManager.macOSToolbarHeight);
-      expect(tester.getTopLeft(find.byKey(_fileMenuKey)).dx, greaterThanOrEqualTo(_windowButtonsWidth));
+      // The native menu bar holds the File commands: no file menu button, the title starts the bar
+      expect(find.byKey(_fileMenuKey), findsNothing);
+      expect(tester.getTopLeft(find.byType(AppTitle)).dx, _windowButtonsWidth + _titleGap);
       expect(find.byType(DragToMoveArea), findsOneWidget);
       expect(tester.takeException(), isNull);
 
@@ -58,7 +64,7 @@ void main() {
       MyWindowManager.isFullScreen.value = true;
       await tester.pumpAndSettle();
 
-      expect(tester.getTopLeft(find.byKey(_fileMenuKey)).dx, lessThan(_windowButtonsWidth));
+      expect(tester.getTopLeft(find.byType(AppTitle)).dx, _titleGap);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.macOS),
   );

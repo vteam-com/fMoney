@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="10040.0" height="20476.0" viewBox="0 0 10040.0 20476.0" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+<svg width="10043.0" height="20476.0" viewBox="0 0 10043.0 20476.0" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
 <defs>
   <filter id="whiteShadow" x="-20%" y="-20%" width="140%" height="140%">
     <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
@@ -2340,8 +2340,8 @@
   <title>lib/views/imports/shared/transactions_import_list_preview_widget.dart ▶ lib/views/imports/shared/import_duplicate_helper.dart</title>
 </g>
 <g>
-  <path d="M 1068.0 916.0 H 1135.0 Q 1141.0 916.0 1141.0 922.0 V 995.0 Q 1141.0 1001.0 1135.0 1001.0 H 1064.0" class="edgeVertical"/>
-  <title>lib/views/shell/navigation_bar_widget.dart ▶ lib/views/shell/app_sidebar_widget.dart</title>
+  <path d="M 1068.0 852.0 H 1135.0 Q 1141.0 852.0 1141.0 858.0 V 931.0 Q 1141.0 937.0 1135.0 937.0 H 1064.0" class="edgeVertical"/>
+  <title>lib/views/shell/app_bar_widget.dart ▶ lib/views/shell/app_menu_bar_widget.dart</title>
 </g>
 <g>
   <path d="M 892.0 14956.0 H 1135.0 Q 1141.0 14956.0 1141.0 14962.0 V 15035.0 Q 1141.0 15041.0 1135.0 15041.0 H 888.0" class="edgeVertical"/>
@@ -2568,10 +2568,6 @@
   <title>lib/views/home/ai/suggestions/bookkeeping_suggestion_card.dart ▶ lib/views/home/ai/suggestions/bookkeeping_advisor_service.dart</title>
 </g>
 <g>
-  <path d="M 1068.0 852.0 H 1138.0 Q 1144.0 852.0 1144.0 858.0 V 963.0 Q 1144.0 969.0 1138.0 969.0 H 1064.0" class="edgeVertical"/>
-  <title>lib/views/shell/app_bar_widget.dart ▶ lib/views/shell/app_commands_helper.dart</title>
-</g>
-<g>
   <path d="M 892.0 15020.0 H 1138.0 Q 1144.0 15020.0 1144.0 15026.0 V 15131.0 Q 1144.0 15137.0 1138.0 15137.0 H 888.0" class="edgeVertical"/>
   <title>lib/widgets/columns/column_header_button.dart ▶ lib/widgets/columns/column_content_center_widget.dart</title>
 </g>
@@ -2614,6 +2610,10 @@
 <g>
   <path d="M 1044.0 6242.0 H 1138.0 Q 1144.0 6242.0 1144.0 6248.0 V 6321.0 Q 1144.0 6327.0 1138.0 6327.0 H 1040.0" class="edgeVertical"/>
   <title>lib/views/panels/layout/side_panel_widget.dart ▶ lib/views/panels/layout/side_panel_support_model.dart</title>
+</g>
+<g>
+  <path d="M 1068.0 916.0 H 1138.0 Q 1144.0 916.0 1144.0 922.0 V 995.0 Q 1144.0 1001.0 1138.0 1001.0 H 1064.0" class="edgeVertical"/>
+  <title>lib/views/shell/navigation_bar_widget.dart ▶ lib/views/shell/app_sidebar_widget.dart</title>
 </g>
 <g>
   <path d="M 892.0 12624.0 H 1138.0 Q 1144.0 12624.0 1144.0 12630.0 V 12703.0 Q 1144.0 12709.0 1138.0 12709.0 H 888.0" class="edgeVertical"/>
@@ -2752,8 +2752,8 @@
   <title>lib/views/imports/shared/transactions_import_panel.dart ▶ lib/views/imports/shared/import_duplicate_helper.dart</title>
 </g>
 <g>
-  <path d="M 1068.0 916.0 H 1141.0 Q 1147.0 916.0 1147.0 922.0 V 1027.0 Q 1147.0 1033.0 1141.0 1033.0 H 1064.0" class="edgeVertical"/>
-  <title>lib/views/shell/navigation_bar_widget.dart ▶ lib/views/shell/navigation_item_model.dart</title>
+  <path d="M 1068.0 852.0 H 1141.0 Q 1147.0 852.0 1147.0 858.0 V 963.0 Q 1147.0 969.0 1141.0 969.0 H 1064.0" class="edgeVertical"/>
+  <title>lib/views/shell/app_bar_widget.dart ▶ lib/views/shell/app_commands_helper.dart</title>
 </g>
 <g>
   <path d="M 892.0 13290.0 H 1141.0 Q 1147.0 13290.0 1147.0 13296.0 V 13401.0 Q 1147.0 13407.0 1141.0 13407.0 H 888.0" class="edgeVertical"/>
@@ -2882,6 +2882,10 @@
 <g>
   <path d="M 956.0 4946.0 H 1144.0 Q 1150.0 4946.0 1150.0 4952.0 V 5057.0 Q 1150.0 5063.0 1144.0 5063.0 H 952.0" class="edgeVertical"/>
   <title>lib/views/imports/shared/transactions_text_import_view.dart ▶ lib/views/imports/shared/ai_pdf_import_service.dart</title>
+</g>
+<g>
+  <path d="M 1068.0 916.0 H 1144.0 Q 1150.0 916.0 1150.0 922.0 V 1027.0 Q 1150.0 1033.0 1144.0 1033.0 H 1064.0" class="edgeVertical"/>
+  <title>lib/views/shell/navigation_bar_widget.dart ▶ lib/views/shell/navigation_item_model.dart</title>
 </g>
 <g>
   <path d="M 980.0 10226.0 H 1144.0 Q 1150.0 10226.0 1150.0 10232.0 V 10305.0 Q 1150.0 10311.0 1144.0 10311.0 H 976.0" class="edgeVertical"/>
@@ -19143,7 +19147,7 @@
   <path d="M 1058.0,841.0 L 1070.0,834.0 Q 1073.0,834.0 1073.0,837.0 L 1073.0,845.0 Q 1073.0,848.0 1070.0,848.0 Z" fill="#3b82f6"/>
   <text x="1068.32" y="842.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. lib/views/screens/home_screen.dart</title></g><g class="badge outgoingBadge">
   <path d="M 1076.0,852.0 L 1060.0,844.4 Q 1057.0,844.4 1057.0,847.4 L 1057.0,856.6 Q 1057.0,859.6 1060.0,859.6 Z" fill="#10b981"/>
-  <text x="1062.72" y="853.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold" textLength="10.120000000000001" lengthAdjust="spacingAndGlyphs">18</text><title>1. lib/helpers/app_l10n_service.dart
+  <text x="1062.72" y="853.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold" textLength="10.120000000000001" lengthAdjust="spacingAndGlyphs">19</text><title>1. lib/helpers/app_l10n_service.dart
 2. lib/helpers/app_translation_keys.dart
 3. lib/helpers/color_helper.dart
 4. lib/helpers/constants_helper.dart
@@ -19152,15 +19156,16 @@
 7. lib/shared/presentation/services/app_scope_service.dart
 8. lib/views/imports/import_wizard_view.dart
 9. lib/views/shell/app_commands_helper.dart
-10. lib/views/shell/app_title_widget.dart
-11. lib/widgets/components/popup_menu_icon_button.dart
-12. lib/widgets/components/three_part_label_widget.dart
-13. lib/widgets/pure/icon_button.dart
-14. lib/widgets/pure/liquid_glass_widget.dart
-15. lib/widgets/pure/my_button_widget.dart
-16. lib/widgets/pure/scale_down_widget.dart
-17. lib/widgets/state/preferences_controller.dart
-18. lib/widgets/state/theme_controller.dart</title></g><text x="794.0" y="846.0" text-anchor="middle" dominant-baseline="middle" class="textNormal">app_bar_widget.dart</text>
+10. lib/views/shell/app_menu_bar_widget.dart
+11. lib/views/shell/app_title_widget.dart
+12. lib/widgets/components/popup_menu_icon_button.dart
+13. lib/widgets/components/three_part_label_widget.dart
+14. lib/widgets/pure/icon_button.dart
+15. lib/widgets/pure/liquid_glass_widget.dart
+16. lib/widgets/pure/my_button_widget.dart
+17. lib/widgets/pure/scale_down_widget.dart
+18. lib/widgets/state/preferences_controller.dart
+19. lib/widgets/state/theme_controller.dart</title></g><text x="794.0" y="846.0" text-anchor="middle" dominant-baseline="middle" class="textNormal">app_bar_widget.dart</text>
 <g class="badge incomingBadge">
   <path d="M 1058.0,873.0 L 1070.0,866.0 Q 1073.0,866.0 1073.0,869.0 L 1073.0,877.0 Q 1073.0,880.0 1070.0,880.0 Z" fill="#3b82f6"/>
   <text x="1068.32" y="874.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. lib/views/shell/app_bar_widget.dart</title></g><g class="badge outgoingBadge">
@@ -19191,7 +19196,8 @@
 10. lib/widgets/state/preferences_controller.dart</title></g><text x="794.0" y="910.0" text-anchor="middle" dominant-baseline="middle" class="textNormal">navigation_bar_widget.dart</text>
 <g class="badge incomingBadge">
   <path d="M 1058.0,937.0 L 1070.0,930.0 Q 1073.0,930.0 1073.0,933.0 L 1073.0,941.0 Q 1073.0,944.0 1070.0,944.0 Z" fill="#3b82f6"/>
-  <text x="1068.32" y="938.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. lib/main.dart</title></g><g class="badge outgoingBadge">
+  <text x="1068.32" y="938.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. lib/main.dart
+2. lib/views/shell/app_bar_widget.dart</title></g><g class="badge outgoingBadge">
   <path d="M 1074.0,948.0 L 1062.0,941.0 Q 1059.0,941.0 1059.0,944.0 L 1059.0,952.0 Q 1059.0,955.0 1062.0,955.0 Z" fill="#10b981"/>
   <text x="1063.68" y="949.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">8</text><title>1. lib/helpers/app_intents_model.dart
 2. lib/helpers/app_l10n_service.dart

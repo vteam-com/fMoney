@@ -13,6 +13,7 @@ import 'package:money/shared/presentation/providers/data_file_controller_provide
 import 'package:money/shared/presentation/services/money_data_io_service.dart';
 import 'package:money/views/imports/formats/qfx_import_view.dart';
 import 'package:money/views/panels/layout/side_panel_header_widget.dart';
+import 'package:money/views/shell/app_commands_helper.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -64,10 +65,8 @@ void main() {
       await stepImportWizardOptions(tester);
 
       //------------------------------------------------------------------------
-      // Close the current file
-      await tapOnKeyString(tester, 'key_menu_button');
-      await tester.pumpAndSettle();
-      await tapOnText(tester, 'Close file');
+      // Close the current file, as the native menu bar's File ▸ Close file does
+      runAppCommand(Constants.commandFileClose);
       await tester.pumpAndSettle();
       // the import left unsaved changes: closing now asks first
       if (find.text("Don't Save").evaluate().isNotEmpty) {
