@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
+import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -17,6 +18,7 @@ import 'package:money/widgets/pickers/token_text_widget.dart';
 import 'package:money/widgets/pure/circle_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
+import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 
 import '../helpers/test_fixtures_helper.dart';
@@ -349,6 +351,82 @@ void main() {
     await tester.pumpAndSettle();
     expect(purchase.isTransfer, isTrue);
     expect(sale.isTransfer, isFalse);
+  });
+
+  testWidgets('while one row is being fixed, the card holds its Dismiss and fix-all buttons', (
+    WidgetTester tester,
+  ) async {
+    final Account checking = createTestAccount();
+    final Category food = Data().categories.addNewCategory(name: 'Food', type: CategoryType.expense);
+    createTestTransaction(checking, 'Grocer', category: food).fieldAmount.value.setAmount(-50);
+    createTestTransaction(checking, 'Grocer').fieldAmount.value.setAmount(-40);
+    createTestTransaction(checking, 'Grocer').fieldAmount.value.setAmount(-30);
+    Data().updateAll();
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.categories));
+
+    await tester.tap(find.text('Uncategorized transactions whose payee usually has this category'));
+    await tester.pumpAndSettle();
+
+    /// Returns whether the card's button captioned [caption] can be clicked.
+    bool isEnabled(String caption) => tester.widget<MyButton>(find.widgetWithText(MyButton, caption)).onPressed != null;
+    expect(isEnabled('Dismiss'), isTrue);
+
+    await tester.tap(find.widgetWithText(MyButton, 'Apply').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(isEnabled('Dismiss'), isFalse);
+    expect(isEnabled('Apply category'), isFalse);
+
+    await tester.pumpAndSettle();
+    expect(find.byType(SuggestionItemTile), findsOneWidget);
+    expect(isEnabled('Dismiss'), isTrue);
+    expect(isEnabled('Apply category'), isTrue);
+  });
+
+  testWidgets('moving a transaction to the account it is already in keeps its row', (WidgetTester tester) async {
+    final Account house = createTestAccount('House')..fieldType.value = AccountType.asset;
+    final Category salary = Data().categories.addNewCategory(name: 'Salary', type: CategoryType.income);
+    final Category houseCategory = Data().categories.addNewCategory(name: 'House', type: CategoryType.expense);
+    for (int month = 1; month <= 12; month++) {
+      createTestTransaction(house, 'Employer', category: salary)
+        ..fieldAmount.value.setAmount(1000)
+        ..fieldDateTime.value = DateTime(2024, month);
+    }
+    final Transaction purchase = createTestTransaction(house, 'Notary', category: houseCategory)
+      ..fieldAmount.value.setAmount(-300000);
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.assetsAndLoans));
+
+    await tester.tap(find.text('House'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MyButton, 'Move…'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(MyDropdown<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('House').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MyButton, 'Apply').last);
+    await tester.pumpAndSettle();
+
+    expect(purchase.isTransfer, isFalse);
+    expect(tester.getSize(find.byType(SuggestionItemTile)).height, greaterThan(0));
+    expect(tester.widget<MyButton>(find.widgetWithText(MyButton, 'Move…')).onPressed, isNotNull);
+  });
+
+  testWidgets('two accounts of the same name each get their own transfer card', (WidgetTester tester) async {
+    final Account savings = createTestAccount('Savings');
+    for (final double amount in <double>[500, 700]) {
+      final Account checking = createTestAccount();
+      createTestTransaction(checking, 'Bank')
+        ..fieldAmount.value.setAmount(-amount)
+        ..fieldDateTime.value = DateTime(2024, 6, 3);
+      createTestTransaction(savings, 'Bank')
+        ..fieldAmount.value.setAmount(amount)
+        ..fieldDateTime.value = DateTime(2024, 6, 4);
+    }
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers));
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(Card), findsNWidgets(2));
   });
 
   testWidgets('dismissing folds the card away before hiding the suggestion', (WidgetTester tester) async {

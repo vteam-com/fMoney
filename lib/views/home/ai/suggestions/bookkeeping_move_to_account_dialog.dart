@@ -66,16 +66,14 @@ Future<Account?> showMoveToAccountDialog(BuildContext context, BookkeepingSugges
       ),
     ],
   );
-  accountId.dispose();
-  newType.dispose();
-  newName.dispose();
+  // The chooser disposes the choices once the dialog has fully gone
   return chosen;
 }
 
 /// Picker of the account to move transactions to: an existing asset or loan account, or a new one with its name
-/// and type.
-class MoveToAccountChooser extends StatelessWidget {
-  /// Creates the picker over [accounts]; the choices live in [accountId], [newType] and [newName].
+/// and type. It owns its choices and disposes them when it goes, after the dialog's closing animation.
+class MoveToAccountChooser extends StatefulWidget {
+  /// Creates the picker over [accounts]; the choices live in [accountId], [newType] and [newName], which it disposes.
   const MoveToAccountChooser({
     super.key,
     required this.question,
@@ -101,27 +99,43 @@ class MoveToAccountChooser extends StatelessWidget {
   final String question;
 
   @override
+  State<MoveToAccountChooser> createState() => _MoveToAccountChooserState();
+}
+
+/// State of [MoveToAccountChooser]: disposes its choices once the dialog has gone.
+class _MoveToAccountChooserState extends State<MoveToAccountChooser> {
+  @override
+  void dispose() {
+    widget.accountId.dispose();
+    widget.newType.dispose();
+    widget.newName.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final ValueNotifier<int> accountId = widget.accountId;
+    final ValueNotifier<AccountType> newType = widget.newType;
     return ListenableBuilder(
       listenable: Listenable.merge(<Listenable>[accountId, newType]),
       builder: (BuildContext context, Widget? _) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(question),
+          Text(widget.question),
           gapHuge(),
           MyDropdown<int>(
             expand: true,
             value: accountId.value,
             items: <int, String>{
               _newAccountId: AppL10n.tr(AppTranslationKeys.assistantNewAccount),
-              for (final Account account in accounts) account.uniqueId: account.fieldName.value,
+              for (final Account account in widget.accounts) account.uniqueId: account.fieldName.value,
             },
             onChanged: (int id) => accountId.value = id,
           ),
           if (accountId.value == _newAccountId) ...<Widget>[
             gapHuge(),
-            MyTextInput(controller: newName, hintText: AppL10n.tr(AppTranslationKeys.assistantNewAccountName)),
+            MyTextInput(controller: widget.newName, hintText: AppL10n.tr(AppTranslationKeys.assistantNewAccountName)),
             gapHuge(),
             mySegmentSelector(
               context: context,

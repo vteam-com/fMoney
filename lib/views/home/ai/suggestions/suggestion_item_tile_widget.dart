@@ -103,12 +103,19 @@ class SuggestionItemTile extends StatefulWidget {
   State<SuggestionItemTile> createState() => _SuggestionItemTileState();
 }
 
+/// State of [SuggestionItemTile]: runs its fix animation and registers it with the card's [SuggestionApplyAllController].
 class _SuggestionItemTileState extends State<SuggestionItemTile> with SingleTickerProviderStateMixin {
+  /// How much of the row shows: all of it, until it folds away once fixed.
   late final Animation<double> _collapse = ReverseAnimation(
     CurvedAnimation(parent: _controller, curve: _collapseInterval),
   );
+
+  /// Drives the whole fix animation, from 0 (not fixed) to 1 (folded away).
   late final AnimationController _controller = AnimationController(vsync: this, duration: _fixDuration);
+
+  /// How far the row shows it is being fixed, from 0 to 1: the glow, the spinner, then the check mark.
   late final Animation<double> _progress = CurvedAnimation(parent: _controller, curve: _workInterval);
+
   @override
   void initState() {
     super.initState();
@@ -215,17 +222,20 @@ class _SuggestionItemTileState extends State<SuggestionItemTile> with SingleTick
   }
 
   /// Asks what the fix needs, plays the animation, then makes the edit; the row comes back if it could not be made.
+  /// The card holds its own buttons from the animation until the edit is made.
   Future<void> _onPressed() async {
     final SuggestionEdit? edit = await widget.fix();
     if (edit == null) {
       return;
     }
-    if (mounted) {
-      await _play();
-    }
-    if (!edit() && mounted) {
-      _controller.reset();
-    }
+    await widget.applyAll.runRowFix(this, () async {
+      if (mounted) {
+        await _play();
+      }
+      if (!edit() && mounted) {
+        _controller.reset();
+      }
+    });
   }
 
   /// Plays the animation, unless the platform asks for reduced motion; completes when it ends or the row goes.

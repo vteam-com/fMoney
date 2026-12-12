@@ -19,7 +19,13 @@ class MyButton extends StatelessWidget {
     this.isPrimary = false,
     this.isDestructive = false,
     this.isPlain = false,
+    this.isSmall = false,
+    this.content,
   }) : assert(!(isPrimary && isPlain));
+
+  /// Shown in place of [text] and [icon], for a caption richer than text (counters in colors); [text] still names
+  /// the button for screen readers.
+  final Widget? content;
 
   final IconData? icon;
 
@@ -32,13 +38,20 @@ class MyButton extends StatelessWidget {
   /// Whether this button is the main action, drawn filled to stand out.
   final bool isPrimary;
 
+  /// Whether this button is smaller, to sit on a line of text such as the toolbar's title.
+  final bool isSmall;
+
   /// Called on tap; null disables the button.
   final VoidCallback? onPressed;
   final String text;
 
   @override
   Widget build(BuildContext context) {
-    final Widget child = icon == null
+    final Widget? content = this.content;
+    final CupertinoButtonSize size = isSmall ? CupertinoButtonSize.small : CupertinoButtonSize.medium;
+    final Widget child = content != null
+        ? Semantics(label: text, excludeSemantics: true, child: content)
+        : icon == null
         ? Text(text)
         : Row(
             mainAxisSize: MainAxisSize.min,
@@ -62,7 +75,7 @@ class MyButton extends StatelessWidget {
     const BorderRadius capsule = BorderRadius.all(Radius.circular(liquidGlassCapsuleRadius));
     if (isPrimary) {
       return CupertinoButton.filled(
-        sizeStyle: CupertinoButtonSize.medium,
+        sizeStyle: size,
         color: destructiveColor,
         borderRadius: capsule,
         onPressed: onPressed,
@@ -72,7 +85,7 @@ class MyButton extends StatelessWidget {
     // Already on glass (a toolbar group, a dialog): a tinted capsule, as Apple never stacks glass on glass.
     if (LiquidGlass.isOnGlass(context)) {
       return CupertinoButton.tinted(
-        sizeStyle: CupertinoButtonSize.medium,
+        sizeStyle: size,
         foregroundColor: destructiveColor,
         borderRadius: capsule,
         onPressed: onPressed,
@@ -82,7 +95,7 @@ class MyButton extends StatelessWidget {
     return LiquidGlass(
       radius: liquidGlassCapsuleRadius,
       child: CupertinoButton(
-        sizeStyle: CupertinoButtonSize.medium,
+        sizeStyle: size,
         foregroundColor: destructiveColor,
         onPressed: onPressed,
         child: child,

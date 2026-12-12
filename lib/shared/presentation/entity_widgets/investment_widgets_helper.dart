@@ -27,7 +27,8 @@ Widget buildInvestmentSmallScreenWidget(Investment investment) {
     leftTopAsString: investment.symbol,
     leftBottomAsString: joinCardDetails(<String>[
       investment.investmentTypeAsString,
-      formatDoubleTrimZeros(investment.effectiveUnits),
+      // Activities without units (a dividend, interest) leave them out rather than show 0
+      if (investment.effectiveUnits != 0) formatDoubleTrimZeros(investment.effectiveUnits),
       investment.transactionInstance?.accountName ?? '',
     ]),
     rightTopAsAmount: AmountModel(amount: investment.activityAmount),

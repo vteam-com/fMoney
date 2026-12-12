@@ -1,5 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -10,7 +8,7 @@ import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/views/panels/dialogs/pending_changes_dialog.dart';
 import 'package:money/widgets/dialogs/mutation_type_display_helper.dart';
-import 'package:money/widgets/pure/liquid_glass_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 const int _zeroInt = 0;
 
@@ -38,16 +36,13 @@ class BadgePendingChanges extends StatelessWidget {
     return Tooltip(
       message: getTooltipText(),
       // A Liquid Glass capsule, like the toolbar's other controls, so it stands out on the title's line
-      child: LiquidGlass(
-        radius: liquidGlassCapsuleRadius,
-        child: CupertinoButton(
-          sizeStyle: CupertinoButtonSize.small,
-          padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.small),
-          onPressed: () {
-            PendingChangesDialog.show(context);
-          },
-          child: getChangeLabel(context),
-        ),
+      child: MyButton(
+        text: AppL10n.tr(AppTranslationKeys.pendingChanges),
+        isSmall: true,
+        onPressed: () {
+          PendingChangesDialog.show(context);
+        },
+        content: getChangeLabel(context),
       ),
     );
   }

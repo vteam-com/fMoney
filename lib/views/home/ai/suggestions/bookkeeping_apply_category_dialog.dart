@@ -39,13 +39,14 @@ Future<Category?> showApplyCategoryDialog(BuildContext context, BookkeepingSugge
       ),
     ],
   );
-  chosenName.dispose();
+  // The chooser disposes the choice once the dialog has fully gone
   return chosen;
 }
 
-/// Category picker for [showApplyCategoryDialog], with the chosen category shown in its color below it.
-class ApplyCategoryChooser extends StatelessWidget {
-  /// Creates the chooser; the chosen category's full name lives in [chosenName].
+/// Category picker for [showApplyCategoryDialog], with the chosen category shown in its color below it. It owns its
+/// choice and disposes it when it goes, after the dialog's closing animation.
+class ApplyCategoryChooser extends StatefulWidget {
+  /// Creates the chooser; the chosen category's full name lives in [chosenName], which it disposes.
   const ApplyCategoryChooser({super.key, required this.question, required this.chosenName});
 
   /// Full name of the chosen category.
@@ -55,12 +56,25 @@ class ApplyCategoryChooser extends StatelessWidget {
   final String question;
 
   @override
+  State<ApplyCategoryChooser> createState() => _ApplyCategoryChooserState();
+}
+
+/// State of [ApplyCategoryChooser]: disposes its choice once the dialog has gone.
+class _ApplyCategoryChooserState extends State<ApplyCategoryChooser> {
+  @override
+  void dispose() {
+    widget.chosenName.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final ValueNotifier<String> chosenName = widget.chosenName;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(question),
+        Text(widget.question),
         gapHuge(),
         pickerCategory(
           categoryNames: Data().getCategoriesAsStrings(),

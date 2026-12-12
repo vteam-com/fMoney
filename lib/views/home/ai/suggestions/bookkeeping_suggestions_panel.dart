@@ -5,6 +5,8 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/suggestion_group_model.dart';
+import 'package:money/shared/domain/suggestion_kind_model.dart';
+import 'package:money/shared/domain/transfer_entity.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_advisor_service.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_suggestion_card.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
@@ -43,6 +45,17 @@ class BookkeepingSuggestionsPanel extends StatelessWidget {
   }
 }
 
-/// Returns the widget key of the card of [suggestion]: its kind and subject, which stay the same as its items are
-/// fixed one by one, so the card stays open (the suggestion's own key changes with its items).
-String _cardKey(BookkeepingSuggestion suggestion) => '${suggestion.kind.name}|${suggestion.subject}';
+/// Returns the widget key of the card of [suggestion]: its kind and what it groups by, which stay the same as its
+/// items are fixed one by one, so the card stays open (the suggestion's own key changes with its items). Ids, not
+/// names, as two accounts may share a name.
+String _cardKey(BookkeepingSuggestion suggestion) {
+  final Transfer? pair = suggestion.pairs.firstOrNull;
+  final String group = switch (suggestion.kind) {
+    SuggestionKind.unlinkedTransfer when pair != null =>
+      '${pair.source!.fieldAccountId.value}>${pair.relatedTransaction!.fieldAccountId.value}',
+    SuggestionKind.uncategorized => '${suggestion.suggestedCategory?.uniqueId}',
+    // A category branch, unique among its kind; the other kinds have one suggestion each
+    _ => suggestion.subject,
+  };
+  return '${suggestion.kind.name}|$group';
+}

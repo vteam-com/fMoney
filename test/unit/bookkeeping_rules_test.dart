@@ -111,7 +111,7 @@ void main() {
       final BookkeepingSuggestion suggestion = findBookkeepingSuggestions().single;
 
       final Account asset = addAccountForSuggestion(name: 'House', type: AccountType.asset, currency: 'USD');
-      moveTransactionsToAccount(suggestion.transactions, asset);
+      expect(moveTransactionsToAccount(suggestion.transactions, asset), 1);
 
       expect(purchase.isTransfer, isTrue);
       final List<Transaction> inAsset = Data().transactions
@@ -121,6 +121,15 @@ void main() {
       expect(inAsset.single.fieldAmount.value.asDouble(), 300000);
       expect(asset.fieldType.value, AccountType.asset);
       expect(findBookkeepingSuggestions(), isEmpty);
+    });
+    test('moving them to the account they are in moves nothing, and says so', () {
+      final Account checking = account('Checking');
+      addMonthlySalary(checking);
+      final Category house = category('House', CategoryType.expense);
+      final Transaction purchase = add(checking, house, -300000, DateTime(2024, 3, 10));
+
+      expect(moveTransactionsToAccount(<Transaction>[purchase], checking), 0);
+      expect(purchase.isTransfer, isFalse);
     });
   });
 

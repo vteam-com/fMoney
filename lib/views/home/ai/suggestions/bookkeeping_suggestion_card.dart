@@ -136,6 +136,15 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
   }
 
   @override
+  void didUpdateWidget(BookkeepingSuggestionCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The card outlives its suggestion as items are fixed; a new one has not been dismissed, so it shows in full
+    if (oldWidget.suggestion.key != widget.suggestion.key) {
+      _dismissal.reset();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final ColorScheme colors = getColorTheme(context);
     final bool isWarning = suggestion.severity == SuggestionSeverity.warning;
@@ -228,7 +237,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
                     ListenableBuilder(
                       listenable: Listenable.merge(<Listenable>[_applyAll, _dismissal]),
                       builder: (BuildContext _, Widget? _) {
-                        final bool isBusy = _applyAll.isRunning || _dismissal.isAnimating;
+                        final bool isBusy = _applyAll.isBusy || _dismissal.isAnimating;
                         return OverflowBar(
                           alignment: MainAxisAlignment.end,
                           spacing: SizeForPadding.normal,
@@ -433,7 +442,8 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
     switch (suggestion.kind) {
       case SuggestionKind.wealthMovement:
         final Account? account = await showMoveToAccountDialog(context, suggestion, transactions.length);
-        return account == null ? null : _edit(() => moveTransactionsToAccount(transactions, account));
+        // Those already in the account are left as they are; when none moved, the row comes back
+        return account == null ? null : () => moveTransactionsToAccount(transactions, account) > 0;
       case SuggestionKind.uncategorized:
         final Category? category = isAll
             ? await showApplyCategoryDialog(context, suggestion, transactions.length)
@@ -477,16 +487,18 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
   /// Currency of the suggestion's amounts: that of its first transaction.
   String get _currency => suggestion.transactions.firstOrNull?.currency ?? Constants.defaultCurrency;
 
-  /// Folds the card away, unless the platform asks for reduced motion, then hides the suggestion.
+  /// Folds the card away, unless the platform asks for reduced motion, then hides the suggestion it showed when
+  /// clicked.
   Future<void> _dismiss() async {
+    final BookkeepingSuggestion dismissed = suggestion;
     if (!MediaQuery.disableAnimationsOf(context)) {
       try {
         await _dismissal.forward().orCancel;
       } on TickerCanceled {
-        // The card went away mid-animation
+        // The card went away, or its suggestion changed, mid-animation
       }
     }
-    await BookkeepingAdvisor.instance.dismiss(suggestion);
+    await BookkeepingAdvisor.instance.dismiss(dismissed);
   }
 
   /// Wraps [change], which always succeeds, as an edit.

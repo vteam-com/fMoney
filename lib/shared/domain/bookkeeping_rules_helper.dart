@@ -245,8 +245,10 @@ void makeRegularTransactions(List<Transaction> transactions) {
   Data().updateAll();
 }
 
-/// Turns each of [transactions] into a transfer to [account], as pending edits; nothing is saved.
-void moveTransactionsToAccount(List<Transaction> transactions, Account account) {
+/// Turns each of [transactions] into a transfer to [account], as pending edits; returns how many were moved (those
+/// already transfers or already in [account] are skipped). Nothing is saved.
+int moveTransactionsToAccount(List<Transaction> transactions, Account account) {
+  int moved = 0;
   for (final Transaction t in transactions) {
     if (t.isTransfer || t.fieldAccountId.value == account.uniqueId) {
       continue;
@@ -254,8 +256,10 @@ void moveTransactionsToAccount(List<Transaction> transactions, Account account) 
     t.stashValueBeforeEditing();
     Data().makeTransferLinkage(transactionSource: t, destinationAccount: account);
     Data().notifyMutationChanged(mutation: MutationType.changed, moneyObject: t, recalculateBalances: false);
+    moved++;
   }
   Data().updateAll();
+  return moved;
 }
 
 /// Links each of [pairs] as one transfer, as pending edits; returns how many were linked. Nothing is saved.
