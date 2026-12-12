@@ -16,6 +16,16 @@ class MainFlutterWindow: NSWindow {
     self.toolbar = toolbar
     self.toolbarStyle = .unified
 
+    // In full screen macOS shows the toolbar as its own opaque bar above the content instead of letting the content
+    // extend under it, which leaves an empty band above Flutter's toolbar: hide it there, restore it on the way out.
+    let center = NotificationCenter.default
+    center.addObserver(forName: NSWindow.willEnterFullScreenNotification, object: self, queue: .main) { [weak self] _ in
+      self?.toolbar?.isVisible = false
+    }
+    center.addObserver(forName: NSWindow.willExitFullScreenNotification, object: self, queue: .main) { [weak self] _ in
+      self?.toolbar?.isVisible = true
+    }
+
     RegisterGeneratedPlugins(registry: flutterViewController)
 
     super.awakeFromNib()
