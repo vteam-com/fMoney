@@ -1,5 +1,7 @@
+import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 export 'package:material_ui/material_ui.dart';
 
@@ -35,6 +37,8 @@ class MyListItemAsCard extends StatelessWidget {
     this.rightTopAsString,
     //            Widget
     this.rightTopAsWidget,
+    //            Amount
+    this.rightTopAsAmount,
 
     //       Bottom
     //            String
@@ -53,6 +57,9 @@ class MyListItemAsCard extends StatelessWidget {
   final Widget? leftTopAsWidget;
   final String? rightBottomAsString;
   final Widget? rightBottomAsWidget;
+
+  /// Amount shown in title size at the top right, when [rightTopAsWidget] is not given.
+  final AmountModel? rightTopAsAmount;
   final String? rightTopAsString;
   final Widget? rightTopAsWidget;
 
@@ -87,7 +94,10 @@ class MyListItemAsCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: <Widget>[
             either(
-              rightTopAsWidget,
+              rightTopAsWidget ??
+                  (rightTopAsAmount == null
+                      ? null
+                      : WidgetFromData(amountModel: rightTopAsAmount!, size: DataWidgetSize.title)),
               rightTopAsString,
               Theme.of(context).textTheme.titleLarge,
               TextAlign.right,

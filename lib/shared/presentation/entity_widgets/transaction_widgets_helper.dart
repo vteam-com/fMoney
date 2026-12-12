@@ -100,10 +100,7 @@ Widget buildTransactionSmallScreenWidget(Transaction transaction) {
     leftTopAsString: transaction.payeeName,
     leftBottomAsString:
         '${DataAbstract.instance.getCategoryNameFromId(transaction.fieldCategoryId.value)}${SharedDomainStrings.domainString158}${transaction.fieldMemo.value}',
-    rightTopAsWidget: WidgetFromData(
-      amountModel: transaction.fieldAmount.value,
-      size: DataWidgetSize.title,
-    ),
+    rightTopAsAmount: transaction.fieldAmount.value,
     rightBottomAsString:
         '${transaction.dateTimeAsString}${SharedDomainStrings.domainString158}${DataAbstract.instance.getAccountName(transaction.fieldAccountId.value)}',
   );

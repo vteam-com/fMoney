@@ -32,7 +32,7 @@ void main() {
     resetTestData();
     bank = createTestAccount('Bank');
     savings = createTestAccount('Savings');
-    condoFees = createAiTestCategory('House:Condo Fees');
+    condoFees = createTestCategory('House:Condo Fees');
     summaries = <String>[];
   });
 

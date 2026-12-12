@@ -41,7 +41,7 @@ void main() {
     condo = createTestAccount('RealEstate:Quebec:Condo')
       ..fieldType.value = AccountType.asset
       ..isOpen = true;
-    utilities = createAiTestCategory('House:Utilities');
+    utilities = createTestCategory('House:Utilities');
     purchase = createAiTestTransaction(bank, payee: '', amount: -235007.5, date: DateTime(2014, 3, 6));
     purchaseInAsset = createAiTestTransaction(condo, payee: '', amount: 235007.5, date: DateTime(2014, 3, 6));
     Data().convertDisconnectedTransactionsToTransfer(transaction: purchase, relatedTransaction: purchaseInAsset);

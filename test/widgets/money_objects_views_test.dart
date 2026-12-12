@@ -33,22 +33,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../helpers/money_objects_view_test_helper.dart';
 import '../helpers/test_fixtures_helper.dart';
 
-/// Appends a security with [symbol].
-Security _createSecurity(String symbol) => Data().securities.appendNewMoneyObject(
-  Security(
-    id: -1,
-    name: symbol,
-    symbol: symbol,
-    price: 1,
-    lastPrice: 1,
-    cuspid: '',
-    securityType: 0,
-    taxable: 0,
-    priceDate: null,
-  ),
-  fireNotification: false,
-);
-
 /// Returns the title of the dialog editing a new item of the kind named by [itemKey].
 String _newItemTitle(String itemKey) =>
     AppL10n.tr(AppTranslationKeys.newItemLabel, params: <String, String>{'item': AppL10n.tr(itemKey)});
@@ -187,7 +171,7 @@ void main() {
     Data().investments.appendMoneyObject(
       Investment(
         id: orphanId,
-        security: _createSecurity('ACME').uniqueId,
+        security: createTestSecurity('ACME').uniqueId,
         unitPrice: 1,
         units: 1,
         investmentType: InvestmentType.buy.index,
@@ -207,7 +191,7 @@ void main() {
   testWidgets('the stocks side panel copy has no investments to copy when no security is selected', (
     WidgetTester tester,
   ) async {
-    _createSecurity('ACME');
+    createTestSecurity('ACME');
     services.preferenceController.selectedSidePanelTabId = SidePanelSubViewEnum.transactions;
     final List<String> copied = recordClipboard(tester);
     await pumpTestApp(tester, services, const ViewStocks());
@@ -218,7 +202,7 @@ void main() {
   });
 
   testWidgets('the details tab puts the selected item actions in the side panel header', (WidgetTester tester) async {
-    final Security acme = _createSecurity('ACME');
+    final Security acme = createTestSecurity('ACME');
     services.preferenceController.selectedSidePanelTabId = SidePanelSubViewEnum.details;
     await services.preferenceController.setInt(
       ViewId.viewStocks.getViewPreferenceId(settingKeySelectedListItemId),
@@ -233,7 +217,7 @@ void main() {
   });
 
   testWidgets('the stock details add the splits and dividends to the card', (WidgetTester tester) async {
-    final Security acme = _createSecurity('ACME');
+    final Security acme = createTestSecurity('ACME');
     await pumpTestApp(tester, services, const ViewStocks());
 
     await pumpTestApp(

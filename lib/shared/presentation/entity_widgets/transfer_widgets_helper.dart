@@ -1,7 +1,6 @@
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
 import 'package:money/widgets/list/list_item_card.dart';
-import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 /// Arrow pointing from the sending account to the receiving one.
 const String _transferArrow = '→ ';
@@ -15,10 +14,7 @@ Widget buildTransferSmallScreenWidget(Transfer transfer) {
       transfer.getMemoSource(),
       transfer.getTroubleshoot(),
     ]),
-    rightTopAsWidget: WidgetFromData(
-      amountModel: transfer.source!.fieldAmount.value,
-      size: DataWidgetSize.title,
-    ),
+    rightTopAsAmount: transfer.source!.fieldAmount.value,
     rightBottomAsString: dateToString(transfer.geSenderTransactionDate()),
   );
 }

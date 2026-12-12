@@ -5,16 +5,12 @@ import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/payee_operations_interface.dart';
 import 'package:money/widgets/list/list_item_card.dart';
 import 'package:money/widgets/pickers/edit_box_picker_widget.dart';
-import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 /// Builds the small-screen card for [payee].
 Widget buildPayeeSmallScreenWidget(Payee payee) {
   return MyListItemAsCard(
     leftTopAsString: payee.fieldName.value,
-    rightTopAsWidget: WidgetFromData(
-      amountModel: payee.fieldSum.value,
-      size: DataWidgetSize.title,
-    ),
+    rightTopAsAmount: payee.fieldSum.value,
     rightBottomAsString: getAmountAsShorthandText(payee.fieldCount.value),
   );
 }

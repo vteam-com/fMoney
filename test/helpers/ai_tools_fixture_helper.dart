@@ -1,22 +1,12 @@
 import 'dart:convert';
 
-import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
-import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/views/home/ai/tools/ai_tool_model.dart';
 
 import 'test_fixtures_helper.dart';
-
-/// Creates and appends a category named [name] of [type].
-Category createAiTestCategory(String name, [CategoryType type = CategoryType.expense]) {
-  return Data().categories.appendNewMoneyObject(
-    Category(id: -1, name: name, type: type, data: Data()),
-    fireNotification: false,
-  );
-}
 
 /// Creates and appends a transaction of [amount] on [date] in [account] for [payee], in [category], with [memo],
 /// unchanged as if loaded from the file, so later edits show as pending changes.

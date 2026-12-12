@@ -17,9 +17,6 @@ Widget buildRentBuildingSmallScreenWidget(RentBuilding building) {
   return MyListItemAsCard(
     leftTopAsString: building.fieldName.value,
     leftBottomAsString: building.fieldAddress.value,
-    rightTopAsWidget: WidgetFromData(
-      amountModel: AmountModel(amount: building.lifeTimePnL.profit),
-      size: DataWidgetSize.title,
-    ),
+    rightTopAsAmount: AmountModel(amount: building.lifeTimePnL.profit),
   );
 }

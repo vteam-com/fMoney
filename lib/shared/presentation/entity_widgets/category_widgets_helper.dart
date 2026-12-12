@@ -14,7 +14,6 @@ import 'package:money/widgets/pickers/picker_category_type.dart';
 import 'package:money/widgets/pickers/token_text_widget.dart';
 import 'package:money/widgets/pure/circle_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
-import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 const int _unsetId = -1;
 const int _zeroInt = 0;
@@ -79,10 +78,7 @@ Widget buildCategorySmallScreenWidget(Category category) {
   return MyListItemAsCard(
     leftTopAsString: top,
     leftBottomAsString: bottom,
-    rightTopAsWidget: WidgetFromData(
-      amountModel: category.fieldSum.value,
-      size: DataWidgetSize.title,
-    ),
+    rightTopAsAmount: category.fieldSum.value,
     rightBottomAsWidget: Row(
       children: <Widget>[
         Text(category.getTypeAsText()),

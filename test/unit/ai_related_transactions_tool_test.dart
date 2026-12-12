@@ -36,9 +36,9 @@ void main() {
 
   setUp(() {
     resetTestData();
-    income = createAiTestCategory('Project:Income', CategoryType.income);
-    fees = createAiTestCategory('Project:Fees');
-    final Category groceries = createAiTestCategory('Food:Groceries');
+    income = createTestCategory('Project:Income', CategoryType.income);
+    fees = createTestCategory('Project:Fees');
+    final Category groceries = createTestCategory('Food:Groceries');
     // Test accounts start with every flag set, closed included.
     mixed = createTestAccount('Mixed Bank')
       ..fieldType.value = AccountType.checking

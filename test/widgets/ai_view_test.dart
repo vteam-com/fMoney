@@ -430,7 +430,7 @@ void main() {
       WidgetTester tester,
     ) async {
       final Account bank = _openAccount('Bank');
-      final Category utilities = createAiTestCategory('Utilities');
+      final Category utilities = createTestCategory('Utilities');
       final Transaction hydro = createAiTestTransaction(
         bank,
         payee: 'Hydro Quebec',
@@ -466,7 +466,7 @@ void main() {
 
     testWidgets('declining the proposed change leaves the data as it was', (WidgetTester tester) async {
       final Account bank = _openAccount('Bank');
-      createAiTestCategory('Utilities');
+      createTestCategory('Utilities');
       final Transaction hydro = createAiTestTransaction(
         bank,
         payee: 'Hydro Quebec',

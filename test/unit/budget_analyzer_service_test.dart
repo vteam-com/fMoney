@@ -18,8 +18,8 @@ void main() {
   setUp(() {
     resetTestData();
     bank = createTestAccount('Bank');
-    salary = createAiTestCategory('Salary', CategoryType.income);
-    groceries = createAiTestCategory('Groceries');
+    salary = createTestCategory('Salary', CategoryType.income);
+    groceries = createTestCategory('Groceries');
   });
 
   /// Adds a transaction of [amount] in [category] on [date].

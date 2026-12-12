@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -80,10 +79,7 @@ void main() {
     testWidgets('an event card shows its name, category, duration and start date at width $width', (
       WidgetTester tester,
     ) async {
-      final Category travel = Data().categories.appendNewMoneyObject(
-        Category(id: -1, name: 'Travel', type: CategoryType.expense, data: Data()),
-        fireNotification: false,
-      );
+      final Category travel = createTestCategory('Travel');
       final Event event = Data().events.appendNewMoneyObject(
         Event(
           id: -1,
@@ -111,20 +107,7 @@ void main() {
     testWidgets('an investment card shows its symbol, account and date at width $width', (
       WidgetTester tester,
     ) async {
-      final Security security = Data().securities.appendNewMoneyObject(
-        Security(
-          id: -1,
-          name: 'Acme',
-          symbol: 'ACME',
-          price: 1,
-          lastPrice: 1,
-          cuspid: '',
-          securityType: 0,
-          taxable: 0,
-          priceDate: null,
-        ),
-        fireNotification: false,
-      );
+      final Security security = createTestSecurity('ACME');
       final Transaction purchase = createTestTransaction(checking, 'Broker');
       final Investment investment = Investment(
         id: purchase.uniqueId,

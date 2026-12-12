@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/helpers/alias_type_helper.dart';
+import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/list_controller.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -10,6 +11,7 @@ import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/payee_entity.dart';
+import 'package:money/shared/domain/security_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
@@ -46,6 +48,30 @@ Account createTestAccount([String name = 'Checking']) {
   account.fieldCurrency.value = 'USD';
   return Data().accounts.appendNewMoneyObject(account, fireNotification: false);
 }
+
+/// Creates and appends a category named [name] of [type].
+Category createTestCategory(String name, [CategoryType type = CategoryType.expense]) {
+  return Data().categories.appendNewMoneyObject(
+    Category(id: -1, name: name, type: type, data: Data()),
+    fireNotification: false,
+  );
+}
+
+/// Creates and appends a security whose name and symbol are both [symbol].
+Security createTestSecurity(String symbol) => Data().securities.appendNewMoneyObject(
+  Security(
+    id: -1,
+    name: symbol,
+    symbol: symbol,
+    price: 1,
+    lastPrice: 1,
+    cuspid: '',
+    securityType: 0,
+    taxable: 0,
+    priceDate: null,
+  ),
+  fireNotification: false,
+);
 
 /// Creates and appends a transaction on [account] for the payee named [payeeName], in [category]
 /// (none when null), with the bank text [originalPayee]; [isTransfer] links it to another transaction.

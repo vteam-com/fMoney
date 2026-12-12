@@ -1,4 +1,3 @@
-import 'package:money/data/helpers/investment_type_helper.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -7,7 +6,6 @@ import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/investment_entity.dart';
 import 'package:money/widgets/list/list_item_card.dart';
-import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 /// Returns the [Investment]-specific editor for [field], or null for the generic one.
 ///
@@ -28,14 +26,11 @@ Widget buildInvestmentSmallScreenWidget(Investment investment) {
   return MyListItemAsCard(
     leftTopAsString: investment.symbol,
     leftBottomAsString: joinCardDetails(<String>[
-      getInvestmentTypeTextFromValue(investment.fieldInvestmentType.value),
+      investment.investmentTypeAsString,
       formatDoubleTrimZeros(investment.effectiveUnits),
       investment.transactionInstance?.accountName ?? '',
     ]),
-    rightTopAsWidget: WidgetFromData(
-      amountModel: AmountModel(amount: investment.activityAmount),
-      size: DataWidgetSize.title,
-    ),
+    rightTopAsAmount: AmountModel(amount: investment.activityAmount),
     rightBottomAsString: dateToString(investment.date),
   );
 }

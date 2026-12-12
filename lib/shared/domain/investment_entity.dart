@@ -153,7 +153,7 @@ class Investment extends DataObject {
     columnWidth: ColumnWidth.tiny,
     type: FieldType.text,
     footer: FooterType.count,
-    getValueForDisplay: (Investment instance) => instance._investmentTypeAsString,
+    getValueForDisplay: (Investment instance) => instance.investmentTypeAsString,
     getValueForSerialization: (Investment instance) => instance.fieldInvestmentType.value,
     setValue: (Investment instance, dynamic value) {
       instance.stashValueBeforeEditing();
@@ -530,7 +530,8 @@ class Investment extends DataObject {
     return _zeroDouble;
   }
 
-  String get _investmentTypeAsString => getInvestmentTypeTextFromValue(this.fieldInvestmentType.value);
+  /// Returns the display text of this investment's activity type.
+  String get investmentTypeAsString => getInvestmentTypeTextFromValue(this.fieldInvestmentType.value);
 
   int get _signBasedOnActivity =>
       <InvestmentType>[
