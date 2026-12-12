@@ -289,5 +289,29 @@ void main() {
       expect(find.text('2.0 GB'), findsOneWidget);
       expect(find.text('1.0 GB'), findsOneWidget);
     });
+
+    testWidgets('shows the copy conversation button only when given a callback', (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(1600, 600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      bool copied = false;
+      Widget header({VoidCallback? onCopyConversation}) => DummyHostingApp(
+        child: ViewAiHeader(
+          availableModels: mockModels,
+          selectedModel: selectedModel,
+          onModelSelected: (String model) {},
+          onClearChat: () {},
+          onCopyConversation: onCopyConversation,
+          questionCount: questionCount,
+          contextTokensCount: contextTokensCount,
+        ),
+      );
+
+      await tester.pumpWidget(header());
+      expect(find.byIcon(CupertinoIcons.doc_on_doc), findsNothing);
+
+      await tester.pumpWidget(header(onCopyConversation: () => copied = true));
+      await tester.tap(find.byIcon(CupertinoIcons.doc_on_doc));
+      expect(copied, isTrue);
+    });
   });
 }

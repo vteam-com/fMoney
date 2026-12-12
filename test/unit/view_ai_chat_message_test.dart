@@ -198,4 +198,25 @@ void main() {
       expect(plain.toJson().containsKey('actions'), isFalse);
     });
   });
+
+  test('chatThreadAsPlainText labels each speaker and separates messages with a blank line', () {
+    final DateTime at = DateTime(2026, 12, 12);
+    final List<ChatMessage> thread = <ChatMessage>[
+      ChatMessage(
+        message: ' How much on rent? ',
+        type: ChatFrom.user,
+        timestamp: at,
+        payloadSentToOllama: <String, dynamic>{},
+      ),
+      ChatMessage(
+        message: 'Total: \$1,200\nAcross 1 account',
+        type: ChatFrom.ai,
+        timestamp: at,
+        payloadSentToOllama: <String, dynamic>{},
+      ),
+    ];
+
+    expect(chatThreadAsPlainText(thread), 'User: How much on rent?\n\nAssistant: Total: \$1,200\nAcross 1 account');
+    expect(chatThreadAsPlainText(<ChatMessage>[]), '');
+  });
 }

@@ -18,6 +18,7 @@ class ViewAiHeader extends StatelessWidget {
     required this.onClearChat,
     required this.questionCount,
     required this.contextTokensCount,
+    this.onCopyConversation,
     super.key,
   });
 
@@ -26,6 +27,9 @@ class ViewAiHeader extends StatelessWidget {
   final int contextTokensCount;
 
   final VoidCallback onClearChat;
+
+  /// Copies the whole conversation as plain text; the copy button is hidden when null.
+  final VoidCallback? onCopyConversation;
 
   final ValueChanged<String> onModelSelected;
 
@@ -74,10 +78,20 @@ class ViewAiHeader extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
-              MyIconButton(
-                onPressed: onClearChat,
-                tooltip: AppL10n.tr(AppTranslationKeys.clearConversation),
-                icon: CupertinoIcons.trash_slash,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  if (onCopyConversation != null)
+                    buildCopyButton(
+                      onCopyConversation!,
+                      tooltip: AppL10n.tr(AppTranslationKeys.copyConversation),
+                    ),
+                  MyIconButton(
+                    onPressed: onClearChat,
+                    tooltip: AppL10n.tr(AppTranslationKeys.clearConversation),
+                    icon: CupertinoIcons.trash_slash,
+                  ),
+                ],
               ),
               if (questionCount > 0 || contextTokensCount > 0)
                 Text(

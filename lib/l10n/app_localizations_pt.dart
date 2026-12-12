@@ -632,6 +632,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get copiedToClipboard => 'Copiado para a área de transferência';
 
   @override
+  String get copyConversation => 'Copiar toda a conversa como texto simples';
+
+  @override
   String get copyListToClipboard => 'Copiar lista para a área de transferência';
 
   @override

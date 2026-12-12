@@ -580,6 +580,7 @@
   "contentGoesHere": "Content goes here",
   "continueLabel": "Continue",
   "copiedToClipboard": "Copied to clipboard",
+  "copyConversation": "Copy the whole conversation as plain text",
   "copyListToClipboard": "Copy list to clipboard",
   "copyToClipboard": "Copy to clipboard",
   "couldNotOpenUrl": "Could not open {url}",

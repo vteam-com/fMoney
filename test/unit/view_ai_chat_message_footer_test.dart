@@ -38,7 +38,7 @@ void main() {
       message: 'Hello AI',
       type: ChatFrom.user,
       timestamp: DateTime.now(),
-      payloadSentToOllama: <String, dynamic>{},
+      payloadSentToOllama: <String, dynamic>{'model': 'llama3.2:3b'},
       isExpanded: false,
     );
 
@@ -198,6 +198,30 @@ void main() {
 
       expect(find.byIcon(CupertinoIcons.chat_bubble_text), findsOneWidget);
       expect(find.byIcon(CupertinoIcons.info_circle_fill), findsNothing);
+    });
+
+    testWidgets('hides view details button for a user message without the prompt sent', (
+      WidgetTester tester,
+    ) async {
+      final ChatMessage restoredQuestion = ChatMessage(
+        message: 'Hello AI',
+        type: ChatFrom.user,
+        timestamp: DateTime.now(),
+        payloadSentToOllama: <String, dynamic>{},
+      );
+      await tester.pumpWidget(
+        DummyHostingApp(
+          child: ChatMessageFooter(
+            message: restoredQuestion,
+            onToggleExpanded: () {},
+            onViewDetails: () {},
+            shouldTruncate: false,
+          ),
+        ),
+      );
+
+      expect(find.byIcon(CupertinoIcons.chat_bubble_text), findsNothing);
+      expect(find.byIcon(CupertinoIcons.doc_on_doc), findsOneWidget);
     });
 
     testWidgets('contains view details button with info icon for AI message', (WidgetTester tester) async {

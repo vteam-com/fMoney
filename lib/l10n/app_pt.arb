@@ -187,6 +187,7 @@
   "contentGoesHere": "O conteúdo vai aqui",
   "continueLabel": "Continuar",
   "copiedToClipboard": "Copiado para a área de transferência",
+  "copyConversation": "Copiar toda a conversa como texto simples",
   "copyListToClipboard": "Copiar lista para a área de transferência",
   "copyToClipboard": "Copiar para a área de transferência",
   "couldNotOpenUrl": "Não foi possível abrir {url}",

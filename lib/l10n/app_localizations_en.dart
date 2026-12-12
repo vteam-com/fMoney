@@ -630,6 +630,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copiedToClipboard => 'Copied to clipboard';
 
   @override
+  String get copyConversation => 'Copy the whole conversation as plain text';
+
+  @override
   String get copyListToClipboard => 'Copy list to clipboard';
 
   @override

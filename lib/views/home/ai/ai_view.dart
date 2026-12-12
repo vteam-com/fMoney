@@ -40,6 +40,7 @@ import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/dialogs/confirmation_dialog.dart';
 import 'package:money/widgets/pure/chat_input_area_widget.dart';
 import 'package:money/widgets/pure/my_svg_widget.dart';
+import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/pure/view_widget.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
@@ -316,6 +317,9 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
         isDestructive: true,
         onConfirmation: () => unawaited(_clearChat()),
       ),
+      onCopyConversation: _chatHistory.isEmpty
+          ? null
+          : () => copyToClipboardAndInformUser(context, chatThreadAsPlainText(_chatHistory)),
       questionCount: questionCount,
       contextTokensCount: _lastPromptTokenCount,
     );

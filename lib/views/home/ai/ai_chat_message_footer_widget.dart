@@ -65,14 +65,16 @@ class ChatMessageFooter extends StatelessWidget {
               tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
               compact: true,
             ),
-            MyIconButton(
-              onPressed: onViewDetails,
-              icon: isUser ? CupertinoIcons.chat_bubble_text : CupertinoIcons.info_circle_fill,
-              compact: true,
-              tooltip: isUser
-                  ? AppL10n.tr(AppTranslationKeys.viewPromptDetails)
-                  : AppL10n.tr(AppTranslationKeys.viewMessageDetails),
-            ),
+            // The prompt sent is kept in memory only, so a question restored from saved history has none to show.
+            if (!isUser || message.payloadSentToOllama.isNotEmpty)
+              MyIconButton(
+                onPressed: onViewDetails,
+                icon: isUser ? CupertinoIcons.chat_bubble_text : CupertinoIcons.info_circle_fill,
+                compact: true,
+                tooltip: isUser
+                    ? AppL10n.tr(AppTranslationKeys.viewPromptDetails)
+                    : AppL10n.tr(AppTranslationKeys.viewMessageDetails),
+              ),
           ],
         ),
       ],

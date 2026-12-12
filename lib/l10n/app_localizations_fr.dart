@@ -634,6 +634,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get copiedToClipboard => 'Copié dans le presse-papiers';
 
   @override
+  String get copyConversation => 'Copier toute la conversation en texte brut';
+
+  @override
   String get copyListToClipboard => 'Copier la liste dans le presse-papiers';
 
   @override

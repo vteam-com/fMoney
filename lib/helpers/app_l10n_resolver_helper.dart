@@ -365,6 +365,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.copiedToClipboard;
     case AppTranslationKeys.copyListToClipboard:
       return l10n.copyListToClipboard;
+    case AppTranslationKeys.copyConversation:
+      return l10n.copyConversation;
     case AppTranslationKeys.copyToClipboard:
       return l10n.copyToClipboard;
     case AppTranslationKeys.couldNotOpenUrl:
@@ -605,8 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.fieldExpenseTaxes;
     case AppTranslationKeys.fieldExpenseTransactionCount:
       return l10n.fieldExpenseTransactionCount;
-    case AppTranslationKeys.fieldFees:
-      return l10n.fieldFees;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

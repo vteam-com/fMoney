@@ -56,3 +56,12 @@ class ChatMessage {
     );
   }
 }
+
+/// Speaker label of each [ChatFrom] in [chatThreadAsPlainText]; fixed English so exports stay consistent as training data.
+const Map<ChatFrom, String> _plainTextSpeakers = <ChatFrom, String>{ChatFrom.user: 'User', ChatFrom.ai: 'Assistant'};
+
+/// Returns the whole conversation [messages] as plain text, oldest first: each message is its speaker
+/// label, a colon and its full text, with a blank line between messages.
+String chatThreadAsPlainText(List<ChatMessage> messages) => messages
+    .map((ChatMessage message) => '${_plainTextSpeakers[message.type]}: ${message.message.trim()}')
+    .join('\n\n');

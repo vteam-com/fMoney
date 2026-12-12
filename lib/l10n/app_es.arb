@@ -367,6 +367,7 @@
   "contentGoesHere": "El contenido va aquí",
   "continueLabel": "Continuar",
   "copiedToClipboard": "Copiado al portapapeles",
+  "copyConversation": "Copiar toda la conversación como texto sin formato",
   "copyListToClipboard": "Copiar lista al portapapeles",
   "copyToClipboard": "Copiar al portapapeles",
   "couldNotOpenUrl": "No se pudo abrir {url}",

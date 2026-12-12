@@ -367,6 +367,7 @@
   "contentGoesHere": "Le contenu apparaît ici",
   "continueLabel": "Continuer",
   "copiedToClipboard": "Copié dans le presse-papiers",
+  "copyConversation": "Copier toute la conversation en texte brut",
   "copyListToClipboard": "Copier la liste dans le presse-papiers",
   "copyToClipboard": "Copier dans le presse-papiers",
   "couldNotOpenUrl": "Impossible d'ouvrir {url}",
