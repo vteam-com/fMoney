@@ -1,5 +1,39 @@
 # Change Log
 
+## [version 1.24.3] 2026-12-12
+
+- remove package flutter_launcher_icons
+- Fix suggestion card races, card keys and dialog disposal
+- DRY: share unique-value collection, AI JSON list unwrapping, list scrolling
+- Replace dotted_border package with an in-house DottedBorderWidget
+- improve code coverage
+- Hide the native toolbar in macOS full screen
+- Info panel: gradient background, Liquid Glass segment groups
+- Remove duplication in small-screen cards and test fixtures
+- Show real small-screen cards for transfers, investments and events
+- Assistant: fix suggestions one by one or all at once, with animation
+- Polish the macOS toolbar title
+- Apply font scale changes immediately
+- Use icons that match each action's intent
+- Copy the whole AI conversation as plain text
+- Reopen the Assistant on the sub-tab last shown
+- Ai can now has links in comments to the app screens
+- Link account names and date ranges in AI answers
+- Help the Assistant find unreconciled spans and missing statements
+- fix overdraw
+- Stop the app rebuilding and blurring on every frame
+- Share the glass controls' focus ring, track and disabled look
+- Move the Details tab's actions to the side panel's top bar
+- Drop the toolbar file menu where the native menu bar has it
+- Give the bottom info panel an Apple make-over with Liquid Glass
+- Size the sidebar to its labels and the text scale
+- improve promo video
+- Tint Apple switches with the theme's accent color
+- Complete the Portuguese translations and fail check.sh on missing ones
+- Drop the ignored --enable-impeller flag from the macOS release launch config
+- Add a script that regenerates the promo video
+- update packages
+
 ## [version 1.24.2] 2026-12-10
 
 - Scroll the Assistant mode selector instead of wrapping its captions
