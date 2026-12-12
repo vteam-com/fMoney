@@ -77,7 +77,7 @@ class WelcomePage extends StatelessWidget {
                   }
                 },
                 text: AppL10n.tr(AppTranslationKeys.newFile),
-                icon: CupertinoIcons.doc_text_viewfinder,
+                icon: CupertinoIcons.doc,
                 isPrimary: true,
               ),
               MyButton(
@@ -88,7 +88,7 @@ class WelcomePage extends StatelessWidget {
                   }
                 },
                 text: AppL10n.tr(AppTranslationKeys.openFile),
-                icon: CupertinoIcons.doc,
+                icon: CupertinoIcons.folder,
               ),
               MyButton(
                 onPressed: () async {

@@ -185,7 +185,7 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(CupertinoIcons.trash_slash), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.trash), findsOneWidget);
     });
 
     testWidgets('opens model selector popup when tapped', (WidgetTester tester) async {

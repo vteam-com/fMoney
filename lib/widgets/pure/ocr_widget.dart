@@ -39,7 +39,7 @@ class _PasteImageOcrState extends State<PasteImageOcr> {
       alignment: Alignment.bottomCenter, // Optional: Position the scaled button
       child: MyButton(
         onPressed: _recognizeTextFromClipboard,
-        icon: CupertinoIcons.doc_on_clipboard_fill,
+        icon: CupertinoIcons.doc_text_viewfinder,
         text: AppL10n.tr(AppTranslationKeys.ocr),
       ),
     );

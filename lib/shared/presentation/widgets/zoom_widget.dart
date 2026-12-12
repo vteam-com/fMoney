@@ -45,7 +45,7 @@ class _ZoomIncreaseDecreaseState extends State<ZoomIncreaseDecrease> {
         MyIconButton(
           key: Constants.keyZoomDecrease,
           tooltip: AppL10n.tr(AppTranslationKeys.shortcutZoomDecrease),
-          icon: CupertinoIcons.textformat_alt,
+          icon: CupertinoIcons.zoom_out,
           onPressed: () {
             setState(() {
               widget.onDecrease();
@@ -70,7 +70,7 @@ class _ZoomIncreaseDecreaseState extends State<ZoomIncreaseDecrease> {
         MyIconButton(
           key: Constants.keyZoomIncrease,
           tooltip: AppL10n.tr(AppTranslationKeys.shortcutZoomIncrease),
-          icon: CupertinoIcons.textformat_size,
+          icon: CupertinoIcons.zoom_in,
           onPressed: () {
             setState(() {
               widget.onIncrease();

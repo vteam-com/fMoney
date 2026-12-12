@@ -132,7 +132,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
           _reconcileSessionFor(account) == null) {
         list.add(
           MyIconButton(
-            icon: CupertinoIcons.checkmark_rectangle,
+            icon: CupertinoIcons.doc_checkmark,
             tooltip: AppL10n.tr(AppTranslationKeys.reconcileWithStatement),
             onPressed: () => _startReconcile(account),
           ),

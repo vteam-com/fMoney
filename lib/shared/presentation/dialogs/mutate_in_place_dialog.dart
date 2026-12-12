@@ -122,7 +122,7 @@ class _DialogMutateInPlaceState<T extends DataObject> extends State<DialogMutate
       ),
       if (onDuplicate != null)
         MyButton(
-          icon: CupertinoIcons.doc_on_doc,
+          icon: CupertinoIcons.plus_square_on_square,
           text: AppL10n.tr(AppTranslationKeys.duplicate),
           onPressed: () {
             setState(() {

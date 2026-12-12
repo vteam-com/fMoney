@@ -108,7 +108,7 @@ class ViewHeader extends StatelessWidget {
                 ),
                 if (onScrollToTop != null)
                   MyIconButton(
-                    icon: CupertinoIcons.chevron_left_2,
+                    icon: CupertinoIcons.arrow_up_to_line,
                     tooltip: SharedStrings.tooltipScrollToTop,
                     onPressed: onScrollToTop!,
                   ),
@@ -120,7 +120,7 @@ class ViewHeader extends StatelessWidget {
                   ),
                 if (onScrollToBottom != null)
                   MyIconButton(
-                    icon: CupertinoIcons.chevron_right_2,
+                    icon: CupertinoIcons.arrow_down_to_line,
                     tooltip: SharedStrings.tooltipScrollToBottom,
                     onPressed: onScrollToBottom!,
                   ),

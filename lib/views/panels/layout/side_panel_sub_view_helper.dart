@@ -17,7 +17,7 @@ extension SidePanelSubViewDisplay on SidePanelSubViewEnum {
   IconData get iconData => switch (this) {
     SidePanelSubViewEnum.details => CupertinoIcons.info,
     SidePanelSubViewEnum.chart => CupertinoIcons.chart_bar,
-    SidePanelSubViewEnum.transactions => CupertinoIcons.calendar_today,
+    SidePanelSubViewEnum.transactions => ViewId.viewTransactions.getIconData(),
     SidePanelSubViewEnum.pnl => CupertinoIcons.money_dollar_circle,
     SidePanelSubViewEnum.aliases => ViewId.viewAliases.getIconData(),
   };

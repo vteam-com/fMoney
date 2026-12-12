@@ -134,13 +134,13 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       _buildMenuItem(
         Constants.commandFileNew,
         AppL10n.tr(AppTranslationKeys.newMenuItem),
-        CupertinoIcons.doc_text_viewfinder,
+        CupertinoIcons.doc,
         shortcut: AppL10n.tr(AppTranslationKeys.shortcutNewFile),
       ),
       _buildMenuItem(
         Constants.commandFileOpen,
         AppL10n.tr(AppTranslationKeys.openMenuItem),
-        CupertinoIcons.doc,
+        CupertinoIcons.folder,
         shortcut: AppL10n.tr(AppTranslationKeys.shortcutOpenFile),
       ),
       _buildMenuItem(

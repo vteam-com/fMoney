@@ -51,7 +51,9 @@ class _ViewAliasesState extends ViewForMoneyObjectsState<Alias> with AddNewItemB
     buttons.add(
       MyIconButton(
         key: const Key('key_toggle_alias_rows'),
-        icon: _showOneRowPerPayee ? CupertinoIcons.arrow_up_arrow_down : CupertinoIcons.arrow_down_to_line_alt,
+        icon: _showOneRowPerPayee
+            ? CupertinoIcons.rectangle_expand_vertical
+            : CupertinoIcons.rectangle_compress_vertical,
         tooltip: AppL10n.tr(
           _showOneRowPerPayee ? AppTranslationKeys.showEveryPattern : AppTranslationKeys.showOneRowPerPayee,
         ),

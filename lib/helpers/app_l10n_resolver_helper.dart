@@ -363,10 +363,10 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.continueLabel;
     case AppTranslationKeys.copiedToClipboard:
       return l10n.copiedToClipboard;
-    case AppTranslationKeys.copyListToClipboard:
-      return l10n.copyListToClipboard;
     case AppTranslationKeys.copyConversation:
       return l10n.copyConversation;
+    case AppTranslationKeys.copyListToClipboard:
+      return l10n.copyListToClipboard;
     case AppTranslationKeys.copyToClipboard:
       return l10n.copyToClipboard;
     case AppTranslationKeys.couldNotOpenUrl:

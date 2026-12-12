@@ -89,7 +89,7 @@ class ViewAiHeader extends StatelessWidget {
                   MyIconButton(
                     onPressed: onClearChat,
                     tooltip: AppL10n.tr(AppTranslationKeys.clearConversation),
-                    icon: CupertinoIcons.trash_slash,
+                    icon: CupertinoIcons.trash,
                   ),
                 ],
               ),

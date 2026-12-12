@@ -212,7 +212,7 @@ class MenuEntry {
 
   factory MenuEntry.toWeb({required String url}) {
     return MenuEntry(
-      icon: CupertinoIcons.macwindow,
+      icon: CupertinoIcons.globe,
       title: SharedStrings.labelYahooFinance,
       onPressed: () async {
         final Uri urlWebSite = Uri.parse(url);

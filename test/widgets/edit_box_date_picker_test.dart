@@ -102,7 +102,7 @@ void main() {
       );
 
       await tester.enterText(find.byType(CupertinoTextField), '2023-06-15');
-      await tester.tap(find.byIcon(CupertinoIcons.calendar_badge_plus));
+      await tester.tap(find.byIcon(CupertinoIcons.calendar));
       await tester.pumpAndSettle();
 
       expect(find.text('June 2023'), findsOneWidget);
@@ -118,7 +118,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(CupertinoIcons.calendar_badge_plus));
+      await tester.tap(find.byIcon(CupertinoIcons.calendar));
       await tester.pumpAndSettle();
       await tester.tap(find.text('20'));
       await tester.pumpAndSettle();
@@ -137,7 +137,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(CupertinoIcons.calendar_badge_plus));
+      await tester.tap(find.byIcon(CupertinoIcons.calendar));
       await tester.pumpAndSettle();
 
       expect(find.text('January 1950'), findsOneWidget);

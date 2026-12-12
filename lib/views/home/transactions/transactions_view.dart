@@ -82,7 +82,7 @@ class _ViewTransactionsState extends ViewForMoneyObjectsState<Transaction> {
       MenuEntry.toPayee(payeeId: transaction.fieldPayee.value),
       // Search Payee
       MenuEntry(
-        icon: CupertinoIcons.person_crop_circle_badge_checkmark,
+        icon: CupertinoIcons.search,
         title: AppL10n.tr(AppTranslationKeys.searchForPayee),
         onPressed: () => launchGoogleSearch(transaction.getPayeeOrTransferCaption()),
       ),

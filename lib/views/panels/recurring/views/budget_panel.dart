@@ -636,7 +636,7 @@ class _PanelBudgetState extends State<PanelBudget> {
           });
         },
       ),
-    ], icon: CupertinoIcons.ellipsis_vertical);
+    ], icon: CupertinoIcons.ellipsis);
   }
 
   /// Updates the active sort column and direction, then re-sorts the list.

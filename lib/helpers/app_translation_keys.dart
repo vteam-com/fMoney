@@ -185,8 +185,8 @@ abstract class AppTranslationKeys {
   static const String contentGoesHere = 'contentGoesHere';
   static const String continueLabel = 'continueLabel';
   static const String copiedToClipboard = 'copiedToClipboard';
-  static const String copyListToClipboard = 'copyListToClipboard';
   static const String copyConversation = 'copyConversation';
+  static const String copyListToClipboard = 'copyListToClipboard';
   static const String copyToClipboard = 'copyToClipboard';
   static const String couldNotOpenUrl = 'couldNotOpenUrl';
   static const String countSelected = 'countSelected';

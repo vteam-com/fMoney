@@ -108,7 +108,7 @@ class _PickerEditBoxDateState extends State<PickerEditBoxDate> {
               widget.onChanged(_textController.text);
             }
           },
-          icon: CupertinoIcons.calendar_badge_plus,
+          icon: CupertinoIcons.calendar,
           tooltip: AppL10n.tr(AppTranslationKeys.selectDate),
         ),
       ],
