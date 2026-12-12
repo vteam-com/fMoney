@@ -1,23 +1,11 @@
 name: money
-description: Free Flutter Money budgeting tools that runs on all known
-  platforms; Windows, MacOS, Linux, iOS, Android, Web.
+description: Free money and budgeting app for Windows, macOS, Linux, iOS,
+  Android and Web.
 
-# The following line prevents the package from being accidentally published to
-# pub.dev using `flutter pub publish`. This is preferred for private packages.
-publish_to: none # Remove this line if you wish to publish to pub.dev
+# Private app: never published to pub.dev.
+publish_to: none
 
-# The following defines the version and build number for your application.
-# A version number is three numbers separated by dots, like 1.2.43
-# followed by an optional build number separated by a +.
-# Both the version and the builder number may be overridden in flutter
-# build by specifying --build-name and --build-number, respectively.
-# In Android, build-name is used as versionName while build-number used as versionCode.
-# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
-# In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
-# Read more about iOS versioning at
-# https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-# In Windows, build-name is used as the major, minor, and patch parts
-# of the product and file versions while build-number is used as the build suffix.
+# build-name; override with `flutter build --build-name/--build-number`.
 version: 1.24.2
 
 environment:
@@ -26,17 +14,12 @@ environment:
   # This is the Flutter SDK
   flutter: ">=3.50.0"
 
-# Dependencies specify other packages that your package needs in order to work.
-# To automatically upgrade your package dependencies to the latest versions
-# consider running `flutter pub upgrade --major-versions`. Alternatively,
-# dependencies can be manually updated by changing the version numbers below to
-# the latest version available on pub.dev. To see which dependencies have newer
-# versions available, run `flutter pub outdated`.
+# Pinned versions; see `flutter pub outdated`.
 dependencies:
   archive: 4.7.1
   collection: 1.19.1
   csv: 8.1.0
-  cupertino_icons: 2.0.0
+  cupertino_icons: 2.0.0 # font for CupertinoIcons (no Dart imports)
   cupertino_ui: 1.1.8
   dart_jsonwebtoken: 3.4.1
   desktop_drop: 0.8.4
@@ -66,26 +49,24 @@ dependencies:
   window_manager: 0.7.2
 
 dev_dependencies:
-  flutter_launcher_icons: 0.14.4
   flutter_lints: 6.0.0
   flutter_test:
     sdk: flutter
   integration_test:
     sdk: flutter
   mockito: 5.9.0
+
 flutter:
+  # Regenerate lib/l10n/app_localizations*.dart from the ARBs on pub get/build.
   generate: true
 
-  # The following line ensures that the Material Icons font is
-  # included with your application, so that you can use the icons in
-  # the material Icons class.
+  # Bundles the MaterialIcons font used by `Icons.*`.
   uses-material-design: true
 
   shaders:
     # Liquid Glass: bends what is behind the glass along its rim (Impeller only).
     - shaders/liquid_glass.frag
 
-  # assets section
   assets:
     - assets/main_icon.png
     - assets/flags/
