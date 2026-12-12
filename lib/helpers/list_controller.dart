@@ -34,11 +34,7 @@ class ListController {
 
   /// Scrolls to the bottom of the list.
   void scrollToBottom() {
-    scrollController.animateTo(
-      scrollController.position.maxScrollExtent,
-      duration: const Duration(milliseconds: DurationInMs.normal),
-      curve: Curves.easeOut,
-    );
+    scrollToOffSet(scrollController.position.maxScrollExtent);
   }
 
   /// Scrolls to the specified index.
@@ -57,11 +53,7 @@ class ListController {
 
   /// Scrolls to the top of the list.
   void scrollToTop() {
-    scrollController.animateTo(
-      0.0,
-      duration: const Duration(milliseconds: DurationInMs.normal),
-      curve: Curves.easeOut,
-    );
+    scrollToOffSet(0.0);
   }
 
   void _scrollListener() {

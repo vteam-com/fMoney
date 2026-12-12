@@ -308,18 +308,22 @@ PDF_TEXT_END
 
   /// Normalizes account hints from decoded JSON payload [decoded].
   List<String> _normalizeAccountHintsFromDecoded(dynamic decoded) {
-    if (decoded is List<dynamic>) {
-      return _normalizeAccountHints(decoded);
-    }
+    final List<dynamic>? accountHints = _listFromDecoded(decoded, 'accountHints');
+    return accountHints == null ? <String>[] : _normalizeAccountHints(accountHints);
+  }
 
+  /// Returns [decoded] when it is a list, else the list under [key] when [decoded] is a map holding one, else null.
+  List<dynamic>? _listFromDecoded(dynamic decoded, String key) {
+    if (decoded is List<dynamic>) {
+      return decoded;
+    }
     if (decoded is Map<String, dynamic>) {
-      final dynamic accountHints = decoded['accountHints'];
-      if (accountHints is List<dynamic>) {
-        return _normalizeAccountHints(accountHints);
+      final dynamic value = decoded[key];
+      if (value is List<dynamic>) {
+        return value;
       }
     }
-
-    return <String>[];
+    return null;
   }
 
   /// Returns deduplicated account hints from [rawHints].
@@ -336,16 +340,12 @@ PDF_TEXT_END
 
   /// Extracts transaction rows from decoded Ollama JSON [decoded].
   List<BankStatementTransactionRecord> _extractTransactionsFromDecoded(dynamic decoded) {
-    if (decoded is List<dynamic>) {
-      return _parseTransactionsFromOllama(decoded);
+    final List<dynamic>? transactions = _listFromDecoded(decoded, 'transactions');
+    if (transactions != null) {
+      return _parseTransactionsFromOllama(transactions);
     }
 
     if (decoded is Map<String, dynamic>) {
-      final dynamic transactions = decoded['transactions'];
-      if (transactions is List<dynamic>) {
-        return _parseTransactionsFromOllama(transactions);
-      }
-
       final List<BankStatementTransactionRecord> parallelArrayTransactions = _parseTransactionsFromParallelArrays(
         decoded,
       );
@@ -403,16 +403,12 @@ PDF_TEXT_END
 
   /// Extracts a likely ISO-4217 currency code from decoded Ollama payload [decoded].
   String? _extractDetectedCurrencyCodeFromDecoded(dynamic decoded) {
-    if (decoded is List<dynamic>) {
-      return _extractMostFrequentCurrencyCode(decoded);
+    final List<dynamic>? transactions = _listFromDecoded(decoded, 'transactions');
+    if (transactions != null) {
+      return _extractMostFrequentCurrencyCode(transactions);
     }
 
     if (decoded is Map<String, dynamic>) {
-      final dynamic transactions = decoded['transactions'];
-      if (transactions is List<dynamic>) {
-        return _extractMostFrequentCurrencyCode(transactions);
-      }
-
       return _normalizeCurrencyCodeFromDynamic(decoded['currency']);
     }
 
@@ -611,16 +607,13 @@ PDF_TEXT_END
 
   /// Returns the number of transaction rows the AI returned in [decoded], before validation.
   int _countReturnedRows(dynamic decoded) {
-    if (decoded is List<dynamic>) {
-      return decoded.length;
+    final List<dynamic>? transactions = _listFromDecoded(decoded, 'transactions');
+    if (transactions != null) {
+      return transactions.length;
     }
     if (decoded is Map<String, dynamic>) {
-      final dynamic transactions = decoded['transactions'];
-      if (transactions is List<dynamic>) {
-        return transactions.length;
-      }
-      final dynamic dates = decoded['date'];
-      if (dates is List<dynamic>) {
+      final List<dynamic>? dates = _listFromDecoded(decoded, 'date');
+      if (dates != null) {
         return dates.length;
       }
       return decoded.containsKey('date') ? 1 : 0;
