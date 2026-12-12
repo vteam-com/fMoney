@@ -103,6 +103,7 @@ abstract class AppTranslationKeys {
   static const String assistantApplyCategoryQuestion = 'assistantApplyCategoryQuestion';
   static const String assistantApplyFixQuestion = 'assistantApplyFixQuestion';
   static const String assistantAssetsAndLoansTab = 'assistantAssetsAndLoansTab';
+  static const String assistantAttachOne = 'assistantAttachOne';
   static const String assistantAttachToParent = 'assistantAttachToParent';
   static const String assistantCategoriesTab = 'assistantCategoriesTab';
   static const String assistantCategoryTransactionCount = 'assistantCategoryTransactionCount';
@@ -114,7 +115,10 @@ abstract class AppTranslationKeys {
   static const String assistantLinkAsTransfersQuestion = 'assistantLinkAsTransfersQuestion';
   static const String assistantLinkPair = 'assistantLinkPair';
   static const String assistantMakeRegular = 'assistantMakeRegular';
+  static const String assistantMakeRegularOne = 'assistantMakeRegularOne';
   static const String assistantMoreRows = 'assistantMoreRows';
+  static const String assistantMoveOne = 'assistantMoveOne';
+  static const String assistantMoveOneQuestion = 'assistantMoveOneQuestion';
   static const String assistantMoveToAccount = 'assistantMoveToAccount';
   static const String assistantMoveToAccountQuestion = 'assistantMoveToAccountQuestion';
   static const String assistantNewAccount = 'assistantNewAccount';
@@ -122,6 +126,7 @@ abstract class AppTranslationKeys {
   static const String assistantNoSuggestions = 'assistantNoSuggestions';
   static const String assistantParentlessCategoryExplanation = 'assistantParentlessCategoryExplanation';
   static const String assistantParentlessCategorySummary = 'assistantParentlessCategorySummary';
+  static const String assistantSetTypeOne = 'assistantSetTypeOne';
   static const String assistantSetTypes = 'assistantSetTypes';
   static const String assistantSuggestionsIntro = 'assistantSuggestionsIntro';
   static const String assistantTransfersTab = 'assistantTransfersTab';

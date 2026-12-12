@@ -1,9 +1,6 @@
-import 'dart:async';
-
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
-import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -13,18 +10,19 @@ import 'package:money/widgets/pickers/category_picker_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 
-/// Shows the category the transactions of [suggestion] would get, lets the user pick another one, then gives it to
-/// them as pending edits.
-void showApplyCategoryDialog(BuildContext context, BookkeepingSuggestion suggestion) {
+/// Shows the category [count] transactions of [suggestion] would get and lets the user pick another one; returns
+/// the chosen category, or null when the user cancels. The caller makes the edit.
+Future<Category?> showApplyCategoryDialog(BuildContext context, BookkeepingSuggestion suggestion, int count) async {
   final ValueNotifier<String> chosenName = ValueNotifier<String>(suggestion.suggestedCategory?.fieldName.value ?? '');
-  final Future<void> closed = adaptiveScreenSizeDialog(
+  Category? chosen;
+  await adaptiveScreenSizeDialog(
     context: context,
     title: AppL10n.tr(AppTranslationKeys.assistantApplyCategory),
     captionForClose: AppL10n.tr(AppTranslationKeys.cancel),
     child: ApplyCategoryChooser(
       question: AppL10n.tr(
         AppTranslationKeys.assistantApplyCategoryQuestion,
-        params: <String, String>{'count': '${suggestion.transactions.length}'},
+        params: <String, String>{'count': '$count'},
       ),
       chosenName: chosenName,
     ),
@@ -33,16 +31,16 @@ void showApplyCategoryDialog(BuildContext context, BookkeepingSuggestion suggest
         text: AppL10n.tr(AppTranslationKeys.assistantApplyCategory),
         isPrimary: true,
         onPressed: () {
-          final Category? category = Data().categories.getByName(chosenName.value);
-          if (category != null) {
-            applyCategory(suggestion.transactions, category);
+          chosen = Data().categories.getByName(chosenName.value);
+          if (chosen != null) {
             Navigator.pop(context);
           }
         },
       ),
     ],
   );
-  unawaited(closed.whenComplete(chosenName.dispose));
+  chosenName.dispose();
+  return chosen;
 }
 
 /// Category picker for [showApplyCategoryDialog], with the chosen category shown in its color below it.

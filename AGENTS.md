@@ -18,6 +18,14 @@
   - `MyTextInput` (not `TextField`), `copyToClipboardAndInformUser` (not `Clipboard.setData`)
 - `tool/a11y_lint_helper.dart` (run by `tool/check.sh`) fails on raw icon buttons, action buttons, dialogs and dropdowns; a deliberate exception needs `// ignore: a11y_<rule> - <reason>`.
 
+## Adaptive Layout
+
+- Every UX/UI/layout change must work on both large and narrow screens; design and check both, never only the one at hand.
+- Decide from the room the widget actually gets (`LayoutBuilder` constraints), not the screen size, since panels and cards are narrower than the window; one parent decides and passes it down, so a header and its rows always agree.
+- On narrow widths, give the primary content (names, amounts) the room: shrink fixed columns, fold secondary details into a subtitle, and turn captioned buttons into icon buttons whose tooltip is the caption.
+- Columns that must line up (amounts, actions) keep fixed widths in both layouts.
+- Add a widget test at a narrow width alongside the wide one, asserting no overflow (`tester.takeException()` is null).
+
 ## Git
 
 - Never run `git commit` or `git push`; the user reviews and commits changes themselves.

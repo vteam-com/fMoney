@@ -5,7 +5,6 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/suggestion_group_model.dart';
-import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_advisor_service.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_suggestion_card.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
@@ -44,8 +43,6 @@ class BookkeepingSuggestionsPanel extends StatelessWidget {
   }
 }
 
-/// Returns the widget key of the card of [suggestion]. A transfer card keeps the same key as its pairs get linked one
-/// by one, so it stays open; the others use the suggestion's own key.
-String _cardKey(BookkeepingSuggestion suggestion) => suggestion.kind == SuggestionKind.unlinkedTransfer
-    ? '${suggestion.kind.name}|${suggestion.subject}'
-    : suggestion.key;
+/// Returns the widget key of the card of [suggestion]: its kind and subject, which stay the same as its items are
+/// fixed one by one, so the card stays open (the suggestion's own key changes with its items).
+String _cardKey(BookkeepingSuggestion suggestion) => '${suggestion.kind.name}|${suggestion.subject}';

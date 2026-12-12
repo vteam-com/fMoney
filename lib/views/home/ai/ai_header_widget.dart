@@ -44,36 +44,42 @@ class ViewAiHeader extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            spacing: SizeForPadding.large,
-            children: <Widget>[
-              TextTitle(AppL10n.tr(AppTranslationKeys.aiAssistant)),
-              if (availableModels.isNotEmpty)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: SizeForPadding.medium,
-                  children: <Widget>[
-                    MySvg(
-                      assetName: 'ollama.svg',
-                      size: SizeForIcon.medium,
-                      color: Theme.of(context).colorScheme.primary,
+          // The title and model picker take what the buttons leave; on a narrow panel the model name is shortened
+          Flexible(
+            child: Row(
+              spacing: SizeForPadding.large,
+              children: <Widget>[
+                Flexible(child: TextTitle(AppL10n.tr(AppTranslationKeys.aiAssistant))),
+                if (availableModels.isNotEmpty)
+                  Flexible(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: SizeForPadding.medium,
+                      children: <Widget>[
+                        MySvg(
+                          assetName: 'ollama.svg',
+                          size: SizeForIcon.medium,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        Flexible(
+                          child: MyDropdown<String>(
+                            value: selectedModel,
+                            items: <String, String>{
+                              for (final Map<String, dynamic> model in availableModels)
+                                model['name'] as String: model['name'] as String,
+                            },
+                            itemDetails: <String, String>{
+                              for (final Map<String, dynamic> model in availableModels)
+                                model['name'] as String: formatByteSize(model['size'] as int),
+                            },
+                            onChanged: onModelSelected,
+                          ),
+                        ),
+                      ],
                     ),
-                    MyDropdown<String>(
-                      value: selectedModel,
-                      items: <String, String>{
-                        for (final Map<String, dynamic> model in availableModels)
-                          model['name'] as String: model['name'] as String,
-                      },
-                      itemDetails: <String, String>{
-                        for (final Map<String, dynamic> model in availableModels)
-                          model['name'] as String: formatByteSize(model['size'] as int),
-                      },
-                      onChanged: onModelSelected,
-                    ),
-                  ],
-                ),
-            ],
+                  ),
+              ],
+            ),
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,

@@ -7,6 +7,16 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 2; returns [key] when unknown.
 String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.fieldExpenseManagement:
+      return l10n.fieldExpenseManagement;
+    case AppTranslationKeys.fieldExpenseRepair:
+      return l10n.fieldExpenseRepair;
+    case AppTranslationKeys.fieldExpenses:
+      return l10n.fieldExpenses;
+    case AppTranslationKeys.fieldExpenseTaxes:
+      return l10n.fieldExpenseTaxes;
+    case AppTranslationKeys.fieldExpenseTransactionCount:
+      return l10n.fieldExpenseTransactionCount;
     case AppTranslationKeys.fieldFees:
       return l10n.fieldFees;
     case AppTranslationKeys.fieldFitid:
@@ -597,16 +607,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.range;
     case AppTranslationKeys.readLess:
       return l10n.readLess;
-    case AppTranslationKeys.readMore:
-      return l10n.readMore;
-    case AppTranslationKeys.rebalanceMenuItem:
-      return l10n.rebalanceMenuItem;
-    case AppTranslationKeys.receiver:
-      return l10n.receiver;
-    case AppTranslationKeys.recentFiles:
-      return l10n.recentFiles;
-    case AppTranslationKeys.reconciledBalance:
-      return l10n.reconciledBalance;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }

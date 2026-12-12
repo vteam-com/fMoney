@@ -10,11 +10,14 @@ import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_advisor_service.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_apply_category_dialog.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_suggestions_panel.dart';
+import 'package:money/views/home/ai/suggestions/suggestion_item_tile_widget.dart';
 import 'package:money/views/home/ai/suggestions/suggestions_badge_widget.dart';
 import 'package:money/views/home/ai/suggestions/transfer_pair_tile_widget.dart';
 import 'package:money/widgets/pickers/token_text_widget.dart';
 import 'package:money/widgets/pure/circle_widget.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
+import 'package:money/widgets/pure/theme_custom_model.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -67,6 +70,23 @@ void main() {
     final double totalRight = tester.getTopRight(find.text(r'$650,000.00')).dx;
     expect(tester.getTopRight(find.text(r'-$300,000.00')).dx, moreOrLessEquals(totalRight));
     expect(tester.getTopRight(find.text(r'$350,000.00')).dx, moreOrLessEquals(totalRight));
+    // The fix buttons line up in their own column, whatever the width of the amounts
+    final List<double> buttonsLeft = tester
+        .widgetList<MyButton>(find.widgetWithText(MyButton, 'Move…'))
+        .map((MyButton button) => tester.getTopLeft(find.byWidget(button)).dx)
+        .toList();
+    expect(buttonsLeft, hasLength(2));
+    expect(buttonsLeft.first, moreOrLessEquals(buttonsLeft.last));
+    // The amounts are the standard ones: red going out, green coming in
+    final BuildContext context = tester.element(find.text('Notary'));
+    expect(
+      tester.widget<Text>(find.text(r'-$300,000.00')).style?.color,
+      context.colorTheme.getColorForState(ColorState.error),
+    );
+    expect(
+      tester.widget<Text>(find.text(r'$350,000.00')).style?.color,
+      context.colorTheme.getColorForState(ColorState.success),
+    );
 
     await tester.tap(find.text('Dismiss'));
     await tester.pumpAndSettle();
@@ -95,6 +115,7 @@ void main() {
     expect(find.byType(TransferPairTile), findsNWidgets(2));
 
     await tester.tap(find.widgetWithText(MyButton, 'Link').first);
+    await tester.pump(); // the animation starts on this frame
     await tester.pump(const Duration(milliseconds: 300));
     // Mid-animation the arrow has become a link, and nothing is linked yet
     expect(find.byIcon(CupertinoIcons.link), findsWidgets);
@@ -221,5 +242,181 @@ void main() {
     await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.categories));
 
     expect(find.text('No suggestions: your bookkeeping looks tidy.'), findsOneWidget);
+  });
+
+  testWidgets('one click applies the suggested category to just one transaction, with an animation', (
+    WidgetTester tester,
+  ) async {
+    final Account checking = createTestAccount();
+    final Category food = Data().categories.addNewCategory(name: 'Food', type: CategoryType.expense);
+    createTestTransaction(checking, 'Grocer', category: food).fieldAmount.value.setAmount(-50);
+    final Transaction first = createTestTransaction(checking, 'Grocer')..fieldAmount.value.setAmount(-40);
+    final Transaction second = createTestTransaction(checking, 'Grocer')..fieldAmount.value.setAmount(-30);
+    Data().updateAll();
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.categories));
+
+    await tester.tap(find.text('Uncategorized transactions whose payee usually has this category'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SuggestionItemTile), findsNWidgets(2));
+
+    await tester.tap(find.widgetWithText(MyButton, 'Apply').first);
+    await tester.pump(); // the animation starts on this frame
+    await tester.pump(const Duration(milliseconds: 200));
+    // Mid-animation the row shows it is working, and nothing has changed yet
+    expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
+    expect(first.fieldCategoryId.value, -1);
+
+    await tester.pumpAndSettle();
+    expect(first.fieldCategoryId.value, food.uniqueId);
+    expect(second.fieldCategoryId.value, -1);
+    // The card stays open with the remaining transaction
+    expect(find.byType(SuggestionItemTile), findsOneWidget);
+  });
+
+  testWidgets('linking all the pairs at once plays the animation on every row before linking them', (
+    WidgetTester tester,
+  ) async {
+    final Account checking = createTestAccount();
+    final Account savings = createTestAccount('Savings');
+    final List<Transaction> sent = <Transaction>[
+      for (final int month in <int>[6, 8])
+        createTestTransaction(checking, 'Bank')
+          ..fieldAmount.value.setAmount(-100.0 * month)
+          ..fieldDateTime.value = DateTime(2024, month, 3),
+    ];
+    for (final int month in <int>[6, 8]) {
+      createTestTransaction(savings, 'Bank')
+        ..fieldAmount.value.setAmount(100.0 * month)
+        ..fieldDateTime.value = DateTime(2024, month, 4);
+    }
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers));
+
+    await tester.tap(find.text('Savings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Link all as transfers'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MyButton, 'Link all as transfers').last);
+    await tester.pump(); // the first row starts after this frame, the second a little later
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 150));
+
+    expect(find.byType(CupertinoActivityIndicator), findsNWidgets(2));
+    expect(sent.any((Transaction t) => t.isTransfer), isFalse);
+
+    await tester.pumpAndSettle();
+    expect(sent.every((Transaction t) => t.isTransfer), isTrue);
+    expect(find.text('No suggestions: your bookkeeping looks tidy.'), findsOneWidget);
+  });
+
+  testWidgets('a category row sets the suggested type of just that category', (WidgetTester tester) async {
+    final Account checking = createTestAccount();
+    final Category misc = Data().categories.addNewCategory(name: 'Misc', type: CategoryType.none);
+    final Category other = Data().categories.addNewCategory(name: 'Other', type: CategoryType.none);
+    createTestTransaction(checking, 'Shop', category: misc).fieldAmount.value.setAmount(-30);
+    createTestTransaction(checking, 'Shop', category: other).fieldAmount.value.setAmount(-20);
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.categories));
+
+    await tester.tap(find.text('Categories that are neither income nor expense'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MyButton, 'Set type').first);
+    await tester.pumpAndSettle();
+
+    expect(misc.fieldType.value, CategoryType.expense);
+    expect(other.fieldType.value, CategoryType.none);
+    expect(find.byType(SuggestionItemTile), findsOneWidget);
+  });
+
+  testWidgets('moving one large transaction asks for the account, then moves only it', (WidgetTester tester) async {
+    addHousePurchaseAndSale();
+    final Transaction purchase = Data().transactions.iterableList().firstWhere(
+      (Transaction t) => t.getPayeeOrTransferCaption() == 'Notary',
+    );
+    final Transaction sale = Data().transactions.iterableList().firstWhere(
+      (Transaction t) => t.getPayeeOrTransferCaption() == 'Buyer',
+    );
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.assetsAndLoans));
+
+    await tester.tap(find.text('House'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MyButton, 'Move…').first);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Turn this transaction into a transfer to this account. The changes stay pending until you save.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.widgetWithText(MyButton, 'Apply').last);
+    await tester.pumpAndSettle();
+    expect(purchase.isTransfer, isTrue);
+    expect(sale.isTransfer, isFalse);
+  });
+
+  testWidgets('dismissing folds the card away before hiding the suggestion', (WidgetTester tester) async {
+    addHousePurchaseAndSale();
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.assetsAndLoans));
+
+    await tester.tap(find.text('House'));
+    await tester.pumpAndSettle();
+    final double openHeight = tester.getSize(find.byType(Card)).height;
+    await tester.tap(find.text('Dismiss'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+
+    expect(find.byType(Card), findsOneWidget);
+    expect(
+      tester.getSize(find.ancestor(of: find.byType(Card), matching: find.byType(SizeTransition)).first).height,
+      lessThan(openHeight),
+    );
+
+    await tester.pumpAndSettle();
+    expect(find.text('No suggestions: your bookkeeping looks tidy.'), findsOneWidget);
+  });
+
+  testWidgets('on a narrow card the rows are compact: the date joins the details and the fix is an icon button', (
+    WidgetTester tester,
+  ) async {
+    addHousePurchaseAndSale();
+    await pumpTestApp(
+      tester,
+      services,
+      const Center(
+        child: SizedBox(width: 500, child: BookkeepingSuggestionsPanel(group: SuggestionGroup.assetsAndLoans)),
+      ),
+    );
+
+    await tester.tap(find.text('House'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(MyButton, 'Move…'), findsNothing);
+    final Finder moveIcons = find.byWidgetPredicate((Widget w) => w is MyIconButton && w.tooltip == 'Move…');
+    expect(moveIcons, findsNWidgets(2));
+    expect(find.textContaining(RegExp(r'^\d{4}-\d{2}-\d{2} · ')), findsNWidgets(2));
+    // The columns still line up: the total over the amounts, the icon buttons one under the other
+    final double totalRight = tester.getTopRight(find.text(r'$650,000.00')).dx;
+    expect(tester.getTopRight(find.text(r'-$300,000.00')).dx, moreOrLessEquals(totalRight));
+    expect(tester.getTopLeft(moveIcons.first).dx, moreOrLessEquals(tester.getTopLeft(moveIcons.last).dx));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('on a narrow card a long category name in the header gives way rather than overflow', (
+    WidgetTester tester,
+  ) async {
+    final Account checking = createTestAccount();
+    final Category food = Data().categories.addNewCategory(
+      name: 'Groceries and household supplies for the whole family',
+      type: CategoryType.expense,
+    );
+    createTestTransaction(checking, 'Grocer', category: food).fieldAmount.value.setAmount(-50);
+    createTestTransaction(checking, 'Grocer').fieldAmount.value.setAmount(-40);
+    Data().updateAll();
+    await pumpTestApp(
+      tester,
+      services,
+      const Center(
+        child: SizedBox(width: 440, child: BookkeepingSuggestionsPanel(group: SuggestionGroup.categories)),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Uncategorized transactions whose payee usually has this category'), findsOneWidget);
   });
 }

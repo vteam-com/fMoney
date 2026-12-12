@@ -668,6 +668,12 @@ abstract class AppLocalizations {
   /// **'Assets & loans ({count})'**
   String assistantAssetsAndLoansTab(String count);
 
+  /// Bookkeeping suggestions: attaches one category to its parent
+  ///
+  /// In en, this message translates to:
+  /// **'Attach'**
+  String get assistantAttachOne;
+
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
@@ -734,11 +740,29 @@ abstract class AppLocalizations {
   /// **'Make regular transactions'**
   String get assistantMakeRegular;
 
+  /// Bookkeeping suggestions: makes one broken transfer a regular transaction
+  ///
+  /// In en, this message translates to:
+  /// **'Make regular'**
+  String get assistantMakeRegularOne;
+
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
   /// **'And {count} more'**
   String assistantMoreRows(String count);
+
+  /// Bookkeeping suggestions: moves one transaction to an account of the user's choice
+  ///
+  /// In en, this message translates to:
+  /// **'Move…'**
+  String get assistantMoveOne;
+
+  /// Bookkeeping suggestions: question of the dialog moving one transaction
+  ///
+  /// In en, this message translates to:
+  /// **'Turn this transaction into a transfer to this account. The changes stay pending until you save.'**
+  String get assistantMoveOneQuestion;
 
   /// Bookkeeping suggestions
   ///
@@ -781,6 +805,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Categories not attached to their parent'**
   String get assistantParentlessCategorySummary;
+
+  /// Bookkeeping suggestions: gives one category its suggested type
+  ///
+  /// In en, this message translates to:
+  /// **'Set type'**
+  String get assistantSetTypeOne;
 
   /// Bookkeeping suggestions
   ///

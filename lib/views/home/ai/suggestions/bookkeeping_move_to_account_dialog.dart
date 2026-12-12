@@ -22,9 +22,10 @@ const int _newAccountId = -1;
 /// Account types offered for a new account.
 const List<AccountType> _newAccountTypes = <AccountType>[AccountType.asset, AccountType.loan];
 
-/// Asks which account the transactions of [suggestion] go to, suggesting the matching asset or loan account or a
-/// new one named after the category, then turns them into transfers to it as pending edits.
-void showMoveToAccountDialog(BuildContext context, BookkeepingSuggestion suggestion) {
+/// Asks which account [count] transactions of [suggestion] go to, suggesting the matching asset or loan account or a
+/// new one named after the category (added as a pending edit when chosen); returns the account, or null when the
+/// user cancels. The caller moves the transactions.
+Future<Account?> showMoveToAccountDialog(BuildContext context, BookkeepingSuggestion suggestion, int count) async {
   final List<Account> accounts = Data().accounts
       .iterableList()
       .where((Account a) => _newAccountTypes.contains(a.fieldType.value))
@@ -33,15 +34,15 @@ void showMoveToAccountDialog(BuildContext context, BookkeepingSuggestion suggest
   final ValueNotifier<AccountType> newType = ValueNotifier<AccountType>(suggestion.suggestedAccountType);
   final TextEditingController newName = TextEditingController(text: suggestion.subject);
 
-  final Future<void> closed = adaptiveScreenSizeDialog(
+  Account? chosen;
+  await adaptiveScreenSizeDialog(
     context: context,
     title: AppL10n.tr(AppTranslationKeys.assistantMoveToAccount),
     captionForClose: AppL10n.tr(AppTranslationKeys.cancel),
     child: MoveToAccountChooser(
-      question: AppL10n.tr(
-        AppTranslationKeys.assistantMoveToAccountQuestion,
-        params: <String, String>{'count': '${suggestion.transactions.length}'},
-      ),
+      question: count == 1
+          ? AppL10n.tr(AppTranslationKeys.assistantMoveOneQuestion)
+          : AppL10n.tr(AppTranslationKeys.assistantMoveToAccountQuestion, params: <String, String>{'count': '$count'}),
       accounts: accounts,
       accountId: accountId,
       newType: newType,
@@ -53,26 +54,22 @@ void showMoveToAccountDialog(BuildContext context, BookkeepingSuggestion suggest
         isPrimary: true,
         onPressed: () {
           final String name = newName.text.trim();
-          final Account account = accountId.value == _newAccountId
+          chosen = accountId.value == _newAccountId
               ? addAccountForSuggestion(
                   name: name.isEmpty ? suggestion.subject : name,
                   type: newType.value,
                   currency: suggestion.transactions.first.currency,
                 )
               : accounts.firstWhere((Account a) => a.uniqueId == accountId.value);
-          moveTransactionsToAccount(suggestion.transactions, account);
           Navigator.pop(context);
         },
       ),
     ],
   );
-  unawaited(
-    closed.whenComplete(() {
-      accountId.dispose();
-      newType.dispose();
-      newName.dispose();
-    }),
-  );
+  accountId.dispose();
+  newType.dispose();
+  newName.dispose();
+  return chosen;
 }
 
 /// Picker of the account to move transactions to: an existing asset or loan account, or a new one with its name

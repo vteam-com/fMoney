@@ -179,12 +179,14 @@ Widget buildWidgetFromTypeAndValue({
   }
 }
 
-/// Builds an amount widget, optionally using shorthand formatting.
+/// Builds an amount widget, optionally using shorthand formatting: green when positive, red when negative, in
+/// tabular figures; [style], when given, sets its size and weight.
 Widget buildFieldWidgetForAmount({
   dynamic value = 0,
   String currency = Constants.defaultCurrency,
   bool shorthand = false,
   TextAlign align = TextAlign.right,
+  TextStyle? style,
 }) {
   return scaleDown(
     Text(
@@ -195,7 +197,7 @@ Widget buildFieldWidgetForAmount({
               iso4217code: currency,
             ),
       textAlign: align,
-      style: TextStyle(
+      style: (style ?? const TextStyle()).copyWith(
         fontFeatures: tabularFigures,
         color: AppRouter.context?.colorTheme.getTextColorToUse(value as num),
       ),

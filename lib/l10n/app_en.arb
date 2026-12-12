@@ -319,6 +319,10 @@
       }
     }
   },
+  "assistantAttachOne": "Attach",
+  "@assistantAttachOne": {
+    "description": "Bookkeeping suggestions: attaches one category to its parent"
+  },
   "assistantAttachToParent": "Attach to parent",
   "@assistantAttachToParent": {
     "description": "Bookkeeping suggestions"
@@ -378,6 +382,10 @@
   "@assistantMakeRegular": {
     "description": "Bookkeeping suggestions"
   },
+  "assistantMakeRegularOne": "Make regular",
+  "@assistantMakeRegularOne": {
+    "description": "Bookkeeping suggestions: makes one broken transfer a regular transaction"
+  },
   "assistantMoreRows": "And {count} more",
   "@assistantMoreRows": {
     "description": "Bookkeeping suggestions",
@@ -386,6 +394,14 @@
         "type": "String"
       }
     }
+  },
+  "assistantMoveOne": "Move…",
+  "@assistantMoveOne": {
+    "description": "Bookkeeping suggestions: moves one transaction to an account of the user's choice"
+  },
+  "assistantMoveOneQuestion": "Turn this transaction into a transfer to this account. The changes stay pending until you save.",
+  "@assistantMoveOneQuestion": {
+    "description": "Bookkeeping suggestions: question of the dialog moving one transaction"
   },
   "assistantMoveToAccount": "Move to an account…",
   "@assistantMoveToAccount": {
@@ -419,6 +435,10 @@
   "assistantParentlessCategorySummary": "Categories not attached to their parent",
   "@assistantParentlessCategorySummary": {
     "description": "Bookkeeping suggestions"
+  },
+  "assistantSetTypeOne": "Set type",
+  "@assistantSetTypeOne": {
+    "description": "Bookkeeping suggestions: gives one category its suggested type"
   },
   "assistantSetTypes": "Set the suggested types",
   "@assistantSetTypes": {

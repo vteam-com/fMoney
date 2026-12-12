@@ -3,19 +3,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/views/home/ai/ai_header_widget.dart';
 
-/// A test host widget for dummy hosting app.
+/// Hosts [child] in an app, as wide as the window or, when given, [width], as the Assistant's panel does.
 class DummyHostingApp extends StatelessWidget {
-  const DummyHostingApp({required this.child, super.key});
+  const DummyHostingApp({required this.child, this.width, super.key});
 
   final Widget child;
+
+  /// Width of the room [child] gets, or null for the whole window.
+  final double? width;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        body: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: child,
+        body: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(width: width, child: child),
         ),
       ),
     );
@@ -312,6 +315,30 @@ void main() {
       await tester.pumpWidget(header(onCopyConversation: () => copied = true));
       await tester.tap(find.byIcon(CupertinoIcons.doc_on_doc));
       expect(copied, isTrue);
+    });
+
+    testWidgets('on a narrow panel the header fits: the model name is shortened rather than overflow', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        DummyHostingApp(
+          width: 457,
+          child: ViewAiHeader(
+            availableModels: <Map<String, dynamic>>[
+              <String, dynamic>{'name': 'a-very-long-model-name-with-many-parameters:70b', 'size': 1073741824},
+            ],
+            selectedModel: 'a-very-long-model-name-with-many-parameters:70b',
+            onModelSelected: (String model) {},
+            onClearChat: () {},
+            onCopyConversation: () {},
+            questionCount: 3,
+            contextTokensCount: 0,
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.byIcon(CupertinoIcons.trash), findsOneWidget);
     });
   });
 }

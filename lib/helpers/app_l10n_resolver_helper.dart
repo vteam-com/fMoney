@@ -199,6 +199,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.assistantApplyFixQuestion(p['fix'] ?? '', p['count'] ?? '');
     case AppTranslationKeys.assistantAssetsAndLoansTab:
       return l10n.assistantAssetsAndLoansTab(p['count'] ?? '');
+    case AppTranslationKeys.assistantAttachOne:
+      return l10n.assistantAttachOne;
     case AppTranslationKeys.assistantAttachToParent:
       return l10n.assistantAttachToParent;
     case AppTranslationKeys.assistantCategoriesTab:
@@ -221,8 +223,14 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.assistantLinkPair;
     case AppTranslationKeys.assistantMakeRegular:
       return l10n.assistantMakeRegular;
+    case AppTranslationKeys.assistantMakeRegularOne:
+      return l10n.assistantMakeRegularOne;
     case AppTranslationKeys.assistantMoreRows:
       return l10n.assistantMoreRows(p['count'] ?? '');
+    case AppTranslationKeys.assistantMoveOne:
+      return l10n.assistantMoveOne;
+    case AppTranslationKeys.assistantMoveOneQuestion:
+      return l10n.assistantMoveOneQuestion;
     case AppTranslationKeys.assistantMoveToAccount:
       return l10n.assistantMoveToAccount;
     case AppTranslationKeys.assistantMoveToAccountQuestion:
@@ -237,6 +245,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.assistantParentlessCategoryExplanation;
     case AppTranslationKeys.assistantParentlessCategorySummary:
       return l10n.assistantParentlessCategorySummary;
+    case AppTranslationKeys.assistantSetTypeOne:
+      return l10n.assistantSetTypeOne;
     case AppTranslationKeys.assistantSetTypes:
       return l10n.assistantSetTypes;
     case AppTranslationKeys.assistantSuggestionsIntro:
@@ -597,16 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.fieldExpenseInterest;
     case AppTranslationKeys.fieldExpenseMaintenance:
       return l10n.fieldExpenseMaintenance;
-    case AppTranslationKeys.fieldExpenseManagement:
-      return l10n.fieldExpenseManagement;
-    case AppTranslationKeys.fieldExpenseRepair:
-      return l10n.fieldExpenseRepair;
-    case AppTranslationKeys.fieldExpenses:
-      return l10n.fieldExpenses;
-    case AppTranslationKeys.fieldExpenseTaxes:
-      return l10n.fieldExpenseTaxes;
-    case AppTranslationKeys.fieldExpenseTransactionCount:
-      return l10n.fieldExpenseTransactionCount;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

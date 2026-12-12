@@ -356,6 +356,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get assistantAttachOne => 'Anexar';
+
+  @override
   String get assistantAttachToParent => 'Anexar ao pai';
 
   @override
@@ -396,9 +399,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get assistantMakeRegular => 'Fazer transações regulares';
 
   @override
+  String get assistantMakeRegularOne => 'Tornar regular';
+
+  @override
   String assistantMoreRows(String count) {
     return 'E mais $count';
   }
+
+  @override
+  String get assistantMoveOne => 'Mover…';
+
+  @override
+  String get assistantMoveOneQuestion =>
+      'Transformar esta transação em uma transferência para esta conta. As alterações ficam pendentes até você salvar.';
 
   @override
   String get assistantMoveToAccount => 'Mover para uma conta…';
@@ -423,6 +436,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get assistantParentlessCategorySummary => 'Categorias não anexadas ao seu pai';
+
+  @override
+  String get assistantSetTypeOne => 'Definir tipo';
 
   @override
   String get assistantSetTypes => 'Definir os tipos sugeridos';
