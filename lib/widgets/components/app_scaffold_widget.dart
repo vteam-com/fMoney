@@ -11,18 +11,22 @@ export 'package:material_ui/material_ui.dart';
 /// Widest a drill-in page's content grows, so it stays readable on large monitors.
 const double drillInPageMaxWidth = 720.0;
 
-/// Builds the app scaffold with global text scaling applied.
+/// Builds the app scaffold with global text scaling applied, rebuilding when the text scale preference changes
+/// (pages already on the navigator are not rebuilt by the app root).
 Widget myScaffold(
   BuildContext context,
   PreferredSizeWidget? appBar,
   Widget body,
 ) {
-  final MediaQueryData data = MediaQuery.of(
-    context,
-  ).copyWith(textScaler: TextScaler.linear(PreferenceController.to.textScale));
-  return MediaQuery(
-    data: data,
-    child: Scaffold(appBar: appBar, body: body),
+  final PreferenceController preferences = PreferenceController.to;
+  final Widget scaffold = Scaffold(appBar: appBar, body: body);
+  return ListenableBuilder(
+    listenable: preferences,
+    child: scaffold,
+    builder: (BuildContext _, Widget? child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(preferences.textScale)),
+      child: child!,
+    ),
   );
 }
 
