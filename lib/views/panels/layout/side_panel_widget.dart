@@ -2,12 +2,11 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/views/panels/layout/side_panel_header_widget.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
-import 'package:money/widgets/pure/liquid_glass_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
-/// How opaque the panel's tint is: enough to keep its text readable, light enough to stay glass.
-const double _panelTintAlpha = 0.75;
+/// The panel's corners.
+const BorderRadius _panelCorners = BorderRadius.all(Radius.circular(floatingSurfaceRadius));
 
 /// A stateful widget for side panel.
 class SidePanel extends StatefulWidget {
@@ -51,81 +50,95 @@ class _SidePanelState extends State<SidePanel> {
     final SidePanelSubViewEnum effectiveSubView = _getEffectiveSelectedSubView();
     _syncSelectedSubViewIfNeeded(effectiveSubView);
 
-    // A floating panel of tinted Liquid Glass, inset from the window's edges, as Apple's inspectors are.
+    // A rounded panel inset from the window's edges, beside the main view rather than over it: an opaque gradient,
+    // not glass, so its own controls (segment groups, buttons) wear the Liquid Glass.
+    final ColorScheme colors = getColorTheme(context);
     return Padding(
       padding: const EdgeInsets.all(SizeForPadding.normal),
-      child: LiquidGlass(
-        radius: floatingSurfaceRadius,
-        // Tinted glass: the text on it stays readable over any content.
-        tint: getColorTheme(context).surfaceContainerHigh.withValues(alpha: _panelTintAlpha),
-        child: ValueListenableBuilder<List<int>>(
-          valueListenable: widget.selectedItems,
-          builder:
-              (
-                BuildContext _,
-                List<int> listOfSelectedItemIndex,
-                _,
-              ) {
-                return ListenableBuilder(
-                  listenable: PreferenceController.to,
-                  builder: (BuildContext _, Widget? _) {
-                    return Column(
-                      // Collapsed, the header is centered in the glass, with the same room above and below.
-                      mainAxisAlignment: widget.isExpanded ? MainAxisAlignment.start : MainAxisAlignment.center,
-                      children: <Widget>[
-                        Padding(
-                          // Expanded, the header gets the room above it that centering gives it when collapsed.
-                          padding: EdgeInsets.only(top: widget.isExpanded ? SizeForPadding.small : 0),
-                          child: SidePanelHeader(
-                            isExpanded: widget.isExpanded,
-                            onExpanded: widget.onExpanded,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: _panelCorners,
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[colors.surfaceContainerHighest, colors.surfaceContainerHigh],
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: _panelCorners,
+          // List tiles and ink in the panel paint on this, above the gradient.
+          child: Material(
+            type: MaterialType.transparency,
+            child: ValueListenableBuilder<List<int>>(
+              valueListenable: widget.selectedItems,
+              builder:
+                  (
+                    BuildContext _,
+                    List<int> listOfSelectedItemIndex,
+                    _,
+                  ) {
+                    return ListenableBuilder(
+                      listenable: PreferenceController.to,
+                      builder: (BuildContext _, Widget? _) {
+                        return Column(
+                          // Collapsed, the header is centered in the panel, with the same room above and below.
+                          mainAxisAlignment: widget.isExpanded ? MainAxisAlignment.start : MainAxisAlignment.center,
+                          children: <Widget>[
+                            Padding(
+                              // Expanded, the header gets the room above it that centering gives it when collapsed.
+                              padding: EdgeInsets.only(top: widget.isExpanded ? SizeForPadding.small : 0),
+                              child: SidePanelHeader(
+                                isExpanded: widget.isExpanded,
+                                onExpanded: widget.onExpanded,
 
-                            // SubPanel
-                            sidePanelSupport: widget.sidePanelSupport,
-                            subViewSelected: effectiveSubView,
-                            showChartViewAs:
-                                effectiveSubView == SidePanelSubViewEnum.chart &&
-                                (widget.sidePanelSupport.chartOffersViewAs?.call(listOfSelectedItemIndex) ?? false),
-                            subViewSelectionChanged:
-                                (
-                                  SidePanelSubViewEnum selected,
-                                ) {
-                                  PreferenceController.to.selectedSidePanelTabId = selected;
-                                },
+                                // SubPanel
+                                sidePanelSupport: widget.sidePanelSupport,
+                                subViewSelected: effectiveSubView,
+                                showChartViewAs:
+                                    effectiveSubView == SidePanelSubViewEnum.chart &&
+                                    (widget.sidePanelSupport.chartOffersViewAs?.call(listOfSelectedItemIndex) ?? false),
+                                subViewSelectionChanged:
+                                    (
+                                      SidePanelSubViewEnum selected,
+                                    ) {
+                                      PreferenceController.to.selectedSidePanelTabId = selected;
+                                    },
 
-                            // Currency
-                            currencyChoices: widget.getCurrencyChoices(
-                              effectiveSubView,
-                              listOfSelectedItemIndex,
-                            ),
-                            currencySelected: widget.currencySelected,
-                            currentSelectionChanged: widget.currencySelectionChanged,
+                                // Currency
+                                currencyChoices: widget.getCurrencyChoices(
+                                  effectiveSubView,
+                                  listOfSelectedItemIndex,
+                                ),
+                                currencySelected: widget.currencySelected,
+                                currentSelectionChanged: widget.currencySelectionChanged,
 
-                            // Actions
-                            actionButtons: widget.getActionButtons,
-                          ),
-                        ),
-                        if (widget.isExpanded)
-                          Expanded(
-                            // Keeps the content off the glass's curved rim.
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                SizeForPadding.normal,
-                                0,
-                                SizeForPadding.normal,
-                                SizeForPadding.normal,
-                              ),
-                              child: widget.sidePanelSupport.getSidePanelContent(
-                                effectiveSubView,
-                                listOfSelectedItemIndex,
+                                // Actions
+                                actionButtons: widget.getActionButtons,
                               ),
                             ),
-                          ),
-                      ],
+                            if (widget.isExpanded)
+                              Expanded(
+                                // Keeps the content off the panel's rounded corners.
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    SizeForPadding.normal,
+                                    0,
+                                    SizeForPadding.normal,
+                                    SizeForPadding.normal,
+                                  ),
+                                  child: widget.sidePanelSupport.getSidePanelContent(
+                                    effectiveSubView,
+                                    listOfSelectedItemIndex,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
                     );
                   },
-                );
-              },
+            ),
+          ),
         ),
       ),
     );
