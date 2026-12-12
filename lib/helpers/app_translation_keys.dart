@@ -145,7 +145,6 @@ abstract class AppTranslationKeys {
   static const String badDateFormat = 'badDateFormat';
   static const String bankaccounts = 'bankaccounts';
   static const String banks = 'banks';
-  static const String begin = 'begin';
   static const String budget = 'budget';
   static const String budgetAccuracyActualZero = 'budgetAccuracyActualZero';
   static const String budgetAccuracyBothZero = 'budgetAccuracyBothZero';
@@ -252,7 +251,6 @@ abstract class AppTranslationKeys {
   static const String enableBankingSettings = 'enableBankingSettings';
   static const String enableBankingSettingsHelp = 'enableBankingSettingsHelp';
   static const String enableBankingSettingsIncomplete = 'enableBankingSettingsIncomplete';
-  static const String end = 'end';
   static const String enterValueFor = 'enterValueFor';
   static const String entriesCount = 'entriesCount';
   static const String error = 'error';
@@ -561,7 +559,6 @@ abstract class AppTranslationKeys {
   static const String notFound = 'notFound';
   static const String nothingToImport = 'nothingToImport';
   static const String noTransactions = 'noTransactions';
-  static const String noUi = 'noUi';
   static const String noValidEntriesFoundInCsvToImport = 'noValidEntriesFoundInCsvToImport';
   static const String noValidEntriesFoundInXlsxToImport = 'noValidEntriesFoundInXlsxToImport';
   static const String ocr = 'ocr';

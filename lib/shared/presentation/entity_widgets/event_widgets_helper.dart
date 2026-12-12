@@ -1,6 +1,4 @@
 import 'package:money/data/models/field_model.dart';
-import 'package:money/helpers/app_l10n_service.dart';
-import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/event_entity.dart';
@@ -51,12 +49,13 @@ Widget? buildEventFieldEditWidget(
   return null;
 }
 
-/// Builds the small-screen card for an event.
-Widget buildEventSmallScreenWidget(Event _) {
+/// Builds the small-screen card for [event]: name with category and memo, duration and start date.
+Widget buildEventSmallScreenWidget(Event event) {
   return MyListItemAsCard(
-    leftTopAsString: AppL10n.tr(AppTranslationKeys.begin),
-    rightTopAsString: AppL10n.tr(AppTranslationKeys.end),
-    rightBottomAsString: AppL10n.tr(AppTranslationKeys.memo),
+    leftTopAsString: event.eventName,
+    leftBottomAsString: joinCardDetails(<String>[event.categoryName, event.fieldMemo.value]),
+    rightTopAsString: event.durationAsString,
+    rightBottomAsString: dateToString(event.fieldDateBegin.value),
   );
 }
 

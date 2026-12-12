@@ -283,8 +283,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.bankaccounts;
     case AppTranslationKeys.banks:
       return l10n.banks;
-    case AppTranslationKeys.begin:
-      return l10n.begin;
     case AppTranslationKeys.budget:
       return l10n.budget;
     case AppTranslationKeys.budgetAccuracyActualZero:
@@ -497,8 +495,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.enableBankingSettingsHelp;
     case AppTranslationKeys.enableBankingSettingsIncomplete:
       return l10n.enableBankingSettingsIncomplete;
-    case AppTranslationKeys.end:
-      return l10n.end;
     case AppTranslationKeys.enterValueFor:
       return l10n.enterValueFor(p['name'] ?? '');
     case AppTranslationKeys.entriesCount:
@@ -607,6 +603,10 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.fieldExpenseInterest;
     case AppTranslationKeys.fieldExpenseMaintenance:
       return l10n.fieldExpenseMaintenance;
+    case AppTranslationKeys.fieldExpenseManagement:
+      return l10n.fieldExpenseManagement;
+    case AppTranslationKeys.fieldExpenseRepair:
+      return l10n.fieldExpenseRepair;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

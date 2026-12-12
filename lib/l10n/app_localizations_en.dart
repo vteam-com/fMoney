@@ -501,9 +501,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get banks => 'Banks';
 
   @override
-  String get begin => 'Begin';
-
-  @override
   String get budget => 'Budget';
 
   @override
@@ -861,9 +858,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get enableBankingSettingsIncomplete =>
       'Fill in every field and choose the private key to connect to your bank.';
-
-  @override
-  String get end => 'End';
 
   @override
   String enterValueFor(String name) {
@@ -1836,9 +1830,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noTransactions => 'No transactions';
-
-  @override
-  String get noUi => 'no UI';
 
   @override
   String get noValidEntriesFoundInCsvToImport => 'No valid entries found in CSV to import.';

@@ -14,6 +14,7 @@ import 'package:money/shared/domain/rent_building_entity.dart';
 import 'package:money/shared/domain/security_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
+import 'package:money/shared/domain/transfer_entity.dart';
 import 'package:money/shared/presentation/entity_widgets/account_widgets_helper.dart';
 import 'package:money/shared/presentation/entity_widgets/alias_widgets_helper.dart';
 import 'package:money/shared/presentation/entity_widgets/category_widgets_helper.dart';
@@ -25,6 +26,7 @@ import 'package:money/shared/presentation/entity_widgets/rent_building_widgets_h
 import 'package:money/shared/presentation/entity_widgets/security_widgets_helper.dart';
 import 'package:money/shared/presentation/entity_widgets/transaction_split_widgets_helper.dart';
 import 'package:money/shared/presentation/entity_widgets/transaction_widgets_helper.dart';
+import 'package:money/shared/presentation/entity_widgets/transfer_widgets_helper.dart';
 import 'package:money/widgets/widgets_domain/data_object_widget_builders_model.dart';
 
 /// Widget builders for every entity type, for use by generic list and detail widgets.
@@ -78,6 +80,7 @@ Widget buildEntitySmallScreenWidget(DataObject instance) {
     final Payee payee => buildPayeeSmallScreenWidget(payee),
     final RentBuilding building => buildRentBuildingSmallScreenWidget(building),
     final Security security => buildSecuritySmallScreenWidget(security),
+    final Transfer transfer => buildTransferSmallScreenWidget(transfer),
     _ => Text(AppL10n.tr(AppTranslationKeys.smallScreenContentGoesHere)),
   };
 }

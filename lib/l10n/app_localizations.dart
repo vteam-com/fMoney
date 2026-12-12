@@ -920,12 +920,6 @@ abstract class AppLocalizations {
   /// **'Banks'**
   String get banks;
 
-  /// No description provided for @begin.
-  ///
-  /// In en, this message translates to:
-  /// **'Begin'**
-  String get begin;
-
   /// REVIEWED
   ///
   /// In en, this message translates to:
@@ -1561,12 +1555,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fill in every field and choose the private key to connect to your bank.'**
   String get enableBankingSettingsIncomplete;
-
-  /// No description provided for @end.
-  ///
-  /// In en, this message translates to:
-  /// **'End'**
-  String get end;
 
   /// No description provided for @enterValueFor.
   ///
@@ -3415,12 +3403,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No transactions'**
   String get noTransactions;
-
-  /// No description provided for @noUi.
-  ///
-  /// In en, this message translates to:
-  /// **'no UI'**
-  String get noUi;
 
   /// No description provided for @noValidEntriesFoundInCsvToImport.
   ///

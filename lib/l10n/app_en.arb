@@ -499,7 +499,6 @@
   "badDateFormat": "Bad Date Format",
   "bankaccounts": "BankAccounts",
   "banks": "Banks",
-  "begin": "Begin",
   "budget": "Budget",
   "@budget": {
     "description": "REVIEWED"
@@ -759,7 +758,6 @@
   "enableBankingSettings": "Enable Banking connection",
   "enableBankingSettingsHelp": "1. Sign up at [enablebanking.com](https://enablebanking.com/sign-in/) and register a **Production** application. Save the private key file (`.pem`) it downloads.\n2. Add a redirect URL to the application, for example `https://localhost/`.\n3. Activate the application by linking your own bank accounts to it.\n4. Fill in the fields below with the same values.",
   "enableBankingSettingsIncomplete": "Fill in every field and choose the private key to connect to your bank.",
-  "end": "End",
   "enterValueFor": "Enter {name}",
   "@enterValueFor": {
     "placeholders": {
@@ -1723,7 +1721,6 @@
   "notFound": "- not found -",
   "nothingToImport": "Nothing to import",
   "noTransactions": "No transactions",
-  "noUi": "no UI",
   "noValidEntriesFoundInCsvToImport": "No valid entries found in CSV to import.",
   "noValidEntriesFoundInXlsxToImport": "No valid entries found in XLSX to import.",
   "ocr": "OCR",

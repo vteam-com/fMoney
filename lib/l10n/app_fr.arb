@@ -287,7 +287,6 @@
   "badDateFormat": "Format de date invalide",
   "bankaccounts": "Comptes bancaires",
   "banks": "Banques",
-  "begin": "Début",
   "budget": "Budget",
   "@budget": {
     "description": "REVIEWED"
@@ -496,7 +495,6 @@
   "enableBankingSettings": "Connexion Enable Banking",
   "enableBankingSettingsHelp": "1. Inscrivez-vous sur [enablebanking.com](https://enablebanking.com/sign-in/) et enregistrez une application **Production**. Conservez le fichier de clé privée (`.pem`) téléchargé.\n2. Ajoutez une URL de redirection à l'application, par exemple `https://localhost/`.\n3. Activez l'application en y liant vos propres comptes bancaires.\n4. Remplissez les champs ci-dessous avec les mêmes valeurs.",
   "enableBankingSettingsIncomplete": "Remplissez tous les champs et choisissez la clé privée pour vous connecter à votre banque.",
-  "end": "Fin",
   "enterValueFor": "Saisir {name}",
   "entriesCount": "{count} entrées",
   "@entriesCount": {
@@ -1072,7 +1070,6 @@
   "notFound": "- introuvable -",
   "nothingToImport": "Rien à importer",
   "noTransactions": "Aucune transaction",
-  "noUi": "pas d'UI",
   "noValidEntriesFoundInCsvToImport": "Aucune entrée valide trouvée dans le CSV à importer.",
   "noValidEntriesFoundInXlsxToImport": "Aucune entrée valide trouvée dans le XLSX à importer.",
   "ocr": "OCR",

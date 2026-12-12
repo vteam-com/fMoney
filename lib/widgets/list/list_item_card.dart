@@ -3,6 +3,14 @@ import 'package:money/helpers/constants_helper.dart';
 
 export 'package:material_ui/material_ui.dart';
 
+/// Separator between details sharing one line of a [MyListItemAsCard].
+const String cardDetailsSeparator = ' · ';
+
+/// Joins the non-empty [details] into one card line, separated by [cardDetailsSeparator].
+String joinCardDetails(List<String> details) {
+  return details.where((String detail) => detail.isNotEmpty).join(cardDetailsSeparator);
+}
+
 /// A stateless widget for my list item as card.
 class MyListItemAsCard extends StatelessWidget {
   /// Constructor
