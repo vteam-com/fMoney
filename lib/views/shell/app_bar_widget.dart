@@ -53,7 +53,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
                 )
               : null,
           centerTitle: hasFileMenu ? null : false,
-          titleSpacing: hasFileMenu ? null : inset + SizeForPadding.normal,
+          titleSpacing: hasFileMenu ? null : _titleSpacing(inset),
           title: AppTitle(),
           flexibleSpace: MyWindowManager.toolbarDragArea(),
           actions: <Widget>[
@@ -252,6 +252,10 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       tooltip: AppL10n.tr(AppTranslationKeys.toggleBrightness),
     );
   }
+
+  /// Space before the title: a wide gap after the macOS window buttons, so the title does not crowd them, and the
+  /// usual padding where there are none ([inset] is zero).
+  static double _titleSpacing(double inset) => inset > 0 ? inset + SizeForPadding.huge : SizeForPadding.normal;
 
   /// The bar's height: on macOS it shares the title bar with the window buttons, so it takes the title bar's height.
   static double get _toolbarHeight =>

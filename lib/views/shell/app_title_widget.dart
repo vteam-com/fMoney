@@ -15,12 +15,14 @@ export 'package:money/shared/domain/data_facade.dart';
 
 const double _revealIconOpacity = 0.8;
 
+/// Width of the title slot from which the net worth and the file path fit side by side on one line.
+const double _singleLineMinWidth = 720;
+
 /// A stateless widget for app title.
 class AppTitle extends StatelessWidget {
   AppTitle({super.key}) {
     netWorth = Data().getNetWorth();
   }
-
   late final AmountModel netWorth;
 
   /// Builds the app title widget including net worth reveal and MRU dropdown.
@@ -29,9 +31,12 @@ class AppTitle extends StatelessWidget {
     final DataFileController dataController = DataFileController.to;
 
     return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints _) {
+      builder: (BuildContext context, BoxConstraints constraints) {
         if (context.isWidthSmall) {
           return _buildCompactTitle(context, dataController);
+        }
+        if (constraints.maxWidth >= _singleLineMinWidth) {
+          return _buildSingleLineTitle(context, dataController);
         }
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -80,6 +85,22 @@ class AppTitle extends StatelessWidget {
         _buildRevealContentOption(context, 'fMoney', true),
         _buildRevealContentOption(context, netWorth.toShortHand(), false),
         _buildRevealContentOption(context, netWorth.toString(), false),
+      ],
+    );
+  }
+
+  /// Builds the wide app title layout: net worth and pending changes on the left, the file path centered in the rest.
+  Widget _buildSingleLineTitle(
+    BuildContext context,
+    DataFileController dataController,
+  ) {
+    return Row(
+      children: <Widget>[
+        IntrinsicWidth(child: _buildNetWorthToggle(context)),
+        gapMedium(),
+        buildPendingChangesBadge(dataController),
+        gapMedium(),
+        const Expanded(child: Center(child: MruDropdown())),
       ],
     );
   }

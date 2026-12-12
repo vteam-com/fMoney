@@ -7,6 +7,7 @@ import 'package:money/shared/presentation/providers/data_file_controller_provide
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/panels/layout/pending_changes_badge_widget.dart';
 import 'package:money/widgets/dialogs/mutation_type_display_helper.dart';
+import 'package:money/widgets/pure/liquid_glass_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 
 import '../helpers/test_fixtures_helper.dart';
@@ -45,11 +46,14 @@ void main() {
   testWidgets('the shared badge builder follows the tracked changes', (WidgetTester tester) async {
     await pumpTestApp(tester, services, buildPendingChangesBadge(DataFileController.to));
     expect(find.byType(ElevatedButton), findsNothing);
+    expect(find.byType(LiquidGlass), findsNothing);
 
     DataFileController.to.trackMutations.increaseNumber(increaseChanged: 3);
     await tester.pump();
 
     expect(find.text('=3'), findsOneWidget);
+    // A Liquid Glass capsule, like the toolbar's other controls
+    expect(find.ancestor(of: find.text('=3'), matching: find.byType(LiquidGlass)), findsOneWidget);
   });
 
   testWidgets('each pending kind of change has its own theme colour, label and prefix', (WidgetTester tester) async {

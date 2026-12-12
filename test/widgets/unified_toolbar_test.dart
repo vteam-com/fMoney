@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/window_manager_service.dart';
+import 'package:money/shared/presentation/helpers/mru_dropdown_widget.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/shell/app_bar_widget.dart';
 import 'package:money/views/shell/app_title_widget.dart';
@@ -13,7 +14,10 @@ import '../helpers/test_fixtures_helper.dart';
 /// The key of the home toolbar's file menu button, its leading control where there is no native menu bar.
 const Key _fileMenuKey = Key('key_menu_button');
 
-/// Space the title keeps from the window buttons on macOS (SizeForPadding.normal).
+/// Space the title keeps from the window buttons on macOS (SizeForPadding.huge).
+const double _titleGapAfterWindowButtons = 20;
+
+/// Space the title keeps from the edge where there are no window buttons (SizeForPadding.normal).
 const double _titleGap = 8;
 
 /// Width of the window buttons the bars leave room for on macOS (MyWindowManager's inset).
@@ -21,6 +25,23 @@ const double _windowButtonsWidth = 78;
 
 /// Height of the home toolbar where the window keeps its own title bar.
 const double _otherPlatformsHeight = 64;
+
+/// Width of a title slot with room for the net worth and the file path on one line.
+const double _wideTitleWidth = 800;
+
+/// Width of a title slot too narrow for one line: the file path goes below the net worth.
+const double _narrowTitleWidth = 600;
+
+/// Pumps the app title in a slot [width] wide, as the toolbar lays it out.
+Future<void> _pumpTitle(WidgetTester tester, AppServices services, double width) async {
+  await pumpTestApp(
+    tester,
+    services,
+    Center(
+      child: SizedBox(width: width, child: AppTitle()),
+    ),
+  );
+}
 
 void main() {
   late AppServices services;
@@ -43,7 +64,7 @@ void main() {
       expect(tester.getSize(find.byType(AppBar)).height, MyWindowManager.macOSToolbarHeight);
       // The native menu bar holds the File commands: no file menu button, the title starts the bar
       expect(find.byKey(_fileMenuKey), findsNothing);
-      expect(tester.getTopLeft(find.byType(AppTitle)).dx, _windowButtonsWidth + _titleGap);
+      expect(tester.getTopLeft(find.byType(AppTitle)).dx, _windowButtonsWidth + _titleGapAfterWindowButtons);
       expect(find.byType(DragToMoveArea), findsOneWidget);
       expect(tester.takeException(), isNull);
 
@@ -98,4 +119,27 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.macOS),
   );
+
+  testWidgets('a wide title puts the file path on the same line as the net worth, centered in the rest', (
+    WidgetTester tester,
+  ) async {
+    await _pumpTitle(tester, services, _wideTitleWidth);
+
+    final Rect title = tester.getRect(find.byType(AppTitle));
+    final Rect path = tester.getRect(find.byType(MruDropdown));
+    final Rect netWorth = tester.getRect(find.text('fMoney'));
+    expect(path.center.dy, moreOrLessEquals(netWorth.center.dy, epsilon: 1));
+    expect(path.left, greaterThan(netWorth.right));
+    // Centered in the space right of the net worth
+    expect(title.right - path.right, moreOrLessEquals(path.left - netWorth.right, epsilon: 40));
+  });
+
+  testWidgets('a narrower title puts the file path below the net worth', (WidgetTester tester) async {
+    await _pumpTitle(tester, services, _narrowTitleWidth);
+
+    expect(
+      tester.getTopLeft(find.byType(MruDropdown)).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text('fMoney')).dy),
+    );
+  });
 }

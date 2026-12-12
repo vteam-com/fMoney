@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -9,10 +10,11 @@ import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/views/panels/dialogs/pending_changes_dialog.dart';
 import 'package:money/widgets/dialogs/mutation_type_display_helper.dart';
+import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
 const int _zeroInt = 0;
 
-///
+/// The toolbar's count of unsaved changes, by kind, on a Liquid Glass capsule; tapping it lists them.
 class BadgePendingChanges extends StatelessWidget {
   /// Constructor
   const BadgePendingChanges({
@@ -35,22 +37,17 @@ class BadgePendingChanges extends StatelessWidget {
 
     return Tooltip(
       message: getTooltipText(),
-      // ignore: a11y_button - a compact badge that shows the change counts, not an action label
-      child: ElevatedButton(
-        // A flat capsule that sits on the title's line, not a raised button
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
+      // A Liquid Glass capsule, like the toolbar's other controls, so it stands out on the title's line
+      child: LiquidGlass(
+        radius: liquidGlassCapsuleRadius,
+        child: CupertinoButton(
+          sizeStyle: CupertinoButtonSize.small,
           padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.small),
-          minimumSize: const Size(SizeForIcon.medium, SizeForIcon.medium),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          visualDensity: VisualDensity.compact,
-          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-          shape: const StadiumBorder(),
+          onPressed: () {
+            PendingChangesDialog.show(context);
+          },
+          child: getChangeLabel(context),
         ),
-        onPressed: () {
-          PendingChangesDialog.show(context);
-        },
-        child: getChangeLabel(context),
       ),
     );
   }
@@ -77,9 +74,11 @@ class BadgePendingChanges extends StatelessWidget {
 
   /// Returns a label widget indicating the type of pending changes.
   Widget getChangeLabel(BuildContext context) {
-    final TextStyle textStyle = Theme.of(
-      context,
-    ).textTheme.labelSmall!.copyWith(fontSize: SizeForText.tiny, fontWeight: FontWeight.w900);
+    final TextStyle textStyle =
+        Theme.of(
+              context,
+            ).textTheme.labelSmall!
+            .copyWith(fontSize: SizeForText.small, fontWeight: FontWeight.w900, fontFeatures: tabularFigures);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
