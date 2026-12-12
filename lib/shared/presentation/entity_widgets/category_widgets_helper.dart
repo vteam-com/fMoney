@@ -1,4 +1,3 @@
-import 'package:dotted_border/dotted_border.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
@@ -8,6 +7,7 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
+import 'package:money/widgets/dotted_border/dotted_border_widget.dart';
 import 'package:money/widgets/list/list_item_card.dart';
 import 'package:money/widgets/pickers/mutate_field_color_widget.dart';
 import 'package:money/widgets/pickers/picker_category_type.dart';
@@ -145,12 +145,10 @@ Widget buildCategoryWidgetFromId(int id) {
 /// Builds the dotted placeholder shown for the split category.
 Widget _buildSplitCategoryWidget() {
   return Builder(
-    builder: (BuildContext context) => DottedBorder(
-      options: RoundedRectDottedBorderOptions(
-        color: getColorTheme(context).outline,
-        padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.medium),
-        radius: const Radius.circular(SizeForPadding.small),
-      ),
+    builder: (BuildContext context) => DottedBorderWidget(
+      color: getColorTheme(context).outline,
+      padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.medium),
+      radius: const Radius.circular(SizeForPadding.small),
       child: Text(AppL10n.tr(AppTranslationKeys.split)),
     ),
   );

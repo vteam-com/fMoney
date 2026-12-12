@@ -1,9 +1,8 @@
-import 'package:dotted_border/dotted_border.dart';
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/widgets/dotted_border/dotted_border_widget.dart';
 
 const double _defaultBorderSize = 2;
 const List<double> _transparentDashPattern = <double>[4.0, 2.0];
-const List<double> _solidDashPattern = <double>[100.0, 0.0];
 
 /// A stateless widget for my rectangle.
 class MyRectangle extends StatelessWidget {
@@ -26,13 +25,11 @@ class MyRectangle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DottedBorder(
-      options: CircularDottedBorderOptions(
-        padding: EdgeInsets.zero,
-        dashPattern: colorFill == Colors.transparent ? _transparentDashPattern : _solidDashPattern,
-        color: colorBorder ?? getColorTheme(context).outline,
-        strokeWidth: borderSize,
-      ),
+    return DottedBorderWidget(
+      shape: DottedBorderShape.circle,
+      dashPattern: colorFill == Colors.transparent ? _transparentDashPattern : null,
+      color: colorBorder ?? getColorTheme(context).outline,
+      strokeWidth: borderSize,
       child: Container(
         width: size,
         height: size,
