@@ -11,6 +11,7 @@ import 'package:money/views/home/ai/suggestions/bookkeeping_advisor_service.dart
 import 'package:money/views/home/ai/suggestions/bookkeeping_apply_category_dialog.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_suggestions_panel.dart';
 import 'package:money/views/home/ai/suggestions/suggestions_badge_widget.dart';
+import 'package:money/views/home/ai/suggestions/transfer_pair_tile_widget.dart';
 import 'package:money/widgets/pickers/token_text_widget.dart';
 import 'package:money/widgets/pure/circle_widget.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
@@ -70,6 +71,65 @@ void main() {
     await tester.tap(find.text('Dismiss'));
     await tester.pumpAndSettle();
     expect(find.text('No suggestions: your bookkeeping looks tidy.'), findsOneWidget);
+  });
+
+  testWidgets('linking one transfer pair animates its row away and links only that pair', (WidgetTester tester) async {
+    final Account checking = createTestAccount();
+    final Account savings = createTestAccount('Savings');
+    final Transaction sent = createTestTransaction(checking, 'Bank')
+      ..fieldAmount.value.setAmount(-500)
+      ..fieldDateTime.value = DateTime(2024, 6, 3);
+    final Transaction received = createTestTransaction(savings, 'Bank')
+      ..fieldAmount.value.setAmount(500)
+      ..fieldDateTime.value = DateTime(2024, 6, 4);
+    final Transaction otherSent = createTestTransaction(checking, 'Bank')
+      ..fieldAmount.value.setAmount(-700)
+      ..fieldDateTime.value = DateTime(2024, 8, 3);
+    createTestTransaction(savings, 'Bank')
+      ..fieldAmount.value.setAmount(700)
+      ..fieldDateTime.value = DateTime(2024, 8, 4);
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers));
+
+    await tester.tap(find.text('Savings'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TransferPairTile), findsNWidgets(2));
+
+    await tester.tap(find.widgetWithText(MyButton, 'Link').first);
+    await tester.pump(const Duration(milliseconds: 300));
+    // Mid-animation the arrow has become a link, and nothing is linked yet
+    expect(find.byIcon(CupertinoIcons.link), findsWidgets);
+    expect(sent.isTransfer, isFalse);
+
+    await tester.pumpAndSettle();
+    expect(sent.isTransfer, isTrue);
+    expect(received.isTransfer, isTrue);
+    expect(otherSent.isTransfer, isFalse);
+    // The card stays open with the remaining pair
+    expect(find.byType(TransferPairTile), findsOneWidget);
+  });
+
+  testWidgets('the arrows of transfer cards line up, whatever the length of the sending account', (
+    WidgetTester tester,
+  ) async {
+    final Account short = createTestAccount('A');
+    final Account long = createTestAccount('A much longer account name');
+    final Account savings = createTestAccount('Savings');
+    for (final (Account from, double amount) in <(Account, double)>[(short, 500), (long, 700)]) {
+      createTestTransaction(from, 'Bank')
+        ..fieldAmount.value.setAmount(-amount)
+        ..fieldDateTime.value = DateTime(2024, 6, 3);
+      createTestTransaction(savings, 'Bank')
+        ..fieldAmount.value.setAmount(amount)
+        ..fieldDateTime.value = DateTime(2024, 6, 4);
+    }
+    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers));
+
+    final List<double> arrows = tester
+        .widgetList<Icon>(find.byIcon(CupertinoIcons.arrow_right))
+        .map((Icon icon) => tester.getTopLeft(find.byWidget(icon)).dx)
+        .toList();
+    expect(arrows, hasLength(2));
+    expect(arrows.first, moreOrLessEquals(arrows.last));
   });
 
   testWidgets('the badge counts the suggestions waiting', (WidgetTester tester) async {

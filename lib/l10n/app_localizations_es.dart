@@ -381,12 +381,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assistantDismiss => 'Descartar';
 
   @override
-  String get assistantLinkAsTransfers => 'Vincular como transferencias';
+  String get assistantLinkAsTransfers => 'Vincular todo como transferencias';
 
   @override
   String assistantLinkAsTransfersQuestion(String count) {
     return '¿Vincular estos $count pares como transferencias? Los cambios quedan pendientes hasta que guarde.';
   }
+
+  @override
+  String get assistantLinkPair => 'Vincular';
 
   @override
   String get assistantMakeRegular => 'Convertir en transacciones normales';

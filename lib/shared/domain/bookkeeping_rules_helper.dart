@@ -329,8 +329,10 @@ BookkeepingSuggestion _wealthMovement(String branch, List<Transaction> transacti
   );
 }
 
-/// Builds the unlinked-transfer finding for [pairs], which all go from one account to another.
+/// Builds the unlinked-transfer finding for [pairs], which all go from one account to another; the pairs are
+/// sorted oldest first.
 BookkeepingSuggestion _unlinkedTransfers(List<Transfer> pairs) {
+  pairs.sort((Transfer a, Transfer b) => _pairDate(a).compareTo(_pairDate(b)));
   final List<Transaction> transactions = _byDate(<Transaction>[
     for (final Transfer pair in pairs) ...<Transaction>[
       pair.source!,
@@ -436,6 +438,10 @@ List<Transaction> _byDate(List<Transaction> transactions) => transactions
     (Transaction a, Transaction b) =>
         (a.fieldDateTime.value ?? DateTime(0)).compareTo(b.fieldDateTime.value ?? DateTime(0)),
   );
+
+/// Returns the date of the earlier side of [pair].
+DateTime _pairDate(Transfer pair) =>
+    _byDate(<Transaction>[pair.source!, pair.relatedTransaction!]).first.fieldDateTime.value ?? DateTime(0);
 
 /// Sums the absolute amounts of [transactions].
 double _sumAbs(List<Transaction> transactions) =>

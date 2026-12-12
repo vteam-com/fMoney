@@ -6,6 +6,8 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 3; returns [key] when unknown.
 String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.reconciledTransactionsCount:
+      return l10n.reconciledTransactionsCount(p['count'] ?? '');
     case AppTranslationKeys.reconcileInstructions:
       return l10n.reconcileInstructions;
     case AppTranslationKeys.reconcileWithStatement:

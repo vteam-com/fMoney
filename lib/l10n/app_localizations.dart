@@ -713,7 +713,7 @@ abstract class AppLocalizations {
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
-  /// **'Link as transfers'**
+  /// **'Link all as transfers'**
   String get assistantLinkAsTransfers;
 
   /// Bookkeeping suggestions
@@ -721,6 +721,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link these {count} pairs as transfers? The changes stay pending until you save.'**
   String assistantLinkAsTransfersQuestion(String count);
+
+  /// Bookkeeping suggestions: links one pair as a transfer
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get assistantLinkPair;
 
   /// Bookkeeping suggestions
   ///

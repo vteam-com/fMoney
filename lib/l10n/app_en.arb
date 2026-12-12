@@ -357,7 +357,7 @@
   "@assistantDismiss": {
     "description": "Bookkeeping suggestions"
   },
-  "assistantLinkAsTransfers": "Link as transfers",
+  "assistantLinkAsTransfers": "Link all as transfers",
   "@assistantLinkAsTransfers": {
     "description": "Bookkeeping suggestions"
   },
@@ -369,6 +369,10 @@
         "type": "String"
       }
     }
+  },
+  "assistantLinkPair": "Link",
+  "@assistantLinkPair": {
+    "description": "Bookkeeping suggestions: links one pair as a transfer"
   },
   "assistantMakeRegular": "Make regular transactions",
   "@assistantMakeRegular": {

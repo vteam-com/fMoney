@@ -381,12 +381,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantDismiss => 'Dismiss';
 
   @override
-  String get assistantLinkAsTransfers => 'Link as transfers';
+  String get assistantLinkAsTransfers => 'Link all as transfers';
 
   @override
   String assistantLinkAsTransfersQuestion(String count) {
     return 'Link these $count pairs as transfers? The changes stay pending until you save.';
   }
+
+  @override
+  String get assistantLinkPair => 'Link';
 
   @override
   String get assistantMakeRegular => 'Make regular transactions';

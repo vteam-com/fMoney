@@ -109,8 +109,9 @@
   "@assistantDismiss": {
     "description": "reviewed"
   },
-  "assistantLinkAsTransfers": "Linkar como transferências",
+  "assistantLinkAsTransfers": "Linkar tudo como transferências",
   "assistantLinkAsTransfersQuestion": "Linkar estes {count} pares como transferências? As alterações ficam pendentes até você salvar.",
+  "assistantLinkPair": "Linkar",
   "assistantMakeRegular": "Fazer transações regulares",
   "assistantMoreRows": "E mais {count}",
   "assistantMoveToAccount": "Mover para uma conta…",

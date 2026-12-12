@@ -382,12 +382,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get assistantDismiss => 'Dismiss';
 
   @override
-  String get assistantLinkAsTransfers => 'Linkar como transferências';
+  String get assistantLinkAsTransfers => 'Linkar tudo como transferências';
 
   @override
   String assistantLinkAsTransfersQuestion(String count) {
     return 'Linkar estes $count pares como transferências? As alterações ficam pendentes até você salvar.';
   }
+
+  @override
+  String get assistantLinkPair => 'Linkar';
 
   @override
   String get assistantMakeRegular => 'Fazer transações regulares';

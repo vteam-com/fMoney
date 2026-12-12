@@ -217,6 +217,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.assistantLinkAsTransfers;
     case AppTranslationKeys.assistantLinkAsTransfersQuestion:
       return l10n.assistantLinkAsTransfersQuestion(p['count'] ?? '');
+    case AppTranslationKeys.assistantLinkPair:
+      return l10n.assistantLinkPair;
     case AppTranslationKeys.assistantMakeRegular:
       return l10n.assistantMakeRegular;
     case AppTranslationKeys.assistantMoreRows:
@@ -605,8 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.fieldExpenseTransactionCount;
     case AppTranslationKeys.fieldFees:
       return l10n.fieldFees;
-    case AppTranslationKeys.fieldFitid:
-      return l10n.fieldFitid;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

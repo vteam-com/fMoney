@@ -112,6 +112,7 @@ abstract class AppTranslationKeys {
   static const String assistantDismiss = 'assistantDismiss';
   static const String assistantLinkAsTransfers = 'assistantLinkAsTransfers';
   static const String assistantLinkAsTransfersQuestion = 'assistantLinkAsTransfersQuestion';
+  static const String assistantLinkPair = 'assistantLinkPair';
   static const String assistantMakeRegular = 'assistantMakeRegular';
   static const String assistantMoreRows = 'assistantMoreRows';
   static const String assistantMoveToAccount = 'assistantMoveToAccount';

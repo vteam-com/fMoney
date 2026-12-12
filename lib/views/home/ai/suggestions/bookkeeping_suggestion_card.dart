@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
@@ -15,11 +16,13 @@ import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/suggestion_severity_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/shared/domain/transfer_entity.dart';
 import 'package:money/shared/presentation/entity_widgets/category_widgets_helper.dart';
 import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_advisor_service.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_apply_category_dialog.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_move_to_account_dialog.dart';
+import 'package:money/views/home/ai/suggestions/transfer_pair_tile_widget.dart';
 import 'package:money/widgets/dialogs/confirmation_dialog.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
@@ -31,6 +34,12 @@ const String _typeArrow = ' → ';
 
 const double _arrowSize = 24;
 const double _halfTurn = 0.5;
+
+/// Width of the sending-account column of a transfer card's header, so the arrows of all transfer cards line up.
+const double _senderColumnWidth = 320;
+
+/// Largest share of a narrow header the sending-account column may take.
+const double _senderColumnMaxShare = 0.45;
 
 /// Width of the count chip, the same on every card so the subjects line up.
 const double _countChipWidth = 64;
@@ -97,7 +106,15 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
     final ColorScheme colors = getColorTheme(context);
     final bool isWarning = suggestion.severity == SuggestionSeverity.warning;
     final bool showsCategories = suggestion.categories.isNotEmpty;
-    final int hiddenRows = (showsCategories ? suggestion.categories : suggestion.transactions).length - _maxRows;
+    final bool showsPairs = suggestion.pairs.isNotEmpty;
+    final int hiddenRows =
+        (showsCategories
+                ? suggestion.categories
+                : showsPairs
+                ? suggestion.pairs
+                : suggestion.transactions)
+            .length -
+        _maxRows;
     return Card(
       child: ExpansionTile(
         controller: _expansion,
@@ -130,6 +147,9 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
           gapNormal(),
           if (showsCategories)
             for (final Category category in suggestion.categories.take(_maxRows)) _buildCategoryRow(category)
+          else if (showsPairs)
+            for (final Transfer pair in suggestion.pairs.take(_maxRows))
+              TransferPairTile(key: ValueKey<int>(pair.source!.uniqueId), pair: pair)
           else
             for (final Transaction t in suggestion.transactions.take(_maxRows)) _buildTransactionRow(t),
           if (hiddenRows > 0)
@@ -201,7 +221,9 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
   Widget _buildTitle(BuildContext context) {
     final String summary = AppL10n.tr(_textKeys[suggestion.kind]!.summary);
     final Category? category = suggestion.suggestedCategory;
-    final Widget? subject = category != null
+    final Widget? subject = suggestion.pairs.isNotEmpty
+        ? _buildTransferSubject(context)
+        : category != null
         ? Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[buildCategoryColorWidget(category), gapNormal(), buildCategoryNameWidget(category)],
@@ -253,6 +275,27 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> {
         child: Text(_formatAmount(t.fieldAmount.value.asDouble(), t.currency)),
       ),
       onTap: () => MenuEntry.toTransactions(transactionId: t.uniqueId).onPressed(),
+    );
+  }
+
+  /// Builds the subject of a transfer card as columns: the sending account in a column of fixed width, the arrow,
+  /// then the receiving account, so the arrows of all transfer cards line up and each side reads at a glance.
+  Widget _buildTransferSubject(BuildContext context) {
+    final Transfer first = suggestion.pairs.first;
+    return LayoutBuilder(
+      builder: (BuildContext _, BoxConstraints constraints) => Row(
+        children: <Widget>[
+          SizedBox(
+            width: min(_senderColumnWidth, constraints.maxWidth * _senderColumnMaxShare),
+            child: Text(first.source!.accountName, overflow: TextOverflow.ellipsis),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.normal),
+            child: Icon(CupertinoIcons.arrow_right, color: getColorTheme(context).primary),
+          ),
+          Expanded(child: Text(first.relatedTransaction!.accountName, overflow: TextOverflow.ellipsis)),
+        ],
+      ),
     );
   }
 

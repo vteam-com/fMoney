@@ -381,12 +381,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get assistantDismiss => 'Ignorer';
 
   @override
-  String get assistantLinkAsTransfers => 'Lier en transferts';
+  String get assistantLinkAsTransfers => 'Tout lier en transferts';
 
   @override
   String assistantLinkAsTransfersQuestion(String count) {
     return 'Lier ces $count paires en transferts ? Les modifications restent en attente jusqu\'à l\'enregistrement.';
   }
+
+  @override
+  String get assistantLinkPair => 'Lier';
 
   @override
   String get assistantMakeRegular => 'En faire des transactions ordinaires';
