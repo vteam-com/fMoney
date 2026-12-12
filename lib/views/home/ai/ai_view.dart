@@ -58,6 +58,9 @@ final String _aiPromptDraftPreferenceKey = ViewId.viewAI.getViewPreferenceId(set
 final String _aiAllAccountsSelectedPreferenceKey = ViewId.viewAI.getViewPreferenceId('aiAllAccountsSelected');
 final String _aiSelectedAccountIdsPreferenceKey = ViewId.viewAI.getViewPreferenceId('aiSelectedAccountIds');
 
+/// Preference remembering the mode selector segment last shown, so returning to the Assistant reopens it.
+final String _aiSelectedModePreferenceKey = ViewId.viewAI.getViewPreferenceId('aiSelectedMode');
+
 /// Segment of the mode selector showing the chat; the suggestion groups use their index.
 final int _chatMode = SuggestionGroup.values.length;
 
@@ -103,8 +106,27 @@ class ViewAI extends ViewWidget {
 /// This class manages complex async operations while maintaining UI responsiveness.
 /// All financial data interactions prioritize user privacy through anonymization.
 class _ViewAIState extends ViewWidgetState<ViewAI> {
-  /// Suggestion group shown, or null for the chat; opens on the group of the most important suggestion waiting.
-  SuggestionGroup? _group = BookkeepingAdvisor.instance.suggestions.firstOrNull?.kind.group;
+  /// Suggestion group shown, or null for the chat; reopens on the segment last shown, see [_restoreGroup].
+  late SuggestionGroup? _group = _restoreGroup();
+
+  /// Returns the group of the segment last shown (null for the chat); when none was saved,
+  /// the group of the most important suggestion waiting.
+  SuggestionGroup? _restoreGroup() {
+    final int mode = PreferenceController.to.getInt(_aiSelectedModePreferenceKey, -1);
+    if (mode == _chatMode) {
+      return null;
+    }
+    if (mode >= 0 && mode < SuggestionGroup.values.length) {
+      return SuggestionGroup.values[mode];
+    }
+    return BookkeepingAdvisor.instance.suggestions.firstOrNull?.kind.group;
+  }
+
+  /// Shows the segment [mode] of the mode selector and remembers it for the next visit.
+  void _selectMode(int mode) {
+    setState(() => _group = mode == _chatMode ? null : SuggestionGroup.values[mode]);
+    unawaited(PreferenceController.to.setInt(_aiSelectedModePreferenceKey, mode));
+  }
 
   /// Whether Ollama AI service is installed on the system.
   bool _isOllamaInstalled = false;
@@ -346,8 +368,7 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
             ButtonSegment<int>(value: _chatMode, label: Text(AppL10n.tr(AppTranslationKeys.assistantChatTab))),
           ],
           selectedId: _group?.index ?? _chatMode,
-          onSelectionChanged: (int mode) =>
-              setState(() => _group = mode == _chatMode ? null : SuggestionGroup.values[mode]),
+          onSelectionChanged: _selectMode,
         );
       },
     );
