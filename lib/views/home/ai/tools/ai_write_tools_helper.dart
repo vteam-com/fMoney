@@ -1,12 +1,16 @@
 // ignore: fcheck_hardcoded_strings
 // Tool names, descriptions and results are written for the AI model, in English; the user never sees them.
 import 'package:money/data/helpers/alias_type_helper.dart';
+import 'package:money/data/models/account_type_helper.dart';
+import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/list_helper.dart';
+import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/alias_entity.dart';
+import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/event_entity.dart';
@@ -49,6 +53,18 @@ const String _argPayeeId = 'payee_id';
 
 /// Argument: the alias pattern is a regular expression.
 const String _argIsRegex = 'is_regex';
+
+/// Argument: the account on the other side of a transfer.
+const String _argAccountId = 'account_id';
+
+/// Argument: an account type.
+const String _argType = 'type';
+
+/// Argument: an ISO 4217 currency code.
+const String _argCurrency = 'currency';
+
+/// An ISO 4217 currency code: three capital letters.
+final RegExp _currencyCode = RegExp(r'^[A-Z]{3}$');
 
 /// Argument: an event id.
 const String _argEventId = 'id';
@@ -125,6 +141,38 @@ List<AiTool> aiWriteTools(AiConfirmChange confirm) => <AiTool>[
     },
     required: <String>[_argTransactionId, _argOtherTransactionId],
     run: (Map<String, dynamic> args) => _linkTransfer(args, confirm),
+  ),
+  AiTool(
+    name: 'make_transfer',
+    description:
+        'Proposes turning transactions into transfers to another account in the same currency, as the '
+        'transaction editor does: the other side is added to that account, or an unlinked matching transaction '
+        'there is reused. Use it when the other side was never recorded (money that left one account but never '
+        'arrived, a purchase that should become an asset); use link_transfer when both sides exist. The user '
+        'confirms; the change stays pending until saved.',
+    parameters: <String, Map<String, Object>>{
+      _argTransactionIds: aiIntListParam('Ids of the transactions to turn into transfers.'),
+      _argAccountId: aiIntParam('Id of the account on the other side (see list_accounts).'),
+    },
+    required: <String>[_argTransactionIds, _argAccountId],
+    run: (Map<String, dynamic> args) => _makeTransfer(args, confirm),
+  ),
+  AiTool(
+    name: 'add_account',
+    description:
+        'Proposes adding an open account, for example an asset account for a property bought, so that '
+        'make_transfer can move money to it. Its name is made unique. The user confirms; the change stays '
+        'pending until saved.',
+    parameters: <String, Map<String, Object>>{
+      _argName: aiStringParam('Account name, e.g. "RealEstate:Portugal:Condo".'),
+      _argType: aiStringParam(
+        'Account type.',
+        values: selectableAccountTypes.map((AccountType type) => type.name).toList(),
+      ),
+      _argCurrency: aiStringParam('ISO 4217 currency code, e.g. "EUR".'),
+    },
+    required: <String>[_argName, _argType, _argCurrency],
+    run: (Map<String, dynamic> args) => _addAccount(args, confirm),
   ),
   AiTool(
     name: 'merge_payees',
@@ -395,6 +443,69 @@ Future<Map<String, Object>> _linkTransfer(Map<String, dynamic> args, AiConfirmCh
   }
   final bool linked = Data().convertDisconnectedTransactionsToTransfer(transaction: a, relatedTransaction: b);
   return _outcome(linked, linked ? _transferSides : 0);
+}
+
+/// Proposes, then makes, the transfers [args] describes; throws when a transaction is already a transfer, or is in
+/// the destination account or in another currency (the other side would get the same amount).
+Future<Map<String, Object>> _makeTransfer(Map<String, dynamic> args, AiConfirmChange confirm) async {
+  final List<Transaction> transactions = _transactionsFromArgs(args, _argTransactionIds);
+  final Account to = aiItemById(args.intArg(_argAccountId), Data().accounts, 'list_accounts');
+  for (final Transaction t in transactions) {
+    final Account? from = Data().accounts.get(t.fieldAccountId.value);
+    if (t.isTransfer ||
+        from == null ||
+        from.uniqueId == to.uniqueId ||
+        from.getAccountCurrencyAsText() != to.getAccountCurrencyAsText()) {
+      throw ArgumentError(
+        'Cannot make transaction ${t.uniqueId} a transfer to ${to.fieldName.value}: it must not be a transfer '
+        'already, and must be in another account of the same currency (${to.getAccountCurrencyAsText()}).',
+      );
+    }
+  }
+  final bool applied = await confirm(
+    summary: AppL10n.tr(
+      AppTranslationKeys.aiChangeMakeTransfer,
+      params: <String, String>{'account': to.fieldName.value, 'count': '${transactions.length}'},
+    ),
+    details: _detailLines(transactions),
+  );
+  if (!applied) {
+    return _outcome(false, 0);
+  }
+  mutateTransactions(
+    transactions,
+    (Transaction t) => Data().makeTransferLinkage(transactionSource: t, destinationAccount: to),
+  );
+  return _outcome(true, transactions.length);
+}
+
+/// Proposes, then adds, the account [args] describes; throws when its name, type or currency is missing or wrong.
+Future<Map<String, Object>> _addAccount(Map<String, dynamic> args, AiConfirmChange confirm) async {
+  final String name = args.stringArg(_argName).trim();
+  final String currency = args.stringArg(_argCurrency).trim().toUpperCase();
+  final String typeName = args.stringArg(_argType).toLowerCase();
+  final AccountType? type = selectableAccountTypes.firstWhereOrNull(
+    (AccountType t) => t.name.toLowerCase() == typeName,
+  );
+  if (name.isEmpty || type == null || !_currencyCode.hasMatch(currency)) {
+    throw ArgumentError(
+      'Give a $_argName, a $_argType among ${selectableAccountTypes.map((AccountType t) => t.name).join(', ')}, '
+      'and a $_argCurrency code like EUR.',
+    );
+  }
+  final bool applied = await confirm(
+    summary: AppL10n.tr(AppTranslationKeys.aiChangeAddAccount, params: <String, String>{'name': name}),
+    details: <String>[
+      '${AppL10n.tr(AppTranslationKeys.fieldType)}: ${getTypeAsText(type)}',
+      '${AppL10n.tr(AppTranslationKeys.fieldCurrency)}: $currency',
+    ],
+  );
+  if (!applied) {
+    return _outcome(false, 0);
+  }
+  final Account account = addAccountForSuggestion(name: name, type: type, currency: currency);
+  Data().updateAll();
+  return <String, Object>{..._outcome(true, 1), 'account_id': account.uniqueId, 'name': account.fieldName.value};
 }
 
 /// Proposes, then makes, the payee merge [args] describes.

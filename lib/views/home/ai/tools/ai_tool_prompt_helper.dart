@@ -36,7 +36,7 @@ const String _viewInstructions = '''
 
 /// How the model must use the tools that propose changes.
 const String _changeInstructions = '''
-- set_category, link_transfer, merge_payees, create_alias, add_event and update_event only propose a change: the user confirms each one in a dialog, and every change stays pending until the user saves. Never say anything was saved, and do not retry a change the user declined.''';
+- set_category, link_transfer, make_transfer, add_account, merge_payees, create_alias, add_event and update_event only propose a change: the user confirms each one in a dialog, and every change stays pending until the user saves. Never say anything was saved, and do not retry a change the user declined.''';
 
 /// How the model must write its answer.
 const String _answerInstructions = '''

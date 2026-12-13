@@ -12,6 +12,7 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/event_entity.dart';
 import 'package:money/views/imports/import_wizard_view.dart';
 import 'package:money/views/panels/charts/net_worth_chart.dart';
+import 'package:money/views/panels/charts/net_worth_distribution_panel.dart';
 import 'package:money/views/panels/charts/sankey_panel.dart';
 import 'package:money/views/panels/charts/trend_panel.dart';
 import 'package:money/views/panels/recurring/views/budget_panel.dart';
@@ -102,6 +103,27 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
     );
   }
 
+  /// Builds the selector of what one slice of the Distribution view stands for: an account type or a currency.
+  Widget _buildDistributionGroupBy() {
+    return mySegmentSelector(
+      context: context,
+      segments: <ButtonSegment<int>>[
+        ButtonSegment<int>(
+          value: DistributionGroupBy.type.index,
+          label: Text(AppL10n.tr(AppTranslationKeys.fieldType)),
+        ),
+        ButtonSegment<int>(
+          value: DistributionGroupBy.currency.index,
+          label: Text(AppL10n.tr(AppTranslationKeys.fieldCurrency)),
+        ),
+      ],
+      selectedId: PreferenceController.to.distributionGroupBy.index,
+      onSelectionChanged: (int newSelection) {
+        PreferenceController.to.setDistributionGroupBy(DistributionGroupBy.values[newSelection]);
+      },
+    );
+  }
+
   /// Builds the cashflow view header including view selector and year range controls.
   Widget _buildHeaderContent() {
     return Column(
@@ -136,9 +158,12 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
               ),
             if (CashflowViewAs.trend == PreferenceController.to.cashflowViewAs)
               _headerSlot(_buildIncludeAssetAccountsToggle()),
+            if (CashflowViewAs.distribution == PreferenceController.to.cashflowViewAs)
+              _headerSlot(_buildDistributionGroupBy()),
           ],
         ),
-        if (Data().transactions.isNotEmpty)
+        // The distribution is of today's balances, so it has no years to pick
+        if (Data().transactions.isNotEmpty && CashflowViewAs.distribution != PreferenceController.to.cashflowViewAs)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.normal),
             child: YearRangeSlider(
@@ -195,6 +220,10 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
         ButtonSegment<int>(
           value: CashflowViewAs.budget.index,
           label: Text(AppL10n.tr(AppTranslationKeys.budget)),
+        ),
+        ButtonSegment<int>(
+          value: CashflowViewAs.distribution.index,
+          label: Text(AppL10n.tr(AppTranslationKeys.distribution)),
         ),
       ],
       selectedId: PreferenceController.to.cashflowViewAs.index,
@@ -269,6 +298,8 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
           viewRecurringAs: PreferenceController.to.cashflowViewAs,
           includeAssetAccounts: PreferenceController.to.trendIncludeAssetAccounts,
         );
+      case CashflowViewAs.distribution:
+        return NetWorthDistributionPanel(groupBy: PreferenceController.to.distributionGroupBy);
     }
   }
 

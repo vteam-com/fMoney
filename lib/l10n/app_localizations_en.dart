@@ -72,6 +72,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiAssistant => 'AI Assistant';
 
   @override
+  String aiChangeAddAccount(String name) {
+    return 'Add the account \"$name\":';
+  }
+
+  @override
   String aiChangeAddEvent(String name) {
     return 'Add the event \"$name\":';
   }
@@ -83,6 +88,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiChangeLinkTransfer => 'Link these two transactions as one transfer:';
+
+  @override
+  String aiChangeMakeTransfer(String account, String count) {
+    return 'Make these transactions ($count) transfers to \"$account\":';
+  }
 
   @override
   String aiChangeMergePayees(String payee, String count) {
@@ -775,6 +785,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discardChanges => 'Don\'t Save';
+
+  @override
+  String get distribution => 'Distribution';
+
+  @override
+  String get distributionBelowZero => 'Below zero, not in the chart';
 
   @override
   String get dividend => 'Dividend';

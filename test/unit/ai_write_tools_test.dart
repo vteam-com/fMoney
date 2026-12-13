@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/data_access_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -108,6 +109,98 @@ void main() {
 
       expect(a.isTransfer && b.isTransfer, isTrue);
       expect(a.mutation, MutationType.changed);
+    });
+  });
+
+  group('make_transfer', () {
+    test('adds the missing other side in the destination account when the user agrees', () async {
+      final Transaction sent = createAiTestTransaction(bank, payee: 'To savings', amount: -30, date: DateTime(2025));
+      DataAccess.trackMutations.reset();
+
+      final Map<String, dynamic> result = await runAiTool(tools(apply: true), 'make_transfer', <String, dynamic>{
+        'transaction_ids': <int>[sent.uniqueId],
+        'account_id': savings.uniqueId,
+      });
+
+      expect(result['changed'], 1);
+      expect(sent.isTransfer, isTrue);
+      expect(sent.mutation, MutationType.changed);
+      final Transaction received = Data().transactions.get(sent.fieldTransfer.value)!;
+      expect(received.fieldAccountId.value, savings.uniqueId);
+      expect(received.fieldAmount.value.asDouble(), 30);
+      expect(received.mutation, MutationType.inserted);
+      expect(summaries.single, contains('Savings'));
+    });
+
+    test('changes nothing when the user declines', () async {
+      final Transaction sent = createAiTestTransaction(bank, payee: 'To savings', amount: -30, date: DateTime(2025));
+      final int count = Data().transactions.iterableList().length;
+
+      final Map<String, dynamic> result = await runAiTool(tools(apply: false), 'make_transfer', <String, dynamic>{
+        'transaction_ids': <int>[sent.uniqueId],
+        'account_id': savings.uniqueId,
+      });
+
+      expect(result['applied'], isFalse);
+      expect(sent.isTransfer, isFalse);
+      expect(Data().transactions.iterableList().length, count);
+    });
+
+    test('refuses, without asking, an account in another currency or the same account', () async {
+      final Transaction sent = createAiTestTransaction(bank, payee: 'Wire', amount: -30, date: DateTime(2025));
+      final Account euros = createTestAccount('Euros')..fieldCurrency.value = 'EUR';
+
+      for (final Account to in <Account>[euros, bank]) {
+        expect(
+          () => runAiTool(tools(apply: true), 'make_transfer', <String, dynamic>{
+            'transaction_ids': <int>[sent.uniqueId],
+            'account_id': to.uniqueId,
+          }),
+          throwsArgumentError,
+        );
+      }
+      expect(summaries, isEmpty);
+    });
+  });
+
+  group('add_account', () {
+    test('adds an open account of the type and currency given, as a pending edit, when the user agrees', () async {
+      DataAccess.trackMutations.reset();
+
+      final Map<String, dynamic> result = await runAiTool(tools(apply: true), 'add_account', <String, dynamic>{
+        'name': 'RealEstate:Portugal:Condo',
+        'type': 'asset',
+        'currency': 'eur',
+      });
+
+      final Account account = Data().accounts.get(result['account_id'] as int)!;
+      expect(account.fieldName.value, 'RealEstate:Portugal:Condo');
+      expect(account.fieldType.value, AccountType.asset);
+      expect(account.fieldCurrency.value, 'EUR');
+      expect(account.isOpen, isTrue);
+      expect(account.mutation, MutationType.inserted);
+      expect(summaries.single, contains('RealEstate:Portugal:Condo'));
+    });
+
+    test('adds nothing when the user declines, and refuses an unknown type without asking', () async {
+      final int count = Data().accounts.iterableList().length;
+
+      await runAiTool(tools(apply: false), 'add_account', <String, dynamic>{
+        'name': 'Condo',
+        'type': 'asset',
+        'currency': 'EUR',
+      });
+      expect(Data().accounts.iterableList().length, count);
+
+      expect(
+        () => runAiTool(tools(apply: true), 'add_account', <String, dynamic>{
+          'name': 'Condo',
+          'type': 'house',
+          'currency': 'EUR',
+        }),
+        throwsArgumentError,
+      );
+      expect(summaries, hasLength(1));
     });
   });
 

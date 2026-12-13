@@ -51,8 +51,12 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.aiChangeAddEvent(p['name'] ?? '');
     case AppTranslationKeys.aiChangeCreateAlias:
       return l10n.aiChangeCreateAlias(p['pattern'] ?? '', p['payee'] ?? '', p['count'] ?? '');
+    case AppTranslationKeys.aiChangeAddAccount:
+      return l10n.aiChangeAddAccount(p['name'] ?? '');
     case AppTranslationKeys.aiChangeLinkTransfer:
       return l10n.aiChangeLinkTransfer;
+    case AppTranslationKeys.aiChangeMakeTransfer:
+      return l10n.aiChangeMakeTransfer(p['account'] ?? '', p['count'] ?? '');
     case AppTranslationKeys.aiChangeMergePayees:
       return l10n.aiChangeMergePayees(p['payee'] ?? '', p['count'] ?? '');
     case AppTranslationKeys.aiChangeSetCategory:
@@ -447,6 +451,10 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.difference;
     case AppTranslationKeys.discardChanges:
       return l10n.discardChanges;
+    case AppTranslationKeys.distribution:
+      return l10n.distribution;
+    case AppTranslationKeys.distributionBelowZero:
+      return l10n.distributionBelowZero;
     case AppTranslationKeys.dividend:
       return l10n.dividend;
     case AppTranslationKeys.done:
@@ -599,14 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.fieldCurrency;
     case AppTranslationKeys.fieldCuspid:
       return l10n.fieldCuspid;
-    case AppTranslationKeys.fieldDate:
-      return l10n.fieldDate;
-    case AppTranslationKeys.fieldDateReceived:
-      return l10n.fieldDateReceived;
-    case AppTranslationKeys.fieldDates:
-      return l10n.fieldDates;
-    case AppTranslationKeys.fieldDenominator:
-      return l10n.fieldDenominator;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

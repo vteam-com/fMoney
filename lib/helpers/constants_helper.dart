@@ -216,7 +216,10 @@ enum ViewId {
 
 enum SidePanelSubViewEnum { details, chart, transactions, pnl, aliases }
 
-enum CashflowViewAs { sankey, netWorthOverTime, budget, trend }
+enum CashflowViewAs { sankey, netWorthOverTime, budget, trend, distribution }
+
+/// What one slice of the cash flow Distribution view stands for: an account type or a currency.
+enum DistributionGroupBy { type, currency }
 
 enum BudgetViewAs { list, chart, recurrences, suggestions }
 

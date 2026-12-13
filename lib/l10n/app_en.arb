@@ -19,6 +19,14 @@
   "addTransactionBetweenTwoAccounts": "A transfer from one of your accounts to another.",
   "addTransactionsMenuItem": "Add transactions...",
   "aiAssistant": "AI Assistant",
+  "aiChangeAddAccount": "Add the account \"{name}\":",
+  "@aiChangeAddAccount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "aiChangeAddEvent": "Add the event \"{name}\":",
   "@aiChangeAddEvent": {
     "placeholders": {
@@ -42,6 +50,17 @@
     }
   },
   "aiChangeLinkTransfer": "Link these two transactions as one transfer:",
+  "aiChangeMakeTransfer": "Make these transactions ({count}) transfers to \"{account}\":",
+  "@aiChangeMakeTransfer": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "aiChangeMergePayees": "Merge these payees into \"{payee}\" ({count} transactions move):",
   "@aiChangeMergePayees": {
     "placeholders": {
@@ -706,6 +725,8 @@
   "details": "Details",
   "difference": "Difference",
   "discardChanges": "Don't Save",
+  "distribution": "Distribution",
+  "distributionBelowZero": "Below zero, not in the chart",
   "dividend": "Dividend",
   "done": "Done",
   "download": "Download",

@@ -212,6 +212,12 @@ abstract class AppLocalizations {
   /// **'AI Assistant'**
   String get aiAssistant;
 
+  /// No description provided for @aiChangeAddAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the account \"{name}\":'**
+  String aiChangeAddAccount(String name);
+
   /// No description provided for @aiChangeAddEvent.
   ///
   /// In en, this message translates to:
@@ -229,6 +235,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link these two transactions as one transfer:'**
   String get aiChangeLinkTransfer;
+
+  /// No description provided for @aiChangeMakeTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Make these transactions ({count}) transfers to \"{account}\":'**
+  String aiChangeMakeTransfer(String account, String count);
 
   /// No description provided for @aiChangeMergePayees.
   ///
@@ -1411,6 +1423,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Don\'t Save'**
   String get discardChanges;
+
+  /// No description provided for @distribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Distribution'**
+  String get distribution;
+
+  /// No description provided for @distributionBelowZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Below zero, not in the chart'**
+  String get distributionBelowZero;
 
   /// No description provided for @dividend.
   ///

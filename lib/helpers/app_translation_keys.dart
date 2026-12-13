@@ -28,7 +28,9 @@ abstract class AppTranslationKeys {
   static const String aiAssistant = 'aiAssistant';
   static const String aiChangeAddEvent = 'aiChangeAddEvent';
   static const String aiChangeCreateAlias = 'aiChangeCreateAlias';
+  static const String aiChangeAddAccount = 'aiChangeAddAccount';
   static const String aiChangeLinkTransfer = 'aiChangeLinkTransfer';
+  static const String aiChangeMakeTransfer = 'aiChangeMakeTransfer';
   static const String aiChangeMergePayees = 'aiChangeMergePayees';
   static const String aiChangeSetCategory = 'aiChangeSetCategory';
   static const String aiChangeUpdateEvent = 'aiChangeUpdateEvent';
@@ -227,6 +229,8 @@ abstract class AppTranslationKeys {
   static const String details = 'details';
   static const String difference = 'difference';
   static const String discardChanges = 'discardChanges';
+  static const String distribution = 'distribution';
+  static const String distributionBelowZero = 'distributionBelowZero';
   static const String dividend = 'dividend';
   static const String done = 'done';
   static const String download = 'download';

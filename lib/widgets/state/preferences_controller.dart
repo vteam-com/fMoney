@@ -14,6 +14,9 @@ const String _settingKeyNetWorthEventThreshold = 'keyNetWorthEventThreshold';
 const String _settingKeyTrendIncludeAssetAccounts = 'keyTrendIncludeAssetAccounts';
 const String _settingKeyChartViewAs = 'keyChartViewAs';
 
+/// Preference key of [PreferenceController.distributionGroupBy].
+const String _settingKeyDistributionGroupBy = 'keyDistributionGroupBy';
+
 /// Preference key of [PreferenceController.allowClaudeDesktop].
 const String _settingKeyAllowClaudeDesktop = 'keyAllowClaudeDesktop';
 
@@ -43,6 +46,9 @@ class PreferenceController extends ChangeNotifier {
 
   /// How the side panel charts a breakdown by name.
   ChartViewAs chartViewAs = ChartViewAs.bar;
+
+  /// What one slice of the cash flow Distribution view stands for.
+  DistributionGroupBy distributionGroupBy = DistributionGroupBy.type;
 
   ///---------------------------------
   /// Observable enum
@@ -314,6 +320,11 @@ class PreferenceController extends ChangeNotifier {
 
     cashflowViewAs = _getEnum(settingKeyCashflowView, CashflowViewAs.values, CashflowViewAs.sankey);
     chartViewAs = _getEnum(_settingKeyChartViewAs, ChartViewAs.values, ChartViewAs.bar);
+    distributionGroupBy = _getEnum(
+      _settingKeyDistributionGroupBy,
+      DistributionGroupBy.values,
+      DistributionGroupBy.type,
+    );
     budgetViewAsForIncomes = _getEnum(settingKeyBudgetViewAsIncomes, BudgetViewAs.values, BudgetViewAs.list);
     budgetViewAsForExpenses = _getEnum(settingKeyBudgetViewAsExpenses, BudgetViewAs.values, BudgetViewAs.list);
     netWorthEventThreshold = getInt(_settingKeyNetWorthEventThreshold, _defaultNetWorthEventThreshold);
@@ -386,6 +397,13 @@ class PreferenceController extends ChangeNotifier {
   void setChartViewAs(ChartViewAs viewAs) {
     chartViewAs = viewAs;
     setInt(_settingKeyChartViewAs, viewAs.index);
+    notifyListeners();
+  }
+
+  /// Sets what one slice of the cash flow Distribution view stands for, and persists it.
+  void setDistributionGroupBy(DistributionGroupBy groupBy) {
+    distributionGroupBy = groupBy;
+    setInt(_settingKeyDistributionGroupBy, groupBy.index);
     notifyListeners();
   }
 
