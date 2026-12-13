@@ -1,6 +1,6 @@
-import 'package:collection/collection.dart';
 import 'package:money/data/helpers/alias_type_helper.dart';
 import 'package:money/helpers/json_helper.dart';
+import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/alias_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';

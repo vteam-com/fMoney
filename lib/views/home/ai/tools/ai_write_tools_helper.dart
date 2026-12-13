@@ -1,10 +1,10 @@
 // ignore: fcheck_hardcoded_strings
 // Tool names, descriptions and results are written for the AI model, in English; the user never sees them.
-import 'package:collection/collection.dart';
 import 'package:money/data/helpers/alias_type_helper.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/date_helper.dart';
+import 'package:money/helpers/list_helper.dart';
 import 'package:money/shared/domain/alias_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';

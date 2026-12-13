@@ -76,4 +76,50 @@ void main() {
       expect(convertMapToListOfPair<String, int>(map), expected);
     });
   });
+
+  group('firstWhereOrNull', () {
+    test('returns the first match', () {
+      expect(<int>[1, 2, 3, 4].firstWhereOrNull((int n) => n.isEven), 2);
+    });
+
+    test('returns null when nothing matches or the iterable is empty', () {
+      expect(<int>[1, 3].firstWhereOrNull((int n) => n.isEven), isNull);
+      expect(<int>[].firstWhereOrNull((int n) => true), isNull);
+    });
+  });
+
+  test('sorted returns a sorted copy and leaves the source unchanged', () {
+    final List<int> source = <int>[3, 1, 2];
+    expect(source.sorted((int a, int b) => a.compareTo(b)), <int>[1, 2, 3]);
+    expect(source, <int>[3, 1, 2]);
+  });
+
+  test('groupBy keeps first-seen key order and element order', () {
+    final Map<bool, List<int>> groups = groupBy(<int>[1, 2, 3, 4, 5], (int n) => n.isEven);
+    expect(groups.keys, <bool>[false, true]);
+    expect(groups[false], <int>[1, 3, 5]);
+    expect(groups[true], <int>[2, 4]);
+  });
+
+  group('compareAsciiLowerCase', () {
+    test('ignores ASCII case', () {
+      expect(compareAsciiLowerCase('apple', 'Banana'), -1);
+      expect(compareAsciiLowerCase('Banana', 'apple'), 1);
+    });
+
+    test('breaks case-only ties with upper-case first', () {
+      expect(compareAsciiLowerCase('Abc', 'abc'), -1);
+      expect(compareAsciiLowerCase('abc', 'Abc'), 1);
+      expect(compareAsciiLowerCase('abc', 'abc'), 0);
+    });
+
+    test('orders a prefix before the longer string', () {
+      expect(compareAsciiLowerCase('ab', 'ABC'), -1);
+      expect(compareAsciiLowerCase('ABC', 'ab'), 1);
+    });
+
+    test('does not fold non-ASCII letters', () {
+      expect(compareAsciiLowerCase('É', 'é'), -1);
+    });
+  });
 }

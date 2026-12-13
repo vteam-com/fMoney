@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/data_interface.dart';

@@ -1,7 +1,7 @@
-import 'package:collection/collection.dart';
 import 'package:money/data/helpers/investment_type_helper.dart';
 import 'package:money/data/models/stock_cumulative_model.dart';
 import 'package:money/helpers/json_helper.dart';
+import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/investment_entity.dart';

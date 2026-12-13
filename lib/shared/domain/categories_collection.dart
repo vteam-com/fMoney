@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/json_helper.dart';

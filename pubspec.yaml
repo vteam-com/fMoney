@@ -17,7 +17,6 @@ environment:
 # Pinned versions; see `flutter pub outdated`.
 dependencies:
   archive: 4.7.1
-  collection: 1.19.1
   csv: 8.1.0
   cupertino_icons: 2.0.0 # font for CupertinoIcons (no Dart imports)
   cupertino_ui: 1.1.8
@@ -30,7 +29,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_markdown_plus: 1.1.0
-  flutter_svg: 2.5.1
+  flutter_svg: 2.6.0
   http: 1.7.0
   intl: 0.20.3
   logger: 2.8.0

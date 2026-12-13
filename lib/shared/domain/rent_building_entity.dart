@@ -1,7 +1,6 @@
 // ignore_for_file: unnecessary_this
 import 'dart:ui' show TextAlign;
 
-import 'package:collection/collection.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
@@ -10,6 +9,7 @@ import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/json_helper.dart';
+import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';

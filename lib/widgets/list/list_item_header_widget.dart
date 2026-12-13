@@ -1,9 +1,9 @@
-import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/field_filter_model.dart';
 import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/helpers/list_helper.dart';
 import 'package:money/widgets/columns/column_header_button.dart';
 import 'package:money/widgets/list/column_resize_handle_widget.dart';
 import 'package:money/widgets/list/column_widths_notifier.dart';

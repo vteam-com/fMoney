@@ -3,7 +3,6 @@
 import 'dart:math';
 import 'dart:ui' show Color;
 
-import 'package:collection/collection.dart';
 import 'package:money/data/helpers/accumulator_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/stock_summary_model.dart';

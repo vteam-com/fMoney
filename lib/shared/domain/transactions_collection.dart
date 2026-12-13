@@ -1,10 +1,10 @@
 // ignore_for_file: prefer_conditional_assignment
-import 'package:collection/collection.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:money/data/helpers/accumulator_helper.dart';
 import 'package:money/data/models/pair_xyz_model.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/json_helper.dart';
+import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/models/pairs_model.dart';

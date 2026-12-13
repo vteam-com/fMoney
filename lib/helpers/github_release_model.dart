@@ -1,4 +1,4 @@
-import 'package:collection/collection.dart';
+import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 
 /// A published GitHub release: its tag, its web page and the download URL of each desktop archive.

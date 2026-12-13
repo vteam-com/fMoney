@@ -1,9 +1,9 @@
-import 'package:collection/collection.dart';
 import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_filter_model.dart';
 import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/data/models/field_model.dart';
+import 'package:money/helpers/list_helper.dart';
 
 /// Most values of one column filter listed by [describeActiveFilters].
 const int _maxDescribedFilterValues = 10;

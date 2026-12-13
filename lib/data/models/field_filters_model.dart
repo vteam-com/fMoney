@@ -1,6 +1,6 @@
-import 'package:collection/collection.dart';
 import 'package:money/data/models/field_filter_model.dart';
 import 'package:money/helpers/json_helper.dart';
+import 'package:money/helpers/list_helper.dart';
 
 /// Group a lists of filters
 class FieldFilters {
