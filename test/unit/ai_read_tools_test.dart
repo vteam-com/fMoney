@@ -55,6 +55,27 @@ void main() {
   });
 
   group('search_transactions', () {
+    test('reads an account named as the payee, with no account chosen, as that account', () async {
+      final Map<String, dynamic> byName = await runAiTool(tools, 'search_transactions', <String, dynamic>{
+        'payee': 'realestate:quebec:condo',
+      });
+      expect((byName['rows'] as List<dynamic>).map((dynamic r) => r['id']), <int>[purchaseInAsset.uniqueId]);
+      expect(byName['account_note'], contains('${condo.uniqueId}'));
+
+      final Map<String, dynamic> summary = await runAiTool(tools, 'summarize_transactions', <String, dynamic>{
+        'payee': 'RealEstate:Quebec:Condo',
+      });
+      expect(summary['transactions'], 1);
+      expect(summary['account_note'], isNotNull);
+
+      final Map<String, dynamic> transfers = await runAiTool(tools, 'search_transactions', <String, dynamic>{
+        'payee': 'RealEstate:Quebec:Condo',
+        'account_ids': <int>[bank.uniqueId],
+      });
+      expect((transfers['rows'] as List<dynamic>).map((dynamic r) => r['id']), <int>[purchase.uniqueId]);
+      expect(transfers.containsKey('account_note'), isFalse);
+    });
+
     test('finds a transfer by the other account name, in any year, but not by its own account name', () async {
       final Map<String, dynamic> byOther = await runAiTool(tools, 'search_transactions', <String, dynamic>{
         'account_ids': <int>[bank.uniqueId],
@@ -194,6 +215,115 @@ void main() {
       'transaction_id': out.uniqueId,
     });
     expect((result['candidates'] as List<dynamic>).map((dynamic r) => r['id']), <int>[into.uniqueId]);
+  });
+
+  test('list_events lists the events, latest first, with their category and dates', () async {
+    Data().events.addNewEvent()
+      ..fieldName.value = 'Home:Spain:Madrid'
+      ..fieldDateBegin.value = DateTime(2019, 9)
+      ..fieldDateEnd.value = DateTime(2022, 5, 1);
+    Data().events.addNewEvent()
+      ..fieldName.value = 'Home:USA:Kirkland'
+      ..fieldCategoryId.value = utilities.uniqueId
+      ..fieldDateBegin.value = DateTime(2022, 5, 2)
+      ..fieldDateEnd.value = null;
+
+    final Map<String, dynamic> result = await runAiTool(tools, 'list_events', <String, dynamic>{'search': 'home'});
+    final List<dynamic> rows = result['rows'] as List<dynamic>;
+
+    expect(rows.map((dynamic row) => (row as Map<String, dynamic>)['name']), <String>[
+      'Home:USA:Kirkland',
+      'Home:Spain:Madrid',
+    ]);
+    expect(rows.first, containsPair('category', 'House:Utilities'));
+    expect(rows.first, containsPair('begin', '2022-05-02'));
+    expect(rows.first, isNot(contains('end')));
+    expect(rows.last, containsPair('end', '2022-05-01'));
+  });
+
+  group('find_event_gaps', () {
+    /// Adds an event named [name] from [begin] to [end] (null: ongoing).
+    void addEvent(String name, DateTime begin, DateTime? end) {
+      Data().events.addNewEvent()
+        ..fieldName.value = name
+        ..fieldDateBegin.value = begin
+        ..fieldDateEnd.value = end;
+    }
+
+    /// Returns the findings of find_event_gaps for [args].
+    Future<List<Map<String, dynamic>>> findings([Map<String, dynamic> args = const <String, dynamic>{}]) async {
+      final Map<String, dynamic> result = await runAiTool(tools, 'find_event_gaps', args);
+      return (result['findings'] as List<dynamic>).cast<Map<String, dynamic>>();
+    }
+
+    test('finds the days between two events of a group, but not between events that meet', () async {
+      addEvent('Home:Spain:Madrid', DateTime(2018), DateTime(2022));
+      addEvent('Home:USA:Kirkland', DateTime(2022, 5, 2), DateTime(2023, 3, 31));
+      addEvent('Home:Portugal:Porto', DateTime(2023, 4), DateTime(2024, 5));
+      addEvent('Job:Acme', DateTime(2015), DateTime(2016));
+
+      final Map<String, dynamic> gap = (await findings()).single;
+
+      expect(gap['kind'], 'gap');
+      expect(gap['group'], 'Home');
+      expect((gap['first'] as Map<String, dynamic>)['name'], 'Home:Spain:Madrid');
+      expect((gap['second'] as Map<String, dynamic>)['name'], 'Home:USA:Kirkland');
+      expect(gap['from'], '2022-01-02');
+      expect(gap['to'], '2022-05-01');
+      expect(gap['days'], 120);
+      expect(gap['suggested_fix'], <String, Object>{
+        'id': (gap['first'] as Map<String, dynamic>)['id'] as int,
+        'end': '2022-05-01',
+      });
+    });
+
+    test('finds overlaps, also with a long event that covers later ones, and with an ongoing event', () async {
+      addEvent('Home:Long', DateTime(2010), DateTime(2020, 12, 31));
+      addEvent('Home:Short', DateTime(2012), DateTime(2012, 12, 31));
+      addEvent('Home:Next', DateTime(2020, 7), DateTime(2021, 12, 31));
+      addEvent('Job:Old', DateTime(2020), null);
+      addEvent('Job:New', DateTime(2024), DateTime(2024, 6, 30));
+
+      final List<Map<String, dynamic>> all = await findings();
+
+      expect(all.map((Map<String, dynamic> f) => '${f['kind']} ${f['from']} ${f['to']}'), <String>[
+        'overlap 2012-01-01 2012-12-31',
+        'overlap 2020-07-01 2020-12-31',
+        'overlap 2024-01-01 2024-06-30',
+      ]);
+      expect((all.last['first'] as Map<String, dynamic>)['end'], 'ongoing');
+      // An event inside a longer one leaves the fix to the user; the others end the earlier event the day before.
+      expect(all.map((Map<String, dynamic> f) => (f['suggested_fix'] as Map<String, dynamic>?)?['end']), <String?>[
+        null,
+        '2020-06-30',
+        '2023-12-31',
+      ]);
+    });
+
+    test('leaves the fix to the user when two events begin the same day', () async {
+      addEvent('Home:A', DateTime(2020), DateTime(2020, 12, 31));
+      addEvent('Home:B', DateTime(2020), DateTime(2021, 12, 31));
+
+      final Map<String, dynamic> overlap = (await findings()).single;
+
+      expect(overlap['kind'], 'overlap');
+      expect(overlap.containsKey('suggested_fix'), isFalse);
+    });
+
+    test('checks only the events named in search, and says when they all meet', () async {
+      addEvent('Home:Spain:Madrid', DateTime(2018), DateTime(2022));
+      addEvent('Home:USA:Kirkland', DateTime(2022, 1, 2), DateTime(2023, 3, 31));
+      addEvent('Job:Acme', DateTime(2015), DateTime(2016));
+      addEvent('Job:Beta', DateTime(2018), DateTime(2019));
+
+      final Map<String, dynamic> result = await runAiTool(tools, 'find_event_gaps', <String, dynamic>{
+        'search': 'home',
+      });
+
+      expect(result['groups_checked'], <String>['Home']);
+      expect(result['findings'], isEmpty);
+      expect(result['note'], contains('meet'));
+    });
   });
 
   group('UI hooks', () {

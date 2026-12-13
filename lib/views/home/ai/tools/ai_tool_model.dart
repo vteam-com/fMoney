@@ -55,12 +55,26 @@ class AiTool {
       'function': <String, dynamic>{
         'name': name,
         'description': description,
-        'parameters': <String, dynamic>{
-          'type': _typeObject,
-          'properties': parameters,
-          'required': required,
-        },
+        'parameters': _argumentsSchema(),
       },
+    };
+  }
+
+  /// Returns this tool in the shape the Model Context Protocol expects in a `tools/list` result.
+  Map<String, dynamic> toMcpJson() {
+    return <String, dynamic>{
+      'name': name,
+      'description': description,
+      'inputSchema': _argumentsSchema(),
+    };
+  }
+
+  /// Returns the JSON schema of the whole argument object.
+  Map<String, dynamic> _argumentsSchema() {
+    return <String, dynamic>{
+      'type': _typeObject,
+      'properties': parameters,
+      'required': required,
     };
   }
 }

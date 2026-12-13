@@ -7,6 +7,24 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 2; returns [key] when unknown.
 String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.fieldDescription:
+      return l10n.fieldDescription;
+    case AppTranslationKeys.fieldDividend:
+      return l10n.fieldDividend;
+    case AppTranslationKeys.fieldDuration:
+      return l10n.fieldDuration;
+    case AppTranslationKeys.fieldEnds:
+      return l10n.fieldEnds;
+    case AppTranslationKeys.fieldEstimatedValue:
+      return l10n.fieldEstimatedValue;
+    case AppTranslationKeys.fieldExpenseInterest:
+      return l10n.fieldExpenseInterest;
+    case AppTranslationKeys.fieldExpenseMaintenance:
+      return l10n.fieldExpenseMaintenance;
+    case AppTranslationKeys.fieldExpenseManagement:
+      return l10n.fieldExpenseManagement;
+    case AppTranslationKeys.fieldExpenseRepair:
+      return l10n.fieldExpenseRepair;
     case AppTranslationKeys.fieldExpenses:
       return l10n.fieldExpenses;
     case AppTranslationKeys.fieldExpenseTaxes:
@@ -589,24 +607,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.privacyPolicy;
     case AppTranslationKeys.privacyPolicyMarkdown:
       return l10n.privacyPolicyMarkdown;
-    case AppTranslationKeys.profit:
-      return l10n.profit;
-    case AppTranslationKeys.propertiesToRentDescription:
-      return l10n.propertiesToRentDescription;
-    case AppTranslationKeys.quantity:
-      return l10n.quantity;
-    case AppTranslationKeys.questionsQuestioncountTokensTokencount:
-      return l10n.questionsQuestioncountTokensTokencount(p['questionCount'] ?? '', p['tokenCount'] ?? '');
-    case AppTranslationKeys.range:
-      return l10n.range;
-    case AppTranslationKeys.readLess:
-      return l10n.readLess;
-    case AppTranslationKeys.readMore:
-      return l10n.readMore;
-    case AppTranslationKeys.rebalanceMenuItem:
-      return l10n.rebalanceMenuItem;
-    case AppTranslationKeys.receiver:
-      return l10n.receiver;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }

@@ -1,6 +1,7 @@
 // ignore: fcheck_hardcoded_strings
 // Tool names, descriptions and results are written for the AI model, in English; the user never sees them.
 import 'package:money/data/helpers/alias_type_helper.dart';
+import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/date_helper.dart';
@@ -8,6 +9,7 @@ import 'package:money/helpers/list_helper.dart';
 import 'package:money/shared/domain/alias_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/event_entity.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transfer_linkage_service.dart';
@@ -48,6 +50,27 @@ const String _argPayeeId = 'payee_id';
 /// Argument: the alias pattern is a regular expression.
 const String _argIsRegex = 'is_regex';
 
+/// Argument: an event id.
+const String _argEventId = 'id';
+
+/// Argument: an event name.
+const String _argName = 'name';
+
+/// Argument: an event's first day.
+const String _argBegin = 'begin';
+
+/// Argument: an event's last day.
+const String _argEnd = 'end';
+
+/// Argument: the people of an event.
+const String _argPeople = 'people';
+
+/// Argument: an event's memo.
+const String _argMemo = 'memo';
+
+/// Shows a field's old value before its new one in a confirmation line.
+const String _changeArrow = ' → ';
+
 /// Most transactions one change may touch.
 const int _maxTransactionsPerChange = 500;
 
@@ -59,6 +82,9 @@ const int _maxDetailLines = 12;
 
 /// Most similar names suggested when a category name is not found.
 const int _maxSuggestions = 10;
+
+/// One event field an event tool sets: its label, its text before and after, and how to set it.
+typedef _EventFieldChange = ({String labelKey, String before, String after, void Function(Event event) apply});
 
 /// What the tools tell the model when the user declines.
 const String _declinedNote = 'The user declined this change. Do not retry it unless asked.';
@@ -126,7 +152,39 @@ List<AiTool> aiWriteTools(AiConfirmChange confirm) => <AiTool>[
     required: <String>[_argPattern, _argPayeeId],
     run: (Map<String, dynamic> args) => _createAlias(args, confirm),
   ),
+  AiTool(
+    name: 'add_event',
+    description:
+        'Proposes adding a life event (a home, a job, a trip...). Leave out the end date for an ongoing event. '
+        'The user confirms; the change stays pending until saved.',
+    parameters: _eventParameters,
+    required: <String>[_argName, _argBegin],
+    run: (Map<String, dynamic> args) => _addEvent(args, confirm),
+  ),
+  AiTool(
+    name: 'update_event',
+    description:
+        'Proposes changing the fields given of one event (see list_events); the others stay as they are. '
+        'The user confirms; the change stays pending until saved.',
+    parameters: <String, Map<String, Object>>{
+      _argEventId: aiIntParam('Id of the event to change.'),
+      ..._eventParameters,
+    },
+    required: <String>[_argEventId],
+    run: (Map<String, dynamic> args) => _updateEvent(args, confirm),
+  ),
 ];
+
+/// Arguments of the event tools that set an event's fields.
+final Map<String, Map<String, Object>> _eventParameters = <String, Map<String, Object>>{
+  _argName: aiStringParam('Event name, e.g. "Home:USA:Kirkland".'),
+  _argCategory: aiStringParam('Full category name, e.g. "House"; must already exist (see list_categories).'),
+  _argCategoryId: aiIntParam('Category id; used instead of the name when given.'),
+  _argBegin: aiStringParam('First day, YYYY-MM-DD.'),
+  _argEnd: aiStringParam('Last day, YYYY-MM-DD.'),
+  _argPeople: aiStringParam('People involved.'),
+  _argMemo: aiStringParam('Free note.'),
+};
 
 /// Returns what the tools tell the model after [applied] (or not) a change touching [count] rows.
 Map<String, Object> _outcome(bool applied, int count) => applied
@@ -197,6 +255,126 @@ Future<Map<String, Object>> _createAlias(Map<String, dynamic> args, AiConfirmCha
   Data().updateAll();
   return _outcome(true, count);
 }
+
+/// Proposes, then adds, the event [args] describes.
+Future<Map<String, Object>> _addEvent(Map<String, dynamic> args, AiConfirmChange confirm) async {
+  if (args.stringArg(_argName).isEmpty || args.dateArg(_argBegin) == null) {
+    throw ArgumentError('Give the event $_argName and its $_argBegin date (YYYY-MM-DD).');
+  }
+  final List<_EventFieldChange> changes = _eventChanges(args, null);
+  final bool applied = await confirm(
+    summary: AppL10n.tr(
+      AppTranslationKeys.aiChangeAddEvent,
+      params: <String, String>{'name': args.stringArg(_argName)},
+    ),
+    details: changes.map(_eventChangeLine).toList(),
+  );
+  if (!applied) {
+    return _outcome(false, 0);
+  }
+  // A new event starts with today as its end; leave it ongoing unless an end is given.
+  final Event event = Data().events.addNewEvent()..fieldDateEnd.value = null;
+  for (final _EventFieldChange change in changes) {
+    change.apply(event);
+  }
+  Data().updateAll();
+  return <String, Object>{..._outcome(true, 1), 'event': aiEventRow(event)};
+}
+
+/// Proposes, then makes, the event change [args] describes.
+Future<Map<String, Object>> _updateEvent(Map<String, dynamic> args, AiConfirmChange confirm) async {
+  final Event event = aiItemById(args.intArg(_argEventId), Data().events, 'list_events');
+  final List<_EventFieldChange> changes = _eventChanges(args, event);
+  if (changes.isEmpty) {
+    throw ArgumentError('Give at least one field to change.');
+  }
+  final bool applied = await confirm(
+    summary: AppL10n.tr(AppTranslationKeys.aiChangeUpdateEvent, params: <String, String>{'name': event.eventName}),
+    details: changes.map(_eventChangeLine).toList(),
+  );
+  if (!applied) {
+    return _outcome(false, 0);
+  }
+  event.stashValueBeforeEditing();
+  for (final _EventFieldChange change in changes) {
+    change.apply(event);
+  }
+  Data().notifyMutationChanged(mutation: MutationType.changed, moneyObject: event, recalculateBalances: false);
+  Data().updateAll();
+  return <String, Object>{..._outcome(true, 1), 'event': aiEventRow(event)};
+}
+
+/// Returns the changes [args] makes to [event] (null for a new one): only the fields it gives that differ.
+/// Throws when a date is not a date, a category is unknown, or the event would end before it begins.
+List<_EventFieldChange> _eventChanges(Map<String, dynamic> args, Event? event) {
+  final List<_EventFieldChange> changes = <_EventFieldChange>[];
+
+  /// Adds the change of the field labelled [labelKey] from [before] to [after], made by [apply], when they differ.
+  void add(String labelKey, String before, String after, void Function(Event event) apply) {
+    if (before != after) {
+      changes.add((labelKey: labelKey, before: before, after: after, apply: apply));
+    }
+  }
+
+  /// Returns the date argument [key], null when not given; throws when given but not a date.
+  DateTime? dateOf(String key) {
+    if (args.stringArg(key).isEmpty) {
+      return null;
+    }
+    return args.dateArg(key) ?? (throw ArgumentError('$key must be a date like 2024-03-31.'));
+  }
+
+  final String name = args.stringArg(_argName);
+  if (name.isNotEmpty) {
+    add(AppTranslationKeys.fieldName, event?.fieldName.value ?? '', name, (Event e) => e.fieldName.value = name);
+  }
+  if (args.containsKey(_argCategory) || args.containsKey(_argCategoryId)) {
+    final Category category = _categoryFromArgs(args);
+    add(
+      AppTranslationKeys.fieldCategory,
+      event?.categoryName ?? '',
+      category.name,
+      (Event e) => e.fieldCategoryId.value = category.uniqueId,
+    );
+  }
+  final DateTime? begin = dateOf(_argBegin);
+  final DateTime? end = dateOf(_argEnd);
+  final DateTime? newBegin = begin ?? event?.fieldDateBegin.value;
+  final DateTime? newEnd = end ?? event?.fieldDateEnd.value;
+  if (newBegin != null && newEnd != null && newEnd.isBefore(newBegin)) {
+    throw ArgumentError('The end date ${dateToString(newEnd)} is before the begin date ${dateToString(newBegin)}.');
+  }
+  if (begin != null) {
+    add(AppTranslationKeys.fieldBegins, _dateText(event?.fieldDateBegin.value), dateToString(begin), (Event e) {
+      e.fieldDateBegin.value = begin;
+    });
+  }
+  if (end != null) {
+    add(AppTranslationKeys.fieldEnds, _dateText(event?.fieldDateEnd.value), dateToString(end), (Event e) {
+      e.fieldDateEnd.value = end;
+    });
+  }
+  if (args.containsKey(_argPeople)) {
+    final String people = args.stringArg(_argPeople);
+    add(AppTranslationKeys.fieldPeople, event?.fieldPeople.value ?? '', people, (Event e) {
+      e.fieldPeople.value = people;
+    });
+  }
+  if (args.containsKey(_argMemo)) {
+    final String memo = args.stringArg(_argMemo);
+    add(AppTranslationKeys.fieldMemo, event?.fieldMemo.value ?? '', memo, (Event e) => e.fieldMemo.value = memo);
+  }
+  return changes;
+}
+
+/// Returns the confirmation-dialog line of [change]: its label, then its old value (when any) and new value.
+String _eventChangeLine(_EventFieldChange change) {
+  final String label = AppL10n.tr(change.labelKey);
+  return change.before.isEmpty ? '$label: ${change.after}' : '$label: ${change.before}$_changeArrow${change.after}';
+}
+
+/// Returns [date] as YYYY-MM-DD, or an empty string when there is none.
+String _dateText(DateTime? date) => date == null ? '' : dateToString(date);
 
 /// Proposes, then makes, the transfer link [args] describes.
 Future<Map<String, Object>> _linkTransfer(Map<String, dynamic> args, AiConfirmChange confirm) async {

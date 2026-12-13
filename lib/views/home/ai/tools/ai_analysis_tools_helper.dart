@@ -14,7 +14,9 @@ import 'package:money/shared/domain/statement_gap_kind_model.dart';
 import 'package:money/shared/domain/statement_gap_model.dart';
 import 'package:money/shared/domain/statement_gaps_helper.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/views/home/ai/tools/ai_bookkeeping_errors_tool_helper.dart';
 import 'package:money/views/home/ai/tools/ai_data_tools_helper.dart';
+import 'package:money/views/home/ai/tools/ai_event_gaps_tool_helper.dart';
 import 'package:money/views/home/ai/tools/ai_found_transactions_model.dart';
 import 'package:money/views/home/ai/tools/ai_related_transactions_tool_helper.dart';
 import 'package:money/views/home/ai/tools/ai_tool_args_helper.dart';
@@ -52,7 +54,8 @@ const int _defaultBudgetYears = 3;
 const int _maxBudgetCategories = 30;
 
 /// Returns the read-only tools that run the app's own analyses: transfer matching, similar payees,
-/// budget, rental profit and loss, related transactions (remembered in [found]) and reconciled balances.
+/// budget, rental profit and loss, related transactions and bookkeeping errors (remembered in [found]), reconciled
+/// balances, statement gaps and event gaps.
 List<AiTool> aiAnalysisTools([AiFoundTransactions? found]) => <AiTool>[
   AiTool(
     name: 'find_transfer_matches',
@@ -113,6 +116,8 @@ List<AiTool> aiAnalysisTools([AiFoundTransactions? found]) => <AiTool>[
     },
     run: (Map<String, dynamic> args) async => _findStatementGaps(args),
   ),
+  aiEventGapsTool(),
+  aiBookkeepingErrorsTool(found),
 ];
 
 /// Returns [budgets] as rows, largest monthly amount first, capped at [_maxBudgetCategories].

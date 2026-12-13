@@ -5,6 +5,7 @@ import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/event_entity.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
@@ -139,6 +140,14 @@ List<AiTool> aiDataTools([AiFoundTransactions? found]) => <AiTool>[
     parameters: <String, Map<String, Object>>{_argSearch: aiStringParam('Part of the payee name to find.')},
     run: (Map<String, dynamic> args) async => _listPayees(args),
   ),
+  AiTool(
+    name: 'list_events',
+    description:
+        'Lists life events (a home, a job, a trip...) with id, name, category, begin and end dates, people '
+        'and memo, latest first. An event with no end date is ongoing.',
+    parameters: <String, Map<String, Object>>{_argSearch: aiStringParam('Part of the event name to find.')},
+    run: (Map<String, dynamic> args) async => _listEvents(args),
+  ),
 ];
 
 /// Returns [value] rounded to cents.
@@ -167,6 +176,17 @@ Map<String, Object> aiPayeeRow(Payee payee) => <String, Object>{
   'name': payee.fieldName.value,
   'transactions': payee.fieldCount.value,
   'total': aiRoundToCents(payee.fieldSum.value.asDouble()),
+};
+
+/// Returns [event] as a row for a tool result, leaving out empty values.
+Map<String, Object> aiEventRow(Event event) => <String, Object>{
+  'id': event.uniqueId,
+  'name': event.fieldName.value,
+  if (event.fieldCategoryId.value != -1) 'category': event.categoryName,
+  if (event.fieldDateBegin.value != null) 'begin': dateToString(event.fieldDateBegin.value),
+  if (event.fieldDateEnd.value != null) 'end': dateToString(event.fieldDateEnd.value),
+  if (event.fieldPeople.value.isNotEmpty) 'people': event.fieldPeople.value,
+  if (event.fieldMemo.value.isNotEmpty) 'memo': event.fieldMemo.value,
 };
 
 /// Returns [rows] capped at [limit] with the total, telling the model when rows were left out.
@@ -273,6 +293,16 @@ Map<String, Object> _listCategories(Map<String, dynamic> args) {
   );
 }
 
+/// Returns the events asked for by [args], latest begin date first.
+Map<String, Object> _listEvents(Map<String, dynamic> args) {
+  final String search = args.stringArg(_argSearch).toLowerCase();
+  final List<Event> events =
+      Data().events.iterableList().where((Event e) => e.fieldName.value.toLowerCase().contains(search)).toList()..sort(
+        (Event a, Event b) => (b.fieldDateBegin.value ?? DateTime(0)).compareTo(a.fieldDateBegin.value ?? DateTime(0)),
+      );
+  return aiLimitedRows(events.map(aiEventRow).toList(), _maxNamedItems);
+}
+
 /// Returns the payees asked for by [args], most used first.
 Map<String, Object> _listPayees(Map<String, dynamic> args) {
   final String search = args.stringArg(_argSearch).toLowerCase();
@@ -283,7 +313,9 @@ Map<String, Object> _listPayees(Map<String, dynamic> args) {
 }
 
 /// Returns the transactions matching [args], sorted and capped as asked, and remembers them all in [found].
-Map<String, Object> _searchTransactions(Map<String, dynamic> args, AiFoundTransactions? found) {
+Map<String, Object> _searchTransactions(Map<String, dynamic> givenArgs, AiFoundTransactions? found) {
+  final Map<String, dynamic>? corrected = _accountForPayee(givenArgs);
+  final Map<String, dynamic> args = corrected ?? givenArgs;
   final List<Transaction> matches = AiTransactionQuery.fromArgs(args).run();
   final String sort = args.stringArg(_argSort);
   matches.sort((Transaction a, Transaction b) {
@@ -295,11 +327,16 @@ Map<String, Object> _searchTransactions(Map<String, dynamic> args, AiFoundTransa
   });
   final int limit = (args.intArg(_argLimit) ?? _defaultRowLimit).clamp(1, _maxRowLimit);
   found?.remember(matches.map((Transaction t) => t.uniqueId));
-  return aiLimitedRows(matches.map(aiTransactionRow).toList(), limit);
+  return <String, Object>{
+    ..._accountForPayeeNote(corrected),
+    ...aiLimitedRows(matches.map(aiTransactionRow).toList(), limit),
+  };
 }
 
 /// Returns the totals of the transactions matching [args], grouped as asked; split lines count separately.
-Map<String, Object> _summarizeTransactions(Map<String, dynamic> args) {
+Map<String, Object> _summarizeTransactions(Map<String, dynamic> givenArgs) {
+  final Map<String, dynamic>? corrected = _accountForPayee(givenArgs);
+  final Map<String, dynamic> args = corrected ?? givenArgs;
   final AiTransactionQuery query = AiTransactionQuery.fromArgs(args);
   final String groupBy = args.stringArg(_argGroupBy);
   final Map<String, _SummaryGroup> groups = <String, _SummaryGroup>{};
@@ -326,8 +363,38 @@ Map<String, Object> _summarizeTransactions(Map<String, dynamic> args) {
         .map((MapEntry<String, _SummaryGroup> entry) => <String, Object>{'key': entry.key, ...entry.value.toRow()})
         .toList(),
     if (sorted.length > _maxGroups) 'note': 'Only the $_maxGroups largest of ${sorted.length} groups are listed.',
+    ..._accountForPayeeNote(corrected),
   };
 }
+
+/// Returns [args] with an account named as the payee, without account_ids, turned into account_ids: models often
+/// name the account they mean as the payee, which would find only the transfers to it from other accounts. Returns
+/// null when [args] needs no change.
+Map<String, dynamic>? _accountForPayee(Map<String, dynamic> args) {
+  final String payee = args.stringArg(aiArgPayee).toLowerCase();
+  if (payee.isEmpty || args.intListArg(aiArgAccountIds).isNotEmpty) {
+    return null;
+  }
+  for (final Account account in Data().accounts.iterableList()) {
+    if (account.fieldName.value.toLowerCase() == payee) {
+      return <String, dynamic>{
+        ...args,
+        aiArgPayee: '',
+        aiArgAccountIds: <int>[account.uniqueId],
+      };
+    }
+  }
+  return null;
+}
+
+/// Returns the note telling the model that [corrected] arguments, from [_accountForPayee], were used.
+Map<String, Object> _accountForPayeeNote(Map<String, dynamic>? corrected) => corrected == null
+    ? <String, Object>{}
+    : <String, Object>{
+        'account_note':
+            'The payee named an account: these are the transactions in account id '
+            '${corrected.intListArg(aiArgAccountIds).first}.',
+      };
 
 /// The running count, total and date span of one group of [_summarizeTransactions].
 class _SummaryGroup {

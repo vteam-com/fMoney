@@ -5,6 +5,7 @@ import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/alias_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/event_entity.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/views/home/ai/tools/ai_tool_model.dart';
@@ -169,6 +170,105 @@ void main() {
         throwsArgumentError,
       );
       expect(summaries, isEmpty);
+    });
+  });
+
+  group('events', () {
+    late Category house;
+
+    /// Returns an event named [name] from [begin] to [end], unchanged as if loaded from the file.
+    Event loadedEvent(String name, DateTime begin, DateTime end) {
+      final Event event = Data().events.addNewEvent()
+        ..fieldName.value = name
+        ..fieldDateBegin.value = begin
+        ..fieldDateEnd.value = end
+        ..mutation = MutationType.none;
+      return event;
+    }
+
+    setUp(() => house = createTestCategory('House'));
+
+    test('add_event adds nothing when the user declines', () async {
+      final Map<String, dynamic> result = await runAiTool(tools(apply: false), 'add_event', <String, dynamic>{
+        'name': 'Home:USA:Kirkland',
+        'begin': '2022-05-02',
+      });
+
+      expect(result['applied'], isFalse);
+      expect(Data().events.iterableList(), isEmpty);
+      expect(summaries.single, contains('Home:USA:Kirkland'));
+    });
+
+    test('add_event adds the event as a pending insert, left unsaved, when the user agrees', () async {
+      DataAccess.trackMutations.reset();
+
+      final Map<String, dynamic> result = await runAiTool(tools(apply: true), 'add_event', <String, dynamic>{
+        'name': 'Home:USA:Kirkland',
+        'category': 'house',
+        'begin': '2022-05-02',
+        'end': '2023-03-31',
+      });
+
+      final Event event = Data().events.iterableList().single;
+      expect(result['applied'], isTrue);
+      expect(result['note'], contains('nothing is saved'));
+      expect((result['event'] as Map<String, dynamic>)['id'], event.uniqueId);
+      expect(event.fieldName.value, 'Home:USA:Kirkland');
+      expect(event.fieldCategoryId.value, house.uniqueId);
+      expect(event.fieldDateBegin.value, DateTime(2022, 5, 2));
+      expect(event.fieldDateEnd.value, DateTime(2023, 3, 31));
+      expect(event.mutation, MutationType.inserted);
+      expect(DataAccess.trackMutations.isMutated(), isTrue);
+    });
+
+    test('add_event without an end leaves the event ongoing', () async {
+      await runAiTool(tools(apply: true), 'add_event', <String, dynamic>{'name': 'Job', 'begin': '2024-01-08'});
+
+      expect(Data().events.iterableList().single.fieldDateEnd.value, isNull);
+    });
+
+    test('update_event changes only the fields given, as a pending edit, and shows old and new values', () async {
+      final Event madrid = loadedEvent('Home:Spain:Madrid', DateTime(2019, 9), DateTime(2022, 6, 30));
+
+      final Map<String, dynamic> result = await runAiTool(tools(apply: true), 'update_event', <String, dynamic>{
+        'id': madrid.uniqueId,
+        'end': '2022-05-01',
+      });
+
+      expect(result['applied'], isTrue);
+      expect(madrid.fieldDateEnd.value, DateTime(2022, 5, 1));
+      expect(madrid.fieldDateBegin.value, DateTime(2019, 9));
+      expect(madrid.fieldName.value, 'Home:Spain:Madrid');
+      expect(madrid.mutation, MutationType.changed);
+      expect(summaries.single, contains('Home:Spain:Madrid'));
+    });
+
+    test('update_event leaves the event unchanged when the user declines', () async {
+      final Event madrid = loadedEvent('Home:Spain:Madrid', DateTime(2019, 9), DateTime(2022, 6, 30));
+
+      await runAiTool(tools(apply: false), 'update_event', <String, dynamic>{
+        'id': madrid.uniqueId,
+        'end': '2022-05-01',
+      });
+
+      expect(madrid.fieldDateEnd.value, DateTime(2022, 6, 30));
+      expect(madrid.mutation, MutationType.none);
+    });
+
+    test('rejects, without asking, a bad date, an end before the begin, an unknown id or nothing to change', () async {
+      final Event madrid = loadedEvent('Home:Spain:Madrid', DateTime(2019, 9), DateTime(2022, 6, 30));
+
+      for (final (String tool, Map<String, dynamic> args) in <(String, Map<String, dynamic>)>[
+        ('add_event', <String, dynamic>{'name': 'Trip', 'begin': 'next week'}),
+        ('add_event', <String, dynamic>{'name': 'Trip'}),
+        ('update_event', <String, dynamic>{'id': madrid.uniqueId, 'end': '2018-01-01'}),
+        ('update_event', <String, dynamic>{'id': 999, 'end': '2022-05-01'}),
+        ('update_event', <String, dynamic>{'id': madrid.uniqueId}),
+      ]) {
+        await expectLater(runAiTool(tools(apply: true), tool, args), throwsArgumentError, reason: '$tool $args');
+      }
+      expect(summaries, isEmpty);
+      expect(madrid.mutation, MutationType.none);
     });
   });
 }

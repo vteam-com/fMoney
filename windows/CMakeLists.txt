@@ -114,3 +114,19 @@ install(DIRECTORY "${PROJECT_BUILD_DIR}/${FLUTTER_ASSET_DIR_NAME}"
 install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   CONFIGURATIONS Profile;Release
   COMPONENT Runtime)
+
+# The bridge Claude Desktop launches to reach the running app, built from mcp_bridge/ next to the
+# executable, where Settings > Claude Desktop access finds it. FLUTTER_ROOT, where dart is, comes from
+# the configuration Flutter generates for this build.
+include("${CMAKE_CURRENT_SOURCE_DIR}/flutter/ephemeral/generated_config.cmake")
+install(CODE "
+  file(MAKE_DIRECTORY \"${CMAKE_INSTALL_PREFIX}\")
+  execute_process(
+    COMMAND \"${FLUTTER_ROOT}/bin/dart.bat\" compile exe bin/mcp_bridge_cli.dart
+      -o \"${CMAKE_INSTALL_PREFIX}/fmoney-mcp.exe\"
+    WORKING_DIRECTORY \"${CMAKE_CURRENT_SOURCE_DIR}/../mcp_bridge\"
+    RESULT_VARIABLE bridge_result)
+  if(NOT bridge_result EQUAL 0)
+    message(FATAL_ERROR \"Building the Claude Desktop bridge failed\")
+  endif()
+  " COMPONENT Runtime)

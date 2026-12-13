@@ -212,6 +212,12 @@ abstract class AppLocalizations {
   /// **'AI Assistant'**
   String get aiAssistant;
 
+  /// No description provided for @aiChangeAddEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the event \"{name}\":'**
+  String aiChangeAddEvent(String name);
+
   /// No description provided for @aiChangeCreateAlias.
   ///
   /// In en, this message translates to:
@@ -235,6 +241,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set the category to \"{category}\" on these transactions ({count}):'**
   String aiChangeSetCategory(String category, String count);
+
+  /// No description provided for @aiChangeUpdateEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the event \"{name}\":'**
+  String aiChangeUpdateEvent(String name);
 
   /// No description provided for @aiConfirmChangePendingNote.
   ///
@@ -529,6 +541,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All'**
   String get allLabel;
+
+  /// No description provided for @allowClaudeDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Claude Desktop to use fMoney'**
+  String get allowClaudeDesktop;
+
+  /// No description provided for @allowClaudeDesktopDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'While fMoney is open, Claude Desktop can look up your accounts, transactions and events, and propose changes you confirm in fMoney. What it reads is sent to Anthropic through your Claude account.'**
+  String get allowClaudeDesktopDetails;
 
   /// REVIEWED
   ///
@@ -1094,6 +1118,24 @@ abstract class AppLocalizations {
   /// **'Choose Columns'**
   String get chooseColumns;
 
+  /// No description provided for @claudeDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude Desktop access'**
+  String get claudeDesktop;
+
+  /// No description provided for @claudeDesktopConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected. Restart Claude Desktop if it is open.'**
+  String get claudeDesktopConnected;
+
+  /// No description provided for @claudeDesktopSetupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update Claude Desktop\'s settings file; it was left unchanged.'**
+  String get claudeDesktopSetupFailed;
+
   /// No description provided for @clearConversation.
   ///
   /// In en, this message translates to:
@@ -1159,6 +1201,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm'**
   String get confirm;
+
+  /// No description provided for @connectClaudeDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get connectClaudeDesktop;
+
+  /// No description provided for @connectClaudeDesktopDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds fMoney to Claude Desktop and turns on access. Restart Claude Desktop afterward.'**
+  String get connectClaudeDesktopDetails;
 
   /// No description provided for @content.
   ///
@@ -4057,6 +4111,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings...'**
   String get settingsMenuItem;
+
+  /// No description provided for @setUpClaudeDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up Claude Desktop'**
+  String get setUpClaudeDesktop;
 
   /// No description provided for @shares.
   ///

@@ -208,6 +208,7 @@
 				33CC10EB2044A3C60003C045 /* Resources */,
 				33CC110E2044A8840003C045 /* Bundle Framework */,
 				3399D490228B24CF009A79C7 /* ShellScript */,
+				4F1D2A3B2C5E6F7081920A1B /* Build Claude Desktop Bridge */,
 			);
 			buildRules = (
 			);
@@ -298,6 +299,25 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		4F1D2A3B2C5E6F7081920A1B /* Build Claude Desktop Bridge */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Claude Desktop Bridge";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# The bridge Claude Desktop launches to reach the running app (mcp_bridge/), next to the app's executable where Settings > Claude Desktop access finds it. It is signed before Xcode signs the app around it, with bridge.entitlements: a Dart executable needs them to run under the hardened runtime.\nset -e\nbridge=\"$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH/fmoney-mcp\"\ncd \"$SRCROOT/../mcp_bridge\"\n\"$FLUTTER_ROOT/bin/dart\" compile exe bin/mcp_bridge_cli.dart -o \"$bridge\"\ncodesign --force --options runtime --entitlements bridge.entitlements --sign \"${EXPANDED_CODE_SIGN_IDENTITY:--}\" \"$bridge\"\n";
+		};
 		3399D490228B24CF009A79C7 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;

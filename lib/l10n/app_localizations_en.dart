@@ -72,6 +72,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiAssistant => 'AI Assistant';
 
   @override
+  String aiChangeAddEvent(String name) {
+    return 'Add the event \"$name\":';
+  }
+
+  @override
   String aiChangeCreateAlias(String pattern, String payee, String count) {
     return 'Create the name rule \"$pattern\" for the payee \"$payee\". Transactions it renames ($count):';
   }
@@ -87,6 +92,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String aiChangeSetCategory(String category, String count) {
     return 'Set the category to \"$category\" on these transactions ($count):';
+  }
+
+  @override
+  String aiChangeUpdateEvent(String name) {
+    return 'Change the event \"$name\":';
   }
 
   @override
@@ -275,6 +285,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allLabel => 'All';
+
+  @override
+  String get allowClaudeDesktop => 'Allow Claude Desktop to use fMoney';
+
+  @override
+  String get allowClaudeDesktopDetails =>
+      'While fMoney is open, Claude Desktop can look up your accounts, transactions and events, and propose changes you confirm in fMoney. What it reads is sent to Anthropic through your Claude account.';
 
   @override
   String get allTime => 'All time';
@@ -594,6 +611,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseColumns => 'Choose Columns';
 
   @override
+  String get claudeDesktop => 'Claude Desktop access';
+
+  @override
+  String get claudeDesktopConnected => 'Connected. Restart Claude Desktop if it is open.';
+
+  @override
+  String get claudeDesktopSetupFailed => 'Could not update Claude Desktop\'s settings file; it was left unchanged.';
+
+  @override
   String get clearConversation => 'Clear conversation';
 
   @override
@@ -629,6 +655,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirm => 'Confirm';
+
+  @override
+  String get connectClaudeDesktop => 'Connect';
+
+  @override
+  String get connectClaudeDesktopDetails =>
+      'Adds fMoney to Claude Desktop and turns on access. Restart Claude Desktop afterward.';
 
   @override
   String get content => 'Content:';
@@ -2180,6 +2213,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMenuItem => 'Settings...';
+
+  @override
+  String get setUpClaudeDesktop => 'Set up Claude Desktop';
 
   @override
   String get shares => 'Shares';

@@ -418,7 +418,7 @@
 </g>
 <g>
   <path d="M 355.0 670.0 H 301.0 Q 295.0 670.0 295.0 676.0 V 2722.0 Q 295.0 2728.0 301.0 2728.0 H 535.0" class="edgeVertical"/>
-  <title>file_picker -> android_file_picker v2.4.0</title>
+  <title>file_picker -> android_file_picker v2.4.1</title>
 </g>
 <g>
   <path d="M 355.0 2166.0 H 298.0 Q 292.0 2166.0 292.0 2172.0 V 4258.0 Q 292.0 4264.0 298.0 4264.0 H 535.0" class="edgeVertical"/>
@@ -530,7 +530,7 @@
 </g>
 <g>
   <path d="M 355.0 670.0 H 217.0 Q 211.0 670.0 211.0 676.0 V 4002.0 Q 211.0 4008.0 217.0 4008.0 H 535.0" class="edgeVertical"/>
-  <title>file_picker -> file_picker_web v4.3.0</title>
+  <title>file_picker -> file_picker_web v4.4.0</title>
 </g>
 <g>
   <path d="M 355.0 1374.0 H 214.0 Q 208.0 1374.0 208.0 1380.0 V 4706.0 Q 208.0 4712.0 214.0 4712.0 H 535.0" class="edgeVertical"/>
@@ -1460,7 +1460,7 @@
 <g class="packageMetadataPill"><title>Flutter &gt;=3.38.0</title><rect x="636.2" y="2741.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="675.0" y="2746" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.38.0</text></g>
 <g class="platformBadge platformBadge--android"><title>Android</title><rect x="668.5" y="2725.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#16a34a" stroke="#15803d" stroke-width="0.6"/><text x="675.0" y="2732.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">A</text></g>
 <text x="543.0" y="2720.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">android_file_picker</text>
-<text x="807.0" y="2720.0" class="packageLabelDerivedVersion" text-anchor="end">^2.4.0</text>
+<text x="807.0" y="2720.0" class="packageLabelDerivedVersion" text-anchor="end">^2.4.1</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 541.0,2728.0 L 529.0,2721.0 Q 526.0,2721.0 526.0,2724.0 L 526.0,2732.0 Q 526.0,2735.0 529.0,2735.0 Z" fill="#3b82f6"/>
@@ -1672,7 +1672,7 @@
 <g class="packageMetadataPill"><title>Flutter &gt;=3.38.0</title><rect x="636.2" y="4021.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="675.0" y="4026" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.38.0</text></g>
 <g class="platformBadge platformBadge--web"><title>Browser</title><rect x="668.5" y="4005.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#0891b2" stroke="#0e7490" stroke-width="0.6"/><text x="675.0" y="4012.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">B</text></g>
 <text x="543.0" y="4000.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">file_picker_web</text>
-<text x="807.0" y="4000.0" class="packageLabelDerivedVersion" text-anchor="end">^4.3.0</text>
+<text x="807.0" y="4000.0" class="packageLabelDerivedVersion" text-anchor="end">^4.4.0</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 541.0,4008.0 L 529.0,4001.0 Q 526.0,4001.0 526.0,4004.0 L 526.0,4012.0 Q 526.0,4015.0 529.0,4015.0 Z" fill="#3b82f6"/>

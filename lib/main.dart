@@ -13,6 +13,7 @@ import 'package:money/l10n/app_localizations.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
+import 'package:money/views/home/ai/mcp_server_service.dart';
 import 'package:money/views/imports/shared/transactions_text_import_view.dart';
 import 'package:money/views/screens/about_screen.dart';
 import 'package:money/views/screens/home_screen.dart';
@@ -51,6 +52,7 @@ class MyApp extends StatelessWidget {
       _services.preferenceController,
     );
     _services.preferenceController.start();
+    McpServerService.instance.follow(_services.preferenceController);
   }
   final Map<Type, Action<Intent>> _actions = <Type, Action<Intent>>{
     RebalanceIntent: CallbackAction<RebalanceIntent>(

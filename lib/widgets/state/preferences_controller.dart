@@ -14,6 +14,9 @@ const String _settingKeyNetWorthEventThreshold = 'keyNetWorthEventThreshold';
 const String _settingKeyTrendIncludeAssetAccounts = 'keyTrendIncludeAssetAccounts';
 const String _settingKeyChartViewAs = 'keyChartViewAs';
 
+/// Preference key of [PreferenceController.allowClaudeDesktop].
+const String _settingKeyAllowClaudeDesktop = 'keyAllowClaudeDesktop';
+
 /// Controller for managing application preferences and settings.
 /// Handles:
 /// - MRU (Most Recently Used) files
@@ -56,6 +59,9 @@ class PreferenceController extends ChangeNotifier {
   ///---------------------------------
   /// Include Rental feature
   bool _includeRentalManagement = false;
+
+  /// Whether Claude Desktop may use fMoney's tools; off until the user turns it on.
+  bool _allowClaudeDesktop = false;
 
   ///---------------------------------
   /// SidePanel
@@ -231,6 +237,16 @@ class PreferenceController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Returns whether Claude Desktop may use fMoney's tools while fMoney is open.
+  bool get allowClaudeDesktop => _allowClaudeDesktop;
+
+  /// Sets whether Claude Desktop may use fMoney's tools while fMoney is open.
+  set allowClaudeDesktop(bool value) {
+    _allowClaudeDesktop = value;
+    setBool(_settingKeyAllowClaudeDesktop, value);
+    notifyListeners();
+  }
+
   /// Initializes preferences and loads stored values.
   Future<void> init() async {
     _preferences = await SharedPreferences.getInstance();
@@ -290,6 +306,7 @@ class PreferenceController extends ChangeNotifier {
       false,
     );
     _includeRentalManagement = getBool(settingKeyRentalsSupport, false);
+    _allowClaudeDesktop = getBool(_settingKeyAllowClaudeDesktop, false);
     _apiKeyForStocks = getString(settingKeyStockApiKey, '');
     _localeCode = getString(settingKeyLocale, SharedStrings.localeCodeEnglish);
     _textScale = getDouble(settingKeyTextScale, _textScale);

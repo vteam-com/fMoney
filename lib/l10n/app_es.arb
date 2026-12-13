@@ -19,10 +19,12 @@
   "addTransactionBetweenTwoAccounts": "Una transferencia de una de tus cuentas a otra.",
   "addTransactionsMenuItem": "Agregar transacciones...",
   "aiAssistant": "Asistente de IA",
+  "aiChangeAddEvent": "Agregar el evento \"{name}\":",
   "aiChangeCreateAlias": "Crear la regla de nombre \"{pattern}\" para el beneficiario \"{payee}\". Transacciones que renombra ({count}):",
   "aiChangeLinkTransfer": "Vincular estas dos transacciones como una sola transferencia:",
   "aiChangeMergePayees": "Fusionar estos beneficiarios en \"{payee}\" ({count} transacciones se mueven):",
   "aiChangeSetCategory": "Poner la categoría \"{category}\" en estas transacciones ({count}):",
+  "aiChangeUpdateEvent": "Cambiar el evento \"{name}\":",
   "aiConfirmChangePendingNote": "Nada se guarda: el cambio queda pendiente hasta que guarde, y todavía puede descartarlo.",
   "aiConfirmChangeTitle": "¿Aplicar el cambio de la IA?",
   "aiDropPdfFileOnly": "Suelta un archivo PDF.",
@@ -206,6 +208,8 @@
     }
   },
   "allLabel": "Todo",
+  "allowClaudeDesktop": "Permitir que Claude Desktop use fMoney",
+  "allowClaudeDesktopDetails": "Mientras fMoney esté abierto, Claude Desktop puede consultar sus cuentas, transacciones y eventos, y proponer cambios que usted confirma en fMoney. Lo que lee se envía a Anthropic a través de su cuenta de Claude.",
   "allTime": "Todo el tiempo",
   "@allTime": {
     "description": "REVIEWED"
@@ -342,6 +346,9 @@
   "checkForUpdatesMenuItem": "Buscar actualizaciones...",
   "checkingOllamaStatus": "Verificando estado de Ollama...",
   "chooseColumns": "Elegir columnas",
+  "claudeDesktop": "Acceso de Claude Desktop",
+  "claudeDesktopConnected": "Conectado. Reinicie Claude Desktop si está abierto.",
+  "claudeDesktopSetupFailed": "No se pudo actualizar el archivo de configuración de Claude Desktop; no se modificó.",
   "clearConversation": "Borrar conversación",
   "clearConversationQuestion": "¿Borrar toda la conversación? Esta acción no se puede deshacer.",
   "clearedBalance": "Saldo compensado",
@@ -367,6 +374,8 @@
     }
   },
   "confirm": "Confirmar",
+  "connectClaudeDesktop": "Conectar",
+  "connectClaudeDesktopDetails": "Agrega fMoney a Claude Desktop y activa el acceso. Luego reinicie Claude Desktop.",
   "content": "Contenido:",
   "contentGoesHere": "El contenido va aquí",
   "continueLabel": "Continuar",
@@ -1243,6 +1252,7 @@
   "setApiKey": "Establecer clave API",
   "settings": "Configuración",
   "settingsMenuItem": "Configuración...",
+  "setUpClaudeDesktop": "Configurar Claude Desktop",
   "shares": "Acciones",
   "shortcutAddTransactions": "Ctrl+T",
   "@shortcutAddTransactions": {

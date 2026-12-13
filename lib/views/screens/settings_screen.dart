@@ -2,17 +2,24 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/shared/presentation/widgets/zoom_widget.dart';
+import 'package:money/views/home/ai/claude_desktop_setup_service.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/pure/my_switch_widget.dart';
 import 'package:money/widgets/pure/section_card_widget.dart';
+import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
+
+/// Row width below which the Connect button shows only its icon, with its caption as tooltip.
+const double _captionedButtonMinWidth = 480;
 
 const List<_LocaleOption> _localeOptions = <_LocaleOption>[
   _LocaleOption(code: 'en', labelKey: AppTranslationKeys.languageEnglish),
@@ -38,9 +45,12 @@ class _LocaleOption {
 
 /// Displays the settings route content: every user preference, grouped in sections.
 class SettingsPage extends StatelessWidget {
-  /// Creates a settings page.
-  const SettingsPage({super.key});
+  /// Creates a settings page; [claudeDesktopSetup] connects Claude Desktop (by default to the bridge shipped
+  /// with this app).
+  const SettingsPage({super.key, this.claudeDesktopSetup});
 
+  /// Connects Claude Desktop to fMoney; null for the bridge shipped with this app.
+  final ClaudeDesktopSetupService? claudeDesktopSetup;
   @override
   Widget build(BuildContext context) {
     final AppServices services = AppScope.of(context);
@@ -63,6 +73,10 @@ class SettingsPage extends StatelessWidget {
               _buildAppearanceSection(themeController),
               gapHuge(),
               _buildGeneralSection(preferenceController),
+              if (isPlatformDesktop()) ...<Widget>[
+                gapHuge(),
+                _buildClaudeDesktopSection(preferenceController, claudeDesktopSetup ?? ClaudeDesktopSetupService()),
+              ],
             ],
           ),
         );
@@ -96,6 +110,51 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  /// Builds the Claude Desktop section: whether Claude Desktop may use fMoney's tools, what that shares, and,
+  /// when this build ships the bridge, the row that adds fMoney to Claude Desktop with [setup].
+  Widget _buildClaudeDesktopSection(PreferenceController preferenceController, ClaudeDesktopSetupService setup) {
+    return SectionCard(
+      title: AppL10n.tr(AppTranslationKeys.claudeDesktop),
+      separated: true,
+      children: <Widget>[
+        _buildSwitchRow(
+          icon: CupertinoIcons.sparkles,
+          title: AppL10n.tr(AppTranslationKeys.allowClaudeDesktop),
+          subtitle: Text(AppL10n.tr(AppTranslationKeys.allowClaudeDesktopDetails)),
+          value: preferenceController.allowClaudeDesktop,
+          onChanged: (bool value) => preferenceController.allowClaudeDesktop = value,
+        ),
+        if (setup.hasBridge) _buildConnectClaudeDesktopRow(preferenceController, setup),
+      ],
+    );
+  }
+
+  /// Builds the row that adds fMoney to Claude Desktop with [setup], or says it is connected; its Connect
+  /// button shows only its icon where the row is narrow.
+  Widget _buildConnectClaudeDesktopRow(PreferenceController preferenceController, ClaudeDesktopSetupService setup) {
+    final bool connected = setup.isConnected;
+    final String caption = AppL10n.tr(AppTranslationKeys.connectClaudeDesktop);
+    void connect() => _connectClaudeDesktop(preferenceController, setup);
+    return LayoutBuilder(
+      builder: (BuildContext _, BoxConstraints constraints) {
+        return _buildRow(
+          icon: CupertinoIcons.link,
+          title: AppL10n.tr(AppTranslationKeys.setUpClaudeDesktop),
+          subtitle: Text(
+            AppL10n.tr(
+              connected ? AppTranslationKeys.claudeDesktopConnected : AppTranslationKeys.connectClaudeDesktopDetails,
+            ),
+          ),
+          trailing: connected
+              ? null
+              : constraints.maxWidth < _captionedButtonMinWidth
+              ? MyIconButton(icon: CupertinoIcons.link, tooltip: caption, onPressed: connect)
+              : MyButton(text: caption, onPressed: connect),
+        );
+      },
     );
   }
 
@@ -144,16 +203,19 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  /// Builds a setting row whose control is a switch; tapping anywhere on the row flips it.
+  /// Builds a setting row whose control is a switch, with an optional [subtitle] below the [title];
+  /// tapping anywhere on the row flips it.
   Widget _buildSwitchRow({
     required IconData icon,
     required String title,
     required bool value,
     required ValueChanged<bool> onChanged,
+    Widget? subtitle,
   }) {
     return _buildRow(
       icon: icon,
       title: title,
+      subtitle: subtitle,
       trailing: MySwitch(value: value, onChanged: onChanged),
       onTap: () => onChanged(!value),
     );
@@ -181,6 +243,18 @@ class SettingsPage extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  /// Adds fMoney to Claude Desktop with [setup] and turns on its access, which redraws the page as connected;
+  /// says so when Claude Desktop's settings file cannot be updated.
+  void _connectClaudeDesktop(PreferenceController preferenceController, ClaudeDesktopSetupService setup) {
+    try {
+      setup.connect();
+    } on Exception {
+      SnackBarService.displayError(message: AppL10n.tr(AppTranslationKeys.claudeDesktopSetupFailed));
+      return;
+    }
+    preferenceController.allowClaudeDesktop = true;
   }
 
   /// Returns a locale code that exists in [_localeOptions].

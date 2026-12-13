@@ -1,0 +1,8 @@
+# The bridge Claude Desktop launches to reach the running fMoney app. A package of its own, with no
+# dependencies, so `dart compile exe` builds it in seconds, without the app's native build hooks.
+name: fmoney_mcp_bridge
+description: Lets Claude Desktop use the running fMoney app over MCP.
+publish_to: none
+
+environment:
+  sdk: ">=3.14.0"

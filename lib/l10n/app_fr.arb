@@ -19,10 +19,12 @@
   "addTransactionBetweenTwoAccounts": "Un virement d'un de vos comptes vers un autre.",
   "addTransactionsMenuItem": "Ajouter des transactions...",
   "aiAssistant": "Assistant IA",
+  "aiChangeAddEvent": "Ajouter l'événement « {name} » :",
   "aiChangeCreateAlias": "Créer la règle de nom « {pattern} » pour le bénéficiaire « {payee} ». Transactions renommées ({count}) :",
   "aiChangeLinkTransfer": "Lier ces deux transactions en un seul transfert :",
   "aiChangeMergePayees": "Fusionner ces bénéficiaires dans « {payee} » ({count} transactions déplacées) :",
   "aiChangeSetCategory": "Mettre la catégorie « {category} » sur ces transactions ({count}) :",
+  "aiChangeUpdateEvent": "Modifier l'événement « {name} » :",
   "aiConfirmChangePendingNote": "Rien n'est enregistré : le changement reste en attente jusqu'à ce que vous enregistriez, et vous pouvez encore l'annuler.",
   "aiConfirmChangeTitle": "Appliquer le changement de l'IA ?",
   "aiDropPdfFileOnly": "Veuillez déposer un fichier PDF.",
@@ -206,6 +208,8 @@
     }
   },
   "allLabel": "Tous",
+  "allowClaudeDesktop": "Autoriser Claude Desktop à utiliser fMoney",
+  "allowClaudeDesktopDetails": "Tant que fMoney est ouvert, Claude Desktop peut consulter vos comptes, transactions et événements, et proposer des modifications que vous confirmez dans fMoney. Ce qu'il lit est envoyé à Anthropic par votre compte Claude.",
   "allTime": "Depuis toujours",
   "@allTime": {
     "description": "REVIEWED"
@@ -342,6 +346,9 @@
   "checkForUpdatesMenuItem": "Rechercher des mises à jour...",
   "checkingOllamaStatus": "Vérification du statut Ollama...",
   "chooseColumns": "Choisir les colonnes",
+  "claudeDesktop": "Accès de Claude Desktop",
+  "claudeDesktopConnected": "Connecté. Redémarrez Claude Desktop s'il est ouvert.",
+  "claudeDesktopSetupFailed": "Impossible de mettre à jour le fichier de réglages de Claude Desktop ; il n'a pas été modifié.",
   "clearConversation": "Effacer la conversation",
   "clearConversationQuestion": "Effacer toute la conversation ? Cette action est irréversible.",
   "clearedBalance": "Solde pointé",
@@ -367,6 +374,8 @@
     }
   },
   "confirm": "Confirmer",
+  "connectClaudeDesktop": "Connecter",
+  "connectClaudeDesktopDetails": "Ajoute fMoney à Claude Desktop et active l'accès. Redémarrez ensuite Claude Desktop.",
   "content": "Contenu :",
   "contentGoesHere": "Le contenu apparaît ici",
   "continueLabel": "Continuer",
@@ -1267,6 +1276,7 @@
   "setApiKey": "Définir la clé API",
   "settings": "Paramètres",
   "settingsMenuItem": "Paramètres...",
+  "setUpClaudeDesktop": "Configurer Claude Desktop",
   "shares": "Actions",
   "shortcutAddTransactions": "Ctrl+T",
   "@shortcutAddTransactions": {

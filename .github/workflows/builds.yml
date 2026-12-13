@@ -176,11 +176,13 @@ jobs:
       - name: Build macOS App
         run: flutter build macos
 
-      # Signs with the Developer ID certificate, inside out (each framework before the app
-      # holding it), with the hardened runtime and secure timestamp notarization requires. The
-      # app takes Release.entitlements again: the build's own signature added get-task-allow,
-      # which notarization refuses. The secrets are listed in the README's "Signing the macOS
-      # build".
+      # Signs with the Developer ID certificate, inside out (each framework and the Claude
+      # Desktop bridge the build put in Contents/MacOS, before the app holding them), with the
+      # hardened runtime and secure timestamp notarization requires. The bridge takes
+      # mcp_bridge/bridge.entitlements, which a Dart executable needs to run under the hardened
+      # runtime. The app takes Release.entitlements again: the build's own signature added
+      # get-task-allow, which notarization refuses. The secrets are listed in the README's
+      # "Signing the macOS build".
       - name: Sign macOS App
         shell: bash
         env:
@@ -218,6 +220,8 @@ jobs:
           while IFS= read -r -d '' code; do
             codesign --force --timestamp --options runtime --sign "$identity" "$code"
           done
+          codesign --force --timestamp --options runtime --sign "$identity" \
+            --entitlements mcp_bridge/bridge.entitlements "$MACOS_APP/Contents/MacOS/fmoney-mcp"
           codesign --force --timestamp --options runtime --sign "$identity" \
             --entitlements macos/Runner/Release.entitlements "$MACOS_APP"
           codesign --verify --strict --deep --verbose=2 "$MACOS_APP"

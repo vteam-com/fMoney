@@ -128,6 +128,11 @@ bool isPlatformMobile() {
   //  return defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android;
 }
 
+/// Returns true if running on a desktop platform (macOS, Windows or Linux), not in a browser.
+bool isPlatformDesktop() {
+  return !kIsWeb && (Platform.isMacOS || Platform.isWindows || Platform.isLinux);
+}
+
 /// Round up to next divisor level
 int roundToNextNaturalFit(int number, int divisor) {
   if (number % divisor == _zeroInt) {

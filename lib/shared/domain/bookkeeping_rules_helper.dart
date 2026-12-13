@@ -379,7 +379,11 @@ String? _payeeKeyOf(Transaction t) {
 }
 
 /// Returns the amount from which a single transaction counts as large; 0 when there is nothing to compare with.
-double _largeAmountThreshold(List<Transaction> live) {
+double _largeAmountThreshold(List<Transaction> live) => typicalMonthlyAmount(live) * largeAmountInMonthsOfIncome;
+
+/// Returns the median monthly income of [live], or the median monthly expenses when there is no income; 0 when
+/// there is neither.
+double typicalMonthlyAmount(List<Transaction> live) {
   final Map<int, double> incomeByMonth = <int, double>{};
   final Map<int, double> expenseByMonth = <int, double>{};
   for (final Transaction t in live) {
@@ -396,8 +400,7 @@ double _largeAmountThreshold(List<Transaction> live) {
       expenseByMonth[month] = (expenseByMonth[month] ?? _zero) - amount;
     }
   }
-  final double typicalMonth = _median(incomeByMonth.values) ?? _median(expenseByMonth.values) ?? _zero;
-  return typicalMonth * largeAmountInMonthsOfIncome;
+  return _median(incomeByMonth.values) ?? _median(expenseByMonth.values) ?? _zero;
 }
 
 /// Returns an asset or loan account whose name contains [branch], or that [branch] contains; null when none.

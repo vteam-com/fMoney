@@ -47,6 +47,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.addTransactionsMenuItem;
     case AppTranslationKeys.aiAssistant:
       return l10n.aiAssistant;
+    case AppTranslationKeys.aiChangeAddEvent:
+      return l10n.aiChangeAddEvent(p['name'] ?? '');
     case AppTranslationKeys.aiChangeCreateAlias:
       return l10n.aiChangeCreateAlias(p['pattern'] ?? '', p['payee'] ?? '', p['count'] ?? '');
     case AppTranslationKeys.aiChangeLinkTransfer:
@@ -55,6 +57,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.aiChangeMergePayees(p['payee'] ?? '', p['count'] ?? '');
     case AppTranslationKeys.aiChangeSetCategory:
       return l10n.aiChangeSetCategory(p['category'] ?? '', p['count'] ?? '');
+    case AppTranslationKeys.aiChangeUpdateEvent:
+      return l10n.aiChangeUpdateEvent(p['name'] ?? '');
     case AppTranslationKeys.aiConfirmChangePendingNote:
       return l10n.aiConfirmChangePendingNote;
     case AppTranslationKeys.aiConfirmChangeTitle:
@@ -153,6 +157,10 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.aliasPatternZeroOrMore(p['item'] ?? '');
     case AppTranslationKeys.allLabel:
       return l10n.allLabel;
+    case AppTranslationKeys.allowClaudeDesktop:
+      return l10n.allowClaudeDesktop;
+    case AppTranslationKeys.allowClaudeDesktopDetails:
+      return l10n.allowClaudeDesktopDetails;
     case AppTranslationKeys.allTime:
       return l10n.allTime;
     case AppTranslationKeys.allYourMajorLifeEventsDescription:
@@ -341,6 +349,12 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.checkingOllamaStatus;
     case AppTranslationKeys.chooseColumns:
       return l10n.chooseColumns;
+    case AppTranslationKeys.claudeDesktop:
+      return l10n.claudeDesktop;
+    case AppTranslationKeys.claudeDesktopConnected:
+      return l10n.claudeDesktopConnected;
+    case AppTranslationKeys.claudeDesktopSetupFailed:
+      return l10n.claudeDesktopSetupFailed;
     case AppTranslationKeys.clearConversation:
       return l10n.clearConversation;
     case AppTranslationKeys.clearConversationQuestion:
@@ -363,6 +377,10 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.columnIndex(p['index'] ?? '');
     case AppTranslationKeys.confirm:
       return l10n.confirm;
+    case AppTranslationKeys.connectClaudeDesktop:
+      return l10n.connectClaudeDesktop;
+    case AppTranslationKeys.connectClaudeDesktopDetails:
+      return l10n.connectClaudeDesktopDetails;
     case AppTranslationKeys.content:
       return l10n.content;
     case AppTranslationKeys.contentGoesHere:
@@ -589,24 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.fieldDates;
     case AppTranslationKeys.fieldDenominator:
       return l10n.fieldDenominator;
-    case AppTranslationKeys.fieldDescription:
-      return l10n.fieldDescription;
-    case AppTranslationKeys.fieldDividend:
-      return l10n.fieldDividend;
-    case AppTranslationKeys.fieldDuration:
-      return l10n.fieldDuration;
-    case AppTranslationKeys.fieldEnds:
-      return l10n.fieldEnds;
-    case AppTranslationKeys.fieldEstimatedValue:
-      return l10n.fieldEstimatedValue;
-    case AppTranslationKeys.fieldExpenseInterest:
-      return l10n.fieldExpenseInterest;
-    case AppTranslationKeys.fieldExpenseMaintenance:
-      return l10n.fieldExpenseMaintenance;
-    case AppTranslationKeys.fieldExpenseManagement:
-      return l10n.fieldExpenseManagement;
-    case AppTranslationKeys.fieldExpenseRepair:
-      return l10n.fieldExpenseRepair;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

@@ -19,6 +19,14 @@
   "addTransactionBetweenTwoAccounts": "A transfer from one of your accounts to another.",
   "addTransactionsMenuItem": "Add transactions...",
   "aiAssistant": "AI Assistant",
+  "aiChangeAddEvent": "Add the event \"{name}\":",
+  "@aiChangeAddEvent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "aiChangeCreateAlias": "Create the name rule \"{pattern}\" for the payee \"{payee}\". Transactions it renames ({count}):",
   "@aiChangeCreateAlias": {
     "placeholders": {
@@ -52,6 +60,14 @@
         "type": "String"
       },
       "count": {
+        "type": "String"
+      }
+    }
+  },
+  "aiChangeUpdateEvent": "Change the event \"{name}\":",
+  "@aiChangeUpdateEvent": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }
@@ -253,6 +269,8 @@
     }
   },
   "allLabel": "All",
+  "allowClaudeDesktop": "Allow Claude Desktop to use fMoney",
+  "allowClaudeDesktopDetails": "While fMoney is open, Claude Desktop can look up your accounts, transactions and events, and propose changes you confirm in fMoney. What it reads is sent to Anthropic through your Claude account.",
   "allTime": "All time",
   "@allTime": {
     "description": "REVIEWED"
@@ -570,6 +588,9 @@
   "checkForUpdatesMenuItem": "Check for updates...",
   "checkingOllamaStatus": "Checking Ollama status...",
   "chooseColumns": "Choose Columns",
+  "claudeDesktop": "Claude Desktop access",
+  "claudeDesktopConnected": "Connected. Restart Claude Desktop if it is open.",
+  "claudeDesktopSetupFailed": "Could not update Claude Desktop's settings file; it was left unchanged.",
   "clearConversation": "Clear conversation",
   "clearConversationQuestion": "Clear the whole conversation? This cannot be undone.",
   "clearedBalance": "Cleared balance",
@@ -595,6 +616,8 @@
     }
   },
   "confirm": "Confirm",
+  "connectClaudeDesktop": "Connect",
+  "connectClaudeDesktopDetails": "Adds fMoney to Claude Desktop and turns on access. Restart Claude Desktop afterward.",
   "content": "Content:",
   "contentGoesHere": "Content goes here",
   "continueLabel": "Continue",
@@ -1990,6 +2013,7 @@
   "setApiKey": "Set API Key",
   "settings": "Settings",
   "settingsMenuItem": "Settings...",
+  "setUpClaudeDesktop": "Set up Claude Desktop",
   "shares": "Shares",
   "shortcutAddTransactions": "Ctrl+T",
   "@shortcutAddTransactions": {

@@ -26,10 +26,12 @@ abstract class AppTranslationKeys {
   static const String addTransactionBetweenTwoAccounts = 'addTransactionBetweenTwoAccounts';
   static const String addTransactionsMenuItem = 'addTransactionsMenuItem';
   static const String aiAssistant = 'aiAssistant';
+  static const String aiChangeAddEvent = 'aiChangeAddEvent';
   static const String aiChangeCreateAlias = 'aiChangeCreateAlias';
   static const String aiChangeLinkTransfer = 'aiChangeLinkTransfer';
   static const String aiChangeMergePayees = 'aiChangeMergePayees';
   static const String aiChangeSetCategory = 'aiChangeSetCategory';
+  static const String aiChangeUpdateEvent = 'aiChangeUpdateEvent';
   static const String aiConfirmChangePendingNote = 'aiConfirmChangePendingNote';
   static const String aiConfirmChangeTitle = 'aiConfirmChangeTitle';
   static const String aiDropPdfFileOnly = 'aiDropPdfFileOnly';
@@ -80,6 +82,8 @@ abstract class AppTranslationKeys {
   static const String aliasPatternWordCharacter = 'aliasPatternWordCharacter';
   static const String aliasPatternZeroOrMore = 'aliasPatternZeroOrMore';
   static const String allLabel = 'allLabel';
+  static const String allowClaudeDesktop = 'allowClaudeDesktop';
+  static const String allowClaudeDesktopDetails = 'allowClaudeDesktopDetails';
   static const String allTime = 'allTime';
   static const String allYourMajorLifeEventsDescription = 'allYourMajorLifeEventsDescription';
   static const String amount = 'amount';
@@ -174,6 +178,9 @@ abstract class AppTranslationKeys {
   static const String checkForUpdatesMenuItem = 'checkForUpdatesMenuItem';
   static const String checkingOllamaStatus = 'checkingOllamaStatus';
   static const String chooseColumns = 'chooseColumns';
+  static const String claudeDesktop = 'claudeDesktop';
+  static const String claudeDesktopConnected = 'claudeDesktopConnected';
+  static const String claudeDesktopSetupFailed = 'claudeDesktopSetupFailed';
   static const String clearConversation = 'clearConversation';
   static const String clearConversationQuestion = 'clearConversationQuestion';
   static const String clearedBalance = 'clearedBalance';
@@ -185,6 +192,8 @@ abstract class AppTranslationKeys {
   static const String columnFilterName = 'columnFilterName';
   static const String columnIndex = 'columnIndex';
   static const String confirm = 'confirm';
+  static const String connectClaudeDesktop = 'connectClaudeDesktop';
+  static const String connectClaudeDesktopDetails = 'connectClaudeDesktopDetails';
   static const String content = 'content';
   static const String contentGoesHere = 'contentGoesHere';
   static const String continueLabel = 'continueLabel';
@@ -670,6 +679,7 @@ abstract class AppTranslationKeys {
   static const String setApiKey = 'setApiKey';
   static const String settings = 'settings';
   static const String settingsMenuItem = 'settingsMenuItem';
+  static const String setUpClaudeDesktop = 'setUpClaudeDesktop';
   static const String shares = 'shares';
   static const String shortcutAddTransactions = 'shortcutAddTransactions';
   static const String shortcutNewFile = 'shortcutNewFile';

@@ -13,7 +13,7 @@ const int _maxModelTurns = 8;
 const int aiToolChatContextTokens = 32768;
 
 /// Longest tool result passed to the model, in characters (about 5K tokens).
-const int _maxToolResultChars = 16000;
+const int aiMaxToolResultChars = 16000;
 
 /// Key of the model's message in a chat reply.
 const String _keyMessage = 'message';
@@ -166,7 +166,7 @@ class AiToolChatService {
                 ? jsonDecode(rawArgs) as Map<String, dynamic>
                 : <String, dynamic>{});
       final String result = jsonEncode(await tool.run(args));
-      return result.length <= _maxToolResultChars
+      return result.length <= aiMaxToolResultChars
           ? result
           : jsonEncode(<String, String>{'error': 'The result is too large; narrow the filters or lower the limit.'});
     } on ArgumentError catch (e) {
