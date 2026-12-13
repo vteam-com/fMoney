@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -227,12 +228,59 @@ void main() {
       await tester.pumpWidget(buildWidget());
 
       await tester.enterText(find.byType(TextField), testText);
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
 
       expect(onSendPromptCalled, true);
       expect(sentPromptText, testText);
     });
+
+    testWidgets('does not call onSendPrompt when shift+enter is pressed in text field', (WidgetTester tester) async {
+      await tester.pumpWidget(buildWidget());
+
+      await tester.enterText(find.byType(TextField), 'First line');
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pump();
+
+      expect(onSendPromptCalled, false);
+    });
+
+    testWidgets('text field accepts multiple lines', (WidgetTester tester) async {
+      await tester.pumpWidget(buildWidget());
+
+      final TextField field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.maxLines, greaterThan(1));
+      expect(field.textInputAction, TextInputAction.newline);
+    });
+
+    testWidgets('does not call onSendPrompt when enter is pressed with blank text', (WidgetTester tester) async {
+      await tester.pumpWidget(buildWidget());
+
+      await tester.enterText(find.byType(TextField), '   ');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+
+      expect(onSendPromptCalled, false);
+    });
+
+    for (final double width in <double>[1200, 360]) {
+      testWidgets('multi-line prompt does not overflow at width $width', (WidgetTester tester) async {
+        tester.view.physicalSize = Size(width, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(buildWidget());
+
+        await tester.enterText(
+          find.byType(TextField),
+          List<String>.filled(10, 'A long line of prompt text').join('\n'),
+        );
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('calls onCancel when cancel button is tapped', (WidgetTester tester) async {
       await tester.pumpWidget(buildWidget(processing: true));

@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
@@ -8,6 +9,9 @@ import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 
 const int _outlineAlpha = 100;
+
+/// Most lines the prompt field grows to before it scrolls.
+const int _maxPromptLines = 6;
 
 /// A stateful widget for chat input area.
 class ChatInputArea extends StatefulWidget {
@@ -192,21 +196,29 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                 ),
               ),
               Expanded(
-                child: TextField(
-                  controller: widget.inputController,
-                  decoration: InputDecoration(
-                    hintText: SharedStrings.aiAssistantHint,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(SizeForRadius.large),
+                child: Focus(
+                  canRequestFocus: false,
+                  skipTraversal: true,
+                  onKeyEvent: _onPromptKey,
+                  child: TextField(
+                    controller: widget.inputController,
+                    minLines: 1,
+                    maxLines: _maxPromptLines,
+                    keyboardType: TextInputType.multiline,
+                    textInputAction: TextInputAction.newline,
+                    decoration: InputDecoration(
+                      hintText: SharedStrings.aiAssistantHint,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(SizeForRadius.large),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: SizeForPadding.large,
+                        vertical: SizeForPadding.large,
+                      ),
+                      filled: true,
+                      fillColor: getColorTheme(context).surface,
                     ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: SizeForPadding.large,
-                      vertical: SizeForPadding.large,
-                    ),
-                    filled: true,
-                    fillColor: getColorTheme(context).surface,
                   ),
-                  onSubmitted: widget.onSendPrompt,
                 ),
               ),
 
@@ -219,12 +231,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                 )
               else
                 MyIconButton(
-                  onPressed: () {
-                    final String text = widget.inputController.text;
-                    if (text.isNotEmpty) {
-                      widget.onSendPrompt(text);
-                    }
-                  },
+                  onPressed: _sendInput,
                   tooltip: AppL10n.tr(AppTranslationKeys.send),
                   icon: CupertinoIcons.paperplane,
                   color: getColorTheme(context).primary,
@@ -234,5 +241,32 @@ class _ChatInputAreaState extends State<ChatInputArea> {
         ],
       ),
     );
+  }
+
+  /// Sends on plain Enter (or keypad Enter); Shift+Enter falls through so the field inserts a new line.
+  ///
+  /// Enter that confirms an IME composition is left to the field.
+  KeyEventResult _onPromptKey(FocusNode _, KeyEvent event) {
+    final bool isEnter =
+        event.logicalKey == LogicalKeyboardKey.enter || event.logicalKey == LogicalKeyboardKey.numpadEnter;
+    if (event is KeyUpEvent || !isEnter || HardwareKeyboard.instance.isShiftPressed) {
+      return KeyEventResult.ignored;
+    }
+    if (widget.inputController.value.composing.isValid) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyDownEvent) {
+      _sendInput();
+    }
+    // Holding Enter repeats; swallow those too so they do not become new lines.
+    return KeyEventResult.handled;
+  }
+
+  /// Sends the typed prompt unless it is blank.
+  void _sendInput() {
+    final String text = widget.inputController.text;
+    if (text.trim().isNotEmpty) {
+      widget.onSendPrompt(text);
+    }
   }
 }

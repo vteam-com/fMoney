@@ -14,6 +14,7 @@ import 'package:money/shared/domain/statement_gap_kind_model.dart';
 import 'package:money/shared/domain/statement_gap_model.dart';
 import 'package:money/shared/domain/statement_gaps_helper.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/views/home/ai/tools/ai_asset_review_tool_helper.dart';
 import 'package:money/views/home/ai/tools/ai_bookkeeping_errors_tool_helper.dart';
 import 'package:money/views/home/ai/tools/ai_data_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_event_gaps_tool_helper.dart';
@@ -118,6 +119,7 @@ List<AiTool> aiAnalysisTools([AiFoundTransactions? found]) => <AiTool>[
   ),
   aiEventGapsTool(),
   aiBookkeepingErrorsTool(found),
+  aiAssetReviewTool(found),
 ];
 
 /// Returns [budgets] as rows, largest monthly amount first, capped at [_maxBudgetCategories].
