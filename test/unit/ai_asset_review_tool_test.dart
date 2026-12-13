@@ -91,6 +91,8 @@ void main() {
       expect(table, contains('| Profit | 4800.0 | 0.0 | in_no_source |'));
       expect(result['balance'], 0);
       expect(result['value_changes'], -8000);
+      // A day below zero between the sale and its gain entry is not a problem.
+      expect(kindsOf(result), isNot(contains('below_zero')));
     });
 
     test('proposes linking the sale to its deposit', () async {
@@ -113,7 +115,8 @@ void main() {
     test('asks for a gain category once the asset is sold', () async {
       final Map<String, dynamic> problem = problemsOf(await review(car), 'gain_without_category').single;
 
-      expect((problem['transactions'] as List<dynamic>).map((dynamic t) => t['id']), contains(profit.uniqueId));
+      // Only what was added after the sale is the gain, not the repairs before it.
+      expect((problem['transactions'] as List<dynamic>).map((dynamic t) => t['id']), <int>[profit.uniqueId]);
       expect((problem['gain_categories'] as List<dynamic>).single['id'], gains.uniqueId);
     });
   });
@@ -137,7 +140,8 @@ void main() {
 
     final Map<String, dynamic> result = await review(sixplex);
 
-    expect(kindsOf(result), <String>['below_zero', 'no_destination']);
+    expect(kindsOf(result), containsAll(<String>['below_zero', 'no_destination']));
+    expect(kindsOf(result), isNot(contains('counted_twice')));
     expect(problemsOf(result, 'below_zero').single['problem'], contains('ends at -30000.0'));
     expect(
       (problemsOf(result, 'no_destination').single['transactions'] as List<dynamic>).map((dynamic t) => t['payee']),
@@ -147,9 +151,10 @@ void main() {
 
   test('an asset kept at market value has no problem', () async {
     final Account condo = openAccount('RealEstate:Kirkland:Condo', AccountType.asset);
-    transfer(bank, condo, 252505.05, DateTime(2010, 11, 2));
-    createAiTestTransaction(condo, payee: 'Market Value', amount: 400000, date: DateTime(2011));
-    createAiTestTransaction(condo, payee: 'Market Value', amount: -50000, date: DateTime(2012));
+    final DateTime now = DateTime.now();
+    transfer(bank, condo, 252505.05, DateTime(now.year - 2));
+    createAiTestTransaction(condo, payee: 'Market Value', amount: 400000, date: DateTime(now.year - 1));
+    createAiTestTransaction(condo, payee: 'Market Value', amount: -50000, date: DateTime(now.year, now.month));
 
     final Map<String, dynamic> result = await review(condo);
 
@@ -157,18 +162,75 @@ void main() {
     expect(result['value_changes'], 350000);
   });
 
-  test('without an account, lists every asset account with the kinds of its problems', () async {
-    final Account condo = openAccount('Condo', AccountType.asset);
-    transfer(bank, condo, 1000, DateTime(2020));
-    final Account boat = openAccount('Boat', AccountType.asset)..isOpen = false;
-    createAiTestTransaction(boat, payee: 'Market Value', amount: 500, date: DateTime(2020));
+  test('an interest credit is not matched to an unrelated bill that shares a word of the name', () async {
+    final Account insurance = openAccount('CaissePop:Life Insurance', AccountType.asset);
+    final DateTime now = DateTime.now();
+    createAiTestTransaction(
+      bank,
+      payee: 'Promutuel',
+      amount: -431.54,
+      date: DateTime(now.year, now.month),
+      category: createTestCategory('House:Canada:Sixplex:Insurance'),
+    );
+    createAiTestTransaction(insurance, payee: 'Caisse Pop', amount: 506.12, date: DateTime(now.year, now.month, 10));
+
+    expect(kindsOf(await review(insurance)), isEmpty);
+  });
+
+  test('without an account, lists asset accounts to close or account for first', () async {
+    final DateTime now = DateTime.now();
+    final Account held = openAccount('Condo', AccountType.asset);
+    transfer(bank, held, 1000, DateTime(now.year, now.month));
+    final Account forgotten = openAccount('Quebec Condo', AccountType.asset);
+    transfer(bank, forgotten, 235007.5, DateTime(2014, 3, 6));
+    final Account sold = openAccount('Boat', AccountType.asset);
+    transfer(bank, sold, 500, DateTime(2020));
+    transfer(sold, bank, 500, DateTime(2021));
+    final Account closed = openAccount('Passat', AccountType.asset);
+    transfer(bank, closed, 23000, DateTime(2000));
+    closed.isOpen = false;
 
     final List<dynamic> accounts = (await review())['asset_accounts'] as List<dynamic>;
 
-    expect(accounts.map((dynamic a) => a['name']), <String>['Condo', 'Boat']);
-    expect(accounts.map((dynamic a) => a['problems']), <List<String>>[
-      <String>[],
-      <String>['closed_not_zero'],
-    ]);
+    expect(accounts.map((dynamic a) => a['name']), <String>['Quebec Condo', 'Boat', 'Condo', 'Passat']);
+    expect(
+      accounts.map((dynamic a) => (a['problems'] as List<dynamic>).map((dynamic p) => p['kind']).toList()),
+      <List<String>>[
+        <String>['inactive'],
+        <String>['zero_but_open'],
+        <String>[],
+        <String>['closed_not_zero'],
+      ],
+    );
+    expect(accounts.first['last_date'], '2014-03-06');
+    // Each problem comes with its sentence and fix, so the model needs no guess.
+    expect(accounts.first['problems'].single['problem'], contains('Nothing recorded since 2014-03-06'));
+    expect(accounts.first['problems'].single['fix'], contains('close the account'));
+  });
+
+  test('a closed car still worth something after depreciation: its sale was never recorded', () async {
+    final Account car = openAccount('Vehicle:FordFusion', AccountType.asset);
+    transfer(bank, car, 36000, DateTime(2013, 1, 23));
+    final Category depreciation = createTestCategory('Transport:Vehicules:Depreciation');
+    createAiTestTransaction(
+      car,
+      payee: 'Depreciation',
+      amount: -6000,
+      date: DateTime(2013, 1, 24),
+      category: depreciation,
+    );
+    createAiTestTransaction(
+      car,
+      payee: 'Depreciation',
+      amount: -10000,
+      date: DateTime(2016, 1, 24),
+      category: depreciation,
+    );
+    car.isOpen = false;
+
+    final Map<String, dynamic> result = await review(car);
+
+    expect(kindsOf(result), <String>['closed_not_zero']);
+    expect(problemsOf(result, 'closed_not_zero').single['fix'], contains('value change of -20000.0'));
   });
 }

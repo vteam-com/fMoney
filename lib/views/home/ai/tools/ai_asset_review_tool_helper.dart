@@ -1,5 +1,7 @@
 // ignore: fcheck_hardcoded_strings
 // Tool names, descriptions and results are written for the AI model, in English; the user never sees them.
+import 'dart:convert';
+
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
@@ -12,6 +14,7 @@ import 'package:money/shared/domain/transfer_linkage_service.dart';
 import 'package:money/views/home/ai/tools/ai_data_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_found_transactions_model.dart';
 import 'package:money/views/home/ai/tools/ai_tool_args_helper.dart';
+import 'package:money/views/home/ai/tools/ai_tool_chat_service.dart';
 import 'package:money/views/home/ai/tools/ai_tool_model.dart';
 import 'package:money/views/home/ai/tools/ai_transaction_query_model.dart';
 
@@ -35,6 +38,24 @@ const double _paymentTolerance = 0.15;
 
 /// Share of the account's largest line from which money out with no destination is worth asking about.
 const double _significantShare = 0.1;
+
+/// Most days an asset may stay below zero before it is a problem, as between a sale and its gain entry.
+const int _maxDipDays = 30;
+
+/// Id meaning "no category".
+const int _unsetId = -1;
+
+/// Problem kinds from the most to the least urgent, to list the accounts needing action first.
+const List<String> _kindsByUrgency = <String>[
+  'inactive',
+  'zero_but_open',
+  'below_zero',
+  'closed_not_zero',
+  'no_destination',
+  'not_linked',
+  'counted_twice',
+  'gain_without_category',
+];
 
 /// Years without any line after which an asset that still shows a value is worth asking about.
 const int _inactiveYears = 3;
@@ -76,9 +97,11 @@ AiTool aiAssetReviewTool([AiFoundTransactions? found]) => AiTool(
   name: 'review_asset_account',
   description:
       'Reviews asset accounts (a house, a car, a collectible, anything owned), kept at cost or at market value. '
-      'Without account_id: every asset account with its balance and the kinds of problems found. With account_id: '
-      'a table of every line with its running balance and kind, the totals, and each problem with its fix: an '
-      'asset below zero, a closed asset not at zero, a line whose other side is in another account but not linked '
+      'Without account_id: every asset account with its balance, last date and the kinds of problems found, those '
+      'needing action first: use it for which assets to close or account for. With account_id: a table of every '
+      'line with its running balance and kind, the totals, and each problem with its fix: an asset below zero, a '
+      'closed asset not at zero, an open asset back at zero (to close), an asset with nothing recorded for years '
+      'that still shows a value (sold or ended?), a line whose other side is in another account but not linked '
       '(a sale recorded as spending), money out with no account receiving it, a cost also paid as spending '
       'elsewhere (counted twice), and gains of a sold asset with no gain category.',
   parameters: <String, Map<String, Object>>{
@@ -95,21 +118,24 @@ Map<String, Object> _reviewAssets(Map<String, dynamic> args, AiFoundTransactions
         .iterableList()
         .where((Account a) => !a.isDeleted && a.fieldType.value == AccountType.asset)
         .toList();
-    return <String, Object>{
-      'asset_accounts': assets.map((Account a) {
-        final _AssetReview review = _AssetReview(a, all);
-        return <String, Object>{
-          'id': a.uniqueId,
-          'name': a.fieldName.value,
-          'closed': a.isClosed(),
-          'balance': aiRoundToCents(review.end),
-          'lines': review.lines.length,
-          'problems': review.problems.map((Map<String, Object> p) => p['kind']!).toSet().toList(),
-        };
-      }).toList(),
-      'next': 'Call review_asset_account with the account_id of each account that has problems.',
+    final List<_AssetReview> reviews = assets.map((Account a) => _AssetReview(a, all)).toList()
+      ..sort((_AssetReview a, _AssetReview b) {
+        final int byOpen = (a.account.isClosed() ? 1 : 0).compareTo(b.account.isClosed() ? 1 : 0);
+        return byOpen != 0 ? byOpen : a.urgency.compareTo(b.urgency);
+      });
+    // Problem sentences of the last accounts give way to their kinds when the result would not fit.
+    int detailed = reviews.length;
+    Map<String, Object> result() => <String, Object>{
+      'asset_accounts': <Map<String, Object>>[
+        for (int i = 0; i < reviews.length; i++) reviews[i].summary(withDetails: i < detailed),
+      ],
+      'next': 'Call review_asset_account with an account_id for the lines and every detail of one account.',
       'accounting_rules': _rules,
     };
+    while (detailed > 0 && jsonEncode(result()).length > aiMaxToolResultChars) {
+      detailed--;
+    }
+    return result();
   }
   final Account account = aiItemById(args.intArg(_argAccountId), Data().accounts, 'list_accounts');
   final _AssetReview review = _AssetReview(account, all);
@@ -155,6 +181,31 @@ class _AssetReview {
   /// True when the asset was sold: closed, or back at zero after money went out.
   bool get isSold => lines.any((Transaction t) => _amountOf(t) < 0) && (account.isClosed() || end.abs() < _minAmount);
 
+  /// Rank of the most urgent problem kind found, by [_kindsByUrgency]; past them all when there is none.
+  int get urgency => problems
+      .map((Map<String, Object> p) => _kindsByUrgency.indexOf(p['kind']! as String))
+      .fold(_kindsByUrgency.length, (int best, int rank) => rank < best ? rank : best);
+
+  /// Returns the account as a row of the overview: each problem with its sentence and fix when [withDetails], else
+  /// only its kind.
+  Map<String, Object> summary({required bool withDetails}) => <String, Object>{
+    'id': account.uniqueId,
+    'name': account.fieldName.value,
+    'closed': account.isClosed(),
+    'balance': aiRoundToCents(end),
+    if (lines.isNotEmpty) 'last_date': dateToString(lines.last.fieldDateTime.value),
+    'problems': withDetails
+        ? problems
+              .map(
+                (Map<String, Object> p) => <String, Object>{
+                  for (final String key in <String>['kind', 'problem', 'fix'])
+                    if (p.containsKey(key)) key: p[key]!,
+                },
+              )
+              .toList()
+        : problems.map((Map<String, Object> p) => p['kind']!).toSet().toList(),
+  };
+
   /// Returns the review as the tool result.
   Map<String, Object> toJson() {
     double sumOf(String kind) => _sum(lines.where((Transaction t) => _kindOf(t) == kind));
@@ -175,43 +226,46 @@ class _AssetReview {
 
   /// Runs every check on the lines and fills [problems].
   void _findProblems() {
-    if (balances.isNotEmpty) {
-      final double lowest = balances.reduce((double a, double b) => a < b ? a : b);
-      if (lowest <= -_minAmount) {
-        final Transaction at = lines[balances.indexOf(lowest)];
-        problems.add(<String, Object>{
-          'kind': 'below_zero',
-          'problem':
-              'An asset is never worth less than zero, but this one goes down to ${aiRoundToCents(lowest)} '
-              'on ${dateToString(at.fieldDateTime.value)} and ends at ${aiRoundToCents(end)}: money out is too much, '
-              'or money in is missing.',
-        });
-      }
+    final int? below = _longestBelowZero();
+    if (below != null) {
+      problems.add(<String, Object>{
+        'kind': 'below_zero',
+        'problem':
+            'An asset is never worth less than zero, but this one is at ${aiRoundToCents(balances[below])} from '
+            '${dateToString(lines[below].fieldDateTime.value)} and ends at ${aiRoundToCents(end)}: money out is too '
+            'much, or money in is missing.',
+        'fix': 'Go through the lines with the user to find what is missing or recorded wrong around that date.',
+      });
     }
     if (account.isClosed() && end.abs() >= _minAmount) {
       problems.add(<String, Object>{
         'kind': 'closed_not_zero',
-        'problem': 'The account is closed but ends at ${aiRoundToCents(end)}, not zero.',
+        'problem':
+            'The account is closed but still shows ${aiRoundToCents(end)}: how it left (a sale, a '
+            'write-off) was never recorded.',
+        'fix':
+            'Ask the user what happened to it: record the sale as a transfer to the account that got the money, '
+            'or a value change of ${aiRoundToCents(-end)} if it was written off or given away.',
       });
     }
     if (!account.isClosed() && isSold) {
       problems.add(<String, Object>{
         'kind': 'zero_but_open',
-        'problem': 'The asset is back at zero since ${dateToString(lines.last.fieldDateTime.value)}: sold or ended, '
+        'problem':
+            'The asset is back at zero since ${dateToString(lines.last.fieldDateTime.value)}: sold or ended, '
             'but the account is still open.',
         'fix': 'The user closes the account in the app.',
       });
     }
     final DateTime? last = lines.lastOrNull?.fieldDateTime.value;
-    if (!account.isClosed() &&
-        end.abs() >= _minAmount &&
-        last != null &&
-        DateTime.now().difference(last).inDays > _inactiveYears * Duration.daysPerYear) {
+    if (!account.isClosed() && end.abs() >= _minAmount && last != null && last.isBefore(_yearsAgo(_inactiveYears))) {
       problems.add(<String, Object>{
         'kind': 'inactive',
-        'problem': 'Nothing recorded since ${dateToString(last)}, but the asset still shows '
+        'problem':
+            'Nothing recorded since ${dateToString(last)}, but the asset still shows '
             '${aiRoundToCents(end)}.',
-        'fix': 'Ask the user: if it was sold or ended, record the sale (a transfer to the account that got the money) '
+        'fix':
+            'Ask the user: if it was sold or ended, record the sale (a transfer to the account that got the money) '
             'and any gain or loss, then close the account; if it is still owned, update its value.',
       });
     }
@@ -239,11 +293,13 @@ class _AssetReview {
         .where(
           (Transaction t) =>
               _kindOf(t) == _kindOutNoDestination &&
+              t.fieldCategoryId.value == _unsetId &&
               !linkable.contains(t) &&
               _amountOf(t).abs() >= largest * _significantShare,
         )
         .toList();
-    // While the asset still holds value, money out with no destination is a market-value drop.
+    // While the asset still holds value, money out with no destination is a market-value drop; a categorized drop
+    // (depreciation) always is.
     if (noDestination.isNotEmpty && (isSold || problems.any((Map<String, Object> p) => p['kind'] == 'below_zero'))) {
       problems.add(<String, Object>{
         'kind': 'no_destination',
@@ -265,7 +321,9 @@ class _AssetReview {
         problems.add(_countedTwice(t, payments.first));
       }
     }
+    final int lastOut = lines.lastIndexWhere((Transaction t) => _amountOf(t) < 0);
     final List<Transaction> gains = lines
+        .skip(lastOut + 1)
         .where(
           (Transaction t) =>
               _kindOf(t) == _kindInNoSource && !linkable.contains(t) && !twice.contains(t) && !_isGainCategory(t),
@@ -275,13 +333,37 @@ class _AssetReview {
       problems.add(<String, Object>{
         'kind': 'gain_without_category',
         'problem':
-            'The asset is sold, but its value changes (the gain) have no income or gain category, so the '
-            'gain never shows in income reports.',
+            'The asset is sold, but the gain recorded after the sale has no income or gain category, so it '
+            'never shows in income reports.',
         'transactions': gains.take(_maxRowsPerProblem).map(aiTransactionRow).toList(),
         'fix': 'Ask the user, then set_category with one of gain_categories.',
         'gain_categories': _gainCategories(),
       });
     }
+  }
+
+  /// Returns the index of the lowest balance of the longest stretch below zero lasting more than [_maxDipDays]
+  /// (or still below zero at the end), or null when there is none: a sale recorded a day before its gain is not one.
+  int? _longestBelowZero() {
+    int? worst;
+    int start = -1;
+    for (int i = 0; i <= lines.length; i++) {
+      final bool below = i < lines.length && balances[i] <= -_minAmount;
+      if (below && start < 0) {
+        start = i;
+      } else if (!below && start >= 0) {
+        final DateTime until = i < lines.length ? lines[i].fieldDateTime.value! : DateTime.now();
+        if (i == lines.length || until.difference(lines[start].fieldDateTime.value!).inDays > _maxDipDays) {
+          for (int j = start; j < i; j++) {
+            if (worst == null || balances[j] < balances[worst]) {
+              worst = j;
+            }
+          }
+        }
+        start = -1;
+      }
+    }
+    return worst;
   }
 
   /// Returns the problem of a cost [added] to the asset with no source that [payment], in another account, also
@@ -320,14 +402,10 @@ class _AssetReview {
         ..sort((Transaction a, Transaction b) => _daysApart(t, a).compareTo(_daysApart(t, b)));
 
   /// Returns the spending in other accounts that looks like the payment of [added]: the same amount within days,
-  /// or a close amount within a month that names the asset. Closest amount first.
+  /// or a close amount within a month that names the asset (the last level of the account's name). Closest amount first.
   List<Transaction> _paymentsOf(Transaction added) {
     final double amount = _amountOf(added);
-    final Set<String> words = _word
-        .allMatches(account.fieldName.value)
-        .map((Match m) => m.group(0)!.toLowerCase())
-        .where((String w) => w.length >= _minWordLength)
-        .toSet();
+    final String name = _normalized(account.fieldName.value.split(_levelSeparator).last);
     double gap(Transaction t) => (_amountOf(t).abs() - amount).abs();
     return all
         .where(
@@ -338,7 +416,7 @@ class _AssetReview {
               ((gap(t) < _minAmount && _daysApart(added, t) <= _maxLinkDays) ||
                   (gap(t) <= amount * _paymentTolerance &&
                       _daysApart(added, t) <= _maxPaymentDays &&
-                      _mentions(t, words))),
+                      _mentions(t, name))),
         )
         .toList()
       ..sort((Transaction a, Transaction b) => gap(a).compareTo(gap(b)));
@@ -377,11 +455,13 @@ bool _isGainCategory(Transaction t) {
   return type == CategoryType.income || type == CategoryType.investment;
 }
 
-/// True when the payee, category or memo of [t] contains one of [words].
-bool _mentions(Transaction t, Set<String> words) {
-  final String text = '${t.payeeName} ${t.categoryName} ${t.fieldMemo.value}'.toLowerCase();
-  return words.any(text.contains);
-}
+/// True when the payee, category or memo of [t] names the asset [name] (normalized, see [_normalized]): its whole
+/// name, so a common word of it (insurance, house) is not enough.
+bool _mentions(Transaction t, String name) =>
+    name.isNotEmpty && _normalized('${t.payeeName} ${t.categoryName} ${t.fieldMemo.value}').contains(name);
+
+/// Returns [text] in lowercase with only its letters and digits, so "T-Bird" and "TBIRD" compare equal.
+String _normalized(String text) => text.toLowerCase().replaceAll(_notAlphanumeric, '');
 
 /// True when [t] counts: not deleted, dated, not voided.
 bool _isLive(Transaction t) =>
@@ -401,4 +481,10 @@ int _daysApart(Transaction a, Transaction b) => _day(a).difference(_day(b)).inDa
 DateTime _day(Transaction t) {
   final DateTime date = t.fieldDateTime.value!;
   return DateTime.utc(date.year, date.month, date.day);
+}
+
+/// Returns today's date [years] years ago.
+DateTime _yearsAgo(int years) {
+  final DateTime now = DateTime.now();
+  return DateTime(now.year - years, now.month, now.day);
 }
