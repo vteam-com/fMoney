@@ -563,8 +563,8 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.platformLinux;
     case AppTranslationKeys.platformMacos:
       return l10n.platformMacos;
-    case AppTranslationKeys.platformMobileApp:
-      return l10n.platformMobileApp;
+    case AppTranslationKeys.platformMobileComingSoon:
+      return l10n.platformMobileComingSoon;
     case AppTranslationKeys.platformRunOnAnyOsWithMostBrowsers:
       return l10n.platformRunOnAnyOsWithMostBrowsers;
     case AppTranslationKeys.platformWebBrowser:

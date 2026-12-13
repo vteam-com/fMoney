@@ -1917,7 +1917,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get platformMacos => 'macOS';
 
   @override
-  String get platformMobileApp => 'Aplicativo móvel.';
+  String get platformMobileComingSoon =>
+      'Em breve. Desenvolvedores podem compilá-lo a partir do código-fonte no GitHub.';
 
   @override
   String get platformRunOnAnyOsWithMostBrowsers => 'Executar em qualquer SO com a maioria dos navegadores.';

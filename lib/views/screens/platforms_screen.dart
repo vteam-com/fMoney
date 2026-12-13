@@ -65,14 +65,14 @@ class _PlatformsPageState extends State<PlatformsPage> {
                 _buildPlatformItem(
                   AppL10n.tr(AppTranslationKeys.platformIos),
                   'assets/images/platforms/platformMobileIOS.png',
-                  AppL10n.tr(AppTranslationKeys.platformMobileApp),
-                  'https://apps.apple.com/us/app/cooking-timer-by-vteam/id1188460815',
+                  AppL10n.tr(AppTranslationKeys.platformMobileComingSoon),
+                  GitHubArtifactsService.repoUrl,
                 ),
                 _buildPlatformItem(
                   AppL10n.tr(AppTranslationKeys.platformAndroid),
                   'assets/images/platforms/platformMobileAndroid.png',
-                  AppL10n.tr(AppTranslationKeys.platformMobileApp),
-                  'https://play.google.com/store/apps/details?id=com.vteam.cookingtimerflutter',
+                  AppL10n.tr(AppTranslationKeys.platformMobileComingSoon),
+                  GitHubArtifactsService.repoUrl,
                 ),
                 gapMassive(),
                 _buildPlatformItem(

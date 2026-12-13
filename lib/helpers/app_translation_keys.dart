@@ -586,7 +586,7 @@ abstract class AppTranslationKeys {
   static const String platformIos = 'platformIos';
   static const String platformLinux = 'platformLinux';
   static const String platformMacos = 'platformMacos';
-  static const String platformMobileApp = 'platformMobileApp';
+  static const String platformMobileComingSoon = 'platformMobileComingSoon';
   static const String platformRunOnAnyOsWithMostBrowsers = 'platformRunOnAnyOsWithMostBrowsers';
   static const String platformWebBrowser = 'platformWebBrowser';
   static const String platformWindows = 'platformWindows';

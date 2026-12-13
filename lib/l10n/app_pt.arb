@@ -611,7 +611,7 @@
   "platformIos": "iOS",
   "platformLinux": "Linux",
   "platformMacos": "macOS",
-  "platformMobileApp": "Aplicativo móvel.",
+  "platformMobileComingSoon": "Em breve. Desenvolvedores podem compilá-lo a partir do código-fonte no GitHub.",
   "platformRunOnAnyOsWithMostBrowsers": "Executar em qualquer SO com a maioria dos navegadores.",
   "platformWebBrowser": "Navegador Web",
   "platformWindows": "Windows",

@@ -1779,7 +1779,7 @@
   "@platformMacos": {
     "description": "REVIEWED"
   },
-  "platformMobileApp": "Mobile app.",
+  "platformMobileComingSoon": "Coming soon. Developers can build it from the source code on GitHub.",
   "platformRunOnAnyOsWithMostBrowsers": "Run on any OS with most browsers.",
   "platformWebBrowser": "Web Browser",
   "platformWindows": "Windows",

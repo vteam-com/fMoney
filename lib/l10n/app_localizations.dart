@@ -3560,11 +3560,11 @@ abstract class AppLocalizations {
   /// **'macOS'**
   String get platformMacos;
 
-  /// No description provided for @platformMobileApp.
+  /// No description provided for @platformMobileComingSoon.
   ///
   /// In en, this message translates to:
-  /// **'Mobile app.'**
-  String get platformMobileApp;
+  /// **'Coming soon. Developers can build it from the source code on GitHub.'**
+  String get platformMobileComingSoon;
 
   /// No description provided for @platformRunOnAnyOsWithMostBrowsers.
   ///

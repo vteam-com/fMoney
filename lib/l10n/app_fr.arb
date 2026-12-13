@@ -1128,7 +1128,7 @@
   "@platformMacos": {
     "description": "REVIEWED"
   },
-  "platformMobileApp": "Application mobile.",
+  "platformMobileComingSoon": "Bientôt disponible. Les développeurs peuvent la compiler à partir du code source sur GitHub.",
   "platformRunOnAnyOsWithMostBrowsers": "Fonctionne sur tout OS avec la plupart des navigateurs.",
   "platformWebBrowser": "Navigateur Web",
   "platformWindows": "Windows",

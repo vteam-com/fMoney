@@ -21,6 +21,9 @@ class GitHubArtifactsService {
   static const String _repoName = 'fMoney';
   static const String _apiBaseUrl = 'https://api.github.com';
 
+  /// Web page of this repository's source code on github.com.
+  static const String repoUrl = 'https://github.com/$_repoOwner/$_repoName';
+
   /// API path listing the latest successful build of the main branch.
   static const String _latestBuildRunsPath = 'actions/workflows/builds.yml/runs?branch=main&status=success&per_page=1';
 
