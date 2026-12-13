@@ -209,6 +209,25 @@ void main() {
       expect(Data().findPotentialTransferMatches(transaction: received), <Transaction>[payment]);
     });
 
+    test('never pairs a charge on one credit card with a credit on another', () {
+      final Account card = _createAccount(AccountType.credit);
+      final Account otherCard = _createAccount(AccountType.creditLine);
+      final Transaction charge = _createTransaction(
+        accountId: card.uniqueId,
+        amount: -197.11,
+        date: DateTime(2008, 11, 8),
+      );
+      final Transaction refund = _createTransaction(
+        accountId: otherCard.uniqueId,
+        amount: 197.11,
+        date: DateTime(2008, 11, 10),
+      );
+
+      expect(Data().hasPotentialTransferMatch(charge), isFalse);
+      expect(Data().hasPotentialTransferMatch(refund), isFalse);
+      expect(Data().findPotentialTransferMatches(transaction: refund), isEmpty);
+    });
+
     test('never matches the same number in two currencies', () {
       final Account dollars = _createAccount(AccountType.checking)..fieldCurrency.value = 'USD';
       final Account canadian = _createAccount(AccountType.savings)..fieldCurrency.value = 'CAD';

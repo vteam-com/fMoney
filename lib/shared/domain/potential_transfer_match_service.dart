@@ -111,8 +111,8 @@ class _TransferMatchIndex {
 
   /// The one rule deciding whether [a] and [b] could be the two legs of a transfer: different accounts in the same
   /// currency (the same number in two currencies is not the same amount), non-zero opposite amounts within
-  /// tolerance, dates at most [maxDays] days apart, not an income/expense pair, and not a credit-card charge paired
-  /// with a deposit.
+  /// tolerance, dates at most [maxDays] days apart, not an income/expense pair, and not a charge leaving a credit
+  /// account (paired with a deposit or with another card).
   bool _isCandidatePair(Transaction a, Transaction b) {
     final DateTime? dateA = a.fieldDateTime.value;
     final DateTime? dateB = b.fieldDateTime.value;
@@ -123,7 +123,7 @@ class _TransferMatchIndex {
         dateB != null &&
         _daysBetween(dateA, dateB) <= maxDays &&
         !_isIncomeExpensePair(a, b) &&
-        !_isCreditChargeWithDeposit(a, b);
+        !_isCreditCharge(a, b);
   }
 
   /// Yields the indexed transactions of the opposite sign to [transaction], dated within [maxDays] days of it
@@ -244,16 +244,12 @@ int _dayNumber(DateTime date) =>
 bool _isCreditAccount(Account account) =>
     account.fieldType.value == AccountType.credit || account.fieldType.value == AccountType.creditLine;
 
-/// Returns true when [a] and [b] pair a charge on a credit account with a deposit into another kind of account:
-/// a purchase, not a transfer out. A card payment goes the other way: bank (-) to credit (+).
-bool _isCreditChargeWithDeposit(Transaction a, Transaction b) {
-  final (Transaction sender, Transaction receiver) = _senderAndReceiver(a, b);
-  final Account? senderAccount = sender.instanceOfAccount;
-  final Account? receiverAccount = receiver.instanceOfAccount;
-  return senderAccount != null &&
-      receiverAccount != null &&
-      _isCreditAccount(senderAccount) &&
-      !_isCreditAccount(receiverAccount);
+/// Returns true when the money of [a] and [b] leaves a credit account: a charge, not a transfer out. Paired with a
+/// deposit it is a purchase; paired with another card's credit it is a purchase and a refund on two cards. A card
+/// payment goes the other way: bank (-) to credit (+).
+bool _isCreditCharge(Transaction a, Transaction b) {
+  final Account? senderAccount = _senderAndReceiver(a, b).$1.instanceOfAccount;
+  return senderAccount != null && _isCreditAccount(senderAccount);
 }
 
 /// Returns true when [a] and [b] are non-zero and cancel each other out within the amount tolerance.
