@@ -336,6 +336,7 @@ void main() {
   group('importXLSX', () {
     /// Shared strings referenced by index from the sheet cells.
     const String sharedStrings =
+        // ignore: fcheck_spelling
         '<sst><si><t>Date</t></si><si><t>Description</t></si><si><r><t>Am</t></r><r><t>ount</t></r></si></sst>';
 
     testWidgets('picks the header row, maps the columns and imports serial dates', (WidgetTester tester) async {

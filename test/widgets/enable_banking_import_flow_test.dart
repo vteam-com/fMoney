@@ -24,6 +24,7 @@ import '../helpers/memory_file_test_helper.dart';
 import '../helpers/test_fixtures_helper.dart';
 
 /// A throwaway RSA key pair generated for these tests only; it authenticates nothing.
+// ignore: fcheck_spelling
 const String _testPrivateKeyPem = '''
 -----BEGIN PRIVATE KEY-----
 MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCt1W2XSACdDX6Z

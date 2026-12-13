@@ -11,6 +11,7 @@ import 'package:money/views/imports/shared/data_import_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// A throwaway RSA key pair generated for these tests only; it authenticates nothing.
+// ignore: fcheck_spelling
 const String _testPrivateKeyPem = '''
 -----BEGIN PRIVATE KEY-----
 MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCt1W2XSACdDX6Z
@@ -43,6 +44,7 @@ xg7NdYcE2qM7PyZqy1q0YMvC
 ''';
 
 /// The public half of [_testPrivateKeyPem].
+// ignore: fcheck_spelling
 const String _testPublicKeyPem = '''
 -----BEGIN PUBLIC KEY-----
 MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArdVtl0gAnQ1+mfiCR40q

@@ -52,9 +52,6 @@ class HomePage extends StatelessWidget {
   }
 
   /// Builds the main content area based on current screen size.
-  ///
-  /// This method uses the `Obx` widget to rebuild the content area when the screen size changes.
-  /// It returns either the large-screen layout or the small-screen layout based on the current screen size.
   Widget _buildAdaptiveContent(BuildContext context) {
     final AppServices services = AppScope.of(context);
     // The content shows the view picked in the preferences, at the size the theme controller tracks.
