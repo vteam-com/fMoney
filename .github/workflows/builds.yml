@@ -81,6 +81,10 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
+      # flutter-action's setup script unzips the SDK, and windows-latest no longer ships unzip
+      - name: Install unzip
+        run: choco install unzip --no-progress -y
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
