@@ -9,9 +9,11 @@ import 'package:money/shared/domain/alias_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/shared/presentation/dialogs/mutate_money_object_dialog.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/transactions/transaction_actions_helper.dart';
 import 'package:money/views/home/transactions/transactions_view.dart';
+import 'package:money/views/panels/dialogs/similar_payees_dialog.dart';
 
 import '../helpers/money_objects_view_test_helper.dart';
 import '../helpers/test_fixtures_helper.dart';
@@ -135,5 +137,116 @@ void main() {
     expect(alias.fieldPayeeId.value, grocer.fieldPayee.value, reason: 'the payee comes from the non-transfer');
     await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.cancel)));
     await tester.pumpAndSettle();
+  });
+
+  /// Right-clicks the first row showing [text], then picks the action captioned by the translation of [labelKey].
+  Future<void> runFromMenu(WidgetTester tester, String text, String labelKey) async {
+    await tester.tap(find.text(text).first, buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppL10n.tr(labelKey)));
+    await tester.pumpAndSettle();
+  }
+
+  /// Types [text] into the picker with [key].
+  Future<void> typeInPicker(WidgetTester tester, Key key, String text) async {
+    await tester.enterText(find.descendant(of: find.byKey(key), matching: find.byType(EditableText)), text);
+    await tester.pump();
+  }
+
+  testWidgets('on macOS the menu shows the shortcuts with the Command and Shift symbols', (WidgetTester tester) async {
+    createTestTransaction(checking, 'Grocer');
+    await pumpTransactions(tester);
+
+    await tester.tap(find.text('Grocer').first, buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('⇧⌘C'), findsOneWidget);
+    expect(find.text('⌘E'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('Edit opens the edit dialog on the selection', (WidgetTester tester) async {
+    createTestTransaction(checking, 'Grocer');
+    await pumpTransactions(tester);
+
+    await runFromMenu(tester, 'Grocer', AppTranslationKeys.edit);
+
+    expect(find.byType(DialogMutateMoneyObject), findsOneWidget);
+    await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.cancel)));
+    await tester.pumpAndSettle();
+    expect(find.byType(DialogMutateMoneyObject), findsNothing);
+  });
+
+  testWidgets('change category applies the category typed in the picker', (WidgetTester tester) async {
+    final Category rent = Data().categories.addNewCategory(name: 'Rent');
+    final Transaction t = createTestTransaction(checking, 'Landlord');
+    await pumpTransactions(tester);
+
+    await runFromMenu(tester, 'Landlord', AppTranslationKeys.changeCategory);
+    await typeInPicker(tester, const Key('key_pick_category'), 'Rent');
+    await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.apply)));
+    await tester.pumpAndSettle();
+
+    expect(t.fieldCategoryId.value, rent.uniqueId);
+  });
+
+  testWidgets('change payee gives the picked payee to the selection, leaving transfers alone', (
+    WidgetTester tester,
+  ) async {
+    final Transaction grocer = createTestTransaction(checking, 'Grocer');
+    final Transaction transfer = createTestTransaction(checking, 'Savings', isTransfer: true);
+    final int transferPayee = transfer.fieldPayee.value;
+    Data().payees.getOrCreate('Market', fireNotification: false);
+    await pumpTransactions(tester);
+    final TransactionAction changePayee = transactionActions.firstWhere(
+      (TransactionAction action) => action.label == AppL10n.tr(AppTranslationKeys.changePayee),
+    );
+
+    changePayee.run(tester.element(find.byType(ViewTransactions)), <Transaction>[grocer, transfer]);
+    await tester.pumpAndSettle();
+    await typeInPicker(tester, const Key('key_pick_payee'), 'Market');
+    await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.apply)));
+    await tester.pumpAndSettle();
+
+    expect(grocer.fieldPayee.value, Data().payees.getByName('Market')!.uniqueId);
+    expect(transfer.fieldPayee.value, transferPayee);
+  });
+
+  testWidgets('change payee without a payee picked changes nothing', (WidgetTester tester) async {
+    final Transaction grocer = createTestTransaction(checking, 'Grocer');
+    final int payee = grocer.fieldPayee.value;
+    await pumpTransactions(tester);
+
+    await runFromMenu(tester, 'Grocer', AppTranslationKeys.changePayee);
+    await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.apply)));
+    await tester.pumpAndSettle();
+
+    expect(grocer.fieldPayee.value, payee);
+    expect(find.byKey(const Key('key_pick_payee')), findsNothing);
+  });
+
+  testWidgets('find similar payees lists the payees that look like the selected one, wide and narrow', (
+    WidgetTester tester,
+  ) async {
+    final Transaction amazon = createTestTransaction(checking, 'Amazon');
+    createTestTransaction(checking, 'AMAZON.COM');
+    await pumpTransactions(tester);
+
+    await runFromMenu(tester, 'Amazon', AppTranslationKeys.findSimilarPayees);
+    expect(find.byType(SimilarPayeesDialog), findsOneWidget);
+    expect(find.text('Payees similar to "Amazon"'), findsOneWidget);
+    Navigator.of(tester.element(find.byType(SimilarPayeesDialog))).pop();
+    await tester.pumpAndSettle();
+
+    // In a phone-wide window the dialog still fits
+    await pumpTestApp(tester, services, const SizedBox());
+    tester.view.physicalSize = const Size(360, 700);
+    await tester.pumpAndSettle();
+    final TransactionAction findSimilar = transactionActions.firstWhere(
+      (TransactionAction action) => action.label == AppL10n.tr(AppTranslationKeys.findSimilarPayees),
+    );
+    findSimilar.run(tester.element(find.byType(SizedBox).first), <Transaction>[amazon]);
+    await tester.pumpAndSettle();
+    expect(find.byType(SimilarPayeesDialog), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

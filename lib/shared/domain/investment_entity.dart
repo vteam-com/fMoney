@@ -92,12 +92,6 @@ class Investment extends DataObject {
   }
   final TransactionData? data;
 
-  FieldMoney<Investment> fieldActivityDividend = FieldMoney<Investment>(
-    labelKey: AppTranslationKeys.fieldActivityDividend,
-    name: 'ActivityDividend',
-    getValueForDisplay: (Investment instance) => AmountModel(amount: instance.activityDividend),
-  );
-
   FieldMoney<Investment> fieldActivityAmount = FieldMoney<Investment>(
     labelKey: AppTranslationKeys.fieldActivityAmount,
     name: SharedStrings.investmentFieldActivityAmount,

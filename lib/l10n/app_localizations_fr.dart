@@ -117,9 +117,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aiConfirmChangeTitle => 'Appliquer le changement de l\'IA ?';
 
   @override
-  String get aiDropPdfFileOnly => 'Veuillez déposer un fichier PDF.';
-
-  @override
   String aiLearnedAboutAccountsAndTransactions(String count) {
     return 'L\'IA a appris $count comptes et leurs transactions.';
   }
@@ -524,9 +521,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get badDateFormat => 'Format de date invalide';
 
   @override
-  String get bankaccounts => 'Comptes bancaires';
-
-  @override
   String get banks => 'Banques';
 
   @override
@@ -751,9 +745,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get debit => 'Débit';
-
-  @override
-  String get defaultListOfItems => 'Liste par défaut des éléments';
 
   @override
   String get delete => 'Supprimer';
@@ -1455,9 +1446,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get getLatestPrice => 'Obtenir le dernier prix';
 
   @override
-  String get helperForDebugging => 'Aide au débogage';
-
-  @override
   String get hideClosedAccounts => 'Masquer les comptes fermés';
 
   @override
@@ -1562,9 +1550,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get item => 'Élément';
 
   @override
-  String get items => 'Éléments';
-
-  @override
   String get keepAllTransactionsToTheirCurrentCategories =>
       'Conserver toutes les transactions dans leurs catégories actuelles';
 
@@ -1612,17 +1597,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loss => 'Perte';
 
   @override
-  String get magicWand => 'Baguette magique';
-
-  @override
   String get maintenance => 'Entretien';
 
   @override
   String get management => 'Gestion';
-
-  @override
-  String get manageTheExpensesAndRentalIncomeOfProperties =>
-      'Gérer les dépenses et les revenus locatifs des propriétés.';
 
   @override
   String get manualBulkTextInput => 'Coller ou saisir des transactions';
@@ -1821,11 +1799,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String noHistoryInformationAboutSymbol(String symbol) {
-    return 'Aucun historique pour \"$symbol\"';
-  }
-
-  @override
   String get noImageFoundInClipboard => 'Aucune image dans le presse-papiers.';
 
   @override
@@ -1920,9 +1893,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get packageNameLabel => 'Nom du package :';
-
-  @override
-  String get pauseSearch => 'Mettre en pause';
 
   @override
   String get payee => 'Bénéficiaire';
@@ -2097,9 +2067,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get requestWasCancelled => 'La requête a été annulée.';
 
   @override
-  String get resumeSearch => 'Reprendre';
-
-  @override
   String rowIndex(String index) {
     return 'Ligne $index';
   }
@@ -2193,9 +2160,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchForPayee => 'Rechercher un bénéficiaire';
 
   @override
-  String get searchingTransferMatches => 'Recherche des correspondances de transferts...';
-
-  @override
   String securitySymbolInvalid(String symbol) {
     return 'Le titre \"$symbol\" n\'est pas valide';
   }
@@ -2268,9 +2232,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shortcutZoomReset => 'Commande/Ctrl 0';
-
-  @override
-  String get showClosedAccounts => 'Afficher les comptes fermés';
 
   @override
   String get showEveryPattern => 'Afficher tous les motifs';
@@ -2346,13 +2307,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get taxes => 'Taxes';
-
-  @override
-  String get teachingCancelled => 'Apprentissage annulé.';
-
-  @override
-  String get teachingFailedPartially =>
-      'L\'apprentissage a partiellement échoué - certains comptes peuvent ne pas être appris.';
 
   @override
   String get themeColor => 'Couleur du thème';
@@ -2450,12 +2404,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get transfersBetweenAccountsDescription => 'Transferts entre comptes.';
-
-  @override
-  String get transferScanPaused => 'Recherche de transferts en pause';
-
-  @override
-  String get transferScanReady => 'Démarrer la recherche de transferts quand vous êtes prêt';
 
   @override
   String transferScanSummary(String candidates, String accounts) {

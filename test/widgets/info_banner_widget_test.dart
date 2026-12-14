@@ -39,4 +39,34 @@ void main() {
     await _pumpBanner(tester, InfoBanner.warning('Careful'));
     _expectBanner(tester, 'Careful', CupertinoIcons.exclamationmark_triangle_fill, ColorState.warning);
   });
+
+  testWidgets('note banner shows the message with the info icon on the accent container', (WidgetTester tester) async {
+    await _pumpBanner(tester, InfoBanner.note('Heads up'));
+    final ColorScheme colors = Theme.of(tester.element(find.byType(InfoBanner))).colorScheme;
+
+    expect(find.text('Heads up'), findsOneWidget);
+    expect(tester.widget<Icon>(find.byIcon(CupertinoIcons.info)).color, colors.onPrimaryContainer);
+    expect(tester.widget<Text>(find.text('Heads up')).style!.color, colors.onPrimaryContainer);
+    final BoxDecoration decoration =
+        tester
+                .widget<Container>(find.descendant(of: find.byType(InfoBanner), matching: find.byType(Container)).first)
+                .decoration!
+            as BoxDecoration;
+    expect(decoration.color, colors.primaryContainer);
+    expect(decoration.border, isNull);
+  });
+
+  for (final double width in <double>[1000, 360]) {
+    testWidgets('a long note fits a $width wide screen', (WidgetTester tester) async {
+      tester.view.physicalSize = Size(width, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final String message = List<String>.filled(40, 'word').join(' ');
+
+      await _pumpBanner(tester, InfoBanner.note(message));
+
+      expect(tester.getSize(find.byType(InfoBanner)).width, lessThanOrEqualTo(width));
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

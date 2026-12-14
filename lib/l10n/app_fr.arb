@@ -29,7 +29,6 @@
   "aiChangeUpdateEvent": "Modifier l'événement « {name} » :",
   "aiConfirmChangePendingNote": "Rien n'est enregistré : le changement reste en attente jusqu'à ce que vous enregistriez, et vous pouvez encore l'annuler.",
   "aiConfirmChangeTitle": "Appliquer le changement de l'IA ?",
-  "aiDropPdfFileOnly": "Veuillez déposer un fichier PDF.",
   "aiLearnedAboutAccountsAndTransactions": "L'IA a appris {count} comptes et leurs transactions.",
   "@aiLearnedAboutAccountsAndTransactions": {
     "placeholders": {
@@ -291,7 +290,6 @@
   },
   "avgLabel": "Moy. : ",
   "badDateFormat": "Format de date invalide",
-  "bankaccounts": "Comptes bancaires",
   "banks": "Banques",
   "budget": "Budget",
   "@budget": {
@@ -417,7 +415,6 @@
     "description": "REVIEWED"
   },
   "debit": "Débit",
-  "defaultListOfItems": "Liste par défaut des éléments",
   "delete": "Supprimer",
   "deleteBlockedByReferences": "Suppression impossible : encore utilisé par {count} enregistrement(s).",
   "@deleteBlockedByReferences": {
@@ -776,7 +773,6 @@
   "fullPromptSentToAi": "Prompt complet envoyé à l'IA",
   "general": "Général",
   "getLatestPrice": "Obtenir le dernier prix",
-  "helperForDebugging": "Aide au débogage",
   "hideClosedAccounts": "Masquer les comptes fermés",
   "idLabel": "ID : ",
   "@idLabel": {
@@ -870,7 +866,6 @@
   "investmentTransaction": "Achat, vente ou dividende",
   "investmentType": "Type d'investissement",
   "item": "Élément",
-  "items": "Éléments",
   "keepAllTransactionsToTheirCurrentCategories": "Conserver toutes les transactions dans leurs catégories actuelles",
   "language": "Langue",
   "languageEnglish": "English",
@@ -904,7 +899,6 @@
   "@loss": {
     "description": "REVIEWED"
   },
-  "magicWand": "Baguette magique",
   "maintenance": "Entretien",
   "@maintenance": {
     "description": "REVIEWED"
@@ -913,7 +907,6 @@
   "@management": {
     "description": "REVIEWED"
   },
-  "manageTheExpensesAndRentalIncomeOfProperties": "Gérer les dépenses et les revenus locatifs des propriétés.",
   "manualBulkTextInput": "Coller ou saisir des transactions",
   "manualBulkTextInputDescription": "Copiez les dates, descriptions et montants de votre relevé en ligne, puis collez-les.",
   "marketPrice": "Prix du marché",
@@ -1038,14 +1031,6 @@
       }
     }
   },
-  "noHistoryInformationAboutSymbol": "Aucun historique pour \"{symbol}\"",
-  "@noHistoryInformationAboutSymbol": {
-    "placeholders": {
-      "symbol": {
-        "type": "String"
-      }
-    }
-  },
   "noImageFoundInClipboard": "Aucune image dans le presse-papiers.",
   "noItems": "Aucun élément",
   "noItemSelected": "Aucun élément sélectionné",
@@ -1096,7 +1081,6 @@
   "optional": "optionnel",
   "orChangeToCategory": "ou changer vers la catégorie",
   "packageNameLabel": "Nom du package :",
-  "pauseSearch": "Mettre en pause",
   "payee": "Bénéficiaire",
   "payeeAliasesDescription": "Règles qui transforment le texte de la banque en nom de bénéficiaire.",
   "payeeMatch": "Correspondance bénéficiaire",
@@ -1212,7 +1196,6 @@
     "description": "REVIEWED"
   },
   "requestWasCancelled": "La requête a été annulée.",
-  "resumeSearch": "Reprendre",
   "rowIndex": "Ligne {index}",
   "@rowIndex": {
     "placeholders": {
@@ -1251,7 +1234,6 @@
   "saveAsSqlite": "Enregistrer sous SQLite...",
   "savingLabel": "Épargne",
   "searchForPayee": "Rechercher un bénéficiaire",
-  "searchingTransferMatches": "Recherche des correspondances de transferts...",
   "securitySymbolInvalid": "Le titre \"{symbol}\" n'est pas valide",
   "@securitySymbolInvalid": {
     "placeholders": {
@@ -1301,7 +1283,6 @@
   "shortcutZoomDecrease": "Commande/Ctrl -",
   "shortcutZoomIncrease": "Commande/Ctrl +",
   "shortcutZoomReset": "Commande/Ctrl 0",
-  "showClosedAccounts": "Afficher les comptes fermés",
   "showEveryPattern": "Afficher tous les motifs",
   "showingFirstMaxrowsOfRowcountEligibleRows": "Affichage des {maxRows} premières lignes sur {rowCount} lignes éligibles",
   "@showingFirstMaxrowsOfRowcountEligibleRows": {
@@ -1358,8 +1339,6 @@
   "@taxes": {
     "description": "REVIEWED"
   },
-  "teachingCancelled": "Apprentissage annulé.",
-  "teachingFailedPartially": "L'apprentissage a partiellement échoué - certains comptes peuvent ne pas être appris.",
   "themeColor": "Couleur du thème",
   "themeColorBlue": "Bleu",
   "themeColorGreen": "Vert",
@@ -1442,8 +1421,6 @@
   "transfer": "Transfert",
   "transfers": "Transferts",
   "transfersBetweenAccountsDescription": "Transferts entre comptes.",
-  "transferScanPaused": "Recherche de transferts en pause",
-  "transferScanReady": "Démarrer la recherche de transferts quand vous êtes prêt",
   "transferScanSummary": "{candidates} transferts possibles trouvés dans {accounts} transactions",
   "@transferScanSummary": {
     "placeholders": {

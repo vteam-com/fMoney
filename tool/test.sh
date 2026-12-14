@@ -29,3 +29,12 @@ genhtml --css-file coverage/genhtml.css -q coverage/lcov.info -o coverage/html >
 cat coverage/cc.txt
 
 open coverage/html/index.html
+
+# Coverage gate: the merged unit + integration line coverage must not drop below the minimum.
+MIN_COVERAGE=95
+awk -v min="$MIN_COVERAGE" '/^DA:/ { split($0, a, ","); total++; if (a[2] > 0) hit++ }
+	END {
+		rate = 100 * hit / total
+		printf "Line coverage %.2f%% (minimum %d%%)\n", rate, min
+		if (rate < min) { print "Coverage is below the minimum: add tests or remove dead code."; exit 1 }
+	}' coverage/lcov.info || exit 1

@@ -66,25 +66,5 @@ class Splits extends MoneyObjects<TransactionSplit> {
   }
 
   @override
-  TransactionSplit instanceFromJson(MyJson json) => TransactionSplit(
-    // 0
-    transactionId: json.getInt(SharedDomainStrings.domainString141, -1),
-    // 1
-    id: json.getInt(SharedDomainStrings.domainString057, -1),
-    // 2
-    categoryId: json.getInt(SharedDomainStrings.domainString029, -1),
-    // 3
-    payeeId: json.getInt(SharedDomainStrings.domainString105, -1),
-    // 4
-    amount: json.getDouble(SharedDomainStrings.domainString017),
-    // 5
-    transferId: json.getInt(SharedDomainStrings.domainString144, -1),
-    // 6
-    memo: json.getString(SharedDomainStrings.domainString086),
-    // 7
-    flags: json.getInt(SharedDomainStrings.domainString055),
-    // 8
-    budgetBalanceDate: json.getDate(SharedDomainStrings.domainString025),
-    data: data,
-  );
+  TransactionSplit instanceFromJson(MyJson json) => TransactionSplit.fromJson(json, data);
 }

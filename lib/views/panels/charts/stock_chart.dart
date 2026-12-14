@@ -245,14 +245,6 @@ class _StockChartWidgetState extends State<StockChartWidget> {
 
   /// Builds the current price display and refresh button.
   Widget _buildPriceRefreshButton() {
-    if (dataPoints.isEmpty) {
-      return CenterMessage(
-        message: AppL10n.tr(
-          AppTranslationKeys.noHistoryInformationAboutSymbol,
-          params: <String, String>{'symbol': widget.symbol},
-        ),
-      );
-    }
     return scaleDown(
       Row(
         mainAxisSize: MainAxisSize.min,

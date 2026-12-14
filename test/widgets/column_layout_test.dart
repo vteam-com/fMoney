@@ -1,12 +1,14 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_object_model.dart';
+import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/widgets/columns/column_header_button.dart';
 import 'package:money/widgets/list/column_resize_handle_widget.dart';
 import 'package:money/widgets/list/column_widths_notifier.dart';
+import 'package:money/widgets/list/list_item.dart';
+import 'package:money/widgets/list/list_item_header_widget.dart';
 import 'package:money/widgets/list/list_view.dart';
 import 'package:money/widgets/widgets_domain/data_object_widget_builders_model.dart';
 
@@ -19,6 +21,32 @@ class _Row extends DataObject {
 
   @override
   set uniqueId(int value) => _id = value;
+}
+
+/// Row of a payment segment that draws the top and/or bottom cap of the right adornment stripe.
+class _CapRow extends DataObject {
+  /// Creates row [id], drawing the top cap when [topCap] and the bottom cap when [bottomCap].
+  _CapRow(this._id, {this.topCap = false, this.bottomCap = false});
+
+  int _id;
+
+  /// Whether this row starts the stripe.
+  final bool topCap;
+
+  /// Whether this row ends the stripe.
+  final bool bottomCap;
+
+  @override
+  int get uniqueId => _id;
+
+  @override
+  set uniqueId(int value) => _id = value;
+
+  @override
+  bool getShowRightAdornmentTopCap() => topCap;
+
+  @override
+  bool getShowRightAdornmentBottomCap() => bottomCap;
 }
 
 /// Builders that always fall back to the generic field widgets.
@@ -198,6 +226,131 @@ void main() {
     expect(find.text('C'), findsOneWidget);
     expect(find.byType(ColumnResizeHandle), findsOneWidget);
 
+    scrollController.dispose();
+  });
+
+  testWidgets('dragging a column boundary in the header resizes that column in the rows, wide and narrow', (
+    WidgetTester tester,
+  ) async {
+    for (final double width in <double>[800, 360]) {
+      tester.view.physicalSize = Size(width, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final ScrollController scrollController = ScrollController();
+      final FieldDefinitions fields = <AnyField>[_column('A'), _column('B')];
+      final ColumnWidthsNotifier widths = ColumnWidthsNotifier.fromFields(fields);
+      final Finder bodyRows = find.byType(MyListView<DataObject>);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Column(
+              children: <Widget>[
+                MyListItemHeader<DataObject>(
+                  columns: fields,
+                  filterOn: FieldFilters(),
+                  sortByColumn: 0,
+                  sortAscending: true,
+                  onTap: (int _) {},
+                  columnWidths: widths,
+                ),
+                Expanded(
+                  child: MyListView<DataObject>(
+                    fields: fields,
+                    list: <DataObject>[_Row()],
+                    selectedItemIds: ValueNotifier<List<int>>(<int>[]),
+                    scrollController: scrollController,
+                    columnWidths: widths,
+                    widgetBuilders: _genericBuilders,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      /// Returns the width of the row cell showing [name].
+      double cellWidth(String name) => tester
+          .getSize(
+            find.ancestor(of: find.descendant(of: bodyRows, matching: find.text(name)), matching: find.byType(SizedBox)).first,
+          )
+          .width;
+      final double before = cellWidth('A');
+
+      final Finder headerHandle = find.descendant(
+        of: find.byType(MyListItemHeader<DataObject>),
+        matching: find.byType(ColumnResizeHandle),
+      );
+      await tester.drag(headerHandle, const Offset(40, 0));
+      await tester.pump();
+
+      expect(cellWidth('A'), greaterThan(before));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      scrollController.dispose();
+      widths.dispose();
+    }
+  });
+
+  testWidgets('rows listed newest first swap the caps of the right stripe, so they mark its visual ends', (
+    WidgetTester tester,
+  ) async {
+    final ScrollController scrollController = ScrollController();
+    final FieldDefinitions fields = <AnyField>[_column('A')];
+    // Reverse chronological order: the end of the segment comes first
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MyListView<DataObject>(
+            fields: fields,
+            list: <DataObject>[_CapRow(1, bottomCap: true), _CapRow(2), _CapRow(3, topCap: true)],
+            selectedItemIds: ValueNotifier<List<int>>(<int>[]),
+            scrollController: scrollController,
+            columnWidths: ColumnWidthsNotifier.fromFields(fields),
+            widgetBuilders: _genericBuilders,
+          ),
+        ),
+      ),
+    );
+
+    final List<MyListItem> rows = tester.widgetList<MyListItem>(find.byType(MyListItem)).toList();
+    expect(rows.first.showRightAdornmentTopCap, isTrue);
+    expect(rows.first.showRightAdornmentBottomCap, isFalse);
+    expect(rows.last.showRightAdornmentTopCap, isFalse);
+    expect(rows.last.showRightAdornmentBottomCap, isTrue);
+    scrollController.dispose();
+  });
+
+  testWidgets('a list squeezed until its rows have no width left still lays out without overflow', (
+    WidgetTester tester,
+  ) async {
+    final ScrollController scrollController = ScrollController();
+    final FieldDefinitions fields = <AnyField>[_column('A')];
+    // The row padding takes all of these 16 pixels
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 16,
+              child: MyListView<DataObject>(
+                fields: fields,
+                list: <DataObject>[_Row()],
+                selectedItemIds: ValueNotifier<List<int>>(<int>[]),
+                scrollController: scrollController,
+                columnWidths: ColumnWidthsNotifier.fromFields(fields),
+                widgetBuilders: _genericBuilders,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(MyListItem), findsOneWidget);
+    expect(find.byType(ColumnResizeHandle), findsNothing);
+    expect(tester.takeException(), isNull);
     scrollController.dispose();
   });
 }

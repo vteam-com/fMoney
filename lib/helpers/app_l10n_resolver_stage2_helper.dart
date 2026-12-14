@@ -7,12 +7,6 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 2; returns [key] when unknown.
 String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
-    case AppTranslationKeys.fieldDate:
-      return l10n.fieldDate;
-    case AppTranslationKeys.fieldDateReceived:
-      return l10n.fieldDateReceived;
-    case AppTranslationKeys.fieldDates:
-      return l10n.fieldDates;
     case AppTranslationKeys.fieldDenominator:
       return l10n.fieldDenominator;
     case AppTranslationKeys.fieldDescription:
@@ -271,8 +265,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.general;
     case AppTranslationKeys.getLatestPrice:
       return l10n.getLatestPrice;
-    case AppTranslationKeys.helperForDebugging:
-      return l10n.helperForDebugging;
     case AppTranslationKeys.hideClosedAccounts:
       return l10n.hideClosedAccounts;
     case AppTranslationKeys.idLabel:
@@ -333,8 +325,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.investmentType;
     case AppTranslationKeys.item:
       return l10n.item;
-    case AppTranslationKeys.items:
-      return l10n.items;
     case AppTranslationKeys.keepAllTransactionsToTheirCurrentCategories:
       return l10n.keepAllTransactionsToTheirCurrentCategories;
     case AppTranslationKeys.language:
@@ -365,14 +355,10 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.loanPayment;
     case AppTranslationKeys.loss:
       return l10n.loss;
-    case AppTranslationKeys.magicWand:
-      return l10n.magicWand;
     case AppTranslationKeys.maintenance:
       return l10n.maintenance;
     case AppTranslationKeys.management:
       return l10n.management;
-    case AppTranslationKeys.manageTheExpensesAndRentalIncomeOfProperties:
-      return l10n.manageTheExpensesAndRentalIncomeOfProperties;
     case AppTranslationKeys.manualBulkTextInput:
       return l10n.manualBulkTextInput;
     case AppTranslationKeys.manualBulkTextInputDescription:
@@ -495,8 +481,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.noDateRangeYet;
     case AppTranslationKeys.noFieldsFoundForItem:
       return l10n.noFieldsFoundForItem(p['item'] ?? '');
-    case AppTranslationKeys.noHistoryInformationAboutSymbol:
-      return l10n.noHistoryInformationAboutSymbol(p['symbol'] ?? '');
     case AppTranslationKeys.noImageFoundInClipboard:
       return l10n.noImageFoundInClipboard;
     case AppTranslationKeys.noItems:
@@ -557,8 +541,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.orChangeToCategory;
     case AppTranslationKeys.packageNameLabel:
       return l10n.packageNameLabel;
-    case AppTranslationKeys.pauseSearch:
-      return l10n.pauseSearch;
     case AppTranslationKeys.payee:
       return l10n.payee;
     case AppTranslationKeys.payeeAliasesDescription:
@@ -607,6 +589,24 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.policy;
     case AppTranslationKeys.possibleTransferMatches:
       return l10n.possibleTransferMatches;
+    case AppTranslationKeys.preview:
+      return l10n.preview;
+    case AppTranslationKeys.price:
+      return l10n.price;
+    case AppTranslationKeys.privacyPolicy:
+      return l10n.privacyPolicy;
+    case AppTranslationKeys.privacyPolicyMarkdown:
+      return l10n.privacyPolicyMarkdown;
+    case AppTranslationKeys.profit:
+      return l10n.profit;
+    case AppTranslationKeys.propertiesToRentDescription:
+      return l10n.propertiesToRentDescription;
+    case AppTranslationKeys.quantity:
+      return l10n.quantity;
+    case AppTranslationKeys.questionsQuestioncountTokensTokencount:
+      return l10n.questionsQuestioncountTokensTokencount(p['questionCount'] ?? '', p['tokenCount'] ?? '');
+    case AppTranslationKeys.range:
+      return l10n.range;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }

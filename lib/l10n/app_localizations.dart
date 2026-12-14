@@ -272,12 +272,6 @@ abstract class AppLocalizations {
   /// **'Apply the AI\'s change?'**
   String get aiConfirmChangeTitle;
 
-  /// No description provided for @aiDropPdfFileOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'Please drop a PDF file.'**
-  String get aiDropPdfFileOnly;
-
   /// No description provided for @aiLearnedAboutAccountsAndTransactions.
   ///
   /// In en, this message translates to:
@@ -944,12 +938,6 @@ abstract class AppLocalizations {
   /// **'Bad Date Format'**
   String get badDateFormat;
 
-  /// No description provided for @bankaccounts.
-  ///
-  /// In en, this message translates to:
-  /// **'BankAccounts'**
-  String get bankaccounts;
-
   /// No description provided for @banks.
   ///
   /// In en, this message translates to:
@@ -1357,12 +1345,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Debit'**
   String get debit;
-
-  /// No description provided for @defaultListOfItems.
-  ///
-  /// In en, this message translates to:
-  /// **'Default list of items'**
-  String get defaultListOfItems;
 
   /// No description provided for @delete.
   ///
@@ -2684,12 +2666,6 @@ abstract class AppLocalizations {
   /// **'Get latest price'**
   String get getLatestPrice;
 
-  /// No description provided for @helperForDebugging.
-  ///
-  /// In en, this message translates to:
-  /// **'Helper for debugging'**
-  String get helperForDebugging;
-
   /// No description provided for @hideClosedAccounts.
   ///
   /// In en, this message translates to:
@@ -2870,12 +2846,6 @@ abstract class AppLocalizations {
   /// **'Item'**
   String get item;
 
-  /// No description provided for @items.
-  ///
-  /// In en, this message translates to:
-  /// **'Items'**
-  String get items;
-
   /// No description provided for @keepAllTransactionsToTheirCurrentCategories.
   ///
   /// In en, this message translates to:
@@ -2966,12 +2936,6 @@ abstract class AppLocalizations {
   /// **'Loss'**
   String get loss;
 
-  /// No description provided for @magicWand.
-  ///
-  /// In en, this message translates to:
-  /// **'Magic wand'**
-  String get magicWand;
-
   /// REVIEWED
   ///
   /// In en, this message translates to:
@@ -2983,12 +2947,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Management'**
   String get management;
-
-  /// No description provided for @manageTheExpensesAndRentalIncomeOfProperties.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage the expenses and rental income of properties.'**
-  String get manageTheExpensesAndRentalIncomeOfProperties;
 
   /// No description provided for @manualBulkTextInput.
   ///
@@ -3356,12 +3314,6 @@ abstract class AppLocalizations {
   /// **'No fields found for {item}'**
   String noFieldsFoundForItem(String item);
 
-  /// No description provided for @noHistoryInformationAboutSymbol.
-  ///
-  /// In en, this message translates to:
-  /// **'No history information about \"{symbol}\"'**
-  String noHistoryInformationAboutSymbol(String symbol);
-
   /// No description provided for @noImageFoundInClipboard.
   ///
   /// In en, this message translates to:
@@ -3541,12 +3493,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Package Name:'**
   String get packageNameLabel;
-
-  /// No description provided for @pauseSearch.
-  ///
-  /// In en, this message translates to:
-  /// **'Pause'**
-  String get pauseSearch;
 
   /// No description provided for @payee.
   ///
@@ -3872,12 +3818,6 @@ abstract class AppLocalizations {
   /// **'Request was cancelled.'**
   String get requestWasCancelled;
 
-  /// No description provided for @resumeSearch.
-  ///
-  /// In en, this message translates to:
-  /// **'Resume'**
-  String get resumeSearch;
-
   /// No description provided for @rowIndex.
   ///
   /// In en, this message translates to:
@@ -4046,12 +3986,6 @@ abstract class AppLocalizations {
   /// **'Search for Payee'**
   String get searchForPayee;
 
-  /// No description provided for @searchingTransferMatches.
-  ///
-  /// In en, this message translates to:
-  /// **'Searching transfer matches...'**
-  String get searchingTransferMatches;
-
   /// No description provided for @securitySymbolInvalid.
   ///
   /// In en, this message translates to:
@@ -4190,12 +4124,6 @@ abstract class AppLocalizations {
   /// **'Cmd/Ctrl 0'**
   String get shortcutZoomReset;
 
-  /// No description provided for @showClosedAccounts.
-  ///
-  /// In en, this message translates to:
-  /// **'Show closed accounts'**
-  String get showClosedAccounts;
-
   /// No description provided for @showEveryPattern.
   ///
   /// In en, this message translates to:
@@ -4333,18 +4261,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Taxes'**
   String get taxes;
-
-  /// No description provided for @teachingCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'Teaching cancelled.'**
-  String get teachingCancelled;
-
-  /// No description provided for @teachingFailedPartially.
-  ///
-  /// In en, this message translates to:
-  /// **'Teaching failed partially - some accounts may not be learned.'**
-  String get teachingFailedPartially;
 
   /// No description provided for @themeColor.
   ///
@@ -4519,18 +4435,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transfers between accounts.'**
   String get transfersBetweenAccountsDescription;
-
-  /// No description provided for @transferScanPaused.
-  ///
-  /// In en, this message translates to:
-  /// **'Transfer search paused'**
-  String get transferScanPaused;
-
-  /// No description provided for @transferScanReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Start transfer matching when ready'**
-  String get transferScanReady;
 
   /// No description provided for @transferScanSummary.
   ///

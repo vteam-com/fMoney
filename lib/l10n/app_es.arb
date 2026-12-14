@@ -29,7 +29,6 @@
   "aiChangeUpdateEvent": "Cambiar el evento \"{name}\":",
   "aiConfirmChangePendingNote": "Nada se guarda: el cambio queda pendiente hasta que guarde, y todavía puede descartarlo.",
   "aiConfirmChangeTitle": "¿Aplicar el cambio de la IA?",
-  "aiDropPdfFileOnly": "Suelta un archivo PDF.",
   "aiLearnedAboutAccountsAndTransactions": "La IA ha aprendido sobre {count} cuentas y sus transacciones.",
   "@aiLearnedAboutAccountsAndTransactions": {
     "placeholders": {
@@ -291,7 +290,6 @@
   },
   "avgLabel": "Prom.: ",
   "badDateFormat": "Formato de fecha incorrecto",
-  "bankaccounts": "Cuentas bancarias",
   "banks": "Bancos",
   "budget": "Presupuesto",
   "@budget": {
@@ -417,7 +415,6 @@
     "description": "REVIEWED"
   },
   "debit": "Débito",
-  "defaultListOfItems": "Lista predeterminada de elementos",
   "delete": "Eliminar",
   "deleteBlockedByReferences": "No se puede eliminar: todavía lo usan {count} registro(s).",
   "@deleteBlockedByReferences": {
@@ -752,7 +749,6 @@
   "fullPromptSentToAi": "Prompt completo enviado a la IA",
   "general": "Ajustes generales",
   "getLatestPrice": "Obtener último precio",
-  "helperForDebugging": "Ayuda para depuración",
   "hideClosedAccounts": "Ocultar cuentas cerradas",
   "idLabel": "ID: ",
   "@idLabel": {
@@ -846,7 +842,6 @@
   "investmentTransaction": "Compra, venta o dividendo",
   "investmentType": "Tipo de inversión",
   "item": "Elemento",
-  "items": "Elementos",
   "keepAllTransactionsToTheirCurrentCategories": "Mantener todas las transacciones en sus categorías actuales",
   "language": "Idioma",
   "languageEnglish": "English",
@@ -880,7 +875,6 @@
   "@loss": {
     "description": "REVIEWED"
   },
-  "magicWand": "Varita mágica",
   "maintenance": "Mantenimiento",
   "@maintenance": {
     "description": "REVIEWED"
@@ -889,7 +883,6 @@
   "@management": {
     "description": "REVIEWED"
   },
-  "manageTheExpensesAndRentalIncomeOfProperties": "Gestiona los gastos e ingresos de alquiler de propiedades.",
   "manualBulkTextInput": "Pegar o escribir transacciones",
   "manualBulkTextInputDescription": "Copia las fechas, descripciones e importes de tu extracto en línea y luego pégalos.",
   "marketPrice": "Precio de mercado",
@@ -1014,14 +1007,6 @@
       }
     }
   },
-  "noHistoryInformationAboutSymbol": "No hay información histórica sobre \"{symbol}\"",
-  "@noHistoryInformationAboutSymbol": {
-    "placeholders": {
-      "symbol": {
-        "type": "String"
-      }
-    }
-  },
   "noImageFoundInClipboard": "No hay ninguna imagen en el portapapeles.",
   "noItems": "Sin elementos",
   "noItemSelected": "Ningún elemento seleccionado",
@@ -1072,7 +1057,6 @@
   "optional": "opcional",
   "orChangeToCategory": "o cambiar a categoría",
   "packageNameLabel": "Nombre del paquete:",
-  "pauseSearch": "Pausar",
   "payee": "Beneficiario",
   "payeeAliasesDescription": "Reglas que convierten el texto del banco en un nombre de beneficiario.",
   "payeeMatch": "Coincidencia de beneficiario",
@@ -1188,7 +1172,6 @@
     "description": "REVIEWED"
   },
   "requestWasCancelled": "La solicitud fue cancelada.",
-  "resumeSearch": "Reanudar",
   "rowIndex": "Fila {index}",
   "@rowIndex": {
     "placeholders": {
@@ -1227,7 +1210,6 @@
   "saveAsSqlite": "Guardar como SQLite...",
   "savingLabel": "Ahorro",
   "searchForPayee": "Buscar beneficiario",
-  "searchingTransferMatches": "Buscando coincidencias de transferencias...",
   "securitySymbolInvalid": "El símbolo \"{symbol}\" no es válido",
   "@securitySymbolInvalid": {
     "placeholders": {
@@ -1277,7 +1259,6 @@
   "shortcutZoomDecrease": "Comando/Ctrl -",
   "shortcutZoomIncrease": "Comando/Ctrl +",
   "shortcutZoomReset": "Comando/Ctrl 0",
-  "showClosedAccounts": "Mostrar cuentas cerradas",
   "showEveryPattern": "Mostrar todos los patrones",
   "showingFirstMaxrowsOfRowcountEligibleRows": "Mostrando las primeras {maxRows} de {rowCount} filas elegibles",
   "@showingFirstMaxrowsOfRowcountEligibleRows": {
@@ -1334,8 +1315,6 @@
   "@taxes": {
     "description": "REVIEWED"
   },
-  "teachingCancelled": "Entrenamiento cancelado.",
-  "teachingFailedPartially": "El entrenamiento falló parcialmente; es posible que algunas cuentas no se hayan aprendido.",
   "themeColor": "Color del tema",
   "themeColorBlue": "Azul",
   "themeColorGreen": "Verde",
@@ -1418,8 +1397,6 @@
   "transfer": "Transferencia",
   "transfers": "Transferencias",
   "transfersBetweenAccountsDescription": "Transferencias entre cuentas.",
-  "transferScanPaused": "Búsqueda de transferencias en pausa",
-  "transferScanReady": "Inicia la búsqueda de transferencias cuando estés listo",
   "transferScanSummary": "Se encontraron {candidates} posibles transferencias en {accounts} transacciones",
   "@transferScanSummary": {
     "placeholders": {

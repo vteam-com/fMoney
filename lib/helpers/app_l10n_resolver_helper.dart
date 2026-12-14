@@ -67,8 +67,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.aiConfirmChangePendingNote;
     case AppTranslationKeys.aiConfirmChangeTitle:
       return l10n.aiConfirmChangeTitle;
-    case AppTranslationKeys.aiDropPdfFileOnly:
-      return l10n.aiDropPdfFileOnly;
     case AppTranslationKeys.aiLearnedAboutAccountsAndTransactions:
       return l10n.aiLearnedAboutAccountsAndTransactions(p['count'] ?? '');
     case AppTranslationKeys.aiListCaption:
@@ -291,8 +289,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.avgLabel;
     case AppTranslationKeys.badDateFormat:
       return l10n.badDateFormat;
-    case AppTranslationKeys.bankaccounts:
-      return l10n.bankaccounts;
     case AppTranslationKeys.banks:
       return l10n.banks;
     case AppTranslationKeys.budget:
@@ -429,8 +425,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.day;
     case AppTranslationKeys.debit:
       return l10n.debit;
-    case AppTranslationKeys.defaultListOfItems:
-      return l10n.defaultListOfItems;
     case AppTranslationKeys.delete:
       return l10n.delete;
     case AppTranslationKeys.deleteBlockedByReferences:
@@ -607,6 +601,12 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.fieldCurrency;
     case AppTranslationKeys.fieldCuspid:
       return l10n.fieldCuspid;
+    case AppTranslationKeys.fieldDate:
+      return l10n.fieldDate;
+    case AppTranslationKeys.fieldDateReceived:
+      return l10n.fieldDateReceived;
+    case AppTranslationKeys.fieldDates:
+      return l10n.fieldDates;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

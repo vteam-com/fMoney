@@ -150,11 +150,6 @@ abstract class DataObject extends DataInterface {
     }
   }
 
-  /// Returns the persisted JSON for this object as a string.
-  String toJsonString() {
-    return getPersistableJSon().toString();
-  }
-
   /// attempt to get text that a human could read
   String toReadableString(AnyField field) {
     switch (field.type) {

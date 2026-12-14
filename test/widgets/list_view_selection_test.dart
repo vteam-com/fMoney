@@ -56,4 +56,48 @@ void main() {
     scrollController.dispose();
     selectedIds.dispose();
   });
+
+  testWidgets('tapping the selected row deselects it, in a wide and a narrow window', (WidgetTester tester) async {
+    for (final double width in <double>[800, 360]) {
+      tester.view.physicalSize = Size(width, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final Payee payee = Payee()
+        ..uniqueId = 1
+        ..fieldName.value = 'Grocer';
+      final ValueNotifier<List<int>> selectedIds = ValueNotifier<List<int>>(<int>[]);
+      final ScrollController scrollController = ScrollController();
+      final List<int> notifications = <int>[];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MyListView<Payee>(
+              fields: Payee.fieldsForColumnView.definitions,
+              list: <Payee>[payee],
+              selectedItemIds: selectedIds,
+              scrollController: scrollController,
+              columnWidths: ColumnWidthsNotifier.fromFields(Payee.fieldsForColumnView.definitions),
+              widgetBuilders: entityWidgetBuilders,
+              onSelectionChanged: notifications.add,
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Grocer'));
+      await tester.pump();
+      expect(selectedIds.value, <int>[1]);
+
+      await tester.tap(find.text('Grocer'));
+      await tester.pump();
+      expect(selectedIds.value, isEmpty);
+      expect(notifications, <int>[1, 1]);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox());
+      scrollController.dispose();
+      selectedIds.dispose();
+    }
+  });
 }

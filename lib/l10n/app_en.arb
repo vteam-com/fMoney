@@ -93,7 +93,6 @@
   },
   "aiConfirmChangePendingNote": "Nothing is saved: the change stays pending until you save, and you can still discard it.",
   "aiConfirmChangeTitle": "Apply the AI's change?",
-  "aiDropPdfFileOnly": "Please drop a PDF file.",
   "aiLearnedAboutAccountsAndTransactions": "AI has learned about {count} accounts and their transactions.",
   "@aiLearnedAboutAccountsAndTransactions": {
     "placeholders": {
@@ -534,7 +533,6 @@
   },
   "avgLabel": "Avg: ",
   "badDateFormat": "Bad Date Format",
-  "bankaccounts": "BankAccounts",
   "banks": "Banks",
   "budget": "Budget",
   "@budget": {
@@ -690,7 +688,6 @@
     "description": "REVIEWED"
   },
   "debit": "Debit",
-  "defaultListOfItems": "Default list of items",
   "delete": "Delete",
   "deleteBlockedByReferences": "Cannot delete: still used by {count} record(s).",
   "@deleteBlockedByReferences": {
@@ -1458,7 +1455,6 @@
   "fullPromptSentToAi": "Full Prompt Sent to AI",
   "general": "General",
   "getLatestPrice": "Get latest price",
-  "helperForDebugging": "Helper for debugging",
   "hideClosedAccounts": "Hide closed accounts",
   "idLabel": "ID: ",
   "@idLabel": {
@@ -1552,7 +1548,6 @@
   "investmentTransaction": "Buy, sell or dividend",
   "investmentType": "Investment Type",
   "item": "Item",
-  "items": "Items",
   "keepAllTransactionsToTheirCurrentCategories": "Keep all transactions to their current categories",
   "language": "Language",
   "languageEnglish": "English",
@@ -1586,7 +1581,6 @@
   "@loss": {
     "description": "REVIEWED"
   },
-  "magicWand": "Magic wand",
   "maintenance": "Maintenance",
   "@maintenance": {
     "description": "REVIEWED"
@@ -1595,7 +1589,6 @@
   "@management": {
     "description": "REVIEWED"
   },
-  "manageTheExpensesAndRentalIncomeOfProperties": "Manage the expenses and rental income of properties.",
   "manualBulkTextInput": "Paste or type transactions",
   "manualBulkTextInputDescription": "Copy the dates, descriptions and amounts from your online statement, then paste them.",
   "marketPrice": "Market price",
@@ -1720,14 +1713,6 @@
       }
     }
   },
-  "noHistoryInformationAboutSymbol": "No history information about \"{symbol}\"",
-  "@noHistoryInformationAboutSymbol": {
-    "placeholders": {
-      "symbol": {
-        "type": "String"
-      }
-    }
-  },
   "noImageFoundInClipboard": "No image found in clipboard.",
   "noItems": "No items",
   "noItemSelected": "No item selected",
@@ -1778,7 +1763,6 @@
   "optional": "optional",
   "orChangeToCategory": "or change to category",
   "packageNameLabel": "Package Name:",
-  "pauseSearch": "Pause",
   "payee": "Payee",
   "payeeAliasesDescription": "Rules that turn bank text into a payee name.",
   "payeeMatch": "Payee Match",
@@ -1894,7 +1878,6 @@
     "description": "REVIEWED"
   },
   "requestWasCancelled": "Request was cancelled.",
-  "resumeSearch": "Resume",
   "rowIndex": "Row {index}",
   "@rowIndex": {
     "placeholders": {
@@ -2005,7 +1988,6 @@
   "saveAsSqlite": "Save As SQLite...",
   "savingLabel": "Saving",
   "searchForPayee": "Search for Payee",
-  "searchingTransferMatches": "Searching transfer matches...",
   "securitySymbolInvalid": "Security \"{symbol}\" is not valid",
   "@securitySymbolInvalid": {
     "placeholders": {
@@ -2055,7 +2037,6 @@
   "shortcutZoomDecrease": "Cmd/Ctrl -",
   "shortcutZoomIncrease": "Cmd/Ctrl +",
   "shortcutZoomReset": "Cmd/Ctrl 0",
-  "showClosedAccounts": "Show closed accounts",
   "showEveryPattern": "Show every pattern",
   "showingFirstMaxrowsOfRowcountEligibleRows": "Showing first {maxRows} of {rowCount} eligible rows",
   "@showingFirstMaxrowsOfRowcountEligibleRows": {
@@ -2112,8 +2093,6 @@
   "@taxes": {
     "description": "REVIEWED"
   },
-  "teachingCancelled": "Teaching cancelled.",
-  "teachingFailedPartially": "Teaching failed partially - some accounts may not be learned.",
   "themeColor": "Theme color",
   "themeColorBlue": "Blue",
   "themeColorGreen": "Green",
@@ -2196,8 +2175,6 @@
   "transfer": "Transfer",
   "transfers": "Transfers",
   "transfersBetweenAccountsDescription": "Transfers between accounts.",
-  "transferScanPaused": "Transfer search paused",
-  "transferScanReady": "Start transfer matching when ready",
   "transferScanSummary": "Found {candidates} possible transfer in {accounts} transactions",
   "@transferScanSummary": {
     "placeholders": {

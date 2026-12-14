@@ -74,6 +74,43 @@ void main() {
       expect(literalTextsOf(parseAliasPattern('(?i)AMAZON.*')!.parts), isNull);
       expect(parseAliasPattern('('), isNull);
     });
+
+    /// The kind and text of each part of [pattern].
+    List<(AliasPatternPartKind, String)> partsOf(String pattern) => parseAliasPattern(
+      pattern,
+    )!.parts.map((AliasPatternPart part) => (part.kind, part.text)).toList();
+
+    test('reads alternatives at the top level as one choice', () {
+      final List<AliasPatternPart> parts = parseAliasPattern('NETFLIX|HULU')!.parts;
+
+      expect(parts, hasLength(1));
+      expect(parts.single.kind, AliasPatternPartKind.choices);
+      expect(literalTextsOf(parts), <String>['NETFLIX', 'HULU']);
+    });
+
+    test('keeps lookarounds, named groups and letter escapes whole', () {
+      expect(partsOf('(?=AB)C'), <(AliasPatternPartKind, String)>[
+        (AliasPatternPartKind.other, '(?=AB)'),
+        (AliasPatternPartKind.text, 'C'),
+      ]);
+      expect(partsOf(r'(?<n>a(b)[)]\))x'), <(AliasPatternPartKind, String)>[
+        (AliasPatternPartKind.other, r'(?<n>a(b)[)]\))'),
+        (AliasPatternPartKind.text, 'x'),
+      ]);
+      expect(partsOf(r'\bAB'), <(AliasPatternPartKind, String)>[
+        (AliasPatternPartKind.other, r'\b'),
+        (AliasPatternPartKind.text, 'AB'),
+      ]);
+    });
+
+    test('reads a plain group as its parts, a lazy repeat as a repeat, and escapes in a set', () {
+      expect(literalTextsOf(parseAliasPattern('(ab)c')!.parts), <String>['abc']);
+
+      final AliasPatternPart lazy = parseAliasPattern('a+?')!.parts.single;
+      expect((lazy.kind, lazy.text, lazy.min, lazy.max), (AliasPatternPartKind.text, 'a', 1, null));
+
+      expect(partsOf(r'[\]a]'), <(AliasPatternPartKind, String)>[(AliasPatternPartKind.characterSet, r'\]a')]);
+    });
   });
 
   group('explainAliasPattern', () {

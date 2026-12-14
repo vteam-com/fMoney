@@ -494,9 +494,6 @@ class Transaction extends DataObject implements MergeableItem {
 
   @override
   DataObject rollup(List<DataObject> moneyObjectInstances) {
-    if (moneyObjectInstances.isEmpty) {
-      return Transaction(date: DateTime.now());
-    }
     if (moneyObjectInstances.length == _oneInt) {
       return moneyObjectInstances.first;
     }

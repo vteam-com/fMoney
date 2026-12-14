@@ -66,6 +66,20 @@ void main() {
         // Assert
         expect(result, expectedHexString);
       });
+
+      test('leaves the alpha out when asked', () {
+        expect(colorToHexString(const Color(0x80FF0000), includeAlpha: false), '#ff0000');
+      });
+    });
+
+    test('builds a fully saturated hue at the requested brightness', () {
+      expect(colorToHexString(hsvToColor(0, 0.5)), '#ff0000ff');
+      expect(colorToHexString(hsvToColor(120, 0.25)), '#008000ff');
+    });
+
+    test('clamps the brightness to black and white', () {
+      expect(colorToHexString(hsvToColor(240, -1)), '#000000ff');
+      expect(colorToHexString(hsvToColor(240, 2)), '#ffffffff');
     });
   });
 }

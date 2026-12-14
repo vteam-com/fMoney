@@ -9,6 +9,12 @@
 - Define success criteria. Loop until verified.
 - Before marking work complete, run `tool/check.sh`; it must pass cleanly with zero warnings, zero errors, and a perfect score of `100%`
 
+## Code Coverage
+
+- Merged line coverage (unit + macOS integration tests, as `tool/test.sh` reports it) must stay at or above 95%; `tool/test.sh` fails below it.
+- New or changed code ships with tests that execute it. When you find uncovered code, either reach it with a test the way real usage would, or, if no real usage can reach it, remove it as dead code (keeping natural counterparts of used APIs, tested).
+- Never exclude files from coverage or lower the minimum to pass the gate; generated localization files (`lib/l10n/`) are the only exclusion.
+
 ## Reuse Shared Widgets
 
 - New UI code must first reuse an existing shared widget or helper (`lib/widgets/`, `lib/shared/presentation/`). If none fits, extend the shared one; create a new shared widget only as a last resort. No one-off copies.

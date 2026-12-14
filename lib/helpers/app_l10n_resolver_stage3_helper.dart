@@ -6,24 +6,6 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 3; returns [key] when unknown.
 String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
-    case AppTranslationKeys.preview:
-      return l10n.preview;
-    case AppTranslationKeys.price:
-      return l10n.price;
-    case AppTranslationKeys.privacyPolicy:
-      return l10n.privacyPolicy;
-    case AppTranslationKeys.privacyPolicyMarkdown:
-      return l10n.privacyPolicyMarkdown;
-    case AppTranslationKeys.profit:
-      return l10n.profit;
-    case AppTranslationKeys.propertiesToRentDescription:
-      return l10n.propertiesToRentDescription;
-    case AppTranslationKeys.quantity:
-      return l10n.quantity;
-    case AppTranslationKeys.questionsQuestioncountTokensTokencount:
-      return l10n.questionsQuestioncountTokensTokencount(p['questionCount'] ?? '', p['tokenCount'] ?? '');
-    case AppTranslationKeys.range:
-      return l10n.range;
     case AppTranslationKeys.readLess:
       return l10n.readLess;
     case AppTranslationKeys.readMore:
@@ -66,8 +48,6 @@ String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, St
       return l10n.repairs;
     case AppTranslationKeys.requestWasCancelled:
       return l10n.requestWasCancelled;
-    case AppTranslationKeys.resumeSearch:
-      return l10n.resumeSearch;
     case AppTranslationKeys.rowIndex:
       return l10n.rowIndex(p['index'] ?? '');
     case AppTranslationKeys.runOllama:
@@ -124,8 +104,6 @@ String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, St
       return l10n.savingLabel;
     case AppTranslationKeys.searchForPayee:
       return l10n.searchForPayee;
-    case AppTranslationKeys.searchingTransferMatches:
-      return l10n.searchingTransferMatches;
     case AppTranslationKeys.securitySymbolInvalid:
       return l10n.securitySymbolInvalid(p['symbol'] ?? '');
     case AppTranslationKeys.selectAllCount:
@@ -172,8 +150,6 @@ String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, St
       return l10n.shortcutZoomIncrease;
     case AppTranslationKeys.shortcutZoomReset:
       return l10n.shortcutZoomReset;
-    case AppTranslationKeys.showClosedAccounts:
-      return l10n.showClosedAccounts;
     case AppTranslationKeys.showEveryPattern:
       return l10n.showEveryPattern;
     case AppTranslationKeys.showingFirstMaxrowsOfRowcountEligibleRows:
@@ -220,10 +196,6 @@ String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, St
       return l10n.symbol;
     case AppTranslationKeys.taxes:
       return l10n.taxes;
-    case AppTranslationKeys.teachingCancelled:
-      return l10n.teachingCancelled;
-    case AppTranslationKeys.teachingFailedPartially:
-      return l10n.teachingFailedPartially;
     case AppTranslationKeys.themeColor:
       return l10n.themeColor;
     case AppTranslationKeys.themeColorBlue:
@@ -282,10 +254,6 @@ String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, St
       return l10n.transfers;
     case AppTranslationKeys.transfersBetweenAccountsDescription:
       return l10n.transfersBetweenAccountsDescription;
-    case AppTranslationKeys.transferScanPaused:
-      return l10n.transferScanPaused;
-    case AppTranslationKeys.transferScanReady:
-      return l10n.transferScanReady;
     case AppTranslationKeys.transferScanSummary:
       return l10n.transferScanSummary(p['candidates'] ?? '', p['accounts'] ?? '');
     case AppTranslationKeys.trend:

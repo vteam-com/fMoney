@@ -61,18 +61,15 @@ const List<String> sidePanelTransactionsColumnNamesWithoutPayee = <String>[
   columnIdAmount,
 ];
 
-/// A stateful widget for view for money objects.
-class ViewForMoneyObjects extends StatefulWidget {
+/// Base of the list views of money objects; each view supplies its own [ViewForMoneyObjectsState].
+abstract class ViewForMoneyObjects extends StatefulWidget {
   const ViewForMoneyObjects({super.key, this.includeClosedAccount = false});
 
   final bool includeClosedAccount;
-
-  @override
-  State<ViewForMoneyObjects> createState() => ViewForMoneyObjectsState<DataObject>();
 }
 
 /// State for view for money objects, typed by the entity [T] its main list shows.
-class ViewForMoneyObjectsState<T extends DataObject> extends State<ViewForMoneyObjects> {
+abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<ViewForMoneyObjects> {
   Fields<T> _fieldToDisplay = Fields<T>();
   FieldFilters _filterByFieldsValue = FieldFilters();
   String _filterByText = '';
@@ -419,10 +416,8 @@ class ViewForMoneyObjectsState<T extends DataObject> extends State<ViewForMoneyO
     return widgets;
   }
 
-  /// Allowed to be override by derived classes
-  String getClassNamePlural() {
-    return AppL10n.tr(AppTranslationKeys.items);
-  }
+  /// The plural name of the items the view lists.
+  String getClassNamePlural();
 
   /// Allowed to be override by derived classes
   String getClassNameSingular() {
@@ -445,19 +440,15 @@ class ViewForMoneyObjectsState<T extends DataObject> extends State<ViewForMoneyO
     return <String>[];
   }
 
-  /// Allowed to be override by derived classes
-  String getDescription() {
-    return AppL10n.tr(AppTranslationKeys.defaultListOfItems);
-  }
+  /// What the view lists, shown under its title.
+  String getDescription();
 
   /// Derived class will override to match column filters against more fields than the table shows, such as a
   /// hidden id column; null matches them against the table's fields.
   Fields<T>? getFieldsForColumnFilters() => null;
 
-  /// Derived class will override to customize the fields to display in the Adaptive Table
-  Fields<T> getFieldsForTable() {
-    return Fields<T>();
-  }
+  /// The fields the view's table shows.
+  Fields<T> getFieldsForTable();
 
   /// Returns the first selected item from the selected items list.
   T? getFirstSelectedItem() {
@@ -481,14 +472,11 @@ class ViewForMoneyObjectsState<T extends DataObject> extends State<ViewForMoneyO
     return <MenuEntry>[];
   }
 
-  /// Returns the list of data objects with optional filtering.
+  /// Returns the view's items, the deleted ones only when [includeDeleted], filtered when [applyFilter].
   List<T> getList({
     bool includeDeleted = false,
     bool applyFilter = true,
-  }) {
-    keepUnused(includeDeleted, applyFilter);
-    return <T>[];
-  }
+  });
 
   /// Returns preference key for the current view with given suffix.
   String getPreferenceKey(String suffix) {
@@ -508,10 +496,8 @@ class ViewForMoneyObjectsState<T extends DataObject> extends State<ViewForMoneyO
     return <Widget>[];
   }
 
-  /// Returns side panel support configuration for the view.
-  SidePanelSupport getSidePanelSupport() {
-    return SidePanelSupport(); // by default the base class does not show any content in the side panel
-  }
+  /// Returns what the view's side panel shows.
+  SidePanelSupport getSidePanelSupport();
 
   /// Returns list of transactions for the side panel.
   List<DataObject> getSidePanelTransactions() {

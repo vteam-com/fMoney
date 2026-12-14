@@ -36,7 +36,6 @@ abstract class AppTranslationKeys {
   static const String aiChangeUpdateEvent = 'aiChangeUpdateEvent';
   static const String aiConfirmChangePendingNote = 'aiConfirmChangePendingNote';
   static const String aiConfirmChangeTitle = 'aiConfirmChangeTitle';
-  static const String aiDropPdfFileOnly = 'aiDropPdfFileOnly';
   static const String aiLearnedAboutAccountsAndTransactions = 'aiLearnedAboutAccountsAndTransactions';
   static const String aiListCaption = 'aiListCaption';
   static const String aiMatchedAccount = 'aiMatchedAccount';
@@ -149,7 +148,6 @@ abstract class AppTranslationKeys {
   static const String averages = 'averages';
   static const String avgLabel = 'avgLabel';
   static const String badDateFormat = 'badDateFormat';
-  static const String bankaccounts = 'bankaccounts';
   static const String banks = 'banks';
   static const String budget = 'budget';
   static const String budgetAccuracyActualZero = 'budgetAccuracyActualZero';
@@ -218,7 +216,6 @@ abstract class AppTranslationKeys {
   static const String date = 'date';
   static const String day = 'day';
   static const String debit = 'debit';
-  static const String defaultListOfItems = 'defaultListOfItems';
   static const String delete = 'delete';
   static const String deleteBlockedByReferences = 'deleteBlockedByReferences';
   static const String deleteSelectedItems = 'deleteSelectedItems';
@@ -439,7 +436,6 @@ abstract class AppTranslationKeys {
   static const String fullPromptSentToAi = 'fullPromptSentToAi';
   static const String general = 'general';
   static const String getLatestPrice = 'getLatestPrice';
-  static const String helperForDebugging = 'helperForDebugging';
   static const String hideClosedAccounts = 'hideClosedAccounts';
   static const String idLabel = 'idLabel';
   static const String importedTransactionsIntoAccount = 'importedTransactionsIntoAccount';
@@ -470,7 +466,6 @@ abstract class AppTranslationKeys {
   static const String investmentTransaction = 'investmentTransaction';
   static const String investmentType = 'investmentType';
   static const String item = 'item';
-  static const String items = 'items';
   static const String keepAllTransactionsToTheirCurrentCategories = 'keepAllTransactionsToTheirCurrentCategories';
   static const String language = 'language';
   static const String languageEnglish = 'languageEnglish';
@@ -486,10 +481,8 @@ abstract class AppTranslationKeys {
   static const String list = 'list';
   static const String loanPayment = 'loanPayment';
   static const String loss = 'loss';
-  static const String magicWand = 'magicWand';
   static const String maintenance = 'maintenance';
   static const String management = 'management';
-  static const String manageTheExpensesAndRentalIncomeOfProperties = 'manageTheExpensesAndRentalIncomeOfProperties';
   static const String manualBulkTextInput = 'manualBulkTextInput';
   static const String manualBulkTextInputDescription = 'manualBulkTextInputDescription';
   static const String marketPrice = 'marketPrice';
@@ -551,7 +544,6 @@ abstract class AppTranslationKeys {
   static const String noDataToDisplay = 'noDataToDisplay';
   static const String noDateRangeYet = 'noDateRangeYet';
   static const String noFieldsFoundForItem = 'noFieldsFoundForItem';
-  static const String noHistoryInformationAboutSymbol = 'noHistoryInformationAboutSymbol';
   static const String noImageFoundInClipboard = 'noImageFoundInClipboard';
   static const String noItems = 'noItems';
   static const String noItemSelected = 'noItemSelected';
@@ -583,7 +575,6 @@ abstract class AppTranslationKeys {
   static const String optional = 'optional';
   static const String orChangeToCategory = 'orChangeToCategory';
   static const String packageNameLabel = 'packageNameLabel';
-  static const String pauseSearch = 'pauseSearch';
   static const String payee = 'payee';
   static const String payeeAliasesDescription = 'payeeAliasesDescription';
   static const String payeeMatch = 'payeeMatch';
@@ -638,7 +629,6 @@ abstract class AppTranslationKeys {
   static const String renters = 'renters';
   static const String repairs = 'repairs';
   static const String requestWasCancelled = 'requestWasCancelled';
-  static const String resumeSearch = 'resumeSearch';
   static const String rowIndex = 'rowIndex';
   static const String runOllama = 'runOllama';
   static const String sankey = 'sankey';
@@ -667,7 +657,6 @@ abstract class AppTranslationKeys {
   static const String saveAsSqlite = 'saveAsSqlite';
   static const String savingLabel = 'savingLabel';
   static const String searchForPayee = 'searchForPayee';
-  static const String searchingTransferMatches = 'searchingTransferMatches';
   static const String securitySymbolInvalid = 'securitySymbolInvalid';
   static const String selectAllCount = 'selectAllCount';
   static const String selectARentalPropertyToSeeItsPL = 'selectARentalPropertyToSeeItsPL';
@@ -692,7 +681,6 @@ abstract class AppTranslationKeys {
   static const String shortcutZoomDecrease = 'shortcutZoomDecrease';
   static const String shortcutZoomIncrease = 'shortcutZoomIncrease';
   static const String shortcutZoomReset = 'shortcutZoomReset';
-  static const String showClosedAccounts = 'showClosedAccounts';
   static const String showEveryPattern = 'showEveryPattern';
   static const String showingFirstMaxrowsOfRowcountEligibleRows = 'showingFirstMaxrowsOfRowcountEligibleRows';
   static const String showingRowcountEligibleRowsExcludedRowsWith3Columns =
@@ -717,8 +705,6 @@ abstract class AppTranslationKeys {
   static const String switchView = 'switchView';
   static const String symbol = 'symbol';
   static const String taxes = 'taxes';
-  static const String teachingCancelled = 'teachingCancelled';
-  static const String teachingFailedPartially = 'teachingFailedPartially';
   static const String themeColor = 'themeColor';
   static const String themeColorBlue = 'themeColorBlue';
   static const String themeColorGreen = 'themeColorGreen';
@@ -748,8 +734,6 @@ abstract class AppTranslationKeys {
   static const String transfer = 'transfer';
   static const String transfers = 'transfers';
   static const String transfersBetweenAccountsDescription = 'transfersBetweenAccountsDescription';
-  static const String transferScanPaused = 'transferScanPaused';
-  static const String transferScanReady = 'transferScanReady';
   static const String transferScanSummary = 'transferScanSummary';
   static const String trend = 'trend';
   static const String unableToOpenFile = 'unableToOpenFile';

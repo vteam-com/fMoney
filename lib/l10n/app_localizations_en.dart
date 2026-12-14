@@ -117,9 +117,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiConfirmChangeTitle => 'Apply the AI\'s change?';
 
   @override
-  String get aiDropPdfFileOnly => 'Please drop a PDF file.';
-
-  @override
   String aiLearnedAboutAccountsAndTransactions(String count) {
     return 'AI has learned about $count accounts and their transactions.';
   }
@@ -522,9 +519,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get badDateFormat => 'Bad Date Format';
 
   @override
-  String get bankaccounts => 'BankAccounts';
-
-  @override
   String get banks => 'Banks';
 
   @override
@@ -746,9 +740,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debit => 'Debit';
-
-  @override
-  String get defaultListOfItems => 'Default list of items';
 
   @override
   String get delete => 'Delete';
@@ -1448,9 +1439,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get getLatestPrice => 'Get latest price';
 
   @override
-  String get helperForDebugging => 'Helper for debugging';
-
-  @override
   String get hideClosedAccounts => 'Hide closed accounts';
 
   @override
@@ -1555,9 +1543,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get item => 'Item';
 
   @override
-  String get items => 'Items';
-
-  @override
   String get keepAllTransactionsToTheirCurrentCategories => 'Keep all transactions to their current categories';
 
   @override
@@ -1604,16 +1589,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loss => 'Loss';
 
   @override
-  String get magicWand => 'Magic wand';
-
-  @override
   String get maintenance => 'Maintenance';
 
   @override
   String get management => 'Management';
-
-  @override
-  String get manageTheExpensesAndRentalIncomeOfProperties => 'Manage the expenses and rental income of properties.';
 
   @override
   String get manualBulkTextInput => 'Paste or type transactions';
@@ -1812,11 +1791,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String noHistoryInformationAboutSymbol(String symbol) {
-    return 'No history information about \"$symbol\"';
-  }
-
-  @override
   String get noImageFoundInClipboard => 'No image found in clipboard.';
 
   @override
@@ -1910,9 +1884,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get packageNameLabel => 'Package Name:';
-
-  @override
-  String get pauseSearch => 'Pause';
 
   @override
   String get payee => 'Payee';
@@ -2086,9 +2057,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestWasCancelled => 'Request was cancelled.';
 
   @override
-  String get resumeSearch => 'Resume';
-
-  @override
   String rowIndex(String index) {
     return 'Row $index';
   }
@@ -2181,9 +2149,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchForPayee => 'Search for Payee';
 
   @override
-  String get searchingTransferMatches => 'Searching transfer matches...';
-
-  @override
   String securitySymbolInvalid(String symbol) {
     return 'Security \"$symbol\" is not valid';
   }
@@ -2256,9 +2221,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shortcutZoomReset => 'Cmd/Ctrl 0';
-
-  @override
-  String get showClosedAccounts => 'Show closed accounts';
 
   @override
   String get showEveryPattern => 'Show every pattern';
@@ -2334,12 +2296,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taxes => 'Taxes';
-
-  @override
-  String get teachingCancelled => 'Teaching cancelled.';
-
-  @override
-  String get teachingFailedPartially => 'Teaching failed partially - some accounts may not be learned.';
 
   @override
   String get themeColor => 'Theme color';
@@ -2437,12 +2393,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transfersBetweenAccountsDescription => 'Transfers between accounts.';
-
-  @override
-  String get transferScanPaused => 'Transfer search paused';
-
-  @override
-  String get transferScanReady => 'Start transfer matching when ready';
 
   @override
   String transferScanSummary(String candidates, String accounts) {
