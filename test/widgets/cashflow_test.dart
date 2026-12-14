@@ -114,6 +114,15 @@ void main() {
         DistributionGroupBy.currency,
       );
       expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('Both'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<NetWorthDistributionPanel>(find.byType(NetWorthDistributionPanel)).groupBy,
+        DistributionGroupBy.both,
+      );
+      expect(tester.takeException(), isNull);
     }
 
     testWidgets('is reached from the view selector on a wide screen', (WidgetTester tester) async {

@@ -103,7 +103,7 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
     );
   }
 
-  /// Builds the selector of what one slice of the Distribution view stands for: an account type or a currency.
+  /// Builds the selector of what one slice of the Distribution view stands for: an account type, a currency or both.
   Widget _buildDistributionGroupBy() {
     return mySegmentSelector(
       context: context,
@@ -115,6 +115,10 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
         ButtonSegment<int>(
           value: DistributionGroupBy.currency.index,
           label: Text(AppL10n.tr(AppTranslationKeys.fieldCurrency)),
+        ),
+        ButtonSegment<int>(
+          value: DistributionGroupBy.both.index,
+          label: Text(AppL10n.tr(AppTranslationKeys.distributionBoth)),
         ),
       ],
       selectedId: PreferenceController.to.distributionGroupBy.index,

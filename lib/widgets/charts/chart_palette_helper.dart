@@ -33,3 +33,11 @@ Color chartSeriesColor(int index, {required bool darkTheme}) => (darkTheme ? _da
 
 /// Neutral color of the "Other" series that groups the smallest ones.
 Color chartOtherColor({required bool darkTheme}) => darkTheme ? _darkOther : _lightOther;
+
+/// Most a part's color moves from its slice's color toward the background, past the last of the parts.
+const double _shadeMaxBlend = 0.6;
+
+/// Color of part [index] of [count] that break down a slice colored [base]: the first is [base], and the next step
+/// toward [background], so they read as one family yet stay apart.
+Color chartShadeColor(Color base, int index, int count, {required Color background}) =>
+    Color.lerp(base, background, index / count * _shadeMaxBlend)!;

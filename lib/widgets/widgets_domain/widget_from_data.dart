@@ -99,6 +99,10 @@ class WidgetFromData extends StatelessWidget {
   }
 }
 
+/// Builds the flag of the country of a three-letter ISO4217 currency symbol.
+Widget buildCurrencyFlag(String threeLetterCurrencySymbol) =>
+    currencyFlag(getCountryFromCurrencyIso4217(threeLetterCurrencySymbol));
+
 /// Builds a currency label widget for a three-letter ISO4217 currency symbol.
 Widget buildCurrencyWidget(String threeLetterCurrencySymbol) {
   final String flagId = getCountryFromCurrencyIso4217(threeLetterCurrencySymbol);

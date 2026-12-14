@@ -1,3 +1,7 @@
+import 'dart:math';
+
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/account_types_enum.dart';
@@ -43,6 +47,15 @@ void main() {
   /// Name and amount of each entry of [list], to compare in one expect.
   Map<String, num> sums(List<PairXYY> list) => <String, num>{for (final PairXYY e in list) e.xText: e.yValue1};
 
+  /// How many flags of the country [id] show.
+  int flags(String id) => find
+      .byWidgetPredicate(
+        (Widget w) =>
+            w is Image && w.image is AssetImage && (w.image as AssetImage).assetName == 'assets/flags/$id.png',
+      )
+      .evaluate()
+      .length;
+
   /// A spread like a real household's: investments, cash in two currencies, two properties and a credit card.
   void seedHousehold() {
     account('Brokerage', AccountType.investment, 4000000);
@@ -70,6 +83,101 @@ void main() {
       'CAD': 750000 - 15000,
       'EUR': 50000 + 1250000,
     });
+    expect(sums(netWorthDistribution(accounts, DistributionGroupBy.both)), <String, num>{
+      'Investment · USD': 4000000 + 2000000,
+      'Cash · CAD': 750000 - 15000,
+      'Cash · EUR': 50000,
+      'Assets · USD': 2000000 - 250000,
+      'Assets · EUR': 1250000,
+      'Cash · USD': -5000,
+    });
+  });
+
+  testWidgets('with both, rings each kind with its currencies, wide and narrow, without overflow', (
+    WidgetTester tester,
+  ) async {
+    seedHousehold();
+
+    for (final double width in <double>[1000, 360]) {
+      await pumpTestApp(
+        tester,
+        services,
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: width,
+            child: const NetWorthDistributionPanel(groupBy: DistributionGroupBy.both),
+          ),
+        ),
+      );
+      expect(find.byType(PieChart), findsOneWidget);
+      final DonutChart donut = tester.widget<DonutChart>(find.byType(DonutChart));
+      expect(sums(donut.side.entries), <String, num>{'Investment': 6000000, 'Assets': 3250000, 'Cash': 800000});
+      expect(donut.parts!.map(sums), <Map<String, num>>[
+        <String, num>{'USD': 6000000},
+        <String, num>{'USD': 2000000, 'EUR': 1250000},
+        <String, num>{'CAD': 750000, 'EUR': 50000},
+      ]);
+      if (width == 1000) {
+        // Each currency has its flag in the legend, and on its arc unless the arc is too small, as euro cash is
+        expect(flags('us'), 2 + 2);
+        expect(flags('ca'), 1 + 1);
+        expect(flags('eu'), 2 + 1);
+      }
+      // The credit card nets the cash in dollars below zero, so it is listed, yet counted in the net worth
+      expect(find.text('Below zero, not in the chart'), findsOneWidget);
+      expect(find.text('Cash · USD'), findsOneWidget);
+      expect(find.text('\$10,045,000.00'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('with both, pointing at a slice or a legend row highlights the slice, or all of a kind\'s', (
+    WidgetTester tester,
+  ) async {
+    seedHousehold();
+    await pumpTestApp(tester, services, const NetWorthDistributionPanel(groupBy: DistributionGroupBy.both));
+
+    /// Indexes of the grown slices: Investment USD, Assets USD and EUR, then Cash CAD and EUR.
+    List<int> grown() {
+      final List<double> radii = <double>[
+        for (final PieChartSectionData section in tester.widget<PieChart>(find.byType(PieChart)).data.sections)
+          section.radius,
+      ];
+      final double smallest = radii.reduce(min);
+      return <int>[
+        for (int index = 0; index < radii.length; index++)
+          if (radii[index] > smallest) index,
+      ];
+    }
+
+    final Rect box = tester.getRect(find.byType(PieChart));
+    final double outer = min(box.width, box.height) / 2 - 6;
+    final TestGesture mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: box.topLeft);
+    addTearDown(mouse.removePointer);
+
+    /// Moves the mouse onto [finder]'s center, or [degrees] clockwise from three o'clock on the ring.
+    Future<void> point({Finder? finder, double degrees = 0}) async {
+      final double angle = degrees * pi / 180;
+      await mouse.moveTo(
+        finder == null ? box.center + Offset(cos(angle), sin(angle)) * outer * 0.8 : tester.getCenter(finder),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    // Investment in dollars takes the first 215 degrees, then the assets, then the cash
+    await point(degrees: 10);
+    expect(grown(), <int>[0]);
+
+    await point(finder: find.text('CAD'));
+    expect(grown(), <int>[3]);
+
+    await point(finder: find.text('Assets'));
+    expect(grown(), <int>[1, 2]);
+
+    await point(finder: find.text('Net worth'));
+    expect(grown(), isEmpty);
   });
 
   testWidgets('shows the net worth in the middle of one donut, wide and narrow, without overflow', (
@@ -94,6 +202,47 @@ void main() {
     );
     expect(find.byType(DonutChart), findsOneWidget);
     expect(find.text('EUR'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('pointing at a slice of the single donut highlights it', (WidgetTester tester) async {
+    seedHousehold();
+    await pumpTestApp(tester, services, const NetWorthDistributionPanel(groupBy: DistributionGroupBy.type));
+
+    final Rect box = tester.getRect(find.byType(PieChart));
+    final double outer = min(box.width, box.height) / 2 - 6;
+    final TestGesture mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: box.topLeft);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(box.center + Offset(outer * 0.8, 10));
+    await tester.pumpAndSettle();
+
+    final List<double> radii = <double>[
+      for (final PieChartSectionData section in tester.widget<PieChart>(find.byType(PieChart)).data.sections)
+        section.radius,
+    ];
+    expect(radii.first, greaterThan(radii.last));
+  });
+
+  testWidgets('with both, folds a kind\'s smallest currencies into an "Other" part without a flag', (
+    WidgetTester tester,
+  ) async {
+    final List<String> currencies = <String>['USD', 'CAD', 'EUR', 'GBP', 'JPY', 'CHF', 'AUD', 'MXN', 'BRL'];
+    for (int index = 0; index < currencies.length; index++) {
+      account(
+        'Bank ${currencies[index]}',
+        AccountType.checking,
+        1000.0 * (currencies.length - index),
+        currency: currencies[index],
+      );
+    }
+
+    await pumpTestApp(tester, services, const NetWorthDistributionPanel(groupBy: DistributionGroupBy.both));
+
+    /// The legend row showing [text].
+    Finder row(String text) => find.ancestor(of: find.text(text), matching: find.byType(Row)).first;
+    expect(find.descendant(of: row('Other (2)'), matching: find.byType(Image)), findsNothing);
+    expect(find.descendant(of: row('CHF'), matching: find.byType(Image)), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
