@@ -88,6 +88,21 @@ void main() {
     await dismissSnackBars(tester);
   });
 
+  testWidgets('while reconciling, the side panel lists only the transactions left to reconcile', (
+    WidgetTester tester,
+  ) async {
+    createTestTransaction(checking, 'Landlord').fieldStatus.value = TransactionStatus.reconciled;
+    final List<String> copied = recordClipboard(tester);
+    await startReconcile(tester);
+
+    await tester.tap(find.byKey(Constants.keyCopyListToClipboardHeaderSidePanel));
+    await tester.pumpAndSettle();
+
+    expect(copied.single, contains('Employer'));
+    expect(copied.single, isNot(contains('Landlord')));
+    await dismissSnackBars(tester);
+  });
+
   testWidgets('cancelling a reconciliation leaves the transactions as they were', (WidgetTester tester) async {
     await startReconcile(tester);
 

@@ -80,7 +80,7 @@ const List<(Key, String, List<AccountType>)> _pivots = <(Key, String, List<Accou
 
 /// Main view for all Accounts
 class ViewAccounts extends ViewForMoneyObjects {
-  const ViewAccounts({super.key, super.includeClosedAccount});
+  const ViewAccounts({super.key});
 
   @override
   State<ViewForMoneyObjects> createState() => _ViewAccountsState();
@@ -110,15 +110,6 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
   @override
   Widget buildHeader([Widget? child]) {
     return super.buildHeader(_renderToggles());
-  }
-
-  @override
-  void didUpdateWidget(ViewAccounts oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Handle changes in widget properties
-    if (oldWidget.includeClosedAccount != widget.includeClosedAccount) {
-      list = getList();
-    }
   }
 
   @override
@@ -428,7 +419,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              TextTitle(AppL10n.tr(AppTranslationKeys.cash)),
+              Flexible(child: TextTitle(AppL10n.tr(AppTranslationKeys.cash))),
               WidgetFromData(
                 amountModel: AmountModel(
                   amount: totalCash,
@@ -442,7 +433,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              TextTitle(AppL10n.tr(AppTranslationKeys.investments)),
+              Flexible(child: TextTitle(AppL10n.tr(AppTranslationKeys.investments))),
               WidgetFromData(
                 amountModel: AmountModel(
                   amount: totalInvestment,

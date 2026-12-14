@@ -23,7 +23,6 @@ import 'package:money/widgets/components/app_scaffold_widget.dart';
 import 'package:money/widgets/pure/drop_zone_widget.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
 import 'package:money/widgets/state/navigation_controller.dart';
-import 'package:money/widgets/state/preferences_controller.dart';
 
 /// Represents home page.
 class HomePage extends StatelessWidget {
@@ -116,9 +115,7 @@ class HomePage extends StatelessWidget {
   Widget _getSubView() {
     switch (NavigationController.to.currentView) {
       case ViewId.viewAccounts:
-        return ViewAccounts(
-          includeClosedAccount: PreferenceController.to.includeClosedAccounts,
-        );
+        return const ViewAccounts();
 
       case ViewId.viewCategories:
         return const ViewCategories();

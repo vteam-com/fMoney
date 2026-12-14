@@ -168,7 +168,7 @@ void main() {
     expect(transfers.first.relatedTransaction!.uniqueId, equals(receiver.uniqueId));
   });
 
-  testWidgets('getList excludes closed account transfers unless includeClosedAccounts is enabled', (
+  testWidgets('closed account transfers come and go as the closed-accounts choice flips while shown', (
     WidgetTester tester,
   ) async {
     final Account senderAccount = _createAccount(name: 'Closed A', isOpen: false);
@@ -192,9 +192,12 @@ void main() {
     expect(tester.listItems<ViewTransfers>(), isEmpty);
 
     preferenceController.includeClosedAccounts = true;
-    await tester.pumpWidget(const SizedBox());
-    await _pumpTransfers(tester, services);
+    await tester.pumpAndSettle();
     expect(tester.listItems<ViewTransfers>(), hasLength(1));
+
+    preferenceController.includeClosedAccounts = false;
+    await tester.pumpAndSettle();
+    expect(tester.listItems<ViewTransfers>(), isEmpty);
   });
 
   testWidgets('side panel details returns empty message and transfer details widget for selection', (

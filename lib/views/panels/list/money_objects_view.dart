@@ -63,9 +63,7 @@ const List<String> sidePanelTransactionsColumnNamesWithoutPayee = <String>[
 
 /// Base of the list views of money objects; each view supplies its own [ViewForMoneyObjectsState].
 abstract class ViewForMoneyObjects extends StatefulWidget {
-  const ViewForMoneyObjects({super.key, this.includeClosedAccount = false});
-
-  final bool includeClosedAccount;
+  const ViewForMoneyObjects({super.key});
 }
 
 /// State for view for money objects, typed by the entity [T] its main list shows.
@@ -82,6 +80,9 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
   final FooterAccumulators _footerAccumulators = FooterAccumulators();
   bool _isMultiSelectionOn = false;
   int _lastSelectedItemId = -1;
+
+  /// The closed-accounts choice [list] was loaded with; the list reloads when the user flips it.
+  bool _listIncludesClosedAccounts = false;
   final ValueNotifier<List<int>> _selectedItemsByUniqueId = ValueNotifier<List<int>>(<int>[]);
   bool _sortAscending = true;
   int _sortByFieldIndex = 0;
@@ -117,6 +118,7 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
           dataController,
         ]),
         builder: (BuildContext _, Widget? _) {
+          _reloadListIfClosedAccountsChoiceChanged();
           // inside the builder: a data change rebuilds only this part, and the footers must follow it
           footerAccumulators();
           final Key key = Key(
@@ -333,6 +335,7 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
     _filterCaption = preferenceController.getString(getPreferenceKey(settingKeyFilterCaption), '');
     _filtersOfCaption = _filtersSignature();
 
+    _listIncludesClosedAccounts = preferenceController.includeClosedAccounts;
     list = getList();
 
     /// restore selection of items
@@ -847,6 +850,15 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
       nameSingular: getClassNameSingular(),
       namePlural: getClassNamePlural(),
     );
+  }
+
+  /// Reloads [list] when the user changed whether closed accounts are shown since it was loaded.
+  void _reloadListIfClosedAccountsChoiceChanged() {
+    final bool includeClosedAccounts = preferenceController.includeClosedAccounts;
+    if (firstLoadCompleted && includeClosedAccounts != _listIncludesClosedAccounts) {
+      _listIncludesClosedAccounts = includeClosedAccounts;
+      list = getList();
+    }
   }
 
   /// Clears active filters, persists choices, and refreshes the list.
