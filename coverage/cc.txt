@@ -1,6 +1,6 @@
 Overall coverage rate:
   source files: 411
-  lines.......: 93.2% (22106 of 23724 lines)
+  lines.......: 93.3% (22128 of 23724 lines)
   functions...: no data found
 Message summary:
   no messages were reported

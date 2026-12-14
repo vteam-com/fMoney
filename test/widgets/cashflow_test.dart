@@ -6,10 +6,18 @@
 // tree, read text, and verify that the values of widget properties are correct.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:money/data/models/account_types_enum.dart';
+import 'package:money/helpers/constants_helper.dart';
+import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/cashflow/cashflow_view.dart';
+import 'package:money/views/panels/charts/net_worth_distribution_panel.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
+import 'package:money/widgets/timeline/years_range_selector.dart';
+
+import '../helpers/test_fixtures_helper.dart';
 
 /// A test host widget for dummy hosting app.
 class DummyHostingApp extends StatefulWidget {
@@ -56,5 +64,64 @@ void main() {
     // Build our app and trigger a frame.
     await tester.pumpWidget(const DummyHostingApp());
     expect(find.text('Cash flow', skipOffstage: false), findsOneWidget);
+  });
+
+  group('Distribution view', () {
+    late AppServices services;
+
+    setUp(() {
+      resetTestData();
+      services = createTestServices();
+      final Account checking = createTestAccount()..fieldType.value = AccountType.checking;
+      checking.fieldOpeningBalance.value.setAmount(1000);
+      createTestTransaction(checking, 'Grocer');
+      Data().recalculateBalances();
+    });
+
+    tearDown(() => disposeTestServices(services));
+
+    /// Pumps the Cash flow view [width] wide, picks its Distribution view, and checks it replaced the year slider
+    /// with the group-by selector, which then regroups the panel by currency.
+    Future<void> pickDistributionAndGroupByCurrency(WidgetTester tester, double width) async {
+      await pumpTestApp(
+        tester,
+        services,
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(width: width, child: const ViewCashFlow()),
+        ),
+      );
+      expect(find.byType(YearRangeSlider), findsOneWidget);
+      expect(find.byType(NetWorthDistributionPanel), findsNothing);
+
+      await tester.tap(find.text('Distribution'));
+      await tester.pumpAndSettle();
+
+      expect(services.preferenceController.cashflowViewAs, CashflowViewAs.distribution);
+      expect(find.byType(YearRangeSlider), findsNothing);
+      expect(
+        tester.widget<NetWorthDistributionPanel>(find.byType(NetWorthDistributionPanel)).groupBy,
+        DistributionGroupBy.type,
+      );
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('Currency'));
+      await tester.pumpAndSettle();
+
+      expect(services.preferenceController.distributionGroupBy, DistributionGroupBy.currency);
+      expect(
+        tester.widget<NetWorthDistributionPanel>(find.byType(NetWorthDistributionPanel)).groupBy,
+        DistributionGroupBy.currency,
+      );
+      expect(tester.takeException(), isNull);
+    }
+
+    testWidgets('is reached from the view selector on a wide screen', (WidgetTester tester) async {
+      await pickDistributionAndGroupByCurrency(tester, testWindowSize.width);
+    });
+
+    testWidgets('is reached from the view selector on a narrow screen', (WidgetTester tester) async {
+      await pickDistributionAndGroupByCurrency(tester, 360);
+    });
   });
 }
