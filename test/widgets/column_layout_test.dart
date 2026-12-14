@@ -272,7 +272,12 @@ void main() {
       /// Returns the width of the row cell showing [name].
       double cellWidth(String name) => tester
           .getSize(
-            find.ancestor(of: find.descendant(of: bodyRows, matching: find.text(name)), matching: find.byType(SizedBox)).first,
+            find
+                .ancestor(
+                  of: find.descendant(of: bodyRows, matching: find.text(name)),
+                  matching: find.byType(SizedBox),
+                )
+                .first,
           )
           .width;
       final double before = cellWidth('A');

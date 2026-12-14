@@ -176,7 +176,9 @@ void main() {
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_pathProviderChannel, null));
   }
 
-  testWidgets('New drops the open data, after asking, for an untitled file with one new account', (WidgetTester tester) async {
+  testWidgets('New drops the open data, after asking, for an untitled file with one new account', (
+    WidgetTester tester,
+  ) async {
     createTestAccount('Old');
     await pumpToolbar(tester);
 

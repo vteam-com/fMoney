@@ -5,7 +5,9 @@ import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/helpers/amount_model.dart';
+import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/widgets/widgets_domain/footer_accumulators_helper.dart';
 import 'package:money/widgets/widgets_domain/footer_widgets_helper.dart';
 
@@ -134,5 +136,27 @@ void main() {
     await _pumpFooter(tester, () => footer.buildWidget(field));
 
     expect(_shownTexts(tester), contains('3.75'));
+  });
+
+  testWidgets('a range footer labels min, avg and max in a wide column and drops the labels in a narrow one', (
+    WidgetTester tester,
+  ) async {
+    final AnyField field = _column(FieldType.numeric, FooterType.range);
+    final FooterAccumulators footer = FooterAccumulators()
+      ..recompute(items: <DataObject>[_Item(2), _Item(4), _Item(9)], definitions: <AnyField>[field]);
+    final String minLabel = AppL10n.tr(AppTranslationKeys.minLabel);
+
+    for (final (double width, bool hasLabels) in <(double, bool)>[(200, true), (50, false)]) {
+      await _pumpFooter(
+        tester,
+        () => Center(
+          child: SizedBox(width: width, child: footer.buildWidget(field)),
+        ),
+      );
+
+      expect(_shownTexts(tester), containsAll(<String>['2', '5', '9']), reason: 'width $width');
+      expect(_shownTexts(tester).contains(minLabel), hasLabels, reason: 'width $width');
+      expect(tester.takeException(), isNull);
+    }
   });
 }
