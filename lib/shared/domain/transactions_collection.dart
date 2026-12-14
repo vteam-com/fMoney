@@ -295,7 +295,6 @@ class Transactions extends MoneyObjects<Transaction> {
     final Iterable<Transaction> transactions = transactionInYearRange(
       minYear: year,
       maxYear: year,
-      incomesOrExpenses: null,
     );
     final List<DateTime> dates = <DateTime>[];
     for (final Transaction t in transactions) {
@@ -332,22 +331,13 @@ class Transactions extends MoneyObjects<Transaction> {
         isBetweenOrEqual(t.fieldDateTime.value!.year, minYear, maxYear) && (where == null || where(t)),
   );
 
-  /// Filters transactions within a year range and optional income/expense.
+  /// Returns the transactions dated from [minYear] to [maxYear] (inclusive), deleted rows included.
   Iterable<Transaction> transactionInYearRange({
     required int minYear,
     required int maxYear,
-    required bool? incomesOrExpenses,
   }) {
     return iterableList(includeDeleted: true).where(
-      (Transaction element) =>
-          isBetweenOrEqual(
-            element.fieldDateTime.value!.year,
-            minYear,
-            maxYear,
-          ) &&
-          (incomesOrExpenses == null ||
-              (incomesOrExpenses == true && element.fieldAmount.value.asDouble() > _zeroDouble) ||
-              (incomesOrExpenses == false && element.fieldAmount.value.asDouble() < _zeroDouble)),
+      (Transaction element) => isBetweenOrEqual(element.fieldDateTime.value!.year, minYear, maxYear),
     );
   }
 

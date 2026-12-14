@@ -67,10 +67,8 @@ class TokenTextStyle {
     this.separator = ':',
     this.separatorPaddingLeft = 0,
     this.separatorPaddingRight = SizeForPadding.small,
-    this.rightAlign = false,
   });
 
-  final bool rightAlign;
   final String separator;
   final double separatorPaddingLeft;
   final double separatorPaddingRight;

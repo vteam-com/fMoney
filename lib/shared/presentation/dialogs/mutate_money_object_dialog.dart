@@ -165,7 +165,6 @@ class _DialogMutateMoneyObjectState extends State<DialogMutateMoneyObject> {
       actionButtons: getActionButtons(
         context: context,
         moneyObject: _moneyObject,
-        editMode: true,
         dataWasModified: dataWasModified,
       ),
     );
@@ -175,7 +174,6 @@ class _DialogMutateMoneyObjectState extends State<DialogMutateMoneyObject> {
   List<Widget> getActionButtons({
     required BuildContext context,
     required DataObject moneyObject,
-    required bool editMode,
     required bool dataWasModified,
   }) {
     return <Widget>[
@@ -188,7 +186,7 @@ class _DialogMutateMoneyObjectState extends State<DialogMutateMoneyObject> {
       ),
 
       // Apply
-      if (editMode && dataWasModified)
+      if (dataWasModified)
         MyButton(
           text: AppL10n.tr(AppTranslationKeys.apply),
           onPressed: () {

@@ -46,11 +46,8 @@ class MyListItemAsCard extends StatelessWidget {
     //       Bottom
     //            Widget
     this.rightBottomAsWidget,
-    //
-    this.bottomBorder = true,
   });
 
-  final bool bottomBorder;
   final String? leftBottomAsString;
   final Widget? leftBottomAsWidget;
   final String? leftTopAsString;

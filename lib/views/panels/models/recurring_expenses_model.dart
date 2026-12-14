@@ -26,11 +26,10 @@ class RecurringExpenses {
 
   DateRange? dates = DateRange();
 
-  /// Returns budgeted recurring expenses for the specified year range.
+  /// Returns the recurring expenses of the categories with a non-zero budget for the specified year range.
   static List<RecurringExpenses> getBudgetedTransactions(
     int minYear,
     int maxYear,
-    bool onlyNonZeroBudget,
     List<CategoryType> categoryTypes,
     double multiplier,
   ) {
@@ -43,7 +42,7 @@ class RecurringExpenses {
       if (!categoryTypes.contains(c.fieldType.value)) {
         return false;
       }
-      if (onlyNonZeroBudget && c.fieldBudget.value.asDouble() == 0) {
+      if (c.fieldBudget.value.asDouble() == 0) {
         return false;
       }
       return true;

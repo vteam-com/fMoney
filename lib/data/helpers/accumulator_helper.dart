@@ -246,13 +246,10 @@ class RunningAverage {
         '${SharedStrings.runningAverageNonZeroEntriesSuffix}';
   }
 
-  /// Returns the calculated average, optionally including zero values.
-  double getAverage({bool includingZeros = false}) {
+  /// Returns the average of the non-zero values.
+  double getAverage() {
     if (_count == 0) {
       return 0.0; // Handle case where no values have been added yet
-    }
-    if (includingZeros) {
-      return _sum / (_count + _countZeros);
     }
     return _sum / _count;
   }

@@ -11,13 +11,11 @@ class PickerLetters extends StatefulWidget {
     required this.onSelected,
     super.key,
     this.selected,
-    this.vertical = true,
   });
 
   final void Function(String selectedValue) onSelected;
   final List<String> options;
   final String? selected;
-  final bool vertical;
 
   @override
   State<PickerLetters> createState() => _PickerLettersState();
@@ -56,10 +54,6 @@ class _PickerLettersState extends State<PickerLetters> {
       );
     }
 
-    if (widget.vertical) {
-      return Column(children: buttons);
-    } else {
-      return Row(children: buttons);
-    }
+    return Column(children: buttons);
   }
 }

@@ -4,7 +4,6 @@ import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/list_controller.dart';
 import 'package:money/widgets/list/adaptive_columns_or_rows_list_widget.dart';
-import 'package:money/widgets/list/list_view.dart';
 import 'package:money/widgets/widgets_domain/data_object_widget_builders_model.dart';
 import 'package:money/widgets/widgets_domain/footer_accumulators_helper.dart';
 
@@ -16,14 +15,12 @@ class AdaptiveListColumnsOrRowsSingleSelection extends StatefulWidget {
     required this.fieldDefinitions,
     required this.filters,
     required this.selectedId,
-    required this.displayAsColumns,
     required this.listController,
     required this.widgetBuilders,
     this.showRightAdornment = true,
     this.sortByFieldIndex = 0,
     this.sortAscending = true,
     this.onSelectionChanged,
-    this.onContextMenu,
     this.onColumnHeaderTap,
     this.onColumnHeaderLongPress,
     this.onItemTap,
@@ -32,8 +29,6 @@ class AdaptiveListColumnsOrRowsSingleSelection extends StatefulWidget {
   });
 
   final Color? backgroundColorForHeaderFooter;
-
-  final bool displayAsColumns;
 
   final FieldDefinitions fieldDefinitions;
 
@@ -46,8 +41,6 @@ class AdaptiveListColumnsOrRowsSingleSelection extends StatefulWidget {
   final void Function(AnyField field)? onColumnHeaderLongPress;
 
   final void Function(int columnHeaderIndex)? onColumnHeaderTap;
-
-  final ListItemContextMenuCallback? onContextMenu;
 
   final void Function(BuildContext context, int itemId)? onItemLongPress;
 
@@ -102,8 +95,7 @@ class _AdaptiveListColumnsOrRowsSingleSelectionState extends State<AdaptiveListC
           widget.onSelectionChanged?.call(selectedId);
         });
       },
-      onContextMenu: widget.onContextMenu,
-      displayAsColumns: widget.displayAsColumns,
+      displayAsColumns: true,
       onColumnHeaderTap: widget.onColumnHeaderTap,
       onColumnHeaderLongPress: widget.onColumnHeaderLongPress,
       onItemTap: widget.onItemTap,

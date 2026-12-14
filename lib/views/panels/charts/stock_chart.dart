@@ -60,7 +60,6 @@ const double _gridLineHeight = 45.0;
 const double _labelOffsetX = 2.0;
 const double _labelOffsetY = 30.0;
 const double _labelStepX = 20.0;
-const int _lineAlpha = 150;
 const int _boxAlpha = 100;
 const double _activityBoxHeight = 20.0;
 const double _activityLineOpacity = 0.8;
@@ -551,14 +550,12 @@ class PaintActivities extends CustomPainter {
     required this.minX,
     required this.maxX,
     required this.theme,
-    this.lineColor,
   });
 
   final List<ChartEvent> activities;
 
-  /// Supplies the default event colors when [lineColor] is not set.
+  /// Supplies the event colors.
   final MoneyThemeData theme;
-  final Color? lineColor;
   final double maxX;
   final double minX;
 
@@ -574,7 +571,7 @@ class PaintActivities extends CustomPainter {
       final double left = chartXPosition(activity.dates.min!.millisecondsSinceEpoch.toDouble(), minX, maxX, chartWidth);
       _paintLine(
         canvas,
-        lineColor?.withAlpha(_lineAlpha) ?? activity.colorToUse(theme).withValues(alpha: _activityLineOpacity),
+        activity.colorToUse(theme).withValues(alpha: _activityLineOpacity),
         left,
         _zeroDouble,
         chartHeight,
@@ -593,7 +590,7 @@ class PaintActivities extends CustomPainter {
       if (activity.description.isNotEmpty) {
         text += '${SharedStrings.lineFeed}${activity.description}';
       }
-      final Color boxColor = (lineColor ?? activity.colorToUse(theme)).withAlpha(_boxAlpha);
+      final Color boxColor = activity.colorToUse(theme).withAlpha(_boxAlpha);
       Color textColor = boxColor;
       if (activity.dates.max != null) {
         // Keep the box inside the chart when the event ends after the last data point

@@ -124,10 +124,7 @@ class ValuesParser {
 
     final String trimmedInput = inputString.trim();
 
-    final List<String> lines = getLinesOfText(
-      trimmedInput,
-      includeEmptyLines: false,
-    );
+    final List<String> lines = getLinesOfText(trimmedInput);
 
     if (lines.isEmpty) {
       return; // nothing here
@@ -138,14 +135,8 @@ class ValuesParser {
       //
       // Date ; Description ; Amount
       //
-      final List<String> lines = getLinesOfText(
-        trimmedInput,
-        includeEmptyLines: false,
-      );
-      if (lines.isNotEmpty) {
-        for (final String line in lines) {
-          add(attemptToExtractTriples(line));
-        }
+      for (final String line in lines) {
+        add(attemptToExtractTriples(line));
       }
     } else {
       //

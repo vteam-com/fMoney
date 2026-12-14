@@ -94,8 +94,6 @@ class _SortableListViewState<T extends DataObject> extends State<SortableListVie
       listController: widget.listController,
       widgetBuilders: entityWidgetBuilders,
 
-      // Field & Columns
-      displayAsColumns: true,
       backgroundColorForHeaderFooter: Colors.transparent,
       onSelectionChanged: _select,
       onColumnHeaderTap: (int index) {

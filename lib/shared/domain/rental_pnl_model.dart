@@ -11,15 +11,14 @@ class RentalPnL {
   RentalPnL({
     required this.date,
     this.currency = SharedStrings.currencyUsd,
-    Map<String, double>? distributions,
-  }) {
-    this.distributions = distributions ?? <String, double>{};
-  }
+  });
 
   final DateTime date;
 
   String currency;
-  late Map<String, double> distributions;
+
+  /// Ownership percentage of each owner, by owner name.
+  Map<String, double> distributions = <String, double>{};
 
   /// Total of each category role; expenses are negative.
   final Map<RentalCategoryRole, double> _amounts = <RentalCategoryRole, double>{};

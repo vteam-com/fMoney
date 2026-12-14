@@ -210,26 +210,14 @@ int getLineCount(String text) {
   return text.trim().split('\n').length;
 }
 
-/// Split the text into lines
-List<String> getLinesOfText(
-  String inputText, {
-  bool includeEmptyLines = true,
-}) {
-  final List<String> lines = inputText.split('\n');
-  if (includeEmptyLines == false) {
-    // Filter out the empty lines
-    return lines.where((String line) => line.trim().isNotEmpty).toList();
-  }
-  return lines;
-}
+/// Splits [inputText] into its non-blank lines.
+List<String> getLinesOfText(String inputText) =>
+    inputText.split('\n').where((String line) => line.trim().isNotEmpty).toList();
 
 /// Removes empty lines from text.
 String removeEmptyLines(String text) {
   // Filter out the empty lines
-  final List<String> nonEmptyLines = getLinesOfText(
-    text,
-    includeEmptyLines: false,
-  );
+  final List<String> nonEmptyLines = getLinesOfText(text);
 
   // Join the non-empty lines back together
   final String result = nonEmptyLines.join('\n');

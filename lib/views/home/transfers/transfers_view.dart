@@ -104,7 +104,6 @@ class _ViewTransfersState extends ViewForMoneyObjectsState<Transfer> {
           list: listOfTransfers,
           transactionSender: transactionOfSender,
           transactionReceiver: transactionOfReceiver,
-          isOrphan: false,
         );
       }
     }
@@ -147,7 +146,6 @@ class _ViewTransfersState extends ViewForMoneyObjectsState<Transfer> {
     required List<Transfer> list,
     required Transaction transactionSender,
     required Transaction? transactionReceiver,
-    required bool isOrphan,
   }) {
     final Account? accountSender = transactionSender.instanceOfAccount;
     final Account? accountReceiver = transactionReceiver?.instanceOfAccount;
@@ -162,7 +160,7 @@ class _ViewTransfersState extends ViewForMoneyObjectsState<Transfer> {
         id: 0,
         source: transactionSender,
         relatedTransaction: transactionReceiver,
-        isOrphan: isOrphan,
+        isOrphan: false,
       );
       list.add(transfer);
     }

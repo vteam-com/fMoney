@@ -42,15 +42,12 @@ class AdaptiveViewWithList extends StatefulWidget {
     this.flexBottom = 1,
     this.sortByFieldIndex = 0,
     this.sortAscending = true,
-    this.applySorting = true,
-    this.showRightAdornment = false,
     this.onItemTap,
     this.onItemContextMenu,
     this.onColumnHeaderTap,
     this.onColumnHeaderLongPress,
     this.getColumnFooterWidget,
   });
-  final bool applySorting;
   final Widget bottom;
   final FieldDefinitions fieldDefinitions;
   final FieldFilters filters;
@@ -68,8 +65,6 @@ class AdaptiveViewWithList extends StatefulWidget {
   final void Function(int) onSelectionChanged;
   final ValueNotifier<List<int>> selectedItemsByUniqueId;
 
-  /// Controls whether right-side row adornments are rendered in this list.
-  final bool showRightAdornment;
   final bool sortAscending;
   final int sortByFieldIndex;
   final Widget top;
@@ -109,14 +104,12 @@ class _AdaptiveViewWithListState extends State<AdaptiveViewWithList> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.applySorting) {
-      MoneyObjects.sortList(
-        widget.list,
-        widget.fieldDefinitions,
-        widget.sortByFieldIndex,
-        widget.sortAscending,
-      );
-    }
+    MoneyObjects.sortList(
+      widget.list,
+      widget.fieldDefinitions,
+      widget.sortByFieldIndex,
+      widget.sortAscending,
+    );
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
@@ -175,7 +168,7 @@ class _AdaptiveViewWithListState extends State<AdaptiveViewWithList> {
             // Display as Cards or Columns
             // On small device you can display rows a Cards instead of Columns
             displayAsColumns: displayAsColumns,
-            showRightAdornment: widget.showRightAdornment,
+            showRightAdornment: false,
             onColumnHeaderTap: widget.onColumnHeaderTap,
             onColumnHeaderLongPress: widget.onColumnHeaderLongPress,
             getColumnFooterWidget: widget.getColumnFooterWidget,

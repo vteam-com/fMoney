@@ -151,7 +151,6 @@ class _PanelBudgetState extends State<PanelBudget> {
     items = RecurringExpenses.getBudgetedTransactions(
       widget.minYear,
       widget.maxYear,
-      true,
       widget.categoryTypes,
       isForIncome ? _positiveMultiplier : _negativeMultiplier,
     );

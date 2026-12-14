@@ -143,14 +143,10 @@ Widget buildHeaderTitleAndCounter(
   return boxHeader;
 }
 
-/// Builds a selectable title text with optional large size.
-Widget headerText(
-  BuildContext context,
-  String title, {
-  bool large = false,
-}) => SelectableText(
+/// Builds a selectable, centered title text.
+Widget headerText(BuildContext context, String title) => SelectableText(
   title,
-  style: large ? getTextTheme(context).titleLarge : getTextTheme(context).titleSmall,
+  style: getTextTheme(context).titleSmall,
   textAlign: TextAlign.center,
 );
 
