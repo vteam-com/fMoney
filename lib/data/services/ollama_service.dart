@@ -104,6 +104,20 @@ class OllamaService {
   static final List<Map<String, dynamic>> availableModels = <Map<String, dynamic>>[];
   static String selectedModel = '';
 
+  /// Starts the Ollama server process for [startOllama]; tests replace it so no process is launched.
+  @visibleForTesting
+  static Future<Process> Function(
+    String executable,
+    List<String> arguments, {
+    Map<String, String>? environment,
+    ProcessStartMode mode,
+  })
+  startProcess = Process.start;
+
+  /// How long [startOllama] gives a server it launched to start answering; tests shorten it.
+  @visibleForTesting
+  static Duration startupWait = const Duration(seconds: _startupDelaySeconds);
+
   /// Client of the [sendPayload] request in flight, so [cancelPayload] can abort it.
   static HttpClient? _payloadClient;
 
@@ -169,32 +183,14 @@ class OllamaService {
 
       final Map<String, String> processEnvironment = _buildProcessEnvironment();
 
-      if (Platform.isMacOS) {
-        await Process.start(
-          ollamaExecutablePath,
-          <String>[SharedStrings.ollamaArgServe],
-          mode: ProcessStartMode.detached,
-          environment: processEnvironment,
-        );
-      } else if (Platform.isWindows) {
-        await Process.start(
-          ollamaExecutablePath,
-          <String>[SharedStrings.ollamaArgServe],
-          mode: ProcessStartMode.detached,
-          environment: processEnvironment,
-        );
-      } else if (Platform.isLinux) {
-        await Process.start(
-          ollamaExecutablePath,
-          <String>[SharedStrings.ollamaArgServe],
-          mode: ProcessStartMode.detached,
-          environment: processEnvironment,
-        );
-      } else {
-        throw UnsupportedError('Unsupported platform');
-      }
+      await startProcess(
+        ollamaExecutablePath,
+        <String>[SharedStrings.ollamaArgServe],
+        mode: ProcessStartMode.detached,
+        environment: processEnvironment,
+      );
 
-      await Future<dynamic>.delayed(const Duration(seconds: _startupDelaySeconds));
+      await Future<dynamic>.delayed(startupWait);
 
       if (!await _isServerResponding()) {
         AppLogger.warning(

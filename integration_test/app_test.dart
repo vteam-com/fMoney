@@ -5,6 +5,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_source_model.dart';
+import 'package:money/data/services/bank_statement_pdf_service.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/main.dart' as app;
 import 'package:money/shared/domain/data_facade.dart';
@@ -93,6 +94,21 @@ void main() {
         isEmpty,
         reason: 'These taps landed outside the open dialog (each one beeps):\n\n${modalBarrierTaps.join('\n\n')}',
       );
+    });
+
+    testWidgets('Bank statement PDF text, page by page', (WidgetTester tester) async {
+      // pdfium only loads in the app, so this extraction is checked here rather than in a unit test.
+      final Directory folder = await Directory.systemTemp.createTemp('fmoney_pdf_');
+      addTearDown(() => folder.delete(recursive: true));
+      final File statement = File('${folder.path}/statement.pdf')
+        ..writeAsBytesSync(buildTextPdf(<String>['02/01/2024 Coffee shop 4.50', '03/01/2024 Bookstore 12.00']));
+
+      final String text = await const BankStatementPdfService().extractTextFromPdfFile(statement.path);
+
+      expect(text.split('\n').map((String line) => line.trim()).toList(), <String>[
+        '02/01/2024 Coffee shop 4.50',
+        '03/01/2024 Bookstore 12.00',
+      ]);
     });
   });
 }

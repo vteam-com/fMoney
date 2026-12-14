@@ -358,3 +358,37 @@ Finder findTextFieldByLabel(String labelToFind) {
   );
   return textFieldFinder;
 }
+
+/// Returns the bytes of a PDF with one page per entry of [pageLines], each page showing its line in Helvetica.
+///
+/// The lines must be plain ASCII without parentheses or backslashes, which PDF strings would need escaped.
+List<int> buildTextPdf(List<String> pageLines) {
+  const int firstPageObject = 4;
+  final List<String> objects = <String>[
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [${<String>[for (int i = 0; i < pageLines.length; i++) '${firstPageObject + 2 * i} 0 R'].join(' ')}] /Count ${pageLines.length} >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    for (int i = 0; i < pageLines.length; i++) ...<String>[
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> '
+          '/Contents ${firstPageObject + 2 * i + 1} 0 R >>',
+      _pdfStream('BT /F1 12 Tf 72 720 Td (${pageLines[i]}) Tj ET'),
+    ],
+  ];
+
+  final StringBuffer pdf = StringBuffer('%PDF-1.4\n');
+  final List<int> offsets = <int>[];
+  for (int i = 0; i < objects.length; i++) {
+    offsets.add(pdf.length);
+    pdf.write('${i + 1} 0 obj\n${objects[i]}\nendobj\n');
+  }
+  final int xrefOffset = pdf.length;
+  pdf.write('xref\n0 ${objects.length + 1}\n0000000000 65535 f \n');
+  for (final int offset in offsets) {
+    pdf.write('${offset.toString().padLeft(10, '0')} 00000 n \n');
+  }
+  pdf.write('trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n$xrefOffset\n%%EOF\n');
+  return pdf.toString().codeUnits;
+}
+
+/// Returns a PDF stream object holding [content].
+String _pdfStream(String content) => '<< /Length ${content.length} >>\nstream\n$content\nendstream';
