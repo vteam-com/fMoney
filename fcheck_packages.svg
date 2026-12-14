@@ -1123,7 +1123,7 @@
 <g class="platformBadge platformBadge--windows"><title>Windows</title><rect x="474.0" y="675.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#2563eb" stroke="#1d4ed8" stroke-width="0.6"/><text x="480.5" y="682.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">W</text></g>
 <g class="platformBadge platformBadge--web"><title>Browser</title><rect x="491.0" y="675.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#0891b2" stroke="#0e7490" stroke-width="0.6"/><text x="497.5" y="682.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">B</text></g>
 <text x="455.0" y="656.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">file_picker</text>
-<text x="455.0" y="669.0" class="packageLabelNodeVersion" text-anchor="middle">v13.6.1</text>
+<text x="455.0" y="669.0" class="packageLabelNodeVersion" text-anchor="middle">v13.6.3</text>
 </g>
 <g class="badge outgoingBadge">
   <path d="M 349.0,670.0 L 361.0,663.0 Q 364.0,663.0 364.0,666.0 L 364.0,674.0 Q 364.0,677.0 361.0,677.0 Z" fill="#10b981"/>
