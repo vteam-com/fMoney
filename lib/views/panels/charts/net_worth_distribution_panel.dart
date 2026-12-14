@@ -27,29 +27,27 @@ class NetWorthDistributionPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<Account> accounts = _distributionAccounts();
-    final bool byCurrency = groupBy == DistributionGroupBy.currency && distributionHasSeveralCurrencies();
-    final List<_Group> groups = byCurrency
-        ? _groups(accounts, _currencyName, _kindName)
-        : _groups(accounts, _kindName, _currencyName);
+    // With one currency, splitting by it adds nothing: each kind is a slice of its own
+    final bool split = distributionHasSeveralCurrencies();
+    final bool byCurrency = groupBy == DistributionGroupBy.currency && split;
+    final String Function(Account) outerOf = byCurrency ? _currencyName : _kindName;
+    final String Function(Account) innerOf = byCurrency ? _kindName : _currencyName;
+    final List<_Group> groups = _groups(accounts, outerOf, innerOf);
     if (groups.isEmpty) {
       return CenterMessage.noData();
     }
-    // With one currency, splitting by it adds nothing: each kind is a slice of its own
-    final bool split = distributionHasSeveralCurrencies();
     final List<PairXYY> slices = <PairXYY>[for (final _Group group in groups) group.slice];
     // What stands for one currency shows its flag; an "Other" folds several, so it has none
     final Set<PairXYY> currencies = Set<PairXYY>.identity()
       ..addAll(<PairXYY>[
         for (final _Group group in groups)
-          if (byCurrency && group.names.length == 1) group.slice,
-        for (final _Group group in groups)
-          if (!byCurrency && split)
+          if (byCurrency && group.names.length == 1)
+            group.slice
+          else if (!byCurrency && split)
             for (int index = 0; index < group.parts.entries.length; index++)
-              if (!group.parts.folded || index < group.parts.entries.length - 1) group.parts.entries[index],
+              if (!breakdownIsOther(group.parts, index)) group.parts.entries[index],
       ]);
     // What is on the ring lists its accounts; an "Other" part names none, so it lists none
-    final String Function(Account) outerOf = byCurrency ? _currencyName : _kindName;
-    final String Function(Account) innerOf = byCurrency ? _kindName : _currencyName;
     final Map<PairXYY, List<PairXYY>> accountsOf = Map<PairXYY, List<PairXYY>>.identity();
     for (final _Group group in groups) {
       if (split) {
@@ -63,9 +61,6 @@ class NetWorthDistributionPanel extends StatelessWidget {
         accountsOf[group.slice] = _accountsWhere(accounts, (Account a) => group.names.contains(outerOf(a)));
       }
     }
-    final TextStyle? secondary = getTextTheme(
-      context,
-    ).bodySmall?.copyWith(color: getColorTheme(context).onSurfaceVariant);
     return Padding(
       padding: const EdgeInsets.all(SizeForPadding.normal),
       child: DonutChart(
@@ -78,7 +73,7 @@ class NetWorthDistributionPanel extends StatelessWidget {
         center: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Text(AppL10n.tr(AppTranslationKeys.networth), style: secondary),
+            Text(AppL10n.tr(AppTranslationKeys.networth), style: getSecondaryTextStyle(context)),
             buildFieldWidgetForAmount(
               value: breakdownTotal(slices),
               align: TextAlign.center,
@@ -105,19 +100,10 @@ List<Account> _distributionAccounts() => <Account>[
     if (!account.isFakeAccount()) account,
 ];
 
-/// Sums today's balance of each of [accounts], in the default currency, by the name [nameOf] gives it; each sum nets
-/// its accounts. Sums of zero are left out.
-List<PairXYY> _sums(Iterable<Account> accounts, String Function(Account) nameOf) {
-  final Map<String, double> sums = <String, double>{};
-  for (final Account account in accounts) {
-    final double amount = account.toNormalized(account.balance);
-    sums.update(nameOf(account), (double sum) => sum + amount, ifAbsent: () => amount);
-  }
-  return <PairXYY>[
-    for (final MapEntry<String, double> e in sums.entries)
-      if (e.value != 0) PairXYY(e.key, e.value),
-  ];
-}
+/// Sums today's balance of each of [accounts], in the default currency, by the name [nameOf] gives it, folded like
+/// [breakdownAll]; each sum nets its accounts, and sums of zero are left out.
+BreakdownSide _sums(Iterable<Account> accounts, String Function(Account) nameOf) =>
+    breakdownAll(sumAmountsByName(accounts, nameOf, (Account a) => a.toNormalized(a.balance)));
 
 /// Name of the kind of money [account] holds.
 String _kindName(Account account) => AppL10n.tr(_kindOf(account.fieldType.value));
@@ -131,7 +117,7 @@ List<PairXYY> _accountsWhere(Iterable<Account> accounts, bool Function(Account) 
   for (final Account account in accounts)
     if (!isConsideredZero(account.balance) && belongs(account))
       PairXYY(account.fieldName.value, account.toNormalized(account.balance)),
-]..sort((PairXYY a, PairXYY b) => b.yValue1.abs().compareTo(a.yValue1.abs()));
+]..sort(breakdownByLargest);
 
 /// Translation key of the kind of money an account of [type] holds: investment, assets, credit or cash.
 String _kindOf(AccountType type) => switch (type) {
@@ -159,24 +145,17 @@ List<_Group> _groups(
   }
   final List<_Group> groups = <_Group>[
     for (final MapEntry<String, List<Account>> e in byOuter.entries)
-      if (breakdownAll(_sums(e.value, innerOf)) case final BreakdownSide parts when parts.entries.isNotEmpty)
+      if (_sums(e.value, innerOf) case final BreakdownSide parts when parts.entries.isNotEmpty)
         (slice: PairXYY(e.key, breakdownTotal(parts.entries)), parts: parts, names: <String>{e.key}),
-  ]..sort((_Group a, _Group b) => _room(b).compareTo(_room(a)));
+  ]..sort((_Group a, _Group b) => breakdownRoom(b.parts.entries).compareTo(breakdownRoom(a.parts.entries)));
   if (groups.length <= breakdownMaxEntries) {
     return groups;
   }
   final List<_Group> rest = groups.sublist(breakdownMaxEntries - 1);
   final Set<String> names = <String>{for (final _Group group in rest) ...group.names};
-  final BreakdownSide parts = breakdownAll(
-    _sums(accounts.where((Account a) => names.contains(outerOf(a))), innerOf),
-  );
-  final String other = AppL10n.tr(AppTranslationKeys.sankeyOther, params: <String, String>{'count': '${rest.length}'});
+  final BreakdownSide parts = _sums(accounts.where((Account a) => names.contains(outerOf(a))), innerOf);
   return <_Group>[
     ...groups.take(breakdownMaxEntries - 1),
-    (slice: PairXYY(other, breakdownTotal(parts.entries)), parts: parts, names: names),
+    (slice: PairXYY(breakdownOtherName(rest.length), breakdownTotal(parts.entries)), parts: parts, names: names),
   ];
 }
-
-/// Room [group] takes on the ring: the sum of its parts' amounts without their signs.
-double _room(_Group group) =>
-    group.parts.entries.fold(0.0, (double sum, PairXYY e) => sum + e.yValue1.abs().toDouble());

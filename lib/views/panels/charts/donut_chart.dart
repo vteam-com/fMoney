@@ -63,6 +63,11 @@ class DonutChart extends StatefulWidget {
     this.itemsOf,
   });
 
+  /// Builds the badge of a slice or part, such as a flag, or null for none; it shows before its name in the legend,
+  /// and on its arc when the arc has room for it. On a ring of parts, a slice's badge shows on its largest part when
+  /// that part has none of its own.
+  final Widget? Function(PairXYY entry)? badgeOf;
+
   /// Whether the slices and parts on the ring whose amounts are below zero show in stripes of their own color, there
   /// and on their legend swatch, for a donut that mixes amounts above and below zero.
   final bool belowZeroHatched;
@@ -76,11 +81,6 @@ class DonutChart extends StatefulWidget {
   /// Lists what makes up a slice or part, such as its accounts, or none; a legend row with items opens on a click to
   /// list them under it.
   final List<PairXYY> Function(PairXYY entry)? itemsOf;
-
-  /// Builds the badge of a slice or part, such as a flag, or null for none; it shows before its name in the legend,
-  /// and on its arc when the arc has room for it. On a ring of parts, a slice's badge shows on its largest part when
-  /// that part has none of its own.
-  final Widget? Function(PairXYY entry)? badgeOf;
 
   /// Breakdown of each slice of [side], in the same order; the parts of a slice add up to it and take its place on
   /// the ring.
@@ -112,7 +112,7 @@ class _DonutChartState extends State<DonutChart> {
     final List<List<PairXYY>> parts = widget.parts ?? const <List<PairXYY>>[];
     final List<Color> colors = <Color>[
       for (int index = 0; index < entries.length; index++)
-        widget.side.folded && index == entries.length - 1
+        breakdownIsOther(widget.side, index)
             ? chartOtherColor(darkTheme: darkTheme)
             : chartSeriesColor(index, darkTheme: darkTheme),
     ];
@@ -124,6 +124,9 @@ class _DonutChartState extends State<DonutChart> {
             chartShadeColor(colors[index], part, parts[index].length, background: background),
         ],
     ];
+    // What is on the ring: the slices, or their parts when they have some
+    final List<PairXYY> onRing = parts.isEmpty ? entries : <PairXYY>[for (final List<PairXYY> list in parts) ...list];
+    final List<Color> ringColors = parts.isEmpty ? colors : <Color>[for (final List<Color> list in partColors) ...list];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -139,11 +142,11 @@ class _DonutChartState extends State<DonutChart> {
         Expanded(
           child: LayoutBuilder(
             builder: (BuildContext _, BoxConstraints constraints) {
-              final Widget donut = Expanded(child: _buildDonut(entries, colors, parts, partColors));
+              final Widget donut = Expanded(child: _buildDonut(entries, parts, onRing, ringColors));
               final Widget legend = Flexible(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: _legendMaxWidth),
-                  child: _buildLegend(entries, colors, parts, partColors),
+                  child: _buildLegend(entries, colors, parts, partColors, onRing),
                 ),
               );
               // The legend goes beside the donut when both fit, else under it
@@ -162,7 +165,7 @@ class _DonutChartState extends State<DonutChart> {
   List<Widget?> _arcBadges(List<PairXYY> onRing, List<Widget?> wanted, {required double outer, required double ring}) {
     final double side = min(ring * _badgeRatio, _badgeMaxSide);
     // Each arc's length, through the middle of the ring, is its share of the circumference there
-    final double arcPerUnit = 2 * pi * (outer - ring / 2) / _room(onRing);
+    final double arcPerUnit = 2 * pi * (outer - ring / 2) / breakdownRoom(onRing);
     return <Widget?>[
       for (int index = 0; index < onRing.length; index++)
         if (wanted[index] == null || onRing[index].yValue1.abs() * arcPerUnit < side * _badgeRoom)
@@ -175,14 +178,18 @@ class _DonutChartState extends State<DonutChart> {
     ];
   }
 
-  /// Builds the ring, sized to fit its box: the slices of [entries] in [colors] or, when there are [parts], those
-  /// parts in [partColors], each with its badge when its arc has room for it.
+  /// Builds the ring, sized to fit its box: [onRing] in [ringColors], the slices of [entries] or, when there are
+  /// [parts], those parts, each with its badge when its arc has room for it. A part grows when it or its slice is
+  /// hovered.
   Widget _buildDonut(
     List<PairXYY> entries,
-    List<Color> colors,
     List<List<PairXYY>> parts,
-    List<List<Color>> partColors,
+    List<PairXYY> onRing,
+    List<Color> ringColors,
   ) {
+    final List<int> sliceOf = <int>[
+      for (int index = 0; index < parts.length; index++) ...List<int>.filled(parts[index].length, index),
+    ];
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints constraints) {
         final double side = min(constraints.maxWidth, constraints.maxHeight);
@@ -200,22 +207,17 @@ class _DonutChartState extends State<DonutChart> {
             alignment: Alignment.center,
             children: <Widget>[
               Positioned.fill(
-                child: parts.isEmpty
-                    ? _buildPie(
-                        entries,
-                        colors,
-                        badges: _arcBadges(
-                          entries,
-                          <Widget?>[for (final PairXYY entry in entries) widget.badgeOf?.call(entry)],
-                          outer: outer,
-                          ring: ring,
-                        ),
-                        isHovered: (int index) => index == _hovered,
-                        hole: outer - ring,
-                        ring: ring,
-                        onTouch: _hover,
-                      )
-                    : _buildPartsPie(entries, parts, partColors, outer: outer, ring: ring),
+                child: _buildPie(
+                  onRing,
+                  ringColors,
+                  badges: _arcBadges(onRing, _ringBadges(entries, parts), outer: outer, ring: ring),
+                  isHovered: parts.isEmpty
+                      ? (int index) => index == _hovered
+                      : (int index) => index == _hoveredPart || sliceOf[index] == _hovered,
+                  hole: outer - ring,
+                  ring: ring,
+                  onTouch: parts.isEmpty ? _hover : (int index) => _hover(-1, part: index),
+                ),
               ),
               if (widget.center != null)
                 SizedBox.square(
@@ -231,21 +233,21 @@ class _DonutChartState extends State<DonutChart> {
 
   /// Builds one row per slice: color swatch, name, amount and share of the ring, in aligned columns; a narrow legend
   /// leaves out the amounts. A slice with parts opens on a click to list them under it, and a slice or part with items
-  /// to list its items; all start closed.
+  /// to list its items; all start closed. Only what is [onRing] lists items, and shares are of the room it all takes.
   Widget _buildLegend(
     List<PairXYY> entries,
     List<Color> colors,
     List<List<PairXYY>> parts,
     List<List<Color>> partColors,
+    List<PairXYY> onRing,
   ) {
     // A slice with parts takes the room of its parts
     final List<double> slicesRoom = <double>[
       for (int index = 0; index < entries.length; index++)
-        parts.isEmpty ? entries[index].yValue1.abs().toDouble() : _room(parts[index]),
+        parts.isEmpty ? entries[index].yValue1.abs().toDouble() : breakdownRoom(parts[index]),
     ];
-    final double ringRoom = slicesRoom.fold(0.0, (double sum, double room) => sum + room);
-    // Only what is on the ring lists items: the slices, or their parts when they have some
-    final List<PairXYY> onRing = parts.isEmpty ? entries : <PairXYY>[for (final List<PairXYY> list in parts) ...list];
+    final double ringRoom = breakdownRoom(onRing);
+    // Only what is on the ring, [onRing], lists items
     final Map<PairXYY, List<PairXYY>> itemsOf = Map<PairXYY, List<PairXYY>>.identity()
       ..addEntries(<MapEntry<PairXYY, List<PairXYY>>>[
         for (final PairXYY entry in onRing)
@@ -373,9 +375,7 @@ class _DonutChartState extends State<DonutChart> {
     required bool showAmounts,
     required double amountWidth,
   }) {
-    final TextStyle? secondary = getTextTheme(
-      context,
-    ).bodySmall?.copyWith(color: getColorTheme(context).onSurfaceVariant);
+    final TextStyle? secondary = getSecondaryTextStyle(context);
     final Widget row = Container(
       color: highlighted && color != null ? color.withValues(alpha: _highlightAlpha) : null,
       padding: EdgeInsets.only(
@@ -424,30 +424,6 @@ class _DonutChartState extends State<DonutChart> {
               expanded: opened,
               child: InkWell(onTap: onTap, child: row),
             ),
-    );
-  }
-
-  /// Builds the ring of [parts] of the slices of [entries] in [partColors], [ring] thick inside a radius of [outer];
-  /// a part grows when it or its slice is hovered, and shows its badge when its arc has room for it.
-  Widget _buildPartsPie(
-    List<PairXYY> entries,
-    List<List<PairXYY>> parts,
-    List<List<Color>> partColors, {
-    required double outer,
-    required double ring,
-  }) {
-    final List<PairXYY> flatParts = <PairXYY>[for (final List<PairXYY> list in parts) ...list];
-    final List<int> sliceOf = <int>[
-      for (int index = 0; index < parts.length; index++) ...List<int>.filled(parts[index].length, index),
-    ];
-    return _buildPie(
-      flatParts,
-      <Color>[for (final List<Color> list in partColors) ...list],
-      badges: _arcBadges(flatParts, _partBadges(entries, parts), outer: outer, ring: ring),
-      isHovered: (int index) => index == _hoveredPart || sliceOf[index] == _hovered,
-      hole: outer - ring,
-      ring: ring,
-      onTouch: (int index) => _hover(-1, part: index),
     );
   }
 
@@ -503,20 +479,26 @@ class _DonutChartState extends State<DonutChart> {
   /// Whether [entry] shows in stripes: when it is below zero and [DonutChart.belowZeroHatched] asks for it.
   bool _isHatched(PairXYY entry) => widget.belowZeroHatched && entry.yValue1 < 0;
 
-  /// Badge of each part of [parts] for the ring: its own, or for the largest part of a slice of [entries] without one,
-  /// its slice's.
-  List<Widget?> _partBadges(List<PairXYY> entries, List<List<PairXYY>> parts) => <Widget?>[
-    for (int index = 0; index < parts.length; index++)
-      for (final PairXYY part in parts[index])
-        widget.badgeOf?.call(part) ??
-            (identical(part, parts[index].reduce((PairXYY a, PairXYY b) => b.yValue1.abs() > a.yValue1.abs() ? b : a))
-                ? widget.badgeOf?.call(entries[index])
-                : null),
-  ];
-
-  /// Room [entries] take on the ring: the sum of their amounts without their signs.
-  static double _room(List<PairXYY> entries) =>
-      entries.fold(0.0, (double sum, PairXYY e) => sum + e.yValue1.abs().toDouble());
+  /// Badge of each slice of [entries] for the ring or, when there are [parts], of each part: its own, or for the
+  /// largest part of a slice without one, its slice's.
+  List<Widget?> _ringBadges(List<PairXYY> entries, List<List<PairXYY>> parts) {
+    if (parts.isEmpty) {
+      return <Widget?>[for (final PairXYY entry in entries) widget.badgeOf?.call(entry)];
+    }
+    final List<Widget?> badges = <Widget?>[];
+    for (int index = 0; index < parts.length; index++) {
+      final PairXYY? largest = parts[index].fold(
+        null,
+        (PairXYY? a, PairXYY b) => a == null || breakdownByLargest(a, b) > 0 ? b : a,
+      );
+      for (final PairXYY part in parts[index]) {
+        badges.add(
+          widget.badgeOf?.call(part) ?? (identical(part, largest) ? widget.badgeOf?.call(entries[index]) : null),
+        );
+      }
+    }
+    return badges;
+  }
 
   /// Width of [text] in the default text style, in the tabular figures amounts use.
   double _textWidth(String text) {

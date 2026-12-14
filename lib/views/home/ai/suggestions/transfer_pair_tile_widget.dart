@@ -101,7 +101,7 @@ class TransferPairTile extends StatelessWidget {
       ),
       subtitle: Text(
         t.getPayeeOrTransferCaption(),
-        style: text.bodySmall?.copyWith(color: getColorTheme(context).onSurfaceVariant),
+        style: getSecondaryTextStyle(context),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: SizeForPadding.large),
       trailing: buildFieldWidgetForAmount(

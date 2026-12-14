@@ -16,6 +16,9 @@ void main() {
   /// Names of [entries], in order.
   List<String> names(List<PairXYY> entries) => entries.map((PairXYY e) => e.xText).toList();
 
+  /// Name and amount of each of [entries], to compare in one expect.
+  Map<String, num> sums(List<PairXYY> entries) => <String, num>{for (final PairXYY e in entries) e.xText: e.yValue1};
+
   test('splits a breakdown by sign, largest amount first', () {
     final List<PairXYY> list = <PairXYY>[PairXYY('Rent', -900), PairXYY('Salary', 3000), PairXYY('Food', -400)];
 
@@ -33,6 +36,22 @@ void main() {
     expect(side.entries.first.xText, 'Item 10');
     expect(side.entries.last.xText, 'Other (3)');
     expect(side.entries.last.yValue1, 10 + 20 + 30);
+  });
+
+  test('measures, orders and names the entries of a breakdown whatever their sign', () {
+    final List<PairXYY> list = <PairXYY>[PairXYY('Card', -500), PairXYY('Cash', 200), PairXYY('Car', 900)];
+
+    expect(breakdownRoom(list), 1600);
+    expect(names(list..sort(breakdownByLargest)), <String>['Car', 'Card', 'Cash']);
+    expect(breakdownOtherName(3), 'Other (3)');
+    expect(breakdownIsOther(breakdownAll(<PairXYY>[for (int i = 1; i <= 10; i++) PairXYY('$i', -i)]), 7), isTrue);
+    expect(breakdownIsOther((entries: list, folded: false), 2), isFalse);
+    expect(
+      sums(sumAmountsByName(list, (PairXYY e) => e.xText.substring(0, 2), (PairXYY e) => e.yValue1 * 2)),
+      <String, num>{
+        'Ca': 1200,
+      },
+    );
   });
 
   test('a Sankey of both signs shows money in, money out and the net amount', () {

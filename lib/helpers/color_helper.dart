@@ -142,6 +142,10 @@ TextTheme getTextTheme(BuildContext context) {
   return getTheme(context).textTheme;
 }
 
+/// Returns the small, muted text style of secondary details, such as captions and subtitles.
+TextStyle? getSecondaryTextStyle(BuildContext context) =>
+    getTextTheme(context).bodySmall?.copyWith(color: getColorTheme(context).onSurfaceVariant);
+
 /// Returns the current theme data.
 ThemeData getTheme(BuildContext context) {
   return Theme.of(context);

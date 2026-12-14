@@ -382,9 +382,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
               if (subject != null)
                 Text(
                   summary,
-                  style: getTextTheme(
-                    context,
-                  ).bodySmall?.copyWith(color: getColorTheme(context).onSurfaceVariant),
+                  style: getSecondaryTextStyle(context),
                 ),
             ],
           ),

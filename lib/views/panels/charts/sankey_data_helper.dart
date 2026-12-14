@@ -7,6 +7,7 @@ import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
+import 'package:money/views/panels/charts/breakdown_chart_helper.dart';
 import 'package:money/widgets/sankey/sankey_averaging_model.dart';
 import 'package:money/widgets/sankey/sankey_data_model.dart';
 import 'package:money/widgets/sankey/sankey_entry_kind_model.dart';
@@ -308,7 +309,7 @@ List<SanKeyEntry> _foldSmall(List<SanKeyEntry> entries) {
   return <SanKeyEntry>[
     ...entries.where((SanKeyEntry e) => !small.contains(e)),
     SanKeyEntry(
-      name: AppL10n.tr(AppTranslationKeys.sankeyOther, params: <String, String>{'count': '${small.length}'}),
+      name: breakdownOtherName(small.length),
       value: _sum(small.map((SanKeyEntry e) => e.value)),
       kind: SankeyEntryKind.other,
       share: _sum(small.map((SanKeyEntry e) => e.share)),

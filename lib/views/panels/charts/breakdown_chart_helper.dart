@@ -24,21 +24,32 @@ BreakdownSide breakdownAll(List<PairXYY> list) => _folded(list.where((PairXYY e)
 /// Sorts [side] by amount without its sign, largest first, folding the smallest into one "Other (n)" entry so that
 /// at most [breakdownMaxEntries] remain.
 BreakdownSide _folded(List<PairXYY> side) {
-  side.sort((PairXYY a, PairXYY b) => b.yValue1.abs().compareTo(a.yValue1.abs()));
+  side.sort(breakdownByLargest);
   if (side.length <= breakdownMaxEntries) {
     return (entries: side, folded: false);
   }
   final List<PairXYY> rest = side.sublist(breakdownMaxEntries - 1);
-  final PairXYY other = PairXYY(
-    AppL10n.tr(AppTranslationKeys.sankeyOther, params: <String, String>{'count': '${rest.length}'}),
-    breakdownTotal(rest),
-  );
+  final PairXYY other = PairXYY(breakdownOtherName(rest.length), breakdownTotal(rest));
   return (entries: <PairXYY>[...side.take(breakdownMaxEntries - 1), other], folded: true);
 }
+
+/// Orders [a] before [b] when its amount without its sign is larger, to list the largest entries first.
+int breakdownByLargest(PairXYY a, PairXYY b) => b.yValue1.abs().compareTo(a.yValue1.abs());
+
+/// Whether the entry at [index] of [side] is the "Other" that folds its smallest entries.
+bool breakdownIsOther(BreakdownSide side, int index) => side.folded && index == side.entries.length - 1;
+
+/// Name of the "Other (n)" entry that folds [count] entries.
+String breakdownOtherName(int count) =>
+    AppL10n.tr(AppTranslationKeys.sankeyOther, params: <String, String>{'count': '$count'});
 
 /// Sum of the amounts of [entries].
 double breakdownTotal(List<PairXYY> entries) =>
     entries.fold(0.0, (double sum, PairXYY e) => sum + e.yValue1.toDouble());
+
+/// Room [entries] take on a chart drawn by size: the sum of their amounts without their signs.
+double breakdownRoom(List<PairXYY> entries) =>
+    entries.fold(0.0, (double sum, PairXYY e) => sum + e.yValue1.abs().toDouble());
 
 /// Sankey of [list]: positive amounts flow in from the left, negative ones out to the right, and the net amount
 /// shows in the middle when there are both.
@@ -79,7 +90,7 @@ List<SanKeyEntry> _sankeyEntries(BreakdownSide side, double sideTotal) => <SanKe
       name: side.entries[index].xText,
       value: side.entries[index].yValue1.toDouble(),
       share: side.entries[index].yValue1 / sideTotal,
-      kind: side.folded && index == side.entries.length - 1 ? SankeyEntryKind.other : SankeyEntryKind.category,
+      kind: breakdownIsOther(side, index) ? SankeyEntryKind.other : SankeyEntryKind.category,
     ),
 ];
 
@@ -89,11 +100,15 @@ List<PairXYY> sumByName(
   Iterable<Transaction> transactions,
   String Function(Transaction) nameOf, {
   double Function(Transaction)? amountOf,
-}) {
+}) => sumAmountsByName(transactions, nameOf, amountOf ?? (Transaction t) => t.fieldAmount.value.asDouble());
+
+/// Sums the amount [amountOf] gives each of [items] by the name [nameOf] gives it; the sums come in the order their
+/// names first appear.
+List<PairXYY> sumAmountsByName<T>(Iterable<T> items, String Function(T) nameOf, double Function(T) amountOf) {
   final Map<String, double> sums = <String, double>{};
-  for (final Transaction t in transactions) {
-    final double amount = amountOf == null ? t.fieldAmount.value.asDouble() : amountOf(t);
-    sums.update(nameOf(t), (double sum) => sum + amount, ifAbsent: () => amount);
+  for (final T item in items) {
+    final double amount = amountOf(item);
+    sums.update(nameOf(item), (double sum) => sum + amount, ifAbsent: () => amount);
   }
   return <PairXYY>[for (final MapEntry<String, double> e in sums.entries) PairXYY(e.key, e.value)];
 }
