@@ -1,5 +1,29 @@
 # Change Log
 
+## [version 1.24.4] 2026-12-14
+
+- DRY the Distribution chart: shared breakdown helpers
+- Distribution: grouped ring with a Type/Currency pivot, collapsible legend, striped negatives
+- Add "Both" distribution: one slice per account type and currency, with flags
+- Stop swallowing errors in catch blocks
+- Cover investment import, PDF extraction and Ollama launch
+- Reload money object lists when the closed-accounts choice flips
+- Apply SOLID fixes: injected data, navigation controller, file format strategy
+- Test assistant card fixes, field dialogs, range footers and column layout
+- 96% Code Coverage
+- Test the rentals side panel P&L and chart sub-views
+- Test reaching the Distribution view from the Cash flow view selector
+- Remove parameters that always receive the same value
+- Remove unused tick ruler from DateRangeTimeline
+- Use the standard amount widget in the donut legend and Distribution view
+- Add make_transfer and add_account AI tools
+- Make the asset overview actionable and less noisy
+- Make the AI prompt box multi-line: Enter sends, Shift+Enter adds a line
+- Never suggest linking a charge on one credit card to another card
+- Add find_bookkeeping_errors AI tool and make the AI investigate
+- Show iOS and Android as coming soon on the platforms page
+- Show iOS and Android as coming soon on the platforms page
+
 ## [version 1.24.3] 2026-12-12
 
 - remove package flutter_launcher_icons
