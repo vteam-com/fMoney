@@ -81,8 +81,18 @@ void main() {
     tearDown(() => disposeTestServices(services));
 
     /// Pumps the Cash flow view [width] wide, picks its Distribution view, and checks it replaced the year slider
-    /// with the group-by selector, which then regroups the panel by currency.
-    Future<void> pickDistributionAndGroupByCurrency(WidgetTester tester, double width) async {
+    /// with the panel; with [severalCurrencies], also with the selector grouping by currency, else without it.
+    Future<void> pickDistribution(WidgetTester tester, double width, {required bool severalCurrencies}) async {
+      if (severalCurrencies) {
+        for (final String currency in <String>['USD', 'EUR']) {
+          final Account bank = createTestAccount('Bank $currency')
+            ..fieldType.value = AccountType.savings
+            ..fieldCurrency.value = currency
+            ..isOpen = true;
+          bank.fieldOpeningBalance.value.setAmount(500);
+        }
+        Data().recalculateBalances();
+      }
       await pumpTestApp(
         tester,
         services,
@@ -104,6 +114,10 @@ void main() {
         DistributionGroupBy.type,
       );
       expect(tester.takeException(), isNull);
+      if (!severalCurrencies) {
+        expect(find.text('Currency'), findsNothing);
+        return;
+      }
 
       await tester.tap(find.text('Currency'));
       await tester.pumpAndSettle();
@@ -114,23 +128,22 @@ void main() {
         DistributionGroupBy.currency,
       );
       expect(tester.takeException(), isNull);
-
-      await tester.tap(find.text('Both'));
-      await tester.pumpAndSettle();
-
-      expect(
-        tester.widget<NetWorthDistributionPanel>(find.byType(NetWorthDistributionPanel)).groupBy,
-        DistributionGroupBy.both,
-      );
-      expect(tester.takeException(), isNull);
     }
 
-    testWidgets('is reached from the view selector on a wide screen', (WidgetTester tester) async {
-      await pickDistributionAndGroupByCurrency(tester, testWindowSize.width);
+    testWidgets('is reached from the view selector, and groups by currency, on a wide screen', (
+      WidgetTester tester,
+    ) async {
+      await pickDistribution(tester, testWindowSize.width, severalCurrencies: true);
     });
 
-    testWidgets('is reached from the view selector on a narrow screen', (WidgetTester tester) async {
-      await pickDistributionAndGroupByCurrency(tester, 360);
+    testWidgets('is reached from the view selector, without a grouping for one currency, on a narrow screen', (
+      WidgetTester tester,
+    ) async {
+      await pickDistribution(tester, 360, severalCurrencies: false);
+    });
+
+    testWidgets('groups by currency on a narrow screen', (WidgetTester tester) async {
+      await pickDistribution(tester, 360, severalCurrencies: true);
     });
   });
 }

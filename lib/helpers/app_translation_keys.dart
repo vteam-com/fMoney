@@ -227,8 +227,6 @@ abstract class AppTranslationKeys {
   static const String difference = 'difference';
   static const String discardChanges = 'discardChanges';
   static const String distribution = 'distribution';
-  static const String distributionBelowZero = 'distributionBelowZero';
-  static const String distributionBoth = 'distributionBoth';
   static const String dividend = 'dividend';
   static const String done = 'done';
   static const String download = 'download';

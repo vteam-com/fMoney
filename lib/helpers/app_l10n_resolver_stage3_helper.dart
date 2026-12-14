@@ -6,10 +6,6 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 3; returns [key] when unknown.
 String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
-    case AppTranslationKeys.range:
-      return l10n.range;
-    case AppTranslationKeys.readLess:
-      return l10n.readLess;
     case AppTranslationKeys.readMore:
       return l10n.readMore;
     case AppTranslationKeys.rebalanceMenuItem:

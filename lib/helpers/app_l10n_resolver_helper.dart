@@ -447,10 +447,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.discardChanges;
     case AppTranslationKeys.distribution:
       return l10n.distribution;
-    case AppTranslationKeys.distributionBelowZero:
-      return l10n.distributionBelowZero;
-    case AppTranslationKeys.distributionBoth:
-      return l10n.distributionBoth;
     case AppTranslationKeys.dividend:
       return l10n.dividend;
     case AppTranslationKeys.done:
@@ -607,6 +603,10 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.fieldDate;
     case AppTranslationKeys.fieldDateReceived:
       return l10n.fieldDateReceived;
+    case AppTranslationKeys.fieldDates:
+      return l10n.fieldDates;
+    case AppTranslationKeys.fieldDenominator:
+      return l10n.fieldDenominator;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

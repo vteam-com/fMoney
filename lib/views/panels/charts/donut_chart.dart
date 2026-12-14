@@ -7,6 +7,7 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
 import 'package:money/views/panels/charts/breakdown_chart_helper.dart';
+import 'package:money/widgets/charts/chart_hatch_gradient_model.dart';
 import 'package:money/widgets/charts/chart_palette_helper.dart';
 import 'package:money/widgets/pure/color_swatch_box_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
@@ -39,10 +40,14 @@ const double _sideBySideMinWidth = 440;
 const double _legendRowWidthWithoutAmount = 140;
 const double _highlightAlpha = 0.12;
 
+/// Size of the chevron telling whether a legend row's items are listed.
+const double _chevronSize = 16;
+
 /// Donut of one side of a breakdown, with a legend giving each slice its name, amount and share.
 ///
 /// Hovering a slice or its legend row highlights both. With [parts], the ring shows the parts instead, each in a shade
-/// of its slice's color, and the legend lists each slice with its parts under it.
+/// of its slice's color, and the legend lists each slice with its parts under it. Each slice or part takes room for
+/// its amount without its sign, and its share is of the room they all take.
 class DonutChart extends StatefulWidget {
   /// Creates the donut of [side], with amounts in [currency], an optional [title] above it, an optional [center] in
   /// its hole, and optional [parts] that break its slices down.
@@ -53,8 +58,14 @@ class DonutChart extends StatefulWidget {
     this.title,
     this.center,
     this.parts,
-    this.partBadge,
+    this.badgeOf,
+    this.belowZeroHatched = false,
+    this.itemsOf,
   });
+
+  /// Whether the slices and parts on the ring whose amounts are below zero show in stripes of their own color, there
+  /// and on their legend swatch, for a donut that mixes amounts above and below zero.
+  final bool belowZeroHatched;
 
   /// Shown in the hole of the donut, such as a total, scaled down to fit it.
   final Widget? center;
@@ -62,13 +73,18 @@ class DonutChart extends StatefulWidget {
   /// ISO 4217 code of the amounts.
   final String currency;
 
+  /// Lists what makes up a slice or part, such as its accounts, or none; a legend row with items opens on a click to
+  /// list them under it.
+  final List<PairXYY> Function(PairXYY entry)? itemsOf;
+
+  /// Builds the badge of a slice or part, such as a flag, or null for none; it shows before its name in the legend,
+  /// and on its arc when the arc has room for it. On a ring of parts, a slice's badge shows on its largest part when
+  /// that part has none of its own.
+  final Widget? Function(PairXYY entry)? badgeOf;
+
   /// Breakdown of each slice of [side], in the same order; the parts of a slice add up to it and take its place on
   /// the ring.
   final List<List<PairXYY>>? parts;
-
-  /// Builds the badge of a part, such as a flag, or null for none; it shows on the part's arc when the arc has room
-  /// for it, and before the part's name in the legend.
-  final Widget? Function(PairXYY part)? partBadge;
 
   /// Slices, largest first; the last one is "Other" when folded.
   final BreakdownSide side;
@@ -85,18 +101,21 @@ class _DonutChartState extends State<DonutChart> {
 
   /// Index of the highlighted part, counted across all slices' parts in order, or -1.
   int _hoveredPart = -1;
+
+  /// Keys of the open legend rows: "s" and a slice's index, or "p" and a part's.
+  final Set<String> _opened = <String>{};
   @override
   Widget build(BuildContext context) {
     final bool darkTheme = Theme.of(context).brightness == Brightness.dark;
     final List<PairXYY> entries = widget.side.entries;
     final double total = breakdownTotal(entries);
+    final List<List<PairXYY>> parts = widget.parts ?? const <List<PairXYY>>[];
     final List<Color> colors = <Color>[
       for (int index = 0; index < entries.length; index++)
         widget.side.folded && index == entries.length - 1
             ? chartOtherColor(darkTheme: darkTheme)
             : chartSeriesColor(index, darkTheme: darkTheme),
     ];
-    final List<List<PairXYY>> parts = widget.parts ?? const <List<PairXYY>>[];
     final Color background = getColorTheme(context).surface;
     final List<List<Color>> partColors = <List<Color>>[
       for (int index = 0; index < parts.length; index++)
@@ -124,7 +143,7 @@ class _DonutChartState extends State<DonutChart> {
               final Widget legend = Flexible(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: _legendMaxWidth),
-                  child: _buildLegend(entries, colors, parts, partColors, total),
+                  child: _buildLegend(entries, colors, parts, partColors),
                 ),
               );
               // The legend goes beside the donut when both fit, else under it
@@ -138,15 +157,22 @@ class _DonutChartState extends State<DonutChart> {
     );
   }
 
-  /// Builds the badge of [part] to show on its arc, fitted in a square [side] wide, or null when it has none.
-  Widget? _arcBadge(PairXYY part, double side) {
-    final Widget? badge = widget.partBadge?.call(part);
-    return badge == null
-        ? null
-        : SizedBox.square(
+  /// Badges of what is on the ring, [onRing], from those [wanted] for it, each fitted in a square that a ring [ring]
+  /// thick inside a radius of [outer] has room for, or null where its arc is too small to hold it.
+  List<Widget?> _arcBadges(List<PairXYY> onRing, List<Widget?> wanted, {required double outer, required double ring}) {
+    final double side = min(ring * _badgeRatio, _badgeMaxSide);
+    // Each arc's length, through the middle of the ring, is its share of the circumference there
+    final double arcPerUnit = 2 * pi * (outer - ring / 2) / _room(onRing);
+    return <Widget?>[
+      for (int index = 0; index < onRing.length; index++)
+        if (wanted[index] == null || onRing[index].yValue1.abs() * arcPerUnit < side * _badgeRoom)
+          null
+        else
+          SizedBox.square(
             dimension: side,
-            child: FittedBox(child: badge),
-          );
+            child: FittedBox(child: wanted[index]),
+          ),
+    ];
   }
 
   /// Builds the ring, sized to fit its box: the slices of [entries] in [colors] or, when there are [parts], those
@@ -178,12 +204,18 @@ class _DonutChartState extends State<DonutChart> {
                     ? _buildPie(
                         entries,
                         colors,
+                        badges: _arcBadges(
+                          entries,
+                          <Widget?>[for (final PairXYY entry in entries) widget.badgeOf?.call(entry)],
+                          outer: outer,
+                          ring: ring,
+                        ),
                         isHovered: (int index) => index == _hovered,
                         hole: outer - ring,
                         ring: ring,
                         onTouch: _hover,
                       )
-                    : _buildPartsPie(parts, partColors, outer: outer, ring: ring),
+                    : _buildPartsPie(entries, parts, partColors, outer: outer, ring: ring),
               ),
               if (widget.center != null)
                 SizedBox.square(
@@ -197,17 +229,34 @@ class _DonutChartState extends State<DonutChart> {
     );
   }
 
-  /// Builds one row per slice, followed by one indented row per part of it: color swatch, name, amount and share, in
-  /// aligned columns; a narrow legend leaves out the amounts.
+  /// Builds one row per slice: color swatch, name, amount and share of the ring, in aligned columns; a narrow legend
+  /// leaves out the amounts. A slice with parts opens on a click to list them under it, and a slice or part with items
+  /// to list its items; all start closed.
   Widget _buildLegend(
     List<PairXYY> entries,
     List<Color> colors,
     List<List<PairXYY>> parts,
     List<List<Color>> partColors,
-    double total,
   ) {
+    // A slice with parts takes the room of its parts
+    final List<double> slicesRoom = <double>[
+      for (int index = 0; index < entries.length; index++)
+        parts.isEmpty ? entries[index].yValue1.abs().toDouble() : _room(parts[index]),
+    ];
+    final double ringRoom = slicesRoom.fold(0.0, (double sum, double room) => sum + room);
+    // Only what is on the ring lists items: the slices, or their parts when they have some
+    final List<PairXYY> onRing = parts.isEmpty ? entries : <PairXYY>[for (final List<PairXYY> list in parts) ...list];
+    final Map<PairXYY, List<PairXYY>> itemsOf = Map<PairXYY, List<PairXYY>>.identity()
+      ..addEntries(<MapEntry<PairXYY, List<PairXYY>>>[
+        for (final PairXYY entry in onRing)
+          MapEntry<PairXYY, List<PairXYY>>(entry, widget.itemsOf?.call(entry) ?? const <PairXYY>[]),
+      ]);
     final List<String> amounts = <String>[
-      for (final PairXYY entry in <PairXYY>[...entries, for (final List<PairXYY> list in parts) ...list])
+      for (final PairXYY entry in <PairXYY>[
+        ...entries,
+        ...onRing,
+        for (final List<PairXYY> items in itemsOf.values) ...items,
+      ])
         getAmountAsStringUsingCurrency(entry.yValue1, iso4217code: widget.currency),
     ];
     final double amountWidth = amounts.map(_textWidth).fold(0.0, max);
@@ -215,99 +264,173 @@ class _DonutChartState extends State<DonutChart> {
       builder: (BuildContext _, BoxConstraints constraints) {
         final bool showAmounts = constraints.maxWidth >= amountWidth + _legendRowWidthWithoutAmount;
         final List<Widget> rows = <Widget>[];
-        int part = 0;
-        for (int index = 0; index < entries.length; index++) {
-          final int slice = index;
+
+        // Adds the row of [entry], with its [share] of the ring, under [key], then, when it is open, what [addChildren] adds, or else its items
+        // starting where its swatch does
+        void addRow(
+          PairXYY entry,
+          Color color, {
+          required double share,
+          required String key,
+          required bool highlighted,
+          required VoidCallback onEnter,
+          Widget? badge,
+          required int depth,
+          VoidCallback? addChildren,
+        }) {
+          final List<PairXYY> items = itemsOf[entry] ?? const <PairXYY>[];
+          final bool canOpen = addChildren != null || items.isNotEmpty;
+          final bool open = canOpen && _opened.contains(key);
           rows.add(
             _buildLegendRow(
-              entries[index],
-              colors[index],
-              total,
-              highlighted: index == _hovered,
-              onEnter: () => _hover(slice),
-              indented: false,
+              entry,
+              color,
+              share: share,
+              highlighted: highlighted,
+              onEnter: onEnter,
+              onTap: canOpen ? () => _toggle(key) : null,
+              opened: canOpen ? open : null,
+              badge: badge,
+              // A slice with parts is not on the ring, so it is never striped
+              hatched: addChildren == null && _isHatched(entry),
+              depth: depth,
               showAmounts: showAmounts,
               amountWidth: amountWidth,
             ),
           );
-          for (int i = 0; i < (index < parts.length ? parts[index].length : 0); i++) {
-            final int flat = part++;
-            rows.add(
-              _buildLegendRow(
-                parts[index][i],
-                partColors[index][i],
-                total,
-                highlighted: flat == _hoveredPart,
-                onEnter: () => _hover(-1, part: flat),
-                badge: widget.partBadge?.call(parts[index][i]),
-                indented: true,
-                showAmounts: showAmounts,
-                amountWidth: amountWidth,
-              ),
-            );
+          if (open) {
+            addChildren?.call();
+            for (final PairXYY item in items) {
+              rows.add(
+                _buildLegendRow(
+                  item,
+                  null,
+                  share: item.yValue1.abs() / ringRoom,
+                  depth: depth,
+                  showAmounts: showAmounts,
+                  amountWidth: amountWidth,
+                ),
+              );
+            }
           }
+        }
+
+        int firstPart = 0;
+        for (int index = 0; index < entries.length; index++) {
+          final int slice = index;
+          final int first = firstPart;
+          final List<PairXYY> sliceParts = index < parts.length ? parts[index] : const <PairXYY>[];
+          firstPart += sliceParts.length;
+          addRow(
+            entries[index],
+            colors[index],
+            share: slicesRoom[index] / ringRoom,
+            key: 's$index',
+            highlighted: index == _hovered,
+            onEnter: () => _hover(slice),
+            badge: widget.badgeOf?.call(entries[index]),
+            depth: 0,
+            addChildren: sliceParts.isEmpty
+                ? null
+                : () {
+                    for (int i = 0; i < sliceParts.length; i++) {
+                      final int flat = first + i;
+                      addRow(
+                        sliceParts[i],
+                        partColors[slice][i],
+                        share: sliceParts[i].yValue1.abs() / ringRoom,
+                        key: 'p$flat',
+                        highlighted: flat == _hoveredPart,
+                        onEnter: () => _hover(-1, part: flat),
+                        badge: widget.badgeOf?.call(sliceParts[i]),
+                        depth: 1,
+                      );
+                    }
+                  },
+          );
         }
         return ListView(shrinkWrap: true, children: rows);
       },
     );
   }
 
-  /// Builds the legend row of [entry] in [color], with its share of [total], tinted when [highlighted], indented when
-  /// it is a part of a slice, with its [badge] before its name, and with a column [amountWidth] wide for its amount
-  /// when [showAmounts]; pointing at it calls [onEnter].
+  /// Builds the legend row of [entry], [depth] levels in, with its [share] of the ring and a column [amountWidth]
+  /// wide for its amount when [showAmounts]. A slice or part has its [color] swatch, striped when [hatched], and its
+  /// [badge] before its name, is tinted when [highlighted] and calls [onEnter] when pointed at; when [opened] is not
+  /// null, it shows whether what it lists is open, and a click calls [onTap]. An item, without [color], has no swatch,
+  /// so its name starts where its row's swatch does.
   Widget _buildLegendRow(
     PairXYY entry,
-    Color color,
-    double total, {
-    required bool highlighted,
-    required VoidCallback onEnter,
+    Color? color, {
+    required double share,
+    bool highlighted = false,
+    VoidCallback? onEnter,
+    VoidCallback? onTap,
+    bool? opened,
     Widget? badge,
-    required bool indented,
+    bool hatched = false,
+    required int depth,
     required bool showAmounts,
     required double amountWidth,
   }) {
     final TextStyle? secondary = getTextTheme(
       context,
     ).bodySmall?.copyWith(color: getColorTheme(context).onSurfaceVariant);
+    final Widget row = Container(
+      color: highlighted && color != null ? color.withValues(alpha: _highlightAlpha) : null,
+      padding: EdgeInsets.only(
+        top: SizeForPadding.nano,
+        bottom: SizeForPadding.nano,
+        left: SizeForPadding.normal + depth * SizeForPadding.huge,
+        right: SizeForPadding.normal,
+      ),
+      child: Row(
+        children: <Widget>[
+          if (color != null) ColorSwatchBox(color, gradient: hatched ? ChartHatchGradient(color) : null),
+          if (badge != null) ...<Widget>[badge, gapSmall()],
+          Expanded(
+            child: Row(
+              children: <Widget>[
+                Flexible(
+                  child: Text(entry.xText, overflow: TextOverflow.ellipsis, style: color == null ? secondary : null),
+                ),
+                if (opened != null) Icon(opened ? Icons.expand_less : Icons.expand_more, size: _chevronSize),
+              ],
+            ),
+          ),
+          gapNormal(),
+          if (showAmounts)
+            SizedBox(
+              width: amountWidth,
+              child: buildFieldWidgetForAmount(value: entry.yValue1, currency: widget.currency),
+            ),
+          SizedBox(
+            width: _percentWidth,
+            child: Text(formatSankeyPercent(share), textAlign: TextAlign.end, style: secondary),
+          ),
+        ],
+      ),
+    );
+    if (onEnter == null) {
+      return row;
+    }
     return MouseRegion(
       onEnter: (PointerEnterEvent _) => onEnter(),
       onExit: (PointerExitEvent _) => _hover(-1),
-      child: Container(
-        color: highlighted ? color.withValues(alpha: _highlightAlpha) : null,
-        padding: EdgeInsets.only(
-          top: SizeForPadding.nano,
-          bottom: SizeForPadding.nano,
-          left: indented ? SizeForPadding.huge : SizeForPadding.normal,
-          right: SizeForPadding.normal,
-        ),
-        child: Row(
-          children: <Widget>[
-            ColorSwatchBox(color),
-            if (badge != null) ...<Widget>[badge, gapSmall()],
-            Expanded(child: Text(entry.xText, overflow: TextOverflow.ellipsis)),
-            gapNormal(),
-            if (showAmounts)
-              SizedBox(
-                width: amountWidth,
-                child: buildFieldWidgetForAmount(value: entry.yValue1, currency: widget.currency),
-              ),
-            SizedBox(
-              width: _percentWidth,
-              child: Text(
-                formatSankeyPercent(total == 0 ? 0 : entry.yValue1 / total),
-                textAlign: TextAlign.end,
-                style: secondary,
-              ),
+      child: onTap == null
+          ? row
+          : Semantics(
+              button: true,
+              expanded: opened,
+              child: InkWell(onTap: onTap, child: row),
             ),
-          ],
-        ),
-      ),
     );
   }
 
-  /// Builds the ring of [parts] in [partColors], [ring] thick inside a radius of [outer]; a part grows when it or its
-  /// slice is hovered, and shows its badge when its arc has room for it.
+  /// Builds the ring of [parts] of the slices of [entries] in [partColors], [ring] thick inside a radius of [outer];
+  /// a part grows when it or its slice is hovered, and shows its badge when its arc has room for it.
   Widget _buildPartsPie(
+    List<PairXYY> entries,
     List<List<PairXYY>> parts,
     List<List<Color>> partColors, {
     required double outer,
@@ -317,16 +440,10 @@ class _DonutChartState extends State<DonutChart> {
     final List<int> sliceOf = <int>[
       for (int index = 0; index < parts.length; index++) ...List<int>.filled(parts[index].length, index),
     ];
-    final double badgeSide = min(ring * _badgeRatio, _badgeMaxSide);
-    // Each part's arc length, through the middle of the ring, is its share of the circumference there
-    final double arcPerUnit = 2 * pi * (outer - ring / 2) / breakdownTotal(flatParts);
     return _buildPie(
       flatParts,
       <Color>[for (final List<Color> list in partColors) ...list],
-      badges: <Widget?>[
-        for (final PairXYY part in flatParts)
-          if (part.yValue1.abs() * arcPerUnit < badgeSide * _badgeRoom) null else _arcBadge(part, badgeSide),
-      ],
+      badges: _arcBadges(flatParts, _partBadges(entries, parts), outer: outer, ring: ring),
       isHovered: (int index) => index == _hoveredPart || sliceOf[index] == _hovered,
       hole: outer - ring,
       ring: ring,
@@ -358,6 +475,7 @@ class _DonutChartState extends State<DonutChart> {
               value: entries[index].yValue1.abs().toDouble(),
               color: colors[index],
               radius: isHovered(index) ? ring + _hoverGrowth : ring,
+              gradient: _isHatched(entries[index]) ? ChartHatchGradient(colors[index]) : null,
               showTitle: false,
               badgeWidget: index < badges.length ? badges[index] : null,
               badgePositionPercentageOffset: _badgeCentered,
@@ -382,6 +500,24 @@ class _DonutChartState extends State<DonutChart> {
     }
   }
 
+  /// Whether [entry] shows in stripes: when it is below zero and [DonutChart.belowZeroHatched] asks for it.
+  bool _isHatched(PairXYY entry) => widget.belowZeroHatched && entry.yValue1 < 0;
+
+  /// Badge of each part of [parts] for the ring: its own, or for the largest part of a slice of [entries] without one,
+  /// its slice's.
+  List<Widget?> _partBadges(List<PairXYY> entries, List<List<PairXYY>> parts) => <Widget?>[
+    for (int index = 0; index < parts.length; index++)
+      for (final PairXYY part in parts[index])
+        widget.badgeOf?.call(part) ??
+            (identical(part, parts[index].reduce((PairXYY a, PairXYY b) => b.yValue1.abs() > a.yValue1.abs() ? b : a))
+                ? widget.badgeOf?.call(entries[index])
+                : null),
+  ];
+
+  /// Room [entries] take on the ring: the sum of their amounts without their signs.
+  static double _room(List<PairXYY> entries) =>
+      entries.fold(0.0, (double sum, PairXYY e) => sum + e.yValue1.abs().toDouble());
+
   /// Width of [text] in the default text style, in the tabular figures amounts use.
   double _textWidth(String text) {
     final TextPainter painter = TextPainter(
@@ -396,4 +532,7 @@ class _DonutChartState extends State<DonutChart> {
     painter.dispose();
     return width;
   }
+
+  /// Opens the legend row of [key], or closes it.
+  void _toggle(String key) => setState(() => _opened.contains(key) ? _opened.remove(key) : _opened.add(key));
 }

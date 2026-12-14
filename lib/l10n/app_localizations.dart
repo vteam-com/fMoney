@@ -1412,18 +1412,6 @@ abstract class AppLocalizations {
   /// **'Distribution'**
   String get distribution;
 
-  /// No description provided for @distributionBelowZero.
-  ///
-  /// In en, this message translates to:
-  /// **'Below zero, not in the chart'**
-  String get distributionBelowZero;
-
-  /// No description provided for @distributionBoth.
-  ///
-  /// In en, this message translates to:
-  /// **'Both'**
-  String get distributionBoth;
-
   /// No description provided for @dividend.
   ///
   /// In en, this message translates to:

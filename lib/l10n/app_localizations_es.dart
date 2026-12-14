@@ -785,12 +785,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get distribution => 'Distribución';
 
   @override
-  String get distributionBelowZero => 'Bajo cero, fuera del gráfico';
-
-  @override
-  String get distributionBoth => 'Ambos';
-
-  @override
   String get dividend => 'Dividendo';
 
   @override

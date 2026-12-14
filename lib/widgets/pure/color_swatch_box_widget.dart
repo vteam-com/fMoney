@@ -5,10 +5,14 @@ const double _swatchSize = 12;
 
 /// A small rounded square of [color] followed by a gap, used as a key in chart legends and tooltips.
 class ColorSwatchBox extends StatelessWidget {
-  const ColorSwatchBox(this.color, {super.key});
+  /// Creates a square of [color], or of [gradient] when given.
+  const ColorSwatchBox(this.color, {super.key, this.gradient});
 
   /// The fill color of the square.
   final Color color;
+
+  /// Fills the square instead of [color], such as with the stripes a chart draws a shape in.
+  final Gradient? gradient;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +20,11 @@ class ColorSwatchBox extends StatelessWidget {
       width: _swatchSize,
       height: _swatchSize,
       margin: const EdgeInsets.only(right: SizeForPadding.normal),
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(SizeForRadius.small)),
+      decoration: BoxDecoration(
+        color: gradient == null ? color : null,
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(SizeForRadius.small),
+      ),
     );
   }
 }

@@ -218,9 +218,9 @@ enum SidePanelSubViewEnum { details, chart, transactions, pnl, aliases }
 
 enum CashflowViewAs { sankey, netWorthOverTime, budget, trend, distribution }
 
-/// What one slice of the cash flow Distribution view stands for: an account type, a currency, or both (a currency
-/// of an account type, grouped by type).
-enum DistributionGroupBy { type, currency, both }
+/// How the cash flow Distribution view groups the accounts when they hold several currencies: by account type, each
+/// split by currency, or by currency, each split by account type.
+enum DistributionGroupBy { type, currency }
 
 enum BudgetViewAs { list, chart, recurrences, suggestions }
 

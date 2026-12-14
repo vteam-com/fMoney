@@ -786,12 +786,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get distribution => 'Répartition';
 
   @override
-  String get distributionBelowZero => 'Sous zéro, absent du graphique';
-
-  @override
-  String get distributionBoth => 'Les deux';
-
-  @override
   String get dividend => 'Dividende';
 
   @override

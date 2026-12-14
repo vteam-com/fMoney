@@ -14,9 +14,17 @@ typedef BreakdownSide = ({List<PairXYY> entries, bool folded});
 
 /// Returns the entries of [list] whose amount has [sign] (1 or -1), largest amount first, with the smallest
 /// folded into one "Other (n)" entry so that at most [breakdownMaxEntries] remain.
-BreakdownSide breakdownSide(List<PairXYY> list, int sign) {
-  final List<PairXYY> side = list.where((PairXYY e) => e.yValue1.sign == sign).toList()
-    ..sort((PairXYY a, PairXYY b) => b.yValue1.abs().compareTo(a.yValue1.abs()));
+BreakdownSide breakdownSide(List<PairXYY> list, int sign) =>
+    _folded(list.where((PairXYY e) => e.yValue1.sign == sign).toList());
+
+/// Returns the entries of [list] above or below zero, largest amount without its sign first, folded like
+/// [breakdownSide]; a folded "Other" nets the amounts it groups.
+BreakdownSide breakdownAll(List<PairXYY> list) => _folded(list.where((PairXYY e) => e.yValue1 != 0).toList());
+
+/// Sorts [side] by amount without its sign, largest first, folding the smallest into one "Other (n)" entry so that
+/// at most [breakdownMaxEntries] remain.
+BreakdownSide _folded(List<PairXYY> side) {
+  side.sort((PairXYY a, PairXYY b) => b.yValue1.abs().compareTo(a.yValue1.abs()));
   if (side.length <= breakdownMaxEntries) {
     return (entries: side, folded: false);
   }

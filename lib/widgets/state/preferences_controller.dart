@@ -42,7 +42,7 @@ class PreferenceController extends ChangeNotifier {
   /// How the side panel charts a breakdown by name.
   ChartViewAs chartViewAs = ChartViewAs.bar;
 
-  /// What one slice of the cash flow Distribution view stands for.
+  /// How the cash flow Distribution view groups the accounts when they hold several currencies.
   DistributionGroupBy distributionGroupBy = DistributionGroupBy.type;
 
   List<String> mru = <String>[];
@@ -338,7 +338,7 @@ class PreferenceController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Sets what one slice of the cash flow Distribution view stands for, and persists it.
+  /// Sets how the cash flow Distribution view groups the accounts, and persists it.
   void setDistributionGroupBy(DistributionGroupBy groupBy) {
     distributionGroupBy = groupBy;
     setInt(_settingKeyDistributionGroupBy, groupBy.index);
