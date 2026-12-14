@@ -10,6 +10,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
+import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/helpers/account_selection_helper.dart';
@@ -28,10 +29,12 @@ import 'package:money/widgets/pure/snack_bar_service.dart';
 const int _isoDateLength = 10;
 const int _matchingLast4Digits = 4;
 
-/// Shows a loading dialog, parses [pdfFilePath] with AI, and opens the regular transaction import panel pre-filled.
+/// Shows a loading dialog, parses [pdfFilePath] with AI, and opens the regular transaction import panel pre-filled
+/// to import into [data].
 Future<void> showImportTransactionsFromPdfUsingAi({
   required BuildContext context,
   required String pdfFilePath,
+  required Data data,
   AiPdfImportService aiPdfImportService = const AiPdfImportService(),
 }) async {
   if (pdfFilePath.isEmpty) {
@@ -73,7 +76,7 @@ Future<void> showImportTransactionsFromPdfUsingAi({
     return;
   }
 
-  final Account? matchedAccount = _findMatchingAccountForStatement(statement);
+  final Account? matchedAccount = _findMatchingAccountForStatement(statement, data);
   if (matchedAccount != null) {
     setMostRecentUsedAccount(matchedAccount);
   } else {
@@ -94,6 +97,7 @@ Future<void> showImportTransactionsFromPdfUsingAi({
       _resolvePreferredCurrencyCode(statement) ?? getMostRecentlySelectedAccount().getAccountCurrencyAsText();
   showImportTransactionsFromTextInput(
     context,
+    data,
     initialText,
     preferredCurrencyCode,
   );
@@ -144,13 +148,13 @@ String _sanitizeStatementDescription(String description) {
   return description.replaceAll(';', ' ').replaceAll('\n', ' ').replaceAll('\r', ' ').trim();
 }
 
-/// Finds the best matching local account for [statement] using extracted account hints.
-Account? _findMatchingAccountForStatement(BankStatementParseResult statement) {
+/// Finds the best matching account of [data] for [statement] using extracted account hints.
+Account? _findMatchingAccountForStatement(BankStatementParseResult statement, Data data) {
   if (statement.accountHints.isEmpty) {
     return null;
   }
 
-  final List<Account> accounts = Data().accounts
+  final List<Account> accounts = data.accounts
       .getOpenRealAccounts()
       .where((Account account) => !account.isFakeAccount())
       .toList();
@@ -280,9 +284,10 @@ Future<void> _showUnmatchedAccountDialog({
   );
 }
 
-/// Shows dialog for importing transactions from text input with optional [preferredCurrencyCode].
+/// Shows dialog for importing transactions from text input into [data] with optional [preferredCurrencyCode].
 void showImportTransactionsFromTextInput(
-  BuildContext context, [
+  BuildContext context,
+  Data data, [
   String? initialText,
   String? preferredCurrencyCode,
 ]) {
@@ -322,6 +327,7 @@ void showImportTransactionsFromTextInput(
               AppTranslationKeys.transactionsAddedCount,
               params: <String, String>{'count': transactionsToAdd.length.toString()},
             ),
+            data,
           );
 
           Navigator.of(context).pop(false);
@@ -338,6 +344,7 @@ void showImportTransactionsFromTextInput(
       account: account,
       inputText: initialText,
       preferredCurrencyCode: preferredCurrencyCode,
+      data: data,
       onAccountChanged: (Account accountSelected) {
         account = accountSelected;
         setMostRecentUsedAccount(accountSelected);
@@ -349,11 +356,12 @@ void showImportTransactionsFromTextInput(
   );
 }
 
-/// Add the list of transactions "as is", then notify the user when completed
+/// Add the list of transactions "as is" to [data], then notify the user when completed
 /// Note that this does not check for duplicated transaction or resolves the Payee names
 void addNewTransactions(
   List<Transaction> transactionsNew,
   String messageToUserAfterAdding,
+  DataAbstract data,
 ) {
   if (transactionsNew.isEmpty) {
     SnackBarService.displayWarning(
@@ -364,12 +372,12 @@ void addNewTransactions(
   }
 
   for (final Transaction transactionToAdd in transactionsNew) {
-    Data().transactions.appendNewMoneyObject(
+    data.appendNewTransaction(
       transactionToAdd,
       fireNotification: false,
     );
   }
-  Data().updateAll();
+  data.updateAll();
 
   SnackBarService.displaySuccess(
     autoDismiss: true,

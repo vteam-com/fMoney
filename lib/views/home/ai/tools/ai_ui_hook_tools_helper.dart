@@ -64,8 +64,8 @@ const String _buttonAddedNote =
     'Mention it in your answer.';
 
 /// Returns the UI hook tools, which add to [actions] buttons that open a view of the app from the
-/// answer. They never navigate on their own: the user decides whether to click.
-List<AiTool> aiUiHookTools(List<AiChatAction> actions, [AiFoundTransactions? found]) => <AiTool>[
+/// answer. They never navigate on their own: the user decides whether to click. Filters are checked against [data].
+List<AiTool> aiUiHookTools(Data data, List<AiChatAction> actions, [AiFoundTransactions? found]) => <AiTool>[
   AiTool(
     name: 'show_transactions',
     description:
@@ -90,7 +90,7 @@ List<AiTool> aiUiHookTools(List<AiChatAction> actions, [AiFoundTransactions? fou
     },
     required: <String>[_argLabel],
     run: (Map<String, dynamic> args) async {
-      actions.add(_transactionsAction(args, found));
+      actions.add(_transactionsAction(args, data, found));
       return <String, String>{'status': _buttonAddedNote};
     },
   ),
@@ -134,9 +134,10 @@ AiChatAction aiShowTransactionsAction(List<int> ids, String label, {int selected
 );
 
 /// Returns the Transactions view action [args] describes: the transactions last [found], exactly those of its
-/// ids, or its account and category names and dates as column filters. Throws when it would show no transaction.
-AiChatAction _transactionsAction(Map<String, dynamic> args, AiFoundTransactions? found) {
-  final AiTransactionQuery query = AiTransactionQuery.fromArgs(args);
+/// ids, or its account and category names and dates as column filters, looked up in [data]. Throws when it would
+/// show no transaction.
+AiChatAction _transactionsAction(Map<String, dynamic> args, Data data, AiFoundTransactions? found) {
+  final AiTransactionQuery query = AiTransactionQuery.fromArgs(args, data);
   final FieldFilters filters = FieldFilters();
   final bool lastFound = args.boolArg(_argLastFound) ?? false;
   final List<int> ids = lastFound ? (found?.ids ?? <int>[]) : args.intListArg(_argTransactionIds);
@@ -144,7 +145,7 @@ AiChatAction _transactionsAction(Map<String, dynamic> args, AiFoundTransactions?
     throw ArgumentError('No transaction was found yet; call search_transactions or find_related_transactions first.');
   }
   if (ids.isNotEmpty) {
-    if (!ids.any((int id) => Data().transactions.get(id) != null)) {
+    if (!ids.any((int id) => data.transactions.get(id) != null)) {
       throw ArgumentError('None of these transaction ids exists; use the ids the tools returned.');
     }
     return aiShowTransactionsAction(ids, args.stringArg(_argLabel), selectedId: args.intArg(_argSelectId) ?? -1);
@@ -156,7 +157,7 @@ AiChatAction _transactionsAction(Map<String, dynamic> args, AiFoundTransactions?
     );
   }
   final List<String> accountNames = query.accountIds
-      .map((int id) => Data().accounts.get(id))
+      .map((int id) => data.accounts.get(id))
       .whereType<Account>()
       .map((Account account) => account.fieldName.value)
       .toList();
@@ -166,11 +167,10 @@ AiChatAction _transactionsAction(Map<String, dynamic> args, AiFoundTransactions?
   if (query.category.isNotEmpty) {
     filters.add(
       transactionsOfCategoriesFilter(
-        aiCategoryIdsNamed(query.category)
-            .map((int id) => Data().categories.get(id))
-            .whereType<Category>()
-            .map((Category c) => c.name)
-            .toList(),
+        aiCategoryIdsNamed(
+          query.category,
+          data,
+        ).map((int id) => data.categories.get(id)).whereType<Category>().map((Category c) => c.name).toList(),
       ),
     );
   }

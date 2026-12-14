@@ -10,32 +10,37 @@ import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 
 /// implement the Sqlite3 WASM Web Support see https://pub.dev/packages/sqlite3#wasm-web-support
-/// Web database implementation (no-op for web environment).
+/// Web database implementation: read-only, the web version never saves, so the operations that write throw.
 class MyDatabaseImplementation implements DatabaseInterface {
-  /// No-op dispose method for web environment.
+  /// Why the operations that write throw.
+  static const String _readOnly = 'The web version is read-only.';
+
+  /// Nothing to close: the database lives in the page.
+  @override
   void dispose() {}
 
-  /// No-op execute method for web environment.
+  /// Throws: the web database is read-only.
   @override
-  void execute(String command) {}
+  void execute(String command) => throw UnsupportedError(_readOnly);
 
-  /// SQL Delete
+  /// Throws: the web database is read-only.
   @override
-  void itemDelete(String tableName, String whereClause) {}
+  void itemDelete(String tableName, String whereClause) => throw UnsupportedError(_readOnly);
 
-  /// SQL Insert
+  /// Throws: the web database is read-only.
   @override
-  void itemInsert(String tableName, MyJson data) {}
+  void itemInsert(String tableName, MyJson data) => throw UnsupportedError(_readOnly);
 
-  /// SQL Update
+  /// Throws: the web database is read-only.
   @override
   void itemUpdate(
     String tableName,
     MyJson jsonMap,
     String whereClause,
-  ) {}
+  ) => throw UnsupportedError(_readOnly);
 
   /// Loads database from file bytes in web environment using JavaScript.
+  @override
   Future<void> load(String fileToOpen, Uint8List fileBytes) async {
     try {
       // Pass byte array to JavaScript function to load the database.
@@ -62,7 +67,8 @@ class MyDatabaseImplementation implements DatabaseInterface {
   }
 
   /// Executes SQL query and returns results as list of maps in web environment.
-  Future<List<Map<String, dynamic>>> select(String query) async {
+  @override
+  Future<List<MyJson>> select(String query) async {
     try {
       final JSAny? jsObjectResult = await _callJsPromise(
         'executeSql',
@@ -109,6 +115,7 @@ class MyDatabaseImplementation implements DatabaseInterface {
   }
 
   /// Check if a table exists in the database
+  @override
   Future<bool> tableExists(String tableName) async {
     try {
       final List<Map<String, dynamic>> list = await select(

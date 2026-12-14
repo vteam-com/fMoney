@@ -7,7 +7,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
-import 'package:money/widgets/state/preferences_controller.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 
 /// Start of the target of an account link, followed by the account id.
 const String _accountHref = 'fmoney-account:';
@@ -103,7 +103,7 @@ bool openAiAnswerLink(String text, String href) {
   }
   if (href.startsWith(_datesHref)) {
     final List<String> dates = href.substring(_datesHref.length).split(_datesSeparator)..sort();
-    PreferenceController.to.jumpToView(
+    NavigationController.to.jumpToView(
       viewId: ViewId.viewTransactions,
       selectedId: -1,
       columnFilters: FieldFilters()..add(FieldFilter(fieldName: columnIdDate, byDateRange: true, strings: dates)),

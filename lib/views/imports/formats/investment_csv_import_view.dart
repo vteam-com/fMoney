@@ -6,6 +6,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/views/imports/formats/csv_import_view.dart';
 import 'package:money/views/imports/shared/data_import_view.dart';
 import 'package:money/views/imports/shared/import_file_reader_helper.dart';
@@ -39,8 +40,8 @@ bool isInvestmentCSV(List<String> headers) {
       _findColumnIndex(headers, _investmentHeaderAmount) != -1;
 }
 
-/// Imports investment CSV files and maps standard investment transaction fields.
-Future<void> importInvestmentCSV(BuildContext context, String filePath) async {
+/// Imports investment CSV files into [data] and maps standard investment transaction fields.
+Future<void> importInvestmentCSV(BuildContext context, String filePath, Data data) async {
   try {
     final String? csvContent = await readImportFileAsText(filePath);
 
@@ -67,7 +68,7 @@ Future<void> importInvestmentCSV(BuildContext context, String filePath) async {
 
     if (importData.entries.isNotEmpty) {
       showImportSkippedRowsWarning(importData);
-      showAndConfirmTransactionToImport(context, importData);
+      showAndConfirmTransactionToImport(context, importData, data);
     } else {
       SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.noValidEntriesFoundInCsvToImport));
     }

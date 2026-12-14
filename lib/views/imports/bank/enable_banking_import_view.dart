@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/enable_banking_settings_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/views/imports/bank/enable_banking_api_exception.dart';
 import 'package:money/views/imports/bank/enable_banking_service.dart';
 import 'package:money/views/imports/bank/enable_banking_settings_dialog.dart';
@@ -16,8 +17,8 @@ import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Downloads recent transactions from the user's bank through their own Enable Banking application,
-/// then shows them in the usual import review, where nothing is added until the user confirms.
-Future<void> showImportFromEnableBanking(BuildContext context) async {
+/// then shows them in the usual import review, where nothing is added to [data] until the user confirms.
+Future<void> showImportFromEnableBanking(BuildContext context, Data data) async {
   final EnableBankingSettings settings = await EnableBankingSettings.load();
   if (!context.mounted || !await showEnableBankingSettingsDialog(context, settings) || !context.mounted) {
     return;
@@ -75,7 +76,7 @@ Future<void> showImportFromEnableBanking(BuildContext context) async {
       return;
     }
     if (context.mounted) {
-      showAndConfirmTransactionToImport(context, importData);
+      showAndConfirmTransactionToImport(context, importData, data);
     }
   } catch (error) {
     SnackBarService.displayError(

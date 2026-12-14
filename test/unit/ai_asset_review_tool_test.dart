@@ -51,7 +51,7 @@ void main() {
 
   setUp(() {
     resetTestData();
-    tools = aiAnalysisTools(AiFoundTransactions());
+    tools = aiAnalysisTools(Data(), AiFoundTransactions());
     bank = openAccount('Bank of America', AccountType.checking);
     repairs = createTestCategory('Transport:Vehicules:TBIRD:Repairs');
     gains = createTestCategory('Investments:Long-Term Capital Gains', CategoryType.investment);

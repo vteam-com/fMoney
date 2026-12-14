@@ -80,7 +80,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// transfer or trade. Narrow screens show it as a + icon. It is tinted, not filled: filled accent marks a selection
   /// (sidebar row, segment), and a filled button next to them would read as one.
   Widget _buildAddButton(BuildContext context) {
-    void onPressed() => showImportTransactionsWizard(context);
+    void onPressed() => showImportTransactionsWizard(Data(), context);
     if (context.isWidthSmall) {
       return MyIconButton(
         key: Constants.keyAppBarAddButton,

@@ -30,7 +30,7 @@ void main() {
   late Transaction purchase;
   late Transaction purchaseInAsset;
   late Transaction hydro;
-  final List<AiTool> tools = <AiTool>[...aiDataTools(), ...aiAnalysisTools()];
+  final List<AiTool> tools = <AiTool>[...aiDataTools(Data()), ...aiAnalysisTools(Data())];
 
   setUp(() {
     resetTestData();
@@ -329,7 +329,7 @@ void main() {
   group('UI hooks', () {
     test('show_transactions adds a button filtered by account, category and dates', () async {
       final List<AiChatAction> actions = <AiChatAction>[];
-      await runAiTool(aiUiHookTools(actions), 'show_transactions', <String, dynamic>{
+      await runAiTool(aiUiHookTools(Data(), actions), 'show_transactions', <String, dynamic>{
         'label': 'Utilities',
         'account_ids': <int>[bank.uniqueId],
         'category': 'utilities',
@@ -351,7 +351,7 @@ void main() {
 
     test('show_transactions shows exactly the given transactions, and refuses a button that shows nothing', () async {
       final List<AiChatAction> actions = <AiChatAction>[];
-      final List<AiTool> hooks = aiUiHookTools(actions);
+      final List<AiTool> hooks = aiUiHookTools(Data(), actions);
       await runAiTool(hooks, 'show_transactions', <String, dynamic>{
         'label': 'Candidates',
         'transaction_ids': <int>[hydro.uniqueId, purchase.uniqueId],
@@ -403,13 +403,16 @@ void main() {
     test('show_transactions with last_found shows what the last search found, even in an earlier answer', () async {
       final AiFoundTransactions found = AiFoundTransactions();
       final List<AiChatAction> actions = <AiChatAction>[];
-      final List<AiTool> hooks = aiUiHookTools(actions, found);
+      final List<AiTool> hooks = aiUiHookTools(Data(), actions, found);
       expect(
         () => runAiTool(hooks, 'show_transactions', <String, dynamic>{'label': 'x', 'last_found': true}),
         throwsArgumentError,
       );
 
-      await runAiTool(aiDataTools(found), 'search_transactions', <String, dynamic>{'text': 'hydro', 'limit': 1});
+      await runAiTool(aiDataTools(Data(), found), 'search_transactions', <String, dynamic>{
+        'text': 'hydro',
+        'limit': 1,
+      });
       await runAiTool(hooks, 'show_transactions', <String, dynamic>{'label': 'Found', 'last_found': true});
 
       expect(found.ids, <int>[hydro.uniqueId]);
@@ -418,7 +421,7 @@ void main() {
 
     test('open_view adds a button for a known view and rejects others', () async {
       final List<AiChatAction> actions = <AiChatAction>[];
-      final List<AiTool> hooks = aiUiHookTools(actions);
+      final List<AiTool> hooks = aiUiHookTools(Data(), actions);
       await runAiTool(hooks, 'open_view', <String, dynamic>{'label': 'Payees', 'view': 'payees', 'select_id': 4});
       expect(actions.single.viewId, ViewId.viewPayees);
       expect(actions.single.selectedId, 4);

@@ -5,6 +5,7 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/investment_import_fields_helper.dart';
 import 'package:money/views/imports/shared/import_form_helper.dart';
 import 'package:money/views/imports/shared/import_number_input_helper.dart';
@@ -15,10 +16,11 @@ import 'package:money/widgets/pure/my_text_input_widget.dart';
 
 /// use for free style text to transaction import
 class ImportInvestmentPanel extends StatefulWidget {
-  const ImportInvestmentPanel({super.key, required this.inputFields});
+  const ImportInvestmentPanel({super.key, required this.inputFields, required this.data});
 
+  /// The data the account and category are picked from.
+  final Data data;
   final InvestmentImportFields inputFields;
-
   @override
   State<ImportInvestmentPanel> createState() => _ImportInvestmentPanelState();
 }
@@ -77,6 +79,7 @@ class _ImportInvestmentPanelState extends State<ImportInvestmentPanel> {
 
             // Account
             buildImportAccountField(
+              data: widget.data,
               title: AppL10n.tr(AppTranslationKeys.toAccount),
               account: widget.inputFields.account,
               onChanged: (Account account) => setState(() => widget.inputFields.account = account),
@@ -103,6 +106,7 @@ class _ImportInvestmentPanelState extends State<ImportInvestmentPanel> {
 
             // Investment Category
             buildImportCategoryField(
+              data: widget.data,
               category: widget.inputFields.category,
               onChanged: (Category category) {
                 widget.inputFields.category = category;

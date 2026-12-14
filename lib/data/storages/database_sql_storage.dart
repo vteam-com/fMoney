@@ -14,6 +14,7 @@ class MyDatabaseImplementation implements DatabaseInterface {
   bool _isOpen = false;
 
   /// Closes the database connection, if one was opened.
+  @override
   void dispose() {
     if (!_isOpen) {
       return;
@@ -107,6 +108,7 @@ class MyDatabaseImplementation implements DatabaseInterface {
   }
 
   /// Loads database from file path.
+  @override
   Future<void> load(String fileToOpen, Uint8List _ /* fileBytes */) async {
     if (File(fileToOpen).existsSync()) {
       _db = sqlite3.open(fileToOpen);
@@ -126,11 +128,13 @@ class MyDatabaseImplementation implements DatabaseInterface {
   }
 
   /// Executes SELECT query and returns results as list of MyJson.
+  @override
   Future<List<MyJson>> select(String query) async {
     return _db.select(query);
   }
 
   /// Checks if table exists in the database.
+  @override
   Future<bool> tableExists(String tableName) async {
     final ResultSet result = _db.select(
       SharedSqlStrings.sqlSelectTableNameByName,

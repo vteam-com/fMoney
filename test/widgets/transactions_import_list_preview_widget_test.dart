@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/imports/shared/transactions_import_list_preview_widget.dart';
 import 'package:money/widgets/columns/value_quality.dart';
@@ -29,7 +30,7 @@ void main() {
 
   /// Pumps the preview of [values] for a new account.
   Future<void> pumpPreview(WidgetTester tester, List<ValuesQuality> values) async {
-    await pumpTestApp(tester, services, ImportTransactionsListPreview(accountId: 0, values: values));
+    await pumpTestApp(tester, services, ImportTransactionsListPreview(accountId: 0, values: values, data: Data()));
   }
 
   testWidgets('tapping the Amount header sorts the rows by amount, again reverses them', (WidgetTester tester) async {

@@ -88,7 +88,7 @@ void main() {
 
       await pick(tester, AppL10n.tr(AppTranslationKeys.navInvestments));
 
-      expect(services.preferenceController.currentView, ViewId.viewInvestments);
+      expect(services.navigationController.currentView, ViewId.viewInvestments);
       final FieldFilters filters = filtersOf(ViewId.viewInvestments);
       expect(filters.isValueSelected(SharedStrings.investmentFieldSymbol, 'MSFT'), isTrue);
       expect(filters.isValueSelected(SharedStrings.investmentFieldAccount, 'Brokerage'), isTrue);
@@ -101,7 +101,7 @@ void main() {
 
     await pick(tester, AppL10n.tr(AppTranslationKeys.navStocks));
 
-    expect(services.preferenceController.currentView, ViewId.viewStocks);
+    expect(services.navigationController.currentView, ViewId.viewStocks);
     expect(filtersOf(ViewId.viewStocks).isValueSelected(SharedStrings.investmentFieldSymbol, 'MSFT'), isTrue);
   });
 

@@ -6,6 +6,7 @@ import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/views/imports/bank/enable_banking_import_view.dart';
 import 'package:money/views/imports/import_file_dispatcher.dart';
 import 'package:money/views/imports/investment/investment_import_view.dart';
@@ -45,8 +46,8 @@ String _resolveSelectedFileExtension(PlatformFile file) {
   return extensionFromPath.startsWith('.') ? extensionFromPath.substring(1) : extensionFromPath;
 }
 
-/// Shows wizard dialog for importing transactions from various sources.
-void showImportTransactionsWizard([BuildContext? context]) {
+/// Shows wizard dialog for importing transactions from various sources into [data].
+void showImportTransactionsWizard(Data data, [BuildContext? context]) {
   final BuildContext originalContext = context ?? AppRouter.context!;
 
   adaptiveScreenSizeDialog(
@@ -64,7 +65,7 @@ void showImportTransactionsWizard([BuildContext? context]) {
             description: AppL10n.tr(AppTranslationKeys.importFromQfxQifXlsxCsvDescription),
             onPressed: () {
               Navigator.of(originalContext).pop(true); // Use originalContext
-              onImportFromFile(originalContext); // Pass original, still-mounted context
+              onImportFromFile(originalContext, data); // Pass original, still-mounted context
             },
           ),
           // The web build is left out: the bank API is not known to accept requests from a browser page.
@@ -74,7 +75,7 @@ void showImportTransactionsWizard([BuildContext? context]) {
               description: AppL10n.tr(AppTranslationKeys.importFromBankDescription),
               onPressed: () {
                 Navigator.of(originalContext).pop(true);
-                showImportFromEnableBanking(originalContext);
+                showImportFromEnableBanking(originalContext, data);
               },
             ),
           WizardChoice(
@@ -82,7 +83,7 @@ void showImportTransactionsWizard([BuildContext? context]) {
             description: AppL10n.tr(AppTranslationKeys.manualBulkTextInputDescription),
             onPressed: () {
               Navigator.of(originalContext).pop(true); // Use originalContext
-              showImportTransactionsFromTextInput(originalContext); // Use originalContext
+              showImportTransactionsFromTextInput(originalContext, data); // Use originalContext
             },
           ),
           WizardChoice(
@@ -90,7 +91,7 @@ void showImportTransactionsWizard([BuildContext? context]) {
             description: AppL10n.tr(AppTranslationKeys.addTransactionBetweenTwoAccounts),
             onPressed: () {
               Navigator.of(originalContext).pop(true); // Use originalContext
-              showImportTransfer();
+              showImportTransfer(data: data);
             },
           ),
           WizardChoice(
@@ -98,7 +99,7 @@ void showImportTransactionsWizard([BuildContext? context]) {
             description: AppL10n.tr(AppTranslationKeys.buySellDividend),
             onPressed: () {
               Navigator.of(originalContext).pop(true); // Use originalContext
-              showImportInvestment();
+              showImportInvestment(data: data);
             },
           ),
         ],
@@ -107,8 +108,8 @@ void showImportTransactionsWizard([BuildContext? context]) {
   );
 }
 
-/// Handles file selection and import from chosen file.
-Future<void> onImportFromFile(BuildContext context) async {
+/// Handles file selection and import from chosen file into [data].
+Future<void> onImportFromFile(BuildContext context, Data data) async {
   final PlatformFile? file = await FilePicker.pickFile(
     type: FileType.custom,
     allowedExtensions: _supportedTransactionImportFileExtensions,
@@ -125,6 +126,7 @@ Future<void> onImportFromFile(BuildContext context) async {
   await importFileByPath(
     context,
     filePath,
+    data,
     fileExtension: _resolveSelectedFileExtension(file),
   );
 }

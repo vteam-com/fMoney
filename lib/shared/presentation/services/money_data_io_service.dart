@@ -4,82 +4,31 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:money/data/models/data_access_model.dart';
 import 'package:money/data/models/data_object_model.dart';
-import 'package:money/data/models/data_source_model.dart';
+import 'package:money/data/models/database_interface.dart';
 import 'package:money/data/storages/database_storage.dart';
-import 'package:money/helpers/app_l10n_service.dart';
-import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/file_systems_service.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
-import 'package:money/widgets/pure/snack_bar_service.dart';
+import 'package:money/shared/presentation/services/money_file_format_model.dart';
 
-/// Represents money data io.
+/// Reads and writes all the money data as a SQLite database or a CSV-ZIP archive; see [MoneyFileFormat] for
+/// picking one by file.
 class MoneyDataIO {
+  /// Creates the reader and writer; [openDatabase] makes the database the SQLite files are read and written with.
+  MoneyDataIO({DatabaseInterface Function()? openDatabase}) : _openDatabase = openDatabase ?? MyDatabase.new;
+
+  /// Makes the database a SQLite file is read or written with.
+  final DatabaseInterface Function() _openDatabase;
+
   /// Suffix of the copy kept of a file before it is overwritten.
   static const String _backupFileSuffix = '.bak';
 
   /// Suffix of the file a CSV-ZIP save writes before moving it over the real file.
   static const String _temporaryFileSuffix = '.tmp';
-
-  /// Loads data from file path based on file extension.
-  Future<bool> loadFromPath(Data data, DataSource dateSource) async {
-    try {
-      final String fileExtension = MyFileSystems.getFileExtension(
-        dateSource.filePath,
-      );
-      switch (fileExtension.toLowerCase()) {
-        // Sqlite
-        case SharedStrings.fileExtensionMmdb:
-          // Load from SQLite
-          if (!await loadFromSql(
-            data,
-            filePath: dateSource.filePath,
-            fileBytes: dateSource.fileBytes,
-          )) {
-            // the file is missing or unreadable: report it instead of opening empty data
-            SnackBarService.displayWarning(
-              autoDismiss: false,
-              message: AppL10n.tr(
-                AppTranslationKeys.unableToOpenFile,
-                params: <String, String>{'fileName': dateSource.filePath},
-              ),
-            );
-            return false;
-          }
-          DataAccess.addToMRU(dateSource.filePath);
-        case SharedStrings.fileExtensionMmcsv:
-          // Zip CSV files
-          await loadFromZippedCsv(data, dateSource.filePath, dateSource.fileBytes);
-          DataAccess.addToMRU(dateSource.filePath);
-
-        default:
-          SnackBarService.displayWarning(
-            autoDismiss: false,
-            message: AppL10n.tr(
-              AppTranslationKeys.unsupportedFileType,
-              params: <String, String>{'fileType': fileExtension},
-            ),
-          );
-          return false;
-      }
-    } catch (e) {
-      // never leave a half-loaded file in memory, where it could be saved over the real one
-      data.clearExistingData();
-      SnackBarService.displayError(autoDismiss: false, message: e.toString());
-      return false;
-    }
-
-    // All individual table were loaded, now let the cross reference money object create linked to other tables
-    data.recalculateBalances();
-
-    // Notify that loading is completed
-    return true;
-  }
 
   /// Loads data from SQLite database file.
   Future<bool> loadFromSql(
@@ -92,7 +41,7 @@ class MoneyDataIO {
 
     if (pathToDatabaseFile != null || fileBytes.isNotEmpty) {
       // Open or create the database
-      final MyDatabase db = MyDatabase();
+      final DatabaseInterface db = _openDatabase();
 
       try {
         await db.load(filePath, fileBytes);
@@ -148,7 +97,7 @@ class MoneyDataIO {
       data,
       filePath: filePath,
       onSaveCompleted: onSaveCompleted,
-      writeTable: (MyDatabase db, String tableName, MoneyObjects<DataObject> collection) =>
+      writeTable: (DatabaseInterface db, String tableName, MoneyObjects<DataObject> collection) =>
           collection.saveSql(db, tableName),
     );
   }
@@ -168,7 +117,7 @@ class MoneyDataIO {
       filePath: filePath,
       commitState: false,
       onSaveCompleted: (bool success, String message) => errorMessage = success ? null : message,
-      writeTable: (MyDatabase db, String tableName, MoneyObjects<DataObject> collection) =>
+      writeTable: (DatabaseInterface db, String tableName, MoneyObjects<DataObject> collection) =>
           collection.saveAllSql(db, tableName),
     );
     return errorMessage;
@@ -186,11 +135,11 @@ class MoneyDataIO {
     Data data, {
     required String filePath,
     required void Function(bool success, String errorMessage) onSaveCompleted,
-    required void Function(MyDatabase db, String tableName, MoneyObjects<DataObject> collection) writeTable,
+    required void Function(DatabaseInterface db, String tableName, MoneyObjects<DataObject> collection) writeTable,
     bool commitState = true,
   }) async {
     final bool isExistingFile = File(filePath).existsSync();
-    final MyDatabase db = MyDatabase();
+    final DatabaseInterface db = _openDatabase();
     try {
       await db.load(filePath, Uint8List(0));
       if (isExistingFile) {
@@ -366,6 +315,7 @@ List<_Table> _tables(Data data) {
   return tables;
 }
 
-Future<List<Map<String, dynamic>>> _selectAll(MyDatabase db, String tableName) async {
+/// Returns every row of the table [tableName] of [db].
+Future<List<Map<String, dynamic>>> _selectAll(DatabaseInterface db, String tableName) async {
   return await db.select('${SharedSqlStrings.sqlSelectAllPrefix}$tableName');
 }

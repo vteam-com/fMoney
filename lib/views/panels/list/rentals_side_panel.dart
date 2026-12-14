@@ -12,7 +12,7 @@ import 'package:money/views/panels/cards/rental_pnl_card.dart';
 import 'package:money/views/panels/charts/breakdown_chart.dart';
 import 'package:money/views/panels/list/transactions_list_view.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
-import 'package:money/widgets/state/preferences_controller.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 
 /// Contains the logic for the side panel in the View Rentals screen.
 class ViewRentalsSidePanel {
@@ -24,7 +24,7 @@ class ViewRentalsSidePanel {
       return;
     }
 
-    PreferenceController.to.jumpToView(
+    NavigationController.to.jumpToView(
       viewId: ViewId.viewCategories,
       selectedId: categoryId,
       textFilter: '',

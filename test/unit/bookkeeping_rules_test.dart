@@ -46,7 +46,7 @@ void main() {
       add(checking, house, 350000, DateTime(2024, 11, 5));
       add(checking, house, -200, DateTime(2024, 4, 2));
 
-      final List<BookkeepingSuggestion> found = findBookkeepingSuggestions();
+      final List<BookkeepingSuggestion> found = findBookkeepingSuggestions(Data());
       expect(found, hasLength(1));
       final BookkeepingSuggestion house1 = found.single;
       expect(house1.kind, SuggestionKind.wealthMovement);
@@ -64,7 +64,7 @@ void main() {
       final Account carLoan = account('Car loan', AccountType.loan);
       add(checking, category('Car', CategoryType.income), 25000, DateTime(2024, 2));
 
-      final BookkeepingSuggestion car = findBookkeepingSuggestions().single;
+      final BookkeepingSuggestion car = findBookkeepingSuggestions(Data()).single;
       expect(car.severity, SuggestionSeverity.suggestion);
       expect(car.suggestedAccountType, AccountType.loan);
       expect(car.suggestedAccount, same(carLoan));
@@ -80,7 +80,7 @@ void main() {
           ..fieldDateTime.value = DateTime(year, 4, 15);
       }
 
-      expect(findBookkeepingSuggestions(), isEmpty);
+      expect(findBookkeepingSuggestions(Data()), isEmpty);
     });
 
     test('still flags a loan paid out once by the bank it is repaid to every month', () {
@@ -96,11 +96,11 @@ void main() {
           ..fieldDateTime.value = DateTime(year, 6);
       }
 
-      expect(findBookkeepingSuggestions().single.transactions, <Transaction>[payout]);
+      expect(findBookkeepingSuggestions(Data()).single.transactions, <Transaction>[payout]);
     });
 
     test('finds nothing without income or expenses to compare with', () {
-      expect(findBookkeepingSuggestions(), isEmpty);
+      expect(findBookkeepingSuggestions(Data()), isEmpty);
     });
 
     test('moving them to an account turns them into transfers to it, as pending edits', () {
@@ -108,10 +108,10 @@ void main() {
       addMonthlySalary(checking);
       final Category house = category('House', CategoryType.expense);
       final Transaction purchase = add(checking, house, -300000, DateTime(2024, 3, 10));
-      final BookkeepingSuggestion suggestion = findBookkeepingSuggestions().single;
+      final BookkeepingSuggestion suggestion = findBookkeepingSuggestions(Data()).single;
 
-      final Account asset = addAccountForSuggestion(name: 'House', type: AccountType.asset, currency: 'USD');
-      expect(moveTransactionsToAccount(suggestion.transactions, asset), 1);
+      final Account asset = addAccountForSuggestion(Data(), name: 'House', type: AccountType.asset, currency: 'USD');
+      expect(moveTransactionsToAccount(suggestion.transactions, asset, Data()), 1);
 
       expect(purchase.isTransfer, isTrue);
       final List<Transaction> inAsset = Data().transactions
@@ -120,7 +120,7 @@ void main() {
           .toList();
       expect(inAsset.single.fieldAmount.value.asDouble(), 300000);
       expect(asset.fieldType.value, AccountType.asset);
-      expect(findBookkeepingSuggestions(), isEmpty);
+      expect(findBookkeepingSuggestions(Data()), isEmpty);
     });
     test('moving them to the account they are in moves nothing, and says so', () {
       final Account checking = account('Checking');
@@ -128,7 +128,7 @@ void main() {
       final Category house = category('House', CategoryType.expense);
       final Transaction purchase = add(checking, house, -300000, DateTime(2024, 3, 10));
 
-      expect(moveTransactionsToAccount(<Transaction>[purchase], checking), 0);
+      expect(moveTransactionsToAccount(<Transaction>[purchase], checking, Data()), 0);
       expect(purchase.isTransfer, isFalse);
     });
   });
@@ -141,16 +141,16 @@ void main() {
       final Transaction sent = add(checking, category('Investing', CategoryType.expense), -50000, DateTime(2024, 6, 3));
       final Transaction received = add(savings, null, 50000, DateTime(2024, 6, 4));
 
-      final BookkeepingSuggestion transfer = findBookkeepingSuggestions().single;
+      final BookkeepingSuggestion transfer = findBookkeepingSuggestions(Data()).single;
       expect(transfer.kind, SuggestionKind.unlinkedTransfer);
       expect(transfer.subject, 'Checking → Savings');
       expect(transfer.pairs, hasLength(1));
       expect(transfer.amount, 50000);
 
-      expect(linkTransferPairs(transfer.pairs), 1);
+      expect(linkTransferPairs(transfer.pairs, Data()), 1);
       expect(sent.isTransfer, isTrue);
       expect(received.isTransfer, isTrue);
-      expect(findBookkeepingSuggestions(), isEmpty);
+      expect(findBookkeepingSuggestions(Data()), isEmpty);
     });
   });
 
@@ -159,11 +159,11 @@ void main() {
     addMonthlySalary(checking);
     final Category house = category('House', CategoryType.expense);
     add(checking, house, -300000, DateTime(2024, 3, 10));
-    final String key = findBookkeepingSuggestions().single.key;
+    final String key = findBookkeepingSuggestions(Data()).single.key;
 
-    expect(findBookkeepingSuggestions().single.key, key);
+    expect(findBookkeepingSuggestions(Data()).single.key, key);
     add(checking, house, -200000, DateTime(2024, 9, 10));
-    expect(findBookkeepingSuggestions().single.key, isNot(key));
+    expect(findBookkeepingSuggestions(Data()).single.key, isNot(key));
   });
 
   test('suggests the usual category of the payee for uncategorized transactions, and applies it', () {
@@ -173,14 +173,14 @@ void main() {
     final Transaction uncategorized = createTestTransaction(checking, 'Grocer')..fieldAmount.value.setAmount(-40);
     Data().updateAll();
 
-    final BookkeepingSuggestion suggestion = findBookkeepingSuggestions().single;
+    final BookkeepingSuggestion suggestion = findBookkeepingSuggestions(Data()).single;
     expect(suggestion.kind, SuggestionKind.uncategorized);
     expect(suggestion.subject, 'Food');
     expect(suggestion.transactions, <Transaction>[uncategorized]);
 
-    applyCategory(suggestion.transactions, suggestion.suggestedCategory!);
+    applyCategory(suggestion.transactions, suggestion.suggestedCategory!, Data());
     expect(uncategorized.fieldCategoryId.value, food.uniqueId);
-    expect(findBookkeepingSuggestions(), isEmpty);
+    expect(findBookkeepingSuggestions(Data()), isEmpty);
   });
 
   test('attaches a category named with a full path to its parent, creating the parent', () {
@@ -191,16 +191,16 @@ void main() {
     );
     add(checking, bills, -80, DateTime(2024, 2));
 
-    final BookkeepingSuggestion suggestion = findBookkeepingSuggestions().single;
+    final BookkeepingSuggestion suggestion = findBookkeepingSuggestions(Data()).single;
     expect(suggestion.kind, SuggestionKind.parentlessCategory);
     expect(suggestion.categories, <Category>[bills]);
 
-    attachToParents(suggestion.categories);
+    attachToParents(suggestion.categories, Data());
     final Category house = Data().categories.getByName('House')!;
     expect(bills.fieldParentId.value, house.uniqueId);
     expect(bills.fieldName.value, 'House:Bills');
     expect(house.fieldType.value, CategoryType.expense);
-    expect(findBookkeepingSuggestions(), isEmpty);
+    expect(findBookkeepingSuggestions(Data()), isEmpty);
   });
 
   test('types untyped categories from their parent, or from where their money goes', () {
@@ -216,7 +216,7 @@ void main() {
     add(checking, misc, -30, DateTime(2024, 3));
     add(checking, wash, 20, DateTime(2024, 4));
 
-    final BookkeepingSuggestion suggestion = findBookkeepingSuggestions().single;
+    final BookkeepingSuggestion suggestion = findBookkeepingSuggestions(Data()).single;
     expect(suggestion.kind, SuggestionKind.untypedCategory);
     expect(suggestion.severity, SuggestionSeverity.warning);
     expect(suggestion.suggestedTypes, <int, CategoryType>{
@@ -224,23 +224,23 @@ void main() {
       wash.uniqueId: CategoryType.expense,
     });
 
-    applyCategoryTypes(suggestion.categories, suggestion.suggestedTypes);
+    applyCategoryTypes(suggestion.categories, suggestion.suggestedTypes, Data());
     expect(misc.fieldType.value, CategoryType.income);
     expect(wash.fieldType.value, CategoryType.expense);
-    expect(findBookkeepingSuggestions(), isEmpty);
+    expect(findBookkeepingSuggestions(Data()), isEmpty);
   });
 
   test('turns a transfer whose other side is missing into a regular transaction', () {
     final Account checking = account('Checking');
     final Transaction broken = add(checking, null, -75, DateTime(2024, 5))..fieldTransfer.value = 9999;
 
-    final BookkeepingSuggestion suggestion = findBookkeepingSuggestions().single;
+    final BookkeepingSuggestion suggestion = findBookkeepingSuggestions(Data()).single;
     expect(suggestion.kind, SuggestionKind.danglingTransfer);
     expect(suggestion.transactions, <Transaction>[broken]);
 
-    makeRegularTransactions(suggestion.transactions);
+    makeRegularTransactions(suggestion.transactions, Data());
     expect(broken.isTransfer, isFalse);
     expect(broken.fieldAmount.value.asDouble(), -75);
-    expect(findBookkeepingSuggestions(), isEmpty);
+    expect(findBookkeepingSuggestions(Data()), isEmpty);
   });
 }

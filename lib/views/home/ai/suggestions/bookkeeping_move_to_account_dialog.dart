@@ -8,7 +8,7 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
-import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
@@ -24,10 +24,15 @@ const List<AccountType> _newAccountTypes = <AccountType>[AccountType.asset, Acco
 
 /// Asks which account [count] transactions of [suggestion] go to, suggesting the matching asset or loan account or a
 /// new one named after the category (added as a pending edit when chosen); returns the account, or null when the
-/// user cancels. The caller moves the transactions.
-Future<Account?> showMoveToAccountDialog(BuildContext context, BookkeepingSuggestion suggestion, int count) async {
-  final List<Account> accounts = Data().accounts
-      .iterableList()
+/// user cancels. Accounts are listed from, and added to, [data]. The caller moves the transactions.
+Future<Account?> showMoveToAccountDialog(
+  BuildContext context,
+  BookkeepingSuggestion suggestion,
+  int count,
+  DataAbstract data,
+) async {
+  final List<Account> accounts = data
+      .getAccounts()
       .where((Account a) => _newAccountTypes.contains(a.fieldType.value))
       .toList();
   final ValueNotifier<int> accountId = ValueNotifier<int>(suggestion.suggestedAccount?.uniqueId ?? _newAccountId);
@@ -56,6 +61,7 @@ Future<Account?> showMoveToAccountDialog(BuildContext context, BookkeepingSugges
           final String name = newName.text.trim();
           chosen = accountId.value == _newAccountId
               ? addAccountForSuggestion(
+                  data,
                   name: name.isEmpty ? suggestion.subject : name,
                   type: newType.value,
                   currency: suggestion.transactions.first.currency,

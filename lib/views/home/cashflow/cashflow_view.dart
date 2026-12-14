@@ -242,7 +242,7 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
           text: AppL10n.tr(AppTranslationKeys.addTransactionsMenuItem),
           icon: CupertinoIcons.doc_on_clipboard,
           isPrimary: true,
-          onPressed: showImportTransactionsWizard,
+          onPressed: () => showImportTransactionsWizard(Data()),
         ),
       );
     }

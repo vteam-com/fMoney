@@ -25,12 +25,14 @@ import 'package:money/shared/presentation/entity_widgets/entity_widget_providers
 import 'package:money/shared/presentation/providers/merge_payee_provider.dart';
 import 'package:money/shared/presentation/providers/suggestion_approval_provider.dart';
 import 'package:money/shared/presentation/services/money_data_io_service.dart';
+import 'package:money/shared/presentation/services/money_file_format_model.dart';
+import 'package:money/shared/presentation/services/money_file_formats_helper.dart';
 import 'package:money/shared/simulation/data_simulator_service.dart';
 import 'package:money/widgets/dialogs/unsaved_changes_dialog.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
 /// Controller for managing data file operations.
 /// Features:
@@ -48,7 +50,6 @@ class DataFileController extends ChangeNotifier {
     // Ask before quitting with unsaved changes
     MyWindowManager.confirmClose = confirmUnsavedChanges;
     installPageUnloadGuard(() => trackMutations.isMutated());
-    DataAccess.loadLastFileSaved = loadLastFileSaved;
 
     // Bind the category suggestion provider
     EntityWidgetProviders.categorySuggestion = SuggestionApprovalProvider();
@@ -103,7 +104,7 @@ class DataFileController extends ChangeNotifier {
 
   /// Generates next folder path for saving based on current file location.
   Future<String> generateNextFolderToSaveTo() async {
-    if (hasRealFilePath && _storageExtensionOf(currentLoadedFileName.value) != null) {
+    if (hasRealFilePath && moneyFileFormatOf(currentLoadedFileName.value) != null) {
       return p.dirname(currentLoadedFileName.value);
     }
     return '.';
@@ -122,12 +123,50 @@ class DataFileController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Loads the file of [source] into [data] in the format its extension names, then recalculates the balances;
+  /// returns false, reporting why, when the format is unknown or the file cannot be loaded.
+  Future<bool> _loadFromSource(Data data, DataSource source) async {
+    final MoneyFileFormat? format = moneyFileFormatOf(source.filePath);
+    if (format == null) {
+      SnackBarService.displayWarning(
+        autoDismiss: false,
+        message: AppL10n.tr(
+          AppTranslationKeys.unsupportedFileType,
+          params: <String, String>{'fileType': MyFileSystems.getFileExtension(source.filePath)},
+        ),
+      );
+      return false;
+    }
+    try {
+      if (!await format.load(data, source)) {
+        // the file is missing or unreadable: report it instead of opening empty data
+        SnackBarService.displayWarning(
+          autoDismiss: false,
+          message: AppL10n.tr(
+            AppTranslationKeys.unableToOpenFile,
+            params: <String, String>{'fileName': source.filePath},
+          ),
+        );
+        return false;
+      }
+    } catch (e) {
+      // never leave a half-loaded file in memory, where it could be saved over the real one
+      data.clearExistingData();
+      SnackBarService.displayError(autoDismiss: false, message: e.toString());
+      return false;
+    }
+
+    // All individual table were loaded, now let the cross reference money object create linked to other tables
+    data.recalculateBalances();
+    return true;
+  }
+
   /// Loads data file from specified data source.
   Future<bool> loadFile(DataSource dataSource) async {
     this.closeFile(false); // ensure that we closed current file and state
 
     try {
-      final bool success = await MoneyDataIO().loadFromPath(Data(), dataSource);
+      final bool success = await _loadFromSource(Data(), dataSource);
 
       if (success) {
         setCurrentFileName(dataSource.filePath);
@@ -186,14 +225,29 @@ class DataFileController extends ChangeNotifier {
     }
   }
 
+  /// Loads [preferences], then opens the last file used, or shows the welcome screen once the app has loaded
+  /// when there is none.
+  Future<void> start(PreferenceController preferences) async {
+    await preferences.init();
+    if (preferences.mru.isNotEmpty) {
+      await loadLastFileSaved();
+    } else {
+      // queue changing screen after app loaded
+      Future<void>.delayed(const Duration(milliseconds: DurationInMs.quick), () {
+        AppRouter.pushReplacementNamed<dynamic, dynamic>(Constants.routeWelcomePage);
+      });
+    }
+  }
+
   /// Loads the last saved file from preferences.
   Future<void> loadLastFileSaved() async {
     try {
       isLoading.value = true;
       notifyListeners();
 
-      if (DataAccess.getMRU().isNotEmpty) {
-        final bool loaded = await loadFile(DataSource(filePath: DataAccess.getMRU().first));
+      final List<String> mru = PreferenceController.to.mru;
+      if (mru.isNotEmpty) {
+        final bool loaded = await loadFile(DataSource(filePath: mru.first));
         if (!loaded) {
           SchedulerBinding.instance.addPostFrameCallback((Duration _) {
             AppRouter.pushReplacementNamed<dynamic, dynamic>(Constants.routeWelcomePage);
@@ -232,7 +286,7 @@ class DataFileController extends ChangeNotifier {
     final Account newAccount = Data().accounts.addNewAccount(
       AppL10n.tr(AppTranslationKeys.newBankAccount),
     );
-    DataAccess.jumpToView(
+    NavigationController.to.jumpToView(
       viewId: ViewId.viewAccounts,
       selectedId: newAccount.uniqueId,
       textFilter: '',
@@ -248,11 +302,8 @@ class DataFileController extends ChangeNotifier {
     }
     PlatformFile? pickedFile;
 
-    const List<String> supportedFileTypes = <String>[
-      'mmdb',
-      'mmcsv',
-      'sdf',
-      'json',
+    final List<String> supportedFileTypes = <String>[
+      for (final MoneyFileFormat format in moneyFileFormats) format.extension.substring(1),
     ];
 
     try {
@@ -280,9 +331,7 @@ class DataFileController extends ChangeNotifier {
 
     if (pickedFile != null) {
       try {
-        final String fileExtension = p.extension(pickedFile.name).replaceFirst('.', '').toLowerCase();
-
-        if (fileExtension == 'mmdb' || fileExtension == 'mmcsv') {
+        if (moneyFileFormatOf(pickedFile.name) != null) {
           late DataSource dataSource;
           if (kIsWeb) {
             dataSource = DataSource(
@@ -314,7 +363,7 @@ class DataFileController extends ChangeNotifier {
   Future<bool> onSave() async {
     final String fileNameAndPath = currentLoadedFileName.value;
     if (!_canSaveInPlace(fileNameAndPath)) {
-      return onSaveAs(_storageExtensionOf(fileNameAndPath) ?? SharedStrings.fileExtensionMmdb);
+      return onSaveAs(moneyFileFormatOf(fileNameAndPath) ?? sqliteFileFormat);
     }
 
     if (!File(fileNameAndPath).existsSync()) {
@@ -339,34 +388,15 @@ class DataFileController extends ChangeNotifier {
       return false;
     }
 
-    final bool result = _storageExtensionOf(fileNameAndPath) == SharedStrings.fileExtensionMmcsv
-        ? await _saveArchiveInPlace(fileNameAndPath)
-        : await MoneyDataIO().saveToSql(
-            Data(),
-            filePath: fileNameAndPath,
-            onSaveCompleted: (bool success, String message) {
-              if (success) {
-                trackMutations.reset();
-              } else {
-                SnackBarService.displayError(autoDismiss: false, message: message);
-              }
-            },
-          );
-    if (result) {
-      currentLoadedFileDateTime.value = await MyFileSystems.getFileModifiedTime(fileNameAndPath);
-      notifyListeners();
-    }
-    return result;
-  }
-
-  /// Rewrites the open CSV-ZIP archive at [filePath] with all the data; on success nothing is pending.
-  Future<bool> _saveArchiveInPlace(String filePath) async {
-    final String? errorMessage = await MoneyDataIO().saveToZippedCsvFile(Data(), filePath: filePath);
+    // _canSaveInPlace found its format
+    final String? errorMessage = await moneyFileFormatOf(fileNameAndPath)!.saveInPlace(Data(), fileNameAndPath);
     if (errorMessage != null) {
       SnackBarService.displayError(autoDismiss: false, message: errorMessage);
       return false;
     }
-    _markEverythingSaved();
+    trackMutations.reset();
+    currentLoadedFileDateTime.value = await MyFileSystems.getFileModifiedTime(fileNameAndPath);
+    notifyListeners();
     return true;
   }
 
@@ -376,19 +406,16 @@ class DataFileController extends ChangeNotifier {
     trackMutations.reset();
   }
 
-  /// Writes all the data as a new file at a location the user picks, which becomes the open file.
-  ///
-  /// [fileExtension] picks the format: [SharedStrings.fileExtensionMmdb] (SQLite)
-  /// or [SharedStrings.fileExtensionMmcsv] (CSV-ZIP).
-  Future<bool> onSaveAs(String fileExtension) async {
-    final Uint8List? bytes = fileExtension == SharedStrings.fileExtensionMmcsv
-        ? Uint8List.fromList(MoneyDataIO().getCsvZipAchieveListOfInt(Data()))
-        : await _getAllDataAsSqlFileBytes();
+  /// Writes all the data as a new file of [format] at a location the user picks, which becomes the open file.
+  Future<bool> onSaveAs(MoneyFileFormat format) async {
+    final MoneyFileBytes file = await format.toBytes(Data());
+    final Uint8List? bytes = file.bytes;
     if (bytes == null) {
+      SnackBarService.displayError(autoDismiss: false, message: file.error ?? '');
       return false;
     }
 
-    final String? savedPath = await _saveBytesWithDialog(bytes: bytes, extension: fileExtension);
+    final String? savedPath = await _saveBytesWithDialog(bytes: bytes, extension: format.extension);
     if (savedPath == null) {
       // cancelled: nothing was saved, every change is still pending
       return false;
@@ -401,37 +428,11 @@ class DataFileController extends ChangeNotifier {
     return true;
   }
 
-  /// Returns all the data as the bytes of a new SQLite file, or null (error reported) if it could not be written.
-  Future<Uint8List?> _getAllDataAsSqlFileBytes() async {
-    final Directory temporaryFolder = await getTemporaryDirectory();
-    final String temporaryPath = p.join(
-      temporaryFolder.path,
-      'fmoney_${DateTime.now().millisecondsSinceEpoch}${SharedStrings.fileExtensionMmdb}',
-    );
-    final String? errorMessage = await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: temporaryPath);
-    if (errorMessage != null) {
-      SnackBarService.displayError(autoDismiss: false, message: errorMessage);
-      return null;
-    }
-    final File temporaryFile = File(temporaryPath);
-    final Uint8List bytes = temporaryFile.readAsBytesSync();
-    temporaryFile.deleteSync();
-    return bytes;
-  }
-
-  /// True when [filePath] is a .mmdb or .mmcsv file on this computer that can be updated in place.
+  /// True when [filePath] is a money file (see [moneyFileFormats]) on this computer that can be updated in place.
   ///
   /// On mobile the opened file is a cache copy the OS may purge, so it is never updated in place.
   bool _canSaveInPlace(String filePath) {
-    return hasRealFilePath && !isPlatformMobile() && _storageExtensionOf(filePath) != null;
-  }
-
-  /// The storage format of [filePath] as its lowercase extension (.mmdb or .mmcsv), or null for any other file.
-  static String? _storageExtensionOf(String filePath) {
-    final String extension = p.extension(filePath).toLowerCase();
-    return extension == SharedStrings.fileExtensionMmdb || extension == SharedStrings.fileExtensionMmcsv
-        ? extension
-        : null;
+    return hasRealFilePath && !isPlatformMobile() && moneyFileFormatOf(filePath) != null;
   }
 
   /// Lets the user pick where to save [bytes]; returns the saved file path, '' when the platform
@@ -473,7 +474,7 @@ class DataFileController extends ChangeNotifier {
   /// Sets the current loaded file name and updates MRU list.
   void setCurrentFileName(String filenameLoaded) {
     currentLoadedFileName.value = filenameLoaded;
-    DataAccess.addToMRU(filenameLoaded);
+    PreferenceController.to.addToMRU(filenameLoaded);
     notifyListeners();
   }
 

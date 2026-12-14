@@ -45,6 +45,7 @@ import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
@@ -153,7 +154,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
                     : Data().findPotentialTransferMatches(transaction: selectedInfoTransaction).firstOrNull;
                 // Switch view
                 if (matchingTransaction != null) {
-                  PreferenceController.to.jumpToView(
+                  NavigationController.to.jumpToView(
                     viewId: ViewId.viewTransactions,
                     selectedId: matchingTransaction.uniqueId,
                     textFilter: '',
@@ -279,7 +280,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
     super.initState();
 
     onAddTransaction = () {
-      showImportTransactionsWizard();
+      showImportTransactionsWizard(Data());
     };
   }
 
@@ -361,6 +362,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
                       text: AppL10n.tr(AppTranslationKeys.addInvestment),
                       onPressed: () async {
                         showImportInvestment(
+                          data: Data(),
                           inputData: InvestmentImportFields(
                             account: account,
                             date: DateTime.now(),

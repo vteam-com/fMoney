@@ -32,11 +32,13 @@ class ImportTransactionsListPreview extends StatefulWidget {
     super.key,
     required this.accountId,
     required this.values,
+    required this.data,
   });
-
   final int accountId;
-  final List<ValuesQuality> values;
 
+  /// The data the rows are checked against for existing transactions and known payees.
+  final Data data;
+  final List<ValuesQuality> values;
   @override
   State<ImportTransactionsListPreview> createState() => _ImportTransactionsListPreviewState();
 }
@@ -49,7 +51,7 @@ class _ImportTransactionsListPreviewState extends State<ImportTransactionsListPr
   @override
   void initState() {
     super.initState();
-    markExistingImportValues(accountId: widget.accountId, values: widget.values);
+    markExistingImportValues(accountId: widget.accountId, values: widget.values, data: widget.data);
   }
 
   @override
@@ -191,7 +193,7 @@ class _ImportTransactionsListPreviewState extends State<ImportTransactionsListPr
     ValueQuality valueQuality,
   ) {
     final String payeeName = valueQuality.valueAsString;
-    final bool payeeMatch = Data().payees.getByName(payeeName) != null;
+    final bool payeeMatch = widget.data.payees.getByName(payeeName) != null;
 
     return Row(
       children: <Widget>[

@@ -18,7 +18,7 @@ import 'package:money/views/panels/charts/trend_tooltip_widget.dart';
 import 'package:money/views/panels/models/recurring_expenses_model.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
-import 'package:money/widgets/state/preferences_controller.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 
 const int _unsetId = -1;
 const int _oneInt = 1;
@@ -184,7 +184,7 @@ class _PanelTrendState extends State<PanelTrend> {
 
               final FieldFilter fieldFilterToUseForCategories = transactionsOfCategoriesFilter(sortedCategoryList);
 
-              PreferenceController.to.jumpToView(
+              NavigationController.to.jumpToView(
                 viewId: ViewId.viewTransactions,
                 selectedId: _unsetId,
                 columnFilters: FieldFilters(<FieldFilter>[

@@ -9,6 +9,7 @@ import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/generated_app_version_data.dart';
 import 'package:money/helpers/misc_helpers.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/views/home/ai/ai_change_confirm_dialog.dart';
 import 'package:money/views/home/ai/tools/ai_analysis_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_data_tools_helper.dart';
@@ -36,16 +37,20 @@ const int _errorInternal = -32603;
 /// allows it. Requests from web pages (they carry an `Origin`) are refused. Tools that change data ask
 /// the user in fMoney through [confirm] and leave the change pending: nothing is ever saved.
 class McpServerService {
-  /// Creates a server that listens on [port] (0 picks a free one) and asks before each change with
-  /// [confirm] (by default fMoney's confirmation dialog).
-  McpServerService({this.port = mcpServerPort, AiConfirmChange confirm = _confirmInApp})
+  /// Creates a server whose tools work on [data], that listens on [port] (0 picks a free one) and asks before each
+  /// change with [confirm] (by default fMoney's confirmation dialog).
+  McpServerService({required Data data, this.port = mcpServerPort, AiConfirmChange confirm = _confirmInApp})
     : _tools = <String, AiTool>{
-        for (final AiTool tool in <AiTool>[...aiDataTools(), ...aiAnalysisTools(), ...aiWriteTools(confirm)])
+        for (final AiTool tool in <AiTool>[
+          ...aiDataTools(data),
+          ...aiAnalysisTools(data),
+          ...aiWriteTools(data, confirm),
+        ])
           tool.name: tool,
       };
 
-  /// The server the app runs, started and stopped by [follow].
-  static final McpServerService instance = McpServerService();
+  /// The server the app runs, over the app's data, started and stopped by [follow].
+  static final McpServerService instance = McpServerService(data: Data());
 
   /// Port asked for when starting.
   final int port;

@@ -169,7 +169,7 @@ void main() {
 
       await pickMenuEntry(tester, AppL10n.tr(AppTranslationKeys.navCategories));
 
-      expect(services.preferenceController.currentView, ViewId.viewCategories);
+      expect(services.navigationController.currentView, ViewId.viewCategories);
       expect(
         services.preferenceController.getInt(ViewId.viewCategories.getViewPreferenceId(settingKeySelectedListItemId)),
         rent.uniqueId,

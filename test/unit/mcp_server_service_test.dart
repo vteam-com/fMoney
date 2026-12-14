@@ -54,6 +54,7 @@ void main() {
       ..isOpen = true;
     confirmations = <String>[];
     server = McpServerService(
+      data: Data(),
       port: 0,
       confirm: ({required String summary, required List<String> details}) async {
         confirmations.add(summary);
@@ -82,7 +83,7 @@ void main() {
   });
 
   test('starting again while running, even at the same moment, keeps one server', () async {
-    final McpServerService other = McpServerService(port: 0);
+    final McpServerService other = McpServerService(data: Data(), port: 0);
     final List<int?> ports = await Future.wait(<Future<int?>>[other.start(), other.start()]);
     await other.stop();
 

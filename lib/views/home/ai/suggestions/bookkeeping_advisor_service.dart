@@ -14,10 +14,14 @@ final String _dismissedPreferenceKey = ViewId.viewAI.getViewPreferenceId('assist
 /// Keeps the bookkeeping suggestions for the open data, recomputed only after the data changes,
 /// and remembers the ones the user dismissed. Notifies when a suggestion is dismissed.
 class BookkeepingAdvisor extends ChangeNotifier {
-  BookkeepingAdvisor._();
+  /// Creates the advisor of the suggestions for [_data].
+  BookkeepingAdvisor._(this._data);
 
-  /// The one advisor of the app.
-  static final BookkeepingAdvisor instance = BookkeepingAdvisor._();
+  /// The one advisor of the app, over the app's data.
+  static final BookkeepingAdvisor instance = BookkeepingAdvisor._(Data());
+
+  /// The data the suggestions are found in.
+  final Data _data;
 
   List<BookkeepingSuggestion> _all = <BookkeepingSuggestion>[];
   final Set<String> _dismissed = <String>{};
@@ -29,9 +33,9 @@ class BookkeepingAdvisor extends ChangeNotifier {
   List<BookkeepingSuggestion> get suggestions {
     _loadDismissed();
     final DateTime stamp = DataAccess.trackMutations.lastDateTimeChanged;
-    final int count = Data().transactions.length;
+    final int count = _data.transactions.length;
     if (stamp != _stamp || count != _stampCount) {
-      _all = findBookkeepingSuggestions();
+      _all = findBookkeepingSuggestions(_data);
       _stamp = stamp;
       _stampCount = count;
     }

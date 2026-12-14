@@ -76,8 +76,8 @@ const String _groupPayee = 'payee';
 const String _groupAccount = 'account';
 
 /// Returns the read-only tools that look up accounts, transactions, categories and payees; search_transactions
-/// remembers its matches in [found].
-List<AiTool> aiDataTools([AiFoundTransactions? found]) => <AiTool>[
+/// remembers its matches in [found]. They read [data].
+List<AiTool> aiDataTools(Data data, [AiFoundTransactions? found]) => <AiTool>[
   AiTool(
     name: 'list_accounts',
     description:
@@ -87,7 +87,7 @@ List<AiTool> aiDataTools([AiFoundTransactions? found]) => <AiTool>[
       _argSearch: aiStringParam('Part of the account name to find; omit to list all.'),
       _argIncludeClosed: aiBoolParam('true to also list closed accounts.'),
     },
-    run: (Map<String, dynamic> args) async => _listAccounts(args),
+    run: (Map<String, dynamic> args) async => _listAccounts(args, data),
   ),
   AiTool(
     name: 'search_transactions',
@@ -102,7 +102,7 @@ List<AiTool> aiDataTools([AiFoundTransactions? found]) => <AiTool>[
       ),
       _argLimit: aiIntParam('Most rows to return, $_defaultRowLimit by default, at most $_maxRowLimit.'),
     },
-    run: (Map<String, dynamic> args) async => _searchTransactions(args, found),
+    run: (Map<String, dynamic> args) async => _searchTransactions(args, data, found),
   ),
   AiTool(
     name: 'summarize_transactions',
@@ -118,7 +118,7 @@ List<AiTool> aiDataTools([AiFoundTransactions? found]) => <AiTool>[
       ),
     },
     required: <String>[_argGroupBy],
-    run: (Map<String, dynamic> args) async => _summarizeTransactions(args),
+    run: (Map<String, dynamic> args) async => _summarizeTransactions(args, data),
   ),
   AiTool(
     name: 'get_transaction',
@@ -126,19 +126,19 @@ List<AiTool> aiDataTools([AiFoundTransactions? found]) => <AiTool>[
         'Returns every detail of one transaction: status, original bank text, number, split lines and transfer.',
     parameters: <String, Map<String, Object>>{_argId: aiIntParam('Transaction id.')},
     required: <String>[_argId],
-    run: (Map<String, dynamic> args) async => _getTransaction(args),
+    run: (Map<String, dynamic> args) async => _getTransaction(args, data),
   ),
   AiTool(
     name: 'list_categories',
     description: 'Lists categories with id, full name (Parent:Child), type and number of transactions.',
     parameters: <String, Map<String, Object>>{_argSearch: aiStringParam('Part of the category name to find.')},
-    run: (Map<String, dynamic> args) async => _listCategories(args),
+    run: (Map<String, dynamic> args) async => _listCategories(args, data),
   ),
   AiTool(
     name: 'list_payees',
     description: 'Lists payees with id, name, number of transactions and total amount, most used first.',
     parameters: <String, Map<String, Object>>{_argSearch: aiStringParam('Part of the payee name to find.')},
-    run: (Map<String, dynamic> args) async => _listPayees(args),
+    run: (Map<String, dynamic> args) async => _listPayees(args, data),
   ),
   AiTool(
     name: 'list_events',
@@ -146,7 +146,7 @@ List<AiTool> aiDataTools([AiFoundTransactions? found]) => <AiTool>[
         'Lists life events (a home, a job, a trip...) with id, name, category, begin and end dates, people '
         'and memo, latest first. An event with no end date is ongoing.',
     parameters: <String, Map<String, Object>>{_argSearch: aiStringParam('Part of the event name to find.')},
-    run: (Map<String, dynamic> args) async => _listEvents(args),
+    run: (Map<String, dynamic> args) async => _listEvents(args, data),
   ),
 ];
 
@@ -162,13 +162,14 @@ T aiItemById<T extends DataObject>(int? id, MoneyObjects<T> collection, String l
   return item;
 }
 
-/// Returns the transaction whose id is the argument [key] of [args], or throws a message the model can act on.
-Transaction aiTransactionFromArgs(Map<String, dynamic> args, String key) =>
-    aiItemById(args.intArg(key), Data().transactions, 'search_transactions');
+/// Returns the transaction of [data] whose id is the argument [key] of [args], or throws a message the model can act
+/// on.
+Transaction aiTransactionFromArgs(Map<String, dynamic> args, String key, Data data) =>
+    aiItemById(args.intArg(key), data.transactions, 'search_transactions');
 
-/// Returns the payee whose id is the argument [key] of [args], or throws a message the model can act on.
-Payee aiPayeeFromArgs(Map<String, dynamic> args, String key) =>
-    aiItemById(args.intArg(key), Data().payees, 'list_payees');
+/// Returns the payee of [data] whose id is the argument [key] of [args], or throws a message the model can act on.
+Payee aiPayeeFromArgs(Map<String, dynamic> args, String key, Data data) =>
+    aiItemById(args.intArg(key), data.payees, 'list_payees');
 
 /// Returns [payee] as a row for a tool result.
 Map<String, Object> aiPayeeRow(Payee payee) => <String, Object>{
@@ -198,9 +199,9 @@ Map<String, Object> aiLimitedRows(List<Map<String, Object>> rows, int limit) {
   };
 }
 
-/// Returns the transaction detail asked for by [args].
-Map<String, Object> _getTransaction(Map<String, dynamic> args) {
-  final Transaction t = aiTransactionFromArgs(args, _argId);
+/// Returns the transaction detail of [data] asked for by [args].
+Map<String, Object> _getTransaction(Map<String, dynamic> args, Data data) {
+  final Transaction t = aiTransactionFromArgs(args, _argId, data);
   return <String, Object>{
     ...aiTransactionRow(t),
     'account_id': t.fieldAccountId.value,
@@ -213,8 +214,8 @@ Map<String, Object> _getTransaction(Map<String, dynamic> args) {
           .map(
             (TransactionSplit split) => <String, Object>{
               'amount': split.fieldAmount.value.asDouble(),
-              'category': Data().getCategoryNameFromId(split.fieldCategoryId.value),
-              'payee': Data().getPayeeName(split.fieldPayeeId.value),
+              'category': data.getCategoryNameFromId(split.fieldCategoryId.value),
+              'payee': data.getPayeeName(split.fieldPayeeId.value),
               'memo': split.fieldMemo.value,
             },
           )
@@ -238,18 +239,18 @@ String _groupKeyOf(Transaction t, String groupBy) {
   }
 }
 
-/// Returns the accounts asked for by [args], each with its transaction date range.
-Map<String, Object> _listAccounts(Map<String, dynamic> args) {
+/// Returns the accounts of [data] asked for by [args], each with its transaction date range.
+Map<String, Object> _listAccounts(Map<String, dynamic> args, Data data) {
   final String search = args.stringArg(_argSearch).toLowerCase();
   final bool includeClosed = args.boolArg(_argIncludeClosed) ?? false;
   final Map<int, List<DateTime>> datesByAccount = <int, List<DateTime>>{};
-  for (final Transaction t in Data().transactions.iterableList()) {
+  for (final Transaction t in data.transactions.iterableList()) {
     final DateTime? date = t.fieldDateTime.value;
     if (date != null) {
       datesByAccount.putIfAbsent(t.fieldAccountId.value, () => <DateTime>[]).add(date);
     }
   }
-  final List<Map<String, Object>> rows = Data().accounts
+  final List<Map<String, Object>> rows = data.accounts
       .iterableList()
       .where(
         (Account a) =>
@@ -274,9 +275,9 @@ Map<String, Object> _listAccounts(Map<String, dynamic> args) {
   return aiLimitedRows(rows, _maxRowLimit);
 }
 
-/// Returns the categories asked for by [args].
-Map<String, Object> _listCategories(Map<String, dynamic> args) {
-  final List<Category> categories = aiCategoriesNamed(args.stringArg(_argSearch)).toList()
+/// Returns the categories of [data] asked for by [args].
+Map<String, Object> _listCategories(Map<String, dynamic> args, Data data) {
+  final List<Category> categories = aiCategoriesNamed(args.stringArg(_argSearch), data).toList()
     ..sort((Category a, Category b) => a.name.compareTo(b.name));
   return aiLimitedRows(
     categories
@@ -293,30 +294,30 @@ Map<String, Object> _listCategories(Map<String, dynamic> args) {
   );
 }
 
-/// Returns the events asked for by [args], latest begin date first.
-Map<String, Object> _listEvents(Map<String, dynamic> args) {
+/// Returns the events of [data] asked for by [args], latest begin date first.
+Map<String, Object> _listEvents(Map<String, dynamic> args, Data data) {
   final String search = args.stringArg(_argSearch).toLowerCase();
   final List<Event> events =
-      Data().events.iterableList().where((Event e) => e.fieldName.value.toLowerCase().contains(search)).toList()..sort(
+      data.events.iterableList().where((Event e) => e.fieldName.value.toLowerCase().contains(search)).toList()..sort(
         (Event a, Event b) => (b.fieldDateBegin.value ?? DateTime(0)).compareTo(a.fieldDateBegin.value ?? DateTime(0)),
       );
   return aiLimitedRows(events.map(aiEventRow).toList(), _maxNamedItems);
 }
 
-/// Returns the payees asked for by [args], most used first.
-Map<String, Object> _listPayees(Map<String, dynamic> args) {
+/// Returns the payees of [data] asked for by [args], most used first.
+Map<String, Object> _listPayees(Map<String, dynamic> args, Data data) {
   final String search = args.stringArg(_argSearch).toLowerCase();
   final List<Payee> payees =
-      Data().payees.iterableList().where((Payee p) => p.fieldName.value.toLowerCase().contains(search)).toList()
+      data.payees.iterableList().where((Payee p) => p.fieldName.value.toLowerCase().contains(search)).toList()
         ..sort((Payee a, Payee b) => b.fieldCount.value.compareTo(a.fieldCount.value));
   return aiLimitedRows(payees.map(aiPayeeRow).toList(), _maxNamedItems);
 }
 
-/// Returns the transactions matching [args], sorted and capped as asked, and remembers them all in [found].
-Map<String, Object> _searchTransactions(Map<String, dynamic> givenArgs, AiFoundTransactions? found) {
-  final Map<String, dynamic>? corrected = _accountForPayee(givenArgs);
+/// Returns the transactions of [data] matching [args], sorted and capped as asked, and remembers them all in [found].
+Map<String, Object> _searchTransactions(Map<String, dynamic> givenArgs, Data data, AiFoundTransactions? found) {
+  final Map<String, dynamic>? corrected = _accountForPayee(givenArgs, data);
   final Map<String, dynamic> args = corrected ?? givenArgs;
-  final List<Transaction> matches = AiTransactionQuery.fromArgs(args).run();
+  final List<Transaction> matches = AiTransactionQuery.fromArgs(args, data).run();
   final String sort = args.stringArg(_argSort);
   matches.sort((Transaction a, Transaction b) {
     if (sort == _sortAmountDesc) {
@@ -333,16 +334,16 @@ Map<String, Object> _searchTransactions(Map<String, dynamic> givenArgs, AiFoundT
   };
 }
 
-/// Returns the totals of the transactions matching [args], grouped as asked; split lines count separately.
-Map<String, Object> _summarizeTransactions(Map<String, dynamic> givenArgs) {
-  final Map<String, dynamic>? corrected = _accountForPayee(givenArgs);
+/// Returns the totals of the transactions of [data] matching [args], grouped as asked; split lines count separately.
+Map<String, Object> _summarizeTransactions(Map<String, dynamic> givenArgs, Data data) {
+  final Map<String, dynamic>? corrected = _accountForPayee(givenArgs, data);
   final Map<String, dynamic> args = corrected ?? givenArgs;
-  final AiTransactionQuery query = AiTransactionQuery.fromArgs(args);
+  final AiTransactionQuery query = AiTransactionQuery.fromArgs(args, data);
   final String groupBy = args.stringArg(_argGroupBy);
   final Map<String, _SummaryGroup> groups = <String, _SummaryGroup>{};
   double grandTotal = 0;
   int count = 0;
-  for (final Transaction t in Data().transactions.getListFlattenSplits(whereClause: query.matches)) {
+  for (final Transaction t in data.transactions.getListFlattenSplits(whereClause: query.matches)) {
     final double amount = t.fieldAmount.value.asDouble();
     groups.putIfAbsent(_groupKeyOf(t, groupBy), _SummaryGroup.new).add(amount, t.fieldDateTime.value);
     grandTotal += amount;
@@ -369,13 +370,13 @@ Map<String, Object> _summarizeTransactions(Map<String, dynamic> givenArgs) {
 
 /// Returns [args] with an account named as the payee, without account_ids, turned into account_ids: models often
 /// name the account they mean as the payee, which would find only the transfers to it from other accounts. Returns
-/// null when [args] needs no change.
-Map<String, dynamic>? _accountForPayee(Map<String, dynamic> args) {
+/// null when [args] needs no change. Accounts are looked up in [data].
+Map<String, dynamic>? _accountForPayee(Map<String, dynamic> args, Data data) {
   final String payee = args.stringArg(aiArgPayee).toLowerCase();
   if (payee.isEmpty || args.intListArg(aiArgAccountIds).isNotEmpty) {
     return null;
   }
-  for (final Account account in Data().accounts.iterableList()) {
+  for (final Account account in data.accounts.iterableList()) {
     if (account.fieldName.value.toLowerCase() == payee) {
       return <String, dynamic>{
         ...args,

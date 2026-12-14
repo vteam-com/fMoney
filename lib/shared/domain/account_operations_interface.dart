@@ -16,4 +16,10 @@ abstract class AccountOperations<A extends DataObject> {
 
   /// Returns all account names sorted.
   List<String> getAccountNamesSorted();
+
+  /// Returns the accounts that are not deleted.
+  Iterable<A> getAccounts();
+
+  /// Adds an open account named [name], made unique, as a pending edit, and returns it.
+  A addNewAccount(String name);
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -27,6 +29,7 @@ import 'package:money/widgets/components/app_update_banner_widget.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
@@ -51,7 +54,7 @@ class MyApp extends StatelessWidget {
     _services.themeController.attachPreferenceController(
       _services.preferenceController,
     );
-    _services.preferenceController.start();
+    unawaited(DataFileController.to.start(_services.preferenceController));
     McpServerService.instance.follow(_services.preferenceController);
   }
   final Map<Type, Action<Intent>> _actions = <Type, Action<Intent>>{
@@ -86,17 +89,12 @@ class MyApp extends StatelessWidget {
 
     NewTransactionIntent: CallbackAction<NewTransactionIntent>(
       onInvoke: (NewTransactionIntent _) {
-        showImportTransactionsFromTextInput(AppRouter.context!);
+        showImportTransactionsFromTextInput(AppRouter.context!, Data());
         return null;
       },
     ),
   };
-  final AppServices _services = AppServices(
-    listControllerMain: ListControllerMain(),
-    listControllerSidePanel: ListControllerSidePanel(),
-    preferenceController: PreferenceController(),
-    themeController: ThemeController(),
-  );
+  final AppServices _services = _createServices();
   final Map<ShortcutActivator, Intent> _shortcuts = <ShortcutActivator, Intent>{
     ...MyApp._dualShortcut(LogicalKeyboardKey.keyR, const RebalanceIntent()),
     ...MyApp._dualShortcut(LogicalKeyboardKey.equal, const ZoomInIntent()),
@@ -168,6 +166,18 @@ class MyApp extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+
+  /// Creates the app-scoped controllers, the navigation sharing the app's preferences.
+  static AppServices _createServices() {
+    final PreferenceController preferences = PreferenceController();
+    return AppServices(
+      listControllerMain: ListControllerMain(),
+      listControllerSidePanel: ListControllerSidePanel(),
+      navigationController: NavigationController(preferences: preferences),
+      preferenceController: preferences,
+      themeController: ThemeController(),
     );
   }
 

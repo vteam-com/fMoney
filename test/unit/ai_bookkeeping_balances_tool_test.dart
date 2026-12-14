@@ -14,7 +14,7 @@ import '../helpers/test_fixtures_helper.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final List<AiTool> tools = aiAnalysisTools();
+  final List<AiTool> tools = aiAnalysisTools(Data());
 
   /// Returns an open USD account named [name] of [type].
   Account openAccount(String name, AccountType type) => createTestAccount(name)

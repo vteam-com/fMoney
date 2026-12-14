@@ -1,0 +1,52 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:money/data/models/data_source_model.dart';
+import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/presentation/services/money_data_io_service.dart';
+import 'package:money/shared/presentation/services/money_file_format_model.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+/// The SQLite format (.mmdb): only the changed rows are written when saving in place.
+class SqliteFileFormat extends MoneyFileFormat {
+  /// Creates the SQLite format.
+  const SqliteFileFormat();
+
+  @override
+  String get extension => SharedStrings.fileExtensionMmdb;
+
+  @override
+  Future<bool> load(Data data, DataSource source) =>
+      MoneyDataIO().loadFromSql(data, filePath: source.filePath, fileBytes: source.fileBytes);
+
+  @override
+  Future<String?> saveInPlace(Data data, String filePath) async {
+    String? errorMessage;
+    await MoneyDataIO().saveToSql(
+      data,
+      filePath: filePath,
+      onSaveCompleted: (bool success, String message) => errorMessage = success ? null : message,
+    );
+    return errorMessage;
+  }
+
+  /// Writes all of [data] into a new SQLite file in the temporary folder and returns its bytes.
+  @override
+  Future<MoneyFileBytes> toBytes(Data data) async {
+    final Directory temporaryFolder = await getTemporaryDirectory();
+    final String temporaryPath = p.join(
+      temporaryFolder.path,
+      'fmoney_${DateTime.now().millisecondsSinceEpoch}$extension',
+    );
+    final String? errorMessage = await MoneyDataIO().writeAllToNewSqlFile(data, filePath: temporaryPath);
+    if (errorMessage != null) {
+      return (bytes: null, error: errorMessage);
+    }
+    final File temporaryFile = File(temporaryPath);
+    final Uint8List bytes = temporaryFile.readAsBytesSync();
+    temporaryFile.deleteSync();
+    return (bytes: bytes, error: null);
+  }
+}

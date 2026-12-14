@@ -4,6 +4,7 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/views/imports/shared/import_form_helper.dart';
 import 'package:money/views/imports/shared/import_number_input_helper.dart';
 import 'package:money/views/imports/transfer/transfer_import_fields_model.dart';
@@ -14,10 +15,11 @@ import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 /// use for free style text to transaction import
 class ImportFieldsForTransferPanel extends StatefulWidget {
-  const ImportFieldsForTransferPanel({super.key, required this.inputFields});
+  const ImportFieldsForTransferPanel({super.key, required this.inputFields, required this.data});
 
+  /// The data the accounts and categories are picked from.
+  final Data data;
   final ImportFieldsForTransfer inputFields;
-
   @override
   State<ImportFieldsForTransferPanel> createState() => _ImportFieldsForTransferPanelState();
 }
@@ -61,6 +63,7 @@ class _ImportFieldsForTransferPanelState extends State<ImportFieldsForTransferPa
 
             // From Account
             buildImportAccountField(
+              data: widget.data,
               title: AppL10n.tr(AppTranslationKeys.fromAccount),
               account: widget.inputFields.accountFrom,
               onChanged: (Account account) => setState(() => widget.inputFields.accountFrom = account),
@@ -70,6 +73,7 @@ class _ImportFieldsForTransferPanelState extends State<ImportFieldsForTransferPa
             gapNormal(),
             // To Account
             buildImportAccountField(
+              data: widget.data,
               title: AppL10n.tr(AppTranslationKeys.toAccount),
               account: widget.inputFields.accountTo,
               onChanged: (Account account) => setState(() => widget.inputFields.accountTo = account),
@@ -96,6 +100,7 @@ class _ImportFieldsForTransferPanelState extends State<ImportFieldsForTransferPa
             if (validAccounts)
               // Category
               buildImportCategoryField(
+                data: widget.data,
                 category: widget.inputFields.category,
                 onChanged: (Category category) {
                   widget.inputFields.category = category;

@@ -32,6 +32,9 @@ abstract class TransactionOperations<T extends DataObject> {
   /// transfer counterpart; cached per data version so it is cheap per row.
   bool hasPotentialTransferMatch(T transaction);
 
+  /// Returns the transfers whose other side is missing or points elsewhere.
+  Set<T> getDanglingTransfers();
+
   /// Breaks the transfer link of [transaction], unlinking a counterpart that still points back at it.
   void unlinkTransfer(T transaction);
 

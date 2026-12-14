@@ -49,7 +49,7 @@ void main() {
   }
 
   testWidgets('the panel says the books look tidy when there is nothing to suggest', (WidgetTester tester) async {
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers));
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()));
 
     expect(find.text('No suggestions: your bookkeeping looks tidy.'), findsOneWidget);
   });
@@ -58,7 +58,11 @@ void main() {
     WidgetTester tester,
   ) async {
     addHousePurchaseAndSale();
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.assetsAndLoans));
+    await pumpTestApp(
+      tester,
+      services,
+      BookkeepingSuggestionsPanel(group: SuggestionGroup.assetsAndLoans, data: Data()),
+    );
 
     expect(find.text('Large amounts that look like buying, selling or borrowing'), findsOneWidget);
     final Finder title = find.text('House');
@@ -110,7 +114,7 @@ void main() {
     createTestTransaction(savings, 'Bank')
       ..fieldAmount.value.setAmount(700)
       ..fieldDateTime.value = DateTime(2024, 8, 4);
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers));
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()));
 
     await tester.tap(find.text('Savings'));
     await tester.pumpAndSettle();
@@ -145,7 +149,7 @@ void main() {
         ..fieldAmount.value.setAmount(amount)
         ..fieldDateTime.value = DateTime(2024, 6, 4);
     }
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers));
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()));
 
     final List<double> arrows = tester
         .widgetList<Icon>(find.byIcon(CupertinoIcons.arrow_right))
@@ -168,7 +172,7 @@ void main() {
     final Account checking = createTestAccount();
     final Category misc = Data().categories.addNewCategory(name: 'Misc', type: CategoryType.none);
     createTestTransaction(checking, 'Shop', category: misc).fieldAmount.value.setAmount(-30);
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.categories));
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.categories, data: Data()));
 
     await tester.tap(find.text('Categories that are neither income nor expense'));
     await tester.pumpAndSettle();
@@ -201,7 +205,7 @@ void main() {
     WidgetTester tester,
   ) async {
     addUncategorizedGrocerAndUntypedMisc();
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.categories));
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.categories, data: Data()));
 
     final Finder uncategorized = find.text('Uncategorized transactions whose payee usually has this category');
     final Finder untyped = find.text('Categories that are neither income nor expense');
@@ -220,7 +224,7 @@ void main() {
     final Transaction uncategorized = Data().transactions.iterableList().firstWhere(
       (Transaction t) => t.fieldCategoryId.value == -1,
     );
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.categories));
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.categories, data: Data()));
 
     await tester.tap(find.text('Uncategorized transactions whose payee usually has this category'));
     await tester.pumpAndSettle();
@@ -241,7 +245,7 @@ void main() {
 
   testWidgets('each group lists only its own suggestions', (WidgetTester tester) async {
     addHousePurchaseAndSale();
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.categories));
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.categories, data: Data()));
 
     expect(find.text('No suggestions: your bookkeeping looks tidy.'), findsOneWidget);
   });
@@ -255,7 +259,7 @@ void main() {
     final Transaction first = createTestTransaction(checking, 'Grocer')..fieldAmount.value.setAmount(-40);
     final Transaction second = createTestTransaction(checking, 'Grocer')..fieldAmount.value.setAmount(-30);
     Data().updateAll();
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.categories));
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.categories, data: Data()));
 
     await tester.tap(find.text('Uncategorized transactions whose payee usually has this category'));
     await tester.pumpAndSettle();
@@ -291,7 +295,7 @@ void main() {
         ..fieldAmount.value.setAmount(100.0 * month)
         ..fieldDateTime.value = DateTime(2024, month, 4);
     }
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers));
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()));
 
     await tester.tap(find.text('Savings'));
     await tester.pumpAndSettle();
@@ -316,7 +320,7 @@ void main() {
     final Category other = Data().categories.addNewCategory(name: 'Other', type: CategoryType.none);
     createTestTransaction(checking, 'Shop', category: misc).fieldAmount.value.setAmount(-30);
     createTestTransaction(checking, 'Shop', category: other).fieldAmount.value.setAmount(-20);
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.categories));
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.categories, data: Data()));
 
     await tester.tap(find.text('Categories that are neither income nor expense'));
     await tester.pumpAndSettle();
@@ -336,7 +340,11 @@ void main() {
     final Transaction sale = Data().transactions.iterableList().firstWhere(
       (Transaction t) => t.getPayeeOrTransferCaption() == 'Buyer',
     );
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.assetsAndLoans));
+    await pumpTestApp(
+      tester,
+      services,
+      BookkeepingSuggestionsPanel(group: SuggestionGroup.assetsAndLoans, data: Data()),
+    );
 
     await tester.tap(find.text('House'));
     await tester.pumpAndSettle();
@@ -362,7 +370,7 @@ void main() {
     createTestTransaction(checking, 'Grocer').fieldAmount.value.setAmount(-40);
     createTestTransaction(checking, 'Grocer').fieldAmount.value.setAmount(-30);
     Data().updateAll();
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.categories));
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.categories, data: Data()));
 
     await tester.tap(find.text('Uncategorized transactions whose payee usually has this category'));
     await tester.pumpAndSettle();
@@ -394,7 +402,11 @@ void main() {
     }
     final Transaction purchase = createTestTransaction(house, 'Notary', category: houseCategory)
       ..fieldAmount.value.setAmount(-300000);
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.assetsAndLoans));
+    await pumpTestApp(
+      tester,
+      services,
+      BookkeepingSuggestionsPanel(group: SuggestionGroup.assetsAndLoans, data: Data()),
+    );
 
     await tester.tap(find.text('House'));
     await tester.pumpAndSettle();
@@ -423,7 +435,7 @@ void main() {
         ..fieldAmount.value.setAmount(amount)
         ..fieldDateTime.value = DateTime(2024, 6, 4);
     }
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers));
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()));
 
     expect(tester.takeException(), isNull);
     expect(find.byType(Card), findsNWidgets(2));
@@ -431,7 +443,11 @@ void main() {
 
   testWidgets('dismissing folds the card away before hiding the suggestion', (WidgetTester tester) async {
     addHousePurchaseAndSale();
-    await pumpTestApp(tester, services, const BookkeepingSuggestionsPanel(group: SuggestionGroup.assetsAndLoans));
+    await pumpTestApp(
+      tester,
+      services,
+      BookkeepingSuggestionsPanel(group: SuggestionGroup.assetsAndLoans, data: Data()),
+    );
 
     await tester.tap(find.text('House'));
     await tester.pumpAndSettle();
@@ -457,8 +473,11 @@ void main() {
     await pumpTestApp(
       tester,
       services,
-      const Center(
-        child: SizedBox(width: 500, child: BookkeepingSuggestionsPanel(group: SuggestionGroup.assetsAndLoans)),
+      Center(
+        child: SizedBox(
+          width: 500,
+          child: BookkeepingSuggestionsPanel(group: SuggestionGroup.assetsAndLoans, data: Data()),
+        ),
       ),
     );
 
@@ -489,8 +508,11 @@ void main() {
     await pumpTestApp(
       tester,
       services,
-      const Center(
-        child: SizedBox(width: 440, child: BookkeepingSuggestionsPanel(group: SuggestionGroup.categories)),
+      Center(
+        child: SizedBox(
+          width: 440,
+          child: BookkeepingSuggestionsPanel(group: SuggestionGroup.categories, data: Data()),
+        ),
       ),
     );
 

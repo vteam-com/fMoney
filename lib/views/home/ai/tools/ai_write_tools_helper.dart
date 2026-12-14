@@ -116,7 +116,7 @@ typedef AiConfirmChange = Future<bool> Function({required String summary, requir
 /// Returns the tools that change data. Each asks [confirm] first and, when the user agrees, makes the
 /// change as pending in-memory edits through the same code as the app's menus. None of them saves:
 /// saving, or discarding, stays the user's decision.
-List<AiTool> aiWriteTools(AiConfirmChange confirm) => <AiTool>[
+List<AiTool> aiWriteTools(Data data, AiConfirmChange confirm) => <AiTool>[
   AiTool(
     name: 'set_category',
     description:
@@ -128,7 +128,7 @@ List<AiTool> aiWriteTools(AiConfirmChange confirm) => <AiTool>[
       _argCategoryId: aiIntParam('Category id; used instead of the name when given.'),
     },
     required: <String>[_argTransactionIds],
-    run: (Map<String, dynamic> args) => _setCategory(args, confirm),
+    run: (Map<String, dynamic> args) => _setCategory(args, data, confirm),
   ),
   AiTool(
     name: 'link_transfer',
@@ -140,7 +140,7 @@ List<AiTool> aiWriteTools(AiConfirmChange confirm) => <AiTool>[
       _argOtherTransactionId: aiIntParam('Id of the other side.'),
     },
     required: <String>[_argTransactionId, _argOtherTransactionId],
-    run: (Map<String, dynamic> args) => _linkTransfer(args, confirm),
+    run: (Map<String, dynamic> args) => _linkTransfer(args, data, confirm),
   ),
   AiTool(
     name: 'make_transfer',
@@ -155,7 +155,7 @@ List<AiTool> aiWriteTools(AiConfirmChange confirm) => <AiTool>[
       _argAccountId: aiIntParam('Id of the account on the other side (see list_accounts).'),
     },
     required: <String>[_argTransactionIds, _argAccountId],
-    run: (Map<String, dynamic> args) => _makeTransfer(args, confirm),
+    run: (Map<String, dynamic> args) => _makeTransfer(args, data, confirm),
   ),
   AiTool(
     name: 'add_account',
@@ -172,7 +172,7 @@ List<AiTool> aiWriteTools(AiConfirmChange confirm) => <AiTool>[
       _argCurrency: aiStringParam('ISO 4217 currency code, e.g. "EUR".'),
     },
     required: <String>[_argName, _argType, _argCurrency],
-    run: (Map<String, dynamic> args) => _addAccount(args, confirm),
+    run: (Map<String, dynamic> args) => _addAccount(args, data, confirm),
   ),
   AiTool(
     name: 'merge_payees',
@@ -184,7 +184,7 @@ List<AiTool> aiWriteTools(AiConfirmChange confirm) => <AiTool>[
       _argToPayeeId: aiIntParam('Id of the payee that remains.'),
     },
     required: <String>[_argFromPayeeIds, _argToPayeeId],
-    run: (Map<String, dynamic> args) => _mergePayees(args, confirm),
+    run: (Map<String, dynamic> args) => _mergePayees(args, data, confirm),
   ),
   AiTool(
     name: 'create_alias',
@@ -198,7 +198,7 @@ List<AiTool> aiWriteTools(AiConfirmChange confirm) => <AiTool>[
       _argIsRegex: aiBoolParam('true when the pattern is a regular expression.'),
     },
     required: <String>[_argPattern, _argPayeeId],
-    run: (Map<String, dynamic> args) => _createAlias(args, confirm),
+    run: (Map<String, dynamic> args) => _createAlias(args, data, confirm),
   ),
   AiTool(
     name: 'add_event',
@@ -207,7 +207,7 @@ List<AiTool> aiWriteTools(AiConfirmChange confirm) => <AiTool>[
         'The user confirms; the change stays pending until saved.',
     parameters: _eventParameters,
     required: <String>[_argName, _argBegin],
-    run: (Map<String, dynamic> args) => _addEvent(args, confirm),
+    run: (Map<String, dynamic> args) => _addEvent(args, data, confirm),
   ),
   AiTool(
     name: 'update_event',
@@ -219,7 +219,7 @@ List<AiTool> aiWriteTools(AiConfirmChange confirm) => <AiTool>[
       ..._eventParameters,
     },
     required: <String>[_argEventId],
-    run: (Map<String, dynamic> args) => _updateEvent(args, confirm),
+    run: (Map<String, dynamic> args) => _updateEvent(args, data, confirm),
   ),
 ];
 
@@ -247,15 +247,15 @@ String _detailLine(Transaction t) =>
 List<String> _detailLines(Iterable<Transaction> transactions) =>
     transactions.take(_maxDetailLines).map(_detailLine).toList();
 
-/// Returns the category [args] names by id or full name, or throws listing similar names.
-Category _categoryFromArgs(Map<String, dynamic> args) {
+/// Returns the category of [data] that [args] names by id or full name, or throws listing similar names.
+Category _categoryFromArgs(Map<String, dynamic> args, Data data) {
   final int? id = args.intArg(_argCategoryId);
-  final Category? byId = id == null ? null : Data().categories.get(id);
+  final Category? byId = id == null ? null : data.categories.get(id);
   if (byId != null) {
     return byId;
   }
   final String name = args.stringArg(_argCategory);
-  final List<Category> similar = name.isEmpty ? <Category>[] : aiCategoriesNamed(name).toList();
+  final List<Category> similar = name.isEmpty ? <Category>[] : aiCategoriesNamed(name, data).toList();
   final Category? byName = similar.firstWhereOrNull((Category c) => c.name.toLowerCase() == name.toLowerCase());
   if (byName != null) {
     return byName;
@@ -266,19 +266,19 @@ Category _categoryFromArgs(Map<String, dynamic> args) {
   );
 }
 
-/// Returns the live transactions [args] lists under [key], or throws when any id is unknown.
-List<Transaction> _transactionsFromArgs(Map<String, dynamic> args, String key) {
+/// Returns the live transactions of [data] that [args] lists under [key], or throws when any id is unknown.
+List<Transaction> _transactionsFromArgs(Map<String, dynamic> args, String key, Data data) {
   final List<int> ids = args.intListArg(key);
   if (ids.isEmpty || ids.length > _maxTransactionsPerChange) {
     throw ArgumentError('Give between 1 and $_maxTransactionsPerChange transaction ids in $key.');
   }
-  return ids.map((int id) => aiItemById(id, Data().transactions, 'search_transactions')).toList();
+  return ids.map((int id) => aiItemById(id, data.transactions, 'search_transactions')).toList();
 }
 
 /// Proposes, then makes, the alias [args] describes, and applies it to the matching transactions.
-Future<Map<String, Object>> _createAlias(Map<String, dynamic> args, AiConfirmChange confirm) async {
+Future<Map<String, Object>> _createAlias(Map<String, dynamic> args, Data data, AiConfirmChange confirm) async {
   final String pattern = args.stringArg(_argPattern);
-  final Payee payee = aiPayeeFromArgs(args, _argPayeeId);
+  final Payee payee = aiPayeeFromArgs(args, _argPayeeId, data);
   final AliasType type = (args.boolArg(_argIsRegex) ?? false) ? AliasType.regex : AliasType.none;
   if (pattern.isEmpty) {
     throw ArgumentError('Give the bank text to match in $_argPattern.');
@@ -286,8 +286,8 @@ Future<Map<String, Object>> _createAlias(Map<String, dynamic> args, AiConfirmCha
   if (type == AliasType.regex && tryParseAliasRegex(pattern) == null) {
     throw ArgumentError('Invalid regular expression: $pattern');
   }
-  final Alias preview = Alias(id: -1, pattern: pattern, flags: type.index, payeeId: payee.uniqueId, data: Data());
-  final List<Transaction> renamed = Data().transactionsRenamedBy(preview).toList();
+  final Alias preview = Alias(id: -1, pattern: pattern, flags: type.index, payeeId: payee.uniqueId, data: data);
+  final List<Transaction> renamed = data.transactionsRenamedBy(preview).toList();
   final bool applied = await confirm(
     summary: AppL10n.tr(
       AppTranslationKeys.aiChangeCreateAlias,
@@ -298,18 +298,18 @@ Future<Map<String, Object>> _createAlias(Map<String, dynamic> args, AiConfirmCha
   if (!applied) {
     return _outcome(false, 0);
   }
-  final Alias alias = Data().aliases.addNewAlias(pattern: pattern, type: type, payeeId: payee.uniqueId);
-  final int count = Data().applyAlias(alias);
-  Data().updateAll();
+  final Alias alias = data.aliases.addNewAlias(pattern: pattern, type: type, payeeId: payee.uniqueId);
+  final int count = data.applyAlias(alias);
+  data.updateAll();
   return _outcome(true, count);
 }
 
 /// Proposes, then adds, the event [args] describes.
-Future<Map<String, Object>> _addEvent(Map<String, dynamic> args, AiConfirmChange confirm) async {
+Future<Map<String, Object>> _addEvent(Map<String, dynamic> args, Data data, AiConfirmChange confirm) async {
   if (args.stringArg(_argName).isEmpty || args.dateArg(_argBegin) == null) {
     throw ArgumentError('Give the event $_argName and its $_argBegin date (YYYY-MM-DD).');
   }
-  final List<_EventFieldChange> changes = _eventChanges(args, null);
+  final List<_EventFieldChange> changes = _eventChanges(args, null, data);
   final bool applied = await confirm(
     summary: AppL10n.tr(
       AppTranslationKeys.aiChangeAddEvent,
@@ -321,18 +321,18 @@ Future<Map<String, Object>> _addEvent(Map<String, dynamic> args, AiConfirmChange
     return _outcome(false, 0);
   }
   // A new event starts with today as its end; leave it ongoing unless an end is given.
-  final Event event = Data().events.addNewEvent()..fieldDateEnd.value = null;
+  final Event event = data.events.addNewEvent()..fieldDateEnd.value = null;
   for (final _EventFieldChange change in changes) {
     change.apply(event);
   }
-  Data().updateAll();
+  data.updateAll();
   return <String, Object>{..._outcome(true, 1), 'event': aiEventRow(event)};
 }
 
 /// Proposes, then makes, the event change [args] describes.
-Future<Map<String, Object>> _updateEvent(Map<String, dynamic> args, AiConfirmChange confirm) async {
-  final Event event = aiItemById(args.intArg(_argEventId), Data().events, 'list_events');
-  final List<_EventFieldChange> changes = _eventChanges(args, event);
+Future<Map<String, Object>> _updateEvent(Map<String, dynamic> args, Data data, AiConfirmChange confirm) async {
+  final Event event = aiItemById(args.intArg(_argEventId), data.events, 'list_events');
+  final List<_EventFieldChange> changes = _eventChanges(args, event, data);
   if (changes.isEmpty) {
     throw ArgumentError('Give at least one field to change.');
   }
@@ -347,14 +347,15 @@ Future<Map<String, Object>> _updateEvent(Map<String, dynamic> args, AiConfirmCha
   for (final _EventFieldChange change in changes) {
     change.apply(event);
   }
-  Data().notifyMutationChanged(mutation: MutationType.changed, moneyObject: event, recalculateBalances: false);
-  Data().updateAll();
+  data.notifyMutationChanged(mutation: MutationType.changed, moneyObject: event, recalculateBalances: false);
+  data.updateAll();
   return <String, Object>{..._outcome(true, 1), 'event': aiEventRow(event)};
 }
 
 /// Returns the changes [args] makes to [event] (null for a new one): only the fields it gives that differ.
-/// Throws when a date is not a date, a category is unknown, or the event would end before it begins.
-List<_EventFieldChange> _eventChanges(Map<String, dynamic> args, Event? event) {
+/// Categories are looked up in [data]. Throws when a date is not a date, a category is unknown, or the event would
+/// end before it begins.
+List<_EventFieldChange> _eventChanges(Map<String, dynamic> args, Event? event, Data data) {
   final List<_EventFieldChange> changes = <_EventFieldChange>[];
 
   /// Adds the change of the field labelled [labelKey] from [before] to [after], made by [apply], when they differ.
@@ -377,7 +378,7 @@ List<_EventFieldChange> _eventChanges(Map<String, dynamic> args, Event? event) {
     add(AppTranslationKeys.fieldName, event?.fieldName.value ?? '', name, (Event e) => e.fieldName.value = name);
   }
   if (args.containsKey(_argCategory) || args.containsKey(_argCategoryId)) {
-    final Category category = _categoryFromArgs(args);
+    final Category category = _categoryFromArgs(args, data);
     add(
       AppTranslationKeys.fieldCategory,
       event?.categoryName ?? '',
@@ -425,9 +426,9 @@ String _eventChangeLine(_EventFieldChange change) {
 String _dateText(DateTime? date) => date == null ? '' : dateToString(date);
 
 /// Proposes, then makes, the transfer link [args] describes.
-Future<Map<String, Object>> _linkTransfer(Map<String, dynamic> args, AiConfirmChange confirm) async {
-  final Transaction a = aiTransactionFromArgs(args, _argTransactionId);
-  final Transaction b = aiTransactionFromArgs(args, _argOtherTransactionId);
+Future<Map<String, Object>> _linkTransfer(Map<String, dynamic> args, Data data, AiConfirmChange confirm) async {
+  final Transaction a = aiTransactionFromArgs(args, _argTransactionId, data);
+  final Transaction b = aiTransactionFromArgs(args, _argOtherTransactionId, data);
   if (!canLinkAsTransfer(a, b)) {
     throw ArgumentError(
       'Cannot link them: a transfer needs two different transactions, in different accounts, neither already '
@@ -441,17 +442,17 @@ Future<Map<String, Object>> _linkTransfer(Map<String, dynamic> args, AiConfirmCh
   if (!applied) {
     return _outcome(false, 0);
   }
-  final bool linked = Data().convertDisconnectedTransactionsToTransfer(transaction: a, relatedTransaction: b);
+  final bool linked = data.convertDisconnectedTransactionsToTransfer(transaction: a, relatedTransaction: b);
   return _outcome(linked, linked ? _transferSides : 0);
 }
 
 /// Proposes, then makes, the transfers [args] describes; throws when a transaction is already a transfer, or is in
 /// the destination account or in another currency (the other side would get the same amount).
-Future<Map<String, Object>> _makeTransfer(Map<String, dynamic> args, AiConfirmChange confirm) async {
-  final List<Transaction> transactions = _transactionsFromArgs(args, _argTransactionIds);
-  final Account to = aiItemById(args.intArg(_argAccountId), Data().accounts, 'list_accounts');
+Future<Map<String, Object>> _makeTransfer(Map<String, dynamic> args, Data data, AiConfirmChange confirm) async {
+  final List<Transaction> transactions = _transactionsFromArgs(args, _argTransactionIds, data);
+  final Account to = aiItemById(args.intArg(_argAccountId), data.accounts, 'list_accounts');
   for (final Transaction t in transactions) {
-    final Account? from = Data().accounts.get(t.fieldAccountId.value);
+    final Account? from = data.accounts.get(t.fieldAccountId.value);
     if (t.isTransfer ||
         from == null ||
         from.uniqueId == to.uniqueId ||
@@ -474,13 +475,13 @@ Future<Map<String, Object>> _makeTransfer(Map<String, dynamic> args, AiConfirmCh
   }
   mutateTransactions(
     transactions,
-    (Transaction t) => Data().makeTransferLinkage(transactionSource: t, destinationAccount: to),
+    (Transaction t) => data.makeTransferLinkage(transactionSource: t, destinationAccount: to),
   );
   return _outcome(true, transactions.length);
 }
 
 /// Proposes, then adds, the account [args] describes; throws when its name, type or currency is missing or wrong.
-Future<Map<String, Object>> _addAccount(Map<String, dynamic> args, AiConfirmChange confirm) async {
+Future<Map<String, Object>> _addAccount(Map<String, dynamic> args, Data data, AiConfirmChange confirm) async {
   final String name = args.stringArg(_argName).trim();
   final String currency = args.stringArg(_argCurrency).trim().toUpperCase();
   final String typeName = args.stringArg(_argType).toLowerCase();
@@ -503,24 +504,24 @@ Future<Map<String, Object>> _addAccount(Map<String, dynamic> args, AiConfirmChan
   if (!applied) {
     return _outcome(false, 0);
   }
-  final Account account = addAccountForSuggestion(name: name, type: type, currency: currency);
-  Data().updateAll();
+  final Account account = addAccountForSuggestion(data, name: name, type: type, currency: currency);
+  data.updateAll();
   return <String, Object>{..._outcome(true, 1), 'account_id': account.uniqueId, 'name': account.fieldName.value};
 }
 
 /// Proposes, then makes, the payee merge [args] describes.
-Future<Map<String, Object>> _mergePayees(Map<String, dynamic> args, AiConfirmChange confirm) async {
-  final Payee to = aiPayeeFromArgs(args, _argToPayeeId);
+Future<Map<String, Object>> _mergePayees(Map<String, dynamic> args, Data data, AiConfirmChange confirm) async {
+  final Payee to = aiPayeeFromArgs(args, _argToPayeeId, data);
   final List<Payee> from = args
       .intListArg(_argFromPayeeIds)
       .where((int id) => id != to.uniqueId)
-      .map((int id) => aiItemById(id, Data().payees, 'list_payees'))
+      .map((int id) => aiItemById(id, data.payees, 'list_payees'))
       .toList();
   if (from.isEmpty) {
     throw ArgumentError('Give at least one payee id, other than $_argToPayeeId, in $_argFromPayeeIds.');
   }
   final List<int> fromIds = from.map((Payee p) => p.uniqueId).toList();
-  final int movedCount = Data().transactions.ofPayees(fromIds).length;
+  final int movedCount = data.transactions.ofPayees(fromIds).length;
   final bool applied = await confirm(
     summary: AppL10n.tr(
       AppTranslationKeys.aiChangeMergePayees,
@@ -535,9 +536,9 @@ Future<Map<String, Object>> _mergePayees(Map<String, dynamic> args, AiConfirmCha
 }
 
 /// Proposes, then makes, the category change [args] describes.
-Future<Map<String, Object>> _setCategory(Map<String, dynamic> args, AiConfirmChange confirm) async {
-  final List<Transaction> transactions = _transactionsFromArgs(args, _argTransactionIds);
-  final Category category = _categoryFromArgs(args);
+Future<Map<String, Object>> _setCategory(Map<String, dynamic> args, Data data, AiConfirmChange confirm) async {
+  final List<Transaction> transactions = _transactionsFromArgs(args, _argTransactionIds, data);
+  final Category category = _categoryFromArgs(args, data);
   final bool applied = await confirm(
     summary: AppL10n.tr(
       AppTranslationKeys.aiChangeSetCategory,

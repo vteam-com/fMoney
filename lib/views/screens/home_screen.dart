@@ -1,5 +1,6 @@
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/accounts/accounts_view.dart';
@@ -21,6 +22,7 @@ import 'package:money/views/shell/navigation_bar_widget.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
 import 'package:money/widgets/pure/drop_zone_widget.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
 /// Represents home page.
@@ -40,7 +42,7 @@ class HomePage extends StatelessWidget {
           dataController.isLoading.value
               ? const WorkingIndicator()
               : DropZone(
-                  onFilesDropped: (List<String> filePaths) => handleDroppedFiles(context, filePaths),
+                  onFilesDropped: (List<String> filePaths) => handleDroppedFiles(context, filePaths, Data()),
                   child: ColoredBox(
                     color: getColorTheme(context).surfaceContainer,
                     child: _buildAdaptiveContent(context),
@@ -54,9 +56,13 @@ class HomePage extends StatelessWidget {
   /// Builds the main content area based on current screen size.
   Widget _buildAdaptiveContent(BuildContext context) {
     final AppServices services = AppScope.of(context);
-    // The content shows the view picked in the preferences, at the size the theme controller tracks.
+    // The content shows the view the navigation picked, at the size the theme controller tracks.
     return ListenableBuilder(
-      listenable: Listenable.merge(<Listenable>[services.themeController, services.preferenceController]),
+      listenable: Listenable.merge(<Listenable>[
+        services.themeController,
+        services.preferenceController,
+        services.navigationController,
+      ]),
       builder: (BuildContext context, Widget? _) {
         if (context.isWidthSmall) {
           // small screens
@@ -81,9 +87,9 @@ class HomePage extends StatelessWidget {
         children: <Widget>[
           MyNavigationBar(
             orientation: Axis.vertical,
-            key: Key(PreferenceController.to.currentView.toString()),
+            key: Key(NavigationController.to.currentView.toString()),
             onSelected: _handleSubViewSelectionChanged,
-            selectedView: PreferenceController.to.currentView,
+            selectedView: NavigationController.to.currentView,
           ),
           Expanded(child: _getSubView()),
         ],
@@ -98,9 +104,9 @@ class HomePage extends StatelessWidget {
         Expanded(child: _getSubView()),
         MyNavigationBar(
           orientation: Axis.horizontal,
-          key: Key(PreferenceController.to.currentView.toString()),
+          key: Key(NavigationController.to.currentView.toString()),
           onSelected: _handleSubViewSelectionChanged,
-          selectedView: PreferenceController.to.currentView,
+          selectedView: NavigationController.to.currentView,
         ),
       ],
     );
@@ -108,7 +114,7 @@ class HomePage extends StatelessWidget {
 
   /// Returns the currently selected sub-view widget.
   Widget _getSubView() {
-    switch (PreferenceController.to.currentView) {
+    switch (NavigationController.to.currentView) {
       case ViewId.viewAccounts:
         return ViewAccounts(
           includeClosedAccount: PreferenceController.to.includeClosedAccounts,
@@ -148,12 +154,12 @@ class HomePage extends StatelessWidget {
         return const ViewCashFlow();
 
       case ViewId.viewAI:
-        return const ViewAI();
+        return ViewAI(data: Data());
     }
   }
 
   /// Shows [view], picked in the navigation bar.
   void _handleSubViewSelectionChanged(ViewId view) {
-    PreferenceController.to.setView(view);
+    NavigationController.to.setView(view);
   }
 }

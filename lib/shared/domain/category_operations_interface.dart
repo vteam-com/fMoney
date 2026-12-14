@@ -1,3 +1,4 @@
+import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/data_object_model.dart';
 
 /// Category lookups and maintenance, typed by the category entity [C] so this file never imports an entity.
@@ -7,6 +8,9 @@ abstract class CategoryOperations<C extends DataObject> {
 
   /// Returns a category by ID.
   C? getCategory(int id);
+
+  /// Returns the category with the full [name], such as `House:Bills`, or null when there is none.
+  C? getCategoryByName(String name);
 
   /// Returns all categories as strings.
   List<String> getCategoriesAsStrings();
@@ -28,6 +32,16 @@ abstract class CategoryOperations<C extends DataObject> {
 
   /// Appends a new category.
   void appendNewCategory(C category);
+
+  /// Returns the categories that are not deleted.
+  Iterable<C> getCategories();
+
+  /// Returns the category with the full [name], such as `House:Bills`, creating it and its missing parents;
+  /// each one created gets the type [overrideTypeOfParent] when given, else the type of its parent.
+  C ensureCategoryExists({required String name, CategoryType? overrideTypeOfParent});
+
+  /// Moves [category] under [newParent]; returns false, changing nothing, when that would create a cycle.
+  bool reparentCategory(C category, C newParent);
 
   /// Returns whether [id] is the Split category; only finds it, never creates it.
   bool isSplitCategoryId(int id);

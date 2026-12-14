@@ -118,7 +118,7 @@ void main() {
     await tester.tap(find.descendant(of: card2024, matching: find.text('Taxes')));
     await tester.pumpAndSettle();
 
-    expect(services.preferenceController.currentView, ViewId.viewCategories);
+    expect(services.navigationController.currentView, ViewId.viewCategories);
     expect(
       services.preferenceController.getInt(ViewId.viewCategories.getViewPreferenceId(settingKeySelectedListItemId)),
       taxes.uniqueId,

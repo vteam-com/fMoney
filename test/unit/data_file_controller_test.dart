@@ -11,13 +11,14 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
-import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/window_manager_service.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/money_data_io_service.dart';
+import 'package:money/shared/presentation/services/money_file_formats_helper.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -44,6 +45,12 @@ final class _FakePickedFile extends PlatformFile {
   /// The controller only reads the name and the path of a picked file.
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Preferences whose recent files cannot be read, as when the preferences store fails.
+class _UnreadablePreferences extends PreferenceController {
+  @override
+  List<String> get mru => throw StateError('no preferences');
 }
 
 /// A file picker that answers with preset results and records what it was asked.
@@ -132,6 +139,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     preferences = PreferenceController();
+    NavigationController(preferences: preferences);
     await preferences.init();
     controller = DataFileController();
     Data().clearExistingData();
@@ -149,6 +157,7 @@ void main() {
     Data().clearExistingData();
     folder.deleteSync(recursive: true);
     PreferenceController.instance = null;
+    NavigationController.instance = null;
     DataFileController.instance = null;
   });
 
@@ -341,7 +350,7 @@ void main() {
       await pumpApp(tester);
       preferences.addToMRU(samplePath);
 
-      await run(tester, DataAccess.loadLastFileSaved);
+      await run(tester, () => controller.start(preferences));
 
       expect(controller.currentLoadedFileName.value, samplePath);
       expect(find.byKey(const Key('home')), findsOneWidget);
@@ -359,8 +368,8 @@ void main() {
 
     testWidgets('at launch, a failure reading the recent files leads to the welcome page', (WidgetTester tester) async {
       await pumpApp(tester);
-      DataAccess.getMRU = () => throw StateError('no preferences');
-      addTearDown(() => DataAccess.getMRU = () => preferences.mru);
+      _UnreadablePreferences();
+      addTearDown(() => PreferenceController.instance = preferences);
 
       await run(tester, controller.loadLastFileSaved);
 
@@ -480,7 +489,7 @@ void main() {
       expect(Data().accounts.iterableList().map((Account a) => a.fieldName.value), <String>[
         AppL10n.tr(AppTranslationKeys.newBankAccount),
       ]);
-      expect(preferences.currentView, ViewId.viewAccounts);
+      expect(NavigationController.to.currentView, ViewId.viewAccounts);
     });
 
     testWidgets('a new file is not started when the user cancels', (WidgetTester tester) async {
@@ -505,7 +514,7 @@ void main() {
     Future<String> saveAsArchive(WidgetTester tester) async {
       final String archivePath = '${folder.path}/archive.mmcsv';
       picker.saveTo = Uri.file(archivePath);
-      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmcsv)), isTrue);
+      expect(await run(tester, () => controller.onSaveAs(csvZipFileFormat)), isTrue);
       return archivePath;
     }
 
@@ -592,7 +601,7 @@ void main() {
       await loadSample(tester);
       picker.saveTo = Uri.file('${folder.path}/copy.mmdb');
 
-      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmdb)), isTrue);
+      expect(await run(tester, () => controller.onSaveAs(sqliteFileFormat)), isTrue);
 
       expect(picker.suggestedName, 'sample.mmdb');
       expect(picker.initialDirectory, folder.path);
@@ -604,7 +613,7 @@ void main() {
       useTemporaryFolder(tester, folder.path);
       addAccount();
 
-      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmdb)), isFalse);
+      expect(await run(tester, () => controller.onSaveAs(sqliteFileFormat)), isFalse);
 
       expect(controller.trackMutations.isMutated(), isTrue);
       expect(controller.hasRealFilePath, isFalse);
@@ -616,7 +625,7 @@ void main() {
       addAccount();
       picker.saveTo = Uri.parse('content://documents/mymoney.mmdb');
 
-      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmdb)), isTrue);
+      expect(await run(tester, () => controller.onSaveAs(sqliteFileFormat)), isTrue);
 
       expect(controller.trackMutations.isMutated(), isFalse);
       expect(controller.hasRealFilePath, isFalse);
@@ -628,7 +637,7 @@ void main() {
       addAccount();
       picker.saveError = Exception('dialog broke');
 
-      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmdb)), isFalse);
+      expect(await run(tester, () => controller.onSaveAs(sqliteFileFormat)), isFalse);
 
       expect(controller.trackMutations.isMutated(), isTrue);
       expect(showsMessage('dialog broke'), isTrue);
@@ -653,7 +662,7 @@ void main() {
       await pumpApp(tester);
       addAccount();
 
-      expect(await run(tester, () => controller.onSaveAs(SharedStrings.fileExtensionMmcsv)), isFalse);
+      expect(await run(tester, () => controller.onSaveAs(csvZipFileFormat)), isFalse);
 
       expect(controller.trackMutations.isMutated(), isTrue);
       expect(controller.hasRealFilePath, isFalse);

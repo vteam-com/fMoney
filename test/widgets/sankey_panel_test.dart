@@ -229,7 +229,7 @@ void main() {
     await tester.tapAt(food);
     await tester.pumpAndSettle();
 
-    expect(services.preferenceController.currentView, ViewId.viewTransactions);
+    expect(services.navigationController.currentView, ViewId.viewTransactions);
   });
 
   testWidgets('Sankey fits a narrow panel', (WidgetTester tester) async {

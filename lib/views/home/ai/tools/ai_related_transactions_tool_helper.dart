@@ -82,8 +82,8 @@ const int _noCategoryId = -1;
 final RegExp _digitsOnly = RegExp(r'^\d+$');
 
 /// Returns the tool that finds transactions that probably belong to a group of transactions but are not in it,
-/// and remembers the candidates in [found].
-AiTool aiRelatedTransactionsTool([AiFoundTransactions? found]) => AiTool(
+/// and remembers the candidates in [found]. It searches [data].
+AiTool aiRelatedTransactionsTool(Data data, [AiFoundTransactions? found]) => AiTool(
   name: 'find_related_transactions',
   description:
       'Finds transactions that probably belong with a group but were missed or never categorized: for example '
@@ -106,24 +106,24 @@ AiTool aiRelatedTransactionsTool([AiFoundTransactions? found]) => AiTool(
     aiArgDateTo: aiStringParam('Last date searched, as YYYY-MM-DD; by default a month after the group ends.'),
     _argLimit: aiIntParam('Most candidates to return, $_defaultLimit by default, at most $_maxLimit.'),
   },
-  run: (Map<String, dynamic> args) async => _findRelated(args, found),
+  run: (Map<String, dynamic> args) async => _findRelated(args, data, found),
 );
 
-/// Returns the candidates for the group [args] describes, and remembers them all in [found].
-Map<String, Object> _findRelated(Map<String, dynamic> args, AiFoundTransactions? found) {
+/// Returns the candidates of [data] for the group [args] describes, and remembers them all in [found].
+Map<String, Object> _findRelated(Map<String, dynamic> args, Data data, AiFoundTransactions? found) {
   final AiTransactionQuery group = AiTransactionQuery.fromArgs(<String, dynamic>{
     for (final String key in <String>[aiArgCategory, aiArgPayee, aiArgText])
       if (args[key] != null) key: args[key],
-  });
+  }, data);
   if (group.category.isEmpty && group.payee.isEmpty && group.text.isEmpty) {
     throw ArgumentError('Describe the group with its category (or rental building name), payee or text.');
   }
   final AiTransactionQuery scope = AiTransactionQuery.fromArgs(<String, dynamic>{
     for (final String key in <String>[aiArgAccountIds, aiArgUncategorized, aiArgDateFrom, aiArgDateTo])
       if (args[key] != null) key: args[key],
-  });
+  }, data);
 
-  final List<Transaction> all = Data().transactions.iterableList().toList();
+  final List<Transaction> all = data.transactions.iterableList().toList();
   final Map<Transaction, Set<String>> wordsByTransaction = <Transaction, Set<String>>{
     for (final Transaction t in all) t: AiTransactionQuery.searchableTextsOf(t).expand(aiWordsOf).toSet(),
   };
@@ -182,7 +182,7 @@ Map<String, Object> _findRelated(Map<String, dynamic> args, AiFoundTransactions?
   found?.remember(candidates.map((_Candidate c) => c.transaction.uniqueId));
   return <String, Object>{
     'summary': _summary(members.length, candidates, dateFrom, dateTo),
-    'learned_payees': profile.topPayees(_maxLearned),
+    'learned_payees': profile.topPayees(_maxLearned, data),
     'words': words.toList(),
     if (ignoredKeywords.isNotEmpty)
       'ignored_keywords': '${ignoredKeywords.join(', ')}: too common to point to the group',
@@ -357,8 +357,8 @@ class _GroupProfile {
   /// Words that recur in the group, are mostly found in it, and also appear outside it; most frequent first.
   final List<String> words;
 
-  /// Returns the [count] payees with the most transactions in the group, as rows for the result.
-  List<Map<String, Object>> topPayees(int count) {
+  /// Returns the [count] payees with the most transactions in the group, named from [data], as rows for the result.
+  List<Map<String, Object>> topPayees(int count, Data data) {
     final List<MapEntry<int, ({int inGroup, int total})>> sorted = payeeCounts.entries.toList()
       ..sort(
         (MapEntry<int, ({int inGroup, int total})> a, MapEntry<int, ({int inGroup, int total})> b) =>
@@ -368,7 +368,7 @@ class _GroupProfile {
         .take(count)
         .map(
           (MapEntry<int, ({int inGroup, int total})> e) => <String, Object>{
-            'payee': Data().getPayeeName(e.key),
+            'payee': data.getPayeeName(e.key),
             'in_group': e.value.inGroup,
             'total': e.value.total,
           },

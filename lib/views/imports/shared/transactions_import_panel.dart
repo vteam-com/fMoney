@@ -38,10 +38,14 @@ class ImportTransactionsPanel extends StatefulWidget {
     required this.inputText,
     required this.onAccountChanged,
     required this.onTransactionsFound,
+    required this.data,
     this.preferredCurrencyCode,
     super.key,
   });
   final Account account;
+
+  /// The data the account is picked from and the rows are checked against for existing transactions.
+  final Data data;
   final String inputText;
   final void Function(Account accountSelected) onAccountChanged;
   final void Function(ValuesParser parser) onTransactionsFound;
@@ -155,6 +159,7 @@ class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
               child: ImportTransactionsListPreview(
                 accountId: _account.uniqueId,
                 values: _values,
+                data: widget.data,
               ),
             ),
           ),
@@ -183,7 +188,7 @@ class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
     }
 
     _values = parser.lines;
-    markExistingImportValues(accountId: _account.uniqueId, values: _values);
+    markExistingImportValues(accountId: _account.uniqueId, values: _values, data: widget.data);
     widget.onTransactionsFound(parser);
   }
 
@@ -322,10 +327,10 @@ class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
         gapHuge(),
         Expanded(
           child: pickerAccount(
-            accountNames: Data().accounts.getSortedAccountNames(),
+            accountNames: widget.data.accounts.getSortedAccountNames(),
             selectedName: _account.fieldName.value,
             onSelected: (String? name) {
-              final Account? accountSelected = name != null ? Data().accounts.getByName(name) : null;
+              final Account? accountSelected = name != null ? widget.data.accounts.getByName(name) : null;
               if (accountSelected != null) {
                 setState(() {
                   _account = accountSelected;

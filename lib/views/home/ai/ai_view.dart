@@ -90,7 +90,11 @@ const Map<SuggestionGroup, String> _groupCaptionKeys = <SuggestionGroup, String>
 /// - Metadata aggregation before sending to AI
 /// - Privacy-by-design approach to financial AI
 class ViewAI extends ViewWidget {
-  const ViewAI({super.key});
+  /// Creates the assistant view over [data].
+  const ViewAI({super.key, required this.data});
+
+  /// The data the assistant reads and proposes changes to.
+  final Data data;
 
   @override
   State<ViewWidget> createState() => _ViewAIState();
@@ -340,6 +344,7 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
             final SuggestionGroup group => BookkeepingSuggestionsPanel(
               key: ValueKey<SuggestionGroup>(group),
               group: group,
+              data: widget.data,
             ),
             null => _buildChatContent(),
           },
@@ -548,10 +553,10 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
     final int foundBefore = _found.version;
     final ({String text, int promptTokens})? answer = await AiToolChatService(
       tools: <AiTool>[
-        ...aiDataTools(_found),
-        ...aiAnalysisTools(_found),
-        ...aiUiHookTools(actions, _found),
-        ...aiWriteTools(_confirmChange),
+        ...aiDataTools(widget.data, _found),
+        ...aiAnalysisTools(widget.data, _found),
+        ...aiUiHookTools(widget.data, actions, _found),
+        ...aiWriteTools(widget.data, _confirmChange),
       ],
       isCancelled: () => !isCurrent(),
     ).answer(messages);
@@ -655,7 +660,7 @@ Answer the question:''';
 
   /// Returns sorted, open real accounts available for AI prompt context.
   List<Account> _getSelectablePromptAccounts() {
-    final List<Account> accounts = Data().accounts.getOpenRealAccounts();
+    final List<Account> accounts = widget.data.accounts.getOpenRealAccounts();
     accounts.sort(
       (Account left, Account right) =>
           left.fieldName.value.toLowerCase().compareTo(right.fieldName.value.toLowerCase()),
@@ -748,7 +753,7 @@ Answer the question:''';
     final List<Map<String, Object>> accountsPayload = <Map<String, Object>>[];
 
     for (final Account account in accounts) {
-      final List<Transaction> transactions = Data().accounts.getTransactions(account).toList()
+      final List<Transaction> transactions = widget.data.accounts.getTransactions(account).toList()
         ..sort(
           (Transaction left, Transaction right) {
             final DateTime leftDate = left.fieldDateTime.value ?? DateTime.fromMillisecondsSinceEpoch(0);
@@ -873,6 +878,7 @@ Answer the question:''';
           final ChatMessage message = _chatHistory[messageIndex];
           return ChatMessageWidget(
             message: message,
+            data: widget.data,
             onToggleExpanded: () => setState(() {
               message.isExpanded = !message.isExpanded;
             }),

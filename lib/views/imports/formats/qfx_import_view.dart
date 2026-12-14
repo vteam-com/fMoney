@@ -15,10 +15,11 @@ import 'package:money/views/imports/shared/data_import_view.dart';
 import 'package:money/views/imports/shared/import_file_reader_helper.dart';
 import 'package:money/views/imports/shared/import_row_helper.dart';
 
-/// Imports QFX file and processes transactions from file path.
+/// Imports QFX file and processes transactions from file path into [data].
 Future<bool> importQFX(
   BuildContext context,
   String filePath,
+  Data data,
 ) async {
   final String? text = await readImportFileAsText(filePath);
   if (text == null) {
@@ -28,13 +29,13 @@ Future<bool> importQFX(
     return false;
   }
 
-  importQfxFromString(context, text);
+  importQfxFromString(context, text, data);
 
   return true;
 }
 
-/// Processes QFX data from string content and imports transactions.
-void importQfxFromString(BuildContext? context, String text) {
+/// Processes QFX data from string content and imports transactions into [data].
+void importQfxFromString(BuildContext? context, String text, Data data) {
   final String ofx = getStringDelimitedStartEndTokens(text, '<OFX>', '</OFX>');
 
   final OfxBankInfo bankInfo = OfxBankInfo.fromOfx(ofx);
@@ -45,7 +46,7 @@ void importQfxFromString(BuildContext? context, String text) {
   // An empty ACCTID must not match an account without an account number; let the user pick instead.
   importData.account = bankInfo.accountId.trim().isEmpty
       ? null
-      : Data().accounts.findByIdAndType(
+      : data.accounts.findByIdAndType(
           bankInfo.accountId,
           accountType,
         );
@@ -54,7 +55,7 @@ void importQfxFromString(BuildContext? context, String text) {
   importData.fileType = SharedStrings.fileTypeQfx;
   if (context != null) {
     showImportSkippedRowsWarning(importData);
-    showAndConfirmTransactionToImport(context, importData);
+    showAndConfirmTransactionToImport(context, importData, data);
   }
 }
 
@@ -88,25 +89,25 @@ class OfxBankInfo {
   }
 }
 
-/// Returns investment category ID based on OFX transaction type.
-int getInvestmentCategoryFromOfxType(ImportEntry ofxTransaction) {
+/// Returns the investment category ID, among the categories of [data], based on OFX transaction type.
+int getInvestmentCategoryFromOfxType(ImportEntry ofxTransaction, Data data) {
   int categoryId = -1;
   switch (ofxTransaction.type) {
     case SharedStrings.ofxTypeCredit:
-      categoryId = Data().categories.investmentCredit.fieldId.value;
+      categoryId = data.categories.investmentCredit.fieldId.value;
       break;
     case SharedStrings.ofxTypeDebit:
-      categoryId = Data().categories.investmentDebit.fieldId.value;
+      categoryId = data.categories.investmentDebit.fieldId.value;
       break;
     case SharedStrings.ofxTypeInterest:
-      categoryId = Data().categories.investmentInterest.fieldId.value;
+      categoryId = data.categories.investmentInterest.fieldId.value;
       break;
     case SharedStrings.ofxTypeDividend:
-      categoryId = Data().categories.investmentDividends.fieldId.value;
+      categoryId = data.categories.investmentDividends.fieldId.value;
       break;
     case SharedStrings.ofxTypeFee:
     case SharedStrings.ofxTypeServiceCharge:
-      categoryId = Data().categories.investmentFees.fieldId.value;
+      categoryId = data.categories.investmentFees.fieldId.value;
       break;
     case SharedStrings.ofxTypeDeposit:
     case SharedStrings.ofxTypeAtm:
@@ -119,13 +120,13 @@ int getInvestmentCategoryFromOfxType(ImportEntry ofxTransaction) {
     case SharedStrings.ofxTypeCheck:
     case SharedStrings.ofxTypeOther:
       if (ofxTransaction.amount > 0) {
-        categoryId = Data().categories.investmentCredit.fieldId.value;
+        categoryId = data.categories.investmentCredit.fieldId.value;
       } else {
-        categoryId = Data().categories.investmentDebit.fieldId.value;
+        categoryId = data.categories.investmentDebit.fieldId.value;
       }
       break;
     case SharedStrings.ofxTypeTransfer:
-      categoryId = Data().categories.investmentTransfer.fieldId.value;
+      categoryId = data.categories.investmentTransfer.fieldId.value;
       break;
   }
   return categoryId;

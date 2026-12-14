@@ -15,13 +15,13 @@ import 'package:money/views/imports/shared/import_form_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
-/// Shows dialog for importing investment transactions.
-void showImportInvestment({InvestmentImportFields? inputData}) {
+/// Shows dialog for importing investment transactions into [data].
+void showImportInvestment({required Data data, InvestmentImportFields? inputData}) {
   inputData ??= InvestmentImportFields(
     account: getMostRecentlySelectedAccount(),
     date: DateTime.now(),
     investmentType: InvestmentType.buy,
-    category: Data().categories.investmentOther,
+    category: data.categories.investmentOther,
     symbol: '',
     units: 1,
     amountPerUnit: 0,
@@ -32,15 +32,16 @@ void showImportInvestment({InvestmentImportFields? inputData}) {
   final BuildContext context = AppRouter.context!;
   showImportFormDialog(
     context: context,
-    panel: ImportInvestmentPanel(inputFields: inputData),
-    actionButtons: _buildInvestmentActionButtons(inputData, context),
+    panel: ImportInvestmentPanel(inputFields: inputData, data: data),
+    actionButtons: _buildInvestmentActionButtons(inputData, context, data),
   );
 }
 
-/// Builds action buttons for investment import dialog.
+/// Builds action buttons for investment import dialog, adding the investment to [data].
 List<Widget> _buildInvestmentActionButtons(
   InvestmentImportFields inputData,
   BuildContext context,
+  Data data,
 ) {
   final List<Widget> actionButtons = <Widget>[
     // Button - Import
@@ -56,12 +57,12 @@ List<Widget> _buildInvestmentActionButtons(
           return;
         }
 
-        final Security security = Data().securities.getOrCreate(
+        final Security security = data.securities.getOrCreate(
           inputData.symbol,
         );
 
         // add the Transaction to the Transaction list
-        final Payee payee = Data().aliases.findOrCreateNewPayee(
+        final Payee payee = data.aliases.findOrCreateNewPayee(
           security.fieldSymbol.value,
           fireNotification: false,
         )!;
@@ -75,7 +76,7 @@ List<Widget> _buildInvestmentActionButtons(
           inputData.transactionAmount.toDouble(),
         );
 
-        Data().transactions.appendNewMoneyObject(
+        data.transactions.appendNewMoneyObject(
           newTransaction,
           fireNotification: false,
         );
@@ -88,14 +89,14 @@ List<Widget> _buildInvestmentActionButtons(
           unitPrice: inputData.amountPerUnit,
           investmentType: inputData.investmentType.index,
           tradeType: fromInvestmentType(inputData.investmentType).index,
-          data: Data(),
+          data: data,
         );
 
         // Investment are linked to transactions by the uniqueId
-        appendInvestmentForTransaction(investmentToBeAdded, newTransaction);
+        appendInvestmentForTransaction(investmentToBeAdded, newTransaction, data);
 
         // update the app
-        Data().updateAll();
+        data.updateAll();
         Navigator.of(context).pop(false);
       },
       isPrimary: true,

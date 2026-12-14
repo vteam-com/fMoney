@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/views/imports/formats/csv_import_view.dart';
 import 'package:money/views/imports/shared/data_import_view.dart';
 import 'package:money/widgets/dialogs/csv_column_mapper_dialog.dart';
@@ -32,8 +33,8 @@ const int _alphabetLength = 26;
 const int _letterACodeUnit = 0x41;
 
 // Simple, dependency-free XLSX parser (only one sheet, static values)
-/// Imports XLSX file and parses transaction data from Excel format.
-Future<void> importXLSX(BuildContext context, String filePath) async {
+/// Imports XLSX file and parses transaction data from Excel format into [data].
+Future<void> importXLSX(BuildContext context, String filePath, Data data) async {
   try {
     final File file = File(filePath);
     final Uint8List bytes = await file.readAsBytes();
@@ -141,7 +142,7 @@ Future<void> importXLSX(BuildContext context, String filePath) async {
       final ImportData importData = loadXLSX(headers, dataRows, columnMapping);
       if (importData.entries.isNotEmpty) {
         showImportSkippedRowsWarning(importData);
-        showAndConfirmTransactionToImport(context, importData);
+        showAndConfirmTransactionToImport(context, importData, data);
       } else {
         SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.noValidEntriesFoundInXlsxToImport));
       }

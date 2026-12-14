@@ -140,10 +140,11 @@ class ImportEntry {
   }
 }
 
-/// Shows confirmation dialog for importing transactions from ImportData.
+/// Shows confirmation dialog for importing transactions from ImportData into [data].
 void showAndConfirmTransactionToImport(
   BuildContext context,
   ImportData importData,
+  Data data,
 ) {
   if (importData.sourceAccounts.length > 1) {
     SnackBarService.displayWarning(
@@ -162,8 +163,8 @@ void showAndConfirmTransactionToImport(
   if (importData.account == null) {
     final bool onlyInvestmentAccounts = _shouldFilterToInvestmentAccounts(importData);
     final Iterable<Account> availableAccounts = onlyInvestmentAccounts
-        ? Data().accounts.getListSorted().where((Account account) => account.isInvestmentAccount())
-        : Data().accounts.getListSorted();
+        ? data.accounts.getListSorted().where((Account account) => account.isInvestmentAccount())
+        : data.accounts.getListSorted();
     final List<String> activeAccountNames = availableAccounts
         .map((Account element) => element.fieldName.value)
         .toList();
@@ -182,13 +183,14 @@ void showAndConfirmTransactionToImport(
       items: activeAccountNames,
       selectedItem: '',
       onSelected: (String text) {
-        final Account? accountSelected = Data().accounts.getByName(text);
+        final Account? accountSelected = data.accounts.getByName(text);
         if (accountSelected != null) {
           _showAndConfirmTransactionToImport(
             context,
             importData.fileType,
             importData.entries,
             accountSelected,
+            data,
           );
         } else {
           SnackBarService.displayWarning(
@@ -211,16 +213,18 @@ void showAndConfirmTransactionToImport(
       importData.fileType,
       importData.entries,
       importData.account!,
+      data,
     );
   }
 }
 
-/// Shows a preview dialog for imported entries and adds new transactions on confirmation.
+/// Shows a preview dialog for imported entries and adds new transactions to [data] on confirmation.
 void _showAndConfirmTransactionToImport(
   BuildContext context,
   String fileType,
   List<ImportEntry> list,
   Account account,
+  Data data,
 ) {
   final List<ValuesQuality> valuesQuality = <ValuesQuality>[];
 
@@ -255,6 +259,7 @@ void _showAndConfirmTransactionToImport(
     child: ImportTransactionsListPreview(
       accountId: account.uniqueId,
       values: valuesQuality,
+      data: data,
     ),
   );
 
@@ -269,7 +274,7 @@ void _showAndConfirmTransactionToImport(
     buttonText: AppL10n.tr(AppTranslationKeys.importWord),
     onConfirmation: () {
       // Re-check against the current data: another import may have been confirmed since the preview opened.
-      markExistingImportValues(accountId: account.uniqueId, values: valuesQuality);
+      markExistingImportValues(accountId: account.uniqueId, values: valuesQuality, data: data);
 
       final List<Transaction> transactionsToAdd = <Transaction>[];
       final List<({Transaction transaction, Investment investment})> investmentsToAdd =
@@ -288,13 +293,13 @@ void _showAndConfirmTransactionToImport(
 
         final bool hasInvestmentMetadata = _isInvestmentPositionEvent(entry);
         if (hasInvestmentMetadata) {
-          transaction.fieldCategoryId.value = _resolveInvestmentCategoryId(entry);
+          transaction.fieldCategoryId.value = _resolveInvestmentCategoryId(entry, data);
         }
 
         transactionsToAdd.add(transaction);
 
         if (hasInvestmentMetadata) {
-          final Investment? investment = buildInvestmentFromImportEntry(entry);
+          final Investment? investment = buildInvestmentFromImportEntry(entry, data);
           if (investment != null) {
             investmentsToAdd.add((transaction: transaction, investment: investment));
           }
@@ -311,22 +316,23 @@ void _showAndConfirmTransactionToImport(
               'account': account.fieldName.value,
             },
           ),
+          data,
         );
         return;
       }
 
       for (final Transaction transaction in transactionsToAdd) {
-        Data().transactions.appendNewMoneyObject(
+        data.transactions.appendNewMoneyObject(
           transaction,
           fireNotification: false,
         );
       }
 
       for (final ({Transaction transaction, Investment investment}) item in investmentsToAdd) {
-        appendInvestmentForTransaction(item.investment, item.transaction);
+        appendInvestmentForTransaction(item.investment, item.transaction, data);
       }
 
-      Data().updateAll();
+      data.updateAll();
 
       SnackBarService.displaySuccess(
         autoDismiss: true,
@@ -343,11 +349,12 @@ void _showAndConfirmTransactionToImport(
   );
 }
 
-/// Adds [investment] to the investments, keyed by the id of its [transaction], and counts it as an unsaved insert.
-void appendInvestmentForTransaction(Investment investment, Transaction transaction) {
+/// Adds [investment] to the investments of [data], keyed by the id of its [transaction], and counts it as an unsaved
+/// insert.
+void appendInvestmentForTransaction(Investment investment, Transaction transaction, Data data) {
   // Investment rows share the id of their transaction; set it before adding so the lookup key matches.
   investment.uniqueId = transaction.uniqueId;
-  Data().investments.appendMoneyObject(investment);
+  data.investments.appendMoneyObject(investment);
   DataObject.onMutationChanged?.call(
     mutation: MutationType.inserted,
     moneyObject: investment,
@@ -400,35 +407,36 @@ bool _isInvestmentPositionEvent(ImportEntry entry) {
   return investmentType != InvestmentType.none;
 }
 
-/// Resolves the category ID for an imported investment [entry].
-int _resolveInvestmentCategoryId(ImportEntry entry) {
+/// Resolves the category ID, among the categories of [data], for an imported investment [entry].
+int _resolveInvestmentCategoryId(ImportEntry entry, Data data) {
   final InvestmentType investmentType = _resolveInvestmentTypeFromEntry(entry);
   switch (investmentType) {
     case InvestmentType.buy:
     case InvestmentType.add:
-      return Data().categories.investmentDebit.fieldId.value;
+      return data.categories.investmentDebit.fieldId.value;
     case InvestmentType.sell:
     case InvestmentType.remove:
-      return Data().categories.investmentCredit.fieldId.value;
+      return data.categories.investmentCredit.fieldId.value;
     case InvestmentType.dividend:
-      return Data().categories.investmentDividends.fieldId.value;
+      return data.categories.investmentDividends.fieldId.value;
     case InvestmentType.none:
       return entry.amount >= 0
-          ? Data().categories.investmentCredit.fieldId.value
-          : Data().categories.investmentDebit.fieldId.value;
+          ? data.categories.investmentCredit.fieldId.value
+          : data.categories.investmentDebit.fieldId.value;
   }
 }
 
-/// Builds an investment object from [entry] when stock symbol metadata is available.
+/// Builds an investment object from [entry] when stock symbol metadata is available, finding or creating its
+/// security in [data].
 @visibleForTesting
-Investment? buildInvestmentFromImportEntry(ImportEntry entry) {
+Investment? buildInvestmentFromImportEntry(ImportEntry entry, Data data) {
   final String symbol = entry.stockSymbol.trim();
   if (symbol.isEmpty) {
     return null;
   }
 
   // Pass the CSV description as the security name for display
-  final Security security = Data().securities.getOrCreate(symbol, name: entry.name);
+  final Security security = data.securities.getOrCreate(symbol, name: entry.name);
   final InvestmentType investmentType = _resolveInvestmentTypeFromEntry(entry);
   if (investmentType == InvestmentType.none) {
     return null;
@@ -443,7 +451,7 @@ Investment? buildInvestmentFromImportEntry(ImportEntry entry) {
     investmentType: investmentType.index,
     tradeType: fromInvestmentType(investmentType).index,
     commission: entry.stockCommission,
-    data: Data(),
+    data: data,
   );
 }
 

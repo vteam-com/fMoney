@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/imports/import_file_dispatcher.dart';
 
@@ -89,7 +90,7 @@ void main() {
     await pumpApp(tester);
     final String qif = await writeFile(tester, 'bank.QIF', '!Type:Bank\nD06/01/2024\nT-5.00\nPCoffee\n^\n');
 
-    await runImport(tester, () => importFileByPath(launchContext, qif));
+    await runImport(tester, () => importFileByPath(launchContext, qif, Data()));
 
     expect(find.text(AppL10n.tr(AppTranslationKeys.pickAccountToImportTo)), findsOneWidget);
     expect(find.text('Checking'), findsOneWidget);
@@ -99,7 +100,7 @@ void main() {
     await pumpApp(tester);
     final String csv = await writeFile(tester, 'bank.csv', 'Date,Description,Amount\n2024-06-01,Coffee,-5.00\n');
 
-    await runImport(tester, () => importFileByPath(launchContext, csv));
+    await runImport(tester, () => importFileByPath(launchContext, csv, Data()));
 
     expect(find.text(AppL10n.tr(AppTranslationKeys.chooseColumns)), findsOneWidget);
   });
@@ -113,7 +114,7 @@ void main() {
           '06/01/2024,Brokerage,X123,YOU BOUGHT,ACME,ACME CORP,10,12.50,-125.00\n',
     );
 
-    await runImport(tester, () => importFileByPath(launchContext, csv));
+    await runImport(tester, () => importFileByPath(launchContext, csv, Data()));
 
     // The only account is a checking account, which cannot hold investments.
     expect(find.text(AppL10n.tr(AppTranslationKeys.chooseColumns)), findsNothing);
@@ -125,7 +126,7 @@ void main() {
     await pumpApp(tester);
     final String notes = await writeFile(tester, 'notes.txt', 'hello');
 
-    await runImport(tester, () => importFileByPath(launchContext, notes));
+    await runImport(tester, () => importFileByPath(launchContext, notes, Data()));
 
     expect(
       find.text(
@@ -139,7 +140,7 @@ void main() {
   testWidgets('a missing QFX or OFX file reports that it cannot be read', (WidgetTester tester) async {
     await pumpApp(tester);
 
-    await runImport(tester, () => importFileByPath(launchContext, '${tempDir.path}/missing.ofx'));
+    await runImport(tester, () => importFileByPath(launchContext, '${tempDir.path}/missing.ofx', Data()));
 
     expect(unreadableFileMessage(), findsOneWidget);
     await dismissSnackBars(tester);
@@ -148,7 +149,10 @@ void main() {
   testWidgets('a missing XLSX file reports an import error', (WidgetTester tester) async {
     await pumpApp(tester);
 
-    await runImport(tester, () => importFileByPath(launchContext, '${tempDir.path}/missing', fileExtension: 'XLSX'));
+    await runImport(
+      tester,
+      () => importFileByPath(launchContext, '${tempDir.path}/missing', Data(), fileExtension: 'XLSX'),
+    );
 
     expect(
       find.textContaining(
@@ -165,7 +169,7 @@ void main() {
 
     await runImport(
       tester,
-      () => handleDroppedFiles(launchContext, <String>['${tempDir.path}/missing.qfx', qif]),
+      () => handleDroppedFiles(launchContext, <String>['${tempDir.path}/missing.qfx', qif], Data()),
     );
 
     expect(unreadableFileMessage(), findsOneWidget);
@@ -178,7 +182,7 @@ void main() {
 
     await runImport(
       tester,
-      () => handleDroppedFiles(launchContext, <String>['${tempDir.path}/a.qif', '${tempDir.path}/missing.pdf']),
+      () => handleDroppedFiles(launchContext, <String>['${tempDir.path}/a.qif', '${tempDir.path}/missing.pdf'], Data()),
       until: find.text(AppL10n.tr(AppTranslationKeys.aiUnableToReadPdf)),
     );
 
@@ -192,7 +196,7 @@ void main() {
 
     await runImport(
       tester,
-      () => importFileByPath(launchContext, '${tempDir.path}/missing.pdf'),
+      () => importFileByPath(launchContext, '${tempDir.path}/missing.pdf', Data()),
       until: find.text(AppL10n.tr(AppTranslationKeys.aiUnableToReadPdf)),
     );
 

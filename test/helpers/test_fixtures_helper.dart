@@ -17,6 +17,7 @@ import 'package:money/shared/presentation/providers/data_file_controller_provide
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
@@ -102,10 +103,12 @@ Alias createTestAlias(String pattern, Payee payee, {AliasType type = AliasType.r
 
 /// Creates and registers the app-scoped controllers the list views need; undo with [disposeTestServices].
 AppServices createTestServices() {
+  final PreferenceController preferences = PreferenceController();
   final AppServices services = AppServices(
     listControllerMain: ListControllerMain(),
     listControllerSidePanel: ListControllerSidePanel(),
-    preferenceController: PreferenceController(),
+    navigationController: NavigationController(preferences: preferences),
+    preferenceController: preferences,
     themeController: ThemeController(),
   );
   AppScope.register(services);
@@ -119,6 +122,7 @@ void disposeTestServices(AppServices services) {
   services.listControllerMain.dispose();
   services.listControllerSidePanel.dispose();
   PreferenceController.instance = null;
+  NavigationController.instance = null;
   ThemeController.instance = null;
   DataFileController.instance = null;
 }

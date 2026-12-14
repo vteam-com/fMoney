@@ -174,8 +174,8 @@ const int _minReferenceLength = 5;
 const int _maxStretchesPerAccount = 3;
 
 /// Returns the tool that audits the books in one call and ranks what looks wrong, remembering the transactions
-/// involved in [found]: the app does the checks, so the model only explains them.
-AiTool aiBookkeepingErrorsTool([AiFoundTransactions? found]) => AiTool(
+/// involved in [found]: the app does the checks on [data], so the model only explains them.
+AiTool aiBookkeepingErrorsTool(Data data, [AiFoundTransactions? found]) => AiTool(
   name: 'find_bookkeeping_errors',
   description:
       'Audits all accounts and returns what looks wrong, likely errors first, then by money involved: entries '
@@ -204,7 +204,7 @@ AiTool aiBookkeepingErrorsTool([AiFoundTransactions? found]) => AiTool(
     ),
     _argLimit: aiIntParam('Most findings returned; $_defaultFindings by default, at most $_maxFindings.'),
   },
-  run: (Map<String, dynamic> args) async => _findBookkeepingErrors(args, found),
+  run: (Map<String, dynamic> args) async => _findBookkeepingErrors(args, data, found),
 );
 
 /// One problem found: its kind, how sure it is, the money involved and the transactions behind it.
@@ -245,12 +245,12 @@ class _Finding {
   };
 }
 
-/// Runs every check, ranks the findings and returns those [args] asks for, with the statement gaps; remembers
-/// every transaction found in [found].
-Map<String, Object> _findBookkeepingErrors(Map<String, dynamic> args, AiFoundTransactions? found) {
+/// Runs every check on [data], ranks the findings and returns those [args] asks for, with the statement gaps;
+/// remembers every transaction found in [found].
+Map<String, Object> _findBookkeepingErrors(Map<String, dynamic> args, Data data, AiFoundTransactions? found) {
   final String kind = args.stringArg(_argKind);
   final int limit = (args.intArg(_argLimit) ?? _defaultFindings).clamp(1, _maxFindings);
-  final List<Transaction> live = Data().transactions
+  final List<Transaction> live = data.transactions
       .iterableList()
       .where(
         (Transaction t) =>
@@ -260,13 +260,13 @@ Map<String, Object> _findBookkeepingErrors(Map<String, dynamic> args, AiFoundTra
   final double significant = typicalMonthlyAmount(live) * _significantShareOfMonth;
   final List<Transaction> large = live.where((Transaction t) => _impactOf(t) >= significant).toList();
 
-  final List<BookkeepingSuggestion> suggestions = findBookkeepingSuggestions();
+  final List<BookkeepingSuggestion> suggestions = findBookkeepingSuggestions(data);
   final List<_Finding> currencyTransfers = _crossCurrencyTransfers(large);
   final List<_Finding> own = <_Finding>[
     ..._balanceFixes(live),
     ..._duplicates(large),
     ..._sameDirectionPairs(large),
-    ..._balanceFindings(),
+    ..._balanceFindings(data),
     ...currencyTransfers,
     // The category rules are about how categories are set up: their transactions still count as uncategorized.
     ..._largeUncategorized(large, <int>{
@@ -292,7 +292,7 @@ Map<String, Object> _findBookkeepingErrors(Map<String, dynamic> args, AiFoundTra
     byKind[f.kind] = (byKind[f.kind] ?? 0) + 1;
   }
   final List<Map<String, Object>> gaps = kind.isEmpty || kind == _kindStatementGap
-      ? _statementGapRows(live)
+      ? _statementGapRows(live, data)
       : <Map<String, Object>>[];
   final List<Map<String, Object>> rows = all.take(limit).map((_Finding f) => f.toJson()).toList();
   // Long memos can make the rows too large for the model: the lowest-ranked findings give way.
@@ -357,10 +357,10 @@ List<_Finding> _sameDirectionPairs(List<Transaction> large) => <_Finding>[
 ];
 
 /// Returns a finding for each open account whose balance cannot be below zero but is, and for each closed
-/// account that still holds money.
-List<_Finding> _balanceFindings() {
+/// account that still holds money, among the accounts of [data].
+List<_Finding> _balanceFindings(Data data) {
   final List<_Finding> findings = <_Finding>[];
-  for (final Account account in Data().accounts.iterableList()) {
+  for (final Account account in data.accounts.iterableList()) {
     final double balance = account.balance;
     if (account.isFakeAccount() || balance.abs() < _minBalance) {
       continue;
@@ -475,11 +475,11 @@ _Finding _assistantFinding(BookkeepingSuggestion suggestion, Set<int> reported) 
 }
 
 /// Returns the statement gaps as one row per account, the most recent gaps first: since when it is not reconciled,
-/// and the newest stretches with no transactions downloaded.
-List<Map<String, Object>> _statementGapRows(List<Transaction> live) {
+/// and the newest stretches with no transactions downloaded, among the accounts of [data].
+List<Map<String, Object>> _statementGapRows(List<Transaction> live, Data data) {
   final Map<Account, List<StatementGap>> byAccount = <Account, List<StatementGap>>{};
   for (final StatementGap gap in findStatementGaps(
-    accounts: Data().accounts.iterableList(),
+    accounts: data.accounts.iterableList(),
     transactions: live,
     today: DateTime.now(),
   )) {

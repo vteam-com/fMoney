@@ -31,11 +31,11 @@ const String _accountName = 'Checking';
 Future<void> _startImport(
   WidgetTester tester,
   List<int>? bytes,
-  Future<void> Function(BuildContext context, String filePath) importFile,
+  Future<void> Function(BuildContext context, String filePath, Data data) importFile,
 ) async {
   final BuildContext context = tester.element(find.byType(Scaffold));
   final Map<String, List<int>> files = <String, List<int>>{_filePath: ?bytes};
-  unawaited(runWithMemoryFiles<Future<void>>(files, () => importFile(context, _filePath)));
+  unawaited(runWithMemoryFiles<Future<void>>(files, () => importFile(context, _filePath, Data())));
   await tester.pumpAndSettle();
 }
 
@@ -282,7 +282,7 @@ void main() {
       await _startImport(
         tester,
         utf8.encode(qfx),
-        (BuildContext context, String path) async => started = await importQFX(context, path),
+        (BuildContext context, String path, Data data) async => started = await importQFX(context, path, data),
       );
 
       expect(started, isTrue);
@@ -301,7 +301,7 @@ void main() {
       await _startImport(
         tester,
         null,
-        (BuildContext context, String path) async => started = await importQFX(context, path),
+        (BuildContext context, String path, Data data) async => started = await importQFX(context, path, data),
       );
 
       expect(started, isFalse);

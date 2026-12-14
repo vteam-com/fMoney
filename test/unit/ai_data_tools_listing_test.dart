@@ -20,7 +20,7 @@ void main() {
   late Category groceries;
   late Category restaurants;
   late Category salary;
-  final List<AiTool> tools = aiDataTools();
+  final List<AiTool> tools = aiDataTools(Data());
 
   /// Returns the `rows` of a tool [result].
   List<Map<String, dynamic>> rowsOf(Map<String, dynamic> result) =>

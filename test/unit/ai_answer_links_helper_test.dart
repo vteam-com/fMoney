@@ -9,6 +9,7 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/views/home/ai/ai_answer_links_helper.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,6 +30,7 @@ void main() {
     resetTestData();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     preferences = PreferenceController();
+    NavigationController(preferences: preferences);
     await preferences.init();
     amazon = createTestAccount('cc:VISA:CHASE:Amazon');
     visa = createTestAccount('VISA');
@@ -37,6 +39,7 @@ void main() {
   tearDown(() {
     Data().clearExistingData();
     PreferenceController.instance = null;
+    NavigationController.instance = null;
     DataFileController.instance = null;
   });
 
@@ -75,7 +78,7 @@ void main() {
       expect(openAiAnswerLink('cc:VISA:CHASE:Amazon', 'fmoney-account:${amazon.uniqueId}'), isTrue);
       await pumpEventQueue();
 
-      expect(preferences.currentView, ViewId.viewAccounts);
+      expect(NavigationController.to.currentView, ViewId.viewAccounts);
       expect(
         preferences.getInt(ViewId.viewAccounts.getViewPreferenceId(settingKeySelectedListItemId)),
         amazon.uniqueId,
@@ -91,7 +94,7 @@ void main() {
       expect(openAiAnswerLink(text, 'fmoney-dates:2026-12-11/2022-11-16'), isTrue);
       await pumpEventQueue();
 
-      expect(preferences.currentView, ViewId.viewTransactions);
+      expect(NavigationController.to.currentView, ViewId.viewTransactions);
       expect(
         preferences.getString(ViewId.viewTransactions.getViewPreferenceId(settingKeyFilterCaption)),
         AppL10n.tr(AppTranslationKeys.aiListCaption, params: <String, String>{'label': text}),

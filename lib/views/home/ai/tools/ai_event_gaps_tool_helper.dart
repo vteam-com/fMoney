@@ -13,8 +13,9 @@ const String _argSearch = 'search';
 const String _groupSeparator = ':';
 
 /// Returns the tool that finds gaps and overlaps between the events of each group (the first part of their
-/// name, like "Home" in "Home:Spain:Madrid"), so the model can propose begin or end dates that make them meet.
-AiTool aiEventGapsTool() => AiTool(
+/// name, like "Home" in "Home:Spain:Madrid") of [data], so the model can propose begin or end dates that make them
+/// meet.
+AiTool aiEventGapsTool(Data data) => AiTool(
   name: 'find_event_gaps',
   description:
       'Finds gaps (days no event covers) and overlaps (days two events cover) between events of the same group: '
@@ -25,13 +26,13 @@ AiTool aiEventGapsTool() => AiTool(
   parameters: <String, Map<String, Object>>{
     _argSearch: aiStringParam('Only events whose name contains this, e.g. "Home". Omit to check every group.'),
   },
-  run: (Map<String, dynamic> args) async => _findEventGaps(args.stringArg(_argSearch).toLowerCase()),
+  run: (Map<String, dynamic> args) async => _findEventGaps(args.stringArg(_argSearch).toLowerCase(), data),
 );
 
-/// Returns the gaps and overlaps between the events whose name contains [search], within each group.
-Map<String, Object> _findEventGaps(String search) {
+/// Returns the gaps and overlaps between the events of [data] whose name contains [search], within each group.
+Map<String, Object> _findEventGaps(String search, Data data) {
   final Map<String, List<Event>> groups = <String, List<Event>>{};
-  for (final Event event in Data().events.iterableList()) {
+  for (final Event event in data.events.iterableList()) {
     if (event.fieldDateBegin.value != null && event.fieldName.value.toLowerCase().contains(search)) {
       groups.putIfAbsent(event.fieldName.value.split(_groupSeparator).first, () => <Event>[]).add(event);
     }

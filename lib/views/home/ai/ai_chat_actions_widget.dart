@@ -3,7 +3,7 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
-import 'package:money/widgets/state/preferences_controller.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 
 /// The buttons under an AI answer that open the views it offered; nothing opens until the user clicks.
 class AiChatActions extends StatelessWidget {
@@ -26,7 +26,7 @@ class AiChatActions extends StatelessWidget {
             MyButton(
               icon: action.viewId.getIconData(),
               text: action.label,
-              onPressed: () => PreferenceController.to.jumpToView(
+              onPressed: () => NavigationController.to.jumpToView(
                 viewId: action.viewId,
                 selectedId: action.selectedId,
                 textFilter: action.textFilter,

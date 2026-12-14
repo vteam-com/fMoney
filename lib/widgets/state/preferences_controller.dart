@@ -1,7 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:money/data/models/data_access_model.dart';
-import 'package:money/data/models/field_filters_model.dart';
-import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/l10n/app_localizations.dart';
@@ -31,11 +28,9 @@ const String _settingKeyAllowClaudeDesktop = 'keyAllowClaudeDesktop';
 /// - Font scaling
 /// Uses SharedPreferences for persistence.
 class PreferenceController extends ChangeNotifier {
+  /// Creates the app's preferences and makes them the live ones, see [to].
   PreferenceController() {
     PreferenceController.instance = this;
-    DataAccess.getMRU = () => mru;
-    DataAccess.addToMRU = addToMRU;
-    DataAccess.jumpToView = jumpToView;
   }
   bool isReady = false;
   bool useYahooStock = true;
@@ -49,10 +44,6 @@ class PreferenceController extends ChangeNotifier {
 
   /// What one slice of the cash flow Distribution view stands for.
   DistributionGroupBy distributionGroupBy = DistributionGroupBy.type;
-
-  ///---------------------------------
-  /// Observable enum
-  ViewId currentView = ViewId.viewCashFlow;
 
   List<String> mru = <String>[];
   int netWorthEventThreshold = _defaultNetWorthEventThreshold;
@@ -130,19 +121,6 @@ class PreferenceController extends ChangeNotifier {
   static PreferenceController? instance;
 
   SharedPreferences? _preferences;
-
-  /// Starts preference loading and initial route selection.
-  Future<void> start() async {
-    await init();
-    if (mru.isNotEmpty) {
-      DataAccess.loadLastFileSaved();
-    } else {
-      // queue changing screen after app loaded
-      Future<Null>.delayed(const Duration(milliseconds: DurationInMs.quick), () {
-        AppRouter.pushReplacementNamed<dynamic, dynamic>(Constants.routeWelcomePage);
-      });
-    }
-  }
 
   /// Adds an item to the MRU (most recently used) list.
   void addToMRU(String filePathAndName) {
@@ -261,39 +239,6 @@ class PreferenceController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Navigates to [viewId] with [selectedId] selected, replacing its text and column filters with
-  /// [textFilter] and [columnFilters] (none when null), so a stale filter can't hide the item jumped to.
-  /// A non-empty [caption] says what these filters show; the view displays it as its subtitle until they change.
-  Future<void> jumpToView({
-    required ViewId viewId,
-    required int selectedId,
-    String textFilter = '',
-    FieldFilters? columnFilters,
-    String caption = '',
-  }) async {
-    // First set all filters on the destination view
-    await setString(
-      viewId.getViewPreferenceId(settingKeyFilterText),
-      textFilter,
-    );
-    await setString(
-      viewId.getViewPreferenceId(settingKeyFiltersColumns),
-      columnFilters?.toJsonString() ?? '',
-    );
-    await setString(viewId.getViewPreferenceId(settingKeyFilterCaption), caption);
-
-    // Set the last selected item, in order to have it selected when the view changes
-    if (selectedId != -1) {
-      await setInt(
-        viewId.getViewPreferenceId(settingKeySelectedListItemId),
-        selectedId,
-      );
-    }
-
-    // Change to the requested view
-    setView(viewId);
-  }
-
   /// Loads default preference values when none are set.
   Future<void> loadDefaults() async {
     mru = _preferences!.getStringList(settingKeyMRU) ?? <String>[];
@@ -377,13 +322,6 @@ class PreferenceController extends ChangeNotifier {
     } else {
       await _preferences?.setStringList(key, value);
     }
-  }
-
-  // Methods to update the current view
-  /// Updates the current view to the specified ViewId.
-  void setView(ViewId view) {
-    currentView = view;
-    notifyListeners();
   }
 
   /// Sets the cashflow visualization mode.

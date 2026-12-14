@@ -5,6 +5,7 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
+import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
 import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
@@ -27,18 +28,27 @@ const double _linkIconThreshold = 0.5;
 /// just this pair. Linking plays a short animation (the sides join into one, then the row folds away) before the
 /// link is made as a pending edit.
 class TransferPairTile extends StatelessWidget {
-  /// Creates the tile of [pair]; [applyAll] plays its animation when every pair of the card is linked at once.
-  const TransferPairTile({super.key, required this.pair, required this.applyAll, this.isCompact = false});
+  /// Creates the tile of [pair], linked in [data]; [applyAll] plays its animation when every pair of the card is
+  /// linked at once.
+  const TransferPairTile({
+    super.key,
+    required this.pair,
+    required this.data,
+    required this.applyAll,
+    this.isCompact = false,
+  });
 
   /// Plays the link animation when every pair of the card is linked at once.
   final SuggestionApplyAllController applyAll;
+
+  /// The data the pair is linked in.
+  final DataAbstract data;
 
   /// Whether the card is narrow, where the link button shows only its icon.
   final bool isCompact;
 
   /// The pair shown; its source is the sender, its related transaction the receiver.
   final Transfer pair;
-
   @override
   Widget build(BuildContext context) {
     final Color arrowColor = getColorTheme(context).primary;
@@ -50,7 +60,7 @@ class TransferPairTile extends StatelessWidget {
       applyAll: applyAll,
       isCompact: isCompact,
       fix: () async =>
-          () => linkTransferPairs(<Transfer>[pair]) > 0,
+          () => linkTransferPairs(<Transfer>[pair], data) > 0,
       builder: (BuildContext _, Animation<double> progress) => LayoutBuilder(
         builder: (BuildContext _, BoxConstraints constraints) =>
             _buildSides(sender, receiver, constraints.maxWidth >= _sideBySideWidth, arrowColor, progress.value),

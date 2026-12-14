@@ -2,6 +2,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:money/helpers/list_controller.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
@@ -11,6 +12,7 @@ class AppServices {
   AppServices({
     required this.listControllerMain,
     required this.listControllerSidePanel,
+    required this.navigationController,
     required this.preferenceController,
     required this.themeController,
   });
@@ -20,6 +22,9 @@ class AppServices {
 
   /// Controller for scrolling state in the side panel area.
   final ListControllerSidePanel listControllerSidePanel;
+
+  /// Which view the app shows, and jumps between views.
+  final NavigationController navigationController;
 
   /// Controller for persisted user preferences.
   final PreferenceController preferenceController;

@@ -83,6 +83,7 @@ void main() {
     await _pumpForm(
       tester,
       buildImportCategoryField(
+        data: Data(),
         category: null,
         onChanged: (Category category) {
           picked = category;
@@ -113,7 +114,7 @@ void main() {
       transactionAmount: 0,
       description: '',
     );
-    await _pumpForm(tester, ImportInvestmentPanel(inputFields: fields));
+    await _pumpForm(tester, ImportInvestmentPanel(inputFields: fields, data: Data()));
 
     expect(find.byType(KeyboardListener), findsNothing);
 

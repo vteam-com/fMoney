@@ -15,6 +15,7 @@ import 'package:money/shared/presentation/dialogs/mutate_money_object_dialog.dar
 import 'package:money/widgets/components/popup_menu_icon_button.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -57,7 +58,7 @@ class MenuEntry {
         // Prepare the Account view to show only the selected account
         final Account? accountInstance = Data().accounts.get(accountId);
         if (accountInstance != null) {
-          PreferenceController.to.jumpToView(
+          NavigationController.to.jumpToView(
             viewId: ViewId.viewAccounts,
             selectedId: accountId,
             textFilter: '',
@@ -81,7 +82,7 @@ class MenuEntry {
       title: AppL10n.tr(AppTranslationKeys.navCategories),
       onPressed: () {
         // Prepare the Transaction view Filter to show only the selected account
-        PreferenceController.to.jumpToView(
+        NavigationController.to.jumpToView(
           viewId: ViewId.viewCategories,
           selectedId: category.uniqueId,
         );
@@ -117,7 +118,7 @@ class MenuEntry {
       icon: ViewId.viewInvestments.getIconData(),
       title: AppL10n.tr(AppTranslationKeys.navInvestments),
       onPressed: () {
-        PreferenceController.to.jumpToView(
+        NavigationController.to.jumpToView(
           viewId: ViewId.viewInvestments,
           selectedId: -1,
           textFilter: '',
@@ -133,7 +134,7 @@ class MenuEntry {
       icon: ViewId.viewPayees.getIconData(),
       title: AppL10n.tr(AppTranslationKeys.navPayees),
       onPressed: () {
-        PreferenceController.to.jumpToView(
+        NavigationController.to.jumpToView(
           viewId: ViewId.viewPayees,
           selectedId: payeeId,
           textFilter: '',
@@ -157,7 +158,7 @@ class MenuEntry {
       icon: ViewId.viewStocks.getIconData(),
       title: AppL10n.tr(AppTranslationKeys.navStocks),
       onPressed: () {
-        PreferenceController.to.jumpToView(
+        NavigationController.to.jumpToView(
           viewId: ViewId.viewStocks,
           selectedId: -1,
           columnFilters: FieldFilters(filters),
@@ -177,7 +178,7 @@ class MenuEntry {
       title: AppL10n.tr(AppTranslationKeys.navTransactions),
       onPressed: () {
         // Prepare the Transaction view Filter to show only the selected account
-        PreferenceController.to.jumpToView(
+        NavigationController.to.jumpToView(
           viewId: ViewId.viewTransactions,
           selectedId: transactionId,
           columnFilters: filters,

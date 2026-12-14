@@ -3,13 +3,14 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/widgets/columns/value_parser.dart';
 import 'package:money/widgets/columns/value_quality.dart';
 
-/// Flags each of [values] whose transaction is already in [accountId].
+/// Flags each of [values] whose transaction is already in [accountId] of [data].
 ///
 /// Deleted transactions are ignored, each existing transaction can mark only one
 /// imported row, and bank FITIDs take precedence over date/amount matching.
 void markExistingImportValues({
   required int accountId,
   required List<ValuesQuality> values,
+  required Data data,
 }) {
   ValuesParser.evaluateExistence(
     accountId: accountId,
@@ -21,7 +22,7 @@ void markExistingImportValues({
           required double amount,
           required String fitid,
           required Set<Object> alreadyMatched,
-        }) => Data().transactions.findExistingTransaction(
+        }) => data.transactions.findExistingTransaction(
           accountId: accountId,
           dateRange: DateRange(min: dateTime.startOfDay, max: dateTime.endOfDay),
           amount: amount,

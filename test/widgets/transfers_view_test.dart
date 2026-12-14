@@ -15,6 +15,7 @@ import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/transfers/transfers_view.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
@@ -109,6 +110,7 @@ void main() {
     services = AppServices(
       listControllerMain: listControllerMain,
       listControllerSidePanel: listControllerSidePanel,
+      navigationController: NavigationController(preferences: preferenceController),
       preferenceController: preferenceController,
       themeController: themeController,
     );
@@ -120,6 +122,7 @@ void main() {
     listControllerMain.dispose();
     listControllerSidePanel.dispose();
     PreferenceController.instance = null;
+    NavigationController.instance = null;
     ThemeController.instance = null;
     DataFileController.instance = null;
   });

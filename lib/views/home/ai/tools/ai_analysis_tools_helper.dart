@@ -56,8 +56,8 @@ const int _maxBudgetCategories = 30;
 
 /// Returns the read-only tools that run the app's own analyses: transfer matching, similar payees,
 /// budget, rental profit and loss, related transactions and bookkeeping errors (remembered in [found]), reconciled
-/// balances, statement gaps and event gaps.
-List<AiTool> aiAnalysisTools([AiFoundTransactions? found]) => <AiTool>[
+/// balances, statement gaps and event gaps, over [data].
+List<AiTool> aiAnalysisTools(Data data, [AiFoundTransactions? found]) => <AiTool>[
   AiTool(
     name: 'find_transfer_matches',
     description:
@@ -65,7 +65,7 @@ List<AiTool> aiAnalysisTools([AiFoundTransactions? found]) => <AiTool>[
         'transaction (opposite amount, close date), best match first, using the app\'s transfer matcher.',
     parameters: <String, Map<String, Object>>{_argTransactionId: aiIntParam('Transaction id.')},
     required: <String>[_argTransactionId],
-    run: (Map<String, dynamic> args) async => _findTransferMatches(args),
+    run: (Map<String, dynamic> args) async => _findTransferMatches(args, data),
   ),
   AiTool(
     name: 'find_similar_payees',
@@ -74,7 +74,7 @@ List<AiTool> aiAnalysisTools([AiFoundTransactions? found]) => <AiTool>[
         'candidates for merge_payees or create_alias.',
     parameters: <String, Map<String, Object>>{_argPayeeId: aiIntParam('Payee id (from list_payees).')},
     required: <String>[_argPayeeId],
-    run: (Map<String, dynamic> args) async => _findSimilarPayees(args),
+    run: (Map<String, dynamic> args) async => _findSimilarPayees(args, data),
   ),
   AiTool(
     name: 'budget_recommendation',
@@ -85,7 +85,7 @@ List<AiTool> aiAnalysisTools([AiFoundTransactions? found]) => <AiTool>[
       _argYearFrom: aiIntParam('First year of history used; $_defaultBudgetYears years back by default.'),
       _argYearTo: aiIntParam('Last year of history used; this year by default.'),
     },
-    run: (Map<String, dynamic> args) async => _budgetRecommendation(args),
+    run: (Map<String, dynamic> args) async => _budgetRecommendation(args, data),
   ),
   AiTool(
     name: 'rental_pnl',
@@ -94,9 +94,9 @@ List<AiTool> aiAnalysisTools([AiFoundTransactions? found]) => <AiTool>[
       _argBuilding: aiStringParam('Part of the building name; omit for all buildings.'),
       _argYear: aiIntParam('Only this year; omit for every year.'),
     },
-    run: (Map<String, dynamic> args) async => _rentalPnl(args),
+    run: (Map<String, dynamic> args) async => _rentalPnl(args, data),
   ),
-  aiRelatedTransactionsTool(found),
+  aiRelatedTransactionsTool(data, found),
   AiTool(
     name: 'reconciled_balance',
     description:
@@ -104,7 +104,7 @@ List<AiTool> aiAnalysisTools([AiFoundTransactions? found]) => <AiTool>[
         'transactions) and the difference still to reconcile.',
     parameters: <String, Map<String, Object>>{_argAccountId: aiIntParam('Account id (from list_accounts).')},
     required: <String>[_argAccountId],
-    run: (Map<String, dynamic> args) async => _reconciledBalance(args),
+    run: (Map<String, dynamic> args) async => _reconciledBalance(args, data),
   ),
   AiTool(
     name: 'find_statement_gaps',
@@ -115,11 +115,11 @@ List<AiTool> aiAnalysisTools([AiFoundTransactions? found]) => <AiTool>[
     parameters: <String, Map<String, Object>>{
       _argAccountIds: aiIntListParam('Only these account ids (from list_accounts). Omit to check every account.'),
     },
-    run: (Map<String, dynamic> args) async => _findStatementGaps(args),
+    run: (Map<String, dynamic> args) async => _findStatementGaps(args, data),
   ),
-  aiEventGapsTool(),
-  aiBookkeepingErrorsTool(found),
-  aiAssetReviewTool(found),
+  aiEventGapsTool(data),
+  aiBookkeepingErrorsTool(data, found),
+  aiAssetReviewTool(data, found),
 ];
 
 /// Returns [budgets] as rows, largest monthly amount first, capped at [_maxBudgetCategories].
@@ -142,11 +142,11 @@ List<Map<String, Object>> _budgetRows(Map<String, BudgetCumulator> budgets) {
 }
 
 /// Returns the budget recommendation for the years [args] asks for.
-Map<String, Object> _budgetRecommendation(Map<String, dynamic> args) {
+Map<String, Object> _budgetRecommendation(Map<String, dynamic> args, Data data) {
   final int thisYear = DateTime.now().year;
   final int yearTo = args.intArg(_argYearTo) ?? thisYear;
   final int yearFrom = args.intArg(_argYearFrom) ?? yearTo - _defaultBudgetYears + 1;
-  final List<Transaction> transactions = Data().transactions.getListFlattenSplitsInYearRange(
+  final List<Transaction> transactions = data.transactions.getListFlattenSplitsInYearRange(
     minYear: yearFrom,
     maxYear: yearTo,
     where: (Transaction t) => t.isCandidateForBudget,
@@ -168,8 +168,8 @@ Map<String, Object> _budgetRecommendation(Map<String, dynamic> args) {
 }
 
 /// Returns the likely transfer counterparts of the transaction [args] names.
-Map<String, Object> _findTransferMatches(Map<String, dynamic> args) {
-  final Transaction t = aiTransactionFromArgs(args, _argTransactionId);
+Map<String, Object> _findTransferMatches(Map<String, dynamic> args, Data data) {
+  final Transaction t = aiTransactionFromArgs(args, _argTransactionId, data);
   if (!isTransferMatchEligible(t, includeClosedAccounts: true)) {
     return <String, Object>{
       'note': 'Transaction ${t.uniqueId} is already a transfer or is split; it cannot be matched.',
@@ -177,30 +177,30 @@ Map<String, Object> _findTransferMatches(Map<String, dynamic> args) {
   }
   return <String, Object>{
     'transaction': aiTransactionRow(t),
-    'candidates': Data().findPotentialTransferMatches(transaction: t).map(aiTransactionRow).toList(),
+    'candidates': data.findPotentialTransferMatches(transaction: t).map(aiTransactionRow).toList(),
   };
 }
 
 /// Returns the payees similar to the payee [args] names.
-Map<String, Object> _findSimilarPayees(Map<String, dynamic> args) {
-  final Payee payee = aiPayeeFromArgs(args, _argPayeeId);
+Map<String, Object> _findSimilarPayees(Map<String, dynamic> args, Data data) {
+  final Payee payee = aiPayeeFromArgs(args, _argPayeeId, data);
   return <String, Object>{
     'payee': payee.fieldName.value,
     'similar': findSimilarPayees(
       payee,
-      Data().payees.iterableList(),
-      Data().aliases.iterableList(),
+      data.payees.iterableList(),
+      data.aliases.iterableList(),
     ).map(aiPayeeRow).toList(),
   };
 }
 
 /// Returns the balances of the account [args] names.
-Map<String, Object> _reconciledBalance(Map<String, dynamic> args) {
-  final Account account = aiItemById(args.intArg(_argAccountId), Data().accounts, 'list_accounts');
+Map<String, Object> _reconciledBalance(Map<String, dynamic> args, Data data) {
+  final Account account = aiItemById(args.intArg(_argAccountId), data.accounts, 'list_accounts');
   if (!ReconcileService.supportsAccount(account)) {
     return <String, Object>{'note': 'Investment and loan accounts are not reconciled.'};
   }
-  final double reconciled = ReconcileService.reconciledBalanceOf(account, Data());
+  final double reconciled = ReconcileService.reconciledBalanceOf(account, data);
   return <String, Object>{
     'account': account.fieldName.value,
     'balance': aiRoundToCents(account.balance),
@@ -210,11 +210,11 @@ Map<String, Object> _reconciledBalance(Map<String, dynamic> args) {
 }
 
 /// Returns the statement gaps of the accounts [args] names, or of every account.
-Map<String, Object> _findStatementGaps(Map<String, dynamic> args) {
+Map<String, Object> _findStatementGaps(Map<String, dynamic> args, Data data) {
   final Set<int> ids = args.intListArg(_argAccountIds).toSet();
   final List<StatementGap> gaps = findStatementGaps(
-    accounts: Data().accounts.iterableList().where((Account a) => ids.isEmpty || ids.contains(a.uniqueId)),
-    transactions: Data().transactions.iterableList(),
+    accounts: data.accounts.iterableList().where((Account a) => ids.isEmpty || ids.contains(a.uniqueId)),
+    transactions: data.transactions.iterableList(),
     today: DateTime.now(),
   );
   return <String, Object>{
@@ -235,10 +235,10 @@ Map<String, Object> _findStatementGaps(Map<String, dynamic> args) {
 }
 
 /// Returns the yearly profit and loss of the buildings and year [args] asks for.
-Map<String, Object> _rentalPnl(Map<String, dynamic> args) {
+Map<String, Object> _rentalPnl(Map<String, dynamic> args, Data data) {
   final String search = args.stringArg(_argBuilding).toLowerCase();
   final int? year = args.intArg(_argYear);
-  final List<Map<String, Object>> buildings = Data().rentBuildings
+  final List<Map<String, Object>> buildings = data.rentBuildings
       .iterableList()
       .where((RentBuilding b) => b.fieldName.value.toLowerCase().contains(search))
       .map(

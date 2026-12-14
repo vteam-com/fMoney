@@ -51,11 +51,11 @@ void main() {
       tester,
       services,
       width == null
-          ? BookkeepingSuggestionsPanel(group: group)
+          ? BookkeepingSuggestionsPanel(group: group, data: Data())
           : Center(
               child: SizedBox(
                 width: width,
-                child: BookkeepingSuggestionsPanel(group: group),
+                child: BookkeepingSuggestionsPanel(group: group, data: Data()),
               ),
             ),
     );
@@ -122,7 +122,7 @@ void main() {
 
     await tester.tap(find.byType(ListTile).last);
     await tester.pumpAndSettle();
-    expect(services.preferenceController.currentView, ViewId.viewCategories);
+    expect(services.navigationController.currentView, ViewId.viewCategories);
   });
 
   testWidgets('transfers missing their other half all become regular transactions, after confirmation', (
@@ -156,7 +156,7 @@ void main() {
 
     await tester.tap(find.byType(ListTile).last);
     await tester.pumpAndSettle();
-    expect(services.preferenceController.currentView, ViewId.viewTransactions);
+    expect(services.navigationController.currentView, ViewId.viewTransactions);
   });
 
   testWidgets('a card whose findings change while it folds away comes back in full with the new findings', (

@@ -18,7 +18,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late Account bank;
-  final List<AiTool> tools = aiAnalysisTools();
+  final List<AiTool> tools = aiAnalysisTools(Data());
 
   setUp(() {
     resetTestData();

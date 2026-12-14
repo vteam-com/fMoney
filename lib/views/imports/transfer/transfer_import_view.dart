@@ -13,8 +13,8 @@ import 'package:money/widgets/pure/snack_bar_service.dart';
 const double _transferAmountSign = -1.0;
 const int _snackDurationSeconds = 5;
 
-/// Shows dialog for importing transfer transactions.
-void showImportTransfer({ImportFieldsForTransfer? inputData}) {
+/// Shows dialog for importing transfer transactions into [data].
+void showImportTransfer({required Data data, ImportFieldsForTransfer? inputData}) {
   inputData ??= ImportFieldsForTransfer(
     accountFrom: getMostRecentlySelectedAccount(),
     accountTo: getMostRecentlySelectedAccount(),
@@ -27,15 +27,16 @@ void showImportTransfer({ImportFieldsForTransfer? inputData}) {
   final BuildContext context = AppRouter.context!;
   showImportFormDialog(
     context: context,
-    panel: ImportFieldsForTransferPanel(inputFields: inputData),
-    actionButtons: _buildTransferActionButtons(inputData, context),
+    panel: ImportFieldsForTransferPanel(inputFields: inputData, data: data),
+    actionButtons: _buildTransferActionButtons(inputData, context, data),
   );
 }
 
-/// Builds action buttons for transfer import dialog.
+/// Builds action buttons for transfer import dialog, recording the transfer into [data].
 List<Widget> _buildTransferActionButtons(
   ImportFieldsForTransfer inputData,
   BuildContext context,
+  Data data,
 ) {
   final List<Widget> actionButtons = <Widget>[
     // Button - Import
@@ -68,19 +69,19 @@ List<Widget> _buildTransferActionButtons(
             inputData.amount.abs() * _transferAmountSign,
           ); // From account must be negative
 
-          Data().transactions.appendNewMoneyObject(
+          data.transactions.appendNewMoneyObject(
             newTransactionFromAccount,
             fireNotification: false,
           );
 
           // add the receiving account transaction and link them
-          Data().makeTransferLinkage(
+          data.makeTransferLinkage(
             transactionSource: newTransactionFromAccount,
             destinationAccount: inputData.accountTo,
           );
 
           // update the app
-          Data().updateAll();
+          data.updateAll();
           Navigator.of(context).pop(false);
         }
       },

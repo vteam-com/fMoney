@@ -19,7 +19,7 @@ void main() {
 
   const String toolName = 'find_related_transactions';
   final AiFoundTransactions found = AiFoundTransactions();
-  final List<AiTool> tools = <AiTool>[aiRelatedTransactionsTool(found)];
+  final List<AiTool> tools = <AiTool>[aiRelatedTransactionsTool(Data(), found)];
   late Category income;
   late Category fees;
   late Account mixed;
@@ -151,9 +151,9 @@ void main() {
     );
     Data().rentBuildings.onAllDataLoaded();
 
-    expect(aiCategoryIdsNamed('my rental sherbrooke duplex'), <int>[income.uniqueId, fees.uniqueId]);
-    expect(aiCategoryIdsNamed('fees'), <int>[fees.uniqueId]);
-    expect(aiCategoryIdsNamed('duplex'), isEmpty);
+    expect(aiCategoryIdsNamed('my rental sherbrooke duplex', Data()), <int>[income.uniqueId, fees.uniqueId]);
+    expect(aiCategoryIdsNamed('fees', Data()), <int>[fees.uniqueId]);
+    expect(aiCategoryIdsNamed('duplex', Data()), isEmpty);
   });
 
   test('asks for a description of the group, and says when nothing is categorized for it', () async {

@@ -29,4 +29,8 @@ abstract class EntityDataOperations<
         CategoryOperations<C>,
         SecurityOperations<S>,
         InvestmentOperations<I>,
-        TransactionOperations<T> {}
+        TransactionOperations<T> {
+  /// Turns [transactionSource] into a transfer to [destinationAccount], creating the other side, and returns that
+  /// other side.
+  T makeTransferLinkage({required T transactionSource, required A destinationAccount});
+}

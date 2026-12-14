@@ -6,6 +6,7 @@ import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/views/imports/shared/data_import_view.dart';
 import 'package:money/views/imports/shared/import_file_reader_helper.dart';
 import 'package:money/views/imports/shared/import_row_helper.dart';
@@ -18,10 +19,11 @@ const String _qifHeaderAccount = 'Account';
 /// Field letter holding the account name inside an `!Account` block.
 const String _qifAccountFieldName = 'N';
 
+/// Imports the QIF file at [filePath] into [data].
 ///
 /// schema https://www.w3.org/2000/10/swap/pim/qif-doc/QIF-doc.htm
 ///
-Future<void> importQIF(BuildContext context, String filePath) async {
+Future<void> importQIF(BuildContext context, String filePath, Data data) async {
   final String? text = await readImportFileAsText(filePath);
   if (text == null || !context.mounted) {
     return;
@@ -29,7 +31,7 @@ Future<void> importQIF(BuildContext context, String filePath) async {
   final ImportData importData = loadQIF(LineSplitter.split(text).toList());
   importData.fileType = SharedStrings.fileTypeQif;
   showImportSkippedRowsWarning(importData);
-  showAndConfirmTransactionToImport(context, importData);
+  showAndConfirmTransactionToImport(context, importData, data);
 }
 
 /// Loads QIF data from lines and returns ImportData with parsed entries.

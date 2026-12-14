@@ -56,7 +56,7 @@ void main() {
   setUp(() {
     resetTestData();
     DataObject.getCurrencyRatio = (String symbol) => symbol == 'EUR' ? 1.18 : 1.0;
-    tools = aiAnalysisTools(found);
+    tools = aiAnalysisTools(Data(), found);
     fidelity = openAccount('Fidelity:JPNancy', AccountType.savings);
     activo = openAccount('ActivoBank', AccountType.checking)..fieldCurrency.value = 'EUR';
     sixplex = openAccount('Sixplex', AccountType.asset)..isOpen = false;

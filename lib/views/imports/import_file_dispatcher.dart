@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/views/imports/formats/csv_import_view.dart';
 import 'package:money/views/imports/formats/investment_csv_import_view.dart';
 import 'package:money/views/imports/formats/qfx_import_view.dart';
@@ -57,7 +58,7 @@ Future<bool> isInvestmentCSVFile(String filePath) async {
   }
 }
 
-/// Imports the file at [filePath] using the importer matching its extension.
+/// Imports the file at [filePath] into [data] using the importer matching its extension.
 ///
 /// The extension is read from [filePath] unless [fileExtension] is provided
 /// (lower-case, without leading dot), which lets callers such as the file
@@ -66,32 +67,34 @@ Future<bool> isInvestmentCSVFile(String filePath) async {
 /// import). Any other file is reported to the user as one fMoney can't import.
 Future<void> importFileByPath(
   BuildContext context,
-  String filePath, {
+  String filePath,
+  Data data, {
   String? fileExtension,
 }) async {
   final String extension = (fileExtension ?? path.extension(filePath)).trim().toLowerCase().replaceFirst('.', '');
   switch (extension) {
     case SharedStrings.fileExtensionQif:
-      await importQIF(context, filePath);
+      await importQIF(context, filePath, data);
     case SharedStrings.fileExtensionQfx:
     case SharedStrings.fileExtensionOfx:
-      await importQFX(context, filePath);
+      await importQFX(context, filePath, data);
     case SharedStrings.fileExtensionXlsx:
-      await importXLSX(context, filePath);
+      await importXLSX(context, filePath, data);
     case SharedStrings.fileExtensionCsv:
       final bool isInvCSV = await isInvestmentCSVFile(filePath);
       if (!context.mounted) {
         return;
       }
       if (isInvCSV) {
-        await importInvestmentCSV(context, filePath);
+        await importInvestmentCSV(context, filePath, data);
       } else {
-        await importCSV(context, filePath);
+        await importCSV(context, filePath, data);
       }
     case SharedStrings.fileExtensionPdf:
       await showImportTransactionsFromPdfUsingAi(
         context: context,
         pdfFilePath: filePath,
+        data: data,
       );
     default:
       SnackBarService.displayError(
@@ -103,7 +106,7 @@ Future<void> importFileByPath(
   }
 }
 
-/// Handles dropped files by detecting their type and routing to appropriate importers.
+/// Handles dropped files by detecting their type and routing to appropriate importers, importing into [data].
 ///
 /// This function processes a list of dropped file paths and routes each file to the
 /// appropriate import handler based on file type detection:
@@ -117,13 +120,14 @@ Future<void> importFileByPath(
 /// Example:
 /// ```dart
 /// DropZone(
-///   onFilesDropped: (filePaths) => handleDroppedFiles(context, filePaths),
+///   onFilesDropped: (filePaths) => handleDroppedFiles(context, filePaths, data),
 ///   child: child,
 /// )
 /// ```
 Future<void> handleDroppedFiles(
   BuildContext context,
   List<String> filePaths,
+  Data data,
 ) async {
   final String? pdfPath = pickFirstPdfPath(filePaths);
   if (pdfPath != null) {
@@ -131,6 +135,7 @@ Future<void> handleDroppedFiles(
       showImportTransactionsFromPdfUsingAi(
         context: context,
         pdfFilePath: pdfPath,
+        data: data,
       ),
     );
     return;
@@ -142,7 +147,7 @@ Future<void> handleDroppedFiles(
         if (!context.mounted) {
           return;
         }
-        await importFileByPath(context, filePath);
+        await importFileByPath(context, filePath, data);
       }
     }(),
   );

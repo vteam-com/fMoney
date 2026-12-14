@@ -120,8 +120,12 @@ void main() {
       await _pumpLauncher(
         tester,
         services,
-        (BuildContext context) =>
-            showImportTransactionsFromPdfUsingAi(context: context, pdfFilePath: path, aiPdfImportService: service),
+        (BuildContext context) => showImportTransactionsFromPdfUsingAi(
+          context: context,
+          pdfFilePath: path,
+          data: Data(),
+          aiPdfImportService: service,
+        ),
       );
       await tester.tap(find.text('Launch'));
       await tester.pumpAndSettle();
@@ -166,6 +170,7 @@ void main() {
         (BuildContext context) => showImportTransactionsFromPdfUsingAi(
           context: context,
           pdfFilePath: '/s/june.pdf',
+          data: Data(),
           aiPdfImportService: _PendingAiPdfImportService(completer),
         ),
       );
@@ -241,6 +246,7 @@ void main() {
               onPressed: () => showImportTransactionsFromPdfUsingAi(
                 context: context,
                 pdfFilePath: '/s/june.pdf',
+                data: Data(),
                 aiPdfImportService: const _FakeAiPdfImportService(error: 'Ollama down'),
               ),
               child: const Text('Launch'),
@@ -311,7 +317,7 @@ void main() {
       await _pumpLauncher(
         tester,
         services,
-        (BuildContext context) => showImportTransactionsFromTextInput(context, text),
+        (BuildContext context) => showImportTransactionsFromTextInput(context, Data(), text),
       );
       await tester.tap(find.text('Launch'));
       await tester.pumpAndSettle();
@@ -371,7 +377,7 @@ void main() {
     testWidgets('warns with the message when there is nothing to add', (WidgetTester tester) async {
       await pumpTestApp(tester, services, const SizedBox());
 
-      addNewTransactions(<Transaction>[], 'Nothing new');
+      addNewTransactions(<Transaction>[], 'Nothing new', Data());
       await tester.pumpAndSettle();
 
       expect(find.text('Nothing new'), findsOneWidget);
@@ -385,6 +391,7 @@ void main() {
       addNewTransactions(
         <Transaction>[Transaction.fromDateDescriptionAmount(checking, DateTime(2024, 6, 1), 'Rent', -900)],
         'One added',
+        Data(),
       );
       await tester.pumpAndSettle();
 

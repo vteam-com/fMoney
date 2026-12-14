@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/imports/import_wizard_view.dart';
 import 'package:money/views/imports/investment/investment_import_panel.dart';
@@ -123,7 +124,7 @@ void main() {
         home: Builder(
           builder: (BuildContext context) {
             return ElevatedButton(
-              onPressed: () => showImportTransactionsWizard(context),
+              onPressed: () => showImportTransactionsWizard(Data(), context),
               child: const Text('Show Wizard'),
             );
           },
@@ -153,7 +154,7 @@ void main() {
         home: Builder(
           builder: (BuildContext context) {
             return ElevatedButton(
-              onPressed: () => showImportTransactionsWizard(context),
+              onPressed: () => showImportTransactionsWizard(Data(), context),
               child: const Text('Show Wizard'),
             );
           },
@@ -195,7 +196,7 @@ void main() {
         home: Builder(
           builder: (BuildContext context) {
             return ElevatedButton(
-              onPressed: () => showImportTransactionsWizard(context),
+              onPressed: () => showImportTransactionsWizard(Data(), context),
               child: const Text('Show Wizard'),
             );
           },
@@ -256,8 +257,10 @@ void main() {
         tester,
         services,
         Builder(
-          builder: (BuildContext context) =>
-              ElevatedButton(onPressed: () => showImportTransactionsWizard(context), child: const Text('Show Wizard')),
+          builder: (BuildContext context) => ElevatedButton(
+            onPressed: () => showImportTransactionsWizard(Data(), context),
+            child: const Text('Show Wizard'),
+          ),
         ),
       );
       await tester.tap(find.text('Show Wizard'));
@@ -273,7 +276,7 @@ void main() {
     testWidgets('opens on the app navigator when no context is given', (WidgetTester tester) async {
       await pumpTestApp(tester, services, const SizedBox());
 
-      showImportTransactionsWizard();
+      showImportTransactionsWizard(Data());
       await tester.pumpAndSettle();
 
       expect(find.text(AppL10n.tr(AppTranslationKeys.importTransactions)), findsOneWidget);

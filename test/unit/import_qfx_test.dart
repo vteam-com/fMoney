@@ -18,7 +18,7 @@ void main() {
   test('importQFX reads file and parses OFX correctly', () async {
     const String fileContent =
         '''<OFX><BANKACCTFROM><BANKID>123456<ACCTID>00001 99-55555<ACCTTYPE>SAVINGS</BANKACCTFROM><BANKTRANLIST><STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20230810<TRNAMT>-50.00<NAME>Sample Transaction</STMTTRN></BANKTRANLIST></OFX>''';
-    importQfxFromString(null, fileContent);
+    importQfxFromString(null, fileContent, Data());
   });
 
   test('OfxBankInfo.fromOfx parses account information correctly', () {
@@ -42,7 +42,7 @@ void main() {
       number: '123',
     );
 
-    final int categoryId = getInvestmentCategoryFromOfxType(mockEntry);
+    final int categoryId = getInvestmentCategoryFromOfxType(mockEntry, Data());
     expect(categoryId, Data().categories.investmentCredit.fieldId.value);
   });
 
@@ -72,6 +72,7 @@ void main() {
     /// Returns the category picked for an entry of [type] and [amount].
     int categoryFor(String type, [double amount = 1]) => getInvestmentCategoryFromOfxType(
       ImportEntry(type: type, date: DateTime(2024), amount: amount, name: 'n', fitid: 'f'),
+      Data(),
     );
 
     expect(categoryFor('DEBIT'), Data().categories.investmentDebit.fieldId.value);

@@ -5,6 +5,7 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/imports/shared/transactions_import_panel.dart';
 import 'package:money/widgets/columns/value_parser.dart';
@@ -58,6 +59,7 @@ void main() {
         preferredCurrencyCode: preferredCurrencyCode,
         onAccountChanged: probe.pickedAccounts.add,
         onTransactionsFound: (ValuesParser parser) => probe.parser = parser,
+        data: Data(),
       ),
     );
     return probe;

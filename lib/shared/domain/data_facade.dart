@@ -1,3 +1,4 @@
+import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/data_access_model.dart';
 import 'package:money/data/models/data_object_model.dart';
@@ -296,6 +297,7 @@ class Data implements DataAbstract {
   void unlinkTransfer(Transaction transaction) => _transferLinkage.unlinkTransfer(transaction);
 
   /// Returns transfers that reference deleted accounts.
+  @override
   Set<Transaction> getDanglingTransfers() {
     final Set<Transaction> dangling = <Transaction>{};
     transactions.checkTransfers(dangling);
@@ -343,6 +345,7 @@ class Data implements DataAbstract {
   }) => _transferLinkage.verifyApplyTransfer(transaction: transaction, relatedAccount: relatedAccount);
 
   /// Creates a transfer linkage between source and destination transactions.
+  @override
   Transaction makeTransferLinkage({
     required Transaction transactionSource,
     required Account destinationAccount,
@@ -559,6 +562,12 @@ class Data implements DataAbstract {
   List<String> getAccountNamesSorted() => accounts.getSortedAccountNames();
 
   @override
+  Iterable<Account> getAccounts() => accounts.iterableList();
+
+  @override
+  Account addNewAccount(String name) => accounts.addNewAccount(name);
+
+  @override
   bool isAccountAsset(int id) {
     final Account? a = accounts.get(id);
     if (a != null) {
@@ -577,6 +586,9 @@ class Data implements DataAbstract {
 
   @override
   Category? getCategory(int id) => categories.get(id);
+
+  @override
+  Category? getCategoryByName(String name) => categories.getByName(name);
 
   @override
   bool isCategoryExpense(int id) => categories.isCategoryAnExpense(id);
@@ -601,6 +613,16 @@ class Data implements DataAbstract {
 
   @override
   bool isSplitCategoryId(int id) => categories.isSplitCategoryId(id);
+
+  @override
+  Iterable<Category> getCategories() => categories.iterableList();
+
+  @override
+  Category ensureCategoryExists({required String name, CategoryType? overrideTypeOfParent}) =>
+      categories.ensureAncestorExist(name: name, overrideTypeOfParent: overrideTypeOfParent);
+
+  @override
+  bool reparentCategory(Category category, Category newParent) => categories.reparentCategory(category, newParent);
 
   @override
   int? getInheritedCategoryIdForPayee(int payeeId) {

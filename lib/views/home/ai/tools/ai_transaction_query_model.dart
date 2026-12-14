@@ -59,13 +59,16 @@ const Duration _oneDay = Duration(days: 1);
 /// the payee, the bank's original text, the memo, the category, the split lines and the transfer
 /// counterpart's account, but not in the transaction's own account name, which [accountIds] covers.
 class AiTransactionQuery {
-  /// Reads the filters from a tool call's [args]; missing arguments do not filter.
-  AiTransactionQuery.fromArgs(Map<String, dynamic> args)
-    : accountIds = args.intListArg(aiArgAccountIds).toSet(),
+  /// Reads the filters from a tool call's [args], looking names up in [data]; missing arguments do not filter.
+  AiTransactionQuery.fromArgs(Map<String, dynamic> args, Data data)
+    : _data = data,
+      accountIds = args.intListArg(aiArgAccountIds).toSet(),
       text = args.stringArg(aiArgText).toLowerCase(),
       payee = args.stringArg(aiArgPayee).toLowerCase(),
       category = args.stringArg(aiArgCategory).toLowerCase(),
-      _categoryIds = args.stringArg(aiArgCategory).isEmpty ? null : aiCategoryIdsNamed(args.stringArg(aiArgCategory)),
+      _categoryIds = args.stringArg(aiArgCategory).isEmpty
+          ? null
+          : aiCategoryIdsNamed(args.stringArg(aiArgCategory), data),
       dateFrom = args.dateArg(aiArgDateFrom),
       dateTo = args.dateArg(aiArgDateTo),
       minAmount = args.doubleArg(aiArgMinAmount),
@@ -73,6 +76,9 @@ class AiTransactionQuery {
       isTransfer = args.boolArg(aiArgIsTransfer),
       uncategorizedOnly = args.boolArg(aiArgUncategorized) ?? false,
       reconciled = args.boolArg(aiArgReconciled);
+
+  /// The data the transactions are searched in.
+  final Data _data;
 
   /// Accounts to keep; empty keeps all.
   final Set<int> accountIds;
@@ -156,7 +162,7 @@ class AiTransactionQuery {
   }
 
   /// Returns the live transactions passing every filter.
-  List<Transaction> run() => Data().transactions.iterableList().where(matches).toList();
+  List<Transaction> run() => _data.transactions.iterableList().where(matches).toList();
 
   /// Returns true when [date] is within [dateFrom] and [dateTo].
   bool _isInDateRange(DateTime? date) {
@@ -180,26 +186,26 @@ class AiTransactionQuery {
     yield t.fieldMemo.value;
     yield t.categoryName;
     for (final TransactionSplit split in t.splits) {
-      yield Data().getCategoryNameFromId(split.fieldCategoryId.value);
+      yield t.data.getCategoryNameFromId(split.fieldCategoryId.value);
       yield split.fieldMemo.value;
-      yield Data().getPayeeName(split.fieldPayeeId.value);
+      yield t.data.getPayeeName(split.fieldPayeeId.value);
     }
   }
 }
 
-/// Returns the categories whose full name contains [part], ignoring case; all of them when [part] is empty.
-Iterable<Category> aiCategoriesNamed(String part) {
+/// Returns the categories of [data] whose full name contains [part], ignoring case; all of them when [part] is empty.
+Iterable<Category> aiCategoriesNamed(String part, Data data) {
   final String lowerPart = part.toLowerCase();
-  return Data().categories.iterableList().where((Category c) => c.name.toLowerCase().contains(lowerPart));
+  return data.categories.iterableList().where((Category c) => c.name.toLowerCase().contains(lowerPart));
 }
 
 /// Returns the ids of the categories [name] designates: those whose full name contains it, ignoring case,
-/// and every category assigned to a rental building whose name words all appear in [name].
-List<int> aiCategoryIdsNamed(String name) {
+/// and every category assigned to a rental building whose name words all appear in [name]; looked up in [data].
+List<int> aiCategoryIdsNamed(String name, Data data) {
   final Set<String> nameWords = aiWordsOf(name).toSet();
   return <int>{
-    ...aiCategoriesNamed(name).map((Category c) => c.uniqueId),
-    for (final RentBuilding building in Data().rentBuildings.iterableList())
+    ...aiCategoriesNamed(name, data).map((Category c) => c.uniqueId),
+    for (final RentBuilding building in data.rentBuildings.iterableList())
       if (aiWordsOf(building.fieldName.value).every(nameWords.contains))
         for (final RentalCategoryRole role in RentalCategoryRole.values) ...building.categoryTreeIdsOf(role),
   }.toList();

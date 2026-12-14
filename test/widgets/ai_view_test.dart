@@ -14,9 +14,11 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/ai/ai_view.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -152,7 +154,7 @@ void main() {
 
   /// Pumps the AI view and lets its startup (model, status, conversation) finish.
   Future<void> pumpView(WidgetTester tester) async {
-    await pumpTestApp(tester, services, const ViewAI());
+    await pumpTestApp(tester, services, ViewAI(data: Data()));
     await _settle(tester);
   }
 
@@ -195,7 +197,9 @@ void main() {
       await tester.pumpWidget(
         AppScope(
           services: services,
-          child: const MaterialApp(home: Scaffold(body: ViewAI())),
+          child: MaterialApp(
+            home: Scaffold(body: ViewAI(data: Data())),
+          ),
         ),
       );
       await tester.pump();
@@ -514,7 +518,7 @@ void main() {
 
       await tester.tap(find.text(buttonLabel));
       await _settle(tester);
-      expect(PreferenceController.to.currentView, ViewId.viewTransactions);
+      expect(NavigationController.to.currentView, ViewId.viewTransactions);
     });
   });
 

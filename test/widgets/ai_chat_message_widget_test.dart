@@ -9,6 +9,7 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/views/home/ai/ai_answer_links_helper.dart';
 import 'package:money/views/home/ai/ai_chat_actions_widget.dart';
 import 'package:money/views/home/ai/ai_chat_message_widget.dart';
@@ -49,6 +50,7 @@ Future<void> _pumpMessage(WidgetTester tester, ChatMessage message) async {
           builder: (BuildContext _, StateSetter setState) => SingleChildScrollView(
             child: ChatMessageWidget(
               message: message,
+              data: Data(),
               onToggleExpanded: () => setState(() => message.isExpanded = !message.isExpanded),
             ),
           ),

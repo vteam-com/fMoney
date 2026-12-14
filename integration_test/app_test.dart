@@ -226,7 +226,7 @@ Future<void> testImportQfx(WidgetTester tester) async {
 
     // Should not throw error when context is null
     final BuildContext context = tester.element(find.byType(Navigator));
-    expect(() => importQfxFromString(context, fileContent), returnsNormally);
+    expect(() => importQfxFromString(context, fileContent, Data()), returnsNormally);
 
     // Verify import success
     await tester.pumpAndSettle();

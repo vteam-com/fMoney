@@ -7,7 +7,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
-import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/views/home/ai/ai_answer_links_helper.dart';
 import 'package:money/views/home/ai/ai_chat_actions_widget.dart';
 import 'package:money/views/home/ai/ai_chat_message_footer_widget.dart';
@@ -28,11 +28,16 @@ const double _footerOpacity = 0.7;
 
 /// A stateful widget for chat message widget.
 class ChatMessageWidget extends StatefulWidget {
+  /// Creates the bubble of [message], linking the account names of [data] it mentions.
   const ChatMessageWidget({
     super.key,
     required this.message,
+    required this.data,
     required this.onToggleExpanded,
   });
+
+  /// The data whose account names the answer links to.
+  final DataAbstract data;
 
   /// The message to display.
   final ChatMessage message;
@@ -79,9 +84,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                         : message.message.trim(),
                     textColor: isUser ? getColorTheme(context).onPrimaryContainer : getColorTheme(context).onSurface,
                     // The AI's account names and date ranges open the matching view when tapped
-                    inlineSyntaxes: isUser
-                        ? null
-                        : <md.InlineSyntax>[AiAnswerLinkSyntax(Data().accounts.iterableList())],
+                    inlineSyntaxes: isUser ? null : <md.InlineSyntax>[AiAnswerLinkSyntax(widget.data.getAccounts())],
                     onTapLink: isUser ? null : openAiAnswerLink,
                   ),
                   if (message.actions.isNotEmpty) AiChatActions(actions: message.actions),

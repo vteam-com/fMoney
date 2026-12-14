@@ -92,8 +92,8 @@ const String _rules =
     'asset ends at zero. A repair that only restores the item adds no value: it is spending, not part of the asset.';
 
 /// Returns the tool that reviews asset accounts (a house, car, collectible...): the app does the arithmetic and
-/// finds the problems, so the model only explains them. Remembers the lines involved in [found].
-AiTool aiAssetReviewTool([AiFoundTransactions? found]) => AiTool(
+/// finds the problems, so the model only explains them. Reviews [data] and remembers the lines involved in [found].
+AiTool aiAssetReviewTool(Data data, [AiFoundTransactions? found]) => AiTool(
   name: 'review_asset_account',
   description:
       'Reviews asset accounts (a house, a car, a collectible, anything owned), kept at cost or at market value. '
@@ -107,18 +107,19 @@ AiTool aiAssetReviewTool([AiFoundTransactions? found]) => AiTool(
   parameters: <String, Map<String, Object>>{
     _argAccountId: aiIntParam('The asset account id (from list_accounts); omit to review every asset account.'),
   },
-  run: (Map<String, dynamic> args) async => _reviewAssets(args, found),
+  run: (Map<String, dynamic> args) async => _reviewAssets(args, data, found),
 );
 
-/// Reviews the account [args] names, or every asset account when it names none; remembers the lines in [found].
-Map<String, Object> _reviewAssets(Map<String, dynamic> args, AiFoundTransactions? found) {
-  final List<Transaction> all = Data().transactions.iterableList().where(_isLive).toList();
+/// Reviews the account of [data] that [args] names, or every asset account when it names none; remembers the lines
+/// in [found].
+Map<String, Object> _reviewAssets(Map<String, dynamic> args, Data data, AiFoundTransactions? found) {
+  final List<Transaction> all = data.transactions.iterableList().where(_isLive).toList();
   if (args.intArg(_argAccountId) == null) {
-    final List<Account> assets = Data().accounts
+    final List<Account> assets = data.accounts
         .iterableList()
         .where((Account a) => !a.isDeleted && a.fieldType.value == AccountType.asset)
         .toList();
-    final List<_AssetReview> reviews = assets.map((Account a) => _AssetReview(a, all)).toList()
+    final List<_AssetReview> reviews = assets.map((Account a) => _AssetReview(a, all, data)).toList()
       ..sort((_AssetReview a, _AssetReview b) {
         final int byOpen = (a.account.isClosed() ? 1 : 0).compareTo(b.account.isClosed() ? 1 : 0);
         return byOpen != 0 ? byOpen : a.urgency.compareTo(b.urgency);
@@ -137,16 +138,16 @@ Map<String, Object> _reviewAssets(Map<String, dynamic> args, AiFoundTransactions
     }
     return result();
   }
-  final Account account = aiItemById(args.intArg(_argAccountId), Data().accounts, 'list_accounts');
-  final _AssetReview review = _AssetReview(account, all);
+  final Account account = aiItemById(args.intArg(_argAccountId), data.accounts, 'list_accounts');
+  final _AssetReview review = _AssetReview(account, all, data);
   found?.remember(review.lines.map((Transaction t) => t.uniqueId));
   return review.toJson();
 }
 
 /// The review of one asset account: its lines in order, each one's kind and running balance, and its problems.
 class _AssetReview {
-  /// Reviews [account], whose other sides are looked for in [all].
-  _AssetReview(this.account, this.all)
+  /// Reviews [account] of [data], whose other sides are looked for in [all].
+  _AssetReview(this.account, this.all, this.data)
     : lines = all.where((Transaction t) => t.fieldAccountId.value == account.uniqueId).toList()
         ..sort((Transaction a, Transaction b) {
           final int byDate = a.fieldDateTime.value!.compareTo(b.fieldDateTime.value!);
@@ -165,6 +166,9 @@ class _AssetReview {
 
   /// Every live transaction, where the other sides are looked for.
   final List<Transaction> all;
+
+  /// The data the account belongs to, where the gain categories are looked for.
+  final Data data;
 
   /// The account's lines, oldest first.
   final List<Transaction> lines;
@@ -337,7 +341,7 @@ class _AssetReview {
             'never shows in income reports.',
         'transactions': gains.take(_maxRowsPerProblem).map(aiTransactionRow).toList(),
         'fix': 'Ask the user, then set_category with one of gain_categories.',
-        'gain_categories': _gainCategories(),
+        'gain_categories': _gainCategories(data),
       });
     }
   }
@@ -442,8 +446,8 @@ String _kindOf(Transaction t) => t.isTransfer
     ? (_amountOf(t) < 0 ? _kindTransferOut : _kindTransferIn)
     : (_amountOf(t) < 0 ? _kindOutNoDestination : _kindInNoSource);
 
-/// Returns the categories whose name says gain, as rows the model can pass to set_category.
-List<Map<String, Object>> _gainCategories() => Data().categories
+/// Returns the categories of [data] whose name says gain, as rows the model can pass to set_category.
+List<Map<String, Object>> _gainCategories(Data data) => data.categories
     .iterableList()
     .where((Category c) => !c.isDeleted && c.fieldName.value.toLowerCase().contains('gain'))
     .map((Category c) => <String, Object>{'id': c.uniqueId, 'name': c.fieldName.value})
@@ -451,7 +455,7 @@ List<Map<String, Object>> _gainCategories() => Data().categories
 
 /// True when [t] is in an income or investment category, where a gain belongs.
 bool _isGainCategory(Transaction t) {
-  final CategoryType? type = Data().categories.get(t.fieldCategoryId.value)?.fieldType.value;
+  final CategoryType? type = t.category?.fieldType.value;
   return type == CategoryType.income || type == CategoryType.investment;
 }
 

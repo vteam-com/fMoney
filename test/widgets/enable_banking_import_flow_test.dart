@@ -205,7 +205,7 @@ Future<void> _tapButton(WidgetTester tester, String key) async {
 /// Starts the download with [api] answering, then settles on the settings dialog.
 Future<void> _startDownload(WidgetTester tester, _FakeBankApi api) async {
   final BuildContext context = tester.element(find.byType(Scaffold));
-  unawaited(http.runWithClient<Future<void>>(() => showImportFromEnableBanking(context), api.client));
+  unawaited(http.runWithClient<Future<void>>(() => showImportFromEnableBanking(context, Data()), api.client));
   await tester.pumpAndSettle();
   expect(find.text(AppL10n.tr(AppTranslationKeys.enableBankingSettings)), findsOneWidget);
 }

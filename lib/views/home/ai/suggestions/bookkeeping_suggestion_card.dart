@@ -14,6 +14,7 @@ import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/category_entity.dart';
+import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/suggestion_severity_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
@@ -30,7 +31,7 @@ import 'package:money/widgets/dialogs/confirmation_dialog.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
-import 'package:money/widgets/state/preferences_controller.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/widgets_domain/field_widgets_helper.dart';
 
 const int _maxRows = 20;
@@ -103,8 +104,11 @@ _textKeys = <SuggestionKind, ({String summary, String explanation, String fix, S
 /// One bookkeeping suggestion: what looks wrong and why, the transactions or categories involved, a fix and a way
 /// to dismiss it.
 class BookkeepingSuggestionCard extends StatefulWidget {
-  /// Creates the card for [suggestion].
-  const BookkeepingSuggestionCard({super.key, required this.suggestion});
+  /// Creates the card for [suggestion], whose fixes are made in [data].
+  const BookkeepingSuggestionCard({super.key, required this.suggestion, required this.data});
+
+  /// The data the fixes are made in.
+  final DataAbstract data;
 
   /// What the card shows.
   final BookkeepingSuggestion suggestion;
@@ -218,6 +222,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
                       TransferPairTile(
                         key: ValueKey<int>(pair.source!.uniqueId),
                         pair: pair,
+                        data: widget.data,
                         applyAll: _applyAll,
                         isCompact: isCompact,
                       )
@@ -275,13 +280,13 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
       case SuggestionKind.uncategorized:
         break; // they need a choice: see [_chooseFixOfAll]
       case SuggestionKind.unlinkedTransfer:
-        linkTransferPairs(suggestion.pairs);
+        linkTransferPairs(suggestion.pairs, widget.data);
       case SuggestionKind.parentlessCategory:
-        attachToParents(suggestion.categories);
+        attachToParents(suggestion.categories, widget.data);
       case SuggestionKind.untypedCategory:
-        applyCategoryTypes(suggestion.categories, suggestion.suggestedTypes);
+        applyCategoryTypes(suggestion.categories, suggestion.suggestedTypes, widget.data);
       case SuggestionKind.danglingTransfer:
-        makeRegularTransactions(suggestion.transactions);
+        makeRegularTransactions(suggestion.transactions, widget.data);
     }
   }
 
@@ -295,8 +300,8 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
       isCompact: isCompact,
       fix: () async => _edit(
         () => suggestion.kind == SuggestionKind.untypedCategory
-            ? applyCategoryTypes(<Category>[category], suggestion.suggestedTypes)
-            : attachToParents(<Category>[category]),
+            ? applyCategoryTypes(<Category>[category], suggestion.suggestedTypes, widget.data)
+            : attachToParents(<Category>[category], widget.data),
       ),
       content: ListTile(
         dense: true,
@@ -311,7 +316,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
           AppL10n.tr(AppTranslationKeys.assistantCategoryTransactionCount, params: <String, String>{'count': '$count'}),
         ),
         onTap: () => unawaited(
-          PreferenceController.to.jumpToView(viewId: ViewId.viewCategories, selectedId: category.uniqueId),
+          NavigationController.to.jumpToView(viewId: ViewId.viewCategories, selectedId: category.uniqueId),
         ),
       ),
     );
@@ -441,16 +446,16 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
   Future<SuggestionEdit?> _chooseFixOf(List<Transaction> transactions, {bool isAll = false}) async {
     switch (suggestion.kind) {
       case SuggestionKind.wealthMovement:
-        final Account? account = await showMoveToAccountDialog(context, suggestion, transactions.length);
+        final Account? account = await showMoveToAccountDialog(context, suggestion, transactions.length, widget.data);
         // Those already in the account are left as they are; when none moved, the row comes back
-        return account == null ? null : () => moveTransactionsToAccount(transactions, account) > 0;
+        return account == null ? null : () => moveTransactionsToAccount(transactions, account, widget.data) > 0;
       case SuggestionKind.uncategorized:
         final Category? category = isAll
-            ? await showApplyCategoryDialog(context, suggestion, transactions.length)
+            ? await showApplyCategoryDialog(context, suggestion, transactions.length, widget.data)
             : suggestion.suggestedCategory;
-        return category == null ? null : _edit(() => applyCategory(transactions, category));
+        return category == null ? null : _edit(() => applyCategory(transactions, category, widget.data));
       case SuggestionKind.danglingTransfer:
-        return _edit(() => makeRegularTransactions(transactions));
+        return _edit(() => makeRegularTransactions(transactions, widget.data));
       case SuggestionKind.unlinkedTransfer:
       case SuggestionKind.parentlessCategory:
       case SuggestionKind.untypedCategory:

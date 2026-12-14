@@ -23,7 +23,7 @@ void main() {
   /// The write tools, with a dialog the user answers with [apply]; each summary lands in [summaries] and its
   /// detail lines in [shownDetails].
   List<AiTool> tools({required bool apply}) =>
-      aiWriteTools(({required String summary, required List<String> details}) async {
+      aiWriteTools(Data(), ({required String summary, required List<String> details}) async {
         summaries.add(summary);
         shownDetails.add(details);
         return apply;

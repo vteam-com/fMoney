@@ -4,6 +4,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
+import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/suggestion_group_model.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
@@ -14,8 +15,11 @@ import 'package:money/widgets/pure/gaps_helper.dart';
 
 /// Lists the bookkeeping suggestions of one [group] for the open data; works without any AI model.
 class BookkeepingSuggestionsPanel extends StatelessWidget {
-  /// Creates the panel listing the suggestions of [group].
-  const BookkeepingSuggestionsPanel({super.key, required this.group});
+  /// Creates the panel listing the suggestions of [group], whose fixes are made in [data].
+  const BookkeepingSuggestionsPanel({super.key, required this.group, required this.data});
+
+  /// The data the fixes are made in.
+  final DataAbstract data;
 
   /// Group of suggestions listed.
   final SuggestionGroup group;
@@ -37,7 +41,11 @@ class BookkeepingSuggestionsPanel extends StatelessWidget {
             Text(AppL10n.tr(AppTranslationKeys.assistantSuggestionsIntro), style: getTextTheme(context).bodyMedium),
             gapNormal(),
             for (final BookkeepingSuggestion suggestion in suggestions)
-              BookkeepingSuggestionCard(key: ValueKey<String>(_cardKey(suggestion)), suggestion: suggestion),
+              BookkeepingSuggestionCard(
+                key: ValueKey<String>(_cardKey(suggestion)),
+                suggestion: suggestion,
+                data: data,
+              ),
           ],
         );
       },

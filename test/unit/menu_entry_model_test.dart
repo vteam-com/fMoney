@@ -8,6 +8,7 @@ import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -30,6 +31,7 @@ void main() {
       ViewId.viewTransactions.getViewPreferenceId(settingKeyFilterCaption): 'left over caption',
     });
     preferences = PreferenceController();
+    NavigationController(preferences: preferences);
     await preferences.init();
     checking = createTestAccount();
     savings = createTestAccount('Savings');
@@ -41,6 +43,7 @@ void main() {
   tearDown(() {
     Data().clearExistingData();
     PreferenceController.instance = null;
+    NavigationController.instance = null;
     DataFileController.instance = null;
   });
 
@@ -48,7 +51,7 @@ void main() {
   Future<List<Transaction>> jumpAndList(MenuEntry entry) async {
     entry.onPressed();
     await pumpEventQueue();
-    expect(preferences.currentView, ViewId.viewTransactions);
+    expect(NavigationController.to.currentView, ViewId.viewTransactions);
     expect(preferences.getString(ViewId.viewTransactions.getViewPreferenceId(settingKeyFilterText)), isEmpty);
     expect(preferences.getString(ViewId.viewTransactions.getViewPreferenceId(settingKeyFilterCaption)), isEmpty);
     final FieldFilters filters = FieldFilters.fromJsonString(
@@ -83,12 +86,16 @@ void main() {
     final Payee grocer = Data().payees.getByName('Grocer')!;
     MenuEntry.toPayee(payeeId: grocer.uniqueId).onPressed();
     await pumpEventQueue();
-    expect(preferences.currentView, ViewId.viewPayees);
+    expect(NavigationController.to.currentView, ViewId.viewPayees);
     expect(preferences.getInt(ViewId.viewPayees.getViewPreferenceId(settingKeySelectedListItemId)), grocer.uniqueId);
   });
 
   test('a jump with a caption keeps it for the destination view subtitle', () async {
-    await preferences.jumpToView(viewId: ViewId.viewTransactions, selectedId: -1, caption: 'AI: Possible rentals');
+    await NavigationController.to.jumpToView(
+      viewId: ViewId.viewTransactions,
+      selectedId: -1,
+      caption: 'AI: Possible rentals',
+    );
     expect(
       preferences.getString(ViewId.viewTransactions.getViewPreferenceId(settingKeyFilterCaption)),
       'AI: Possible rentals',

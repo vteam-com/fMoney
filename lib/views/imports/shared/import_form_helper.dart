@@ -4,7 +4,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
-import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pickers/account_picker_widget.dart';
 import 'package:money/widgets/pickers/category_picker_widget.dart';
@@ -49,19 +49,20 @@ Widget buildImportDateField({
   );
 }
 
-/// Builds the Category field of a manual import form showing [category];
+/// Builds the Category field of a manual import form showing [category], picked from the categories of [data];
 /// [onChanged] receives each category picked by name.
 Widget buildImportCategoryField({
+  required DataAbstract data,
   required Category? category,
   required void Function(Category category) onChanged,
 }) {
   return myFormField(
     title: AppL10n.tr(AppTranslationKeys.category),
     child: pickerCategory(
-      categoryNames: Data().categories.getCategoriesAsStrings(),
+      categoryNames: data.getCategoriesAsStrings(),
       selectedName: category?.fieldName.value,
       onSelected: (String? name) {
-        final Category? newSelection = name != null ? Data().categories.getByName(name) : null;
+        final Category? newSelection = name != null ? data.getCategoryByName(name) : null;
         if (newSelection != null) {
           onChanged(newSelection);
         }
@@ -70,9 +71,10 @@ Widget buildImportCategoryField({
   );
 }
 
-/// Builds an account field titled [title] of a manual import form showing [account];
-/// [onChanged] receives each account picked by name.
+/// Builds an account field titled [title] of a manual import form showing [account], picked from the accounts of
+/// [data]; [onChanged] receives each account picked by name.
 Widget buildImportAccountField({
+  required DataAbstract data,
   required String title,
   required Account account,
   required void Function(Account account) onChanged,
@@ -80,10 +82,10 @@ Widget buildImportAccountField({
   return myFormField(
     title: title,
     child: pickerAccount(
-      accountNames: Data().accounts.getSortedAccountNames(),
+      accountNames: data.getAccountNamesSorted(),
       selectedName: account.fieldName.value,
       onSelected: (String? name) {
-        final Account? newSelection = name != null ? Data().accounts.getByName(name) : null;
+        final Account? newSelection = name != null ? data.getAccountByName(name) : null;
         if (newSelection != null) {
           onChanged(newSelection);
         }

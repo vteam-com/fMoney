@@ -1,9 +1,9 @@
 import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/constants_helper.dart';
-import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
+import 'package:money/shared/presentation/services/money_file_formats_helper.dart';
 import 'package:money/views/imports/import_wizard_view.dart';
 import 'package:money/widgets/components/app_update_banner_widget.dart';
 
@@ -29,7 +29,7 @@ void runAppCommand(int command) {
       DataFileController.to.onShowFileLocation();
       break;
     case Constants.commandAddTransactions:
-      showImportTransactionsWizard();
+      showImportTransactionsWizard(Data());
       break;
     case Constants.commandRebalance:
       Data().recalculateBalances();
@@ -38,10 +38,10 @@ void runAppCommand(int command) {
       DataFileController.to.onSave();
       break;
     case Constants.commandFileSaveAsSqlite:
-      DataFileController.to.onSaveAs(SharedStrings.fileExtensionMmdb);
+      DataFileController.to.onSaveAs(sqliteFileFormat);
       break;
     case Constants.commandFileSaveAsCsvZip:
-      DataFileController.to.onSaveAs(SharedStrings.fileExtensionMmcsv);
+      DataFileController.to.onSaveAs(csvZipFileFormat);
       break;
     case Constants.commandFileClose:
       DataFileController.to.onFileClose().then((bool closed) {

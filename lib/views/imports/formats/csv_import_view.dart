@@ -7,6 +7,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/views/imports/shared/data_import_view.dart';
 import 'package:money/views/imports/shared/import_file_reader_helper.dart';
 import 'package:money/views/imports/shared/import_row_helper.dart';
@@ -42,8 +43,8 @@ class CsvRowsData {
   final List<List<String>> dataRows;
 }
 
-/// Imports CSV file and parses transaction data from comma-separated format.
-Future<void> importCSV(BuildContext context, String filePath) async {
+/// Imports CSV file and parses transaction data from comma-separated format into [data].
+Future<void> importCSV(BuildContext context, String filePath, Data data) async {
   try {
     final String? csvContent = await readImportFileAsText(filePath);
 
@@ -76,7 +77,7 @@ Future<void> importCSV(BuildContext context, String filePath) async {
 
       if (importData.entries.isNotEmpty) {
         showImportSkippedRowsWarning(importData);
-        showAndConfirmTransactionToImport(context, importData);
+        showAndConfirmTransactionToImport(context, importData, data);
       } else {
         SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.noValidEntriesFoundInCsvToImport));
       }

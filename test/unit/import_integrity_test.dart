@@ -131,7 +131,7 @@ void main() {
         stockQuantity: -10,
         stockPrice: 10,
       );
-      final Investment investment = buildInvestmentFromImportEntry(entry)!;
+      final Investment investment = buildInvestmentFromImportEntry(entry, Data())!;
       expect(investment.fieldUnits.value, 10);
       expect(investment.fieldInvestmentType.value, InvestmentType.sell.index);
     });
@@ -151,7 +151,7 @@ void main() {
         tradeType: 0,
       );
 
-      appendInvestmentForTransaction(investment, transaction);
+      appendInvestmentForTransaction(investment, transaction, Data());
 
       expect(investment.uniqueId, transaction.uniqueId);
       expect(Data().investments.get(transaction.uniqueId), same(investment));
@@ -260,7 +260,7 @@ void main() {
         _importRow('2024-01-10', '-4.50'),
       ];
 
-      markExistingImportValues(accountId: account.uniqueId, values: rows);
+      markExistingImportValues(accountId: account.uniqueId, values: rows, data: Data());
 
       expect(rows.where((ValuesQuality row) => row.exist).length, 1);
     });
@@ -270,7 +270,7 @@ void main() {
       Data().transactions.deleteItem(deleted);
       final List<ValuesQuality> rows = <ValuesQuality>[_importRow('2024-01-10', '-4.50')];
 
-      markExistingImportValues(accountId: account.uniqueId, values: rows);
+      markExistingImportValues(accountId: account.uniqueId, values: rows, data: Data());
 
       expect(rows.single.exist, isFalse);
     });
@@ -284,7 +284,7 @@ void main() {
         _importRow('2024-01-10', '-4.50', fitid: 'B2'),
       ];
 
-      markExistingImportValues(accountId: account.uniqueId, values: rows);
+      markExistingImportValues(accountId: account.uniqueId, values: rows, data: Data());
 
       expect(rows[0].exist, isTrue);
       expect(rows[1].exist, isFalse);
@@ -294,7 +294,7 @@ void main() {
       _createTransaction(account: account, amount: -4.5, date: DateTime(2024, 1, 10), fitid: 'csv_row_1_123');
       final List<ValuesQuality> rows = <ValuesQuality>[_importRow('2024-01-10', '-4.50', fitid: 'BANK-9')];
 
-      markExistingImportValues(accountId: account.uniqueId, values: rows);
+      markExistingImportValues(accountId: account.uniqueId, values: rows, data: Data());
 
       expect(rows.single.exist, isTrue);
     });
