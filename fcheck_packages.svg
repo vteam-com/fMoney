@@ -502,7 +502,7 @@
 </g>
 <g>
   <path d="M 355.0 670.0 H 238.0 Q 232.0 670.0 232.0 676.0 V 3810.0 Q 232.0 3816.0 238.0 3816.0 H 535.0" class="edgeVertical"/>
-  <title>file_picker -> file_picker_darwin v2.7.0</title>
+  <title>file_picker -> file_picker_darwin v2.7.1</title>
 </g>
 <g>
   <path d="M 355.0 1902.0 H 235.0 Q 229.0 1902.0 229.0 1908.0 V 5090.0 Q 229.0 5096.0 235.0 5096.0 H 535.0" class="edgeVertical"/>
@@ -1644,7 +1644,7 @@
 <g class="platformBadge platformBadge--ios"><title>iOS</title><rect x="660.0" y="3813.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#111827" stroke="#0f172a" stroke-width="0.6"/><text x="666.5" y="3820.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">I</text></g>
 <g class="platformBadge platformBadge--macos"><title>macOS</title><rect x="677.0" y="3813.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#475569" stroke="#334155" stroke-width="0.6"/><text x="683.5" y="3820.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">M</text></g>
 <text x="543.0" y="3808.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">file_picker_darwin</text>
-<text x="807.0" y="3808.0" class="packageLabelDerivedVersion" text-anchor="end">^2.7.0</text>
+<text x="807.0" y="3808.0" class="packageLabelDerivedVersion" text-anchor="end">^2.7.1</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 541.0,3816.0 L 529.0,3809.0 Q 526.0,3809.0 526.0,3812.0 L 526.0,3820.0 Q 526.0,3823.0 529.0,3823.0 Z" fill="#3b82f6"/>

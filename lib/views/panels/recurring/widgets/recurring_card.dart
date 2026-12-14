@@ -153,7 +153,7 @@ class RecurringCard extends StatelessWidget {
             ),
           ),
           const Divider(height: _dividerHeight, thickness: _dividerHeight),
-          _buildDateRangeRow(payment.dateRangeFound, _dateRangePadding, _dateRangePadding, false),
+          _buildDateRangeRow(payment.dateRangeFound),
           gapHuge(),
           _buildTextAmountRow(
             context,
@@ -171,19 +171,10 @@ class RecurringCard extends StatelessWidget {
   }
 
   /// Builds a date range timeline row for the given [dateRange].
-  Widget _buildDateRangeRow(
-    DateRange dateRange,
-    double paddingLeft,
-    double paddingRight,
-    bool showTicks,
-  ) {
+  Widget _buildDateRangeRow(DateRange dateRange) {
     return Padding(
-      padding: EdgeInsets.only(left: paddingLeft, right: paddingRight),
-      child: DateRangeTimeline(
-        startDate: dateRange.min!,
-        endDate: dateRange.max!,
-        showTicks: showTicks,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: _dateRangePadding),
+      child: DateRangeTimeline(startDate: dateRange.min!, endDate: dateRange.max!),
     );
   }
 
