@@ -1,9 +1,9 @@
 // Imports
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:flutter/foundation.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/database_interface.dart';
 import 'package:money/data/storages/database_storage.dart';
@@ -65,19 +65,11 @@ class MoneyDataIO {
     String? filePath,
     Uint8List fileBytes,
   ) async {
-    try {
-      if (filePath != null) {
-        if (fileBytes.isNotEmpty) {
-          return filePath;
-        }
-        if (File(filePath).existsSync()) {
-          return filePath;
-        }
-      }
-    } catch (_) {
-      // next line will handle things
+    if (filePath == null || fileBytes.isNotEmpty) {
+      return filePath;
     }
-    return null;
+    // The web has no file system: there, a file opens only from its bytes
+    return !kIsWeb && File(filePath).existsSync() ? filePath : null;
   }
 
   /// Saves the pending changes into the SQLite file at [filePath] with completion callback.

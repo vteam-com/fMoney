@@ -52,11 +52,7 @@ class EditSnapshot {
     final bool isRestored = myJsonDiff(before: _json, after: target.getPersistableJSon()).isEmpty;
     if (isRestored && _mutationBeforeEdit == MutationType.none && target.mutation == MutationType.changed) {
       target.mutation = MutationType.none;
-      try {
-        DataAccess.trackMutations.increaseNumber(increaseChanged: -1);
-      } catch (_) {
-        // not initialized in unit tests
-      }
+      DataAccess.trackMutations.increaseNumber(increaseChanged: -1);
     }
   }
 }

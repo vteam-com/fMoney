@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
@@ -7,6 +6,7 @@ import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
@@ -320,17 +320,17 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
       '',
     );
 
-    // load the column filters
+    // load the column filters; saved ones that can no longer be read are dropped, so the view opens unfiltered
+    final String filtersKey = getPreferenceKey(settingKeyFiltersColumns);
     try {
-      final String filtersAsJSonString = preferenceController.getString(
-        getPreferenceKey(settingKeyFiltersColumns),
+      _filterByFieldsValue = FieldFilters.fromJsonString(preferenceController.getString(filtersKey));
+    } catch (error) {
+      AppLogger.warning(
+        module: 'money_objects_view',
+        operation: 'firstLoad',
+        message: 'Saved column filters could not be read and were dropped: $error',
+        context: <String, Object?>{'preference': filtersKey},
       );
-      _filterByFieldsValue = FieldFilters.fromJsonString(filtersAsJSonString);
-    } catch (error, stackTrace) {
-      if (kDebugMode) {
-        debugPrint('Failed to restore column filters: $error');
-        debugPrintStack(stackTrace: stackTrace);
-      }
     }
     _filterCaption = preferenceController.getString(getPreferenceKey(settingKeyFilterCaption), '');
     _filtersOfCaption = _filtersSignature();

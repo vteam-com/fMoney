@@ -163,5 +163,25 @@ void main() {
       expect(result.status, StockLookupStatus.foundInCache);
       expect(result.prices, hasLength(2));
     });
+
+    test('keeps the cached prices, undated, when their saved date cannot be read', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        settingKeyStockApiKey: 'test-key',
+        'stock-acme': '"date","price"\n2024-01-04,12.25',
+        'stock-date-acme': 'not a date',
+      });
+      await PreferenceController.to.init();
+
+      final StockPriceHistoryCache result = await _withBackend(
+        () => getFromCacheOrBackend('ACME'),
+        requests,
+        (http.Request request) async => http.Response(_timeSeriesBody, 200),
+      );
+
+      expect(requests, isEmpty);
+      expect(result.status, StockLookupStatus.foundInCache);
+      expect(result.lastDateTime, isNull);
+      expect(result.prices.single.price, 12.25);
+    });
   });
 }

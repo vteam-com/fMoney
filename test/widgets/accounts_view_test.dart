@@ -106,6 +106,21 @@ void main() {
     expect(inSidePanel(find.text(AppL10n.tr(AppTranslationKeys.noAccountSelected))), findsOneWidget);
   });
 
+  testWidgets('saved column filters that cannot be read are dropped and the accounts all show', (
+    WidgetTester tester,
+  ) async {
+    final Account checking = openAccount('Checking');
+    await services.preferenceController.setString(
+      ViewId.viewAccounts.getViewPreferenceId(settingKeyFiltersColumns),
+      '{"filters": "not a list"',
+    );
+
+    await pumpTestApp(tester, services, const ViewAccounts());
+
+    expect(tester.takeException(), isNull);
+    expect(tester.listItems<ViewAccounts>(), <Account>[checking]);
+  });
+
   testWidgets('a column filter offers the values of the accounts the text filter hides', (WidgetTester tester) async {
     final Account alpha = openAccount('Alpha');
     openAccount('Beta');

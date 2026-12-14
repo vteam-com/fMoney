@@ -156,23 +156,15 @@ class Data implements DataAbstract {
       moneyObjects.clear();
     }
 
-    try {
-      DataAccess.trackMutations.reset();
-    } catch (_) {
-      // not initialized in unit tests
-    }
+    DataAccess.trackMutations.reset();
   }
 
   /// Close data source
   void close() {
     clearExistingData();
 
-    try {
-      DataAccess.onFileClosed();
-      DataAccess.trackMutations.reset();
-    } catch (_) {
-      // not initialized in unit tests
-    }
+    DataAccess.onFileClosed();
+    DataAccess.trackMutations.reset();
   }
 
   /// Deletes [itemsToDelete] unless some are still referenced by rows outside the batch.
@@ -361,31 +353,27 @@ class Data implements DataAbstract {
     required DataObject moneyObject,
     bool recalculateBalances = true,
   }) {
-    try {
-      switch (mutation) {
-        case MutationType.inserted:
-          moneyObject.mutation = MutationType.inserted;
-          DataAccess.trackMutations.increaseNumber(increaseAdded: 1);
-        case MutationType.changed:
-          // ensure that we only count editing once and discard if this was edited on a new inserted items
-          if (moneyObject.mutation == MutationType.none) {
-            moneyObject.mutation = MutationType.changed;
-            DataAccess.trackMutations.increaseNumber(increaseChanged: 1);
-          } else {
-            DataAccess.trackMutations.setLastEditToNow();
-          }
-        case MutationType.deleted:
-          if (moneyObject.mutation == MutationType.inserted) {
-            // in case the delete item was a recently added item, we need to deduct it from the sum
-            DataAccess.trackMutations.increaseNumber(increaseAdded: -1);
-          }
-          moneyObject.mutation = MutationType.deleted;
-          DataAccess.trackMutations.increaseNumber(increaseDeleted: 1);
-        default:
-          break;
-      }
-    } catch (_) {
-      // not initialized in unit tests
+    switch (mutation) {
+      case MutationType.inserted:
+        moneyObject.mutation = MutationType.inserted;
+        DataAccess.trackMutations.increaseNumber(increaseAdded: 1);
+      case MutationType.changed:
+        // ensure that we only count editing once and discard if this was edited on a new inserted items
+        if (moneyObject.mutation == MutationType.none) {
+          moneyObject.mutation = MutationType.changed;
+          DataAccess.trackMutations.increaseNumber(increaseChanged: 1);
+        } else {
+          DataAccess.trackMutations.setLastEditToNow();
+        }
+      case MutationType.deleted:
+        if (moneyObject.mutation == MutationType.inserted) {
+          // in case the delete item was a recently added item, we need to deduct it from the sum
+          DataAccess.trackMutations.increaseNumber(increaseAdded: -1);
+        }
+        moneyObject.mutation = MutationType.deleted;
+        DataAccess.trackMutations.increaseNumber(increaseDeleted: 1);
+      default:
+        break;
     }
 
     if (recalculateBalances) {

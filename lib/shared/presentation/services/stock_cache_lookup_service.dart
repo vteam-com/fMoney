@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:http/http.dart' as http;
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/data/models/stock_date_price_model.dart';
+import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
@@ -94,45 +95,45 @@ Future<StockPriceHistoryCache> _loadFromCache(String symbol) async {
     null,
   );
 
-  String? csvContent;
-
+  final String csvContent;
+  final String dateText;
   try {
     csvContent = PreferenceController.to.getString('stock-$symbol');
-    if (csvContent.isEmpty || csvContent == flagAsInvalidSymbol) {
-      // give up now
-      stockPriceHistoryCache.status = StockLookupStatus.notFoundInCache;
+    dateText = PreferenceController.to.getString('stock-date-$symbol');
+  } catch (error) {
+    // An entry saved in another form (for example by another version): the prices are downloaded again
+    AppLogger.warning(
+      module: 'stock_cache_lookup_service',
+      operation: 'loadFromCache',
+      message: 'The cached prices of $symbol could not be read: $error',
+    );
+    return StockPriceHistoryCache(symbol, StockLookupStatus.notFoundInCache);
+  }
+
+  if (csvContent.isEmpty || csvContent == flagAsInvalidSymbol) {
+    // give up now
+    stockPriceHistoryCache.status = StockLookupStatus.notFoundInCache;
+  } else {
+    // a date that can no longer be read leaves the prices undated, as when none was saved
+    stockPriceHistoryCache.lastDateTime = DateTime.tryParse(dateText);
+  }
+
+  final List<String> csvLines = csvContent.split('\n');
+  for (int row = _csvHeaderRowIndex; row < csvLines.length; row++) {
+    if (row == _csvHeaderRowIndex) {
+      // skip header
     } else {
-      final String dateTimeAsString = PreferenceController.to.getString(
-        'stock-date-$symbol',
-      );
-      if (dateTimeAsString.isNotEmpty) {
-        stockPriceHistoryCache.lastDateTime = DateTime.parse(dateTimeAsString);
+      final List<String> twoColumns = csvLines[row].split(',');
+      if (twoColumns.length == _csvColumnCount) {
+        final StockDatePrice sp = StockDatePrice(
+          date: DateTime.parse(twoColumns[_csvDateIndex]),
+          price: double.parse(twoColumns[_csvPriceIndex]),
+        );
+        stockPriceHistoryCache.prices.add(sp);
       }
     }
-  } catch (_) {
-    //
   }
-
-  if (csvContent != null) {
-    final List<String> csvLines = csvContent.split('\n');
-
-    for (int row = _csvHeaderRowIndex; row < csvLines.length; row++) {
-      if (row == _csvHeaderRowIndex) {
-        // skip header
-      } else {
-        final List<String> twoColumns = csvLines[row].split(',');
-        if (twoColumns.length == _csvColumnCount) {
-          final StockDatePrice sp = StockDatePrice(
-            date: DateTime.parse(twoColumns[_csvDateIndex]),
-            price: double.parse(twoColumns[_csvPriceIndex]),
-          );
-          stockPriceHistoryCache.prices.add(sp);
-        }
-      }
-    }
-    return stockPriceHistoryCache;
-  }
-  return StockPriceHistoryCache(symbol, StockLookupStatus.notFoundInCache);
+  return stockPriceHistoryCache;
 }
 
 /// Loads stock price history for [symbol] from the remote API.
