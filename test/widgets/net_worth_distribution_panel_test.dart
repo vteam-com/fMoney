@@ -54,36 +54,34 @@ void main() {
     account('Visa', AccountType.credit, -5000);
   }
 
-  test('sums by type or by currency in the default currency, netting each slice\'s accounts', () {
+  test('sums by kind of account or by currency in the default currency, netting each slice\'s accounts', () {
     seedHousehold();
     account('Visa CAD', AccountType.credit, -20000, currency: 'CAD');
+    account('Mortgage', AccountType.loan, -250000);
     final Iterable<Account> accounts = Data().accounts.iterableList();
 
     expect(sums(netWorthDistribution(accounts, DistributionGroupBy.type)), <String, num>{
-      'Investment': 4000000,
-      'Retirement': 2000000,
-      'Checking': 750000,
-      'Savings': 50000,
-      'Asset': 3250000,
-      'Credit': -5000 - 15000,
+      'Investment': 4000000 + 2000000,
+      'Cash': 750000 + 50000 - 5000 - 15000,
+      'Assets': 3250000 - 250000,
     });
     expect(sums(netWorthDistribution(accounts, DistributionGroupBy.currency)), <String, num>{
-      'USD': 4000000 + 2000000 + 2000000 - 5000,
+      'USD': 4000000 + 2000000 + 2000000 - 5000 - 250000,
       'CAD': 750000 - 15000,
       'EUR': 50000 + 1250000,
     });
   });
 
-  testWidgets('shows one donut titled with the net worth and lists what nets below zero, wide and narrow', (
+  testWidgets('shows the net worth in the middle of one donut, wide and narrow, without overflow', (
     WidgetTester tester,
   ) async {
     seedHousehold();
 
     await pumpTestApp(tester, services, const NetWorthDistributionPanel(groupBy: DistributionGroupBy.type));
     expect(find.byType(DonutChart), findsOneWidget);
-    expect(find.text('Net worth  \$10,045,000.00'), findsOneWidget);
-    expect(find.text('Below zero, not in the chart'), findsOneWidget);
-    expect(find.text('Credit  -\$5,000.00'), findsOneWidget);
+    expect(find.text('Net worth'), findsOneWidget);
+    expect(find.text('\$10,045,000.00'), findsOneWidget);
+    expect(find.text('Below zero, not in the chart'), findsNothing);
     expect(tester.takeException(), isNull);
 
     await pumpTestApp(
@@ -96,8 +94,20 @@ void main() {
     );
     expect(find.byType(DonutChart), findsOneWidget);
     expect(find.text('EUR'), findsOneWidget);
-    expect(find.text('Below zero, not in the chart'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('lists a slice that nets below zero under the donut, and counts it in the net worth', (
+    WidgetTester tester,
+  ) async {
+    account('Checking', AccountType.checking, 1000);
+    account('Mortgage', AccountType.loan, -5000);
+
+    await pumpTestApp(tester, services, const NetWorthDistributionPanel(groupBy: DistributionGroupBy.type));
+    expect(find.text('Below zero, not in the chart'), findsOneWidget);
+    expect(find.text('Assets'), findsOneWidget);
+    expect(find.text('-\$5,000.00'), findsOneWidget);
+    expect(find.text('-\$4,000.00'), findsOneWidget);
   });
 
   testWidgets('without balances shows a no-data message', (WidgetTester tester) async {

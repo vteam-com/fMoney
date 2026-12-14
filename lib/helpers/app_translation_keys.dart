@@ -26,9 +26,9 @@ abstract class AppTranslationKeys {
   static const String addTransactionBetweenTwoAccounts = 'addTransactionBetweenTwoAccounts';
   static const String addTransactionsMenuItem = 'addTransactionsMenuItem';
   static const String aiAssistant = 'aiAssistant';
+  static const String aiChangeAddAccount = 'aiChangeAddAccount';
   static const String aiChangeAddEvent = 'aiChangeAddEvent';
   static const String aiChangeCreateAlias = 'aiChangeCreateAlias';
-  static const String aiChangeAddAccount = 'aiChangeAddAccount';
   static const String aiChangeLinkTransfer = 'aiChangeLinkTransfer';
   static const String aiChangeMakeTransfer = 'aiChangeMakeTransfer';
   static const String aiChangeMergePayees = 'aiChangeMergePayees';

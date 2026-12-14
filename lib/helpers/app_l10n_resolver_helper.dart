@@ -47,12 +47,12 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.addTransactionsMenuItem;
     case AppTranslationKeys.aiAssistant:
       return l10n.aiAssistant;
+    case AppTranslationKeys.aiChangeAddAccount:
+      return l10n.aiChangeAddAccount(p['name'] ?? '');
     case AppTranslationKeys.aiChangeAddEvent:
       return l10n.aiChangeAddEvent(p['name'] ?? '');
     case AppTranslationKeys.aiChangeCreateAlias:
       return l10n.aiChangeCreateAlias(p['pattern'] ?? '', p['payee'] ?? '', p['count'] ?? '');
-    case AppTranslationKeys.aiChangeAddAccount:
-      return l10n.aiChangeAddAccount(p['name'] ?? '');
     case AppTranslationKeys.aiChangeLinkTransfer:
       return l10n.aiChangeLinkTransfer;
     case AppTranslationKeys.aiChangeMakeTransfer:

@@ -11,6 +11,7 @@ import 'package:money/widgets/charts/chart_palette_helper.dart';
 import 'package:money/widgets/pure/color_swatch_box_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/sankey/sankey_painter_widget.dart';
+import 'package:money/widgets/widgets_domain/field_widgets_helper.dart';
 
 const double _ringRatio = 0.38;
 const double _hoverGrowth = 6;
@@ -29,8 +30,12 @@ const double _highlightAlpha = 0.12;
 ///
 /// Hovering a slice or its legend row highlights both.
 class DonutChart extends StatefulWidget {
-  /// Creates the donut of [side], with amounts in [currency] and an optional [title] above it.
-  const DonutChart({super.key, required this.side, required this.currency, this.title});
+  /// Creates the donut of [side], with amounts in [currency], an optional [title] above it and an optional [center]
+  /// in its hole.
+  const DonutChart({super.key, required this.side, required this.currency, this.title, this.center});
+
+  /// Shown in the hole of the donut, such as a total, scaled down to fit it.
+  final Widget? center;
 
   /// ISO 4217 code of the amounts.
   final String currency;
@@ -101,30 +106,20 @@ class _DonutChartState extends State<DonutChart> {
           return const SizedBox.shrink();
         }
         final double ring = outer * _ringRatio;
-        return PieChart(
-          // A new key when the slice count changes stops fl_chart animating between lists of different lengths.
-          key: ValueKey<int>(entries.length),
-          PieChartData(
-            centerSpaceRadius: outer - ring,
-            sectionsSpace: _sliceGap,
-            sections: <PieChartSectionData>[
-              for (int index = 0; index < entries.length; index++)
-                PieChartSectionData(
-                  value: entries[index].yValue1.abs().toDouble(),
-                  color: colors[index],
-                  radius: index == _hovered ? ring + _hoverGrowth : ring,
-                  showTitle: false,
-                ),
-            ],
-            pieTouchData: PieTouchData(
-              touchCallback: (FlTouchEvent event, PieTouchResponse? response) {
-                final int index = event.isInterestedForInteractions
-                    ? response?.touchedSection?.touchedSectionIndex ?? -1
-                    : -1;
-                _hover(index);
-              },
+        // The largest square inside the hole holds the center content
+        final double centerSide = (outer - ring) * sqrt2;
+        return Stack(
+          alignment: Alignment.center,
+          children: <Widget>[
+            Positioned.fill(
+              child: _buildPie(entries, colors, outer: outer, ring: ring),
             ),
-          ),
+            if (widget.center != null)
+              SizedBox.square(
+                dimension: centerSide,
+                child: FittedBox(fit: BoxFit.scaleDown, child: widget.center),
+              ),
+          ],
         );
       },
     );
@@ -142,18 +137,18 @@ class _DonutChartState extends State<DonutChart> {
         entries,
         colors,
         total,
-        amounts: constraints.maxWidth >= amountWidth + _legendRowWidthWithoutAmount ? amounts : null,
+        showAmounts: constraints.maxWidth >= amountWidth + _legendRowWidthWithoutAmount,
         amountWidth: amountWidth,
       ),
     );
   }
 
-  /// Builds the rows of [_buildLegend], with a column [amountWidth] wide for [amounts] when given.
+  /// Builds the rows of [_buildLegend], with a column [amountWidth] wide for the amounts when [showAmounts].
   Widget _buildLegendRows(
     List<PairXYY> entries,
     List<Color> colors,
     double total, {
-    required List<String>? amounts,
+    required bool showAmounts,
     required double amountWidth,
   }) {
     final TextStyle? secondary = getTextTheme(
@@ -177,10 +172,10 @@ class _DonutChartState extends State<DonutChart> {
                   ColorSwatchBox(colors[index]),
                   Expanded(child: Text(entries[index].xText, overflow: TextOverflow.ellipsis)),
                   gapNormal(),
-                  if (amounts != null)
+                  if (showAmounts)
                     SizedBox(
                       width: amountWidth,
-                      child: Text(amounts[index], textAlign: TextAlign.end, softWrap: false),
+                      child: buildFieldWidgetForAmount(value: entries[index].yValue1, currency: widget.currency),
                     ),
                   SizedBox(
                     width: _percentWidth,
@@ -198,6 +193,35 @@ class _DonutChartState extends State<DonutChart> {
     );
   }
 
+  /// Builds the slices of [entries] in [colors], [ring] thick around a hole of radius [outer] minus [ring].
+  Widget _buildPie(List<PairXYY> entries, List<Color> colors, {required double outer, required double ring}) {
+    return PieChart(
+      // A new key when the slice count changes stops fl_chart animating between lists of different lengths.
+      key: ValueKey<int>(entries.length),
+      PieChartData(
+        centerSpaceRadius: outer - ring,
+        sectionsSpace: _sliceGap,
+        sections: <PieChartSectionData>[
+          for (int index = 0; index < entries.length; index++)
+            PieChartSectionData(
+              value: entries[index].yValue1.abs().toDouble(),
+              color: colors[index],
+              radius: index == _hovered ? ring + _hoverGrowth : ring,
+              showTitle: false,
+            ),
+        ],
+        pieTouchData: PieTouchData(
+          touchCallback: (FlTouchEvent event, PieTouchResponse? response) {
+            final int index = event.isInterestedForInteractions
+                ? response?.touchedSection?.touchedSectionIndex ?? -1
+                : -1;
+            _hover(index);
+          },
+        ),
+      ),
+    );
+  }
+
   /// Highlights the slice at [index], or none for -1.
   void _hover(int index) {
     if (index != _hovered) {
@@ -205,10 +229,13 @@ class _DonutChartState extends State<DonutChart> {
     }
   }
 
-  /// Width of [text] in the default text style.
+  /// Width of [text] in the default text style, in the tabular figures amounts use.
   double _textWidth(String text) {
     final TextPainter painter = TextPainter(
-      text: TextSpan(text: text, style: DefaultTextStyle.of(context).style),
+      text: TextSpan(
+        text: text,
+        style: DefaultTextStyle.of(context).style.copyWith(fontFeatures: tabularFigures),
+      ),
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();

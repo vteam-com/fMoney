@@ -54,6 +54,24 @@
                 "macos",
                 "--release"
             ]
+        },
+        {
+            "name": "MCP bridge (/mcp)",
+            "type": "dart",
+            "request": "launch",
+            "cwd": "mcp_bridge",
+            "program": "bin/mcp_bridge_cli.dart",
+            "console": "terminal"
+        }
+    ],
+    "compounds": [
+        {
+            "name": "macOS (debug) + MCP bridge",
+            "configurations": [
+                "macOS (debug)",
+                "MCP bridge (/mcp)"
+            ],
+            "stopAll": true
         }
     ]
 }

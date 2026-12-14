@@ -1,24 +1,25 @@
-import 'package:money/data/models/account_type_helper.dart';
+import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/pair_xyz_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
-import 'package:money/helpers/currency_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/views/panels/charts/breakdown_chart_helper.dart';
 import 'package:money/views/panels/charts/donut_chart.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/widgets_domain/field_widgets_helper.dart';
 
-/// Today's net worth as one donut with a slice per account type or per currency, as [groupBy] picks; a slice whose
-/// accounts net below zero cannot be drawn, so it is listed under the donut instead.
+/// Today's net worth, shown in the middle of a donut with a slice per kind of account (cash, assets, investment) or
+/// per currency, as [groupBy] picks; a slice whose accounts net below zero cannot be drawn, so it is listed under the
+/// donut instead.
 class NetWorthDistributionPanel extends StatelessWidget {
   /// Creates the distribution of the listed accounts' balances, sliced by [groupBy].
   const NetWorthDistributionPanel({super.key, required this.groupBy});
 
-  /// What one slice stands for: an account type or a currency.
+  /// What one slice stands for: a kind of account or a currency.
   final DistributionGroupBy groupBy;
 
   @override
@@ -40,38 +41,50 @@ class NetWorthDistributionPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
-            '${AppL10n.tr(AppTranslationKeys.networth)}  ${_amount(breakdownTotal(list))}',
-            style: getTextTheme(context).titleSmall,
-          ),
-          gapNormal(),
           Expanded(
-            child: DonutChart(side: side, currency: Constants.defaultCurrency),
+            child: DonutChart(
+              side: side,
+              currency: Constants.defaultCurrency,
+              center: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(AppL10n.tr(AppTranslationKeys.networth), style: secondary),
+                  buildFieldWidgetForAmount(
+                    value: breakdownTotal(list),
+                    align: TextAlign.center,
+                    style: getTextTheme(context).titleLarge,
+                  ),
+                ],
+              ),
+            ),
           ),
           if (belowZero.isNotEmpty) ...<Widget>[
             gapNormal(),
             Text(AppL10n.tr(AppTranslationKeys.distributionBelowZero), style: secondary),
             for (final PairXYY entry in belowZero)
-              Text('${entry.xText}  ${_amount(entry.yValue1.toDouble())}', overflow: TextOverflow.ellipsis),
+              Row(
+                children: <Widget>[
+                  Flexible(child: Text(entry.xText, overflow: TextOverflow.ellipsis)),
+                  gapNormal(),
+                  buildFieldWidgetForAmount(value: entry.yValue1, currency: Constants.defaultCurrency),
+                ],
+              ),
           ],
         ],
       ),
     );
   }
-
-  /// [amount] formatted in the default currency.
-  String _amount(double amount) => getAmountAsStringUsingCurrency(amount, iso4217code: Constants.defaultCurrency);
 }
 
-/// Sums today's balance of each of [accounts], in the default currency, by account type or by currency, as [groupBy]
-/// picks; each sum nets its accounts, so the sums add up to the net worth. Category funds are left out, and so are
-/// sums of zero.
+/// Sums today's balance of each of [accounts], in the default currency, by kind of account (cash, assets,
+/// investment) or by currency, as [groupBy] picks; each sum nets its accounts, so the sums add up to the net worth: a
+/// credit card lowers the cash and a loan the assets. Category funds are left out, and so are sums of zero.
 List<PairXYY> netWorthDistribution(Iterable<Account> accounts, DistributionGroupBy groupBy) {
   final Map<String, double> sums = <String, double>{};
   for (final Account account in accounts.where((Account a) => !a.isFakeAccount())) {
     final double amount = account.toNormalized(account.balance);
     final String name = switch (groupBy) {
-      DistributionGroupBy.type => getTypeAsText(account.fieldType.value),
+      DistributionGroupBy.type => AppL10n.tr(_kindOf(account.fieldType.value)),
       DistributionGroupBy.currency => account.getAccountCurrencyAsText(),
     };
     sums.update(name, (double sum) => sum + amount, ifAbsent: () => amount);
@@ -81,3 +94,10 @@ List<PairXYY> netWorthDistribution(Iterable<Account> accounts, DistributionGroup
       if (e.value != 0) PairXYY(e.key, e.value),
   ];
 }
+
+/// Translation key of the kind of money an account of [type] holds: investment, assets or cash.
+String _kindOf(AccountType type) => switch (type) {
+  AccountType.investment || AccountType.retirement => AppTranslationKeys.investment,
+  AccountType.asset || AccountType.loan => AppTranslationKeys.assets,
+  _ => AppTranslationKeys.cash,
+};
