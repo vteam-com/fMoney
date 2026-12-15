@@ -1,5 +1,16 @@
 # Change Log
 
+## [version 1.24.5] 2026-12-15
+
+- Distribution: center the donut and its legend in the panel
+- Test the stocks side-panel jump menu for a selected investment
+- Cancel on a new item discards it; fix the full-app integration test
+- Details panels: drop the ID footer
+- Details panels: adaptive name/value flow on the host background
+- Liquid Glass for Navigation Tabs
+- Settings: restore the Rentals switch
+- Dialogs: opaque sheets for long forms, see-through glass only for compact alerts
+
 ## [version 1.24.4] 2026-12-14
 
 - DRY the Distribution chart: shared breakdown helpers
