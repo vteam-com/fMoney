@@ -347,7 +347,7 @@
     font-weight: 900;
   }
 </style>
-<text x="675.0" y="28.0" class="packageLabelTitle" text-anchor="middle">money v1.24.3</text>
+<text x="675.0" y="28.0" class="packageLabelTitle" text-anchor="middle">money v1.24.4</text>
 <g class="packageMetadataPill"><title>Dart &gt;=3.14.0</title><rect x="600.55" y="36.0" width="65.3" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="633.1999999999999" y="41" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.14.0</text></g>
 <g class="packageMetadataPill"><title>Flutter &gt;=3.50.0</title><rect x="671.8499999999999" y="36.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="710.6499999999999" y="41" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.50.0</text></g>
 <text x="355.0" y="70.0" class="packageLabelSection">dependencies (28 items)</text>
@@ -682,7 +682,7 @@
 </g>
 <g>
   <path d="M 355.0 1110.0 H 103.0 Q 97.0 1110.0 97.0 1116.0 V 7074.0 Q 97.0 7080.0 103.0 7080.0 H 535.0" class="edgeVertical"/>
-  <title>flutter_svg -> vector_graphics_compiler v1.3.8</title>
+  <title>flutter_svg -> vector_graphics_compiler v1.3.9</title>
 </g>
 <g>
   <path d="M 355.0 1198.0 H 100.0 Q 94.0 1198.0 94.0 1204.0 V 7266.0 Q 94.0 7272.0 100.0 7272.0 H 535.0" class="edgeVertical"/>
@@ -2187,7 +2187,7 @@
 <g class="platformBadge platformBadge--windows"><title>Windows</title><rect x="694.0" y="7089.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#2563eb" stroke="#1d4ed8" stroke-width="0.6"/><text x="700.5" y="7096.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">W</text></g>
 <g class="platformBadge platformBadge--web"><title>Browser</title><rect x="711.0" y="7089.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#0891b2" stroke="#0e7490" stroke-width="0.6"/><text x="717.5" y="7096.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">B</text></g>
 <text x="543.0" y="7072.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">vector_graphics_compiler</text>
-<text x="807.0" y="7072.0" class="packageLabelDerivedVersion" text-anchor="end">^1.3.8</text>
+<text x="807.0" y="7072.0" class="packageLabelDerivedVersion" text-anchor="end">^1.3.9</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 541.0,7080.0 L 529.0,7073.0 Q 526.0,7073.0 526.0,7076.0 L 526.0,7084.0 Q 526.0,7087.0 529.0,7087.0 Z" fill="#3b82f6"/>

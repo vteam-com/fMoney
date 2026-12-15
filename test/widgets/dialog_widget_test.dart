@@ -36,10 +36,20 @@ void main() {
     expect(tester.widget<Dialog>(find.byType(Dialog)).insetPadding, isNull);
   });
 
-  testWidgets('the dialog is glass that floats over the page, which shows through it', (WidgetTester tester) async {
+  testWidgets('a compact alert is see-through glass that floats over the page', (WidgetTester tester) async {
+    await pumpDialog(tester, 1100, isCompact: true);
+
+    final LiquidGlass glass = tester.widget<LiquidGlass>(find.byType(LiquidGlass));
+    expect(glass.floatsOverContent, isTrue);
+    expect(glass.tint!.a, lessThan(1));
+  });
+
+  testWidgets('a sheet is opaque, so its form reads over any page', (WidgetTester tester) async {
     await pumpDialog(tester, 1100);
 
-    expect(tester.widget<LiquidGlass>(find.byType(LiquidGlass)).floatsOverContent, isTrue);
+    final LiquidGlass glass = tester.widget<LiquidGlass>(find.byType(LiquidGlass));
+    expect(glass.floatsOverContent, isFalse);
+    expect(glass.tint!.a, 1);
   });
 
   testWidgets('on a small screen the dialog frame spans the window', (WidgetTester tester) async {

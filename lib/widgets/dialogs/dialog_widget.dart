@@ -23,16 +23,17 @@ const double _fullScreenPadding = SizeForPadding.huge;
 const int _maxSideBySideAlertButtons = 2;
 const int _actionButtonInsertIndex = 0;
 
-/// Opacity of the dialog's glass tint: enough for its text to read over any content.
-const double _dialogTintAlpha = 0.75;
+/// Opacity of a compact alert's glass tint: enough for its few words to read over any content.
+const double _alertTintAlpha = 0.75;
 
 /// The app's one dialog frame: an optional title, the [child], then the [actions] row. Every dialog uses it (or
-/// [FullScreenDialog] on small screens), so all look and behave alike: tinted Liquid Glass, and Escape closes it.
+/// [FullScreenDialog] on small screens), so all look and behave alike: Liquid Glass, and Escape closes it.
 ///
 /// On small screens it spans the whole window, without inset.
 ///
 /// With [isCompact] it is an alert (a short message and its buttons) and stays narrow, its buttons in equal widths;
-/// otherwise it is a sheet, wide enough for a form or a list. The buttons keep the content's margins. Escape closes it; Return runs [onReturn], the default button.
+/// otherwise it is a sheet, wide enough for a form or a list. A compact alert is see-through glass; a sheet's glass is
+/// opaque, as the page behind would make its many fields hard to read. The buttons keep the content's margins. Escape closes it; Return runs [onReturn], the default button.
 ///
 /// Uses [Dialog] (not [AlertDialog]) to avoid the framework-imposed
 /// [IntrinsicWidth] wrapper that [AlertDialog] always applies. That wrapper
@@ -81,10 +82,9 @@ class MyAlertDialog extends StatelessWidget {
         backgroundColor: CupertinoColors.transparent,
         child: LiquidGlass(
           radius: floatingSurfaceRadius,
-          // It floats over the page, which shows through it, blurred.
-          floatsOverContent: true,
-          // Tinted glass: the text on it stays readable over any content.
-          tint: Theme.of(context).dialogTheme.backgroundColor?.withValues(alpha: _dialogTintAlpha),
+          // A compact alert floats over the page, which shows through it, blurred; a sheet hides it.
+          floatsOverContent: isCompact,
+          tint: _tint(context),
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minWidth: isCompact ? _alertMinWidth : _dialogMinSize,
@@ -151,6 +151,13 @@ class MyAlertDialog extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// The glass's tint: translucent for a compact alert, opaque for a sheet, so a long form reads over any page.
+  Color _tint(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Color background = theme.dialogTheme.backgroundColor ?? theme.colorScheme.surfaceContainerHigh;
+    return isCompact ? background.withValues(alpha: _alertTintAlpha) : background;
   }
 }
 
