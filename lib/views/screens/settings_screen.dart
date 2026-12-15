@@ -158,7 +158,7 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  /// Builds the General section: language and closed-account visibility.
+  /// Builds the General section: language, closed-account visibility and the Rentals view.
   Widget _buildGeneralSection(PreferenceController preferenceController) {
     return SectionCard(
       title: AppL10n.tr(AppTranslationKeys.general),
@@ -180,6 +180,13 @@ class SettingsPage extends StatelessWidget {
           title: AppL10n.tr(AppTranslationKeys.viewClosedAccounts),
           value: preferenceController.includeClosedAccounts,
           onChanged: (bool value) => preferenceController.includeClosedAccounts = value,
+        ),
+        _buildSwitchRow(
+          icon: ViewId.viewRentals.getIconData(),
+          title: AppL10n.tr(AppTranslationKeys.navRentals),
+          subtitle: Text(AppL10n.tr(AppTranslationKeys.navRentalsDetails)),
+          value: preferenceController.includeRentalManagement,
+          onChanged: (bool value) => preferenceController.includeRentalManagement = value,
         ),
       ],
     );
