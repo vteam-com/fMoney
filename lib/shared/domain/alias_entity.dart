@@ -117,7 +117,6 @@ class Alias extends DataObject {
     labelKey: AppTranslationKeys.fieldPatterns,
     name: SharedDomainStrings.domainString164,
     columnWidth: ColumnWidth.small,
-    getValueForDisplay: (Alias instance) => instance.fieldPatternCount.value,
   );
 
   /// Name of the payee this alias maps to.

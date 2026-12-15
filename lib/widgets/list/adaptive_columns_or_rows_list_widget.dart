@@ -162,8 +162,6 @@ class _AdaptiveListColumnsOrRowsState extends State<AdaptiveListColumnsOrRows> {
             multiSelectionOn: widget.isMultiSelectionOn,
             columnWidths: _columnWidths,
             getColumnFooterWidget: widget.getColumnFooterWidget!,
-            onTap: (int _) => () {},
-            onLongPress: (AnyField _) => () {},
           ),
       ],
     );

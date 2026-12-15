@@ -12,6 +12,8 @@ import 'package:money/widgets/list/list_item_header_widget.dart';
 import 'package:money/widgets/list/list_view.dart';
 import 'package:money/widgets/widgets_domain/data_object_widget_builders_model.dart';
 
+import '../helpers/test_fixtures_helper.dart';
+
 /// Minimal row for the list body.
 class _Row extends DataObject {
   int _id = 1;
@@ -233,9 +235,7 @@ void main() {
     WidgetTester tester,
   ) async {
     for (final double width in <double>[800, 360]) {
-      tester.view.physicalSize = Size(width, 600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setTestWindowSize(tester, Size(width, 600));
       final ScrollController scrollController = ScrollController();
       final FieldDefinitions fields = <AnyField>[_column('A'), _column('B')];
       final ColumnWidthsNotifier widths = ColumnWidthsNotifier.fromFields(fields);

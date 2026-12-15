@@ -7,26 +7,17 @@ import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/reconcile_service.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
-import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/views/panels/dialogs/reconcile_dialog.dart';
 import 'package:money/views/panels/list/reconcile_bar_widget.dart';
 
-/// Creates and appends a checking account fixture with an opening balance of 100.
-Account _createAccount() {
-  final Account account = Account();
-  account.fieldName.value = 'Checking';
-  account.fieldCurrency.value = 'USD';
-  account.fieldOpeningBalance.value.setAmount(100);
-  return Data().accounts.appendNewMoneyObject(account, fireNotification: false);
-}
+import '../helpers/test_fixtures_helper.dart';
 
 void main() {
   late Account checking;
 
   setUp(() {
-    DataFileController.instance = DataFileController();
-    Data().clearExistingData();
-    checking = _createAccount();
+    resetTestData();
+    checking = createTestAccount()..fieldOpeningBalance.value.setAmount(100);
   });
 
   testWidgets('the dialog starts a reconciliation once the statement date and balance are valid', (

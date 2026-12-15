@@ -23,9 +23,24 @@ enum FieldType {
     FieldType.numeric || FieldType.quantity => (dynamic number) => number as num,
     FieldType.text => (dynamic text) => text.toString(),
     FieldType.amount => (dynamic amount) => amount as AmountModel,
-    FieldType.date => (dynamic date) => dateToString(date as DateTime?),
+    FieldType.date => (dynamic date) => date as DateTime?,
     FieldType.numericShorthand ||
     FieldType.percentage ||
+    FieldType.amountShorthand ||
+    FieldType.dateRange ||
+    FieldType.toggle ||
+    FieldType.widget => null,
+  };
+
+  /// Returns how to turn a display value into its stored value, or null when the display value is stored as is.
+  dynamic Function(dynamic)? get defaultSerializationConverter => switch (this) {
+    FieldType.date => (dynamic date) => dateToSqliteFormat(date as DateTime?),
+    FieldType.text ||
+    FieldType.numeric ||
+    FieldType.numericShorthand ||
+    FieldType.quantity ||
+    FieldType.percentage ||
+    FieldType.amount ||
     FieldType.amountShorthand ||
     FieldType.dateRange ||
     FieldType.toggle ||

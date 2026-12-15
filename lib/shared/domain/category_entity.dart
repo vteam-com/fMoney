@@ -2,6 +2,7 @@
 import 'dart:ui' show Color, TextAlign;
 
 import 'package:money/data/helpers/category_type_helper.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
@@ -16,7 +17,6 @@ import 'package:money/models/pairs_model.dart';
 import 'package:money/shared/domain/entity_data_operations_interface.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
 
-const int _unsetId = -1;
 const int _zeroInt = 0;
 const int _levelStep = 1;
 const double _zeroDouble = 0.0;
@@ -30,8 +30,8 @@ typedef CategoryData = EntityDataOperations<DataObject, DataObject, Category, Da
 class Category extends DataObject {
   factory Category.fromJson(MyJson row, [CategoryData? data]) {
     return Category(
-      id: row.getInt(SharedDomainStrings.domainString057, _unsetId),
-      parentId: row.getInt(SharedDomainStrings.domainString102, _unsetId),
+      id: row.getInt(SharedDomainStrings.domainString057, unsetId),
+      parentId: row.getInt(SharedDomainStrings.domainString102, unsetId),
       name: row.getString(SharedDomainStrings.domainString088),
       description: row.getString(SharedDomainStrings.domainString046),
       color: row.getString(SharedDomainStrings.domainString038).trim(),
@@ -47,7 +47,7 @@ class Category extends DataObject {
     required int id,
     required String name,
     required CategoryType type,
-    int parentId = _unsetId,
+    int parentId = unsetId,
     String description = '',
     String color = '',
     double budget = _zeroDouble,
@@ -75,7 +75,6 @@ class Category extends DataObject {
   FieldMoney<Category> fieldBudget = FieldMoney<Category>(
     labelKey: AppTranslationKeys.fieldBudget,
     serializeName: SharedDomainStrings.domainString024,
-    getValueForDisplay: (Category instance) => instance.fieldBudget.value,
     getValueForSerialization: (Category instance) => instance.fieldBudget.value.asDouble(),
     setValue: (Category instance, dynamic value) {
       instance.fieldBudget.value.setAmount(value);
@@ -88,7 +87,6 @@ class Category extends DataObject {
     labelKey: AppTranslationKeys.fieldBudgetBalance,
     name: 'BudgetBalance',
     serializeName: SharedDomainStrings.domainString019,
-    getValueForDisplay: (Category instance) => instance.fieldBudgetBalance.value,
     getValueForSerialization: (Category instance) => instance.fieldBudgetBalance.value.asDouble(),
   );
 
@@ -115,7 +113,6 @@ class Category extends DataObject {
     labelKey: AppTranslationKeys.fieldDescription,
     columnWidth: ColumnWidth.large,
     serializeName: SharedDomainStrings.domainString046,
-    getValueForDisplay: (Category instance) => instance.fieldDescription.value,
     setValue: (Category instance, dynamic value) => instance.fieldDescription.value = value as String,
   );
 
@@ -124,7 +121,6 @@ class Category extends DataObject {
     labelKey: AppTranslationKeys.fieldFrequency,
     serializeName: SharedDomainStrings.domainString056,
     useAsDetailPanels: defaultCallbackValueFalse,
-    getValueForSerialization: (Category instance) => instance.fieldFrequency.value,
   );
 
   /// Id
@@ -165,21 +161,18 @@ class Category extends DataObject {
   FieldInt<Category> fieldParentId = FieldInt<Category>(
     labelKey: AppTranslationKeys.fieldParentId,
     serializeName: SharedDomainStrings.domainString102,
-    getValueForDisplay: (Category instance) => instance.fieldParentId.value,
   );
 
   /// Running Balance
   FieldMoney<Category> fieldSum = FieldMoney<Category>(
     labelKey: AppTranslationKeys.fieldSum,
     name: 'Sum',
-    getValueForDisplay: (Category instance) => instance.fieldSum.value,
   );
 
   /// Running Balance
   FieldMoney<Category> fieldSumRollup = FieldMoney<Category>(
     labelKey: AppTranslationKeys.fieldSumRollup,
     name: 'Sum~',
-    getValueForDisplay: (Category instance) => instance.fieldSumRollup.value,
   );
 
   /// 9|TaxRefNum|INT|0||0
@@ -187,7 +180,6 @@ class Category extends DataObject {
     labelKey: AppTranslationKeys.fieldTaxRefNum,
     serializeName: SharedDomainStrings.domainString135,
     useAsDetailPanels: defaultCallbackValueFalse,
-    getValueForSerialization: (Category instance) => instance.fieldTaxRefNum.value,
   );
 
   /// Count
@@ -195,7 +187,6 @@ class Category extends DataObject {
     labelKey: AppTranslationKeys.fieldTransactionCount,
     name: '#T',
     columnWidth: ColumnWidth.tiny,
-    getValueForDisplay: (Category instance) => instance.fieldTransactionCount.value,
   );
 
   /// Count
@@ -203,7 +194,6 @@ class Category extends DataObject {
     labelKey: AppTranslationKeys.fieldTransactionCountRollup,
     name: '#T~',
     columnWidth: ColumnWidth.tiny,
-    getValueForDisplay: (Category instance) => instance.fieldTransactionCountRollup.value,
   );
 
   /// Type

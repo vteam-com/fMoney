@@ -47,11 +47,8 @@ void main() {
           MenuEntry.toWeb(url: _quotePage),
         ]),
       ),
+      size: Size(width, testWindowSize.height),
     );
-    if (width != tester.view.physicalSize.width) {
-      tester.view.physicalSize = Size(width, tester.view.physicalSize.height);
-      await tester.pumpAndSettle();
-    }
   }
 
   /// Opens the menu and picks the entry titled [title].

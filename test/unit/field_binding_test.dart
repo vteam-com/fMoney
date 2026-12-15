@@ -14,6 +14,8 @@ import 'package:money/shared/domain/security_entity.dart';
 import 'package:money/shared/domain/transaction_extra_entity.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 
+import '../helpers/test_fixtures_helper.dart';
+
 /// Returns the display value of the field serialized as [serializeName] on [row].
 dynamic _display(DataObject row, String serializeName) =>
     row.fieldDefinitions.firstWhere((AnyField f) => f.serializeName == serializeName).getValueForDisplay(row);
@@ -89,8 +91,7 @@ void main() {
   });
 
   test('a loan payment links to its own account', () {
-    DataFileController.instance = DataFileController();
-    Data().clearExistingData();
+    resetTestData();
     addTearDown(() {
       Data().clearExistingData();
       DataFileController.instance = null;
@@ -113,8 +114,7 @@ void main() {
   });
 
   test("editing an investment's symbol points it at that security", () {
-    DataFileController.instance = DataFileController();
-    Data().clearExistingData();
+    resetTestData();
     addTearDown(() {
       Data().clearExistingData();
       DataFileController.instance = null;

@@ -45,13 +45,7 @@ Future<void> importXLSX(BuildContext context, String filePath, Data data) async 
     List<String> sharedStrings = <String>[];
     final ArchiveFile? sharedFile = archive.findFile('xl/sharedStrings.xml');
     if (sharedFile != null) {
-      String xml;
-      try {
-        xml = utf8.decode(sharedFile.content, allowMalformed: true);
-      } catch (_) {
-        xml = latin1.decode(sharedFile.content, allowInvalid: true);
-      }
-      sharedStrings = parseXlsxSharedStrings(xml);
+      sharedStrings = parseXlsxSharedStrings(utf8.decode(sharedFile.content, allowMalformed: true));
     }
 
     // Extract first sheet*.xml
@@ -139,13 +133,12 @@ Future<void> importXLSX(BuildContext context, String filePath, Data data) async 
     if (!context.mounted) return;
 
     if (columnMapping != null) {
-      final ImportData importData = loadXLSX(headers, dataRows, columnMapping);
-      if (importData.entries.isNotEmpty) {
-        showImportSkippedRowsWarning(importData);
-        showAndConfirmTransactionToImport(context, importData, data);
-      } else {
-        SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.noValidEntriesFoundInXlsxToImport));
-      }
+      presentImportData(
+        context,
+        loadXLSX(headers, dataRows, columnMapping),
+        data,
+        emptyMessage: AppL10n.tr(AppTranslationKeys.noValidEntriesFoundInXlsxToImport),
+      );
     } else {
       SnackBarService.displayInfo(message: AppL10n.tr(AppTranslationKeys.xlsxImportCancelled));
     }

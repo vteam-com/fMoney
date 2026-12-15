@@ -28,7 +28,6 @@ import 'package:money/views/shell/app_commands_helper.dart';
 import 'package:money/views/shell/app_menu_bar_widget.dart';
 import 'package:money/widgets/components/app_update_banner_widget.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
-import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
@@ -120,13 +119,6 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     AppScope.register(_services);
-
-    // Cache the S/M/L width for Widget that do not have access to BuildContext
-    _services.themeController.setDeviceWidthBreakpoints(
-      isSmall: context.isWidthSmall,
-      isMedium: context.isWidthMedium,
-      isLarge: context.isWidthLarge,
-    );
 
     return AppScope(
       services: _services,

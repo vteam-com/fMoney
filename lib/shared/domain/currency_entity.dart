@@ -57,7 +57,6 @@ class Currency extends DataObject {
     labelKey: AppTranslationKeys.fieldCultureCode,
     name: 'Culture Code',
     serializeName: SharedDomainStrings.domainString040,
-    getValueForDisplay: (Currency instance) => instance.fieldCultureCode.value,
   );
 
   // 0
@@ -69,7 +68,6 @@ class Currency extends DataObject {
   FieldDouble<Currency> fieldLastRatio = FieldDouble<Currency>(
     labelKey: AppTranslationKeys.fieldLastRatio,
     serializeName: SharedDomainStrings.domainString080,
-    getValueForDisplay: (Currency instance) => instance.fieldLastRatio.value,
   );
 
   /// 2
@@ -77,21 +75,18 @@ class Currency extends DataObject {
   FieldString<Currency> fieldName = FieldString<Currency>(
     labelKey: AppTranslationKeys.fieldName,
     serializeName: SharedDomainStrings.domainString088,
-    getValueForDisplay: (Currency instance) => instance.fieldName.value,
   );
 
   /// 3    Ratio        money
   FieldDouble<Currency> fieldRatio = FieldDouble<Currency>(
     labelKey: AppTranslationKeys.fieldRatio,
     serializeName: SharedDomainStrings.domainString113,
-    getValueForDisplay: (Currency instance) => instance.fieldRatio.value,
   );
 
   /// 1    Symbol       nchar(20)
   FieldString<Currency> fieldSymbol = FieldString<Currency>(
     labelKey: AppTranslationKeys.fieldSymbol,
     serializeName: SharedDomainStrings.domainString131,
-    getValueForDisplay: (Currency instance) => instance.fieldSymbol.value,
   );
 
   // Fields for this instance

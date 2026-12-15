@@ -112,22 +112,17 @@ class _SankeyPanelState extends State<SankeyPanel> {
 
   /// Builds the Total / Per year / Per month selector.
   Widget _buildAveragingSelector() {
-    return mySegmentSelector(
+    return myEnumSegmentSelector<SankeyAveraging>(
       context: context,
       isCompact: true,
-      segments: <ButtonSegment<int>>[
-        ButtonSegment<int>(value: SankeyAveraging.total.index, label: Text(AppL10n.tr(AppTranslationKeys.total))),
-        ButtonSegment<int>(
-          value: SankeyAveraging.perYear.index,
-          label: Text(AppL10n.tr(AppTranslationKeys.sankeyAveragePerYear)),
-        ),
-        ButtonSegment<int>(
-          value: SankeyAveraging.perMonth.index,
-          label: Text(AppL10n.tr(AppTranslationKeys.sankeyAveragePerMonth)),
-        ),
-      ],
-      selectedId: _averaging.index,
-      onSelectionChanged: (int index) => setState(() => _averaging = SankeyAveraging.values[index]),
+      values: SankeyAveraging.values,
+      selected: _averaging,
+      labelOf: (SankeyAveraging averaging) => AppL10n.tr(switch (averaging) {
+        SankeyAveraging.total => AppTranslationKeys.total,
+        SankeyAveraging.perYear => AppTranslationKeys.sankeyAveragePerYear,
+        SankeyAveraging.perMonth => AppTranslationKeys.sankeyAveragePerMonth,
+      }),
+      onChanged: (SankeyAveraging averaging) => setState(() => _averaging = averaging),
     );
   }
 

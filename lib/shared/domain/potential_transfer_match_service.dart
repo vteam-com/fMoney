@@ -1,4 +1,6 @@
 import 'package:money/data/models/account_types_enum.dart';
+import 'package:money/data/models/data_interface.dart';
+import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -21,8 +23,6 @@ const int _centsPerUnit = 100;
 const int _millisecondsPerDay = Duration.millisecondsPerDay;
 
 /// Id meaning "none" for categories.
-const int _unsetId = -1;
-
 /// Id given to display-only transfers built for previews.
 const int _previewTransferId = 0;
 
@@ -81,8 +81,8 @@ class _TransferMatchIndex {
       return <Transaction>[];
     }
     return _candidatesFor(source).sorted((Transaction a, Transaction b) {
-      final int byDays = _daysBetween(sourceDate, a.fieldDateTime.value!).compareTo(
-        _daysBetween(sourceDate, b.fieldDateTime.value!),
+      final int byDays = calendarDaysBetween(sourceDate, a.fieldDateTime.value!).compareTo(
+        calendarDaysBetween(sourceDate, b.fieldDateTime.value!),
       );
       return byDays != 0 ? byDays : b.uniqueId.compareTo(a.uniqueId);
     });
@@ -121,7 +121,7 @@ class _TransferMatchIndex {
         isOppositeTransferAmount(a, b) &&
         dateA != null &&
         dateB != null &&
-        _daysBetween(dateA, dateB) <= maxDays &&
+        calendarDaysBetween(dateA, dateB) <= maxDays &&
         !_isIncomeExpensePair(a, b) &&
         !_isCreditCharge(a, b);
   }
@@ -228,17 +228,10 @@ bool isTransferMatchEligible(Transaction transaction, {required bool includeClos
 }
 
 /// Returns the cents bucket of [transaction]'s absolute amount.
-int _amountBucket(Transaction transaction) => (_amountOf(transaction).abs() * _centsPerUnit).round();
-
-/// Returns the signed amount of [transaction].
-double _amountOf(Transaction transaction) => transaction.fieldAmount.value.asDouble();
-
-/// Returns the number of calendar days between [a] and [b], ignoring the time of day.
-int _daysBetween(DateTime a, DateTime b) => (_dayNumber(a) - _dayNumber(b)).abs();
+int _amountBucket(Transaction transaction) => (transaction.amount.abs() * _centsPerUnit).round();
 
 /// Returns the calendar day of [date] as a day count, unaffected by time of day or daylight saving.
-int _dayNumber(DateTime date) =>
-    DateTime.utc(date.year, date.month, date.day).millisecondsSinceEpoch ~/ _millisecondsPerDay;
+int _dayNumber(DateTime date) => calendarDayUtc(date).millisecondsSinceEpoch ~/ _millisecondsPerDay;
 
 /// Returns true when [account] is a credit card or a credit line.
 bool _isCreditAccount(Account account) =>
@@ -254,16 +247,16 @@ bool _isCreditCharge(Transaction a, Transaction b) {
 
 /// Returns true when [a] and [b] are non-zero and cancel each other out within the amount tolerance.
 bool _isOppositeNonZeroAmount(Transaction a, Transaction b) {
-  final double amountA = _amountOf(a);
-  final double amountB = _amountOf(b);
+  final double amountA = a.amount;
+  final double amountB = b.amount;
   return amountA != 0 && amountB != 0 && isOppositeAmountWithinTolerance(amountA, amountB);
 }
 
 /// Returns the legs [a] and [b] of a transfer as (sender, receiver): the negative leg sends.
-(Transaction, Transaction) _senderAndReceiver(Transaction a, Transaction b) => _amountOf(a) < 0 ? (a, b) : (b, a);
+(Transaction, Transaction) _senderAndReceiver(Transaction a, Transaction b) => a.amount < 0 ? (a, b) : (b, a);
 
 /// Returns true when [transaction]'s amount is zero or more.
-bool _isPositive(Transaction transaction) => !_amountOf(transaction).isNegative;
+bool _isPositive(Transaction transaction) => !transaction.amount.isNegative;
 
 /// Returns the ids of the Transfer and Split categories in the data behind [pool], without creating them.
 Set<int> _transferAndSplitCategoryIds(List<Transaction> pool) {
@@ -273,5 +266,5 @@ Set<int> _transferAndSplitCategoryIds(List<Transaction> pool) {
   return <String>[
     SharedDomainStrings.domainString144,
     SharedDomainStrings.domainString126,
-  ].map((String name) => pool.first.data.getCategoryIdFromName(name) ?? _unsetId).toSet();
+  ].map((String name) => pool.first.data.getCategoryIdFromName(name) ?? unsetId).toSet();
 }

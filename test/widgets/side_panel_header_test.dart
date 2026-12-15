@@ -50,10 +50,9 @@ void main() {
           ),
         ),
       ),
+      // The test window is narrower than the widest header
+      size: Size(width, testWindowSize.height),
     );
-    // The test window is narrower than the widest header
-    tester.view.physicalSize = Size(width, testWindowSize.height);
-    await tester.pumpAndSettle();
   }
 
   testWidgets('a wide header names the chart types, and picking one remembers it', (WidgetTester tester) async {

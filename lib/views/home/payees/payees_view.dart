@@ -1,3 +1,4 @@
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/pair_xyz_model.dart';
@@ -21,7 +22,6 @@ import 'package:money/views/panels/list/transactions_list_view.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 
-const int _unsetId = -1;
 const int _chartMaxItems = 10;
 
 /// Represents view payees.
@@ -108,7 +108,7 @@ class _ViewPayeesState extends ViewForMoneyObjectsState<Payee> {
   @override
   List<DataObject> getSidePanelTransactions() {
     final Payee? payee = getFirstSelectedItem();
-    if (payee != null && payee.fieldId.value > _unsetId) {
+    if (payee != null && payee.fieldId.value > unsetId) {
       return _linesOfPayee(payee.uniqueId);
     }
     return <DataObject>[];

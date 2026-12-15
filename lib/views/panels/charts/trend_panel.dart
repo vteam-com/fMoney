@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/field_filter_model.dart';
 import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/data/models/ranges_model.dart';
@@ -20,7 +21,6 @@ import 'package:money/widgets/charts/chart_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 import 'package:money/widgets/state/navigation_controller.dart';
 
-const int _unsetId = -1;
 const int _oneInt = 1;
 const double _zeroDouble = 0.0;
 const double _profitScale = 1.1;
@@ -186,7 +186,7 @@ class _PanelTrendState extends State<PanelTrend> {
 
               NavigationController.to.jumpToView(
                 viewId: ViewId.viewTransactions,
-                selectedId: _unsetId,
+                selectedId: unsetId,
                 columnFilters: FieldFilters(<FieldFilter>[
                   fieldFilterToUseForYear,
                   fieldFilterToUseForCategories,

@@ -117,7 +117,6 @@ class Constants {
   static const double screenWidthSmall = 600;
 
   static const double targetHeight = 200.0;
-  static const double aboutInfoLabelWidth = 120.0;
   static const int httpStatusOk = 200;
 
   /// Longest wait for a web request (stock prices, GitHub releases) before giving up.

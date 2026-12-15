@@ -294,6 +294,16 @@ void main() {
       await dismissSnackBars(tester);
     });
 
+    testWidgets('warns, without opening the preview, when the file holds no transaction', (WidgetTester tester) async {
+      await pumpApp(tester);
+
+      await _startImport(tester, utf8.encode('<OFX><BANKTRANLIST></BANKTRANLIST></OFX>'), importQFX);
+
+      _expectSnackBar(AppTranslationKeys.nothingToImport);
+      expect(find.text(AppL10n.tr(AppTranslationKeys.pickAccountToImportTo)), findsNothing);
+      await dismissSnackBars(tester);
+    });
+
     testWidgets('returns false when the file cannot be read', (WidgetTester tester) async {
       await pumpApp(tester);
       bool? started;
@@ -319,6 +329,16 @@ void main() {
       await _pickAccountAndImport(tester, count: 2, fileType: SharedStrings.fileTypeQif);
 
       expect(_importedTransactions().map((Transaction t) => t.fieldAmount.value.asDouble()), <double>[-12, 50]);
+      await dismissSnackBars(tester);
+    });
+
+    testWidgets('warns, without opening the preview, when the file holds no transaction', (WidgetTester tester) async {
+      await pumpApp(tester);
+
+      await _startImport(tester, utf8.encode('!Type:Bank\n'), importQIF);
+
+      _expectSnackBar(AppTranslationKeys.nothingToImport);
+      expect(find.text(AppL10n.tr(AppTranslationKeys.pickAccountToImportTo)), findsNothing);
       await dismissSnackBars(tester);
     });
 

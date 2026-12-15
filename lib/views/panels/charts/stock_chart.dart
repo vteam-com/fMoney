@@ -207,8 +207,21 @@ class _StockChartWidgetState extends State<StockChartWidget> {
       children: <Widget>[
         // Splits
         lineChartOverlay(
-          _PaintSplits(
-            splits: widget.splits,
+          _PaintDateMarkers(
+            markers: <_DateMarker>[
+              for (final StockSplit split in widget.splits)
+                (
+                  date: split.fieldDate.value!,
+                  label: AppL10n.tr(
+                    AppTranslationKeys.splitRatio,
+                    params: <String, String>{
+                      'numerator': getIntAsText(split.fieldNumerator.value),
+                      'denominator': getIntAsText(split.fieldDenominator.value),
+                    },
+                  ),
+                ),
+            ],
+            labelColor: context.colorTheme.info,
             minX: dataPoints.first.x,
             maxX: dataPoints.last.x,
             theme: context.colorTheme,
@@ -227,8 +240,12 @@ class _StockChartWidgetState extends State<StockChartWidget> {
 
         // Dividends
         lineChartOverlay(
-          _PaintDividends(
-            list: widget.dividends,
+          _PaintDateMarkers(
+            markers: <_DateMarker>[
+              for (final Dividend dividend in widget.dividends)
+                (date: dividend.date, label: getAmountAsStringUsingCurrency(dividend.amount)),
+            ],
+            labelColor: context.colorTheme.success,
             minX: dataPoints.first.x,
             maxX: dataPoints.last.x,
             theme: context.colorTheme,
@@ -492,49 +509,48 @@ void _paintLabel(
   textPainter.paint(canvas, Offset(x, y));
 }
 
-class _PaintSplits extends CustomPainter {
-  _PaintSplits({required this.splits, required this.minX, required this.maxX, required this.theme});
+/// A date marked under the stock chart: a short tick at [date] above its [label].
+typedef _DateMarker = ({DateTime date, String label});
 
+/// Paints a tick under the chart at each of [markers]' dates, with its label in [labelColor].
+class _PaintDateMarkers extends CustomPainter {
+  /// Paints [markers] across the chart's time range [minX] to [maxX], ticks in [theme]'s disabled color.
+  _PaintDateMarkers({
+    required this.markers,
+    required this.labelColor,
+    required this.minX,
+    required this.maxX,
+    required this.theme,
+  });
+
+  /// Color of the labels.
+  final Color labelColor;
+
+  /// The dates to mark, left to right.
+  final List<_DateMarker> markers;
+
+  /// Time of the chart's right edge, in milliseconds since epoch.
   final double maxX;
-  final MoneyThemeData theme;
+
+  /// Time of the chart's left edge, in milliseconds since epoch.
   final double minX;
-  final List<StockSplit> splits;
+
+  /// Supplies the tick color.
+  final MoneyThemeData theme;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double chartWidth = size.width;
-    final double chartHeight = size.height;
-
-    // lines are drawn lef to right sorted by time
-    // the label are drawn bottom to top sorted by ascending amount
-    for (final StockSplit split in splits) {
-      final double left = chartXPosition(
-        split.fieldDate.value!.millisecondsSinceEpoch.toDouble(),
-        minX,
-        maxX,
-        chartWidth,
-      );
-      _paintLine(canvas, theme.disabled, left, chartHeight - _gridLineOffsetY, _gridLineHeight);
-      _paintLabel(
-        canvas,
-        AppL10n.tr(
-          AppTranslationKeys.splitRatio,
-          params: <String, String>{
-            'numerator': getIntAsText(split.fieldNumerator.value),
-            'denominator': getIntAsText(split.fieldDenominator.value),
-          },
-        ),
-        theme.info,
-        left + _labelOffsetX,
-        chartHeight + _labelOffsetY,
-      );
+    for (final _DateMarker marker in markers) {
+      final double left = chartXPosition(marker.date.millisecondsSinceEpoch.toDouble(), minX, maxX, size.width);
+      _paintLine(canvas, theme.disabled, left, size.height - _gridLineOffsetY, _gridLineHeight);
+      _paintLabel(canvas, marker.label, labelColor, left + _labelOffsetX, size.height + _labelOffsetY);
     }
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) {
     // Repaint when the theme changes so the colors follow light/dark and the seed color.
-    return oldDelegate is! _PaintSplits || oldDelegate.theme != theme;
+    return oldDelegate is! _PaintDateMarkers || oldDelegate.theme != theme || oldDelegate.labelColor != labelColor;
   }
 }
 
@@ -633,40 +649,5 @@ class PaintActivities extends CustomPainter {
       ..style = PaintingStyle.fill;
 
     canvas.drawRect(rect, paint);
-  }
-}
-
-class _PaintDividends extends CustomPainter {
-  _PaintDividends({required this.list, required this.minX, required this.maxX, required this.theme});
-
-  final List<Dividend> list;
-  final MoneyThemeData theme;
-  final double maxX;
-  final double minX;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double chartWidth = size.width;
-    final double chartHeight = size.height;
-
-    // lines are drawn lef to right sorted by time
-    // the label are drawn at bottom
-    for (final Dividend item in list) {
-      final double left = chartXPosition(item.date.millisecondsSinceEpoch.toDouble(), minX, maxX, chartWidth);
-      _paintLine(canvas, theme.disabled, left, chartHeight - _gridLineOffsetY, _gridLineHeight);
-      _paintLabel(
-        canvas,
-        getAmountAsStringUsingCurrency(item.amount),
-        theme.success,
-        left + _labelOffsetX,
-        chartHeight + _labelOffsetY,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) {
-    // Repaint when the theme changes so the colors follow light/dark and the seed color.
-    return oldDelegate is! _PaintDividends || oldDelegate.theme != theme;
   }
 }

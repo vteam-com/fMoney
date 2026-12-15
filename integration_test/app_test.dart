@@ -15,6 +15,7 @@ import 'package:money/shared/presentation/services/money_data_io_service.dart';
 import 'package:money/views/imports/formats/qfx_import_view.dart';
 import 'package:money/views/panels/layout/side_panel_header_widget.dart';
 import 'package:money/views/shell/app_commands_helper.dart';
+import 'package:money/widgets/pickers/picker_panel.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -537,13 +538,13 @@ Future<void> testImportInInvestmentAccount(WidgetTester tester) async {
 Future<void> testAccountEdit(WidgetTester tester) async {
   await tapOnKey(tester, Constants.keyEditSelectedItems);
 
-  // Drop down on Account Type
+  // Drop down on Account Type; pick in the picker, not the same words in the account list behind the dialog
   await tapOnKeyString(tester, 'key_dropdown');
-  await tapOnText(tester, 'Savings');
+  await tapOnTextFromParentType(tester, PickerPanel, 'Savings');
 
-  // The edit dialog is still open: change the type back in it.
+  // The edit dialog is still open: change the type again in it.
   await tapOnKeyString(tester, 'key_dropdown');
-  await tapOnText(tester, 'Checking');
+  await tapOnTextFromParentType(tester, PickerPanel, 'Checking');
 
   // Apply Change and close the dialog
   await tapOnText(tester, 'Cancel');

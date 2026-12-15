@@ -17,6 +17,9 @@ const int _minValidDay = 1;
 const int _maxValidDay = 31;
 const int _daysPerYear = 365;
 const int _daysPerMonthApprox = 30;
+
+/// Months in a year.
+const int monthsPerYear = 12;
 const int _endOfDayHour = 23;
 const int _endOfDayMinute = 59;
 const int _endOfDaySecond = 59;
@@ -512,3 +515,15 @@ DateTime? parseQifDate(String text) {
   final String normalized = text.replaceAll(' ', '').replaceAll("'", '/');
   return parseDateFlexible(normalized, order: DateFieldOrder.monthDayYear);
 }
+
+/// Returns the calendar day of [date] at midnight UTC, so day arithmetic ignores time of day and daylight saving.
+DateTime calendarDayUtc(DateTime date) => DateTime.utc(date.year, date.month, date.day);
+
+/// Returns the number of calendar days between [a] and [b], in either order, ignoring the time of day.
+int calendarDaysBetween(DateTime a, DateTime b) => calendarDayUtc(a).difference(calendarDayUtc(b)).inDays.abs();
+
+/// Returns the number of the calendar month of [date], counting months from January of year 0.
+int monthIndexOf(DateTime date) => date.year * monthsPerYear + date.month - 1;
+
+/// Returns the first day of the month numbered [monthIndex] by [monthIndexOf].
+DateTime firstDayOfMonthIndex(int monthIndex) => DateTime(monthIndex ~/ monthsPerYear, monthIndex % monthsPerYear + 1);

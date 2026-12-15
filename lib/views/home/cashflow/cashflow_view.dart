@@ -105,22 +105,15 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
 
   /// Builds the selector of how the Distribution view groups the accounts: by type or by currency.
   Widget _buildDistributionGroupBy() {
-    return mySegmentSelector(
+    return myEnumSegmentSelector<DistributionGroupBy>(
       context: context,
-      segments: <ButtonSegment<int>>[
-        ButtonSegment<int>(
-          value: DistributionGroupBy.type.index,
-          label: Text(AppL10n.tr(AppTranslationKeys.fieldType)),
-        ),
-        ButtonSegment<int>(
-          value: DistributionGroupBy.currency.index,
-          label: Text(AppL10n.tr(AppTranslationKeys.fieldCurrency)),
-        ),
-      ],
-      selectedId: PreferenceController.to.distributionGroupBy.index,
-      onSelectionChanged: (int newSelection) {
-        PreferenceController.to.setDistributionGroupBy(DistributionGroupBy.values[newSelection]);
-      },
+      values: DistributionGroupBy.values,
+      selected: PreferenceController.to.distributionGroupBy,
+      labelOf: (DistributionGroupBy groupBy) => AppL10n.tr(switch (groupBy) {
+        DistributionGroupBy.type => AppTranslationKeys.fieldType,
+        DistributionGroupBy.currency => AppTranslationKeys.fieldCurrency,
+      }),
+      onChanged: PreferenceController.to.setDistributionGroupBy,
     );
   }
 
@@ -204,34 +197,25 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
 
   /// Builds the segmented selector used to choose the cashflow visualization.
   Widget _buildSelectView() {
-    return mySegmentSelector(
+    return myEnumSegmentSelector<CashflowViewAs>(
       context: context,
-      segments: <ButtonSegment<int>>[
-        ButtonSegment<int>(
-          value: CashflowViewAs.sankey.index,
-          label: Text(AppL10n.tr(AppTranslationKeys.sankey)),
-        ),
-        ButtonSegment<int>(
-          value: CashflowViewAs.netWorthOverTime.index,
-          label: Text(AppL10n.tr(AppTranslationKeys.networth)),
-        ),
-        ButtonSegment<int>(
-          value: CashflowViewAs.trend.index,
-          label: Text(AppL10n.tr(AppTranslationKeys.trend)),
-        ),
-        ButtonSegment<int>(
-          value: CashflowViewAs.budget.index,
-          label: Text(AppL10n.tr(AppTranslationKeys.budget)),
-        ),
-        ButtonSegment<int>(
-          value: CashflowViewAs.distribution.index,
-          label: Text(AppL10n.tr(AppTranslationKeys.distribution)),
-        ),
+      // The order shown, which differs from the enum's.
+      values: const <CashflowViewAs>[
+        CashflowViewAs.sankey,
+        CashflowViewAs.netWorthOverTime,
+        CashflowViewAs.trend,
+        CashflowViewAs.budget,
+        CashflowViewAs.distribution,
       ],
-      selectedId: PreferenceController.to.cashflowViewAs.index,
-      onSelectionChanged: (int newSelection) {
-        PreferenceController.to.setCashflowViewAs(CashflowViewAs.values[newSelection]);
-      },
+      selected: PreferenceController.to.cashflowViewAs,
+      labelOf: (CashflowViewAs viewAs) => AppL10n.tr(switch (viewAs) {
+        CashflowViewAs.sankey => AppTranslationKeys.sankey,
+        CashflowViewAs.netWorthOverTime => AppTranslationKeys.networth,
+        CashflowViewAs.trend => AppTranslationKeys.trend,
+        CashflowViewAs.budget => AppTranslationKeys.budget,
+        CashflowViewAs.distribution => AppTranslationKeys.distribution,
+      }),
+      onChanged: PreferenceController.to.setCashflowViewAs,
     );
   }
 

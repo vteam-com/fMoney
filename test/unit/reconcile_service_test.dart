@@ -9,26 +9,20 @@ import 'package:money/shared/domain/reconcile_service.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 
+import '../helpers/test_fixtures_helper.dart';
+
 /// Statement closing date used by every test.
 final DateTime _statementDate = DateTime(2024, 5, 31);
 
 /// Creates and appends an account fixture of [type] with [openingBalance].
-Account _createAccount(String name, {double openingBalance = 0, AccountType type = AccountType.checking}) {
-  final Account account = Account();
-  account.fieldName.value = name;
-  account.fieldCurrency.value = 'USD';
-  account.fieldType.value = type;
-  account.fieldOpeningBalance.value.setAmount(openingBalance);
-  return Data().accounts.appendNewMoneyObject(account, fireNotification: false);
-}
+Account _createAccount(String name, {double openingBalance = 0, AccountType type = AccountType.checking}) =>
+    createTestAccount(name)
+      ..fieldType.value = type
+      ..fieldOpeningBalance.value.setAmount(openingBalance);
 
 /// Creates and appends a transaction fixture of [amount] with [status] on [date] in [account].
-Transaction _createTransaction(Account account, double amount, TransactionStatus status, DateTime date) {
-  final Transaction transaction = Transaction(date: date, status: status, accountId: account.uniqueId);
-  transaction.fieldAmount.value.setAmount(amount);
-  Data().appendNewTransaction(transaction, fireNotification: false);
-  return transaction;
-}
+Transaction _createTransaction(Account account, double amount, TransactionStatus status, DateTime date) =>
+    createTestTransaction(account, null, amount: amount, status: status, date: date);
 
 /// Puts [items] back to the unmodified state a freshly loaded file has.
 void _markLoaded(List<DataObject> items) {
@@ -43,8 +37,7 @@ void main() {
   late Account checking;
 
   setUp(() {
-    DataFileController.instance = DataFileController();
-    Data().clearExistingData();
+    resetTestData();
     checking = _createAccount('Checking', openingBalance: 100);
   });
 

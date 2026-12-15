@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/database_interface.dart';
 import 'package:money/data/models/field_model.dart';
@@ -10,7 +11,6 @@ import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 
-const int _unsetId = -1;
 const int _zeroInt = 0;
 const int _nextIdIncrement = 1;
 
@@ -41,7 +41,7 @@ abstract class MoneyObjects<T extends DataObject> {
     T moneyObject, {
     bool fireNotification = true,
   }) {
-    assert(moneyObject.uniqueId == _unsetId);
+    assert(moneyObject.uniqueId == unsetId);
 
     // assign the next available unique ID
     moneyObject.uniqueId = getNextId();
@@ -66,6 +66,12 @@ abstract class MoneyObjects<T extends DataObject> {
   /// Returns true if an object with [id] exists in the collection.
   bool containsKey(int id) {
     return _map.containsKey(id);
+  }
+
+  /// Removes [item] from memory without a trace, for an item never saved: nothing is left to save or delete.
+  void removeUnsaved(T item) {
+    _list.remove(item);
+    _map.remove(item.uniqueId);
   }
 
   /// Remove/tag a Transaction instance from the list in memory
@@ -158,7 +164,7 @@ abstract class MoneyObjects<T extends DataObject> {
 
   /// Returns the next available unique ID.
   int getNextId() {
-    int nextId = _unsetId;
+    int nextId = unsetId;
     for (DataObject moneyObject in _list) {
       nextId = max(nextId, moneyObject.uniqueId);
     }
@@ -357,7 +363,7 @@ mixin NamedMoneyObjects<T extends DataObject> on MoneyObjects<T> {
 
   /// Returns the name of the item with [id]: empty for the unset id, [nameOfMissingId] when no item has [id].
   String getNameFromId(int id) {
-    if (id == _unsetId) {
+    if (id == unsetId) {
       return '';
     }
     final T? item = get(id);

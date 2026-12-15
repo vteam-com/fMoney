@@ -12,7 +12,6 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
-import 'package:money/helpers/list_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -473,7 +472,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
         listOfPairXY.add(PairXYY(key.toString(), valueCurrencyChoice));
       });
       listOfPairXY.sort(
-        (PairXYY a, PairXYY b) => compareAsciiLowerCase(a.xText, b.xText),
+        (PairXYY a, PairXYY b) => stringCompareIgnoreCasing(a.xText, b.xText),
       );
 
       final String currency = showAsNativeCurrency ? account.fieldCurrency.value : Constants.defaultCurrency;

@@ -64,14 +64,12 @@ Future<void> importInvestmentCSV(BuildContext context, String filePath, Data dat
     }
 
     // Load and process investment CSV
-    final ImportData importData = loadInvestmentCSV(headers, dataRows);
-
-    if (importData.entries.isNotEmpty) {
-      showImportSkippedRowsWarning(importData);
-      showAndConfirmTransactionToImport(context, importData, data);
-    } else {
-      SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.noValidEntriesFoundInCsvToImport));
-    }
+    presentImportData(
+      context,
+      loadInvestmentCSV(headers, dataRows),
+      data,
+      emptyMessage: AppL10n.tr(AppTranslationKeys.noValidEntriesFoundInCsvToImport),
+    );
   } catch (e) {
     SnackBarService.displayError(
       message: AppL10n.tr(AppTranslationKeys.errorImportingCsvError, params: <String, String>{'error': e.toString()}),

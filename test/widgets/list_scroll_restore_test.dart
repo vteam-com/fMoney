@@ -9,6 +9,8 @@ import 'package:money/shared/presentation/entity_widgets/entity_widgets_helper.d
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/widgets/list/adaptive_columns_or_rows_list_widget.dart';
 
+import '../helpers/test_fixtures_helper.dart';
+
 /// Rows in the list, many more than fit on screen.
 const int _rowCount = 120;
 
@@ -55,8 +57,7 @@ Future<void> _pumpList(
 
 void main() {
   setUp(() {
-    DataFileController.instance = DataFileController();
-    Data().clearExistingData();
+    resetTestData();
   });
 
   tearDown(() {

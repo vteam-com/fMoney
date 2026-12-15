@@ -84,8 +84,7 @@ void main() {
 
   group('AdaptiveListColumnsOrRows jump bar', () {
     setUp(() {
-      DataFileController.instance = DataFileController();
-      Data().clearExistingData();
+      resetTestData();
     });
 
     tearDown(() {

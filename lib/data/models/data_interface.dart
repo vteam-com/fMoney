@@ -7,3 +7,6 @@ abstract class DataInterface {
   /// Sets the unique identifier for this object.
   set uniqueId(int value);
 }
+
+/// Id of an object not stored yet, and of a reference that points to no object.
+const int unsetId = -1;

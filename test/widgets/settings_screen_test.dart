@@ -92,9 +92,7 @@ void main() {
   });
 
   testWidgets('lays out without overflow on a narrow window', (WidgetTester tester) async {
-    await pumpTestApp(tester, services, const SettingsPage());
-    tester.view.physicalSize = _narrowWindowSize;
-    await tester.pumpAndSettle();
+    await pumpTestApp(tester, services, const SettingsPage(), size: _narrowWindowSize);
 
     expect(find.text(AppL10n.tr(AppTranslationKeys.allowClaudeDesktopDetails)), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -141,9 +139,7 @@ void main() {
     });
 
     testWidgets('Connect is an icon button, its caption as tooltip, on a narrow window', (WidgetTester tester) async {
-      await pumpTestApp(tester, services, SettingsPage(claudeDesktopSetup: setup));
-      tester.view.physicalSize = _narrowWindowSize;
-      await tester.pumpAndSettle();
+      await pumpTestApp(tester, services, SettingsPage(claudeDesktopSetup: setup), size: _narrowWindowSize);
 
       expect(find.widgetWithText(MyButton, AppL10n.tr(AppTranslationKeys.connectClaudeDesktop)), findsNothing);
       final Finder connect = find.byTooltip(AppL10n.tr(AppTranslationKeys.connectClaudeDesktop));

@@ -5,19 +5,14 @@ import 'package:money/shared/domain/transaction_split_entity.dart';
 import 'package:money/shared/presentation/dialogs/mutate_in_place_dialog.dart';
 
 /// Shows dialog for editing transaction split with action buttons.
-Future<dynamic> showSplitAndActions({
+Future<void> showSplitAndActions({
   required BuildContext context,
   required TransactionSplit split,
 }) {
-  return showDialog(
+  return showMutateInPlace<TransactionSplit>(
     context: context,
-    barrierDismissible: false,
-    builder: (BuildContext _) {
-      return DialogMutateInPlace<TransactionSplit>(
-        moneyObject: split,
-        nameSingular: AppL10n.tr(AppTranslationKeys.split),
-        namePlural: AppL10n.tr(AppTranslationKeys.splits),
-      );
-    },
+    moneyObject: split,
+    nameSingular: AppL10n.tr(AppTranslationKeys.split),
+    namePlural: AppL10n.tr(AppTranslationKeys.splits),
   );
 }

@@ -13,6 +13,8 @@ import 'package:money/shared/presentation/dialogs/delete_money_objects_dialog.da
 import 'package:money/shared/presentation/dialogs/mutate_split_dialog.dart';
 import 'package:money/shared/presentation/dialogs/mutate_transaction_dialog.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
+import 'package:money/widgets/dialogs/dialog_full_screen.dart';
+import 'package:money/widgets/dialogs/dialog_widget.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -215,5 +217,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(transaction.fieldMemo.value, isNot('Weekly groceries'), reason: 'closing without Apply rolls back');
     }
+  });
+
+  group('the transaction dialog', () {
+    /// Opens the dialog of [transaction] in a window [size] wide and tall, then starts editing.
+    Future<void> openAndEdit(WidgetTester tester, Size size) async {
+      final BuildContext context = await pumpPage(tester);
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+      showTransactionAndActions(context: context, transaction: transaction);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Constants.keyButtonEdit));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('fills a phone-wide window', (WidgetTester tester) async {
+      await openAndEdit(tester, const Size(360, 700));
+
+      expect(find.byType(FullScreenDialog), findsOneWidget);
+      expect(find.byKey(Constants.keyButtonApplyOrDone), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('floats over a wide window', (WidgetTester tester) async {
+      await openAndEdit(tester, const Size(1200, 800));
+
+      expect(find.byType(FullScreenDialog), findsNothing);
+      expect(find.byType(MyAlertDialog), findsOneWidget);
+      expect(find.byKey(Constants.keyButtonApplyOrDone), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

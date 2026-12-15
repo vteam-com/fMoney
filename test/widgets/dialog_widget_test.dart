@@ -4,12 +4,12 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
+import '../helpers/test_fixtures_helper.dart';
+
 void main() {
   /// Pumps a [MyAlertDialog] with two actions in a window [width] wide.
   Future<void> pumpDialog(WidgetTester tester, double width, {bool isCompact = false, int buttonCount = 2}) async {
-    tester.view.physicalSize = Size(width, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setTestWindowSize(tester, Size(width, 800));
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(

@@ -64,9 +64,8 @@ void main() {
     addTransaction(fun, -500, 6);
   }
 
-  /// Pumps the expense budget panel [width] wide, laid out for a small device when [isSmallDevice].
-  Future<void> pumpExpensePanel(WidgetTester tester, {double width = 1000, bool isSmallDevice = false}) async {
-    services.themeController.isDeviceWidthSmall = isSmallDevice;
+  /// Pumps the expense budget panel [width] wide.
+  Future<void> pumpExpensePanel(WidgetTester tester, {double width = 1000}) async {
     await pumpTestApp(
       tester,
       services,
@@ -201,9 +200,18 @@ void main() {
     });
   });
 
-  group('on a small device', () {
-    /// Pumps the expense panel at a phone width, laid out for a small device.
-    Future<void> pumpNarrow(WidgetTester tester) => pumpExpensePanel(tester, width: _narrowWidth, isSmallDevice: true);
+  group('in a narrow panel', () {
+    /// Pumps the expense panel at a phone width, which lays it out as a summary.
+    Future<void> pumpNarrow(WidgetTester tester) => pumpExpensePanel(tester, width: _narrowWidth);
+
+    testWidgets('shows the summary instead of the table, whatever the screen width', (WidgetTester tester) async {
+      addThreeBudgetedCategories();
+      await pumpNarrow(tester);
+
+      expect(find.text(AppL10n.tr(AppTranslationKeys.monthlyBudgeted)), findsOneWidget);
+      expect(find.text(AppL10n.tr(AppTranslationKeys.budgetedPerMonth)), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('shows the accuracy and variance of the budget', (WidgetTester tester) async {
       addThreeBudgetedCategories();

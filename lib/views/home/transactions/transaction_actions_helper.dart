@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:money/data/helpers/alias_type_helper.dart';
-import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -234,7 +233,7 @@ void _createAlias(BuildContext _, List<Transaction> transactions) {
     title: AppL10n.tr(AppTranslationKeys.createAlias),
     moneyObject: alias,
     onApplyChange: () => applyAliasesAndReport(<Alias>[alias]),
-    onCancel: () => Data().deleteItems(<DataObject>[alias]),
+    onCancel: () => Data().discardNewItem(alias),
     isNew: true,
   );
 }

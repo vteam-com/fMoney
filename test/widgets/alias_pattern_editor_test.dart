@@ -11,6 +11,7 @@ import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/dialogs/mutate_money_object_dialog.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/transactions/transaction_actions_helper.dart';
+import 'package:money/widgets/pure/my_text_input_widget.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -93,7 +94,7 @@ void main() {
     expect(alias.fieldPattern.value, r'(?i)AMAZON\.COM\*.*');
     expect(alias.type, AliasType.regex);
     expect(
-      tester.widget<TextField>(find.byKey(const Key('key_alias_pattern'))).controller!.text,
+      tester.widget<MyTextInput>(find.byKey(const Key('key_alias_pattern'))).controller!.text,
       alias.fieldPattern.value,
     );
     expect(find.text(AppL10n.tr(AppTranslationKeys.aliasPatternAnyTextOrNothing)), findsOneWidget);

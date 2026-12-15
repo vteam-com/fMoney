@@ -51,9 +51,6 @@ const int _minAmountRecurrences = 3;
 /// Smallest absolute amount, in cents, matched as recurring, so small fees do not match everything.
 const int _minRecurringCents = 5000;
 
-/// Cents per currency unit.
-const int _centsPerUnit = 100;
-
 /// Shortest word kept as a group word, unless it is a number.
 const int _minWordLength = 4;
 
@@ -178,7 +175,7 @@ Map<String, Object> _findRelated(Map<String, dynamic> args, Data data, AiFoundTr
     countByAccount[name] = (countByAccount[name] ?? 0) + 1;
   }
 
-  final int limit = (args.intArg(_argLimit) ?? _defaultLimit).clamp(1, _maxLimit);
+  final int limit = args.limitArg(_argLimit, byDefault: _defaultLimit, max: _maxLimit);
   found?.remember(candidates.map((_Candidate c) => c.transaction.uniqueId));
   return <String, Object>{
     'summary': _summary(members.length, candidates, dateFrom, dateTo),
@@ -227,14 +224,11 @@ String _summary(int groupSize, List<_Candidate> candidates, DateTime from, DateT
 bool _isDistinctive(String word) =>
     _digitsOnly.hasMatch(word) ? word.length >= _minNumberLength : word.length >= _minWordLength;
 
-/// Returns the amount of [t] in cents.
-int _centsOf(Transaction t) => (t.fieldAmount.value.asDouble() * _centsPerUnit).round();
-
 /// An amount in cents of one currency: the same number in another currency is a different amount.
 typedef _Amount = ({String currency, int cents});
 
 /// Returns the amount of [t] with its currency.
-_Amount _amountOf(Transaction t) => (currency: t.currency, cents: _centsOf(t));
+_Amount _amountOf(Transaction t) => (currency: t.currency, cents: aiCentsOf(t));
 
 /// Returns how strongly [t], whose words are [transactionWords], points to the group described by [profile]
 /// and [words], with the reasons.
@@ -310,7 +304,7 @@ class _GroupProfile {
       if (t.fieldPayee.value >= 0) {
         payeeInGroup[t.fieldPayee.value] = (payeeInGroup[t.fieldPayee.value] ?? 0) + 1;
       }
-      if (_centsOf(t).abs() >= _minRecurringCents) {
+      if (aiCentsOf(t).abs() >= _minRecurringCents) {
         amountInGroup[_amountOf(t)] = (amountInGroup[_amountOf(t)] ?? 0) + 1;
       }
     }

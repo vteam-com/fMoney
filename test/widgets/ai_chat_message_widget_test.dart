@@ -38,9 +38,7 @@ String _lines(int count) => List<String>.generate(count, (int i) => 'row-${i + 1
 
 /// Pumps [message] in a wide app; toggling flips its expanded state as the AI view does.
 Future<void> _pumpMessage(WidgetTester tester, ChatMessage message) async {
-  tester.view.physicalSize = const Size(1600, 1000);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  setTestWindowSize(tester, const Size(1600, 1000));
   await tester.pumpWidget(
     MaterialApp(
       navigatorKey: AppRouter.navigatorKey,

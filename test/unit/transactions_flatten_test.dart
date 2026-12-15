@@ -3,12 +3,12 @@ import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
 import 'package:money/shared/domain/transactions_collection.dart';
-import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
+
+import '../helpers/test_fixtures_helper.dart';
 
 void main() {
   setUp(() {
-    DataFileController.instance = DataFileController();
-    Data().clearExistingData();
+    resetTestData();
   });
 
   /// Appends a split row of [amount] to transaction [transactionId], paid to [payeeId].

@@ -106,6 +106,7 @@ void main() {
     await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.cancel)));
     await tester.pumpAndSettle();
     expect(Data().aliases.iterableList(), isEmpty, reason: 'cancel discards the new alias');
+    expect(Data().aliases.length, 0, reason: 'nor keeps it as a pending deletion');
 
     await openCreateAlias();
     await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.apply)));
@@ -251,9 +252,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // In a phone-wide window the dialog still fits
-    await pumpTestApp(tester, services, const SizedBox());
-    tester.view.physicalSize = const Size(360, 700);
-    await tester.pumpAndSettle();
+    await pumpTestApp(tester, services, const SizedBox(), size: const Size(360, 700));
     final TransactionAction findSimilar = transactionActions.firstWhere(
       (TransactionAction action) => action.label == AppL10n.tr(AppTranslationKeys.findSimilarPayees),
     );

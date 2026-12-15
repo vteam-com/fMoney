@@ -1,14 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_domain.dart';
-import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
-import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
+
+import '../helpers/test_fixtures_helper.dart';
 
 void main() {
   setUp(() {
-    DataFileController.instance = DataFileController();
-    Data().clearExistingData();
+    resetTestData();
   });
 
   group('Transaction persistence', () {

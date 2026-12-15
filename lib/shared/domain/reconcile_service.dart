@@ -8,8 +8,6 @@ import 'package:money/shared/domain/accounts_collection.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 
-const double _zeroDouble = 0.0;
-
 /// One reconciliation of [account] against a bank statement.
 ///
 /// The statement starts from the [reconciledBalance] (opening balance plus every
@@ -39,7 +37,7 @@ class ReconcileService {
   final DateTime statementDate;
 
   /// Balance of the cleared transactions on this statement plus the [reconciledBalance].
-  double get clearedBalance => reconciledBalance + _sumOfAmounts(_clearedOnStatement);
+  double get clearedBalance => reconciledBalance + Transaction.sumOfAmounts(_clearedOnStatement);
 
   /// Amount still unexplained: [statementBalance] minus [clearedBalance].
   double get difference => statementBalance - clearedBalance;
@@ -88,7 +86,7 @@ class ReconcileService {
   /// Returns the opening balance of [account] plus the amounts of its reconciled transactions in [data].
   static double reconciledBalanceOf(Account account, DataAbstract data) {
     return account.fieldOpeningBalance.value.asDouble() +
-        _sumOfAmounts(
+        Transaction.sumOfAmounts(
           Accounts.transactionsOf(account, data).where(
             (Transaction t) => t.fieldStatus.value == TransactionStatus.reconciled,
           ),
@@ -110,13 +108,5 @@ class ReconcileService {
   bool _isOnStatement(Transaction transaction) {
     final DateTime? date = transaction.fieldDateTime.value;
     return date != null && !date.isAfter(statementDate.endOfDay);
-  }
-
-  /// Returns the sum of the amounts of [transactions].
-  static double _sumOfAmounts(Iterable<Transaction> transactions) {
-    return transactions.fold(
-      _zeroDouble,
-      (double sum, Transaction t) => sum + t.fieldAmount.value.asDouble(),
-    );
   }
 }

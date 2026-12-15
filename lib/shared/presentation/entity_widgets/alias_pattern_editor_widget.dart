@@ -11,6 +11,7 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/entity_widgets/alias_pattern_explanation_helper.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
+import 'package:money/widgets/pure/my_text_input_widget.dart';
 
 /// Indent of each explanation level.
 const double _explanationIndent = 16;
@@ -52,10 +53,9 @@ class _AliasPatternEditorState extends State<AliasPatternEditor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        TextField(
+        MyTextInput(
           key: const Key('key_alias_pattern'),
           controller: _controller,
-          decoration: const InputDecoration.collapsed(hintText: ''),
           onChanged: (String text) {
             widget.alias.fieldPattern.value = text;
             widget.onEdited(false);

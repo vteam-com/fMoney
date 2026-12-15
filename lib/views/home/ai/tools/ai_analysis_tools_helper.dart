@@ -24,9 +24,6 @@ import 'package:money/views/home/ai/tools/ai_tool_args_helper.dart';
 import 'package:money/views/home/ai/tools/ai_tool_model.dart';
 import 'package:money/views/home/ai/tools/ai_transaction_query_model.dart';
 
-/// Argument: only these accounts.
-const String _argAccountIds = 'account_ids';
-
 /// Argument: a transaction id.
 const String _argTransactionId = 'transaction_id';
 
@@ -113,7 +110,7 @@ List<AiTool> aiAnalysisTools(Data data, [AiFoundTransactions? found]) => <AiTool
         'month (a statement never downloaded, often why an account no longer balances), and stretches without a '
         'reconciled statement for longer than the account is usually reconciled, up to today.',
     parameters: <String, Map<String, Object>>{
-      _argAccountIds: aiIntListParam('Only these account ids (from list_accounts). Omit to check every account.'),
+      aiArgAccountIds: aiIntListParam('Only these account ids (from list_accounts). Omit to check every account.'),
     },
     run: (Map<String, dynamic> args) async => _findStatementGaps(args, data),
   ),
@@ -211,7 +208,7 @@ Map<String, Object> _reconciledBalance(Map<String, dynamic> args, Data data) {
 
 /// Returns the statement gaps of the accounts [args] names, or of every account.
 Map<String, Object> _findStatementGaps(Map<String, dynamic> args, Data data) {
-  final Set<int> ids = args.intListArg(_argAccountIds).toSet();
+  final Set<int> ids = args.intListArg(aiArgAccountIds).toSet();
   final List<StatementGap> gaps = findStatementGaps(
     accounts: data.accounts.iterableList().where((Account a) => ids.isEmpty || ids.contains(a.uniqueId)),
     transactions: data.transactions.iterableList(),

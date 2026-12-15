@@ -71,25 +71,19 @@ void myShowDialogAndActionsForMoneyObjects({
           after: afterEditing,
         );
 
-        if (diff.keys.isNotEmpty) {
-          for (final DataObject m in moneyObjects) {
-            diff.forEach((String key, dynamic value) {
-              // Very Special Edge case for Transaction that are editing the Payee to Transfer
-              if (m is Transaction) {
-                if (key == 'Payee' || key == 'Transfer') {
-                  // Clean or Apply Transfers to all related instances
-                  Data().verifyApplyTransfer(
-                    transaction: m,
-                    relatedAccount: (rollup as Transaction).editingTransferAccount,
-                  );
-                }
-              }
-              m.mutateField(key, value['after'], false);
-            });
-          }
+        for (final DataObject m in moneyObjects) {
+          diff.forEach((String key, dynamic value) => m.mutateField(key, value['after'], false));
         }
         if (rollup is Transaction) {
-          rollup.editingTransferAccount = null;
+          // Every row now carries the edited Payee/Transfer, so its counterpart can follow the pick.
+          applyTransferPick(
+            edited: rollup,
+            targets:
+                diff.containsKey(SharedDomainStrings.domainString105) ||
+                    diff.containsKey(SharedDomainStrings.domainString144)
+                ? moneyObjects.whereType<Transaction>()
+                : <Transaction>[],
+          );
         }
         Data().updateAll();
         onApplyChange?.call();
@@ -156,7 +150,6 @@ class _DialogMutateMoneyObjectState extends State<DialogMutateMoneyObject> {
     return buildMutationDialogBody(
       moneyObject: _moneyObject,
       isInEditingMode: true,
-      wrapInDialogFrame: false,
       onEdited: (bool wasModified) {
         setState(() {
           dataWasModified = wasModified || DataObject.isDataModified(_moneyObject);

@@ -1,17 +1,13 @@
+import 'package:money/helpers/date_helper.dart';
+
 /// Share of the months that have transactions a payee must be paid in to count as a monthly payment.
 const double monthlyRecurrenceMinShareOfMonths = 0.75;
 
 /// Fewest distinct months a payee must be paid in to count as a monthly payment.
 const int monthlyRecurrenceMinMonths = 3;
 
-/// Months per year, used to give each calendar month a unique index.
-const int _monthsPerYear = 12;
-
-/// Returns a unique index for the calendar month of [date].
-int _monthIndex(DateTime date) => date.year * _monthsPerYear + date.month;
-
 /// Returns how many distinct calendar months [dates] fall in.
-int countDistinctMonths(Iterable<DateTime> dates) => dates.map(_monthIndex).toSet().length;
+int countDistinctMonths(Iterable<DateTime> dates) => dates.map(monthIndexOf).toSet().length;
 
 /// Returns true when a payee paid on [dates] is a monthly payment.
 ///

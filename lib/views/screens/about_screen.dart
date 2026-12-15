@@ -6,6 +6,7 @@ import 'package:money/helpers/generated_app_version_data.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
+import 'package:money/widgets/pure/name_value_flow_widget.dart';
 import 'package:money/widgets/pure/section_card_widget.dart';
 
 /// A page displaying app version information and licenses.
@@ -59,36 +60,6 @@ class AboutPage extends StatelessWidget {
     );
   }
 
-  /// Builds a row displaying a label-value pair with consistent styling.
-  /// Used in the version information section to show version details.
-  ///
-  /// [bodyStyle] is the base text style applied to both label and value.
-  /// [label] is the descriptor text (e.g., "Version", "Build Number").
-  /// [value] is the corresponding value to display.
-  Widget _buildInfoRow(TextStyle? bodyStyle, String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: SizeForPadding.medium),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          SizedBox(
-            width: Constants.aboutInfoLabelWidth,
-            child: Text(
-              label,
-              style: bodyStyle?.copyWith(fontWeight: FontWeight.bold),
-            ),
-          ),
-          Expanded(
-            child: SelectableText(
-              value,
-              style: bodyStyle,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   /// Builds the licenses section with license information
   /// and a button to view detailed licenses for all dependencies.
   Widget _buildLicenseSection(BuildContext context) {
@@ -117,20 +88,15 @@ class AboutPage extends StatelessWidget {
     return SectionCard(
       title: AppL10n.tr(AppTranslationKeys.versionInformation),
       children: <Widget>[
-        _buildInfoRow(
-          textTheme.bodyMedium,
-          AppL10n.tr(AppTranslationKeys.versionLabel),
-          GeneratedAppVersionData.version,
-        ),
-        _buildInfoRow(
-          textTheme.bodyMedium,
-          AppL10n.tr(AppTranslationKeys.buildNumberLabel),
-          GeneratedAppVersionData.buildNumber,
-        ),
-        _buildInfoRow(
-          textTheme.bodyMedium,
-          AppL10n.tr(AppTranslationKeys.packageNameLabel),
-          GeneratedAppVersionData.packageName,
+        NameValueFlow(
+          entries: <NameValueEntry>[
+            for (final (String labelKey, String value) in <(String, String)>[
+              (AppTranslationKeys.versionLabel, GeneratedAppVersionData.version),
+              (AppTranslationKeys.buildNumberLabel, GeneratedAppVersionData.buildNumber),
+              (AppTranslationKeys.packageNameLabel, GeneratedAppVersionData.packageName),
+            ])
+              (label: AppL10n.tr(labelKey), value: SelectableText(value, style: textTheme.bodyMedium)),
+          ],
         ),
       ],
     );

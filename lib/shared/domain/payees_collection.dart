@@ -1,3 +1,4 @@
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -15,7 +16,7 @@ class Payees extends MoneyObjects<Payee> with NamedMoneyObjects<Payee> {
 
   @override
   Payee instanceFromJson(MyJson json) => Payee()
-    ..fieldId.value = json.getInt(SharedDomainStrings.domainString057, -1)
+    ..fieldId.value = json.getInt(SharedDomainStrings.domainString057, unsetId)
     ..fieldName.value = json[SharedDomainStrings.domainString088].toString();
 
   @override
@@ -65,7 +66,7 @@ class Payees extends MoneyObjects<Payee> with NamedMoneyObjects<Payee> {
     // if not found add new payee
     if (payee == null) {
       payee = Payee();
-      payee.fieldId.value = -1;
+      payee.fieldId.value = unsetId;
       payee.fieldName.value = name;
       this.appendNewMoneyObject(
         payee,

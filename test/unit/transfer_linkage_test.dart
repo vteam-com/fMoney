@@ -3,30 +3,8 @@ import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
-import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 
-/// Creates and appends an account fixture for transfer-linkage tests.
-Account _createAccount(String name) {
-  final Account account = Account();
-  account.fieldName.value = name;
-  account.fieldCurrency.value = 'USD';
-  return Data().accounts.appendNewMoneyObject(account, fireNotification: false);
-}
-
-/// Creates and appends a non-transfer transaction fixture.
-Transaction _createTransaction({
-  required Account account,
-  required double amount,
-  required DateTime date,
-}) {
-  final Transaction transaction = Transaction(date: date);
-  transaction.fieldAccountId.value = account.uniqueId;
-  transaction.fieldAmount.value.setAmount(amount);
-  transaction.fieldTransfer.value = -1;
-  transaction.fieldTransferSplit.value = -1;
-  Data().appendNewTransaction(transaction, fireNotification: false);
-  return transaction;
-}
+import '../helpers/test_fixtures_helper.dart';
 
 void main() {
   late Account checking;
@@ -34,15 +12,14 @@ void main() {
 
   setUp(() {
     // Wires DataAccess.trackMutations, which mutation notifications rely on.
-    DataFileController.instance = DataFileController();
-    Data().clearExistingData();
-    checking = _createAccount('Checking');
-    savings = _createAccount('Savings');
+    resetTestData();
+    checking = createTestAccount('Checking');
+    savings = createTestAccount('Savings');
   });
 
   group('Data.makeTransferLinkage', () {
     test('creates a mirror transaction in the destination account when none exists', () {
-      final Transaction source = _createTransaction(account: checking, amount: -100, date: DateTime(2024, 1, 10));
+      final Transaction source = createTestTransaction(checking, null, amount: -100, date: DateTime(2024, 1, 10));
       final int countBefore = Data().transactions.length;
 
       final Transaction related = Data().makeTransferLinkage(transactionSource: source, destinationAccount: savings);
@@ -63,7 +40,7 @@ void main() {
     });
 
     test('the receiving side names the sending account right after linking', () {
-      final Transaction source = _createTransaction(account: checking, amount: -100, date: DateTime(2024, 1, 10));
+      final Transaction source = createTestTransaction(checking, null, amount: -100, date: DateTime(2024, 1, 10));
 
       final Transaction related = Data().makeTransferLinkage(transactionSource: source, destinationAccount: savings);
 
@@ -75,8 +52,8 @@ void main() {
     });
 
     test('reuses an existing opposite transaction on the same day', () {
-      final Transaction existing = _createTransaction(account: savings, amount: 50, date: DateTime(2024, 2, 1, 15));
-      final Transaction source = _createTransaction(account: checking, amount: -50, date: DateTime(2024, 2, 1, 9));
+      final Transaction existing = createTestTransaction(savings, null, amount: 50, date: DateTime(2024, 2, 1, 15));
+      final Transaction source = createTestTransaction(checking, null, amount: -50, date: DateTime(2024, 2, 1, 9));
       final int countBefore = Data().transactions.length;
 
       final Transaction related = Data().makeTransferLinkage(transactionSource: source, destinationAccount: savings);
@@ -91,7 +68,7 @@ void main() {
 
   group('Data.verifyApplyTransfer', () {
     test('does nothing without a related account', () {
-      final Transaction source = _createTransaction(account: checking, amount: -10, date: DateTime(2024, 3, 1));
+      final Transaction source = createTestTransaction(checking, null, amount: -10, date: DateTime(2024, 3, 1));
 
       Data().verifyApplyTransfer(transaction: source, relatedAccount: null);
 
@@ -100,7 +77,7 @@ void main() {
     });
 
     test('links a non-transfer transaction to the related account', () {
-      final Transaction source = _createTransaction(account: checking, amount: -10, date: DateTime(2024, 3, 1));
+      final Transaction source = createTestTransaction(checking, null, amount: -10, date: DateTime(2024, 3, 1));
 
       Data().verifyApplyTransfer(transaction: source, relatedAccount: savings);
 
@@ -111,8 +88,8 @@ void main() {
 
   group('Data.convertDisconnectedTransactionsToTransfer', () {
     test('links two opposite transactions from different accounts', () {
-      final Transaction outgoing = _createTransaction(account: checking, amount: -25, date: DateTime(2024, 4, 1));
-      final Transaction incoming = _createTransaction(account: savings, amount: 25, date: DateTime(2024, 4, 2));
+      final Transaction outgoing = createTestTransaction(checking, null, amount: -25, date: DateTime(2024, 4, 1));
+      final Transaction incoming = createTestTransaction(savings, null, amount: 25, date: DateTime(2024, 4, 2));
 
       final bool didConvert = Data().convertDisconnectedTransactionsToTransfer(
         transaction: incoming,
@@ -127,26 +104,26 @@ void main() {
     });
 
     test('rejects transactions from the same account', () {
-      final Transaction a = _createTransaction(account: checking, amount: -25, date: DateTime(2024, 4, 1));
-      final Transaction b = _createTransaction(account: checking, amount: 25, date: DateTime(2024, 4, 1));
+      final Transaction a = createTestTransaction(checking, null, amount: -25, date: DateTime(2024, 4, 1));
+      final Transaction b = createTestTransaction(checking, null, amount: 25, date: DateTime(2024, 4, 1));
 
       expect(Data().convertDisconnectedTransactionsToTransfer(transaction: a, relatedTransaction: b), isFalse);
       expect(a.instanceOfTransfer, isNull);
     });
 
     test('rejects amounts that do not cancel out', () {
-      final Transaction a = _createTransaction(account: checking, amount: -25, date: DateTime(2024, 4, 1));
-      final Transaction b = _createTransaction(account: savings, amount: 26, date: DateTime(2024, 4, 1));
+      final Transaction a = createTestTransaction(checking, null, amount: -25, date: DateTime(2024, 4, 1));
+      final Transaction b = createTestTransaction(savings, null, amount: 26, date: DateTime(2024, 4, 1));
 
       expect(Data().convertDisconnectedTransactionsToTransfer(transaction: a, relatedTransaction: b), isFalse);
     });
 
     test('rejects what transfer matching rejects: two currencies or zero amounts', () {
-      final Account euros = _createAccount('Euros')..fieldCurrency.value = 'EUR';
-      final Transaction dollars = _createTransaction(account: checking, amount: -25, date: DateTime(2024, 4, 1));
-      final Transaction sameNumberInEuros = _createTransaction(account: euros, amount: 25, date: DateTime(2024, 4, 1));
-      final Transaction zero = _createTransaction(account: checking, amount: 0, date: DateTime(2024, 4, 1));
-      final Transaction otherZero = _createTransaction(account: savings, amount: 0, date: DateTime(2024, 4, 1));
+      final Account euros = createTestAccount('Euros')..fieldCurrency.value = 'EUR';
+      final Transaction dollars = createTestTransaction(checking, null, amount: -25, date: DateTime(2024, 4, 1));
+      final Transaction sameNumberInEuros = createTestTransaction(euros, null, amount: 25, date: DateTime(2024, 4, 1));
+      final Transaction zero = createTestTransaction(checking, null, amount: 0, date: DateTime(2024, 4, 1));
+      final Transaction otherZero = createTestTransaction(savings, null, amount: 0, date: DateTime(2024, 4, 1));
 
       expect(
         Data().convertDisconnectedTransactionsToTransfer(transaction: dollars, relatedTransaction: sameNumberInEuros),
@@ -159,9 +136,9 @@ void main() {
     });
 
     test('rejects a transaction that is already a transfer', () {
-      final Transaction a = _createTransaction(account: checking, amount: -25, date: DateTime(2024, 4, 1));
-      final Transaction b = _createTransaction(account: savings, amount: 25, date: DateTime(2024, 4, 1));
-      Data().makeTransferLinkage(transactionSource: a, destinationAccount: _createAccount('Other'));
+      final Transaction a = createTestTransaction(checking, null, amount: -25, date: DateTime(2024, 4, 1));
+      final Transaction b = createTestTransaction(savings, null, amount: 25, date: DateTime(2024, 4, 1));
+      Data().makeTransferLinkage(transactionSource: a, destinationAccount: createTestAccount('Other'));
 
       expect(Data().convertDisconnectedTransactionsToTransfer(transaction: a, relatedTransaction: b), isFalse);
     });
@@ -172,9 +149,9 @@ void main() {
       Payee()..fieldName.value = 'Grocer',
       fireNotification: false,
     );
-    final Transaction outgoing = _createTransaction(account: checking, amount: -25, date: DateTime(2024, 4, 1));
-    final Transaction incoming = _createTransaction(account: savings, amount: 25, date: DateTime(2024, 4, 1));
-    final Transaction purchase = _createTransaction(account: checking, amount: -10, date: DateTime(2024, 4, 2));
+    final Transaction outgoing = createTestTransaction(checking, null, amount: -25, date: DateTime(2024, 4, 1));
+    final Transaction incoming = createTestTransaction(savings, null, amount: 25, date: DateTime(2024, 4, 1));
+    final Transaction purchase = createTestTransaction(checking, null, amount: -10, date: DateTime(2024, 4, 2));
     // older files stored the Transfer category id as payee, which can equal a real payee id
     outgoing.fieldPayee.value = payee.uniqueId;
     outgoing.fieldTransfer.value = incoming.uniqueId;

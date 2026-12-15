@@ -3,6 +3,7 @@
 import 'dart:ui' show TextAlign;
 
 import 'package:money/data/helpers/transaction_type_helper.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
@@ -14,7 +15,6 @@ import 'package:money/shared/domain/field_definition_cache_helper.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
 
-const int _unsetId = -1;
 const int _dateSpreadThresholdDays = 2;
 
 /// Represents transfer.
@@ -31,7 +31,7 @@ class Transfer extends DataObject {
   }
 
   factory Transfer.fromJson(MyJson _ /* json */) {
-    return Transfer(id: _unsetId, source: null, isOrphan: true);
+    return Transfer(id: unsetId, source: null, isOrphan: true);
   }
 
   final num id; // used when the transfer is part of a split
@@ -65,7 +65,7 @@ class Transfer extends DataObject {
     labelKey: AppTranslationKeys.fieldRecipientAccount,
     type: FieldType.text,
     name: 'Recipient account',
-    defaultValue: _unsetId,
+    defaultValue: unsetId,
     getValueForDisplay: (Transfer instance) => instance.receiverAccountName,
   );
 
@@ -85,7 +85,7 @@ class Transfer extends DataObject {
     labelKey: AppTranslationKeys.fieldSender,
     type: FieldType.text,
     name: 'Sender',
-    defaultValue: _unsetId,
+    defaultValue: unsetId,
     getValueForDisplay: (Transfer instance) => instance.senderAccountName,
   );
 
@@ -207,7 +207,7 @@ class Transfer extends DataObject {
 
   /// Returns a memo string for the destination side of the transfer.
   String getMemoDestination() {
-    String memos = source!.fieldTransferSplit.value == _unsetId ? '' : '[Split:${source!.fieldTransferSplit.value}] ';
+    String memos = source!.fieldTransferSplit.value == unsetId ? '' : '[Split:${source!.fieldTransferSplit.value}] ';
     if (relatedTransaction != null) {
       memos += relatedTransaction!.fieldMemo.value;
     }

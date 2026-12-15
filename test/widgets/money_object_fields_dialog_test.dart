@@ -56,9 +56,7 @@ void main() {
 
   testWidgets('the account edit dialog fits a phone-wide window', (WidgetTester tester) async {
     final Account account = openAccount();
-    await pumpTestApp(tester, services, const SizedBox());
-    tester.view.physicalSize = const Size(360, 700);
-    await tester.pumpAndSettle();
+    await pumpTestApp(tester, services, const SizedBox(), size: const Size(360, 700));
 
     myShowDialogAndActionsForMoneyObjects(
       title: AppL10n.tr(AppTranslationKeys.account),
@@ -92,5 +90,37 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('picking a transfer for several transactions at once links each to the picked account', (
+    WidgetTester tester,
+  ) async {
+    final Account checking = openAccount();
+    final Account savings = openAccount('Savings');
+    final List<Transaction> transactions = <Transaction>[
+      createTestTransaction(checking, 'Grocer'),
+      createTestTransaction(checking, 'Grocer'),
+    ];
+    await pumpTestApp(tester, services, const SizedBox());
+
+    myShowDialogAndActionsForMoneyObjects(
+      title: AppL10n.tr(AppTranslationKeys.transaction),
+      moneyObjects: transactions,
+    );
+    await tester.pumpAndSettle();
+
+    // What the Payee/Transfer picker does when a transfer to Savings is picked.
+    final DialogMutateMoneyObject dialog = tester.widget<DialogMutateMoneyObject>(find.byType(DialogMutateMoneyObject));
+    final Transaction rollup = dialog.moneyObject as Transaction;
+    rollup.editingTransferAccount = savings;
+    rollup.fieldTransfer.value = -1;
+    rollup.fieldPayee.value = -1;
+    dialog.onApplyChange(rollup);
+
+    for (final Transaction transaction in transactions) {
+      expect(transaction.isTransfer, isTrue);
+      expect(transaction.instanceOfTransfer?.relatedTransaction?.fieldAccountId.value, savings.uniqueId);
+    }
+    expect(rollup.editingTransferAccount, isNull, reason: 'the pick is forgotten once applied');
   });
 }

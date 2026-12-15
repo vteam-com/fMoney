@@ -9,7 +9,6 @@ import 'package:money/views/imports/bank/enable_banking_api_exception.dart';
 import 'package:money/views/imports/bank/enable_banking_service.dart';
 import 'package:money/views/imports/bank/enable_banking_settings_dialog.dart';
 import 'package:money/views/imports/shared/data_import_view.dart';
-import 'package:money/views/imports/shared/import_row_helper.dart';
 import 'package:money/widgets/dialogs/busy_dialog.dart';
 import 'package:money/widgets/dialogs/single_text_input_dialog.dart';
 import 'package:money/widgets/pickers/picker_panel.dart';
@@ -65,18 +64,13 @@ Future<void> showImportFromEnableBanking(BuildContext context, Data data) async 
       rethrow;
     }
 
-    final ImportData importData = EnableBankingService.toImportData(transactions);
-    showSkippedRowsWarning(
-      fileType: importData.fileType,
-      imported: importData.entries.length,
-      skipped: importData.diagnostics.skippedRows,
-    );
-    if (importData.entries.isEmpty) {
-      SnackBarService.displayInfo(message: AppL10n.tr(AppTranslationKeys.enableBankingNoTransactions));
-      return;
-    }
     if (context.mounted) {
-      showAndConfirmTransactionToImport(context, importData, data);
+      presentImportData(
+        context,
+        EnableBankingService.toImportData(transactions),
+        data,
+        emptyMessage: AppL10n.tr(AppTranslationKeys.enableBankingNoTransactions),
+      );
     }
   } catch (error) {
     SnackBarService.displayError(

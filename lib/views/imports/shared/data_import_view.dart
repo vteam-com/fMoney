@@ -306,44 +306,21 @@ void _showAndConfirmTransactionToImport(
         }
       }
 
-      if (transactionsToAdd.isEmpty) {
-        addNewTransactions(
-          transactionsToAdd,
-          AppL10n.tr(
-            AppTranslationKeys.importedTransactionsIntoAccount,
-            params: <String, String>{
-              'count': transactionsToAdd.length.toString(),
-              'account': account.fieldName.value,
-            },
-          ),
-          data,
-        );
-        return;
-      }
-
-      for (final Transaction transaction in transactionsToAdd) {
-        data.transactions.appendNewMoneyObject(
-          transaction,
-          fireNotification: false,
-        );
-      }
-
-      for (final ({Transaction transaction, Investment investment}) item in investmentsToAdd) {
-        appendInvestmentForTransaction(item.investment, item.transaction, data);
-      }
-
-      data.updateAll();
-
-      SnackBarService.displaySuccess(
-        autoDismiss: true,
-        title: AppL10n.tr(AppTranslationKeys.importWord),
-        message: AppL10n.tr(
+      addNewTransactions(
+        transactionsToAdd,
+        AppL10n.tr(
           AppTranslationKeys.importedTransactionsIntoAccount,
           params: <String, String>{
             'count': transactionsToAdd.length.toString(),
             'account': account.fieldName.value,
           },
         ),
+        data,
+        onAppended: () {
+          for (final ({Transaction transaction, Investment investment}) item in investmentsToAdd) {
+            appendInvestmentForTransaction(item.investment, item.transaction, data);
+          }
+        },
       );
     },
   );
@@ -360,6 +337,17 @@ void appendInvestmentForTransaction(Investment investment, Transaction transacti
     moneyObject: investment,
     recalculateBalances: false,
   );
+}
+
+/// Shows the parsed [importData] for the user to review and import into [data]: warns with [emptyMessage]
+/// (by default "Nothing to import") when it holds no entry, otherwise reports any skipped rows and opens the preview.
+void presentImportData(BuildContext context, ImportData importData, Data data, {String? emptyMessage}) {
+  if (importData.entries.isEmpty) {
+    SnackBarService.displayWarning(message: emptyMessage ?? AppL10n.tr(AppTranslationKeys.nothingToImport));
+    return;
+  }
+  showImportSkippedRowsWarning(importData);
+  showAndConfirmTransactionToImport(context, importData, data);
 }
 
 /// Warns the user when rows of [importData] were skipped because they could not be read.

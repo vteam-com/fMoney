@@ -53,6 +53,9 @@ final RegExp _wordSeparator = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
 /// Added to the last included date so the whole day is included.
 const Duration _oneDay = Duration(days: 1);
 
+/// Cents in one currency unit.
+const int _centsPerUnit = 100;
+
 /// Transaction filters shared by the AI tools that search, summarize or show transactions.
 ///
 /// Text filters are case-insensitive and match any part of a name. The free [text] is looked for in
@@ -222,6 +225,13 @@ String aiPayeeOrTransferName(Transaction t) {
   }
   return t.payeeName;
 }
+
+/// True when [t] counts in an analysis: not deleted, dated, and not voided.
+bool aiIsLive(Transaction t) =>
+    !t.isDeleted && t.fieldDateTime.value != null && t.fieldStatus.value != TransactionStatus.voided;
+
+/// Returns the signed amount of [t] in cents, so equal amounts compare exactly.
+int aiCentsOf(Transaction t) => (t.fieldAmount.value.asDouble() * _centsPerUnit).round();
 
 /// Returns [t] as a compact row for a tool result, leaving out empty values to save tokens.
 Map<String, Object> aiTransactionRow(Transaction t) {

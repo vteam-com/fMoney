@@ -2,7 +2,6 @@
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
@@ -61,14 +60,11 @@ class StockSplit extends DataObject {
   FieldDate<StockSplit> fieldDate = FieldDate<StockSplit>(
     labelKey: AppTranslationKeys.fieldDate,
     serializeName: SharedDomainStrings.domainString044,
-    getValueForDisplay: (StockSplit instance) => instance.fieldDate.value,
-    getValueForSerialization: (StockSplit instance) => dateToSqliteFormat(instance.fieldDate.value),
   );
 
   FieldInt<StockSplit> fieldDenominator = FieldInt<StockSplit>(
     labelKey: AppTranslationKeys.fieldDenominator,
     serializeName: SharedDomainStrings.domainString045,
-    getValueForDisplay: (StockSplit instance) => instance.fieldDenominator.value,
   );
 
   FieldId<StockSplit> fieldId = FieldId<StockSplit>(
@@ -79,13 +75,11 @@ class StockSplit extends DataObject {
   FieldInt<StockSplit> fieldNumerator = FieldInt<StockSplit>(
     labelKey: AppTranslationKeys.fieldNumerator,
     serializeName: SharedDomainStrings.domainString093,
-    getValueForDisplay: (StockSplit instance) => instance.fieldNumerator.value,
   );
 
   FieldInt<StockSplit> fieldSecurity = FieldInt<StockSplit>(
     labelKey: AppTranslationKeys.fieldSecurity,
     serializeName: SharedDomainStrings.domainString125,
-    getValueForDisplay: (StockSplit instance) => instance.fieldSecurity.value,
   );
 
   // Fields for this instance

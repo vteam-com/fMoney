@@ -17,9 +17,7 @@ import '../helpers/test_fixtures_helper.dart';
 
 /// Pumps [child] in a scaffold large enough for the manual import forms.
 Future<void> _pumpForm(WidgetTester tester, Widget child) async {
-  tester.view.physicalSize = testWindowSize;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  setTestWindowSize(tester, testWindowSize);
   await tester.pumpWidget(MaterialApp(home: Scaffold(body: child)));
 }
 

@@ -30,8 +30,7 @@ Future<void> importQIF(BuildContext context, String filePath, Data data) async {
   }
   final ImportData importData = loadQIF(LineSplitter.split(text).toList());
   importData.fileType = SharedStrings.fileTypeQif;
-  showImportSkippedRowsWarning(importData);
-  showAndConfirmTransactionToImport(context, importData, data);
+  presentImportData(context, importData, data);
 }
 
 /// Loads QIF data from lines and returns ImportData with parsed entries.

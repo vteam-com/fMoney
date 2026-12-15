@@ -45,9 +45,8 @@ void main() {
           currencySelectionChanged: (int _) {},
           getActionButtons: (bool _) => <Widget>[],
         ),
+        size: Size(width, testWindowSize.height),
       );
-      tester.view.physicalSize = Size(width, testWindowSize.height);
-      await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
       expect(

@@ -9,6 +9,8 @@ import 'package:money/widgets/pickers/number_picker_widget.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
+import '../helpers/test_fixtures_helper.dart';
+
 /// Pumps the app's dark theme in a window [width] wide, with a button that runs [open] when tapped; [settle] is
 /// false for a dialog that animates forever (a spinner).
 Future<void> _pumpOpener(
@@ -16,27 +18,7 @@ Future<void> _pumpOpener(
   void Function(BuildContext) open, {
   double width = 1100,
   bool settle = true,
-}) async {
-  tester.view.physicalSize = Size(width, 800);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MaterialApp(
-      theme: ThemeController().themeDataDark,
-      home: Scaffold(
-        body: Builder(
-          builder: (BuildContext context) => TextButton(onPressed: () => open(context), child: const Text('Open')),
-        ),
-      ),
-    ),
-  );
-  await tester.tap(find.text('Open'));
-  if (settle) {
-    await tester.pumpAndSettle();
-  } else {
-    await tester.pump(const Duration(seconds: 1));
-  }
-}
+}) => pumpDialogOpener(tester, open, size: Size(width, 800), theme: ThemeController().themeDataDark, settle: settle);
 
 /// Opens the app's standard dialog holding [child].
 void _openDialog(BuildContext context, {Widget child = const Text('Body')}) {

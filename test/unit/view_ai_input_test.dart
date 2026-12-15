@@ -7,6 +7,8 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/pure/chat_input_area_widget.dart';
 
+import '../helpers/test_fixtures_helper.dart';
+
 /// A test host widget for dummy hosting app.
 class DummyHostingApp extends StatelessWidget {
   const DummyHostingApp({required this.child, super.key});
@@ -267,9 +269,7 @@ void main() {
 
     for (final double width in <double>[1200, 360]) {
       testWidgets('multi-line prompt does not overflow at width $width', (WidgetTester tester) async {
-        tester.view.physicalSize = Size(width, 800);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
+        setTestWindowSize(tester, Size(width, 800));
         await tester.pumpWidget(buildWidget());
 
         await tester.enterText(

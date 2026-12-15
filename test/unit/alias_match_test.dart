@@ -3,7 +3,8 @@ import 'package:money/data/helpers/alias_type_helper.dart';
 import 'package:money/shared/domain/alias_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/payee_entity.dart';
-import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
+
+import '../helpers/test_fixtures_helper.dart';
 
 /// Builds a detached alias of [type] for [pattern].
 Alias _alias(String pattern, AliasType type) =>
@@ -50,8 +51,7 @@ void main() {
   });
 
   test('an invalid alias does not stop the lookup on import', () {
-    DataFileController.instance = DataFileController();
-    Data().clearExistingData();
+    resetTestData();
     final Payee att = Data().payees.getOrCreate('AT&T');
     Data().aliases.appendNewMoneyObject(
       Alias(id: -1, pattern: '(?x)broken', flags: AliasType.regex.index, payeeId: att.uniqueId, data: Data()),

@@ -118,7 +118,6 @@ class Event extends DataObject {
     labelKey: AppTranslationKeys.fieldMemo,
     serializeName: SharedDomainStrings.domainString086,
     columnWidth: ColumnWidth.large,
-    getValueForDisplay: (Event instance) => instance.fieldMemo.value,
   );
 
   /// Name
@@ -136,7 +135,6 @@ class Event extends DataObject {
   FieldString<Event> fieldPeople = FieldString<Event>(
     labelKey: AppTranslationKeys.fieldPeople,
     serializeName: SharedDomainStrings.domainString107,
-    getValueForDisplay: (Event instance) => instance.fieldPeople.value,
   );
 
   int possibleMatchingCategoryId = -1;

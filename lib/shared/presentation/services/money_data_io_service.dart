@@ -272,33 +272,40 @@ class MoneyDataIO {
 /// One persisted table: its SQL name, its file name in the CSV archive, and its collection.
 typedef _Table = ({String tableName, String csvFileName, MoneyObjects<DataObject> collection});
 
+/// Matches the capital letters that start the second and later words of a table name.
+final RegExp _wordStart = RegExp(r'(?<!^)[A-Z]');
+
+/// Returns the table [tableName] of [collection]; its CSV file is the table name in snake case, e.g. rent_units.csv.
+_Table _table(String tableName, MoneyObjects<DataObject> collection) => (
+  tableName: tableName,
+  csvFileName:
+      '${tableName.replaceAllMapped(_wordStart, (Match m) => '_${m[0]}').toLowerCase()}.${SharedStrings.fileExtensionCsv}',
+  collection: collection,
+);
+
 /// Returns every persisted table in load/save order, shared by SQL and CSV.
 ///
 /// Splits must come after transactions so they attach to loaded transactions.
 /// Lists the same collections as [Data.tables] (which keeps the recalculation order), so none goes unsaved.
 List<_Table> _tables(Data data) {
   final List<_Table> tables = <_Table>[
-    (tableName: SharedStrings.tableAccountAliases, csvFileName: 'account_aliases.csv', collection: data.accountAliases),
-    (tableName: SharedStrings.tableAccounts, csvFileName: 'accounts.csv', collection: data.accounts),
-    (tableName: SharedStrings.tableAliases, csvFileName: 'aliases.csv', collection: data.aliases),
-    (tableName: SharedStrings.tableCategories, csvFileName: 'categories.csv', collection: data.categories),
-    (tableName: SharedStrings.tableCurrencies, csvFileName: 'currencies.csv', collection: data.currencies),
-    (tableName: SharedStrings.tableInvestments, csvFileName: 'investments.csv', collection: data.investments),
-    (tableName: SharedStrings.tableLoanPayments, csvFileName: 'loan_payments.csv', collection: data.loanPayments),
-    (tableName: SharedStrings.tableOnlineAccounts, csvFileName: 'online_accounts.csv', collection: data.onlineAccounts),
-    (tableName: SharedStrings.tablePayees, csvFileName: 'payees.csv', collection: data.payees),
-    (tableName: SharedStrings.tableRentBuildings, csvFileName: 'rent_buildings.csv', collection: data.rentBuildings),
-    (tableName: SharedStrings.tableRentUnits, csvFileName: 'rent_units.csv', collection: data.rentUnits),
-    (tableName: SharedStrings.tableSecurities, csvFileName: 'securities.csv', collection: data.securities),
-    (tableName: SharedStrings.tableStockSplits, csvFileName: 'stock_splits.csv', collection: data.stockSplits),
-    (tableName: SharedStrings.tableEvents, csvFileName: 'events.csv', collection: data.events),
-    (tableName: SharedStrings.tableTransactions, csvFileName: 'transactions.csv', collection: data.transactions),
-    (
-      tableName: SharedStrings.tableTransactionExtras,
-      csvFileName: 'transaction_extras.csv',
-      collection: data.transactionExtras,
-    ),
-    (tableName: SharedStrings.tableSplits, csvFileName: 'splits.csv', collection: data.splits),
+    _table(SharedStrings.tableAccountAliases, data.accountAliases),
+    _table(SharedStrings.tableAccounts, data.accounts),
+    _table(SharedStrings.tableAliases, data.aliases),
+    _table(SharedStrings.tableCategories, data.categories),
+    _table(SharedStrings.tableCurrencies, data.currencies),
+    _table(SharedStrings.tableInvestments, data.investments),
+    _table(SharedStrings.tableLoanPayments, data.loanPayments),
+    _table(SharedStrings.tableOnlineAccounts, data.onlineAccounts),
+    _table(SharedStrings.tablePayees, data.payees),
+    _table(SharedStrings.tableRentBuildings, data.rentBuildings),
+    _table(SharedStrings.tableRentUnits, data.rentUnits),
+    _table(SharedStrings.tableSecurities, data.securities),
+    _table(SharedStrings.tableStockSplits, data.stockSplits),
+    _table(SharedStrings.tableEvents, data.events),
+    _table(SharedStrings.tableTransactions, data.transactions),
+    _table(SharedStrings.tableTransactionExtras, data.transactionExtras),
+    _table(SharedStrings.tableSplits, data.splits),
   ];
   assert(
     tables.map((_Table table) => table.collection).toSet().containsAll(data.tables) &&

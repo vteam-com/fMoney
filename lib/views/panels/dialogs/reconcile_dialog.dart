@@ -13,9 +13,8 @@ import 'package:money/widgets/pickers/edit_box_date_picker_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
+import 'package:money/widgets/pure/name_value_flow_widget.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
-
-const double _labelWidth = 160.0;
 
 /// Shows the dialog that starts reconciling [account]; [onStart] receives the new
 /// reconciliation once the user has entered the statement date and ending balance.
@@ -69,33 +68,35 @@ class _ReconcileDialogState extends State<ReconcileDialog> {
       children: <Widget>[
         Text(widget.account.fieldName.value, style: getTextTheme(context).titleMedium),
         gapHuge(),
-        _buildRow(
-          AppL10n.tr(AppTranslationKeys.lastReconciled),
-          Text(lastReconciled == null ? AppL10n.tr(AppTranslationKeys.never) : dateToString(lastReconciled)),
-        ),
-        _buildRow(
-          AppL10n.tr(AppTranslationKeys.reconciledBalance),
-          WidgetFromData(
-            amountModel: AmountModel(
-              amount: ReconcileService.reconciledBalanceOf(widget.account, widget.data),
-              iso4217: widget.account.getAccountCurrencyAsText(),
+        NameValueFlow(
+          entries: <NameValueEntry>[
+            (
+              label: AppL10n.tr(AppTranslationKeys.lastReconciled),
+              value: Text(lastReconciled == null ? AppL10n.tr(AppTranslationKeys.never) : dateToString(lastReconciled)),
             ),
-          ),
-        ),
-        gapHuge(),
-        _buildRow(
-          AppL10n.tr(AppTranslationKeys.statementDate),
-          PickerEditBoxDate(
-            initialValue: dateToString(_statementDate),
-            onChanged: (String text) => setState(() => _statementDate = attemptToGetDateFromText(text)),
-          ),
-        ),
-        gapHuge(),
-        _buildRow(
-          AppL10n.tr(AppTranslationKeys.aiStatementBalance),
-          MyTextInput(
-            onChanged: (String text) => setState(() => _statementBalance = parseAmountFlexible(text)),
-          ),
+            (
+              label: AppL10n.tr(AppTranslationKeys.reconciledBalance),
+              value: WidgetFromData(
+                amountModel: AmountModel(
+                  amount: ReconcileService.reconciledBalanceOf(widget.account, widget.data),
+                  iso4217: widget.account.getAccountCurrencyAsText(),
+                ),
+              ),
+            ),
+            (
+              label: AppL10n.tr(AppTranslationKeys.statementDate),
+              value: PickerEditBoxDate(
+                initialValue: dateToString(_statementDate),
+                onChanged: (String text) => setState(() => _statementDate = attemptToGetDateFromText(text)),
+              ),
+            ),
+            (
+              label: AppL10n.tr(AppTranslationKeys.aiStatementBalance),
+              value: MyTextInput(
+                onChanged: (String text) => setState(() => _statementBalance = parseAmountFlexible(text)),
+              ),
+            ),
+          ],
         ),
         gapHuge(),
         dialogActionButtons(<Widget>[
@@ -110,18 +111,6 @@ class _ReconcileDialogState extends State<ReconcileDialog> {
               isPrimary: true,
             ),
         ]),
-      ],
-    );
-  }
-
-  /// Builds one form row: [label] on the left, [value] filling the rest.
-  Widget _buildRow(String label, Widget value) {
-    return Row(
-      children: <Widget>[
-        SizedBox(width: _labelWidth, child: Text(label)),
-        Expanded(
-          child: Align(alignment: Alignment.centerLeft, child: value),
-        ),
       ],
     );
   }

@@ -1,11 +1,10 @@
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
-
-const int _unsetId = -1;
 
 /*
   0    Id                 INT             0                    1
@@ -64,7 +63,7 @@ class OnlineAccount extends DataObject {
   /// Constructor from a SQLite row
   factory OnlineAccount.fromJson(MyJson row) {
     final OnlineAccount account = OnlineAccount(name: row.getString(SharedDomainStrings.domainString088))
-      ..fieldId.value = row.getInt(SharedDomainStrings.domainString057, _unsetId);
+      ..fieldId.value = row.getInt(SharedDomainStrings.domainString057, unsetId);
     for (final FieldString<OnlineAccount> field in account.passThroughFields) {
       field.value = row[field.serializeName]?.toString() ?? '';
     }
@@ -80,7 +79,6 @@ class OnlineAccount extends DataObject {
   FieldString<OnlineAccount> fieldName = FieldString<OnlineAccount>(
     labelKey: AppTranslationKeys.fieldName,
     serializeName: SharedDomainStrings.domainString088,
-    getValueForSerialization: (OnlineAccount instance) => instance.fieldName.value,
   );
 
   /// Columns 2 to 20, one text field per entry of [_passThroughColumns]; empty values are saved as null.

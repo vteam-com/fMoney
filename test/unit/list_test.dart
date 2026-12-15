@@ -100,26 +100,4 @@ void main() {
     expect(groups[false], <int>[1, 3, 5]);
     expect(groups[true], <int>[2, 4]);
   });
-
-  group('compareAsciiLowerCase', () {
-    test('ignores ASCII case', () {
-      expect(compareAsciiLowerCase('apple', 'Banana'), -1);
-      expect(compareAsciiLowerCase('Banana', 'apple'), 1);
-    });
-
-    test('breaks case-only ties with upper-case first', () {
-      expect(compareAsciiLowerCase('Abc', 'abc'), -1);
-      expect(compareAsciiLowerCase('abc', 'Abc'), 1);
-      expect(compareAsciiLowerCase('abc', 'abc'), 0);
-    });
-
-    test('orders a prefix before the longer string', () {
-      expect(compareAsciiLowerCase('ab', 'ABC'), -1);
-      expect(compareAsciiLowerCase('ABC', 'ab'), 1);
-    });
-
-    test('does not fold non-ASCII letters', () {
-      expect(compareAsciiLowerCase('É', 'é'), -1);
-    });
-  });
 }

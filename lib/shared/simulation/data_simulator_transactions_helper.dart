@@ -1,4 +1,6 @@
 import 'package:money/data/helpers/category_type_helper.dart';
+import 'package:money/data/models/data_interface.dart';
+import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -9,6 +11,7 @@ import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
 import 'package:money/shared/simulation/data_simulator_callbacks_helper.dart';
 import 'package:money/shared/simulation/data_simulator_constants.dart';
+import 'package:money/shared/simulation/data_simulator_utils.dart' as simulator_utils;
 
 /// Callback for generating evenly spaced monthly expenses.
 typedef GenerateMonthlyExpensesCallback = void Function({
@@ -23,29 +26,6 @@ typedef GenerateMonthlyExpensesCallback = void Function({
 
 /// Callback for buying a home and creating initial related entries.
 typedef BuyHomeCallback = void Function(Payee payeeForHomeLoan, DateTime date);
-
-/// Callback for getting an amount within a min/max range.
-///
-/// Arguments:
-/// - `minValue`: Inclusive minimum value.
-/// - `maxValue`: Inclusive maximum value.
-typedef AmountRangeCallback = double Function(int minValue, int maxValue);
-
-/// Callback for generating a random amount up to a maximum.
-///
-/// Arguments:
-/// - `maxValue`: Inclusive maximum value.
-typedef RandomAmountCallback = double Function(int maxValue);
-
-/// Callback for creating random dates in a given year.
-///
-/// Arguments:
-/// - `year`: Number of years in the past to generate dates for.
-/// - `howManyPerMonths`: Number of random dates generated per month.
-typedef GenerateListOfDatesRandomCallback = List<DateTime> Function({
-  required int year,
-  required int howManyPerMonths,
-});
 
 /// Transaction/subscription data generator domain for the simulator.
 class DataSimulatorTransactionsDomain {
@@ -101,7 +81,6 @@ class DataSimulatorTransactionsDomain {
   /// Generates subscriptions paid from the checking account.
   void generateSubscriptionsOnCheckingAccount({
     required GenerateMonthlyExpensesCallback generateTransactionsMonthlyExpenses,
-    required AmountRangeCallback getAmount,
   }) {
     final DateTime startDate = today.subtract(
       Duration(days: (DataSimulatorConstants.averageDaysPerYear * numberOfYearInThePast).toInt()),
@@ -111,7 +90,7 @@ class DataSimulatorTransactionsDomain {
       account: accountBankUSA,
       payeeName: SharedSimulationStrings.simPayeeElectricCity,
       category: categoryBillsElectricity,
-      amount: -getAmount(DataSimulatorConstants.electricityMin, DataSimulatorConstants.electricityMax),
+      amount: -simulator_utils.getAmount(DataSimulatorConstants.electricityMin, DataSimulatorConstants.electricityMax),
       yearMin: startDate.year,
       yearMax: today.year,
       dayOfTheMonth: DataSimulatorConstants.subscriptionElectricityDay,
@@ -121,7 +100,7 @@ class DataSimulatorTransactionsDomain {
       account: accountBankUSA,
       payeeName: SharedSimulationStrings.simPayeeTMobile,
       category: categoryBillsPhone,
-      amount: -getAmount(DataSimulatorConstants.phoneMin, DataSimulatorConstants.phoneMax),
+      amount: -simulator_utils.getAmount(DataSimulatorConstants.phoneMin, DataSimulatorConstants.phoneMax),
       yearMin: startDate.year,
       yearMax: today.year,
       dayOfTheMonth: DataSimulatorConstants.subscriptionPhoneDay,
@@ -210,11 +189,9 @@ class DataSimulatorTransactionsDomain {
   /// Generates randomized credit-card transactions across the demo period.
   void generateTransactionsForCreditCard({
     required DateTime dateOfFirstBigJob,
-    required GenerateListOfDatesRandomCallback generateListOfDatesRandom,
     required AddTransactionCallback addTransaction,
-    required RandomAmountCallback getRandomAmount,
   }) {
-    final List<DateTime> dates = generateListOfDatesRandom(
+    final List<DateTime> dates = simulator_utils.generateListOfDatesRandom(
       year: numberOfYearInThePast,
       howManyPerMonths: DataSimulatorConstants.creditCardTransactionsPerMonth,
     );
@@ -262,33 +239,32 @@ class DataSimulatorTransactionsDomain {
         maxSpendingOnCreditCard *= DataSimulatorConstants.spendMultiplierAfterPromotion;
       }
       source.fieldAmount.setAmount(
-        -getRandomAmount(maxSpendingOnCreditCard.toInt()),
+        -simulator_utils.getRandomAmount(maxSpendingOnCreditCard.toInt()),
       );
     }
   }
 
   /// Generates salary and bonus transactions and returns the first-big-job date.
   DateTime generateTransactionsSalary({
-    required GenerateListOfDatesCallback generateListOfDates,
     required AddTransactionCallback addTransaction,
   }) {
-    final List<DateTime> dates = generateListOfDates(
+    final List<DateTime> dates = simulator_utils.generateListOfDates(
       yearInThePast: numberOfYearInThePast,
-      howManyPerYear: DataSimulatorConstants.monthsPerYear,
+      howManyPerYear: monthsPerYear,
       dayOfTheMonth: DataSimulatorConstants.salaryPaymentDay,
     );
     final DateTime dateOfFirstBigJob = dates[dates.length ~/ DataSimulatorConstants.midpointDivisor];
 
     double yearlySalary = startingYearlySalaryFirstJob;
     final double increaseRatePerYear = yearlyInflation / DataSimulatorConstants.inflationPercentDivisor;
-    int iterationYear = DataSimulatorConstants.unsetId;
+    int iterationYear = unsetId;
 
     final Payee employer1 = Data().payees.get(DataSimulatorConstants.payeeIdBurgerKing)!;
     final Payee employer2 = Data().payees.get(DataSimulatorConstants.payeeIdNasa)!;
     bool switchedJob = false;
 
     for (final DateTime date in dates) {
-      if (iterationYear == DataSimulatorConstants.unsetId) {
+      if (iterationYear == unsetId) {
         iterationYear = date.year;
       } else if (iterationYear != date.year) {
         iterationYear = date.year;
@@ -301,7 +277,7 @@ class DataSimulatorTransactionsDomain {
           date: date,
           payeeId: employer1.uniqueId,
           categoryId: categorySalaryPaycheck.uniqueId,
-          amount: yearlySalary / DataSimulatorConstants.monthsPerYear,
+          amount: yearlySalary / monthsPerYear,
         );
       } else {
         if (!switchedJob) {
@@ -322,7 +298,7 @@ class DataSimulatorTransactionsDomain {
           date: date,
           payeeId: employer2.uniqueId,
           categoryId: categorySalaryPaycheck.uniqueId,
-          amount: yearlySalary / DataSimulatorConstants.monthsPerYear,
+          amount: yearlySalary / monthsPerYear,
         );
 
         if (date.month == DataSimulatorConstants.holidayBonusMonth) {
@@ -344,7 +320,6 @@ class DataSimulatorTransactionsDomain {
   /// Generates monthly transfers used to settle credit-card balances.
   void generateTransfersToCreditCardPayment({
     required CreateTransferTransactionCallback createTransferTransaction,
-    required DateTime Function(DateTime) getLastDayOfPreviousMonth,
   }) {
     double rollingBalance = DataSimulatorConstants.zeroAmount;
 
@@ -357,7 +332,7 @@ class DataSimulatorTransactionsDomain {
         createTransferTransaction(
           accountSource: accountBankUSA,
           accountDestination: accountCreditCardUSD,
-          date: getLastDayOfPreviousMonth(transaction.fieldDateTime.value!),
+          date: simulator_utils.getLastDayOfPreviousMonth(transaction.fieldDateTime.value!).endOfDay,
           amount: rollingBalance,
           memo: SharedSimulationStrings.simMemoPayCreditCard,
         );
@@ -370,16 +345,15 @@ class DataSimulatorTransactionsDomain {
 
   /// Generates historical rent payments, home purchase, and mortgage split entries.
   void generateTransfersToRentAndHomeLoan({
-    required GenerateListOfDatesCallback generateListOfDates,
     required AddTransactionCallback addTransaction,
     required BuyHomeCallback buyHome,
   }) {
     final Payee payeeLandLord = Data().payees.getOrCreate(SharedSimulationStrings.simPayeeTheLandlord);
     final Payee payeeForHomeLoan = Data().payees.getOrCreate(SharedSimulationStrings.simPayeeHomeLoanBank);
 
-    final List<DateTime> dates = generateListOfDates(
+    final List<DateTime> dates = simulator_utils.generateListOfDates(
       yearInThePast: numberOfYearInThePast,
-      howManyPerYear: DataSimulatorConstants.monthsPerYear,
+      howManyPerYear: monthsPerYear,
       dayOfTheMonth: DataSimulatorConstants.rentAndHomePaymentDay,
     );
     final DateTime midPointInTime = dates[dates.length ~/ DataSimulatorConstants.midpointDivisor];
@@ -416,12 +390,12 @@ class DataSimulatorTransactionsDomain {
         );
 
         final TransactionSplit splitMortgagePaymentPrincipal = TransactionSplit(
-          id: DataSimulatorConstants.unsetId,
+          id: unsetId,
           amount: monthlyHomeLoan - DataSimulatorConstants.mortgageSplitPrincipalOffset,
           transactionId: transaction.uniqueId,
           categoryId: categoryHomeLoanMortgagePrincipal.uniqueId,
           payeeId: payeeForHomeLoan.uniqueId,
-          transferId: DataSimulatorConstants.unsetId,
+          transferId: unsetId,
           memo: '',
           flags: DataSimulatorConstants.defaultFlags,
           budgetBalanceDate: null,
@@ -430,12 +404,12 @@ class DataSimulatorTransactionsDomain {
         Data().splits.appendNewMoneyObject(splitMortgagePaymentPrincipal);
 
         final TransactionSplit splitMortgagePaymentInterest = TransactionSplit(
-          id: DataSimulatorConstants.unsetId,
+          id: unsetId,
           amount: DataSimulatorConstants.mortgageSplitPrincipalOffset,
           transactionId: transaction.uniqueId,
           categoryId: categoryHomeLoanMortgageInterest.uniqueId,
           payeeId: payeeForHomeLoan.uniqueId,
-          transferId: DataSimulatorConstants.unsetId,
+          transferId: unsetId,
           memo: '',
           flags: DataSimulatorConstants.defaultFlags,
           budgetBalanceDate: null,

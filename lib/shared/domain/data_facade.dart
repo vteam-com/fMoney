@@ -5,6 +5,7 @@ import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/amount_model.dart';
+import 'package:money/helpers/list_helper.dart';
 import 'package:money/shared/domain/account_aliases_collection.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/accounts_collection.dart';
@@ -193,6 +194,22 @@ class Data implements DataAbstract {
     }
     updateAll();
     return 0;
+  }
+
+  /// Drops [item], added since the last save, as if it had never been added: it leaves no pending change.
+  ///
+  /// Used when the editor of a just-created item closes without Apply. An item already saved is deleted instead.
+  void discardNewItem(DataObject item) {
+    final MoneyObjects<DataObject>? collection = item.mutation == MutationType.inserted
+        ? tables.firstWhereOrNull((MoneyObjects<DataObject> table) => identical(table.get(item.uniqueId), item))
+        : null;
+    if (collection == null) {
+      deleteItems(<DataObject>[item]);
+      return;
+    }
+    collection.removeUnsaved(item);
+    DataAccess.trackMutations.increaseNumber(increaseAdded: -1);
+    updateAll();
   }
 
   /// Deletes the investment row and splits owned by [transaction] and unlinks its transfer counterpart.

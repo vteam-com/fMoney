@@ -50,6 +50,21 @@ void main() {
     expect(t.fieldCategoryId.value, fees.uniqueId);
   });
 
+  test('set_category refuses, without asking, the id of a deleted category', () async {
+    final Category fees = createTestCategory('House:Condo Fees')..mutation = MutationType.deleted;
+    final Transaction t = createAiTestTransaction(bank, payee: 'HOA', amount: -488, date: DateTime(2026, 3, 2));
+
+    await expectLater(
+      runAiTool(tools(apply: true), 'set_category', <String, dynamic>{
+        'transaction_ids': <int>[t.uniqueId],
+        'category_id': fees.uniqueId,
+      }),
+      throwsA(isA<ArgumentError>().having((ArgumentError e) => e.message, 'message', contains('No category'))),
+    );
+    expect(t.fieldCategoryId.value, -1);
+    expect(summaries, isEmpty);
+  });
+
   test('set_category refuses, without asking, an empty list of transactions', () async {
     createTestCategory('House:Condo Fees');
 

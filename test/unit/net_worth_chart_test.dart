@@ -4,10 +4,11 @@ import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/event_entity.dart';
-import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/views/panels/charts/net_worth_chart.dart';
 import 'package:money/widgets/charts/chart_event_model.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
+
+import '../helpers/test_fixtures_helper.dart';
 
 /// Theme whose roles all differ from the colors the events carry, so assertions prove the event color wins.
 const MoneyThemeData _theme = MoneyThemeData(
@@ -22,8 +23,7 @@ const MoneyThemeData _theme = MoneyThemeData(
 
 void main() {
   setUp(() {
-    DataFileController.instance = DataFileController();
-    Data().clearExistingData();
+    resetTestData();
   });
 
   test('chartEventsFromEvents spans each event, colors it by category and sorts by begin date', () {

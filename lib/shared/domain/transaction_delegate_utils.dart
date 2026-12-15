@@ -1,6 +1,7 @@
 // ignore: fcheck_layers
 // Layers: helpers split out of Transaction, which imports them back.
 import 'package:money/data/helpers/investment_type_helper.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -9,14 +10,13 @@ import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
 
-const int _transactionUnsetId = -1;
 const int _transactionZeroInt = 0;
 const double _transactionZeroDouble = 0.0;
 
 /// Checks transfer linkage consistency and adds invalid transactions to [dangling].
 void transactionCheckTransfers(Transaction transaction, Set<Transaction> dangling) {
   final Transfer? transfer = transaction.instanceOfTransfer;
-  if (transaction.fieldTransfer.value != _transactionUnsetId && transfer == null) {
+  if (transaction.fieldTransfer.value != unsetId && transfer == null) {
     dangling.add(transaction);
   }
 
@@ -47,7 +47,7 @@ Investment transactionGetOrCreateInvestment(Transaction transaction) {
       data.getInvestment(transaction.uniqueId) ??
       Investment(
         id: transaction.uniqueId,
-        security: _transactionUnsetId,
+        security: unsetId,
         unitPrice: _transactionZeroDouble,
         units: _transactionZeroDouble,
         investmentType: _transactionZeroInt,

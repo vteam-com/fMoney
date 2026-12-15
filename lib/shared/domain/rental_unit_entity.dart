@@ -36,7 +36,6 @@ class RentUnit extends DataObject {
   FieldInt<RentUnit> fieldBuilding = FieldInt<RentUnit>(
     labelKey: AppTranslationKeys.fieldBuilding,
     serializeName: SharedDomainStrings.domainString026,
-    getValueForSerialization: (RentUnit instance) => instance.fieldBuilding.value,
   );
 
   /// Id
@@ -50,7 +49,6 @@ class RentUnit extends DataObject {
   FieldString<RentUnit> fieldName = FieldString<RentUnit>(
     labelKey: AppTranslationKeys.fieldName,
     serializeName: SharedDomainStrings.domainString088,
-    getValueForSerialization: (RentUnit instance) => instance.fieldName.value,
   );
 
   /// 4
@@ -58,7 +56,6 @@ class RentUnit extends DataObject {
   FieldString<RentUnit> fieldNote = FieldString<RentUnit>(
     labelKey: AppTranslationKeys.fieldNote,
     serializeName: SharedDomainStrings.domainString091,
-    getValueForSerialization: (RentUnit instance) => instance.fieldNote.value,
   );
 
   /// 3
@@ -66,7 +63,6 @@ class RentUnit extends DataObject {
   FieldString<RentUnit> fieldRenter = FieldString<RentUnit>(
     labelKey: AppTranslationKeys.fieldRenter,
     serializeName: SharedDomainStrings.domainString119,
-    getValueForSerialization: (RentUnit instance) => instance.fieldRenter.value,
   );
 
   // Fields for this instance

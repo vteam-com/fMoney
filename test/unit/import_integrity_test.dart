@@ -7,7 +7,6 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/investment_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
-import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/widgets/suggestion_approval_widget.dart';
 import 'package:money/views/imports/formats/csv_import_view.dart';
 import 'package:money/views/imports/formats/qfx_import_view.dart';
@@ -20,28 +19,7 @@ import 'package:money/widgets/columns/value_parser.dart';
 import 'package:money/widgets/columns/value_quality.dart';
 import 'package:money/widgets/dialogs/csv_column_mapper_dialog.dart';
 
-/// Creates and appends an account fixture.
-Account _createAccount(String name) {
-  final Account account = Account();
-  account.fieldName.value = name;
-  account.fieldCurrency.value = 'USD';
-  return Data().accounts.appendNewMoneyObject(account, fireNotification: false);
-}
-
-/// Creates and appends a transaction fixture in [account].
-Transaction _createTransaction({
-  required Account account,
-  required double amount,
-  required DateTime date,
-  String fitid = '',
-}) {
-  final Transaction transaction = Transaction(date: date);
-  transaction.fieldAccountId.value = account.uniqueId;
-  transaction.fieldAmount.value.setAmount(amount);
-  transaction.fieldFitid.value = fitid;
-  Data().appendNewTransaction(transaction, fireNotification: false);
-  return transaction;
-}
+import '../helpers/test_fixtures_helper.dart';
 
 /// Builds an imported preview row for [date] (`yyyy-MM-dd`) and [amount].
 ValuesQuality _importRow(String date, String amount, {String fitid = ''}) {
@@ -55,8 +33,7 @@ ValuesQuality _importRow(String date, String amount, {String fitid = ''}) {
 
 void main() {
   setUp(() {
-    DataFileController.instance = DataFileController();
-    Data().clearExistingData();
+    resetTestData();
   });
 
   group('QIF dates', () {
@@ -137,10 +114,10 @@ void main() {
     });
 
     test('appendInvestmentForTransaction keys the investment by its transaction id', () {
-      final Account account = _createAccount('Brokerage');
-      _createTransaction(account: account, amount: -1, date: DateTime(2024));
+      final Account account = createTestAccount('Brokerage');
+      createTestTransaction(account, null, amount: -1, date: DateTime(2024));
       // The second transaction's id differs from the next free investment id.
-      final Transaction transaction = _createTransaction(account: account, amount: -50, date: DateTime(2024));
+      final Transaction transaction = createTestTransaction(account, null, amount: -50, date: DateTime(2024));
       expect(transaction.uniqueId, isNot(Data().investments.getNextId()));
       final Investment investment = Investment(
         id: -1,
@@ -250,11 +227,11 @@ void main() {
     late Account account;
 
     setUp(() {
-      account = _createAccount('Checking');
+      account = createTestAccount('Checking');
     });
 
     test('one existing transaction matches only one imported row', () {
-      _createTransaction(account: account, amount: -4.5, date: DateTime(2024, 1, 10));
+      createTestTransaction(account, null, amount: -4.5, date: DateTime(2024, 1, 10));
       final List<ValuesQuality> rows = <ValuesQuality>[
         _importRow('2024-01-10', '-4.50'),
         _importRow('2024-01-10', '-4.50'),
@@ -266,7 +243,7 @@ void main() {
     });
 
     test('deleted transactions are not duplicates', () {
-      final Transaction deleted = _createTransaction(account: account, amount: -4.5, date: DateTime(2024, 1, 10));
+      final Transaction deleted = createTestTransaction(account, null, amount: -4.5, date: DateTime(2024, 1, 10));
       Data().transactions.deleteItem(deleted);
       final List<ValuesQuality> rows = <ValuesQuality>[_importRow('2024-01-10', '-4.50')];
 
@@ -276,7 +253,7 @@ void main() {
     });
 
     test('FITID decides over date and amount', () {
-      _createTransaction(account: account, amount: -4.5, date: DateTime(2024, 1, 10), fitid: 'A1');
+      createTestTransaction(account, null, amount: -4.5, date: DateTime(2024, 1, 10)).fieldFitid.value = 'A1';
       final List<ValuesQuality> rows = <ValuesQuality>[
         // Same FITID, different date: duplicate.
         _importRow('2024-01-12', '-4.50', fitid: 'A1'),
@@ -291,7 +268,8 @@ void main() {
     });
 
     test('generated CSV ids do not block date and amount matching', () {
-      _createTransaction(account: account, amount: -4.5, date: DateTime(2024, 1, 10), fitid: 'csv_row_1_123');
+      createTestTransaction(account, null, amount: -4.5, date: DateTime(2024, 1, 10)).fieldFitid.value =
+          'csv_row_1_123';
       final List<ValuesQuality> rows = <ValuesQuality>[_importRow('2024-01-10', '-4.50', fitid: 'BANK-9')];
 
       markExistingImportValues(accountId: account.uniqueId, values: rows, data: Data());
@@ -300,7 +278,7 @@ void main() {
     });
 
     test('findExistingTransaction keeps deleted rows by default', () {
-      final Transaction deleted = _createTransaction(account: account, amount: -1, date: DateTime(2024, 2, 1));
+      final Transaction deleted = createTestTransaction(account, null, amount: -1, date: DateTime(2024, 2, 1));
       Data().transactions.deleteItem(deleted);
       final DateRange day = DateRange(min: DateTime(2024, 2, 1), max: DateTime(2024, 2, 1, 23, 59));
       expect(

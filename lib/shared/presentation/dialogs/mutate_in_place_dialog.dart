@@ -7,7 +7,30 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/dialogs/delete_money_objects_dialog.dart';
 import 'package:money/shared/presentation/dialogs/mutate_shared_dialog.dart';
+import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
+
+/// Shows [moneyObject] in a [DialogMutateInPlace], full screen on narrow screens.
+Future<void> showMutateInPlace<T extends DataObject>({
+  required BuildContext context,
+  required T moneyObject,
+  required String nameSingular,
+  required String namePlural,
+  void Function(T moneyObject)? onApply,
+  T Function(T moneyObject)? onDuplicate,
+}) {
+  return adaptiveScreenSizeDialog(
+    context: context,
+    showCloseButton: false,
+    child: DialogMutateInPlace<T>(
+      moneyObject: moneyObject,
+      nameSingular: nameSingular,
+      namePlural: namePlural,
+      onApply: onApply,
+      onDuplicate: onDuplicate,
+    ),
+  );
+}
 
 /// Shows one live [moneyObject] read-only, with Close, Delete and Edit; Edit changes it in place.
 ///

@@ -4,6 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/widgets/columns/column_cell_helper.dart';
 import 'package:money/widgets/columns/column_content_center_widget.dart';
 
 /// Builds a column header button with optional sorting/filter indicators.
@@ -22,37 +23,14 @@ Widget buildColumnHeaderButton({
   VoidCallback? onLongPress,
   double? fixedWidth,
 }) {
-  final Widget inner = Tooltip(
-    message: '$text${SharedStrings.lineFeed}${_getTooltipText(sortIndicator, hasFilters)}'.trim(),
-    // ignore: a11y_button - a list column header cell with sort and filter, sized to its column
-    child: TextButton(
-      style: ButtonStyle(
-        shape: WidgetStateProperty.all<OutlinedBorder>(
-          const RoundedRectangleBorder(
-            borderRadius: BorderRadius.zero, // Remove rounded corners
-          ),
-        ),
-        padding: WidgetStateProperty.all(
-          const EdgeInsets.symmetric(
-            horizontal: SizeForPadding.small, // Left and right padding
-          ),
-        ),
-      ),
-      onPressed: onPressed,
-      onLongPress: onLongPress,
-      // clipBehavior: Clip.hardEdge,
-      child: _buildTextAndSortAndFilter(
-        context,
-        textAlign,
-        text,
-        _buildAdorners(sortIndicator, hasFilters),
-      ),
-    ),
+  return buildColumnCell(
+    tooltip: '$text${SharedStrings.lineFeed}${_getTooltipText(sortIndicator, hasFilters)}'.trim(),
+    fixedWidth: fixedWidth,
+    flex: flex,
+    onPressed: onPressed,
+    onLongPress: onLongPress,
+    child: _buildTextAndSortAndFilter(context, textAlign, text, _buildAdorners(sortIndicator, hasFilters)),
   );
-  if (fixedWidth != null) {
-    return SizedBox(width: fixedWidth, child: inner);
-  }
-  return Expanded(flex: flex, child: inner);
 }
 
 /// Constrains the header label to the space left by its sort/filter adorners.

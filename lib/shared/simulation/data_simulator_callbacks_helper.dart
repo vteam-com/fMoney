@@ -20,25 +20,3 @@ typedef CreateTransferTransactionCallback = Transaction Function({
   required String memo,
   int categoryId,
 });
-
-/// Callback for creating scheduled dates at fixed frequency.
-///
-/// Arguments:
-/// - `yearInThePast`: Number of years back from today to start generation.
-/// - `stopDate`: Optional upper date boundary; if omitted, generation uses current date.
-/// - `howManyPerYear`: Number of generated dates per year.
-/// - `dayOfTheMonth`: Day-of-month to use for generated entries.
-typedef GenerateListOfDatesCallback = List<DateTime> Function({
-  required int yearInThePast,
-  DateTime? stopDate,
-  required int howManyPerYear,
-  required int dayOfTheMonth,
-});
-
-/// Callback for deriving a date by shifting the current year.
-///
-/// Arguments:
-/// - `yearsToShift`: Number of years to subtract from the current year.
-/// - `month`: Month for the resulting date (`DateTime.january` to `DateTime.december`).
-/// - `day`: Day of month for the resulting date.
-typedef ShiftedDateCallback = DateTime Function(int yearsToShift, int month, int day);

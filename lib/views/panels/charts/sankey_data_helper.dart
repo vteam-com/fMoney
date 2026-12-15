@@ -1,7 +1,9 @@
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -14,8 +16,6 @@ import 'package:money/widgets/sankey/sankey_entry_kind_model.dart';
 import 'package:money/widgets/sankey/sankey_entry_model.dart';
 
 const String _pathSeparator = ':';
-const int _unsetId = -1;
-const int _monthsPerYear = 12;
 const int _breakdownSize = 3;
 const int _minFoldCount = 2;
 const double _smallShare = 0.01;
@@ -164,7 +164,7 @@ _Period _collectPeriod(int minYear, int maxYear) {
 
     if (t.isSplit) {
       for (final TransactionSplit split in t.splits) {
-        if (split.fieldTransferId.value == _unsetId) {
+        if (split.fieldTransferId.value == unsetId) {
           addLine(split.fieldCategoryId.value, split.fieldAmount.value.asDouble());
         }
       }
@@ -173,9 +173,7 @@ _Period _collectPeriod(int minYear, int maxYear) {
     }
   }
 
-  final int months = first == null || last == null
-      ? 0
-      : (last.year - first.year) * _monthsPerYear + last.month - first.month + 1;
+  final int months = first == null || last == null ? 0 : monthIndexOf(last) - monthIndexOf(first) + 1;
   return (lines: lines, uncategorized: uncategorized, accountGroups: accountGroups, months: months);
 }
 
@@ -208,7 +206,7 @@ double _scaleFor(SankeyAveraging averaging, int months) {
     case SankeyAveraging.total:
       return 1;
     case SankeyAveraging.perYear:
-      return _monthsPerYear / months;
+      return monthsPerYear / months;
     case SankeyAveraging.perMonth:
       return 1 / months;
   }

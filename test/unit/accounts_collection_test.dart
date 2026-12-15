@@ -6,10 +6,11 @@ import 'package:money/shared/domain/investment_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 
+import '../helpers/test_fixtures_helper.dart';
+
 void main() {
   setUp(() {
-    DataFileController.instance = DataFileController();
-    Data().clearExistingData();
+    resetTestData();
   });
 
   tearDown(() {

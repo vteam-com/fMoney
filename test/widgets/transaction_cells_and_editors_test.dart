@@ -44,9 +44,7 @@ void main() {
 
   /// Pumps [page] in the test app, in a window [width] wide.
   Future<void> pumpAt(WidgetTester tester, Widget page, double width) async {
-    await pumpTestApp(tester, services, page);
-    tester.view.physicalSize = Size(width, testWindowSize.height);
-    await tester.pumpAndSettle();
+    await pumpTestApp(tester, services, page, size: Size(width, testWindowSize.height));
   }
 
   /// Pumps the list cell [transaction] shows for [field], in a window [width] wide.

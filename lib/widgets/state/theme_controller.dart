@@ -130,9 +130,6 @@ class ThemeController extends ChangeNotifier {
 
   int colorSelected = _defaultThemeIndex;
   bool isDarkTheme = false;
-  bool isDeviceWidthLarge = false;
-  bool isDeviceWidthMedium = true;
-  bool isDeviceWidthSmall = false;
   Color primaryColor = Colors.grey;
   PreferenceController? _preferenceController;
 
@@ -476,23 +473,6 @@ class ThemeController extends ChangeNotifier {
   /// this will rebuild the app to use the current theme
   void updateTheme() {
     primaryColor = themeData.colorScheme.primary;
-    notifyListeners();
-  }
-
-  /// Stores the latest responsive width classification for non-widget callers.
-  void setDeviceWidthBreakpoints({
-    required bool isSmall,
-    required bool isMedium,
-    required bool isLarge,
-  }) {
-    final bool hasChanged =
-        isDeviceWidthSmall != isSmall || isDeviceWidthMedium != isMedium || isDeviceWidthLarge != isLarge;
-    if (!hasChanged) {
-      return;
-    }
-    isDeviceWidthSmall = isSmall;
-    isDeviceWidthMedium = isMedium;
-    isDeviceWidthLarge = isLarge;
     notifyListeners();
   }
 

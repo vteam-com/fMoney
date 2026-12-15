@@ -1,5 +1,6 @@
 // ignore: fcheck_hardcoded_strings
 // Tool names, descriptions and results are written for the AI model, in English; the user never sees them.
+import 'dart:convert';
 
 /// JSON-schema type of a whole-number argument.
 const String _typeInteger = 'integer';
@@ -21,6 +22,31 @@ const String _typeObject = 'object';
 
 /// What a tool runs: it receives the model's arguments and returns a JSON-encodable result.
 typedef AiToolHandler = Future<Object?> Function(Map<String, dynamic> args);
+
+/// What running a tool gives back: its result as JSON [text], or, when [isError], a message the model can read
+/// to correct its call.
+typedef AiToolOutcome = ({String text, bool isError});
+
+/// Runs the tool of [toolsByName] called [name] on [rawArgs] (an object, or JSON text from some models; anything
+/// else counts as no arguments). An unknown tool, bad arguments or a failing tool come back as an error outcome.
+Future<AiToolOutcome> aiRunTool(Map<String, AiTool> toolsByName, String name, Object? rawArgs) async {
+  final AiTool? tool = toolsByName[name];
+  if (tool == null) {
+    return (text: 'Unknown tool "$name".', isError: true);
+  }
+  try {
+    final Map<String, dynamic> args = switch (rawArgs) {
+      final Map<String, dynamic> map => map,
+      final String text when text.isNotEmpty => jsonDecode(text) as Map<String, dynamic>,
+      _ => <String, dynamic>{},
+    };
+    return (text: jsonEncode(await tool.run(args)), isError: false);
+  } on ArgumentError catch (e) {
+    return (text: '${e.message}', isError: true);
+  } catch (e) {
+    return (text: e.toString(), isError: true);
+  }
+}
 
 /// A function the AI model can call: its name, what it does, its arguments, and the code that runs it.
 class AiTool {

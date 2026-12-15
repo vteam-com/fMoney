@@ -52,7 +52,7 @@ abstract class DataObject extends DataInterface {
   }
 
   /// Returns a diff between stashed values and current values for this object.
-  MyJson getMutatedDiff<T>() {
+  MyJson getMutatedDiff() {
     final MyJson afterEditing = getPersistableJSon();
     return myJsonDiff(
       before: valueBeforeEdit ?? <String, dynamic>{},
@@ -96,14 +96,7 @@ abstract class DataObject extends DataInterface {
   }
 
   /// Returns true if [moneyObject] has any persisted changes compared to stashed values.
-  static bool isDataModified(DataObject moneyObject) {
-    final MyJson afterEditing = moneyObject.getPersistableJSon();
-    final MyJson diff = myJsonDiff(
-      before: moneyObject.valueBeforeEdit ?? <String, dynamic>{},
-      after: afterEditing,
-    );
-    return diff.keys.isNotEmpty;
-  }
+  static bool isDataModified(DataObject moneyObject) => moneyObject.getMutatedDiff().isNotEmpty;
 
   /// True if this object is marked as deleted.
   bool get isDeleted => mutation == MutationType.deleted;
@@ -176,7 +169,7 @@ class EmptyDataObject extends DataObject {
   /// Creates an empty placeholder whose [uniqueId] starts unset.
   EmptyDataObject();
 
-  int _uniqueId = -1;
+  int _uniqueId = unsetId;
 
   @override
   int get uniqueId => _uniqueId;

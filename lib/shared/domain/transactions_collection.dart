@@ -1,6 +1,7 @@
 // ignore_for_file: prefer_conditional_assignment
 import 'package:fl_chart/fl_chart.dart';
 import 'package:money/data/helpers/accumulator_helper.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/pair_xyz_model.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/json_helper.dart';
@@ -15,7 +16,6 @@ import 'package:money/shared/domain/transaction_split_entity.dart';
 
 export 'package:money/shared/domain/transaction_entity.dart';
 
-const int _unsetId = -1;
 const int _zeroInt = 0;
 const double _zeroDouble = 0.0;
 const int _yearTokenIndex = 0;
@@ -46,7 +46,7 @@ class Transactions extends MoneyObjects<Transaction> {
 
     final List<Transaction> transactionsWithCategories = getListFlattenSplits();
     for (final Transaction t in transactionsWithCategories) {
-      if (t.fieldCategoryId.value != _unsetId) {
+      if (t.fieldCategoryId.value != unsetId) {
         accountsToPayeeNameToCategories.cumulate(
           t.fieldAccountId.value,
           t.getPayeeOrTransferCaption(),
@@ -64,14 +64,14 @@ class Transactions extends MoneyObjects<Transaction> {
 
     for (final Transaction transactionSource in iterableList()) {
       // Pre computer possible category matching for Transaction that have no associated categories
-      if (transactionSource.fieldCategoryId.value == _unsetId) {
+      if (transactionSource.fieldCategoryId.value == unsetId) {
         // watchFind.start();
         final Set<int> setOfPossibleCategoryId = accountsToPayeeNameToCategories.find(
           transactionSource.fieldAccountId.value,
           transactionSource.getPayeeOrTransferCaption(),
         );
         transactionSource.possibleMatchingCategoryId = setOfPossibleCategoryId.isEmpty
-            ? _unsetId
+            ? unsetId
             : setOfPossibleCategoryId.first;
         // watchFind.stop();
       }
@@ -109,7 +109,7 @@ class Transactions extends MoneyObjects<Transaction> {
       }
 
       // Simple Transfer
-      if (transferId == _unsetId) {
+      if (transferId == unsetId) {
         if (transactionSource.instanceOfTransfer == null) {
           // this is correct
         } else {
@@ -130,7 +130,7 @@ class Transactions extends MoneyObjects<Transaction> {
         }
 
         // hydrate the Transfer
-        if (transactionSource.fieldTransferSplit.value == _unsetId) {
+        if (transactionSource.fieldTransferSplit.value == unsetId) {
           // Normal direct transfer
           linkTransfer(transactionSource, transactionRelated);
           continue;
@@ -228,7 +228,7 @@ class Transactions extends MoneyObjects<Transaction> {
     final String importedFitid = bankFitid(fitid);
     final Iterable<Transaction> candidates = iterableList(includeDeleted: includeDeleted).where(
       (Transaction transaction) =>
-          !excluded.contains(transaction) && (accountId == _unsetId || transaction.fieldAccountId.value == accountId),
+          !excluded.contains(transaction) && (accountId == unsetId || transaction.fieldAccountId.value == accountId),
     );
 
     if (importedFitid.isNotEmpty) {
@@ -253,7 +253,7 @@ class Transactions extends MoneyObjects<Transaction> {
   /// Sorts [list] by date (then id, so same-day order is stable) and stores the
   /// running total of the amounts in each [Transaction.balance].
   static void applyRunningBalance(List<Transaction> list) {
-    list.sort((Transaction a, Transaction b) => Transaction.sortByDateTime(a, b, true));
+    list.sort(Transaction.compareOldestFirst);
     double runningBalance = _zeroDouble;
     for (final Transaction transaction in list) {
       runningBalance += transaction.fieldAmount.value.asDouble();
@@ -283,7 +283,7 @@ class Transactions extends MoneyObjects<Transaction> {
               status: t.fieldStatus.value,
             )
             ..fieldAccountId.value = t.fieldAccountId.value
-            ..fieldPayee.value = s.fieldPayeeId.value == _unsetId ? t.fieldPayee.value : s.fieldPayeeId.value
+            ..fieldPayee.value = s.fieldPayeeId.value == unsetId ? t.fieldPayee.value : s.fieldPayeeId.value
             ..fieldCategoryId.value = s.fieldCategoryId.value
             ..fieldMemo.value = s.fieldMemo.value
             ..fieldAmount.value = s.fieldAmount.value,

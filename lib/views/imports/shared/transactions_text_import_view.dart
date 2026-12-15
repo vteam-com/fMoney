@@ -8,6 +8,7 @@ import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
@@ -26,7 +27,6 @@ import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
-const int _isoDateLength = 10;
 const int _matchingLast4Digits = 4;
 
 /// Shows a loading dialog, parses [pdfFilePath] with AI, and opens the regular transaction import panel pre-filled
@@ -123,7 +123,7 @@ void _showPdfImportMessageDialog({
 /// Converts parsed statement transactions into semicolon-delimited text for [ImportTransactionsPanel].
 String _buildImportTextFromStatement(BankStatementParseResult statement) {
   final List<String> lines = statement.transactions.map((BankStatementTransactionRecord record) {
-    final String dateText = _formatStatementDateForImport(record.date);
+    final String dateText = dateToString(record.date);
     final String description = _sanitizeStatementDescription(record.description);
     final String amount = record.amount;
     return '$dateText; $description; $amount';
@@ -132,15 +132,6 @@ String _buildImportTextFromStatement(BankStatementParseResult statement) {
   final String importText = lines.join('\n');
 
   return importText;
-}
-
-/// Formats a [date] into an ISO-like day token accepted by the import panel parsers.
-String _formatStatementDateForImport(DateTime date) {
-  final String isoDate = date.toIso8601String();
-  if (isoDate.length <= _isoDateLength) {
-    return isoDate;
-  }
-  return isoDate.substring(0, _isoDateLength);
 }
 
 /// Sanitizes statement [description] to avoid delimiter collisions in semicolon-delimited import text.
@@ -358,11 +349,13 @@ void showImportTransactionsFromTextInput(
 
 /// Add the list of transactions "as is" to [data], then notify the user when completed
 /// Note that this does not check for duplicated transaction or resolves the Payee names
+/// [onAppended] runs once the transactions are appended, so they have their ids, before [data] refreshes.
 void addNewTransactions(
   List<Transaction> transactionsNew,
   String messageToUserAfterAdding,
-  DataAbstract data,
-) {
+  DataAbstract data, {
+  void Function()? onAppended,
+}) {
   if (transactionsNew.isEmpty) {
     SnackBarService.displayWarning(
       autoDismiss: true,
@@ -377,6 +370,7 @@ void addNewTransactions(
       fireNotification: false,
     );
   }
+  onAppended?.call();
   data.updateAll();
 
   SnackBarService.displaySuccess(

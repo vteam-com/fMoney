@@ -153,26 +153,15 @@ class AiToolChatService {
   }
 
   /// Runs tool [name] on [rawArgs] (an object, or JSON text from some models) and returns its result as
-  /// JSON; failures come back as an `error` the model can read and correct.
+  /// JSON; failures, and results longer than [aiMaxToolResultChars], come back as an `error` the model can read
+  /// and correct.
   Future<String> _runTool(String name, Object? rawArgs) async {
-    final AiTool? tool = _toolsByName[name];
-    if (tool == null) {
-      return jsonEncode(<String, String>{'error': 'Unknown tool "$name".'});
+    final AiToolOutcome outcome = await aiRunTool(_toolsByName, name, rawArgs);
+    if (outcome.isError) {
+      return jsonEncode(<String, String>{'error': outcome.text});
     }
-    try {
-      final Map<String, dynamic> args = rawArgs is Map<String, dynamic>
-          ? rawArgs
-          : (rawArgs is String && rawArgs.isNotEmpty
-                ? jsonDecode(rawArgs) as Map<String, dynamic>
-                : <String, dynamic>{});
-      final String result = jsonEncode(await tool.run(args));
-      return result.length <= aiMaxToolResultChars
-          ? result
-          : jsonEncode(<String, String>{'error': 'The result is too large; narrow the filters or lower the limit.'});
-    } on ArgumentError catch (e) {
-      return jsonEncode(<String, String>{'error': '${e.message}'});
-    } catch (e) {
-      return jsonEncode(<String, String>{'error': e.toString()});
-    }
+    return outcome.text.length <= aiMaxToolResultChars
+        ? outcome.text
+        : jsonEncode(<String, String>{'error': 'The result is too large; narrow the filters or lower the limit.'});
   }
 }

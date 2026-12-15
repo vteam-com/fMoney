@@ -326,7 +326,7 @@ Map<String, Object> _searchTransactions(Map<String, dynamic> givenArgs, Data dat
     final int byDate = Transaction.sortByDateTime(a, b, true);
     return sort == _sortDateAsc ? byDate : -byDate;
   });
-  final int limit = (args.intArg(_argLimit) ?? _defaultRowLimit).clamp(1, _maxRowLimit);
+  final int limit = args.limitArg(_argLimit, byDefault: _defaultRowLimit, max: _maxRowLimit);
   found?.remember(matches.map((Transaction t) => t.uniqueId));
   return <String, Object>{
     ..._accountForPayeeNote(corrected),

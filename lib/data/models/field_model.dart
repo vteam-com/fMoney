@@ -96,10 +96,14 @@ class Field<O extends DataInterface, T> {
     ///----------------------------------------------
     /// How to serialize this field
     if (_getValueForSerialization == defaultCallbackValue) {
-      // if there's no override function
-      // apply the same data value to serial
-      _getValueForSerialization = _getValueForDisplay;
-      _serializesDisplayValue = true;
+      // if there's no override function, store the display value, converted when its type says how
+      final dynamic Function(dynamic)? toStored = type.defaultSerializationConverter;
+      if (toStored == null) {
+        _getValueForSerialization = _getValueForDisplay;
+        _serializesDisplayValue = true;
+      } else {
+        _getValueForSerialization = (O row) => toStored(_getValueForDisplay(row));
+      }
     }
 
     ///----------------------------------------------
@@ -301,7 +305,7 @@ class FieldId<O extends DataInterface> extends Field<O, int> {
     : super(
         serializeName: SharedStrings.fieldId,
         useAsDetailPanels: defaultCallbackValueFalse,
-        defaultValue: -1,
+        defaultValue: unsetId,
         columnWidth: ColumnWidth.hidden,
       );
 }

@@ -9,7 +9,6 @@ import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
-import 'package:money/widgets/state/theme_controller.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 const double _smallDeviceMaxWidth = 500.0;
@@ -91,20 +90,14 @@ class SidePanelHeader extends StatelessWidget {
 
   /// Builds the Bar | Pie | Sankey selector, as icons with tooltips when the header is narrow.
   Widget _buildChartViewAs(BuildContext context, BoxConstraints constraints) {
-    final bool iconsOnly = constraints.maxWidth < _chartViewAsLabelsMinWidth;
-    return mySegmentSelector(
+    return myEnumSegmentSelector<ChartViewAs>(
       context: context,
-      segments: <ButtonSegment<int>>[
-        for (final ChartViewAs viewAs in ChartViewAs.values)
-          ButtonSegment<int>(
-            value: viewAs.index,
-            icon: Icon(_chartViewAsIcon(viewAs)),
-            label: iconsOnly ? null : Text(AppL10n.tr(_chartViewAsLabelKey(viewAs))),
-            tooltip: iconsOnly ? AppL10n.tr(_chartViewAsLabelKey(viewAs)) : null,
-          ),
-      ],
-      selectedId: PreferenceController.to.chartViewAs.index,
-      onSelectionChanged: (int index) => PreferenceController.to.setChartViewAs(ChartViewAs.values[index]),
+      values: ChartViewAs.values,
+      selected: PreferenceController.to.chartViewAs,
+      labelOf: (ChartViewAs viewAs) => AppL10n.tr(_chartViewAsLabelKey(viewAs)),
+      iconOf: _chartViewAsIcon,
+      iconsOnly: constraints.maxWidth < _chartViewAsLabelsMinWidth,
+      onChanged: PreferenceController.to.setChartViewAs,
     );
   }
 
@@ -162,25 +155,18 @@ class SidePanelHeader extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final bool smallDevice = ThemeController.to.isDeviceWidthSmall || constraints.maxWidth < _subViewLabelsMinWidth;
-
-    return mySegmentSelector(
+    return myEnumSegmentSelector<SidePanelSubViewEnum>(
       context: context,
-      segments: <ButtonSegment<int>>[
-        for (final SidePanelSubViewEnum subView in sidePanelSupport.supportedSubViews)
-          ButtonSegment<int>(
-            value: subView.index,
-            label: smallDevice ? null : Text(AppL10n.tr(subView.labelKey)),
-            tooltip: smallDevice ? AppL10n.tr(subView.labelKey) : null,
-            icon: Icon(subView.iconData),
-          ),
-      ],
-      selectedId: subViewSelected.index,
-      onSelectionChanged: (int newSelection) {
+      values: sidePanelSupport.supportedSubViews,
+      selected: subViewSelected,
+      labelOf: (SidePanelSubViewEnum subView) => AppL10n.tr(subView.labelKey),
+      iconOf: (SidePanelSubViewEnum subView) => subView.iconData,
+      iconsOnly: constraints.maxWidth < _subViewLabelsMinWidth,
+      onChanged: (SidePanelSubViewEnum subView) {
         if (!isExpanded) {
           onExpanded(true);
         }
-        subViewSelectionChanged(SidePanelSubViewEnum.values[newSelection]);
+        subViewSelectionChanged(subView);
       },
     );
   }

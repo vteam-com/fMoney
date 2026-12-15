@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/simulation/data_simulator_constants.dart';
 
 const int lastDayOfPreviousMonth = 0;
@@ -30,7 +31,7 @@ List<DateTime> generateListOfDatesRandom({
   final List<DateTime> dates = <DateTime>[];
   final DateTime today = DateTime.now();
 
-  for (int i = year * DataSimulatorConstants.monthsPerYear; i >= DataSimulatorConstants.zeroInt; i--) {
+  for (int i = year * monthsPerYear; i >= DataSimulatorConstants.zeroInt; i--) {
     DateTime date = DateTime(today.year, today.month - i, DataSimulatorConstants.firstDayOfMonth);
     for (int event = DataSimulatorConstants.zeroInt; event < howManyPerMonths; event++) {
       date = DateTime(date.year, date.month, Random().nextInt(maxDaysInMonth) + 1);

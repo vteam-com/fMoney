@@ -1,3 +1,4 @@
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -20,7 +21,6 @@ import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 const double _panelWidth = 800.0;
 const int _listPreviewFlex = 2;
-const int _unsetId = -1;
 const int _currencyFormatNative = 0;
 const int _currencyFormatUsd = 1;
 
@@ -173,7 +173,7 @@ class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
     if (_allowCurrencyAutoDetection) {
       // Detect currency format from input text if any amounts exist
       final int detectedFormat = detectCurrencyFormat(inputText);
-      if (detectedFormat != _unsetId) {
+      if (detectedFormat != unsetId) {
         _userChoiceNativeVsUSD = detectedFormat;
       }
     }
@@ -196,7 +196,7 @@ class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
   /// Returns: 0 for native currency format, 1 for USD format, -1 if no amounts found
   int detectCurrencyFormat(String input) {
     if (input.isEmpty) {
-      return _unsetId;
+      return unsetId;
     }
 
     // Split input into lines
@@ -223,7 +223,7 @@ class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
       }
     }
 
-    return _unsetId; // No clear format detected
+    return unsetId; // No clear format detected
   }
 
   /// Offer assistance for the currency format

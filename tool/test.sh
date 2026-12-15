@@ -14,13 +14,9 @@ flutter test integration_test --coverage --coverage-path=coverage/lcov_integrati
 # fatal "empty" error; demote it so the merge can complete.
 lcov --ignore-errors empty -a coverage/lcov_integration.info -a coverage/lcov_units.info -o coverage/lcov.info || exit 1
 
-# Exclude generated localization files from coverage scoring.
-if grep -q '^SF:lib/l10n/' coverage/lcov.info; then
-	lcov --ignore-errors empty --remove coverage/lcov.info 'lib/l10n/*' -o coverage/lcov.info || exit 1
-fi
-
-if grep -q '^SF:.*/lib/l10n/' coverage/lcov.info; then
-	lcov --ignore-errors empty --remove coverage/lcov.info '*/lib/l10n/*' -o coverage/lcov.info || exit 1
+# Exclude generated localization files from coverage scoring, whether lcov lists them by relative or absolute path.
+if grep -q '^SF:\(.*/\)\{0,1\}lib/l10n/' coverage/lcov.info; then
+	lcov --ignore-errors empty,unused --remove coverage/lcov.info 'lib/l10n/*' '*/lib/l10n/*' -o coverage/lcov.info || exit 1
 fi
 
 genhtml --css-file coverage/genhtml.css -q coverage/lcov.info -o coverage/html > coverage/cc.txt

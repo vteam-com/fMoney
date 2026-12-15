@@ -3,8 +3,8 @@
 import 'dart:convert';
 
 import 'package:money/data/helpers/category_type_helper.dart';
-import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
@@ -43,8 +43,6 @@ const double _significantShare = 0.1;
 const int _maxDipDays = 30;
 
 /// Id meaning "no category".
-const int _unsetId = -1;
-
 /// Problem kinds from the most to the least urgent, to list the accounts needing action first.
 const List<String> _kindsByUrgency = <String>[
   'inactive',
@@ -113,7 +111,7 @@ AiTool aiAssetReviewTool(Data data, [AiFoundTransactions? found]) => AiTool(
 /// Reviews the account of [data] that [args] names, or every asset account when it names none; remembers the lines
 /// in [found].
 Map<String, Object> _reviewAssets(Map<String, dynamic> args, Data data, AiFoundTransactions? found) {
-  final List<Transaction> all = data.transactions.iterableList().where(_isLive).toList();
+  final List<Transaction> all = data.transactions.iterableList().where(aiIsLive).toList();
   if (args.intArg(_argAccountId) == null) {
     final List<Account> assets = data.accounts
         .iterableList()
@@ -149,13 +147,10 @@ class _AssetReview {
   /// Reviews [account] of [data], whose other sides are looked for in [all].
   _AssetReview(this.account, this.all, this.data)
     : lines = all.where((Transaction t) => t.fieldAccountId.value == account.uniqueId).toList()
-        ..sort((Transaction a, Transaction b) {
-          final int byDate = a.fieldDateTime.value!.compareTo(b.fieldDateTime.value!);
-          return byDate != 0 ? byDate : a.uniqueId.compareTo(b.uniqueId);
-        }) {
+        ..sort(Transaction.compareOldestFirst) {
     double running = account.fieldOpeningBalance.value.asDouble();
     for (final Transaction t in lines) {
-      running += _amountOf(t);
+      running += t.amount;
       balances.add(running);
     }
     _findProblems();
@@ -183,7 +178,7 @@ class _AssetReview {
   double get end => balances.isEmpty ? account.fieldOpeningBalance.value.asDouble() : balances.last;
 
   /// True when the asset was sold: closed, or back at zero after money went out.
-  bool get isSold => lines.any((Transaction t) => _amountOf(t) < 0) && (account.isClosed() || end.abs() < _minAmount);
+  bool get isSold => lines.any((Transaction t) => t.amount < 0) && (account.isClosed() || end.abs() < _minAmount);
 
   /// Rank of the most urgent problem kind found, by [_kindsByUrgency]; past them all when there is none.
   int get urgency => problems
@@ -212,7 +207,7 @@ class _AssetReview {
 
   /// Returns the review as the tool result.
   Map<String, Object> toJson() {
-    double sumOf(String kind) => _sum(lines.where((Transaction t) => _kindOf(t) == kind));
+    double sumOf(String kind) => Transaction.sumOfAmounts(lines.where((Transaction t) => _kindOf(t) == kind));
     return <String, Object>{
       'account': account.fieldName.value,
       'closed': account.isClosed(),
@@ -291,15 +286,15 @@ class _AssetReview {
     }
     final double largest = lines.fold(
       0.0,
-      (double m, Transaction t) => _amountOf(t).abs() > m ? _amountOf(t).abs() : m,
+      (double m, Transaction t) => t.amount.abs() > m ? t.amount.abs() : m,
     );
     final List<Transaction> noDestination = lines
         .where(
           (Transaction t) =>
               _kindOf(t) == _kindOutNoDestination &&
-              t.fieldCategoryId.value == _unsetId &&
+              t.fieldCategoryId.value == unsetId &&
               !linkable.contains(t) &&
-              _amountOf(t).abs() >= largest * _significantShare,
+              t.amount.abs() >= largest * _significantShare,
         )
         .toList();
     // While the asset still holds value, money out with no destination is a market-value drop; a categorized drop
@@ -325,7 +320,7 @@ class _AssetReview {
         problems.add(_countedTwice(t, payments.first));
       }
     }
-    final int lastOut = lines.lastIndexWhere((Transaction t) => _amountOf(t) < 0);
+    final int lastOut = lines.lastIndexWhere((Transaction t) => t.amount < 0);
     final List<Transaction> gains = lines
         .skip(lastOut + 1)
         .where(
@@ -373,8 +368,8 @@ class _AssetReview {
   /// Returns the problem of a cost [added] to the asset with no source that [payment], in another account, also
   /// records as spending: what the user must do if it was a repair or an improvement.
   Map<String, Object> _countedTwice(Transaction added, Transaction payment) {
-    final double amount = _amountOf(added);
-    final double paid = _amountOf(payment).abs();
+    final double amount = added.amount;
+    final double paid = payment.amount.abs();
     final Transaction? lastChange = lines
         .where(
           (Transaction t) =>
@@ -383,7 +378,7 @@ class _AssetReview {
         .lastOrNull;
     String keepEnd(double change) => lastChange != null
         ? '; to keep the balance, the user changes the later value change ${lastChange.uniqueId} from '
-              '${aiRoundToCents(_amountOf(lastChange))} to ${aiRoundToCents(_amountOf(lastChange) + change)}'
+              '${aiRoundToCents(lastChange.amount)} to ${aiRoundToCents(lastChange.amount + change)}'
         : '; the balance then ends at ${aiRoundToCents(end - change)}';
     return <String, Object>{
       'kind': 'counted_twice',
@@ -408,15 +403,15 @@ class _AssetReview {
   /// Returns the spending in other accounts that looks like the payment of [added]: the same amount within days,
   /// or a close amount within a month that names the asset (the last level of the account's name). Closest amount first.
   List<Transaction> _paymentsOf(Transaction added) {
-    final double amount = _amountOf(added);
+    final double amount = added.amount;
     final String name = _normalized(account.fieldName.value.split(_levelSeparator).last);
-    double gap(Transaction t) => (_amountOf(t).abs() - amount).abs();
+    double gap(Transaction t) => (t.amount.abs() - amount).abs();
     return all
         .where(
           (Transaction t) =>
               t.fieldAccountId.value != account.uniqueId &&
               !t.isTransfer &&
-              _amountOf(t) < 0 &&
+              t.amount < 0 &&
               ((gap(t) < _minAmount && _daysApart(added, t) <= _maxLinkDays) ||
                   (gap(t) <= amount * _paymentTolerance &&
                       _daysApart(added, t) <= _maxPaymentDays &&
@@ -431,9 +426,9 @@ class _AssetReview {
     final StringBuffer table = StringBuffer('| Date | Payee | Amount | Balance | Kind |\n|---|---|--:|--:|---|\n');
     for (int i = 0; i < lines.length && i < _maxLines; i++) {
       final Transaction t = lines[i];
-      final String name = t.isTransfer ? aiPayeeOrTransferName(t) : t.payeeName;
+      final String name = aiPayeeOrTransferName(t);
       table.writeln(
-        '| ${dateToString(t.fieldDateTime.value)} | ${name.replaceAll('|', '/')} | ${aiRoundToCents(_amountOf(t))} '
+        '| ${dateToString(t.fieldDateTime.value)} | ${name.replaceAll('|', '/')} | ${aiRoundToCents(t.amount)} '
         '| ${aiRoundToCents(balances[i])} | ${_kindOf(t)} |',
       );
     }
@@ -443,8 +438,8 @@ class _AssetReview {
 
 /// Returns the kind of the asset line [t].
 String _kindOf(Transaction t) => t.isTransfer
-    ? (_amountOf(t) < 0 ? _kindTransferOut : _kindTransferIn)
-    : (_amountOf(t) < 0 ? _kindOutNoDestination : _kindInNoSource);
+    ? (t.amount < 0 ? _kindTransferOut : _kindTransferIn)
+    : (t.amount < 0 ? _kindOutNoDestination : _kindInNoSource);
 
 /// Returns the categories of [data] whose name says gain, as rows the model can pass to set_category.
 List<Map<String, Object>> _gainCategories(Data data) => data.categories
@@ -467,25 +462,8 @@ bool _mentions(Transaction t, String name) =>
 /// Returns [text] in lowercase with only its letters and digits, so "T-Bird" and "TBIRD" compare equal.
 String _normalized(String text) => text.toLowerCase().replaceAll(_notAlphanumeric, '');
 
-/// True when [t] counts: not deleted, dated, not voided.
-bool _isLive(Transaction t) =>
-    !t.isDeleted && t.fieldDateTime.value != null && t.fieldStatus.value != TransactionStatus.voided;
-
-/// Returns the signed amount of [t].
-double _amountOf(Transaction t) => t.fieldAmount.value.asDouble();
-
-/// Returns the sum of the amounts of [transactions].
-double _sum(Iterable<Transaction> transactions) =>
-    transactions.fold(0.0, (double total, Transaction t) => total + _amountOf(t));
-
 /// Returns the number of calendar days between [a] and [b].
-int _daysApart(Transaction a, Transaction b) => _day(a).difference(_day(b)).inDays.abs();
-
-/// Returns the calendar day of [t], unaffected by time of day or daylight saving.
-DateTime _day(Transaction t) {
-  final DateTime date = t.fieldDateTime.value!;
-  return DateTime.utc(date.year, date.month, date.day);
-}
+int _daysApart(Transaction a, Transaction b) => calendarDaysBetween(a.fieldDateTime.value!, b.fieldDateTime.value!);
 
 /// Returns today's date [years] years ago.
 DateTime _yearsAgo(int years) {

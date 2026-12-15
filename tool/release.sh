@@ -15,9 +15,6 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-# shellcheck source=tool/fcheck.env
-. tool/fcheck.env
-
 RELEASE_BRANCH="main"
 REMOTE="origin"
 PUBSPEC="pubspec.yaml"
@@ -121,14 +118,9 @@ mv "$CHANGELOG.new" "$CHANGELOG"
 
 echo "--- Pub Get"
 flutter pub get >/dev/null
-echo "--- Analyze"
-flutter analyze lib test --no-pub
-echo "--- Test"
-flutter test --no-pub --reporter=compact
+tool/quality_gates.sh
 echo "--- fCheck"
-mkdir -p "$FCHECK_PUB_CACHE"
-PUB_CACHE="$PWD/$FCHECK_PUB_CACHE" dart pub global activate fcheck "$FCHECK_VERSION" >/dev/null
-PUB_CACHE="$PWD/$FCHECK_PUB_CACHE" dart pub global run fcheck --strict
+tool/fcheck.sh --strict
 echo "--- Build macOS"
 flutter build macos --release
 

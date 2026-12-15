@@ -15,10 +15,10 @@ import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
+import 'package:money/widgets/pure/name_value_flow_widget.dart';
 
 const int _zeroIndex = 0;
 const int _noCategoryId = -1;
-const double _payeeLabelWidth = 100.0;
 const double _categoryChoicesHeight = 400.0;
 
 /// Shows a dialog to merge a set of transactions from one payee to another.
@@ -85,29 +85,18 @@ class _MergeTransactionsDialogState<T extends MergeableItem> extends State<Merge
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           const Spacer(),
-          Row(
-            children: <Widget>[
-              SizedBox(width: _payeeLabelWidth, child: Text(AppL10n.tr(AppTranslationKeys.fromPayee))),
-              Expanded(
-                child: Box(child: Text(widget.currentPayee.fieldName.value)),
-              ),
-            ],
-          ),
-          gapHuge(),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              SizedBox(width: _payeeLabelWidth, child: Text(AppL10n.tr(AppTranslationKeys.toPayee))),
-              Expanded(
-                child: Box(
-                  child: pickerPayee(
-                    data: widget.data,
-                    selectedName: widget.currentPayee.fieldName.value,
-                    onSelected: (Payee? payee) => setState(() {
-                      _selectedPayee = payee;
-                      getAssociatedCategories();
-                    }),
-                  ),
+          NameValueFlow(
+            entries: <NameValueEntry>[
+              (label: AppL10n.tr(AppTranslationKeys.fromPayee), value: Text(widget.currentPayee.fieldName.value)),
+              (
+                label: AppL10n.tr(AppTranslationKeys.toPayee),
+                value: pickerPayee(
+                  data: widget.data,
+                  selectedName: widget.currentPayee.fieldName.value,
+                  onSelected: (Payee? payee) => setState(() {
+                    _selectedPayee = payee;
+                    getAssociatedCategories();
+                  }),
                 ),
               ),
             ],

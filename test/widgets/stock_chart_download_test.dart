@@ -98,9 +98,7 @@ StockChartWidget _chart(String symbol, {Key? key}) => StockChartWidget(
 
 /// Pumps [page] in the test app, [width] wide, and lets the downloads complete.
 Future<void> _pump(WidgetTester tester, AppServices services, Widget page, {double width = 1100}) async {
-  await pumpTestApp(tester, services, page);
-  tester.view.physicalSize = Size(width, testWindowSize.height);
-  await tester.pumpAndSettle();
+  await pumpTestApp(tester, services, page, size: Size(width, testWindowSize.height));
 }
 
 /// The refresh price button.

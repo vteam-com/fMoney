@@ -207,37 +207,3 @@ Map<T, List<S>> groupBy<S, T>(Iterable<S> values, T Function(S element) key) {
   }
   return map;
 }
-
-/// Compares [a] and [b] ignoring the case of ASCII letters only.
-///
-/// Strings equal ignoring case are ordered by the first differing code unit,
-/// so upper-case sorts before lower-case and the order stays total.
-int compareAsciiLowerCase(String a, String b) {
-  final int length = a.length < b.length ? a.length : b.length;
-  int tieBreak = 0;
-  for (int i = 0; i < length; i++) {
-    final int aChar = a.codeUnitAt(i);
-    final int bChar = b.codeUnitAt(i);
-    final int byLowerCase = _asciiLowerCase(aChar).compareTo(_asciiLowerCase(bChar));
-    if (byLowerCase != 0) {
-      return byLowerCase;
-    }
-    if (tieBreak == 0) {
-      tieBreak = aChar.compareTo(bChar);
-    }
-  }
-  return a.length != b.length ? a.length.compareTo(b.length) : tieBreak;
-}
-
-/// Code unit of ASCII `A`.
-const int _asciiUpperA = 0x41;
-
-/// Code unit of ASCII `Z`.
-const int _asciiUpperZ = 0x5a;
-
-/// Bit that turns an ASCII upper-case letter into its lower-case form.
-const int _asciiCaseBit = 0x20;
-
-/// Returns [codeUnit] lower-cased if it is an ASCII `A`–`Z`, else unchanged.
-int _asciiLowerCase(int codeUnit) =>
-    (codeUnit >= _asciiUpperA && codeUnit <= _asciiUpperZ) ? codeUnit | _asciiCaseBit : codeUnit;

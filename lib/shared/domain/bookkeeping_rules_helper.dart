@@ -1,6 +1,8 @@
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
+import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/category_entity.dart';
@@ -14,7 +16,6 @@ import 'package:money/shared/domain/transfer_entity.dart';
 const String _pathSeparator = ':';
 const String _keySeparator = ':';
 const String _transferArrow = ' → ';
-const int _monthsPerYear = 12;
 const double _zero = 0.0;
 const double _half = 0.5;
 
@@ -25,7 +26,6 @@ const double largeAmountInMonthsOfIncome = 4;
 /// a yearly bonus, an annual premium), not a one-time purchase, sale or loan.
 const int recurringPayeeYears = 3;
 
-const int _unsetId = -1;
 const int _hashSeed = 17;
 const int _hashMultiplier = 31;
 const int _hashMask = 0x7fffffff;
@@ -77,7 +77,7 @@ List<BookkeepingSuggestion> findWealthMovements(
         excludedIds.contains(t.uniqueId) ||
         category == null ||
         !_isIncomeOrExpense(category) ||
-        _amountOf(t).abs() < threshold ||
+        t.amount.abs() < threshold ||
         (yearsByPayee[_payeeKeyOf(t)]?.length ?? 0) >= recurringPayeeYears) {
       continue;
     }
@@ -124,8 +124,8 @@ List<BookkeepingSuggestion> findUncategorizedWithKnownCategory(
     if (!t.isTransfer &&
         !t.isSplit &&
         !excludedIds.contains(t.uniqueId) &&
-        t.fieldCategoryId.value == _unsetId &&
-        t.possibleMatchingCategoryId != _unsetId) {
+        t.fieldCategoryId.value == unsetId &&
+        t.possibleMatchingCategoryId != unsetId) {
       (byCategory[t.possibleMatchingCategoryId] ??= <Transaction>[]).add(t);
     }
   }
@@ -149,7 +149,7 @@ List<BookkeepingSuggestion> findUncategorizedWithKnownCategory(
 List<BookkeepingSuggestion> findParentlessCategories(List<Transaction> live, DataAbstract data) {
   final List<Category> parentless = data
       .getCategories()
-      .where((Category c) => c.fieldParentId.value == _unsetId && c.fieldName.value.contains(_pathSeparator))
+      .where((Category c) => c.fieldParentId.value == unsetId && c.fieldName.value.contains(_pathSeparator))
       .toList();
   return _categoriesFinding(SuggestionKind.parentlessCategory, SuggestionSeverity.suggestion, parentless, live);
 }
@@ -166,7 +166,7 @@ List<BookkeepingSuggestion> findUntypedCategories(List<Transaction> live, DataAb
         category != null &&
         category.fieldType.value == CategoryType.none &&
         !data.isSplitCategoryId(category.uniqueId)) {
-      netByCategory[category.uniqueId] = (netByCategory[category.uniqueId] ?? _zero) + _amountOf(t);
+      netByCategory[category.uniqueId] = (netByCategory[category.uniqueId] ?? _zero) + t.amount;
     }
   }
   final List<Category> untyped = <Category>[
@@ -206,7 +206,7 @@ void applyCategory(List<Transaction> transactions, Category category, DataAbstra
   for (final Transaction t in transactions) {
     t.stashValueBeforeEditing();
     t.fieldCategoryId.value = category.uniqueId;
-    t.possibleMatchingCategoryId = _unsetId;
+    t.possibleMatchingCategoryId = unsetId;
     data.notifyMutationChanged(mutation: MutationType.changed, moneyObject: t, recalculateBalances: false);
   }
   data.updateAll();
@@ -331,8 +331,8 @@ List<BookkeepingSuggestion> _categoriesFinding(
 /// Builds the wealth-movement finding for the category branch [branch] from its large [transactions], suggesting a
 /// matching account of [data].
 BookkeepingSuggestion _wealthMovement(String branch, List<Transaction> transactions, DataAbstract data) {
-  final bool hasMoneyIn = transactions.any((Transaction t) => _amountOf(t) > _zero);
-  final bool hasMoneyOut = transactions.any((Transaction t) => _amountOf(t) < _zero);
+  final bool hasMoneyIn = transactions.any((Transaction t) => t.amount > _zero);
+  final bool hasMoneyOut = transactions.any((Transaction t) => t.amount < _zero);
   return BookkeepingSuggestion(
     kind: SuggestionKind.wealthMovement,
     // Money both in and out of one category is the clearest sign: bought then sold, or borrowed then repaid
@@ -343,7 +343,7 @@ BookkeepingSuggestion _wealthMovement(String branch, List<Transaction> transacti
     amount: _sumAbs(transactions),
     suggestedAccount: _matchingAccount(branch, data),
     // Starting with money in means it was borrowed
-    suggestedAccountType: _amountOf(transactions.first) > _zero ? AccountType.loan : AccountType.asset,
+    suggestedAccountType: transactions.first.amount > _zero ? AccountType.loan : AccountType.asset,
   );
 }
 
@@ -386,10 +386,10 @@ Map<String, Set<int>> _yearsByPayeeCategoryAndDirection(List<Transaction> live) 
 
 /// Returns the payee, category and direction of [t] as one key; null without a payee or a category.
 String? _payeeKeyOf(Transaction t) {
-  if (t.fieldPayee.value == _unsetId || t.fieldCategoryId.value == _unsetId) {
+  if (t.fieldPayee.value == unsetId || t.fieldCategoryId.value == unsetId) {
     return null;
   }
-  return '${t.fieldPayee.value}$_keySeparator${t.fieldCategoryId.value}$_keySeparator${_amountOf(t) > _zero}';
+  return '${t.fieldPayee.value}$_keySeparator${t.fieldCategoryId.value}$_keySeparator${t.amount > _zero}';
 }
 
 /// Returns the amount from which a single transaction counts as large; 0 when there is nothing to compare with.
@@ -406,8 +406,8 @@ double typicalMonthlyAmount(List<Transaction> live) {
     if (t.isTransfer || category == null || date == null) {
       continue;
     }
-    final int month = date.year * _monthsPerYear + date.month;
-    final double amount = _amountOf(t);
+    final int month = monthIndexOf(date);
+    final double amount = t.amount;
     if (category.isIncome && amount > _zero) {
       incomeByMonth[month] = (incomeByMonth[month] ?? _zero) + amount;
     } else if (category.isExpense && amount < _zero) {
@@ -454,11 +454,7 @@ double? _median(Iterable<double> values) {
 }
 
 /// Returns [transactions] oldest first.
-List<Transaction> _byDate(List<Transaction> transactions) => transactions
-  ..sort(
-    (Transaction a, Transaction b) =>
-        (a.fieldDateTime.value ?? DateTime(0)).compareTo(b.fieldDateTime.value ?? DateTime(0)),
-  );
+List<Transaction> _byDate(List<Transaction> transactions) => transactions..sort(Transaction.compareOldestFirst);
 
 /// Returns the date of the earlier side of [pair].
 DateTime _pairDate(Transfer pair) =>
@@ -466,7 +462,4 @@ DateTime _pairDate(Transfer pair) =>
 
 /// Sums the absolute amounts of [transactions].
 double _sumAbs(List<Transaction> transactions) =>
-    transactions.fold(_zero, (double total, Transaction t) => total + _amountOf(t).abs());
-
-/// Returns the signed amount of [t].
-double _amountOf(Transaction t) => t.fieldAmount.value.asDouble();
+    transactions.fold(_zero, (double total, Transaction t) => total + t.amount.abs());

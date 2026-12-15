@@ -1,4 +1,6 @@
 import 'package:money/data/helpers/investment_type_helper.dart';
+import 'package:money/data/models/data_interface.dart';
+import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -9,6 +11,7 @@ import 'package:money/shared/domain/security_entity.dart';
 import 'package:money/shared/domain/stock_split_entity.dart';
 import 'package:money/shared/simulation/data_simulator_callbacks_helper.dart';
 import 'package:money/shared/simulation/data_simulator_constants.dart';
+import 'package:money/shared/simulation/data_simulator_utils.dart' as simulator_utils;
 
 /// Callback for creating an investment transaction entry.
 typedef AddInvestmentCallback = void Function(
@@ -146,8 +149,6 @@ class DataSimulatorInvestmentsDomain {
   /// Generates sample loan transfer and repayment activity.
   void generateLoans({
     required CreateTransferTransactionCallback createTransferTransaction,
-    required ShiftedDateCallback getDateShiftedByYears,
-    required GenerateListOfDatesCallback generateListOfDates,
     required AddTransactionCallback addTransaction,
   }) {
     double loanAmount = DataSimulatorConstants.loanInitialAmount;
@@ -157,7 +158,7 @@ class DataSimulatorInvestmentsDomain {
     createTransferTransaction(
       accountSource: accountBankCanada,
       accountDestination: accountStartupLoan,
-      date: getDateShiftedByYears(
+      date: simulator_utils.getDateShiftedByYears(
         DataSimulatorConstants.loanStartYearsBack,
         DataSimulatorConstants.loanStartMonth,
         DataSimulatorConstants.loanStartDay,
@@ -167,9 +168,9 @@ class DataSimulatorInvestmentsDomain {
       memo: SharedSimulationStrings.simMemoInvestMars,
     );
 
-    final List<DateTime> dates = generateListOfDates(
+    final List<DateTime> dates = simulator_utils.generateListOfDates(
       yearInThePast: DataSimulatorConstants.loanScheduleYearsBack,
-      howManyPerYear: DataSimulatorConstants.monthsPerYear,
+      howManyPerYear: monthsPerYear,
       dayOfTheMonth: DataSimulatorConstants.loanPaymentDay,
     );
 
@@ -179,7 +180,7 @@ class DataSimulatorInvestmentsDomain {
       }
 
       final double annuallyInterest = loanAmount * loanRate;
-      double monthlyInterest = annuallyInterest / DataSimulatorConstants.monthsPerYear;
+      double monthlyInterest = annuallyInterest / monthsPerYear;
       double principalForThisMonday = monthlyPayment - monthlyInterest;
       if (isConsideredZero(monthlyInterest)) {
         monthlyInterest = DataSimulatorConstants.zeroAmount;
@@ -192,7 +193,7 @@ class DataSimulatorInvestmentsDomain {
 
       Data().loanPayments.appendNewMoneyObject(
         LoanPayment(
-          id: DataSimulatorConstants.unsetId,
+          id: unsetId,
           accountId: accountStartupLoan.uniqueId,
           date: date,
           principal: -principalForThisMonday,

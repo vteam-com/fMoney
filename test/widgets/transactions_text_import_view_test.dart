@@ -388,14 +388,21 @@ void main() {
     testWidgets('appends the transactions and confirms', (WidgetTester tester) async {
       await pumpTestApp(tester, services, const SizedBox());
 
+      final Transaction rent = Transaction.fromDateDescriptionAmount(checking, DateTime(2024, 6, 1), 'Rent', -900);
+      int? idWhenAppended;
+
       addNewTransactions(
-        <Transaction>[Transaction.fromDateDescriptionAmount(checking, DateTime(2024, 6, 1), 'Rent', -900)],
+        <Transaction>[rent],
         'One added',
         Data(),
+        onAppended: () => idWhenAppended = rent.uniqueId,
       );
       await tester.pumpAndSettle();
 
       expect(Data().transactions.length, 1);
+      // The callback runs once the transaction is appended, so it already has its id.
+      expect(idWhenAppended, isNot(-1));
+      expect(Data().transactions.get(idWhenAppended!), same(rent));
       expect(find.text('One added'), findsOneWidget);
       expect(SnackBarService.scaffoldKey.currentState, isNotNull);
       await dismissSnackBars(tester);

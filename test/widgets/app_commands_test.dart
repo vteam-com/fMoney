@@ -127,9 +127,7 @@ void main() {
 
   /// Pumps the home toolbar in a window [width] wide; every other route is a page showing its name.
   Future<void> pumpToolbar(WidgetTester tester, {double width = 1100}) async {
-    tester.view.physicalSize = Size(width, 700);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setTestWindowSize(tester, Size(width, 700));
     await tester.pumpWidget(
       AppScope(
         services: services,

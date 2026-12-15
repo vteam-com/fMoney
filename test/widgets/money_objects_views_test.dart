@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/helpers/investment_type_helper.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
+import 'package:money/data/models/data_access_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
@@ -150,6 +151,31 @@ void main() {
 
     expect(Data().accounts.length, 1);
     expect(find.text(_newItemTitle(AppTranslationKeys.account)), findsOneWidget);
+  });
+
+  testWidgets('cancelling the editor of a new account discards it, leaving no pending change', (
+    WidgetTester tester,
+  ) async {
+    final Account checking = createTestAccount()
+      ..fieldType.value = AccountType.checking
+      ..isOpen = true;
+    DataAccess.trackMutations.reset();
+    await pumpTestApp(tester, services, const ViewAccounts());
+    await tester.selectMoneyObject<ViewAccounts>(checking.uniqueId);
+
+    await tester.tap(find.byKey(Constants.keyAddNewItem));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.cancel)));
+    await tester.pumpAndSettle();
+
+    expect(Data().accounts.iterableList(), <Account>[checking]);
+    expect(DataAccess.trackMutations.isMutated(), isFalse);
+    expect(find.text(AppL10n.tr(AppTranslationKeys.newBankAccount)), findsNothing);
+    expect(
+      tester.selectedIds<ViewAccounts>(),
+      <int>[checking.uniqueId],
+      reason: 'the account selected before is selected again',
+    );
   });
 
   testWidgets('the category add button adds the new category under the selected one', (WidgetTester tester) async {

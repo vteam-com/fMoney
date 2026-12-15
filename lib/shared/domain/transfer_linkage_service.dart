@@ -1,4 +1,5 @@
 import 'package:money/data/models/data_access_model.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/date_helper.dart';
@@ -15,8 +16,6 @@ import 'package:money/shared/domain/transfer_entity.dart';
 const int _noPayeeId = -1;
 
 /// Id meaning "none" for transactions and accounts.
-const int _unsetId = -1;
-
 /// Returns true when [a] and [b] can be linked as one transfer: two different transactions that can take part in
 /// transfer matching ([isTransferMatchEligible], closed accounts included), in different accounts, with the
 /// amounts of one transfer ([isOppositeTransferAmount]).
@@ -147,7 +146,7 @@ class TransferLinkageService {
     if (related != null) {
       return related;
     }
-    if (transaction.fieldTransfer.value == _unsetId) {
+    if (transaction.fieldTransfer.value == unsetId) {
       return null;
     }
     return collections.transactions.get(transaction.fieldTransfer.value);
@@ -165,7 +164,7 @@ class TransferLinkageService {
       counterparts.add(current);
     }
     final dynamic stashedTransferId = transaction.valueBeforeEdit?[SharedDomainStrings.domainString144];
-    if (stashedTransferId is int && stashedTransferId != _unsetId) {
+    if (stashedTransferId is int && stashedTransferId != unsetId) {
       final Transaction? former = collections.transactions.get(stashedTransferId);
       if (former != null) {
         counterparts.add(former);
@@ -173,17 +172,17 @@ class TransferLinkageService {
     }
 
     final int transferMarkerPayeeId =
-        collections.categories.getIdByName(SharedDomainStrings.domainString144) ?? _unsetId;
+        collections.categories.getIdByName(SharedDomainStrings.domainString144) ?? unsetId;
     for (final Transaction counterpart in counterparts) {
       if (identical(counterpart, transaction) || counterpart.fieldTransfer.value != transaction.uniqueId) {
         continue;
       }
       counterpart.stashValueBeforeEditing();
-      counterpart.fieldTransfer.value = _unsetId;
+      counterpart.fieldTransfer.value = unsetId;
       counterpart.instanceOfTransfer = null;
       // Older files stored the Transfer category id in the Payee column as a marker; it is not a real payee.
-      if (transferMarkerPayeeId != _unsetId && counterpart.fieldPayee.value == transferMarkerPayeeId) {
-        counterpart.fieldPayee.value = _unsetId;
+      if (transferMarkerPayeeId != unsetId && counterpart.fieldPayee.value == transferMarkerPayeeId) {
+        counterpart.fieldPayee.value = unsetId;
       }
       notifyMutationChanged(
         mutation: MutationType.changed,
@@ -192,7 +191,7 @@ class TransferLinkageService {
       );
     }
 
-    transaction.fieldTransfer.value = _unsetId;
+    transaction.fieldTransfer.value = unsetId;
     transaction.instanceOfTransfer = null;
   }
 

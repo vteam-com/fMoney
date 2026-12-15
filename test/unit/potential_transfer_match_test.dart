@@ -8,7 +8,8 @@ import 'package:money/shared/domain/potential_transfer_match_service.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
-import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
+
+import '../helpers/test_fixtures_helper.dart';
 
 /// Creates and appends a transaction fixture for transfer-match tests.
 Transaction _createTransaction({
@@ -46,8 +47,7 @@ Category _createCategory(String name, CategoryType type) {
 void main() {
   setUp(() {
     // Wires DataAccess.trackMutations, which the cached lookup relies on.
-    DataFileController.instance = DataFileController();
-    Data().clearExistingData();
+    resetTestData();
   });
 
   group('Data.hasPotentialTransferMatch', () {

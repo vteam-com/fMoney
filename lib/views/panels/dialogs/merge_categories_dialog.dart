@@ -5,12 +5,11 @@ import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/widgets/components/info_banner_widget.dart';
 import 'package:money/widgets/pickers/category_picker_widget.dart';
-import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
+import 'package:money/widgets/pure/name_value_flow_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
-const double _categoryLabelWidth = 100.0;
 const double _actionOfferingWidth = 250.0;
 
 /// A stateful widget for merge categories transactions dialog.
@@ -36,35 +35,22 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         const Spacer(),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            SizedBox(width: _categoryLabelWidth, child: Text(AppL10n.tr(AppTranslationKeys.fromCategory))),
-            Expanded(
-              child: Box(child: Text(widget.categoryToMove.fieldName.value)),
-            ),
-          ],
-        ),
-        gapHuge(),
-        gapHuge(),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            SizedBox(width: _categoryLabelWidth, child: Text(AppL10n.tr(AppTranslationKeys.toCategory))),
-            Expanded(
-              child: Box(
-                child: pickerCategory(
-                  categoryNames: Data().categories.getCategoriesAsStrings(),
-                  selectedName: widget.categoryToMove.fieldName.value,
-                  onSelected: (String? name) {
-                    final Category? newSelection = name != null ? Data().categories.getByName(name) : null;
-                    if (newSelection != null) {
-                      setState(() {
-                        _categoryPicked = newSelection;
-                      });
-                    }
-                  },
-                ),
+        NameValueFlow(
+          entries: <NameValueEntry>[
+            (label: AppL10n.tr(AppTranslationKeys.fromCategory), value: Text(widget.categoryToMove.fieldName.value)),
+            (
+              label: AppL10n.tr(AppTranslationKeys.toCategory),
+              value: pickerCategory(
+                categoryNames: Data().categories.getCategoriesAsStrings(),
+                selectedName: widget.categoryToMove.fieldName.value,
+                onSelected: (String? name) {
+                  final Category? newSelection = name != null ? Data().categories.getByName(name) : null;
+                  if (newSelection != null) {
+                    setState(() {
+                      _categoryPicked = newSelection;
+                    });
+                  }
+                },
               ),
             ),
           ],

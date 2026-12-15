@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -14,7 +15,6 @@ import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
 
-const int _unsetId = -1;
 const int _zeroInt = 0;
 const double _zeroDouble = 0.0;
 const double _oneDouble = 1.0;
@@ -170,10 +170,10 @@ class _SuggestionApprovalState extends State<SuggestionApproval> with SingleTick
             final TransactionSplit newSplit = TransactionSplit(
               id: nextSplitIdForTransaction(Data().splits.iterableList(includeDeleted: true), widget.uniqueId),
               transactionId: widget.uniqueId,
-              categoryId: _unsetId,
-              payeeId: _unsetId,
+              categoryId: unsetId,
+              payeeId: unsetId,
               amount: _zeroDouble,
-              transferId: _unsetId,
+              transferId: unsetId,
               memo: '',
               flags: _zeroInt,
               budgetBalanceDate: null,
@@ -212,7 +212,7 @@ class _SuggestionApprovalState extends State<SuggestionApproval> with SingleTick
 
 /// Returns the next free split id of [transactionId]: one more than the highest id among its [splits], or 0.
 int nextSplitIdForTransaction(Iterable<TransactionSplit> splits, int transactionId) {
-  int maxId = _unsetId;
+  int maxId = unsetId;
   for (final TransactionSplit split in splits) {
     if (split.fieldTransactionId.value == transactionId && split.uniqueId > maxId) {
       maxId = split.uniqueId;

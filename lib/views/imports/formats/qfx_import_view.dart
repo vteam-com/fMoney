@@ -54,8 +54,7 @@ void importQfxFromString(BuildContext? context, String text, Data data) {
   importData.entries = getTransactionFromOFX(ofx, diagnostics: importData.diagnostics);
   importData.fileType = SharedStrings.fileTypeQfx;
   if (context != null) {
-    showImportSkippedRowsWarning(importData);
-    showAndConfirmTransactionToImport(context, importData, data);
+    presentImportData(context, importData, data);
   }
 }
 

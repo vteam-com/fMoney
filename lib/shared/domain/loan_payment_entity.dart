@@ -4,7 +4,6 @@ import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -83,8 +82,6 @@ class LoanPayment extends DataObject {
   FieldDate<LoanPayment> fieldDate = FieldDate<LoanPayment>(
     labelKey: AppTranslationKeys.fieldDate,
     serializeName: SharedDomainStrings.domainString044,
-    getValueForDisplay: (LoanPayment instance) => instance.fieldDate.value,
-    getValueForSerialization: (LoanPayment instance) => dateToSqliteFormat(instance.fieldDate.value),
   );
 
   /// ID
@@ -98,7 +95,6 @@ class LoanPayment extends DataObject {
   FieldMoney<LoanPayment> fieldInterest = FieldMoney<LoanPayment>(
     labelKey: AppTranslationKeys.fieldInterest,
     serializeName: SharedDomainStrings.domainString059,
-    getValueForDisplay: (LoanPayment instance) => instance.fieldInterest.value,
     getValueForSerialization: (LoanPayment instance) => instance.fieldInterest.value.asDouble(),
   );
 
@@ -117,7 +113,6 @@ class LoanPayment extends DataObject {
   FieldMoney<LoanPayment> fieldPrincipal = FieldMoney<LoanPayment>(
     labelKey: AppTranslationKeys.fieldPrincipal,
     serializeName: SharedDomainStrings.domainString110,
-    getValueForDisplay: (LoanPayment instance) => instance.fieldPrincipal.value,
     getValueForSerialization: (LoanPayment instance) => instance.fieldPrincipal.value.asDouble(),
   );
 
@@ -131,7 +126,6 @@ class LoanPayment extends DataObject {
     labelKey: AppTranslationKeys.fieldReference,
     name: 'Reference',
     columnWidth: ColumnWidth.largest,
-    getValueForDisplay: (LoanPayment instance) => instance.fieldReference.value,
   );
 
   FieldMoney<LoanPayment> payment = FieldMoney<LoanPayment>(

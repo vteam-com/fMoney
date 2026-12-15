@@ -63,11 +63,22 @@ void main() {
       expect(AnyField(type: FieldType.amount, defaultValue: amount).getValueForDisplay(_Item(null)), amount);
     });
 
-    test('date returns the formatted date text', () {
+    test('date returns the date itself, which the date sort, filter and footer read', () {
       expect(
         AnyField(type: FieldType.date, defaultValue: DateTime(2024, 3, 9)).getValueForDisplay(_Item(null)),
-        '2024-03-09',
+        DateTime(2024, 3, 9),
       );
+    });
+
+    test('date stores the date as SQLite text by default', () {
+      final AnyField field = AnyField(type: FieldType.date, defaultValue: DateTime(2024, 3, 9));
+      expect(field.getValueForSerialization(_Item(null)), '2024-03-09 00:00:00');
+      expect(AnyField(type: FieldType.date, defaultValue: null).getValueForSerialization(_Item(null)), isNull);
+    });
+
+    test('date sorts on the default display value without throwing', () {
+      final AnyField field = AnyField(type: FieldType.date, defaultValue: DateTime(2024, 3, 9));
+      expect(field.compare(_Item(null), _Item(null), true), 0);
     });
 
     test('other types have no default and return empty string', () {

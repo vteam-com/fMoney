@@ -7,23 +7,11 @@ import 'package:money/widgets/dialogs/confirmation_dialog.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
 
+import '../helpers/test_fixtures_helper.dart';
+
 /// Pumps a window wide enough for the desktop dialog frame, with a button that runs [open] to show a dialog.
-Future<void> _pumpOpener(WidgetTester tester, void Function(BuildContext) open) async {
-  tester.view.physicalSize = const Size(1200, 800);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: Builder(
-          builder: (BuildContext context) => TextButton(onPressed: () => open(context), child: const Text('open')),
-        ),
-      ),
-    ),
-  );
-  await tester.tap(find.text('open'));
-  await tester.pumpAndSettle();
-}
+Future<void> _pumpOpener(WidgetTester tester, void Function(BuildContext) open) =>
+    pumpDialogOpener(tester, open, size: const Size(1200, 800));
 
 /// Presses and releases Return, then lets the dialog close.
 Future<void> _pressReturn(WidgetTester tester) async {
@@ -82,7 +70,7 @@ void main() {
     await tester.tap(find.text('Apply fix'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('open'));
+    await tester.tap(find.text(dialogOpenerCaption));
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.cancel)));
     await tester.pumpAndSettle();

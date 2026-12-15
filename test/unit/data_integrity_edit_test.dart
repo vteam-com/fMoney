@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
+import 'package:money/data/models/data_access_model.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -18,26 +19,8 @@ import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
 import 'package:money/shared/presentation/dialogs/merge_payees_dialog.dart';
 import 'package:money/shared/presentation/dialogs/mutate_shared_dialog.dart';
-import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 
-/// Creates and appends an account fixture.
-Account _createAccount(String name) {
-  final Account account = Account();
-  account.fieldName.value = name;
-  account.fieldCurrency.value = 'USD';
-  return Data().accounts.appendNewMoneyObject(account, fireNotification: false);
-}
-
-/// Creates and appends a plain transaction fixture.
-Transaction _createTransaction({required Account account, required double amount, DateTime? date}) {
-  final Transaction transaction = Transaction(date: date ?? DateTime(2024, 5, 1, 10));
-  transaction.fieldAccountId.value = account.uniqueId;
-  transaction.fieldAmount.value.setAmount(amount);
-  transaction.fieldTransfer.value = -1;
-  transaction.fieldTransferSplit.value = -1;
-  Data().appendNewTransaction(transaction, fireNotification: false);
-  return transaction;
-}
+import '../helpers/test_fixtures_helper.dart';
 
 /// Creates and appends a payee fixture.
 Payee _createPayee(String name) => Data().payees.getOrCreate(name, fireNotification: false);
@@ -79,24 +62,23 @@ void main() {
   late Account brokerage;
 
   setUp(() {
-    DataFileController.instance = DataFileController();
-    Data().clearExistingData();
-    checking = _createAccount('Checking');
-    savings = _createAccount('Savings');
-    brokerage = _createAccount('Brokerage');
+    resetTestData();
+    checking = createTestAccount('Checking');
+    savings = createTestAccount('Savings');
+    brokerage = createTestAccount('Brokerage');
   });
 
   group('transfer creation does not hijack existing rows', () {
     test('skips deleted, transfer and split-parent candidates', () {
-      final Transaction deleted = _createTransaction(account: savings, amount: 40);
+      final Transaction deleted = createTestTransaction(savings, null, amount: 40);
       Data().deleteItems(<DataObject>[deleted]);
-      final Transaction alreadyTransfer = _createTransaction(account: savings, amount: 40);
+      final Transaction alreadyTransfer = createTestTransaction(savings, null, amount: 40);
       Data().makeTransferLinkage(transactionSource: alreadyTransfer, destinationAccount: brokerage);
-      final Transaction splitParent = _createTransaction(account: savings, amount: 40);
+      final Transaction splitParent = createTestTransaction(savings, null, amount: 40);
       _createSplit(splitParent);
       final int alreadyTransferLink = alreadyTransfer.fieldTransfer.value;
 
-      final Transaction source = _createTransaction(account: checking, amount: -40);
+      final Transaction source = createTestTransaction(checking, null, amount: -40);
       final Transaction related = Data().makeTransferLinkage(transactionSource: source, destinationAccount: savings);
 
       expect(<Transaction>[deleted, alreadyTransfer, splitParent], isNot(contains(related)));
@@ -108,7 +90,7 @@ void main() {
 
   group('breaking a transfer', () {
     test('choosing a payee unlinks the counterpart', () {
-      final Transaction source = _createTransaction(account: checking, amount: -10);
+      final Transaction source = createTestTransaction(checking, null, amount: -10);
       final Transaction related = Data().makeTransferLinkage(transactionSource: source, destinationAccount: savings);
       _markLoaded(<DataObject>[source, related]);
       // Payee ids equal to the Transfer category id are read as "transfer" by the Payee setter; avoid id 0.
@@ -125,7 +107,7 @@ void main() {
     });
 
     test('verifyApplyTransfer without account unlinks a counterpart left pointing back', () {
-      final Transaction source = _createTransaction(account: checking, amount: -10);
+      final Transaction source = createTestTransaction(checking, null, amount: -10);
       final Transaction related = Data().makeTransferLinkage(transactionSource: source, destinationAccount: savings);
       _markLoaded(<DataObject>[source, related]);
       source.stashValueBeforeEditing();
@@ -141,7 +123,7 @@ void main() {
 
   group('changing a transfer destination', () {
     test('moves the counterpart to the new account and restores the link', () {
-      final Transaction source = _createTransaction(account: checking, amount: -10);
+      final Transaction source = createTestTransaction(checking, null, amount: -10);
       final Transaction related = Data().makeTransferLinkage(transactionSource: source, destinationAccount: savings);
       _markLoaded(<DataObject>[source, related]);
       source.fieldTransfer.value = -1; // what the transfer picker does
@@ -155,7 +137,7 @@ void main() {
     });
 
     test('restores the link when the same account is picked again', () {
-      final Transaction source = _createTransaction(account: checking, amount: 10);
+      final Transaction source = createTestTransaction(checking, null, amount: 10);
       final Transaction related = Data().makeTransferLinkage(transactionSource: source, destinationAccount: savings);
       source.fieldTransfer.value = -1;
 
@@ -167,7 +149,7 @@ void main() {
   });
 
   test('createDuplicate copies values but not the transfer link', () {
-    final Transaction source = _createTransaction(account: checking, amount: -12.5);
+    final Transaction source = createTestTransaction(checking, null, amount: -12.5);
     source.fieldMemo.value = 'memo';
     Data().makeTransferLinkage(transactionSource: source, destinationAccount: savings);
 
@@ -186,7 +168,7 @@ void main() {
   group('abandoned edit', () {
     test('restores a transaction and drops the changed mark', () {
       final Category category = _createCategory('Food');
-      final Transaction transaction = _createTransaction(account: checking, amount: -5);
+      final Transaction transaction = createTestTransaction(checking, null, amount: -5, date: DateTime(2024, 5, 1, 10));
       _markLoaded(<DataObject>[transaction]);
       final EditSnapshot snapshot = EditSnapshot(transaction);
       transaction.stashValueBeforeEditing();
@@ -219,7 +201,7 @@ void main() {
 
   group('deleting a transaction', () {
     test('also deletes its investment and splits and unlinks its counterpart', () {
-      final Transaction source = _createTransaction(account: checking, amount: -10);
+      final Transaction source = createTestTransaction(checking, null, amount: -10);
       final Transaction related = Data().makeTransferLinkage(transactionSource: source, destinationAccount: savings);
       final Investment investment = Investment(
         id: source.uniqueId,
@@ -243,7 +225,7 @@ void main() {
     });
 
     test('a deleted split leaves its parent list', () {
-      final Transaction parent = _createTransaction(account: checking, amount: -10);
+      final Transaction parent = createTestTransaction(checking, null, amount: -10);
       final TransactionSplit first = _createSplit(parent);
       final TransactionSplit second = _createSplit(parent);
 
@@ -255,7 +237,7 @@ void main() {
 
   group('deleting a referenced item is blocked', () {
     test('account with transactions', () {
-      _createTransaction(account: checking, amount: 1);
+      createTestTransaction(checking, null, amount: 1);
 
       expect(Data().deleteItems(<DataObject>[checking]), 1);
       expect(checking.isDeleted, isFalse);
@@ -266,7 +248,7 @@ void main() {
     test('category used by a split and a child category', () {
       final Category parent = _createCategory('Home');
       _createCategory('Home:Repairs', parentId: parent.uniqueId);
-      final Transaction t = _createTransaction(account: checking, amount: 1);
+      final Transaction t = createTestTransaction(checking, null, amount: 1);
       _createSplit(t, categoryId: parent.uniqueId);
 
       expect(Data().deleteItems(<DataObject>[parent]), 2);
@@ -313,7 +295,7 @@ void main() {
         ),
         fireNotification: false,
       );
-      final Transaction t = _createTransaction(account: brokerage, amount: -1);
+      final Transaction t = createTestTransaction(brokerage, null, amount: -1);
       Data().investments.appendMoneyObject(
         Investment(
           id: t.uniqueId,
@@ -339,7 +321,7 @@ void main() {
     test('payee merge marks transactions changed and moves splits and aliases', () {
       final Payee from = _createPayee('From');
       final Payee to = _createPayee('To');
-      final Transaction t = _createTransaction(account: checking, amount: -3);
+      final Transaction t = createTestTransaction(checking, null, amount: -3);
       t.fieldPayee.value = from.uniqueId;
       final TransactionSplit split = _createSplit(t, payeeId: from.uniqueId);
       final Alias alias = Data().aliases.appendNewMoneyObject(
@@ -363,13 +345,13 @@ void main() {
       final Payee to = _createPayee('To');
       final Category groceries = _createCategory('Groceries');
       final Category dining = _createCategory('Dining');
-      final Transaction existing = _createTransaction(account: checking, amount: -1);
+      final Transaction existing = createTestTransaction(checking, null, amount: -1);
       existing.fieldPayee.value = to.uniqueId;
       existing.fieldCategoryId.value = groceries.uniqueId;
-      final Transaction blank = _createTransaction(account: checking, amount: -2);
+      final Transaction blank = createTestTransaction(checking, null, amount: -2);
       blank.fieldPayee.value = from.uniqueId;
       blank.fieldCategoryId.value = -1;
-      final Transaction categorized = _createTransaction(account: checking, amount: -3);
+      final Transaction categorized = createTestTransaction(checking, null, amount: -3);
       categorized.fieldPayee.value = from.uniqueId;
       categorized.fieldCategoryId.value = dining.uniqueId;
       _markLoaded(<DataObject>[from, to, groceries, dining, existing, blank, categorized]);
@@ -387,13 +369,13 @@ void main() {
       final Payee from = _createPayee('From');
       final Payee to = _createPayee('To');
       final Category groceries = _createCategory('Groceries');
-      final Transaction existing = _createTransaction(account: checking, amount: -1);
+      final Transaction existing = createTestTransaction(checking, null, amount: -1);
       existing.fieldPayee.value = to.uniqueId;
       existing.fieldCategoryId.value = groceries.uniqueId;
-      final Transaction existingBlank = _createTransaction(account: checking, amount: -4);
+      final Transaction existingBlank = createTestTransaction(checking, null, amount: -4);
       existingBlank.fieldPayee.value = to.uniqueId;
       existingBlank.fieldCategoryId.value = -1;
-      final Transaction blank = _createTransaction(account: checking, amount: -2);
+      final Transaction blank = createTestTransaction(checking, null, amount: -2);
       blank.fieldPayee.value = from.uniqueId;
       blank.fieldCategoryId.value = -1;
       _markLoaded(<DataObject>[from, to, groceries, existing, existingBlank, blank]);
@@ -408,7 +390,7 @@ void main() {
       final Category from = _createCategory('Auto');
       final Category child = _createCategory('Auto:Fuel', parentId: from.uniqueId);
       final Category to = _createCategory('Car');
-      final Transaction t = _createTransaction(account: checking, amount: -3);
+      final Transaction t = createTestTransaction(checking, null, amount: -3);
       final TransactionSplit split = _createSplit(t, categoryId: from.uniqueId);
       _markLoaded(<DataObject>[from, child, to, t, split]);
 
@@ -425,7 +407,7 @@ void main() {
     test('category merge re-points loan accounts, events and rental buildings', () {
       final Category from = _createCategory('Mortgage');
       final Category to = _createCategory('Home loan');
-      final Account loan = _createAccount('Loan')..fieldType.value = AccountType.loan;
+      final Account loan = createTestAccount('Loan')..fieldType.value = AccountType.loan;
       loan.fieldCategoryIdForInterest.value = from.uniqueId;
       final Event event = Data().events.appendNewMoneyObject(
         Event(
@@ -465,6 +447,23 @@ void main() {
     });
   });
 
+  test('discarding a new item drops it without a pending change; an item already saved is deleted instead', () {
+    DataAccess.trackMutations.reset();
+    final Account unsaved = Data().accounts.addNewAccount('Draft');
+    expect(DataAccess.trackMutations.added, 1);
+
+    Data().discardNewItem(unsaved);
+
+    expect(Data().accounts.get(unsaved.uniqueId), isNull);
+    expect(DataAccess.trackMutations.isMutated(), isFalse);
+
+    final Account saved = Data().accounts.addNewAccount('Saved')..mutation = MutationType.none;
+    Data().discardNewItem(saved);
+
+    expect(saved.isDeleted, isTrue);
+    expect(DataAccess.trackMutations.deleted, 1);
+  });
+
   test('reparenting a category under itself or a descendant is rejected', () {
     final Category root = _createCategory('A');
     final Category child = _createCategory('A:B', parentId: root.uniqueId);
@@ -484,8 +483,8 @@ void main() {
   });
 
   test('new split ids are unique within their transaction', () {
-    final Transaction a = _createTransaction(account: checking, amount: -1);
-    final Transaction b = _createTransaction(account: checking, amount: -1);
+    final Transaction a = createTestTransaction(checking, null, amount: -1);
+    final Transaction b = createTestTransaction(checking, null, amount: -1);
     _createSplit(a);
     _createSplit(a);
 

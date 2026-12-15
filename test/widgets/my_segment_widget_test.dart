@@ -4,6 +4,8 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/components/my_segmented_control_widget.dart';
 
+import '../helpers/test_fixtures_helper.dart';
+
 /// Segments: an icon with a label, a label only, an icon only, and a label beside a colored picture.
 /// The first label takes its style from the text theme, as the pivot rows' labels do; the picture stands in for a
 /// currency flag, whose colors must survive selection.
@@ -40,9 +42,7 @@ Future<List<int>> _pumpSelector(
   Size size = const Size(800, 600),
   bool isCompact = false,
 }) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  setTestWindowSize(tester, size);
   final List<int> selections = <int>[];
   await tester.pumpWidget(
     MaterialApp(
@@ -196,5 +196,74 @@ void main() {
       find.byType(MySegmentedControl),
     );
     expect(control.proportionalWidth, isFalse);
+  });
+
+  group('myEnumSegmentSelector', () {
+    /// Pumps an enum selector of [values] with [selected] chosen, recording the picks.
+    Future<List<Axis>> pumpEnumSelector(
+      WidgetTester tester, {
+      List<Axis> values = Axis.values,
+      Axis selected = Axis.horizontal,
+      bool iconsOnly = false,
+      bool withIcons = true,
+    }) async {
+      final List<Axis> picks = <Axis>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (BuildContext context) => myEnumSegmentSelector<Axis>(
+                context: context,
+                values: values,
+                selected: selected,
+                labelOf: (Axis axis) => axis.name,
+                iconOf: withIcons ? (Axis axis) => axis == Axis.horizontal ? Icons.east : Icons.south : null,
+                iconsOnly: iconsOnly,
+                onChanged: picks.add,
+              ),
+            ),
+          ),
+        ),
+      );
+      return picks;
+    }
+
+    testWidgets('shows a captioned segment per value, the selected one chosen, and reports the value picked', (
+      WidgetTester tester,
+    ) async {
+      final List<Axis> picks = await pumpEnumSelector(tester, selected: Axis.vertical);
+
+      expect(tester.widget<MySegmentedControl>(find.byType(MySegmentedControl)).groupValue, Axis.vertical.index);
+      expect(find.text('horizontal'), findsOneWidget);
+      expect(find.byIcon(Icons.east), findsOneWidget);
+      expect(find.byType(Tooltip), findsNothing);
+
+      await tester.tap(find.text('horizontal'));
+      expect(picks, <Axis>[Axis.horizontal]);
+    });
+
+    testWidgets('shows captions alone when given no icons', (WidgetTester tester) async {
+      await pumpEnumSelector(tester, withIcons: false);
+
+      expect(find.text('vertical'), findsOneWidget);
+      expect(find.byType(Icon), findsNothing);
+    });
+
+    testWidgets('icons only keeps each caption as its tooltip', (WidgetTester tester) async {
+      final List<Axis> picks = await pumpEnumSelector(tester, iconsOnly: true);
+
+      expect(find.text('vertical'), findsNothing);
+      expect(find.byTooltip('vertical'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.south));
+      expect(picks, <Axis>[Axis.vertical]);
+    });
+
+    testWidgets('offers only the values given, in their order', (WidgetTester tester) async {
+      final List<Axis> picks = await pumpEnumSelector(tester, values: <Axis>[Axis.vertical], selected: Axis.vertical);
+
+      expect(find.text('horizontal'), findsNothing);
+      await tester.tap(find.text('vertical'));
+      expect(picks, <Axis>[Axis.vertical]);
+    });
   });
 }

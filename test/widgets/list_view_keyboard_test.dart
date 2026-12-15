@@ -8,6 +8,8 @@ import 'package:money/shared/presentation/providers/data_file_controller_provide
 import 'package:money/widgets/list/column_widths_notifier.dart';
 import 'package:money/widgets/list/list_view.dart';
 
+import '../helpers/test_fixtures_helper.dart';
+
 const int _rowCount = 200;
 const int _arrowPresses = 150;
 
@@ -30,9 +32,7 @@ Future<void> _pumpList(
   ScrollController scrollController, {
   double width = 800,
 }) async {
-  tester.view.physicalSize = Size(width, 600);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  setTestWindowSize(tester, Size(width, 600));
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
@@ -52,8 +52,7 @@ Future<void> _pumpList(
 
 void main() {
   setUp(() {
-    DataFileController.instance = DataFileController();
-    Data().clearExistingData();
+    resetTestData();
   });
 
   tearDown(() {

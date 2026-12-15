@@ -80,9 +80,7 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
     // Cumulate
     final List<Transaction> transactionsSortedByDate = this.data
         .getTransactions()
-        .sorted(
-          (Transaction a, Transaction b) => sortByDate(a.fieldDateTime.value, b.fieldDateTime.value),
-        )
+        .sorted(Transaction.compareOldestFirst)
         .toList();
 
     for (final Transaction t in transactionsSortedByDate) {

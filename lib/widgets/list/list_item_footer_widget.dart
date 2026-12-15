@@ -1,8 +1,9 @@
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
-import 'package:money/widgets/columns/column_footer_button.dart';
+import 'package:money/widgets/columns/column_cell_helper.dart';
 import 'package:money/widgets/list/column_widths_notifier.dart';
+import 'package:money/widgets/widgets_domain/field_widgets_helper.dart';
 
 const double _hiddenCheckboxOpacity = 0;
 const int _footerBorderAlpha = 100;
@@ -17,11 +18,9 @@ class MyListItemFooter<T> extends StatelessWidget {
     required this.columns,
     required this.multiSelectionOn,
     required this.getColumnFooterWidget,
-    required this.onTap,
     required this.columnWidths,
     super.key,
     this.backgroundColor = Colors.transparent,
-    this.onLongPress,
   });
   final Color backgroundColor;
 
@@ -30,8 +29,6 @@ class MyListItemFooter<T> extends StatelessWidget {
   final FieldDefinitions columns;
   final Widget? Function(AnyField field) getColumnFooterWidget;
   final bool multiSelectionOn;
-  final void Function(AnyField)? onLongPress;
-  final void Function(int columnIndex) onTap;
 
   /// Builds the footer using a pixel-aligned layout that matches the body.
   @override
@@ -59,13 +56,12 @@ class MyListItemFooter<T> extends StatelessWidget {
                         maxWidth: constraints.maxWidth,
                         buildCell: (int i, double width) {
                           final AnyField col = columns[i];
-                          return buildColumnFooterButton(
-                            textAlign: col.align,
-                            flex: col.columnWidth.index,
+                          return buildColumnCell(
                             fixedWidth: width,
-                            onPressed: () => onTap(i),
-                            onLongPress: () => onLongPress?.call(col),
-                            child: getColumnFooterWidget(col),
+                            child: Align(
+                              alignment: textAlignToAlignment(col.align),
+                              child: getColumnFooterWidget(col) ?? const SizedBox(),
+                            ),
                           );
                         },
                         // A spacer matching the header/body drag-handle width.

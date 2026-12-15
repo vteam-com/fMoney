@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/data_access_model.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
@@ -32,7 +33,6 @@ import 'package:money/widgets/widgets_domain/data_object_widget_builders_model.d
 import 'package:money/widgets/widgets_domain/data_object_widgets_helper.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
-const int _transactionUnsetId = -1;
 const int _transactionZeroInt = 0;
 const double _transferPickerWidth = 300.0;
 const double _transferPickerHeight = 80.0;
@@ -130,7 +130,7 @@ Widget transactionBuildStatusButtonToggle(Transaction transaction) {
           if (transaction.mutation == MutationType.changed && DataObject.isDataModified(transaction) == false) {
             transaction.mutation = MutationType.none;
             DataAccess.trackMutations.increaseNumber(
-              increaseChanged: _transactionUnsetId,
+              increaseChanged: unsetId,
             );
           } else {
             DataAccess.trackMutations.setLastEditToNow();
@@ -151,7 +151,7 @@ Widget transactionBuildStatusButtonToggle(Transaction transaction) {
 /// so list scrolling stays cheap, while keeping the same scale-down layout as
 /// the wrapper.
 Widget transactionBuildCategoryCellWidget(Transaction transaction) {
-  final int effectiveCategoryId = transaction.possibleMatchingCategoryId == _transactionUnsetId
+  final int effectiveCategoryId = transaction.possibleMatchingCategoryId == unsetId
       ? transaction.fieldCategoryId.value
       : transaction.possibleMatchingCategoryId;
   final String categoryName = DataAbstract.instance.getCategoryNameFromId(
@@ -161,8 +161,8 @@ Widget transactionBuildCategoryCellWidget(Transaction transaction) {
     effectiveCategoryId,
   );
 
-  if (transaction.possibleMatchingCategoryId == _transactionUnsetId &&
-      transaction.fieldCategoryId.value != _transactionUnsetId &&
+  if (transaction.possibleMatchingCategoryId == unsetId &&
+      transaction.fieldCategoryId.value != unsetId &&
       transaction.isSplit == false) {
     return Row(
       children: <Widget>[
@@ -179,7 +179,7 @@ Widget transactionBuildCategoryCellWidget(Transaction transaction) {
   }
 
   return EntityWidgetProviders.categorySuggestion!.buildSuggestionWidget(
-    onApproved: transaction.possibleMatchingCategoryId == _transactionUnsetId
+    onApproved: transaction.possibleMatchingCategoryId == unsetId
         ? null
         : () {
             // record the change
@@ -188,9 +188,9 @@ Widget transactionBuildCategoryCellWidget(Transaction transaction) {
               transaction.possibleMatchingCategoryId,
             );
           },
-    onChooseCategory: transaction.fieldCategoryId.value == _transactionUnsetId
+    onChooseCategory: transaction.fieldCategoryId.value == unsetId
         ? (BuildContext context) {
-            transaction.possibleMatchingCategoryId = _transactionUnsetId;
+            transaction.possibleMatchingCategoryId = unsetId;
             showPopupSelection(
               title: AppL10n.tr(AppTranslationKeys.category),
               context: context,
@@ -286,7 +286,7 @@ Widget _buildCategoryEditWidget(Transaction transaction, void Function(bool /* w
 }
 
 /// Returns the names of up to three categories [payeeId] uses most, leaving out [excludeCategoryId].
-List<String> suggestedCategoryNamesForPayee(int payeeId, {int excludeCategoryId = _transactionUnsetId}) {
+List<String> suggestedCategoryNamesForPayee(int payeeId, {int excludeCategoryId = unsetId}) {
   return DataAbstract.instance
       .getCategoryCountsForPayee(payeeId)
       .keys
@@ -302,9 +302,7 @@ Widget _buildPayeeOrTransferEditWidget(Transaction transaction, void Function(bo
     width: _transferPickerWidth,
     height: _transferPickerHeight,
     child: PickPayeeOrTransfer(
-      choice: transaction.fieldTransfer.value == _transactionUnsetId
-          ? TransactionFlavor.payee
-          : TransactionFlavor.transfer,
+      choice: transaction.fieldTransfer.value == unsetId ? TransactionFlavor.payee : TransactionFlavor.transfer,
       selectedPayeeName: DataAbstract.instance.getPayeeName(transaction.fieldPayee.value),
       selectedAccountName: transaction.instanceOfTransfer?.receiverAccount?.fieldName.value,
       amount: transaction.fieldAmount.value.asDouble(),
@@ -326,7 +324,7 @@ Widget _buildPayeeOrTransferEditWidget(Transaction transaction, void Function(bo
                     // The cached transfer is kept so the former counterpart can be unlinked on Apply
                     // (verifyApplyTransfer / Payee setValue); an abandoned edit never touches the other row.
                     transaction.fieldPayee.value = selectedPayee.uniqueId;
-                    transaction.fieldTransfer.value = _transactionUnsetId;
+                    transaction.fieldTransfer.value = unsetId;
                     transaction.editingTransferAccount = null;
                     transaction.applyCategoryFromPayeeHistory();
                     wasModified = true;
@@ -338,9 +336,9 @@ Widget _buildPayeeOrTransferEditWidget(Transaction transaction, void Function(bo
                 transaction.editingTransferAccount = selectedAccountName != null
                     ? DataAbstract.instance.getAccountByName(selectedAccountName)
                     : null;
-                transaction.fieldTransfer.value = _transactionUnsetId; // this will cause a reevaluation of the transfer
+                transaction.fieldTransfer.value = unsetId; // this will cause a reevaluation of the transfer
                 // a transfer has no payee; the account link is set when the edit is applied
-                transaction.fieldPayee.value = _transactionUnsetId;
+                transaction.fieldPayee.value = unsetId;
                 wasModified = true;
             }
             onEdited(wasModified); // notify container

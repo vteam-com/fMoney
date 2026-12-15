@@ -4,10 +4,10 @@ import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/json_helper.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/entity_widgets/entity_widgets_helper.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
-import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/widgets_domain/data_object_widgets_helper.dart';
 
 /// The state of a live object when an edit dialog opened, so an abandoned edit can be rolled back.
@@ -57,18 +57,26 @@ class EditSnapshot {
   }
 }
 
+/// Applies the Payee/Transfer pick held by [edited] to each of [targets], then forgets the pick.
+///
+/// Each target's transfer counterpart is linked, moved or unlinked to match the picked account.
+/// Run it after the targets carry their edited Payee and Transfer values.
+void applyTransferPick({required Transaction edited, required Iterable<Transaction> targets}) {
+  for (final Transaction target in targets) {
+    Data().verifyApplyTransfer(transaction: target, relatedAccount: edited.editingTransferAccount);
+  }
+  edited.editingTransferAccount = null;
+}
+
 /// Shared content layout for mutation dialogs: the fields of [moneyObject], flowing to fill the dialog's width and
 /// edited in place when [isInEditingMode], above the [actionButtons] row.
-///
-/// [wrapInDialogFrame] puts it in the app's dialog frame ([MyAlertDialog]).
 Widget buildMutationDialogBody({
   required DataObject moneyObject,
   required bool isInEditingMode,
   required void Function(bool) onEdited,
   required List<Widget> actionButtons,
-  bool wrapInDialogFrame = true,
 }) {
-  final Widget body = Column(
+  return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
       Expanded(
@@ -87,10 +95,4 @@ Widget buildMutationDialogBody({
       dialogActionButtons(actionButtons),
     ],
   );
-
-  if (!wrapInDialogFrame) {
-    return body;
-  }
-
-  return MyAlertDialog(title: '', child: body);
 }

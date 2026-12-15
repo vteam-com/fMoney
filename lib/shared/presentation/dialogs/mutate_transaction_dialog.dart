@@ -4,6 +4,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/dialogs/mutate_in_place_dialog.dart';
+import 'package:money/shared/presentation/dialogs/mutate_shared_dialog.dart';
 
 /// Shows a dialog that allows the user to mutate a transaction.
 ///
@@ -15,32 +16,18 @@ import 'package:money/shared/presentation/dialogs/mutate_in_place_dialog.dart';
 ///
 /// Returns:
 /// A `Future` that completes when the dialog is closed, with the result of the user's actions.
-Future<dynamic> showTransactionAndActions({
+Future<void> showTransactionAndActions({
   required BuildContext context,
   required Transaction transaction,
 }) {
-  return showDialog(
+  return showMutateInPlace<Transaction>(
     context: context,
-    barrierDismissible: false,
-    builder: (BuildContext _) {
-      return DialogMutateInPlace<Transaction>(
-        moneyObject: transaction,
-        nameSingular: AppL10n.tr(AppTranslationKeys.transaction),
-        namePlural: AppL10n.tr(AppTranslationKeys.transactions),
-        onApply: _applyTransferChange,
-        onDuplicate: _appendDuplicate,
-      );
-    },
+    moneyObject: transaction,
+    nameSingular: AppL10n.tr(AppTranslationKeys.transaction),
+    namePlural: AppL10n.tr(AppTranslationKeys.transactions),
+    onApply: (Transaction edited) => applyTransferPick(edited: edited, targets: <Transaction>[edited]),
+    onDuplicate: _appendDuplicate,
   );
-}
-
-/// Applies a Payee/Transfer change picked in the dialog to the counterpart transaction.
-void _applyTransferChange(Transaction transaction) {
-  Data().verifyApplyTransfer(
-    transaction: transaction,
-    relatedAccount: transaction.editingTransferAccount,
-  );
-  transaction.editingTransferAccount = null;
 }
 
 /// Adds a copy of [transaction] to the transactions and returns it.

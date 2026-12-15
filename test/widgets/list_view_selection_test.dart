@@ -7,10 +7,11 @@ import 'package:money/shared/presentation/providers/data_file_controller_provide
 import 'package:money/widgets/list/column_widths_notifier.dart';
 import 'package:money/widgets/list/list_view.dart';
 
+import '../helpers/test_fixtures_helper.dart';
+
 void main() {
   setUp(() {
-    DataFileController.instance = DataFileController();
-    Data().clearExistingData();
+    resetTestData();
   });
 
   tearDown(() {
@@ -59,9 +60,7 @@ void main() {
 
   testWidgets('tapping the selected row deselects it, in a wide and a narrow window', (WidgetTester tester) async {
     for (final double width in <double>[800, 360]) {
-      tester.view.physicalSize = Size(width, 600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setTestWindowSize(tester, Size(width, 600));
       final Payee payee = Payee()
         ..uniqueId = 1
         ..fieldName.value = 'Grocer';

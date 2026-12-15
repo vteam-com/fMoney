@@ -11,7 +11,6 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/views/panels/charts/distribution_bar_chart.dart';
 
-const int _monthsPerYear = 12;
 const int _zeroInt = 0;
 const int _oneInt = 1;
 const int _twoInt = 2;
@@ -35,7 +34,7 @@ class RecurringPayment {
     final Map<int, AccumulatorSum<int, double>> payeeIdCategoryIdsAndSums = <int, AccumulatorSum<int, double>>{};
 
     averagePerMonths = List<Pair<int, double>>.generate(
-      _monthsPerYear,
+      monthsPerYear,
       (int _) => Pair<int, double>(_zeroInt, _zeroDouble),
     );
 
@@ -79,7 +78,7 @@ class RecurringPayment {
     }
 
     // sum per month
-    sumPerMonths = List<double>.generate(_monthsPerYear, (int _) => _zeroDouble);
+    sumPerMonths = List<double>.generate(monthsPerYear, (int _) => _zeroDouble);
     final AccumulatorSum<int, double> monthSums2 = payeeIdMonthAndSums.getLevel1(payeeId)!;
     monthSums2.values.forEach((int month, double sum) {
       sumPerMonths[month - _monthOffset] = sum.abs();

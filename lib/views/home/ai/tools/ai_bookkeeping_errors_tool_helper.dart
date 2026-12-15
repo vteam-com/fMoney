@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
@@ -59,12 +60,7 @@ const int _wrongSignFactor = 2;
 /// Smallest balance, without sign, that is not zero.
 const double _minBalance = 0.01;
 
-/// Cents per currency unit, to compare amounts to the cent.
-const int _centsPerUnit = 100;
-
 /// Id meaning "no category".
-const int _unsetId = -1;
-
 /// Severity of a finding that is very likely wrong.
 const String _severityError = 'likely_error';
 
@@ -249,14 +245,8 @@ class _Finding {
 /// remembers every transaction found in [found].
 Map<String, Object> _findBookkeepingErrors(Map<String, dynamic> args, Data data, AiFoundTransactions? found) {
   final String kind = args.stringArg(_argKind);
-  final int limit = (args.intArg(_argLimit) ?? _defaultFindings).clamp(1, _maxFindings);
-  final List<Transaction> live = data.transactions
-      .iterableList()
-      .where(
-        (Transaction t) =>
-            !t.isDeleted && t.fieldDateTime.value != null && t.fieldStatus.value != TransactionStatus.voided,
-      )
-      .toList();
+  final int limit = args.limitArg(_argLimit, byDefault: _defaultFindings, max: _maxFindings);
+  final List<Transaction> live = data.transactions.iterableList().where(aiIsLive).toList();
   final double significant = typicalMonthlyAmount(live) * _significantShareOfMonth;
   final List<Transaction> large = live.where((Transaction t) => _impactOf(t) >= significant).toList();
 
@@ -440,7 +430,7 @@ List<_Finding> _largeUncategorized(List<Transaction> large, Set<int> explained) 
   for (final Transaction t in large)
     if (!t.isTransfer &&
         !t.isSplit &&
-        (t.fieldCategoryId.value == _unsetId || _placeholderCategoryName.hasMatch(t.categoryName)) &&
+        (t.fieldCategoryId.value == unsetId || _placeholderCategoryName.hasMatch(t.categoryName)) &&
         !explained.contains(t.uniqueId))
       _Finding(
         kind: _kindUncategorized,
@@ -557,7 +547,7 @@ List<(Transaction, Transaction)> _sameAmountPairs(
 ) {
   final Map<int, List<Transaction>> byCents = <int, List<Transaction>>{};
   for (final Transaction t in pool) {
-    final int cents = (t.fieldAmount.value.asDouble() * _centsPerUnit).round();
+    final int cents = aiCentsOf(t);
     if (cents != 0) {
       (byCents[cents] ??= <Transaction>[]).add(t);
     }
@@ -589,8 +579,8 @@ List<(Transaction, Transaction)> _sameAmountPairs(
 /// Returns how far apart [a] and [b] are as a share of the larger, after conversion; above 1 when they have the
 /// same sign, so they never match.
 double _conversionGap(Transaction a, Transaction b) {
-  final double valueA = _normalizedOf(a);
-  final double valueB = _normalizedOf(b);
+  final double valueA = a.getNormalizedAmount(a.fieldAmount.value.asDouble());
+  final double valueB = b.getNormalizedAmount(b.fieldAmount.value.asDouble());
   final double larger = valueA.abs() > valueB.abs() ? valueA.abs() : valueB.abs();
   if (larger == 0 || valueA.sign == valueB.sign) {
     return double.infinity;
@@ -598,29 +588,14 @@ double _conversionGap(Transaction a, Transaction b) {
   return (valueA + valueB).abs() / larger;
 }
 
-/// Returns the signed amount of [t] in the default currency.
-double _normalizedOf(Transaction t) {
-  final double amount = t.fieldAmount.value.asDouble();
-  return t.instanceOfAccount?.toNormalized(amount) ?? amount;
-}
-
 /// Returns the amount of [t], without sign, in the default currency.
-double _impactOf(Transaction t) => _normalizedOf(t).abs();
+double _impactOf(Transaction t) => t.getNormalizedAmount(t.fieldAmount.value.asDouble()).abs();
 
 /// True when [t] matched a bank statement, which then confirms its amount and sign.
 bool _isReconciled(Transaction t) => t.fieldStatus.value == TransactionStatus.reconciled;
 
 /// Returns the number of calendar days between [a] and [b].
-int _daysApart(Transaction a, Transaction b) {
-  final DateTime dateA = a.fieldDateTime.value!;
-  final DateTime dateB = b.fieldDateTime.value!;
-  return DateTime.utc(
-    dateA.year,
-    dateA.month,
-    dateA.day,
-  ).difference(DateTime.utc(dateB.year, dateB.month, dateB.day)).inDays.abs();
-}
+int _daysApart(Transaction a, Transaction b) => calendarDaysBetween(a.fieldDateTime.value!, b.fieldDateTime.value!);
 
 /// Returns [transactions] sorted oldest first.
-List<Transaction> _byDate(List<Transaction> transactions) =>
-    transactions..sort((Transaction a, Transaction b) => a.fieldDateTime.value!.compareTo(b.fieldDateTime.value!));
+List<Transaction> _byDate(List<Transaction> transactions) => transactions..sort(Transaction.compareOldestFirst);

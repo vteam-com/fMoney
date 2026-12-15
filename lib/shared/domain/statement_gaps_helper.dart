@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:money/data/helpers/transaction_type_helper.dart';
+import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/reconcile_service.dart';
 import 'package:money/shared/domain/statement_gap_kind_model.dart';
@@ -23,7 +24,6 @@ const int _minStatements = 2;
 const double _daysPerMonth = 30.44;
 
 /// Months in a year, to number months.
-const int _monthsPerYear = 12;
 
 /// Finds the stretches of the [accounts]' histories that a bank statement should cover but does not, as of [today]:
 ///
@@ -58,10 +58,10 @@ List<StatementGap> _downloadGaps(Account account, List<Transaction> transactions
   if (transactions.isEmpty) {
     return <StatementGap>[];
   }
-  final Set<int> active = <int>{for (final Transaction t in transactions) _monthOf(t.fieldDateTime.value!)};
+  final Set<int> active = <int>{for (final Transaction t in transactions) monthIndexOf(t.fieldDateTime.value!)};
   final int first = active.reduce(math.min);
   // An open account should have transactions up to last month; this month's statement may not be out yet.
-  final int last = account.isOpen ? _monthOf(today) - 1 : active.reduce(math.max);
+  final int last = account.isOpen ? monthIndexOf(today) - 1 : active.reduce(math.max);
   final int months = last - first + 1;
   if (months < _minHistoryMonths || active.length < months * _regularActivityShare) {
     return <StatementGap>[];
@@ -77,8 +77,8 @@ List<StatementGap> _downloadGaps(Account account, List<Transaction> transactions
         StatementGap(
           account: account,
           kind: StatementGapKind.noTransactions,
-          from: _firstDayOf(emptySince),
-          to: _firstDayOf(month).subtract(const Duration(days: 1)),
+          from: firstDayOfMonthIndex(emptySince),
+          to: firstDayOfMonthIndex(month).subtract(const Duration(days: 1)),
           missingStatements: month - emptySince,
         ),
       );
@@ -128,9 +128,3 @@ List<StatementGap> _reconcileGaps(Account account, List<Transaction> transaction
   }
   return gaps;
 }
-
-/// Returns the number of the month of [date], counting from year 0.
-int _monthOf(DateTime date) => date.year * _monthsPerYear + date.month - 1;
-
-/// Returns the first day of the month numbered [month] by [_monthOf].
-DateTime _firstDayOf(int month) => DateTime(month ~/ _monthsPerYear, month % _monthsPerYear + 1);

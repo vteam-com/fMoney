@@ -1,7 +1,7 @@
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/helpers/investment_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
-import 'package:money/helpers/date_helper.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
@@ -82,6 +82,16 @@ class DataSimulator {
     yearlyInflation: _yearlyInflation,
   );
 
+  /// Investment/loan-domain generator, built once on first use (after accounts and categories exist).
+  late final DataSimulatorInvestmentsDomain _investmentsDomain = DataSimulatorInvestmentsDomain(
+    idStockApple: idStockApple,
+    idStockFord: idStockFord,
+    accountForInvestments: _accountForInvestments,
+    accountBankCanada: _accountBankCanada,
+    accountStartupLoan: _accountStartupLoan,
+    categoryInvestmentTrades: _categoryInvestmentTrades,
+  );
+
   /// Generates sample data for the MoneyFlutter app.
   void generateData() {
     Data().clearExistingData();
@@ -109,32 +119,6 @@ class DataSimulator {
     _generateTransactionExtra();
   }
 
-  /// Generates list of dates for specified years and frequency.
-  List<DateTime> generateListOfDates({
-    required int yearInThePast,
-    DateTime? stopDate,
-    required int howManyPerYear,
-    required int dayOfTheMonth,
-  }) {
-    return simulator_utils.generateListOfDates(
-      yearInThePast: yearInThePast,
-      stopDate: stopDate,
-      howManyPerYear: howManyPerYear,
-      dayOfTheMonth: dayOfTheMonth,
-    );
-  }
-
-  /// Generates random list of dates for specified year and frequency.
-  List<DateTime> generateListOfDatesRandom({
-    required int year,
-    required int howManyPerMonths,
-  }) {
-    return simulator_utils.generateListOfDatesRandom(
-      year: year,
-      howManyPerMonths: howManyPerMonths,
-    );
-  }
-
   /// Generates monthly expenses for a given account, payee, category, and amount.
   void generateTransactionsMonthlyExpenses({
     required Account account,
@@ -158,26 +142,6 @@ class DataSimulator {
         );
       }
     }
-  }
-
-  /// Generates a random amount between a minimum and maximum value.
-  double getAmount(int minValue, int maxValue) {
-    return simulator_utils.getAmount(minValue, maxValue);
-  }
-
-  /// Returns DateTime shifted by specified number of years.
-  DateTime getDateShiftedByYears(int yearsToShift, int month, int day) {
-    return simulator_utils.getDateShiftedByYears(yearsToShift, month, day);
-  }
-
-  /// Returns the last day of the previous month for a given date.
-  DateTime getLastDayOfPreviousMonth(DateTime date) {
-    return simulator_utils.getLastDayOfPreviousMonth(date).endOfDay;
-  }
-
-  /// Generates random amount up to specified maximum value.
-  double getRandomAmount(int maxValue) {
-    return simulator_utils.getRandomAmount(maxValue);
   }
 
   /// Adds an investment transaction to the account.
@@ -230,7 +194,7 @@ class DataSimulator {
     String currency,
   ) {
     final Account account = Account.fromJson(<String, dynamic>{
-      'Id': DataSimulatorConstants.unsetId,
+      'Id': unsetId,
       'Name': name,
       'AccountId': accountId,
       'Type': type,
@@ -245,8 +209,8 @@ class DataSimulator {
   Transaction _addTransactionAccountDatePayeeCategory({
     required Account account,
     required DateTime date,
-    int payeeId = DataSimulatorConstants.unsetId,
-    int categoryId = DataSimulatorConstants.unsetId,
+    int payeeId = unsetId,
+    int categoryId = unsetId,
     double amount = DataSimulatorConstants.zeroAmount,
     String memo = '',
   }) {
@@ -257,10 +221,12 @@ class DataSimulator {
       maxValue = DataSimulatorConstants.maxRandomExpenseAmount;
     }
 
-    final double resolvedAmount = amount == DataSimulatorConstants.zeroAmount ? getRandomAmount(maxValue) : amount;
+    final double resolvedAmount = amount == DataSimulatorConstants.zeroAmount
+        ? simulator_utils.getRandomAmount(maxValue)
+        : amount;
 
     final MyJson demoJson = <String, dynamic>{
-      'Id': DataSimulatorConstants.unsetId,
+      'Id': unsetId,
       'Account': account.fieldId.value,
       'Date': date,
       'Payee': payeeId,
@@ -314,7 +280,7 @@ class DataSimulator {
     required DateTime date,
     required double amount,
     required String memo,
-    int categoryId = DataSimulatorConstants.unsetId,
+    int categoryId = unsetId,
   }) {
     final Transaction source = _addTransactionAccountDatePayeeCategory(
       account: accountSource,
@@ -340,7 +306,6 @@ class DataSimulator {
     final DataSimulatorAccountsBundle bundle = generateSimulatorAccounts(
       addNewAccount: _addNewAccount,
       addTransaction: _addTransactionAccountDatePayeeCategory,
-      getDateShiftedByYears: getDateShiftedByYears,
     );
     _accountBankUSA = bundle.bankUsa;
     _accountBankCanada = bundle.bankCanada;
@@ -386,31 +351,15 @@ class DataSimulator {
 
   /// Generates sample investments.
   void _generateInvestments() {
-    DataSimulatorInvestmentsDomain(
-      idStockApple: idStockApple,
-      idStockFord: idStockFord,
-      accountForInvestments: _accountForInvestments,
-      accountBankCanada: _accountBankCanada,
-      accountStartupLoan: _accountStartupLoan,
-      categoryInvestmentTrades: _categoryInvestmentTrades,
-    ).generateInvestments(
+    _investmentsDomain.generateInvestments(
       addInvestment: _addInvestment,
     );
   }
 
   /// Generates sample loan payments.
   void _generateLoans() {
-    DataSimulatorInvestmentsDomain(
-      idStockApple: idStockApple,
-      idStockFord: idStockFord,
-      accountForInvestments: _accountForInvestments,
-      accountBankCanada: _accountBankCanada,
-      accountStartupLoan: _accountStartupLoan,
-      categoryInvestmentTrades: _categoryInvestmentTrades,
-    ).generateLoans(
+    _investmentsDomain.generateLoans(
       createTransferTransaction: _createTransferTransaction,
-      getDateShiftedByYears: getDateShiftedByYears,
-      generateListOfDates: generateListOfDates,
       addTransaction: _addTransactionAccountDatePayeeCategory,
     );
   }
@@ -434,7 +383,6 @@ class DataSimulator {
   void _generateSubscriptionsOnCheckingAccount() {
     _transactionsDomain.generateSubscriptionsOnCheckingAccount(
       generateTransactionsMonthlyExpenses: generateTransactionsMonthlyExpenses,
-      getAmount: getAmount,
     );
   }
 
@@ -454,16 +402,13 @@ class DataSimulator {
   void _generateTransactionsForCreditCard() {
     _transactionsDomain.generateTransactionsForCreditCard(
       dateOfFirstBigJob: _dateOfFirstBigJob,
-      generateListOfDatesRandom: generateListOfDatesRandom,
       addTransaction: _addTransactionAccountDatePayeeCategory,
-      getRandomAmount: getRandomAmount,
     );
   }
 
   /// Generates salary and bonus transactions across multiple years with a mid-point job change.
   void _generateTransactionsSalary() {
     _dateOfFirstBigJob = _transactionsDomain.generateTransactionsSalary(
-      generateListOfDates: generateListOfDates,
       addTransaction: _addTransactionAccountDatePayeeCategory,
     );
   }
@@ -472,14 +417,12 @@ class DataSimulator {
   void _generateTransfersToCreditCardPayment() {
     _transactionsDomain.generateTransfersToCreditCardPayment(
       createTransferTransaction: _createTransferTransaction,
-      getLastDayOfPreviousMonth: getLastDayOfPreviousMonth,
     );
   }
 
   /// The demo data tries to demonstrate a person that had a rent for the first part of their journey and a house on the second half
   void _generateTransfersToRentAndHomeLoan() {
     _transactionsDomain.generateTransfersToRentAndHomeLoan(
-      generateListOfDates: generateListOfDates,
       addTransaction: _addTransactionAccountDatePayeeCategory,
       buyHome: _buyHome,
     );

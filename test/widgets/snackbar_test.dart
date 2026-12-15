@@ -56,13 +56,6 @@ class MockThemeController extends ThemeController {
 
   @override
   void attachPreferenceController(PreferenceController preferenceController) {}
-
-  @override
-  void setDeviceWidthBreakpoints({
-    required bool isSmall,
-    required bool isMedium,
-    required bool isLarge,
-  }) {}
 }
 
 void main() {

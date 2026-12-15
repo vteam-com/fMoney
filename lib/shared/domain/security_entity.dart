@@ -86,27 +86,23 @@ class Security extends DataObject {
   FieldMoney<Security> fieldActivityDividend = FieldMoney<Security>(
     labelKey: AppTranslationKeys.fieldDividend,
     name: 'Dividend',
-    getValueForDisplay: (Security instance) => instance.fieldActivityDividend.value,
   );
 
   FieldMoney<Security> fieldActivityProfit = FieldMoney<Security>(
     labelKey: AppTranslationKeys.fieldActivityProfit,
     name: 'ActivityProfit',
-    getValueForDisplay: (Security instance) => instance.fieldActivityProfit.value,
   );
 
   // 5
   FieldString<Security> fieldCuspid = FieldString<Security>(
     labelKey: AppTranslationKeys.fieldCuspid,
     serializeName: SharedDomainStrings.domainString027,
-    getValueForDisplay: (Security instance) => instance.fieldCuspid.value,
   );
 
   FieldQuantity<Security> fieldHoldingShares = FieldQuantity<Security>(
     labelKey: AppTranslationKeys.fieldHolding,
     name: 'Holding',
     columnWidth: ColumnWidth.small,
-    getValueForDisplay: (Security instance) => instance.fieldHoldingShares.value,
   );
 
   // 0
@@ -120,7 +116,6 @@ class Security extends DataObject {
     name: 'Last Price',
     serializeName: SharedDomainStrings.domainString079,
     columnWidth: ColumnWidth.small,
-    getValueForDisplay: (Security instance) => instance.fieldLastPrice.value,
     getValueForSerialization: (Security instance) => instance.fieldLastPrice.value.asDouble(),
     setValue: (Security instance, dynamic value) {
       instance.fieldLastPrice.value.setAmount(value);
@@ -132,7 +127,6 @@ class Security extends DataObject {
     labelKey: AppTranslationKeys.fieldName,
     serializeName: SharedDomainStrings.domainString088,
     columnWidth: ColumnWidth.largest,
-    getValueForDisplay: (Security instance) => instance.fieldName.value,
     setValue: (Security instance, dynamic value) {
       instance.fieldName.value = value as String;
     },
@@ -144,7 +138,6 @@ class Security extends DataObject {
     labelKey: AppTranslationKeys.fieldTrades,
     name: 'Trades',
     columnWidth: ColumnWidth.nano,
-    getValueForDisplay: (Security instance) => instance.fieldNumberOfTrades.value,
   );
 
   // 3
@@ -152,7 +145,6 @@ class Security extends DataObject {
     labelKey: AppTranslationKeys.fieldPrice,
     columnWidth: ColumnWidth.small,
     serializeName: SharedDomainStrings.domainString108,
-    getValueForDisplay: (Security instance) => instance.fieldPrice.value,
     getValueForSerialization: (Security instance) => instance.fieldPrice.value.asDouble(),
     setValue: (Security instance, dynamic value) => instance.fieldPrice.value.setAmount(value),
   );
@@ -162,8 +154,6 @@ class Security extends DataObject {
     labelKey: AppTranslationKeys.fieldLatestPrice,
     name: 'LatestPrice',
     serializeName: SharedDomainStrings.domainString109,
-    getValueForDisplay: (Security instance) => instance.fieldPriceDate.value,
-    getValueForSerialization: (Security instance) => dateToSqliteFormat(instance.fieldPriceDate.value),
     setValue: (Security instance, dynamic value) {
       instance.fieldPriceDate.value = attemptToGetDateFromDynamic(
         value,
@@ -214,7 +204,6 @@ class Security extends DataObject {
   FieldString<Security> fieldSymbol = FieldString<Security>(
     labelKey: AppTranslationKeys.fieldSymbol,
     serializeName: SharedDomainStrings.domainString131,
-    getValueForDisplay: (Security instance) => instance.fieldSymbol.value,
     setValue: (Security instance, dynamic value) {
       instance.fieldSymbol.value = value as String;
     },

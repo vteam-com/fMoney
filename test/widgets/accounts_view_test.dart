@@ -54,8 +54,12 @@ void main() {
   /// Shows the accounts with the side panel open on [tab], in a window tall enough for both.
   Future<void> pumpAccounts(WidgetTester tester, SidePanelSubViewEnum tab) async {
     services.preferenceController.selectedSidePanelTabId = tab;
-    await pumpTestApp(tester, services, const ViewAccounts());
-    tester.view.physicalSize = Size(testWindowSize.width, testWindowSize.height * 2);
+    await pumpTestApp(
+      tester,
+      services,
+      const ViewAccounts(),
+      size: Size(testWindowSize.width, testWindowSize.height * 2),
+    );
     services.preferenceController.sidePanelHeight = Constants.sidePanelHeightExpandedDefault;
     services.preferenceController.isSidePanelExpanded = true;
     await tester.pumpAndSettle();

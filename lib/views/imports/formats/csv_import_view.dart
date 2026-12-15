@@ -73,14 +73,12 @@ Future<void> importCSV(BuildContext context, String filePath, Data data) async {
     } // Guard after await
 
     if (columnMapping != null) {
-      final ImportData importData = loadCSV(headers, dataRows, columnMapping);
-
-      if (importData.entries.isNotEmpty) {
-        showImportSkippedRowsWarning(importData);
-        showAndConfirmTransactionToImport(context, importData, data);
-      } else {
-        SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.noValidEntriesFoundInCsvToImport));
-      }
+      presentImportData(
+        context,
+        loadCSV(headers, dataRows, columnMapping),
+        data,
+        emptyMessage: AppL10n.tr(AppTranslationKeys.noValidEntriesFoundInCsvToImport),
+      );
     } else {
       SnackBarService.displayInfo(message: AppL10n.tr(AppTranslationKeys.csvImportCancelled));
     }

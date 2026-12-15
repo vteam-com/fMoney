@@ -152,10 +152,7 @@ class BudgetAnalyzer {
     if (transactions.isEmpty) {
       return _zeroDouble;
     }
-    final double totalAmount = transactions.fold(
-      _zeroDouble,
-      (double sum, Transaction t) => sum + t.fieldAmount.value.asDouble(),
-    );
+    final double totalAmount = Transaction.sumOfAmounts(transactions);
     return totalAmount / transactions.length;
   }
 
@@ -198,10 +195,7 @@ class BudgetAnalyzer {
     }
 
     // Calculate total amount over the period
-    final double totalAmount = transactions.fold(
-      _zeroDouble,
-      (double sum, Transaction t) => sum + t.fieldAmount.value.asDouble(),
-    );
+    final double totalAmount = Transaction.sumOfAmounts(transactions);
 
     // Calculate the time span in months
     final ({DateTime end, DateTime start}) dateRange = _calculateDateRange(
@@ -267,9 +261,7 @@ class BudgetAnalyzer {
     }
 
     // Sort transactions by date
-    transactions.sort(
-      (Transaction a, Transaction b) => a.fieldDateTime.value!.compareTo(b.fieldDateTime.value!),
-    );
+    transactions.sort(Transaction.compareOldestFirst);
 
     // Calculate intervals between transactions
     final List<int> intervals = <int>[];

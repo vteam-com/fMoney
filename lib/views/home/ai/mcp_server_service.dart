@@ -149,26 +149,12 @@ class McpServerService {
   /// Runs the tool [params] names on its arguments and returns the MCP result: the tool's result as
   /// JSON text, or its error flagged so the model can read it and correct the call.
   Future<Map<String, Object>> _callTool(Map<String, dynamic> params) async {
-    String text;
-    bool isError = false;
-    try {
-      final AiTool? tool = _tools[params['name']];
-      if (tool == null) {
-        throw ArgumentError('Unknown tool "${params['name']}".');
-      }
-      text = jsonEncode(await tool.run((params['arguments'] as Map<String, dynamic>?) ?? <String, dynamic>{}));
-    } on ArgumentError catch (e) {
-      text = '${e.message}';
-      isError = true;
-    } catch (e) {
-      text = e.toString();
-      isError = true;
-    }
+    final AiToolOutcome outcome = await aiRunTool(_tools, '${params['name']}', params['arguments']);
     return <String, Object>{
       'content': <Map<String, String>>[
-        <String, String>{'type': 'text', 'text': text},
+        <String, String>{'type': 'text', 'text': outcome.text},
       ],
-      'isError': isError,
+      'isError': outcome.isError,
     };
   }
 

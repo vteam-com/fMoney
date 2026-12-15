@@ -1,5 +1,6 @@
 import 'package:money/data/helpers/alias_type_helper.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_alias_entity.dart';
@@ -36,7 +37,7 @@ class DataSimulatorReferenceDataDomain {
   void generateAliases() {
     Data().aliases.appendNewMoneyObject(
       Alias(
-        id: DataSimulatorConstants.unsetId,
+        id: unsetId,
         payeeId: DataSimulatorConstants.payeeIdLotteryWin,
         pattern: SharedSimulationStrings.simPatternAbcUpper,
         flags: AliasType.none.index,
@@ -46,7 +47,7 @@ class DataSimulatorReferenceDataDomain {
     );
     Data().aliases.appendNewMoneyObject(
       Alias(
-        id: DataSimulatorConstants.unsetId,
+        id: unsetId,
         payeeId: DataSimulatorConstants.payeeIdLotteryWin,
         pattern: SharedSimulationStrings.simPatternAbcLower,
         flags: AliasType.none.index,
@@ -56,7 +57,7 @@ class DataSimulatorReferenceDataDomain {
     );
     Data().aliases.appendNewMoneyObject(
       Alias(
-        id: DataSimulatorConstants.unsetId,
+        id: unsetId,
         payeeId: DataSimulatorConstants.payeeIdBroker,
         pattern: SharedSimulationStrings.simPatternStarbucksRegex,
         flags: AliasType.regex.index,
@@ -70,7 +71,7 @@ class DataSimulatorReferenceDataDomain {
   void generateCurrencies() {
     final List<MyJson> demoCurrencies = <MyJson>[
       <String, dynamic>{
-        'Id': DataSimulatorConstants.unsetId,
+        'Id': unsetId,
         'Name': SharedSimulationStrings.simCurrencyNameUsa,
         'Symbol': SharedStrings.currencyUsd,
         'CultureCode': 'en-US',
@@ -78,7 +79,7 @@ class DataSimulatorReferenceDataDomain {
         'LastRatio': DataSimulatorConstants.usdLastRatio,
       },
       <String, dynamic>{
-        'Id': DataSimulatorConstants.unsetId,
+        'Id': unsetId,
         'Name': SharedSimulationStrings.simCurrencyNameCanada,
         'Symbol': SharedSimulationStrings.simCurrencyCad,
         'CultureCode': 'en-CA',
@@ -86,7 +87,7 @@ class DataSimulatorReferenceDataDomain {
         'LastRatio': DataSimulatorConstants.cadLastRatio,
       },
       <String, dynamic>{
-        'Id': DataSimulatorConstants.unsetId,
+        'Id': unsetId,
         'Name': SharedSimulationStrings.simCurrencyNameEuro,
         'Symbol': SharedSimulationStrings.simCurrencyEur,
         'CultureCode': 'en-ES',
@@ -94,7 +95,7 @@ class DataSimulatorReferenceDataDomain {
         'LastRatio': DataSimulatorConstants.eurLastRatio,
       },
       <String, dynamic>{
-        'Id': DataSimulatorConstants.unsetId,
+        'Id': unsetId,
         'Name': SharedSimulationStrings.simCurrencyNameUk,
         'Symbol': SharedSimulationStrings.simCurrencyGbp,
         'CultureCode': 'en-GB',
@@ -102,7 +103,7 @@ class DataSimulatorReferenceDataDomain {
         'LastRatio': DataSimulatorConstants.gbpLastRatio,
       },
       <String, dynamic>{
-        'Id': DataSimulatorConstants.unsetId,
+        'Id': unsetId,
         'Name': SharedSimulationStrings.simCurrencyNameJapan,
         'Symbol': SharedSimulationStrings.simCurrencyJpy,
         'CultureCode': 'en-JP',

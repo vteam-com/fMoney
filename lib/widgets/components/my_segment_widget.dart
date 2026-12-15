@@ -115,3 +115,36 @@ Widget _segmentContent(ButtonSegment<int> segment) {
   final String? tooltip = segment.tooltip;
   return tooltip == null ? content : Tooltip(message: tooltip, child: content);
 }
+
+/// Builds a [mySegmentSelector] with one segment per entry of [values], in their order, with [selected] chosen.
+///
+/// Each segment is captioned [labelOf] its value, beside the icon [iconOf] gives when set. [iconsOnly] drops the
+/// captions to fit a narrow room, keeping each as its segment's tooltip; it needs [iconOf].
+Widget myEnumSegmentSelector<E extends Enum>({
+  required BuildContext context,
+  required List<E> values,
+  required E selected,
+  required String Function(E value) labelOf,
+  required ValueChanged<E> onChanged,
+  IconData Function(E value)? iconOf,
+  bool iconsOnly = false,
+  bool isCompact = false,
+}) {
+  // Icons only needs icons, or the segments would be empty.
+  assert(!iconsOnly || iconOf != null);
+  return mySegmentSelector(
+    context: context,
+    isCompact: isCompact,
+    segments: <ButtonSegment<int>>[
+      for (final E value in values)
+        ButtonSegment<int>(
+          value: value.index,
+          icon: iconOf == null ? null : Icon(iconOf(value)),
+          label: iconsOnly ? null : Text(labelOf(value)),
+          tooltip: iconsOnly ? labelOf(value) : null,
+        ),
+    ],
+    selectedId: selected.index,
+    onSelectionChanged: (int index) => onChanged(values.firstWhere((E value) => value.index == index)),
+  );
+}

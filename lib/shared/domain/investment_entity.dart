@@ -4,6 +4,7 @@
 import 'dart:ui' show TextAlign;
 
 import 'package:money/data/helpers/investment_type_helper.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
@@ -17,7 +18,6 @@ import 'package:money/shared/domain/field_definition_cache_helper.dart';
 import 'package:money/shared/domain/security_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 
-const int _unsetId = -1;
 const int _zeroInt = 0;
 const int _oneInt = 1;
 const double _zeroDouble = 0.0;
@@ -62,7 +62,7 @@ class Investment extends DataObject {
   factory Investment.fromJson(MyJson row, [TransactionData? data]) {
     return Investment(
       // 1
-      id: row.getInt(SharedDomainStrings.domainString057, _unsetId),
+      id: row.getInt(SharedDomainStrings.domainString057, unsetId),
       // 1
       security: row.getInt(SharedDomainStrings.domainString125),
       // 2
@@ -102,7 +102,6 @@ class Investment extends DataObject {
   FieldMoney<Investment> fieldCommission = FieldMoney<Investment>(
     labelKey: AppTranslationKeys.fieldCommission,
     serializeName: SharedDomainStrings.domainString039,
-    getValueForDisplay: (Investment instance) => instance.fieldCommission.value,
     getValueForSerialization: (Investment instance) => instance.fieldCommission.value.asDouble(),
   );
 
@@ -110,7 +109,6 @@ class Investment extends DataObject {
   FieldMoney<Investment> fieldFees = FieldMoney<Investment>(
     labelKey: AppTranslationKeys.fieldFees,
     serializeName: SharedDomainStrings.domainString053,
-    getValueForDisplay: (Investment instance) => instance.fieldFees.value,
     getValueForSerialization: (Investment instance) => instance.fieldFees.value.asDouble(),
   );
 
@@ -118,7 +116,6 @@ class Investment extends DataObject {
     labelKey: AppTranslationKeys.fieldHolding,
     name: SharedStrings.investmentFieldHolding,
     footer: FooterType.average,
-    getValueForDisplay: (Investment instance) => instance.fieldHoldingShares.value,
   );
 
   FieldMoney<Investment> fieldHoldingSharesValue = FieldMoney<Investment>(
@@ -159,7 +156,6 @@ class Investment extends DataObject {
   FieldMoney<Investment> fieldLoad = FieldMoney<Investment>(
     labelKey: AppTranslationKeys.fieldLoad,
     serializeName: SharedDomainStrings.domainString082,
-    getValueForDisplay: (Investment instance) => instance.fieldLoad.value,
     getValueForSerialization: (Investment instance) => instance.fieldLoad.value.asDouble(),
   );
 
@@ -183,7 +179,6 @@ class Investment extends DataObject {
   FieldInt<Investment> fieldSecurity = FieldInt<Investment>(
     labelKey: AppTranslationKeys.fieldSecurity,
     serializeName: SharedDomainStrings.domainString125,
-    getValueForDisplay: (Investment instance) => instance.fieldSecurity.value,
   );
 
   FieldString<Investment> fieldSecuritySymbol = FieldString<Investment>(
@@ -234,7 +229,6 @@ class Investment extends DataObject {
   FieldMoney<Investment> fieldTaxes = FieldMoney<Investment>(
     labelKey: AppTranslationKeys.fieldTaxes,
     serializeName: SharedDomainStrings.domainString138,
-    getValueForDisplay: (Investment instance) => instance.fieldTaxes.value,
     getValueForSerialization: (Investment instance) => instance.fieldTaxes.value.asDouble(),
   );
 
@@ -275,7 +269,6 @@ class Investment extends DataObject {
     name: SharedStrings.investmentFieldPrice,
     serializeName: SharedDomainStrings.domainString148,
     footer: FooterType.average,
-    getValueForDisplay: (Investment instance) => instance.fieldUnitPrice.value,
     getValueForSerialization: (Investment instance) => instance.fieldUnitPrice.value.asDouble(),
     setValue: (Investment instance, dynamic value) {
       // instance.stashValueBeforeEditing();
@@ -312,7 +305,6 @@ class Investment extends DataObject {
   FieldMoney<Investment> fieldWithholding = FieldMoney<Investment>(
     labelKey: AppTranslationKeys.fieldWithholding,
     serializeName: SharedDomainStrings.domainString153,
-    getValueForDisplay: (Investment instance) => instance.fieldWithholding.value,
     getValueForSerialization: (Investment instance) => instance.fieldWithholding.value.asDouble(),
   );
 

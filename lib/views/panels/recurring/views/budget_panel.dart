@@ -24,13 +24,11 @@ import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
-import 'package:money/widgets/state/theme_controller.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 const int _defaultSortColumnIndex = 1;
 const double _positiveMultiplier = 1.0;
 const double _negativeMultiplier = -1.0;
-const int _monthsPerYear = 12;
 const double _percentageMultiplier = 100.0;
 const int _percentageDecimalPlaces = 2;
 const double _zeroDouble = 0.0;
@@ -48,6 +46,58 @@ const int _sortColumnAllTime = 1;
 const int _sortColumnActualYear = 2;
 const int _sortColumnActualMonth = 3;
 const int _sortColumnBudget = 4;
+
+/// One column of the budget table header: its caption, the sort it applies and its layout.
+class _BudgetColumn {
+  /// Describes a header column captioned [labelKey] that sorts by [sortColumn] (unsortable when null).
+  const _BudgetColumn(
+    this.labelKey, {
+    this.sortColumn,
+    this.flex = _columnFlexSingle,
+    this.textAlign = TextAlign.end,
+    this.hasDividerBefore = false,
+  });
+
+  /// Share of the row's width the column takes.
+  final int flex;
+
+  /// True when a vertical divider separates the column from the one before it.
+  final bool hasDividerBefore;
+
+  /// Translation key of the column's caption.
+  final String labelKey;
+
+  /// The sort the column applies when tapped; null when it cannot sort.
+  final int? sortColumn;
+
+  /// Alignment of the caption.
+  final TextAlign textAlign;
+}
+
+/// The budget table's header columns, left to right.
+const List<_BudgetColumn> _budgetColumns = <_BudgetColumn>[
+  _BudgetColumn(
+    AppTranslationKeys.category,
+    sortColumn: _sortColumnCategory,
+    flex: _columnFlexCategory,
+    textAlign: TextAlign.start,
+  ),
+  _BudgetColumn(AppTranslationKeys.budgetedPerMonth, sortColumn: _sortColumnBudget, hasDividerBefore: true),
+  _BudgetColumn(AppTranslationKeys.actualPerMonth, sortColumn: _sortColumnActualMonth),
+  // The yearly budget is the monthly one times twelve, so it sorts the same way.
+  _BudgetColumn(AppTranslationKeys.budgetedPerYear, sortColumn: _sortColumnBudget, hasDividerBefore: true),
+  _BudgetColumn(AppTranslationKeys.actualPerYear, sortColumn: _sortColumnActualYear),
+  _BudgetColumn(AppTranslationKeys.range, hasDividerBefore: true),
+  _BudgetColumn(AppTranslationKeys.allTime, sortColumn: _sortColumnAllTime),
+];
+
+/// Returns the translation key of the name of [viewAs].
+String _budgetViewAsLabelKey(BudgetViewAs viewAs) => switch (viewAs) {
+  BudgetViewAs.list => AppTranslationKeys.list,
+  BudgetViewAs.chart => AppTranslationKeys.chart,
+  BudgetViewAs.recurrences => AppTranslationKeys.recurring,
+  BudgetViewAs.suggestions => AppTranslationKeys.suggestion,
+};
 
 /// A stateful widget for panel budget.
 class PanelBudget extends StatefulWidget {
@@ -96,8 +146,12 @@ class _PanelBudgetState extends State<PanelBudget> {
       margin: SizeForPadding.normal,
       width: double.infinity,
       height: double.infinity,
-      child: Center(
-        child: ThemeController.to.isDeviceWidthSmall ? _buildContentForSmallScreen() : _buildContentAsList(),
+      child: LayoutBuilder(
+        builder: (BuildContext _, BoxConstraints constraints) => Center(
+          child: constraints.maxWidth <= Constants.screenWidthSmall
+              ? _buildContentForSmallScreen()
+              : _buildContentAsList(),
+        ),
       ),
     );
   }
@@ -184,35 +238,19 @@ class _PanelBudgetState extends State<PanelBudget> {
           padding: const EdgeInsets.all(SizeForPadding.normal),
           child: headerText(context, widget.title),
         ),
-        mySegmentSelector(
+        myEnumSegmentSelector<BudgetViewAs>(
           context: context,
           isCompact: true,
-          segments: <ButtonSegment<int>>[
-            ButtonSegment<int>(
-              value: BudgetViewAs.list.index,
-              label: Text(AppL10n.tr(AppTranslationKeys.list)),
-            ),
-            ButtonSegment<int>(
-              value: BudgetViewAs.chart.index,
-              label: Text(AppL10n.tr(AppTranslationKeys.chart)),
-            ),
-            ButtonSegment<int>(
-              value: BudgetViewAs.recurrences.index,
-              label: Text(AppL10n.tr(AppTranslationKeys.recurring)),
-            ),
-            ButtonSegment<int>(
-              value: BudgetViewAs.suggestions.index,
-              label: Text(AppL10n.tr(AppTranslationKeys.suggestion)),
-            ),
-          ],
-          selectedId: panelType.index,
-          onSelectionChanged: (int newSelection) {
+          values: BudgetViewAs.values,
+          selected: panelType,
+          labelOf: (BudgetViewAs viewAs) => AppL10n.tr(_budgetViewAsLabelKey(viewAs)),
+          onChanged: (BudgetViewAs viewAs) {
             setState(() {
-              panelType = BudgetViewAs.values[newSelection];
+              panelType = viewAs;
               if (isForIncome) {
-                PreferenceController.to.setBudgetViewAsForIncomes(BudgetViewAs.values[newSelection]);
+                PreferenceController.to.setBudgetViewAsForIncomes(viewAs);
               } else {
-                PreferenceController.to.setBudgetViewAsForExpenses(BudgetViewAs.values[newSelection]);
+                PreferenceController.to.setBudgetViewAsForExpenses(viewAs);
               }
             });
           },
@@ -228,6 +266,9 @@ class _PanelBudgetState extends State<PanelBudget> {
       child: VerticalDivider(color: color),
     );
   }
+
+  /// Builds an evenly shared table cell showing [amount] in title size.
+  Widget _amountCell(double amount) => Expanded(child: WidgetFromData.fromDouble(amount, DataWidgetSize.title));
 
   /// Builds the main panel content based on the current [panelType] selection.
   Widget _buildContent() {
@@ -349,41 +390,16 @@ class _PanelBudgetState extends State<PanelBudget> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: <Widget>[
-        const Expanded(flex: _columnFlexCategory, child: Text('')),
+        const Spacer(flex: _columnFlexCategory),
         verticalLine(dividersColor),
-        Expanded(
-          child: WidgetFromData.fromDouble(
-            sumForAllCategoriesBudget,
-            DataWidgetSize.title,
-          ),
-        ),
-        Expanded(
-          child: WidgetFromData.fromDouble(
-            sumForAllCategoriesActual,
-            DataWidgetSize.title,
-          ),
-        ),
+        _amountCell(sumForAllCategoriesBudget),
+        _amountCell(sumForAllCategoriesActual),
         verticalLine(dividersColor),
-        Expanded(
-          child: WidgetFromData.fromDouble(
-            sumForAllCategoriesBudget * _monthsPerYear,
-            DataWidgetSize.title,
-          ),
-        ),
-        Expanded(
-          child: WidgetFromData.fromDouble(
-            sumForAllCategoriesActual * _monthsPerYear,
-            DataWidgetSize.title,
-          ),
-        ),
+        _amountCell(sumForAllCategoriesBudget * monthsPerYear),
+        _amountCell(sumForAllCategoriesActual * monthsPerYear),
         verticalLine(dividersColor),
-        const Expanded(child: Text('')),
-        Expanded(
-          child: WidgetFromData.fromDouble(
-            sumForAllCategories,
-            DataWidgetSize.title,
-          ),
-        ),
+        const Spacer(),
+        _amountCell(sumForAllCategories),
       ],
     );
   }
@@ -395,87 +411,19 @@ class _PanelBudgetState extends State<PanelBudget> {
       padding: const EdgeInsets.all(SizeForPadding.normal),
       child: Row(
         children: <Widget>[
-          buildColumnHeaderButton(
-            context: context,
-            text: AppL10n.tr(AppTranslationKeys.category),
-            textAlign: TextAlign.start,
-            flex: _columnFlexCategory,
-            sortIndicator: getSortIndicator(
-              _sortColumnIndex,
-              _sortColumnCategory,
-              _sortAscending,
+          for (final _BudgetColumn column in _budgetColumns) ...<Widget>[
+            if (column.hasDividerBefore) verticalLine(dividersColor),
+            buildColumnHeaderButton(
+              context: context,
+              text: AppL10n.tr(column.labelKey),
+              textAlign: column.textAlign,
+              flex: column.flex,
+              sortIndicator: column.sortColumn == null
+                  ? SortIndicator.none
+                  : getSortIndicator(_sortColumnIndex, column.sortColumn!, _sortAscending),
+              onPressed: column.sortColumn == null ? null : () => _onColumnSort(column.sortColumn!),
             ),
-            onPressed: () => _onColumnSort(_sortColumnCategory),
-          ),
-          verticalLine(dividersColor),
-          buildColumnHeaderButton(
-            context: context,
-            text: AppL10n.tr(AppTranslationKeys.budgetedPerMonth),
-            textAlign: TextAlign.end,
-            flex: _columnFlexSingle,
-            sortIndicator: getSortIndicator(
-              _sortColumnIndex,
-              _sortColumnBudget,
-              _sortAscending,
-            ),
-            onPressed: () => _onColumnSort(_sortColumnBudget),
-          ),
-          buildColumnHeaderButton(
-            context: context,
-            text: AppL10n.tr(AppTranslationKeys.actualPerMonth),
-            textAlign: TextAlign.end,
-            flex: _columnFlexSingle,
-            sortIndicator: getSortIndicator(
-              _sortColumnIndex,
-              _sortColumnActualMonth,
-              _sortAscending,
-            ),
-            onPressed: () => _onColumnSort(_sortColumnActualMonth),
-          ),
-          verticalLine(dividersColor),
-          buildColumnHeaderButton(
-            context: context,
-            text: AppL10n.tr(AppTranslationKeys.budgetedPerYear),
-            textAlign: TextAlign.end,
-            flex: _columnFlexSingle,
-            sortIndicator: getSortIndicator(
-              _sortColumnIndex,
-              _sortColumnBudget,
-              _sortAscending,
-            ),
-            onPressed: () => _onColumnSort(_sortColumnBudget),
-          ),
-          buildColumnHeaderButton(
-            context: context,
-            text: AppL10n.tr(AppTranslationKeys.actualPerYear),
-            textAlign: TextAlign.end,
-            flex: _columnFlexSingle,
-            sortIndicator: getSortIndicator(
-              _sortColumnIndex,
-              _sortColumnActualYear,
-              _sortAscending,
-            ),
-            onPressed: () => _onColumnSort(_sortColumnActualYear),
-          ),
-          verticalLine(dividersColor),
-          buildColumnHeaderButton(
-            context: context,
-            text: AppL10n.tr(AppTranslationKeys.range),
-            textAlign: TextAlign.end,
-            flex: _columnFlexSingle,
-          ),
-          buildColumnHeaderButton(
-            context: context,
-            text: AppL10n.tr(AppTranslationKeys.allTime),
-            textAlign: TextAlign.end,
-            flex: _columnFlexSingle,
-            sortIndicator: getSortIndicator(
-              _sortColumnIndex,
-              _sortColumnAllTime,
-              _sortAscending,
-            ),
-            onPressed: () => _onColumnSort(_sortColumnAllTime),
-          ),
+          ],
         ],
       ),
     );
@@ -503,18 +451,8 @@ class _PanelBudgetState extends State<PanelBudget> {
           flex: _columnFlexDouble,
           child: Row(
             children: <Widget>[
-              Expanded(
-                child: WidgetFromData.fromDouble(
-                  item.category.fieldBudget.value.asDouble() * adjustValue,
-                  DataWidgetSize.title,
-                ),
-              ),
-              Expanded(
-                child: WidgetFromData.fromDouble(
-                  item.sumPerMonth,
-                  DataWidgetSize.title,
-                ),
-              ),
+              _amountCell(item.category.fieldBudget.value.asDouble() * adjustValue),
+              _amountCell(item.sumPerMonth),
             ],
           ),
         ),
@@ -523,18 +461,8 @@ class _PanelBudgetState extends State<PanelBudget> {
           flex: _columnFlexDouble,
           child: Row(
             children: <Widget>[
-              Expanded(
-                child: WidgetFromData.fromDouble(
-                  item.category.fieldBudget.value.asDouble() * _monthsPerYear * adjustValue,
-                  DataWidgetSize.title,
-                ),
-              ),
-              Expanded(
-                child: WidgetFromData.fromDouble(
-                  item.sumPerMonth * _monthsPerYear,
-                  DataWidgetSize.title,
-                ),
-              ),
+              _amountCell(item.category.fieldBudget.value.asDouble() * monthsPerYear * adjustValue),
+              _amountCell(item.sumPerMonth * monthsPerYear),
             ],
           ),
         ),
@@ -552,12 +480,7 @@ class _PanelBudgetState extends State<PanelBudget> {
                   ),
                 ),
               ),
-              Expanded(
-                child: WidgetFromData.fromDouble(
-                  item.sumOfAllTransactions,
-                  DataWidgetSize.title,
-                ),
-              ),
+              _amountCell(item.sumOfAllTransactions),
             ],
           ),
         ),

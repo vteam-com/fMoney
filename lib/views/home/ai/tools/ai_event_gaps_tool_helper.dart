@@ -56,7 +56,7 @@ List<Map<String, Object>> _groupFindings(String group, List<Event> events) {
   for (final Event event in events) {
     if (latest != null) {
       final DateTime latestEnd = _endOf(latest);
-      final DateTime begin = _day(event.fieldDateBegin.value!);
+      final DateTime begin = calendarDayUtc(event.fieldDateBegin.value!);
       final DateTime dayAfter = latestEnd.add(const Duration(days: 1));
       final DateTime dayBefore = begin.subtract(const Duration(days: 1));
       if (begin.isAfter(dayAfter)) {
@@ -67,7 +67,7 @@ List<Map<String, Object>> _groupFindings(String group, List<Event> events) {
         // Ending the first event earlier would also cut what it covers after an event that lies inside it, and
         // cannot end it before it begins when both begin the same day: the user must choose.
         final bool inside = latest.fieldDateEnd.value != null && end.isBefore(latestEnd);
-        final bool sameBegin = dayBefore.isBefore(_day(latest.fieldDateBegin.value!));
+        final bool sameBegin = dayBefore.isBefore(calendarDayUtc(latest.fieldDateBegin.value!));
         findings.add(
           _finding('overlap', group, latest, event, begin, overlapEnd, fixEnd: inside || sameBegin ? null : dayBefore),
         );
@@ -112,7 +112,4 @@ Map<String, Object> _eventSummary(Event event) => <String, Object>{
 };
 
 /// Returns the last day of [event]: its end, or today when it is ongoing.
-DateTime _endOf(Event event) => _day(event.fieldDateEnd.value ?? DateTime.now());
-
-/// Returns the calendar day of [date] in UTC, so day arithmetic is not shifted by daylight saving time.
-DateTime _day(DateTime date) => DateTime.utc(date.year, date.month, date.day);
+DateTime _endOf(Event event) => calendarDayUtc(event.fieldDateEnd.value ?? DateTime.now());

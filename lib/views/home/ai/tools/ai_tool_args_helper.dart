@@ -38,6 +38,9 @@ extension AiToolArgs on Map<String, dynamic> {
     return value is num ? value.toInt() : int.tryParse(value?.toString().trim() ?? '');
   }
 
+  /// Returns the row-count argument [key] kept between 1 and [max], or [byDefault] when missing or not a number.
+  int limitArg(String key, {required int byDefault, required int max}) => (intArg(key) ?? byDefault).clamp(1, max);
+
   /// Returns the list-of-ids argument [key], given as a list or as comma-separated text; empty when missing.
   List<int> intListArg(String key) {
     final Object? value = this[key];

@@ -1,11 +1,13 @@
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/simulation/data_simulator_callbacks_helper.dart';
 import 'package:money/shared/simulation/data_simulator_constants.dart';
+import 'package:money/shared/simulation/data_simulator_utils.dart' as simulator_utils;
 
 /// Holds generated account references for simulator flows.
 class DataSimulatorAccountsBundle {
@@ -37,7 +39,6 @@ typedef AddNewAccountCallback = Account Function(
 DataSimulatorAccountsBundle generateSimulatorAccounts({
   required AddNewAccountCallback addNewAccount,
   required AddTransactionCallback addTransaction,
-  required ShiftedDateCallback getDateShiftedByYears,
 }) {
   final Account accountBankUSA = addNewAccount(
     SharedSimulationStrings.simBankOfAmerica,
@@ -55,7 +56,7 @@ DataSimulatorAccountsBundle generateSimulatorAccounts({
 
   addTransaction(
     account: accountBankCanada,
-    date: getDateShiftedByYears(
+    date: simulator_utils.getDateShiftedByYears(
       DataSimulatorConstants.initialDepositYearsBack,
       DateTime.january,
       DataSimulatorConstants.firstDayOfMonth,
@@ -95,7 +96,7 @@ DataSimulatorAccountsBundle generateSimulatorAccounts({
 
   Data().categories.appendNewMoneyObject(
     Category(
-      id: DataSimulatorConstants.unsetId,
+      id: unsetId,
       name: 'Lend',
       description: '',
       type: CategoryType.investment,

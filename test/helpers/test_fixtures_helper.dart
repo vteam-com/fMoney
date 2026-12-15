@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/helpers/alias_type_helper.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
+import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/list_controller.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -74,20 +75,27 @@ Security createTestSecurity(String symbol) => Data().securities.appendNewMoneyOb
   fireNotification: false,
 );
 
-/// Creates and appends a transaction on [account] for the payee named [payeeName], in [category]
-/// (none when null), with the bank text [originalPayee]; [isTransfer] links it to another transaction.
+/// Creates and appends a transaction on [account] of [amount] on [date] (May 1st 2024 when null) with [status],
+/// for the payee named [payeeName] (none when null), in [category] (none when null), with the bank text
+/// [originalPayee]; [isTransfer] links it to another transaction.
 Transaction createTestTransaction(
   Account account,
-  String payeeName, {
+  String? payeeName, {
   Category? category,
   String originalPayee = '',
   bool isTransfer = false,
+  double amount = 0,
+  DateTime? date,
+  TransactionStatus status = TransactionStatus.none,
 }) {
-  final Transaction transaction = Transaction(date: DateTime(2024, 5, 1));
+  final Transaction transaction = Transaction(date: date ?? DateTime(2024, 5, 1), status: status);
   transaction.fieldAccountId.value = account.uniqueId;
-  transaction.fieldPayee.value = Data().payees.getOrCreate(payeeName, fireNotification: false).uniqueId;
+  transaction.fieldPayee.value = payeeName == null
+      ? -1
+      : Data().payees.getOrCreate(payeeName, fireNotification: false).uniqueId;
   transaction.fieldCategoryId.value = category?.uniqueId ?? -1;
   transaction.fieldOriginalPayee.value = originalPayee;
+  transaction.fieldAmount.value.setAmount(amount);
   transaction.fieldTransfer.value = isTransfer ? 1 : -1;
   transaction.fieldTransferSplit.value = -1;
   Data().appendNewTransaction(transaction, fireNotification: false);
@@ -127,11 +135,17 @@ void disposeTestServices(AppServices services) {
   DataFileController.instance = null;
 }
 
-/// Pumps [page] in an app laid out like fMoney's, which can show dialogs, banners and snack bars.
-Future<void> pumpTestApp(WidgetTester tester, AppServices services, Widget page) async {
-  tester.view.physicalSize = testWindowSize;
+/// Sizes the test window to [size] logical pixels until the test ends.
+void setTestWindowSize(WidgetTester tester, Size size) {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+}
+
+/// Pumps [page] in an app laid out like fMoney's, in a window of [size], which can show dialogs, banners and
+/// snack bars.
+Future<void> pumpTestApp(WidgetTester tester, AppServices services, Widget page, {Size size = testWindowSize}) async {
+  setTestWindowSize(tester, size);
   await tester.pumpWidget(
     AppScope(
       services: services,
@@ -144,6 +158,41 @@ Future<void> pumpTestApp(WidgetTester tester, AppServices services, Widget page)
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// Caption of the button [pumpDialogOpener] taps.
+const String dialogOpenerCaption = 'open';
+
+/// Pumps an app in [theme], in a window of [size] (the default test view when null), whose button runs [open]
+/// with a context under the navigator, then taps it and settles; when [settle] is false (a dialog that animates
+/// forever, such as a spinner) it lets one second pass instead.
+Future<void> pumpDialogOpener(
+  WidgetTester tester,
+  void Function(BuildContext context) open, {
+  Size? size,
+  ThemeData? theme,
+  bool settle = true,
+}) async {
+  if (size != null) {
+    setTestWindowSize(tester, size);
+  }
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme,
+      home: Scaffold(
+        body: Builder(
+          builder: (BuildContext context) =>
+              TextButton(onPressed: () => open(context), child: const Text(dialogOpenerCaption)),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text(dialogOpenerCaption));
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump(const Duration(seconds: 1));
+  }
 }
 
 /// Drops the queued snack bars and lets the shown one time out, so no timer outlives the test.

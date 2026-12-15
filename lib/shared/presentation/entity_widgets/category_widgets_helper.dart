@@ -1,4 +1,5 @@
 import 'package:money/data/helpers/category_type_helper.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -15,7 +16,6 @@ import 'package:money/widgets/pickers/token_text_widget.dart';
 import 'package:money/widgets/pure/circle_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 
-const int _unsetId = -1;
 const int _zeroInt = 0;
 const double _colorSwatchSizeSmall = 12.0;
 
@@ -67,7 +67,7 @@ Widget buildCategorySmallScreenWidget(Category category) {
   String top = '';
   String bottom = '';
 
-  if (category.fieldParentId.value == _unsetId) {
+  if (category.fieldParentId.value == unsetId) {
     top = category.fieldName.value;
     bottom = '';
   } else {
@@ -130,7 +130,7 @@ Widget buildCategoryNameWidget(Category category) {
 
 /// Returns a widget representing the category with the given [id].
 Widget buildCategoryWidgetFromId(int id) {
-  if (id == _unsetId) {
+  if (id == unsetId) {
     return const Text('?');
   }
 

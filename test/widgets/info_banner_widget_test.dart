@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/widgets/components/info_banner_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 
+import '../helpers/test_fixtures_helper.dart';
+
 /// Pumps [banner] in a minimal app.
 Future<void> _pumpBanner(WidgetTester tester, InfoBanner banner) async {
   await tester.pumpWidget(MaterialApp(home: Scaffold(body: banner)));
@@ -58,9 +60,7 @@ void main() {
 
   for (final double width in <double>[1000, 360]) {
     testWidgets('a long note fits a $width wide screen', (WidgetTester tester) async {
-      tester.view.physicalSize = Size(width, 600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setTestWindowSize(tester, Size(width, 600));
       final String message = List<String>.filled(40, 'word').join(' ');
 
       await _pumpBanner(tester, InfoBanner.note(message));

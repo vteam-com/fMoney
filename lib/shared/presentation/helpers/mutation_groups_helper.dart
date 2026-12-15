@@ -35,7 +35,7 @@ List<MutationGroup> getMutationGroups(Data data, MutationType typeOfMutation) {
 List<Widget> buildWhatWasMutatedWidgets(List<DataObject> objects) {
   final List<Widget> widgets = <Widget>[];
   for (final DataObject moneyObject in objects) {
-    final MyJson jsonDelta = moneyObject.getMutatedDiff<dynamic>();
+    final MyJson jsonDelta = moneyObject.getMutatedDiff();
 
     final List<Widget> diffWidgets = <Widget>[];
 
