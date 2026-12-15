@@ -439,6 +439,8 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.navPayeesTooltip;
     case AppTranslationKeys.navRentals:
       return l10n.navRentals;
+    case AppTranslationKeys.navRentalsDetails:
+      return l10n.navRentalsDetails;
     case AppTranslationKeys.navRentalsTooltip:
       return l10n.navRentalsTooltip;
     case AppTranslationKeys.navStocks:
@@ -605,8 +607,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.questionsQuestioncountTokensTokencount(p['questionCount'] ?? '', p['tokenCount'] ?? '');
     case AppTranslationKeys.range:
       return l10n.range;
-    case AppTranslationKeys.readLess:
-      return l10n.readLess;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }

@@ -1675,6 +1675,7 @@
   "navPayees": "Payees",
   "navPayeesTooltip": "The people and businesses you pay or get paid by",
   "navRentals": "Rentals",
+  "navRentalsDetails": "Show the Rentals view, to track the income and expenses of the properties you rent out.",
   "navRentalsTooltip": "Income and expenses of your rental properties",
   "navStocks": "Stocks",
   "navStocksTooltip": "Your stocks and funds, with their prices",

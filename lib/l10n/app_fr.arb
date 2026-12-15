@@ -993,6 +993,7 @@
   "navPayees": "Bénéficiaires",
   "navPayeesTooltip": "Les personnes et entreprises que vous payez ou qui vous paient",
   "navRentals": "Locations",
+  "navRentalsDetails": "Afficher la vue Locations, pour suivre les revenus et les dépenses des biens que vous louez.",
   "navRentalsTooltip": "Revenus et dépenses de vos propriétés locatives",
   "navStocks": "Actions",
   "navStocksTooltip": "Vos actions et fonds, avec leurs cours",

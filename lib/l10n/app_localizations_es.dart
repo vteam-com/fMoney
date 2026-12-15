@@ -1731,6 +1731,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navRentals => 'Alquileres';
 
   @override
+  String get navRentalsDetails =>
+      'Mostrar la vista Alquileres, para seguir los ingresos y gastos de las propiedades que alquila.';
+
+  @override
   String get navRentalsTooltip => 'Ingresos y gastos de tus propiedades de alquiler';
 
   @override

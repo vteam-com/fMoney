@@ -1732,6 +1732,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navRentals => 'Locations';
 
   @override
+  String get navRentalsDetails =>
+      'Afficher la vue Locations, pour suivre les revenus et les dépenses des biens que vous louez.';
+
+  @override
   String get navRentalsTooltip => 'Revenus et dépenses de vos propriétés locatives';
 
   @override

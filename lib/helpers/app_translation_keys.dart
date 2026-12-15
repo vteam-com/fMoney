@@ -523,6 +523,7 @@ abstract class AppTranslationKeys {
   static const String navPayees = 'navPayees';
   static const String navPayeesTooltip = 'navPayeesTooltip';
   static const String navRentals = 'navRentals';
+  static const String navRentalsDetails = 'navRentalsDetails';
   static const String navRentalsTooltip = 'navRentalsTooltip';
   static const String navStocks = 'navStocks';
   static const String navStocksTooltip = 'navStocksTooltip';

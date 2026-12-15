@@ -66,6 +66,17 @@ void main() {
     expect(services.preferenceController.includeClosedAccounts, !before);
   });
 
+  testWidgets('the Rentals view starts hidden, says what it is for, and its row shows it', (WidgetTester tester) async {
+    await pumpTestApp(tester, services, const SettingsPage());
+    expect(services.preferenceController.includeRentalManagement, isFalse);
+    expect(find.text(AppL10n.tr(AppTranslationKeys.navRentalsDetails)), findsOneWidget);
+
+    await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.navRentals)));
+    await tester.pumpAndSettle();
+
+    expect(services.preferenceController.includeRentalManagement, isTrue);
+  });
+
   testWidgets('Claude Desktop access starts off, says what it shares, and its row turns it on', (
     WidgetTester tester,
   ) async {

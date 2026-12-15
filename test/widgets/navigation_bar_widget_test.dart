@@ -1,16 +1,13 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
-import 'package:money/views/shell/app_sidebar_widget.dart';
 import 'package:money/views/shell/navigation_bar_widget.dart';
+import 'package:money/views/shell/navigation_glass_widget.dart';
 import 'package:money/views/shell/navigation_item_model.dart';
+import 'package:money/widgets/pure/glass_knob_widget.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
 import '../helpers/test_fixtures_helper.dart';
-
-/// Finds the bottom tab bar, whatever subclass of [CupertinoTabBar] the navigation bar uses.
-final Finder _tabBar = find.byWidgetPredicate((Widget widget) => widget is CupertinoTabBar);
 
 void main() {
   late AppServices services;
@@ -73,13 +70,11 @@ void main() {
       picked: <ViewId>[],
     );
 
-    final int? index = tester.widget<AppSidebar>(find.byType(AppSidebar)).selectedIndex;
+    final int? index = tester.widget<NavigationGlass>(find.byType(NavigationGlass)).selectedIndex;
     expect(bar.getAppBarDestinations()[index!].viewId, ViewId.viewStocks);
   });
 
-  testWidgets('a view without a destination selects nothing on the rail and the first item on the bar', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('a view without a destination selects nothing on the rail or the bar', (WidgetTester tester) async {
     final MyNavigationBar rail = await pumpNavigationBar(
       tester,
       orientation: Axis.vertical,
@@ -87,10 +82,11 @@ void main() {
       picked: <ViewId>[],
     );
     expect(rail.getSelectedIndex(rail.getAppBarDestinations()), isNull);
-    expect(tester.widget<AppSidebar>(find.byType(AppSidebar)).selectedIndex, isNull);
+    expect(tester.widget<NavigationGlass>(find.byType(NavigationGlass)).selectedIndex, isNull);
 
     await pumpNavigationBar(tester, orientation: Axis.horizontal, selectedView: ViewId.viewRentals, picked: <ViewId>[]);
-    expect(tester.widget<CupertinoTabBar>(_tabBar).currentIndex, 0);
+    expect(tester.widget<NavigationGlass>(find.byType(NavigationGlass)).selectedIndex, isNull);
+    expect(find.byType(GlassKnob), findsNothing);
   });
 
   testWidgets('enabling rentals adds its destination before the AI assistant', (WidgetTester tester) async {
@@ -105,22 +101,56 @@ void main() {
 
     final List<ViewId> views = bar.getAppBarDestinations().map((MyNavigationItem item) => item.viewId).toList();
     expect(views.indexOf(ViewId.viewRentals), views.indexOf(ViewId.viewStocks) + 1);
-    expect(tester.widget<AppSidebar>(find.byType(AppSidebar)).selectedIndex, views.indexOf(ViewId.viewRentals));
+    expect(
+      tester.widget<NavigationGlass>(find.byType(NavigationGlass)).selectedIndex,
+      views.indexOf(ViewId.viewRentals),
+    );
   });
 
-  testWidgets('the sidebar sits on the window shell, the tab bar floats on Liquid Glass', (WidgetTester tester) async {
-    await pumpNavigationBar(tester, orientation: Axis.vertical, selectedView: ViewId.viewCashFlow, picked: <ViewId>[]);
-    expect(find.descendant(of: find.byType(AppSidebar), matching: find.byType(LiquidGlass)), findsNothing);
-
-    await pumpNavigationBar(
-      tester,
-      orientation: Axis.horizontal,
+  testWidgets('the sidebar, labeled or not, and the tab bar all sit on Liquid Glass and pick on an accent capsule', (
+    WidgetTester tester,
+  ) async {
+    final List<MyNavigationItem> items = MyNavigationBar(
+      orientation: Axis.vertical,
       selectedView: ViewId.viewCashFlow,
-      picked: <ViewId>[],
+      onSelected: (ViewId _) {},
+    ).getAppBarDestinations();
+    final List<(Axis, bool)> layouts = <(Axis, bool)>[
+      (Axis.vertical, true),
+      (Axis.vertical, false),
+      (Axis.horizontal, false),
+    ];
+    for (final (Axis axis, bool showLabels) in layouts) {
+      await pumpTestApp(
+        tester,
+        services,
+        NavigationGlass(axis: axis, items: items, selectedIndex: 2, showLabels: showLabels, onSelected: (int _) {}),
+      );
+      expect(find.descendant(of: find.byType(NavigationGlass), matching: find.byType(LiquidGlass)), findsOneWidget);
+      // The glass sits on a plain background: it adds no blur under itself.
+      expect(find.descendant(of: find.byType(NavigationGlass), matching: find.byType(BackdropFilter)), findsNothing);
+      // Only the picked row sits on the accent capsule.
+      expect(find.byType(GlassKnob), findsOneWidget);
+      expect(find.descendant(of: find.byKey(items[2].key), matching: find.byType(GlassKnob)), findsOneWidget);
+      expect(find.text(items.first.label), showLabels ? findsOneWidget : findsNothing);
+    }
+  });
+
+  testWidgets('the tab bar fits every icon on a narrow phone', (WidgetTester tester) async {
+    services.preferenceController.includeRentalManagement = true;
+    await pumpTestApp(
+      tester,
+      services,
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: SizedBox(
+          width: 320,
+          child: MyNavigationBar(orientation: Axis.horizontal, selectedView: ViewId.viewAI, onSelected: (ViewId _) {}),
+        ),
+      ),
     );
-    expect(find.ancestor(of: _tabBar, matching: find.byType(LiquidGlass)), findsOneWidget);
-    // The glass is the bar's background: the bar adds no blur of its own under it.
-    expect(find.descendant(of: _tabBar, matching: find.byType(BackdropFilter)), findsNothing);
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(NavigationGlass)).width, 320);
   });
 
   testWidgets('the labeled sidebar fits its labels and grows with the text scale', (WidgetTester tester) async {
@@ -139,12 +169,18 @@ void main() {
           data: MediaQueryData(textScaler: TextScaler.linear(scale)),
           child: Row(
             children: <Widget>[
-              AppSidebar(items: items, selectedIndex: 0, showLabels: showLabels, onSelected: (int _) {}),
+              NavigationGlass(
+                axis: Axis.vertical,
+                items: items,
+                selectedIndex: 0,
+                showLabels: showLabels,
+                onSelected: (int _) {},
+              ),
             ],
           ),
         ),
       );
-      return tester.getSize(find.byType(AppSidebar)).width;
+      return tester.getSize(find.byType(NavigationGlass)).width;
     }
 
     final double small = await widthAt(0.6, showLabels: true);
@@ -153,5 +189,45 @@ void main() {
     expect(small, lessThan(normal));
     expect(normal, lessThan(large));
     expect(await widthAt(1, showLabels: false), lessThan(small));
+  });
+
+  testWidgets('the sidebar rows share its height, compact when short and roomier when tall, from the top', (
+    WidgetTester tester,
+  ) async {
+    final List<MyNavigationItem> items = MyNavigationBar(
+      orientation: Axis.vertical,
+      selectedView: ViewId.viewCashFlow,
+      onSelected: (ViewId _) {},
+    ).getAppBarDestinations();
+
+    /// Returns the first row's top and height in a sidebar [height] pixels tall.
+    Future<Rect> firstRowAt(double height) async {
+      await pumpTestApp(
+        tester,
+        services,
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            height: height,
+            child: NavigationGlass(
+              axis: Axis.vertical,
+              items: items,
+              selectedIndex: 0,
+              showLabels: true,
+              onSelected: (int _) {},
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      return tester.getRect(find.byKey(items.first.key));
+    }
+
+    final Rect short = await firstRowAt(200);
+    final Rect tall = await firstRowAt(2000);
+    expect(short.height, 28);
+    expect(tall.height, 40);
+    // Both stay anchored at the top, below the padding, rather than centered.
+    expect(short.top, tall.top);
   });
 }

@@ -969,6 +969,7 @@
   "navPayees": "Beneficiarios",
   "navPayeesTooltip": "Las personas y empresas a las que pagas o que te pagan",
   "navRentals": "Alquileres",
+  "navRentalsDetails": "Mostrar la vista Alquileres, para seguir los ingresos y gastos de las propiedades que alquila.",
   "navRentalsTooltip": "Ingresos y gastos de tus propiedades de alquiler",
   "navStocks": "Acciones",
   "navStocksTooltip": "Tus acciones y fondos, con sus precios",

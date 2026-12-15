@@ -3188,6 +3188,12 @@ abstract class AppLocalizations {
   /// **'Rentals'**
   String get navRentals;
 
+  /// No description provided for @navRentalsDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the Rentals view, to track the income and expenses of the properties you rent out.'**
+  String get navRentalsDetails;
+
   /// No description provided for @navRentalsTooltip.
   ///
   /// In en, this message translates to:
