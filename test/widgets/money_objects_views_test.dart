@@ -232,7 +232,7 @@ void main() {
     expect(find.byKey(Constants.keyEditSelectedItems), findsNothing);
   });
 
-  testWidgets('the rental details list the renters next to the card', (WidgetTester tester) async {
+  testWidgets('the rental details list the renters with the card', (WidgetTester tester) async {
     final RentBuilding building = Data().rentBuildings.appendNewMoneyObject(
       RentBuilding()..fieldName.value = 'Duplex',
       fireNotification: false,

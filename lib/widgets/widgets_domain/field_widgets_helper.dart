@@ -31,12 +31,11 @@ Widget buildFieldValueWidget(DataInterface instance, AnyField field) {
   );
 }
 
-/// Builds the generic detail-view widget for a [field] [value].
+/// Builds the generic detail-view widget for a [field] [value], aligned as its host's [DefaultTextStyle] says;
+/// a value longer than its cell wraps rather than being cut off.
 Widget buildFieldValueWidgetForDetailView(AnyField field, dynamic value) {
   return SelectableText(
-    textAlign: TextAlign.right,
     field.getString(value),
-    maxLines: 1,
     style: const TextStyle(fontWeight: FontWeight.bold),
   );
 }

@@ -13,6 +13,7 @@ class SectionCard extends StatelessWidget {
     this.title,
     this.separated = false,
     this.trailing,
+    this.filled = true,
     super.key,
   });
 
@@ -21,6 +22,10 @@ class SectionCard extends StatelessWidget {
 
   /// How [children] are aligned across the card.
   final CrossAxisAlignment crossAxisAlignment;
+
+  /// Whether the card paints its own fill. False lets the host's background show through, for content whose colors
+  /// keep their contrast on every surface, such as a list of names and values.
+  final bool filled;
 
   /// Whether a hairline separates each child from the next, as between the rows of a grouped list.
   final bool separated;
@@ -36,19 +41,18 @@ class SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget card = Card(
-      child: Padding(
-        // List rows bring their own height, so a grouped list only needs a thin margin above and below them
-        padding: separated
-            ? const EdgeInsets.symmetric(horizontal: SizeForPadding.large, vertical: SizeForPadding.small)
-            : const EdgeInsets.all(SizeForPadding.large),
-        child: Column(
-          crossAxisAlignment: crossAxisAlignment,
-          spacing: spacing,
-          children: separated ? _withSeparators(children) : children,
-        ),
+    final Widget content = Padding(
+      // List rows bring their own height, so a grouped list only needs a thin margin above and below them
+      padding: separated
+          ? const EdgeInsets.symmetric(horizontal: SizeForPadding.large, vertical: SizeForPadding.small)
+          : const EdgeInsets.all(SizeForPadding.large),
+      child: Column(
+        crossAxisAlignment: crossAxisAlignment,
+        spacing: spacing,
+        children: separated ? _withSeparators(children) : children,
       ),
     );
+    final Widget card = filled ? Card(child: content) : content;
     final String? heading = title;
     if (heading == null) {
       return card;

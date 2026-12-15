@@ -15,11 +15,9 @@ import 'package:money/widgets/widgets_domain/data_object_widgets_helper.dart';
 
 const double _adaptiveBoxHeight = 300.0;
 
-/// The card is as wide as a sheet's content, not the whole panel.
-const double _cardMaxWidth = 500.0;
 const int _dividerAlpha = 100;
 
-/// A card showing the fields of a [T] money object, with its edit, merge and delete actions.
+/// The fields of a [T] money object, filling the width they get, with its edit, merge and delete actions.
 class MoneyObjectCard<T extends DataObject> extends StatelessWidget {
   const MoneyObjectCard({
     required this.title,
@@ -29,6 +27,7 @@ class MoneyObjectCard<T extends DataObject> extends StatelessWidget {
     this.onMergeWith,
     this.onDelete,
     this.showActions = true,
+    this.visibleHeight = double.infinity,
   });
   final T? moneyObject;
   final void Function(BuildContext, List<T>)? onDelete;
@@ -38,31 +37,37 @@ class MoneyObjectCard<T extends DataObject> extends StatelessWidget {
   /// False to leave the actions to the host, such as the side panel's header.
   final bool showActions;
   final String title;
+
+  /// The height its host shows without scrolling, which the fields fit when the width allows.
+  final double visibleHeight;
+
   @override
   Widget build(BuildContext context) {
     final T? instance = moneyObject;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: _cardMaxWidth),
-      // Apple's inset grouped list: the title and actions above, the fields as rows between hairlines.
-      child: SectionCard(
-        title: title.isEmpty ? null : title,
-        trailing: instance == null || !showActions
-            ? null
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: buildMoneyObjectCardActions<T>(
-                  context,
-                  instance,
-                  onEdit: onEdit,
-                  onMergeWith: onMergeWith,
-                  onDelete: onDelete,
-                ),
+    // Apple's grouped list without its fill: the title and actions above, the fields flowing to fill the width, on
+    // the host's own background.
+    return SectionCard(
+      title: title.isEmpty ? null : title,
+      filled: false,
+      trailing: instance == null || !showActions
+          ? null
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: buildMoneyObjectCardActions<T>(
+                context,
+                instance,
+                onEdit: onEdit,
+                onMergeWith: onMergeWith,
+                onDelete: onDelete,
               ),
-        separated: true,
-        children: instance == null
-            ? <Widget>[Text(AppL10n.tr(AppTranslationKeys.notFound))]
-            : buildListOfNamesValuesWidgets(instance, builders: entityWidgetBuilders, onEdit: null, compact: true),
-      ),
+            ),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (instance == null)
+          Text(AppL10n.tr(AppTranslationKeys.notFound))
+        else
+          buildNamesValuesFlow(instance, builders: entityWidgetBuilders, visibleHeight: visibleHeight),
+      ],
     );
   }
 }

@@ -96,6 +96,9 @@ const Color _appleSecondaryLabelLight = Color(0xFF48484A);
 /// Apple's secondary label color in dark mode, opaque.
 const Color _appleSecondaryLabelDark = Color(0xFFC7C7CC);
 
+/// Opacity of the label color in a separator hairline: enough to hold 1.5:1 on every surface, light and dark.
+const double _separatorAlpha = 0.2;
+
 /// Apple's control and card corner radius.
 const double _appleRadius = 10;
 
@@ -304,7 +307,12 @@ class ThemeController extends ChangeNotifier {
         color: colorScheme.surface,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(_appleRadius))),
       ),
-      dividerTheme: DividerThemeData(color: colorScheme.outlineVariant, thickness: 0, space: 1),
+      // Apple's separator: the label color, translucent, so a hairline shows on every surface in both brightnesses.
+      dividerTheme: DividerThemeData(
+        color: colorScheme.onSurface.withValues(alpha: _separatorAlpha),
+        thickness: 0,
+        space: 1,
+      ),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
         fillColor: colorScheme.surfaceContainerHigh,

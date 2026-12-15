@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_object_model.dart';
+import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
@@ -8,6 +9,7 @@ import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/shared/presentation/widgets/money_object_card_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/name_value_flow_widget.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -57,5 +59,46 @@ void main() {
     await tester.pump();
     expect(copied.single, account.getPersistableJSon().toString());
     await dismissSnackBars(tester);
+  });
+
+  testWidgets('the fields paint no fill of their own and flow to fill the width, wide or narrow', (
+    WidgetTester tester,
+  ) async {
+    final Account account = createTestAccount();
+    final List<String> labels = account
+        .getFieldDefinitionsForPanel()
+        .map((AnyField field) => field.label)
+        .take(2)
+        .toList();
+
+    for (final double width in <double>[360, 1100]) {
+      await pumpTestApp(
+        tester,
+        services,
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: width,
+            child: SingleChildScrollView(
+              child: MoneyObjectCard<Account>(title: 'Account', moneyObject: account),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull, reason: 'no overflow at $width');
+      expect(
+        find.descendant(of: find.byType(MoneyObjectCard<Account>), matching: find.byType(Card)),
+        findsNothing,
+        reason: 'the host background shows through',
+      );
+      final double firstTop = tester.getTopLeft(find.text(labels.first)).dy;
+      final double secondTop = tester.getTopLeft(find.text(labels.last)).dy;
+      if (width < 2 * NameValueFlow.minColumnWidth) {
+        expect(secondTop, greaterThan(firstTop), reason: 'one column at $width');
+      } else {
+        expect(secondTop, firstTop, reason: 'side by side at $width');
+      }
+    }
   });
 }

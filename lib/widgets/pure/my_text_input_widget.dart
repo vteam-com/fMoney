@@ -16,6 +16,7 @@ class MyTextInput extends StatefulWidget {
     this.hintText = '',
     this.onChanged,
     this.onFieldSubmitted,
+    this.suffix,
   });
 
   /// Whether to draw the filled rounded background; false for fields embedded in another frame.
@@ -41,6 +42,9 @@ class MyTextInput extends StatefulWidget {
 
   /// Called when the user submits (Enter).
   final ValueChanged<String>? onFieldSubmitted;
+
+  /// Shown after the text, inside the field's background, such as a picker's buttons.
+  final Widget? suffix;
 
   @override
   State<MyTextInput> createState() => _MyTextInputState();
@@ -84,6 +88,7 @@ class _MyTextInputState extends State<MyTextInput> {
               borderRadius: const BorderRadius.all(Radius.circular(SizeForRadius.normal)),
             )
           : null,
+      suffix: widget.suffix,
       onChanged: widget.onChanged,
       onSubmitted: widget.onFieldSubmitted,
     );

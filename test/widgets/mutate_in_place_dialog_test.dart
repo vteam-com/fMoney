@@ -151,4 +151,69 @@ void main() {
     expect(grocer.isDeleted, isFalse);
     await dismissSnackBars(tester);
   });
+
+  testWidgets('the delete confirmation of one item lists its fields on a phone and on a desktop', (
+    WidgetTester tester,
+  ) async {
+    for (final Size window in <Size>[const Size(360, 700), testWindowSize]) {
+      final BuildContext context = await pumpPage(tester);
+      tester.view.physicalSize = window;
+      await tester.pumpAndSettle();
+
+      confirmAndDeleteMoneyObjects(
+        context: context,
+        moneyObjects: <DataObject>[transaction],
+        nameSingular: 'transaction',
+        namePlural: 'transactions',
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull, reason: 'no overflow in a ${window.width} wide window');
+      expect(find.text(transaction.fieldMemo.label), findsOneWidget);
+      await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.cancel)));
+      await tester.pumpAndSettle();
+      expect(transaction.isDeleted, isFalse);
+    }
+  });
+
+  testWidgets('editing puts each settable field\'s editor under its caption, on a phone and on a desktop', (
+    WidgetTester tester,
+  ) async {
+    /// Finds the editable text input that a screen reader names [label]; read-only values are selectable text.
+    Finder inputLabelled(String label) => find.descendant(
+      of: find.byWidgetPredicate((Widget widget) => widget is Semantics && widget.properties.label == label),
+      matching: find.byWidgetPredicate((Widget widget) => widget is EditableText && !widget.readOnly),
+    );
+
+    for (final Size window in <Size>[const Size(360, 800), testWindowSize]) {
+      final BuildContext context = await pumpPage(tester);
+      tester.view.physicalSize = window;
+      await tester.pumpAndSettle();
+      showTransactionAndActions(context: context, transaction: transaction);
+      await tester.pumpAndSettle();
+      expect(inputLabelled(transaction.fieldMemo.label), findsNothing, reason: 'read-only until Edit');
+
+      await tester.tap(find.byKey(Constants.keyButtonEdit));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull, reason: 'no overflow in a ${window.width} wide window');
+      await tester.enterText(inputLabelled(transaction.fieldMemo.label), 'Weekly groceries');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(transaction.fieldMemo.value, 'Weekly groceries');
+      expect(
+        find.descendant(
+          of: find.byKey(Constants.keyButtonApplyOrDone),
+          matching: find.text(AppL10n.tr(AppTranslationKeys.apply)),
+        ),
+        findsOneWidget,
+      );
+      // The account is not edited here: it shows its name, not an input.
+      expect(inputLabelled(transaction.fieldAccountId.label), findsNothing);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(transaction.fieldMemo.value, isNot('Weekly groceries'), reason: 'closing without Apply rolls back');
+    }
+  });
 }

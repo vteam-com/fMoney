@@ -7,7 +7,6 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/entity_widgets/entity_widgets_helper.dart';
 import 'package:money/widgets/dialogs/confirmation_dialog.dart';
 import 'package:money/widgets/dialogs/message_box_dialog.dart';
-import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/widgets_domain/data_object_widgets_helper.dart';
 
@@ -48,13 +47,13 @@ void confirmAndDeleteMoneyObjects({
           params: <String, String>{'count': getIntAsText(moneyObjects.length), 'items': namePlural},
         );
   final Widget content = moneyObjects.length == 1
-      ? SectionCard(
-          separated: true,
-          children: buildListOfNamesValuesWidgets(
-            moneyObjects.first,
-            builders: entityWidgetBuilders,
-            onEdit: null,
-            compact: true,
+      ? LayoutBuilder(
+          builder: (BuildContext _, BoxConstraints constraints) => SingleChildScrollView(
+            child: buildNamesValuesFlow(
+              moneyObjects.first,
+              builders: entityWidgetBuilders,
+              visibleHeight: constraints.maxHeight,
+            ),
           ),
         )
       : Center(

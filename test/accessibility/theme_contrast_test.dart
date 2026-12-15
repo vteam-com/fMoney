@@ -14,6 +14,9 @@ const double _uiMinimum = 3;
 /// Number of seed colors the theme menu offers.
 const int _themeColorCount = 7;
 
+/// Minimum for separator hairlines: decorative, so outside WCAG, but they must stay visible on every surface.
+const double _separatorMinimum = 1.5;
+
 /// The modal barrier Flutter draws behind dialogs and bottom sheets.
 const Color _modalBarrier = Colors.black54;
 
@@ -56,6 +59,11 @@ List<String> _contrastFailures(ThemeData theme, String themeName) {
     for (final MapEntry<String, Color> background in textBackgrounds.entries) {
       check('${text.key} text on ${background.key}', text.value, background.value, _textMinimum);
     }
+  }
+  // Separator hairlines (translucent) between rows, on every surface they are drawn on.
+  for (final MapEntry<String, Color> background in textBackgrounds.entries) {
+    final Color separator = Color.alphaBlend(theme.dividerTheme.color!, background.value);
+    check('separator on ${background.key}', separator, background.value, _separatorMinimum);
   }
   // Text buttons and links are primary on pages, cards and dialogs.
   for (final String background in <String>['surface', 'surfaceContainerLow', 'surfaceContainerHigh']) {

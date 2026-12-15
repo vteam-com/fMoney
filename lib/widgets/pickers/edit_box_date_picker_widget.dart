@@ -85,33 +85,26 @@ class _PickerEditBoxDateState extends State<PickerEditBoxDate> {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: <Widget>[
-        Expanded(
-          child: MyTextInput(
-            controller: _textController,
-            border: false,
-            onChanged: (String value) {
-              setState(() {
-                widget.onChanged(value);
-              });
-            },
-          ),
-        ),
-        MyIconButton(
-          onPressed: () async {
-            final DateTime dateSelected = attemptToGetDateFromText(_textController.text) ?? DateTime.now();
-            final DateTime? pickedDate = await _showCalendar(context, dateSelected);
-            if (pickedDate != null) {
-              _textController.text = dateToString(pickedDate);
-              widget.onChanged(_textController.text);
-            }
-          },
-          icon: CupertinoIcons.calendar,
-          tooltip: AppL10n.tr(AppTranslationKeys.selectDate),
-        ),
-      ],
+    // The app's text field, the calendar button inside it.
+    return MyTextInput(
+      controller: _textController,
+      onChanged: (String value) {
+        setState(() {
+          widget.onChanged(value);
+        });
+      },
+      suffix: MyIconButton(
+        onPressed: () async {
+          final DateTime dateSelected = attemptToGetDateFromText(_textController.text) ?? DateTime.now();
+          final DateTime? pickedDate = await _showCalendar(context, dateSelected);
+          if (pickedDate != null) {
+            _textController.text = dateToString(pickedDate);
+            widget.onChanged(_textController.text);
+          }
+        },
+        icon: CupertinoIcons.calendar,
+        tooltip: AppL10n.tr(AppTranslationKeys.selectDate),
+      ),
     );
   }
 }

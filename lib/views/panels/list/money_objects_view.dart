@@ -761,26 +761,32 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
       return CenterMessage.noSelection(AppL10n.tr(AppTranslationKeys.noItemSelected));
     }
 
-    final Widget card = MoneyObjectCard<T>(
-      title: inSidePanel ? '' : getClassNameSingular(),
-      moneyObject: moneyObject,
-      onEdit: _onUserRequestToEdit,
-      onDelete: _onUserRequestedToDelete,
-      showActions: !inSidePanel,
-    );
     final List<Widget> extraPanels = getSidePanelDetailsExtraPanels(moneyObject);
-    return SingleChildScrollView(
-      key: Key('detail_panel_${moneyObject.uniqueId}'),
-      child: extraPanels.isEmpty
-          ? card
-          : Center(
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                runSpacing: SizeForPadding.massive,
-                spacing: SizeForPadding.massive,
-                children: <Widget>[card, ...extraPanels],
-              ),
-            ),
+    // The fields fit the panel's height in as few columns as its width allows; any extra panels follow below them.
+    return LayoutBuilder(
+      builder: (BuildContext _, BoxConstraints constraints) {
+        final Widget card = MoneyObjectCard<T>(
+          title: inSidePanel ? '' : getClassNameSingular(),
+          moneyObject: moneyObject,
+          onEdit: _onUserRequestToEdit,
+          onDelete: _onUserRequestedToDelete,
+          showActions: !inSidePanel,
+          visibleHeight: constraints.maxHeight,
+        );
+        return SingleChildScrollView(
+          key: Key('detail_panel_${moneyObject.uniqueId}'),
+          child: extraPanels.isEmpty
+              ? card
+              : Center(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    runSpacing: SizeForPadding.massive,
+                    spacing: SizeForPadding.massive,
+                    children: <Widget>[card, ...extraPanels],
+                  ),
+                ),
+        );
+      },
     );
   }
 

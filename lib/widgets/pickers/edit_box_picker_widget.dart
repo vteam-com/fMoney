@@ -106,29 +106,17 @@ class _PickerEditBoxState extends State<PickerEditBox> {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        // color: getColorTheme(context).tertiaryContainer.withValues(alpha:0.3),
-        // border: Border(bottom: BorderSide(color: getColorTheme(context).outline)),
-        // borderRadius: const BorderRadius.all(Radius.circular(8)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: <Widget>[
-          Expanded(
-            child: MyTextInput(
-              border: false,
-              controller: _textController,
-              onChanged: (String value) {
-                setState(() {
-                  widget.onChanged(value);
-                });
-              },
-            ),
-          ),
-          _buildDropDownButton(),
-          _buildAddNew(),
-        ],
+    // The app's text field, its buttons inside it, as in Apple's search fields.
+    return MyTextInput(
+      controller: _textController,
+      onChanged: (String value) {
+        setState(() {
+          widget.onChanged(value);
+        });
+      },
+      suffix: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[_buildDropDownButton(), _buildAddNew()],
       ),
     );
   }

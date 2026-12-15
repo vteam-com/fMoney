@@ -445,14 +445,15 @@ Widget _buildTransferPreviewObjectCard({
   required String title,
   required Transaction? transaction,
 }) {
-  final List<Widget> details = transaction == null
-      ? <Widget>[Text(AppL10n.tr(AppTranslationKeys.notFound))]
-      : buildListOfNamesValuesWidgets(
-          transaction,
-          builders: _transactionPreviewWidgetBuilders,
-          onEdit: null,
-          compact: true,
-        );
-
-  return SectionCard(title: title, separated: true, children: details);
+  return SectionCard(
+    title: title,
+    filled: false,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      if (transaction == null)
+        Text(AppL10n.tr(AppTranslationKeys.notFound))
+      else
+        buildNamesValuesFlow(transaction, builders: _transactionPreviewWidgetBuilders),
+    ],
+  );
 }

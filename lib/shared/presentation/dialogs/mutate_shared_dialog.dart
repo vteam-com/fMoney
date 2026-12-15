@@ -57,7 +57,8 @@ class EditSnapshot {
   }
 }
 
-/// Shared content layout for mutation dialogs: the fields of [moneyObject] above the [actionButtons] row.
+/// Shared content layout for mutation dialogs: the fields of [moneyObject], flowing to fill the dialog's width and
+/// edited in place when [isInEditingMode], above the [actionButtons] row.
 ///
 /// [wrapInDialogFrame] puts it in the app's dialog frame ([MyAlertDialog]).
 Widget buildMutationDialogBody({
@@ -71,13 +72,14 @@ Widget buildMutationDialogBody({
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
       Expanded(
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: buildListOfNamesValuesWidgets(
+        // The fields fit the dialog's height in as few columns as the width allows.
+        child: LayoutBuilder(
+          builder: (BuildContext _, BoxConstraints constraints) => SingleChildScrollView(
+            child: buildNamesValuesFlow(
               moneyObject,
               builders: entityWidgetBuilders,
               onEdit: isInEditingMode ? onEdited : null,
+              visibleHeight: constraints.maxHeight,
             ),
           ),
         ),

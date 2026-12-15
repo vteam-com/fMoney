@@ -7,62 +7,65 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/form_field_switch_widget.dart';
-import 'package:money/widgets/pure/form_field_widget.dart';
+import 'package:money/widgets/pure/my_text_input_widget.dart';
+import 'package:money/widgets/pure/name_value_flow_widget.dart';
 import 'package:money/widgets/widgets_domain/data_object_widget_builders_model.dart';
 import 'package:money/widgets/widgets_domain/field_widgets_helper.dart';
 
-const double _readOnlyOpacity = 0.5;
-const double _editableOpacity = 1.0;
-const int _valueFlex = 2;
-
+/// Builds the name/value pairs of [instance]'s detail-panel fields as a [NameValueFlow] that fills the width it gets,
+/// followed by the object's ID; [builders] supply the entity-specific value widgets and editors.
 ///
-/// Name: Bob
-/// Date: 2020-12-31
-/// Builds one name/value widget per detail-panel field of [instance], using [builders] for entity-specific widgets.
-List<Widget> buildListOfNamesValuesWidgets(
+/// With [onEdit], each field that can be set shows its editor in place of its value, captioned like the value it
+/// replaces, and [onEdit] hears each change; the others still show their value. [visibleHeight] is the height the
+/// host shows without scrolling, which the flow fits when the width allows ([NameValueFlow.visibleHeight]).
+Widget buildNamesValuesFlow(
   DataObject instance, {
   required DataObjectWidgetBuilders builders,
   void Function(bool /* wasModified */)? onEdit,
-  bool compact = false,
+  double visibleHeight = double.infinity,
 }) {
   if (instance.fieldDefinitions.isEmpty) {
-    return <Widget>[
-      CenterMessage(
-        message: AppL10n.tr(
-          AppTranslationKeys.noFieldsFoundForItem,
-          params: <String, String>{'item': instance.toString()},
-        ),
+    return _buildNoFieldsMessage(instance);
+  }
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      NameValueFlow(
+        visibleHeight: visibleHeight,
+        entries: <NameValueEntry>[
+          for (final AnyField field in instance.getFieldDefinitionsForPanel())
+            (
+              label: field.label,
+              value: onEdit != null && field.canSetValue
+                  ? _buildFieldEditor(instance, field, builders, onEdit)
+                  : builders.buildFieldWidget(instance, field) ??
+                        buildFieldValueWidgetForDetailView(field, field.getValueForDisplay(instance)),
+            ),
+        ],
       ),
-    ];
-  }
-  final List<Widget> widgets = <Widget>[];
+      _buildIdFooter(instance),
+    ],
+  );
+}
 
-  {
-    final FieldDefinitions definitions = instance.getFieldDefinitionsForPanel();
+/// Builds the message shown for [instance] when it has no fields to list.
+Widget _buildNoFieldsMessage(DataObject instance) {
+  return CenterMessage(
+    message: AppL10n.tr(
+      AppTranslationKeys.noFieldsFoundForItem,
+      params: <String, String>{'item': instance.toString()},
+    ),
+  );
+}
 
-    for (final AnyField fieldDefinition in definitions) {
-      final Widget widget = _buildWidgetNameValueFromFieldDefinition(
-        objectInstance: instance,
-        fieldDefinition: fieldDefinition,
-        builders: builders,
-        singleLineNameValue: compact, // when passing true, the onEdit is ignored
-        onEdited: onEdit,
-      );
-      widgets.add(
-        Padding(
-          padding: compact ? const EdgeInsets.all(0) : const EdgeInsets.all(SizeForPadding.normal),
-          child: widget,
-        ),
-      );
-    }
-  }
-
-  // Also add the MoneyObject ID
-  widgets.add(
-    Padding(
+/// Builds the centered "ID: n" line that ends the fields of [instance], in the secondary label style: muted, yet it
+/// keeps its contrast on any surface, where fading it with opacity would not.
+Widget _buildIdFooter(DataObject instance) {
+  return Builder(
+    builder: (BuildContext context) => Padding(
       padding: const EdgeInsets.all(SizeForPadding.medium),
-      child: Opacity(
-        opacity: _readOnlyOpacity,
+      child: DefaultTextStyle.merge(
+        style: getSecondaryTextStyle(context),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
@@ -73,170 +76,50 @@ List<Widget> buildListOfNamesValuesWidgets(
       ),
     ),
   );
-
-  return widgets;
 }
 
-/// Builds a name/value widget for a specific [fieldDefinition] on [objectInstance].
-Widget _buildWidgetNameValueFromFieldDefinition({
-  required DataObject objectInstance,
-  required AnyField fieldDefinition,
-  required DataObjectWidgetBuilders builders,
-  required bool singleLineNameValue,
-  required void Function(bool)? onEdited,
-}) {
-  final dynamic fieldValue = fieldDefinition.getValueForDisplay(
-    objectInstance,
-  );
-
-  if (singleLineNameValue) {
-    // simple [Name  Value] pair
-    return _buildNameValuePair(objectInstance, fieldDefinition, fieldValue, builders);
-  }
-  final bool isReadOnly = onEdited == null || !fieldDefinition.canSetValue;
-
-  final InputDecoration decoration = myFormFieldDecoration(
-    fieldName: fieldDefinition.label,
-    isReadOnly: isReadOnly,
-  );
-
-  // Editing Field
-  if (!isReadOnly) {
-    final Widget? editWidget = builders.buildEditWidget(objectInstance, fieldDefinition, onEdited);
-    if (editWidget != null) {
-      // Editing mode and the MoneyObject has a custom edit widget
-      return InputDecorator(
-        decoration: InputDecoration(
-          labelText: fieldDefinition.label,
-          border: const OutlineInputBorder(),
-        ),
-        child: editWidget,
-      );
-    }
-  }
-
-  // Read only
-  switch (fieldDefinition.type) {
-    case FieldType.toggle:
-      if (isReadOnly) {
-        return MyFormFieldForWidget(
-          title: fieldDefinition.label,
-          valueAsText: fieldDefinition.getValueForDisplay(objectInstance).toString(),
-          isReadOnly: true,
-          onChanged: (String _) {},
-        );
-      }
-      return InputDecorator(
-        decoration: InputDecoration(
-          labelText: fieldDefinition.label,
-          border: const OutlineInputBorder(),
-        ),
-        child: SwitchFormField(
-          title: fieldDefinition.label,
-          initialValue: fieldDefinition.getValueForDisplay(objectInstance) as bool,
-          isReadOnly: isReadOnly,
-          validator: (bool? _) {
-            /// Todo
-            return null;
-          },
-          onSaved: (bool? value) {
-            fieldDefinition.setValue(objectInstance, value);
-            onEdited(true);
-          },
-        ),
-      );
-
-    case FieldType.widget:
-      final String valueAsString = fieldDefinition.getValueForSerialization(objectInstance).toString();
-      return Opacity(
-        opacity: isReadOnly ? _readOnlyOpacity : _editableOpacity,
-        child: MyFormFieldForWidget(
-          title: fieldDefinition.label,
-          valueAsText: valueAsString,
-          isReadOnly: isReadOnly,
-          onChanged: (String value) {
-            fieldDefinition.setValue(objectInstance, value);
-            onEdited?.call(false);
-          },
-        ),
-      );
-
-    // all others will be a normal text input
-    case FieldType.text:
-    case FieldType.numeric:
-    case FieldType.numericShorthand:
-    case FieldType.quantity:
-    case FieldType.percentage:
-    case FieldType.amount:
-    case FieldType.amountShorthand:
-    case FieldType.date:
-    case FieldType.dateRange:
-      String value = fieldDefinition.getString(fieldValue);
-      if (value.isEmpty && isReadOnly) {
-        value = '';
-      }
-      return Row(
-        children: <Widget>[
-          Expanded(
-            child: Opacity(
-              opacity: isReadOnly ? _readOnlyOpacity : _editableOpacity,
-              child: TextFormField(
-                initialValue: value,
-                decoration: decoration,
-                // allow mutation of the value
-                readOnly: isReadOnly,
-
-                onFieldSubmitted: (String _) {
-                  onEdited?.call(false);
-                },
-                onEditingComplete: () {
-                  onEdited?.call(false);
-                },
-                onChanged: (String newValue) {
-                  fieldDefinition.setValue(objectInstance, newValue);
-                  onEdited?.call(false);
-                },
-              ),
-            ),
-          ),
-        ],
-      );
-  }
-}
-
-/// Builds a compact name/value row used by detail panels: the name in the secondary label color, the value at the
-/// end, as in a row of Apple's grouped list. Hosts such as `SectionCard` draw the hairlines between rows.
-Widget _buildNameValuePair(
-  DataObject objectInstance,
-  AnyField fieldDefinition,
-  dynamic fieldValue,
+/// Builds the editor of [field] on [instance], without a label of its own: the flow captions it. [builders] may supply
+/// an entity-specific one; [onEdited] hears each change.
+Widget _buildFieldEditor(
+  DataObject instance,
+  AnyField field,
   DataObjectWidgetBuilders builders,
+  void Function(bool /* wasModified */) onEdited,
 ) {
-  return Builder(
-    builder: (BuildContext context) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: SizeForPadding.medium),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(end: SizeForPadding.normal),
-              child: Text(
-                fieldDefinition.label,
-                style: TextStyle(color: getColorTheme(context).onSurfaceVariant),
-              ),
-            ),
-          ),
-          Expanded(
-            flex: _valueFlex,
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child:
-                  builders.buildFieldWidget(objectInstance, fieldDefinition) ??
-                  buildFieldValueWidgetForDetailView(fieldDefinition, fieldValue),
-            ),
-          ),
-        ],
-      ),
+  final Widget? custom = builders.buildEditWidget(instance, field, onEdited);
+  if (custom != null) {
+    return custom;
+  }
+  return switch (field.type) {
+    FieldType.toggle => SwitchFormField(
+      title: field.label,
+      initialValue: field.getValueForDisplay(instance) as bool,
+      isReadOnly: false,
+      validator: null,
+      onSaved: (bool? value) {
+        field.setValue(instance, value);
+        onEdited(true);
+      },
     ),
+    FieldType.widget => _buildTextEditor(
+      instance,
+      field,
+      field.getValueForSerialization(instance).toString(),
+      onEdited,
+    ),
+    _ => _buildTextEditor(instance, field, field.getString(field.getValueForDisplay(instance)), onEdited),
+  };
+}
+
+/// Builds a text field starting with [text] that sets [field] of [instance] as the user types; [onEdited] hears each
+/// change.
+Widget _buildTextEditor(DataObject instance, AnyField field, String text, void Function(bool) onEdited) {
+  return MyTextInput(
+    initialValue: text,
+    onChanged: (String value) {
+      field.setValue(instance, value);
+      onEdited(false);
+    },
+    onFieldSubmitted: (String _) => onEdited(false),
   );
 }

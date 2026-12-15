@@ -352,11 +352,13 @@ Future<void> inputTextToTextFieldWithThisLabel(
   await inputTextToElement(tester, textFieldFinder, textToInput);
 }
 
+/// Finds the text input of the field captioned [labelToFind] in an entity's fields, which name each value or editor
+/// for screen readers by its caption; read-only values, which are selectable text, are skipped.
 Finder findTextFieldByLabel(String labelToFind) {
-  final Finder textFieldFinder = find.byWidgetPredicate(
-    (Widget widget) => widget is TextField && widget.decoration?.labelText == labelToFind,
+  return find.descendant(
+    of: find.byWidgetPredicate((Widget widget) => widget is Semantics && widget.properties.label == labelToFind),
+    matching: find.byWidgetPredicate((Widget widget) => widget is EditableText && !widget.readOnly),
   );
-  return textFieldFinder;
 }
 
 /// Returns the bytes of a PDF with one page per entry of [pageLines], each page showing its line in Helvetica.

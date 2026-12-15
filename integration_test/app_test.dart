@@ -614,38 +614,17 @@ Future<void> testEvents(WidgetTester tester) async {
 
     // Edit the name
     {
-      // Find the TextFormField by its labelText in the InputDecoration.
-      final Finder textFieldFinder = find.widgetWithText(TextFormField, 'Name');
-
-      // Check if the TextFormField with the labelText was found.
-      expect(textFieldFinder, findsOneWidget);
-
-      // Enter text into the TextFormField
-      await tester.enterText(textFieldFinder, 'Wedding');
-
-      // Verify the entered text if needed
+      final Finder nameField = findTextFieldByLabel('Name');
+      expect(nameField, findsOneWidget);
+      await tester.enterText(nameField, 'Wedding');
       expect(find.text('Wedding'), findsOneWidget);
     }
 
     // Edit the date
     {
-      // Find the TextFormField (or TextField) by its labelText.
-      final Finder textFormFieldFinder = find.widgetWithText(
-        InputDecorator,
-        'Begins',
-      );
-
-      // Check if the TextFormField with the labelText was found.
-      expect(textFormFieldFinder, findsOneWidget);
-
-      // Find the EditableText widget within the TextFormField, which is the actual input box.
-      final Finder editableTextFinder = find.descendant(
-        of: textFormFieldFinder,
-        matching: find.byType(EditableText),
-      );
-
-      // Enter text into the TextFormField
-      await tester.enterText(editableTextFinder, '2025-01-01');
+      final Finder dateField = findTextFieldByLabel('Begins');
+      expect(dateField, findsOneWidget);
+      await tester.enterText(dateField, '2025-01-01');
     }
 
     // Edit the Category
