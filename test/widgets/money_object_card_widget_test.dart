@@ -25,6 +25,8 @@ void main() {
 
   testWidgets('the card actions are the shared keyed buttons, with tooltips', (WidgetTester tester) async {
     final Account account = createTestAccount();
+    // an id no other field shows, to tell that the card leaves it out
+    account.uniqueId = 4242;
     final List<String> calls = <String>[];
     final List<String> copied = recordClipboard(tester);
 
@@ -58,6 +60,9 @@ void main() {
     await tester.tap(copyButton);
     await tester.pump();
     expect(copied.single, account.getPersistableJSon().toString());
+    // the id is for finding the record in the data file: copied, never shown
+    expect(copied.single, contains('4242'));
+    expect(find.textContaining('4242'), findsNothing);
     await dismissSnackBars(tester);
   });
 

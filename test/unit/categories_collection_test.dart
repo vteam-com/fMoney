@@ -24,6 +24,7 @@ void main() {
     final Category food = Data().categories.addNewCategory(name: 'Food');
     expect(Data().categories.getByName('FOOD'), same(food));
     expect(Data().categories.getIdByName('food'), food.uniqueId);
+    expect(Data().categories.getIdByName('No such category'), isNull);
 
     final Payee amazon = Data().payees.getOrCreate('Amazon');
     expect(Data().payees.getOrCreate('AMAZON'), same(amazon));

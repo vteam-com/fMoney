@@ -436,7 +436,6 @@ abstract class AppTranslationKeys {
   static const String general = 'general';
   static const String getLatestPrice = 'getLatestPrice';
   static const String hideClosedAccounts = 'hideClosedAccounts';
-  static const String idLabel = 'idLabel';
   static const String importedTransactionsIntoAccount = 'importedTransactionsIntoAccount';
   static const String importFileHasMultipleAccounts = 'importFileHasMultipleAccounts';
   static const String importFileType = 'importFileType';

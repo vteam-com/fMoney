@@ -59,7 +59,6 @@ const double _gridLineOffsetY = 5.0;
 const double _gridLineHeight = 45.0;
 const double _labelOffsetX = 2.0;
 const double _labelOffsetY = 30.0;
-const double _labelStepX = 20.0;
 const int _boxAlpha = 100;
 const double _activityBoxHeight = 20.0;
 const double _activityLineOpacity = 0.8;
@@ -509,7 +508,12 @@ class _PaintSplits extends CustomPainter {
     // lines are drawn lef to right sorted by time
     // the label are drawn bottom to top sorted by ascending amount
     for (final StockSplit split in splits) {
-      double left = chartXPosition(split.fieldDate.value!.millisecondsSinceEpoch.toDouble(), minX, maxX, chartWidth);
+      final double left = chartXPosition(
+        split.fieldDate.value!.millisecondsSinceEpoch.toDouble(),
+        minX,
+        maxX,
+        chartWidth,
+      );
       _paintLine(canvas, theme.disabled, left, chartHeight - _gridLineOffsetY, _gridLineHeight);
       _paintLabel(
         canvas,
@@ -524,7 +528,6 @@ class _PaintSplits extends CustomPainter {
         left + _labelOffsetX,
         chartHeight + _labelOffsetY,
       );
-      left += _labelStepX;
     }
   }
 
@@ -649,7 +652,7 @@ class _PaintDividends extends CustomPainter {
     // lines are drawn lef to right sorted by time
     // the label are drawn at bottom
     for (final Dividend item in list) {
-      double left = chartXPosition(item.date.millisecondsSinceEpoch.toDouble(), minX, maxX, chartWidth);
+      final double left = chartXPosition(item.date.millisecondsSinceEpoch.toDouble(), minX, maxX, chartWidth);
       _paintLine(canvas, theme.disabled, left, chartHeight - _gridLineOffsetY, _gridLineHeight);
       _paintLabel(
         canvas,
@@ -658,7 +661,6 @@ class _PaintDividends extends CustomPainter {
         left + _labelOffsetX,
         chartHeight + _labelOffsetY,
       );
-      left += _labelStepX;
     }
   }
 

@@ -5,6 +5,7 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/main.dart';
 import 'package:money/views/imports/shared/transactions_import_panel.dart';
+import 'package:money/views/screens/welcome_screen.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -68,5 +69,23 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(ImportTransactionsPanel), findsOneWidget);
+  });
+
+  testWidgets('the new and open file shortcuts start File New and File Open', (WidgetTester tester) async {
+    await pumpApp(tester);
+    // the welcome page, once shown, replaces every route, the prompt included
+    await tester.pumpAndSettle();
+    expect(find.byType(WelcomePage), findsOneWidget);
+    for (final LogicalKeyboardKey key in <LogicalKeyboardKey>[LogicalKeyboardKey.keyN, LogicalKeyboardKey.keyO]) {
+      // a pending change, so either command first asks about it
+      createTestAccount();
+
+      await pressShortcut(tester, key);
+      await tester.pumpAndSettle();
+      expect(find.text(AppL10n.tr(AppTranslationKeys.unsavedChanges)), findsOneWidget);
+
+      await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.cancel)));
+      await tester.pumpAndSettle();
+    }
   });
 }

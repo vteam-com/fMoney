@@ -15,7 +15,7 @@ abstract class CategoryOperations<C extends DataObject> {
   /// Returns all categories as strings.
   List<String> getCategoriesAsStrings();
 
-  /// Returns a category ID from its name.
+  /// Returns a category ID from its name; null if no category has that name.
   int? getCategoryIdFromName(String name);
 
   /// Returns true if the category is an expense type.

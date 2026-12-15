@@ -24,6 +24,7 @@ import 'package:money/views/screens/policy_screen.dart';
 import 'package:money/views/screens/settings_screen.dart';
 import 'package:money/views/screens/splash_screen.dart';
 import 'package:money/views/screens/welcome_screen.dart';
+import 'package:money/views/shell/app_commands_helper.dart';
 import 'package:money/views/shell/app_menu_bar_widget.dart';
 import 'package:money/widgets/components/app_update_banner_widget.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
@@ -87,6 +88,18 @@ class MyApp extends StatelessWidget {
       },
     ),
 
+    FileNewIntent: CallbackAction<FileNewIntent>(
+      onInvoke: (FileNewIntent _) {
+        runAppCommand(Constants.commandFileNew);
+        return null;
+      },
+    ),
+    FileOpenIntent: CallbackAction<FileOpenIntent>(
+      onInvoke: (FileOpenIntent _) {
+        runAppCommand(Constants.commandFileOpen);
+        return null;
+      },
+    ),
     NewTransactionIntent: CallbackAction<NewTransactionIntent>(
       onInvoke: (NewTransactionIntent _) {
         showImportTransactionsFromTextInput(AppRouter.context!, Data());
@@ -101,6 +114,8 @@ class MyApp extends StatelessWidget {
     ...MyApp._dualShortcut(LogicalKeyboardKey.minus, const ZoomOutIntent()),
     ...MyApp._dualShortcut(LogicalKeyboardKey.digit0, const ZoomResetIntent()),
     ...MyApp._dualShortcut(LogicalKeyboardKey.keyT, const NewTransactionIntent()),
+    ...MyApp._dualShortcut(LogicalKeyboardKey.keyN, const FileNewIntent()),
+    ...MyApp._dualShortcut(LogicalKeyboardKey.keyO, const FileOpenIntent()),
   };
   @override
   Widget build(BuildContext context) {

@@ -19,7 +19,13 @@ import 'package:money/widgets/state/preferences_controller.dart';
 /// side panel header; the choice is remembered for every panel.
 class BreakdownChart extends StatelessWidget {
   /// Creates the chart of [list], with amounts in [currency]; [barChart], when given, replaces the bars of [list].
-  const BreakdownChart({super.key, required this.list, this.currency = Constants.defaultCurrency, this.barChart});
+  const BreakdownChart({
+    super.key,
+    required this.list,
+    this.currency = Constants.defaultCurrency,
+    this.barChart,
+    this.maxBars,
+  });
 
   /// Chart shown for the Bar view instead of bars of [list], for example the amounts of one item over time.
   final Widget? barChart;
@@ -30,6 +36,10 @@ class BreakdownChart extends StatelessWidget {
   /// One amount per name.
   final List<PairXYY> list;
 
+  /// When given, the Bar view shows only this many of the largest amounts, largest first; the donuts and the
+  /// Sankey still show every amount, folding the smallest into one "Other" entry.
+  final int? maxBars;
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -38,6 +48,15 @@ class BreakdownChart extends StatelessWidget {
         return _buildView(context, PreferenceController.to.chartViewAs);
       },
     );
+  }
+
+  /// Entries of the Bar view: all of [list], or its [maxBars] largest amounts, largest first.
+  List<PairXYY> _bars() {
+    final int? limit = maxBars;
+    if (limit == null) {
+      return list;
+    }
+    return (<PairXYY>[...list]..sort(breakdownByLargest)).take(limit).toList();
   }
 
   /// Builds one donut per sign, side by side; each is titled only when there are both.
@@ -93,7 +112,7 @@ class BreakdownChart extends StatelessWidget {
   /// Builds the chart drawn as [viewAs].
   Widget _buildView(BuildContext context, ChartViewAs viewAs) {
     if (viewAs == ChartViewAs.bar) {
-      return barChart ?? Chart(list: list, currency: currency);
+      return barChart ?? Chart(list: _bars(), currency: currency);
     }
     if (list.isEmpty) {
       return CenterMessage.noData();

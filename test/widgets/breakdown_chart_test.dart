@@ -5,7 +5,9 @@ import 'package:money/data/models/pair_xyz_model.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/panels/charts/breakdown_chart.dart';
+import 'package:money/views/panels/charts/breakdown_chart_helper.dart';
 import 'package:money/views/panels/charts/donut_chart.dart';
+import 'package:money/widgets/charts/chart_widget.dart';
 import 'package:money/widgets/sankey/sankey_painter_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
@@ -96,5 +98,18 @@ void main() {
     expect(find.text('Rent'), findsOneWidget);
     expect(find.textContaining('900'), findsNothing);
     expect(find.text('69%'), findsOneWidget);
+  });
+
+  testWidgets('maxBars keeps the largest bars, largest first, while the donut folds the rest into Other', (
+    WidgetTester tester,
+  ) async {
+    // amounts less than 1 apart, so the order cannot come from whole units
+    final List<PairXYY> payees = <PairXYY>[for (int i = 1; i <= 12; i++) PairXYY('P$i', -i / 10)];
+    await pumpTestApp(tester, services, BreakdownChart(list: payees, maxBars: 3));
+
+    expect(tester.widget<Chart>(find.byType(Chart)).list.map((PairXYY e) => e.xText), <String>['P12', 'P11', 'P10']);
+
+    await pick(tester, ChartViewAs.pie);
+    expect(find.text(breakdownOtherName(12 - breakdownMaxEntries + 1)), findsOneWidget);
   });
 }

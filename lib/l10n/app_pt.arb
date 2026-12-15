@@ -453,7 +453,6 @@
   "general": "Geral",
   "getLatestPrice": "Obter preço mais recente",
   "hideClosedAccounts": "Ocultar contas fechadas",
-  "idLabel": "ID: ",
   "importedTransactionsIntoAccount": "Importado - {count} transações para \"{account}",
   "importFileHasMultipleAccounts": "Este arquivo {fileType} contém transações para {count} contas. Exporte um arquivo por conta e importe cada um separadamente.",
   "importFileType": "Importar {fileType}",

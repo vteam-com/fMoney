@@ -1455,10 +1455,6 @@
   "general": "General",
   "getLatestPrice": "Get latest price",
   "hideClosedAccounts": "Hide closed accounts",
-  "idLabel": "ID: ",
-  "@idLabel": {
-    "description": "REVIEWED"
-  },
   "importedTransactionsIntoAccount": "Imported - {count} transactions into \"{account}\"",
   "@importedTransactionsIntoAccount": {
     "placeholders": {

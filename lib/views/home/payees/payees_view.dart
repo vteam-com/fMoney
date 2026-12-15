@@ -128,13 +128,10 @@ class _ViewPayeesState extends ViewForMoneyObjectsState<Payee> {
         }
       }
 
-      listChart.sort((PairXYY a, PairXYY b) {
-        return (b.yValue1.abs() - a.yValue1.abs()).toInt();
-      });
-
       return BreakdownChart(
         key: Key(selectedIds.toString()),
-        list: listChart.take(_chartMaxItems).toList(),
+        list: listChart,
+        maxBars: _chartMaxItems,
       );
     }
 

@@ -216,13 +216,10 @@ class _ViewCategoriesState extends ViewForMoneyObjectsState<Category> with AddNe
         listChart.add(PairXYY(key, value));
       });
 
-      listChart.sort((PairXYY a, PairXYY b) {
-        return (b.yValue1.abs() - a.yValue1.abs()).toInt();
-      });
-
       return BreakdownChart(
         key: Key(selectedIds.toString()),
-        list: listChart.take(_chartMaxItems).toList(),
+        list: listChart,
+        maxBars: _chartMaxItems,
       );
     } else {
       // A category with subcategories splits by subcategory, a leaf by payee

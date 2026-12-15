@@ -2666,12 +2666,6 @@ abstract class AppLocalizations {
   /// **'Hide closed accounts'**
   String get hideClosedAccounts;
 
-  /// REVIEWED
-  ///
-  /// In en, this message translates to:
-  /// **'ID: '**
-  String get idLabel;
-
   /// No description provided for @importedTransactionsIntoAccount.
   ///
   /// In en, this message translates to:

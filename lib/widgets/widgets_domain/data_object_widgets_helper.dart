@@ -4,7 +4,6 @@ import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
-import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/form_field_switch_widget.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
@@ -12,8 +11,8 @@ import 'package:money/widgets/pure/name_value_flow_widget.dart';
 import 'package:money/widgets/widgets_domain/data_object_widget_builders_model.dart';
 import 'package:money/widgets/widgets_domain/field_widgets_helper.dart';
 
-/// Builds the name/value pairs of [instance]'s detail-panel fields as a [NameValueFlow] that fills the width it gets,
-/// followed by the object's ID; [builders] supply the entity-specific value widgets and editors.
+/// Builds the name/value pairs of [instance]'s detail-panel fields as a [NameValueFlow] that fills the width it gets;
+/// [builders] supply the entity-specific value widgets and editors.
 ///
 /// With [onEdit], each field that can be set shows its editor in place of its value, captioned like the value it
 /// replaces, and [onEdit] hears each change; the others still show their value. [visibleHeight] is the height the
@@ -27,23 +26,17 @@ Widget buildNamesValuesFlow(
   if (instance.fieldDefinitions.isEmpty) {
     return _buildNoFieldsMessage(instance);
   }
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: <Widget>[
-      NameValueFlow(
-        visibleHeight: visibleHeight,
-        entries: <NameValueEntry>[
-          for (final AnyField field in instance.getFieldDefinitionsForPanel())
-            (
-              label: field.label,
-              value: onEdit != null && field.canSetValue
-                  ? _buildFieldEditor(instance, field, builders, onEdit)
-                  : builders.buildFieldWidget(instance, field) ??
-                        buildFieldValueWidgetForDetailView(field, field.getValueForDisplay(instance)),
-            ),
-        ],
-      ),
-      _buildIdFooter(instance),
+  return NameValueFlow(
+    visibleHeight: visibleHeight,
+    entries: <NameValueEntry>[
+      for (final AnyField field in instance.getFieldDefinitionsForPanel())
+        (
+          label: field.label,
+          value: onEdit != null && field.canSetValue
+              ? _buildFieldEditor(instance, field, builders, onEdit)
+              : builders.buildFieldWidget(instance, field) ??
+                    buildFieldValueWidgetForDetailView(field, field.getValueForDisplay(instance)),
+        ),
     ],
   );
 }
@@ -54,26 +47,6 @@ Widget _buildNoFieldsMessage(DataObject instance) {
     message: AppL10n.tr(
       AppTranslationKeys.noFieldsFoundForItem,
       params: <String, String>{'item': instance.toString()},
-    ),
-  );
-}
-
-/// Builds the centered "ID: n" line that ends the fields of [instance], in the secondary label style: muted, yet it
-/// keeps its contrast on any surface, where fading it with opacity would not.
-Widget _buildIdFooter(DataObject instance) {
-  return Builder(
-    builder: (BuildContext context) => Padding(
-      padding: const EdgeInsets.all(SizeForPadding.medium),
-      child: DefaultTextStyle.merge(
-        style: getSecondaryTextStyle(context),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Text(AppL10n.tr(AppTranslationKeys.idLabel)),
-            SelectableText(instance.uniqueId.toString()),
-          ],
-        ),
-      ),
     ),
   );
 }

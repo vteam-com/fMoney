@@ -265,8 +265,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.getLatestPrice;
     case AppTranslationKeys.hideClosedAccounts:
       return l10n.hideClosedAccounts;
-    case AppTranslationKeys.idLabel:
-      return l10n.idLabel;
     case AppTranslationKeys.importedTransactionsIntoAccount:
       return l10n.importedTransactionsIntoAccount(p['count'] ?? '', p['account'] ?? '');
     case AppTranslationKeys.importFileHasMultipleAccounts:
@@ -607,6 +605,8 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.questionsQuestioncountTokensTokencount(p['questionCount'] ?? '', p['tokenCount'] ?? '');
     case AppTranslationKeys.range:
       return l10n.range;
+    case AppTranslationKeys.readLess:
+      return l10n.readLess;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }

@@ -189,6 +189,19 @@ void main() {
     expect(t.fieldCategoryId.value, rent.uniqueId);
   });
 
+  testWidgets('change category without a category picked changes nothing', (WidgetTester tester) async {
+    final Category food = Data().categories.addNewCategory(name: 'Food');
+    final Transaction t = createTestTransaction(checking, 'Grocer', category: food);
+    await pumpTransactions(tester);
+
+    await runFromMenu(tester, 'Grocer', AppTranslationKeys.changeCategory);
+    await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.apply)));
+    await tester.pumpAndSettle();
+
+    expect(t.fieldCategoryId.value, food.uniqueId);
+    expect(find.byKey(const Key('key_pick_category')), findsNothing);
+  });
+
   testWidgets('change payee gives the picked payee to the selection, leaving transfers alone', (
     WidgetTester tester,
   ) async {

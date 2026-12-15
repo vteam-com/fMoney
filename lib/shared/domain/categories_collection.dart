@@ -173,9 +173,9 @@ class Categories extends MoneyObjects<Category> with NamedMoneyObjects<Category>
     return iterableList().where((Category category) => category.isIncome).toList();
   }
 
-  /// Returns the ID for a category by name; -1 if not found.
+  /// Returns the ID for a category by name; null if not found.
   int? getIdByName(String name) {
-    return getByName(name)?.uniqueId ?? -1;
+    return getByName(name)?.uniqueId;
   }
 
   /// Returns all category names as strings.

@@ -505,13 +505,10 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
         }
       }
 
-      listOfPairXY.sort(
-        (PairXYY a, PairXYY b) => (b.yValue1.abs() - a.yValue1.abs()).toInt(),
-      );
-
       return BreakdownChart(
         key: Key(selectedIds.toString()),
-        list: listOfPairXY.take(_chartMaxPointsSmall).toList(),
+        list: listOfPairXY,
+        maxBars: _chartMaxPointsSmall,
       );
     }
   }

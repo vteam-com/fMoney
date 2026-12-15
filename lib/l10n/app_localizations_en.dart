@@ -1439,9 +1439,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hideClosedAccounts => 'Hide closed accounts';
 
   @override
-  String get idLabel => 'ID: ';
-
-  @override
   String importedTransactionsIntoAccount(String count, String account) {
     return 'Imported - $count transactions into \"$account\"';
   }

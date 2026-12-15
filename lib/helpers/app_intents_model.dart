@@ -26,3 +26,13 @@ class ZoomResetIntent extends Intent {
 class NewTransactionIntent extends Intent {
   const NewTransactionIntent();
 }
+
+/// Intent for starting a new data file, as File > New does
+class FileNewIntent extends Intent {
+  const FileNewIntent();
+}
+
+/// Intent for opening a data file, as File > Open does
+class FileOpenIntent extends Intent {
+  const FileOpenIntent();
+}

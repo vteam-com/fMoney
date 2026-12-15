@@ -773,10 +773,6 @@
   "general": "Général",
   "getLatestPrice": "Obtenir le dernier prix",
   "hideClosedAccounts": "Masquer les comptes fermés",
-  "idLabel": "ID : ",
-  "@idLabel": {
-    "description": "REVIEWED"
-  },
   "importedTransactionsIntoAccount": "Importé - {count} transactions dans \"{account}\"",
   "@importedTransactionsIntoAccount": {
     "placeholders": {

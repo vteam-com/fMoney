@@ -749,10 +749,6 @@
   "general": "Ajustes generales",
   "getLatestPrice": "Obtener último precio",
   "hideClosedAccounts": "Ocultar cuentas cerradas",
-  "idLabel": "ID: ",
-  "@idLabel": {
-    "description": "REVIEWED"
-  },
   "importedTransactionsIntoAccount": "Importado - {count} transacciones en \"{account}\"",
   "@importedTransactionsIntoAccount": {
     "placeholders": {
