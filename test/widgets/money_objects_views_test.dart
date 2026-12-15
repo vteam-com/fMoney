@@ -26,7 +26,9 @@ import 'package:money/views/home/rentals/rentals_view.dart';
 import 'package:money/views/home/stocks/stocks_view.dart';
 import 'package:money/views/panels/layout/side_panel_header_widget.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
+import 'package:money/views/panels/layout/side_panel_widget.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
+import 'package:money/widgets/list/list_item.dart';
 import 'package:money/widgets/list/view_header_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -225,6 +227,63 @@ void main() {
     await tester.pump();
     expect(copied.single, '\uFEFF');
     await dismissSnackBars(tester);
+  });
+
+  testWidgets('selecting an investment in the stocks side panel offers to jump to its account or transaction', (
+    WidgetTester tester,
+  ) async {
+    final Security acme = createTestSecurity('ACME');
+    final Account brokerage = createTestAccount('Brokerage')
+      ..fieldType.value = AccountType.investment
+      ..isOpen = true;
+    final Transaction purchase = createTestTransaction(brokerage, 'Broker', amount: -100);
+    Data().investments.appendMoneyObject(
+      Investment(
+        id: purchase.uniqueId,
+        security: acme.uniqueId,
+        unitPrice: 10,
+        units: 10,
+        investmentType: InvestmentType.buy.index,
+        tradeType: InvestmentTradeType.buy.index,
+        data: Data(),
+      ),
+    );
+    services.preferenceController.selectedSidePanelTabId = SidePanelSubViewEnum.transactions;
+    await services.preferenceController.setInt(
+      ViewId.viewStocks.getViewPreferenceId(settingKeySelectedListItemId),
+      acme.uniqueId,
+    );
+    services.preferenceController.sidePanelHeight = Constants.sidePanelHeightExpandedDefault;
+    services.preferenceController.isSidePanelExpanded = true;
+    await pumpTestApp(
+      tester,
+      services,
+      const ViewStocks(),
+      size: Size(testWindowSize.width, testWindowSize.height * 2),
+    );
+
+    final Finder jumpTo = find.descendant(
+      of: find.byType(SidePanel),
+      matching: find.byTooltip(AppL10n.tr(AppTranslationKeys.switchView)),
+    );
+    expect(jumpTo, findsNothing, reason: 'no investment is selected in the side panel yet');
+
+    final Finder investmentRow = find.descendant(of: find.byType(SidePanel), matching: find.byType(MyListItem));
+    await tester.tap(find.descendant(of: investmentRow, matching: find.text('BUY')).first);
+    await tester.pumpAndSettle();
+    await tester.tap(jumpTo);
+    await tester.pumpAndSettle();
+
+    final Finder menu = find.byType(PopupMenuItem<int>);
+    expect(find.descendant(of: menu, matching: find.text(AppL10n.tr(AppTranslationKeys.navAccounts))), findsOneWidget);
+    await tester.tap(find.descendant(of: menu, matching: find.text(AppL10n.tr(AppTranslationKeys.navTransactions))));
+    await tester.pumpAndSettle();
+
+    expect(services.navigationController.currentView, ViewId.viewTransactions);
+    expect(
+      services.preferenceController.getInt(ViewId.viewTransactions.getViewPreferenceId(settingKeySelectedListItemId)),
+      purchase.uniqueId,
+    );
   });
 
   testWidgets('the details tab puts the selected item actions in the side panel header', (WidgetTester tester) async {
