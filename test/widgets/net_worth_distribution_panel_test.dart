@@ -116,7 +116,7 @@ void main() {
   ) async {
     seedHousehold();
 
-    for (final double width in <double>[1000, 360]) {
+    for (final double width in <double>[1400, 360]) {
       await pumpTestApp(
         tester,
         services,
@@ -154,7 +154,15 @@ void main() {
           true,
         ],
       );
-      if (width == 1000) {
+      if (width == 1400) {
+        // The donut and its legend are centered together, as much room left of the ring as right of the legend
+        final Rect panel = tester.getRect(find.byType(DonutChart));
+        final Rect ring = tester.getRect(find.byType(PieChart));
+        final Rect legend = tester.getRect(
+          find.byWidgetPredicate((Widget w) => w is ConstrainedBox && w.constraints.maxWidth == 320),
+        );
+        expect(ring.left - panel.left, greaterThan(0));
+        expect(ring.left - panel.left, moreOrLessEquals(panel.right - legend.right, epsilon: 1));
         // The legend starts closed, so only the kinds show, none striped since they are not on the ring
         expect(find.text('USD'), findsNothing);
         expect(stripedSwatches(), 0);

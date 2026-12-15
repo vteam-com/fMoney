@@ -142,17 +142,37 @@ class _DonutChartState extends State<DonutChart> {
         Expanded(
           child: LayoutBuilder(
             builder: (BuildContext _, BoxConstraints constraints) {
-              final Widget donut = Expanded(child: _buildDonut(entries, parts, onRing, ringColors));
+              final Widget donut = _buildDonut(entries, parts, onRing, ringColors);
               final Widget legend = Flexible(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: _legendMaxWidth),
                   child: _buildLegend(entries, colors, parts, partColors, onRing),
                 ),
               );
-              // The legend goes beside the donut when both fit, else under it
-              return constraints.maxWidth >= _sideBySideMinWidth
-                  ? Row(children: <Widget>[donut, gapHuge(), legend])
-                  : Column(children: <Widget>[donut, gapNormal(), legend]);
+              if (constraints.maxWidth < _sideBySideMinWidth) {
+                // Too narrow for both side by side: the legend goes under the donut
+                return Column(
+                  children: <Widget>[
+                    Expanded(child: donut),
+                    gapNormal(),
+                    legend,
+                  ],
+                );
+              }
+              // Beside its legend, the donut is as tall as the room, leaving the legend its widest; the pair is
+              // centered so the room left over splits evenly on both sides
+              final double side = min(
+                constraints.maxHeight,
+                constraints.maxWidth - _legendMaxWidth - SizeForPadding.huge,
+              );
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  SizedBox(width: side, child: donut),
+                  gapHuge(),
+                  legend,
+                ],
+              );
             },
           ),
         ),
