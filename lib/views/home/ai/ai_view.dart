@@ -21,6 +21,7 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/suggestion_group_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/views/home/ai/ai_change_confirm_dialog.dart';
+import 'package:money/views/home/ai/ai_chat_desktop_only_widget.dart';
 import 'package:money/views/home/ai/ai_chat_message_widget.dart';
 import 'package:money/views/home/ai/ai_header_widget.dart';
 import 'package:money/views/home/ai/ai_instructions_widget.dart';
@@ -115,16 +116,17 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
   late SuggestionGroup? _group = _restoreGroup();
 
   /// Returns the group of the segment last shown (null for the chat); when none was saved,
-  /// the group of the most important suggestion waiting. Where the chat cannot run, never null.
+  /// the group of the most important suggestion waiting, else the chat where it can run, else the first group.
   SuggestionGroup? _restoreGroup() {
     final int mode = PreferenceController.to.getInt(_aiSelectedModePreferenceKey, -1);
+    if (mode == _chatMode) {
+      return null;
+    }
     if (mode >= 0 && mode < SuggestionGroup.values.length) {
       return SuggestionGroup.values[mode];
     }
-    final SuggestionGroup? group = mode == _chatMode
-        ? null
-        : BookkeepingAdvisor.instance.suggestions.firstOrNull?.kind.group;
-    return group ?? (OllamaService.isAvailableOnThisPlatform ? null : SuggestionGroup.values.first);
+    return BookkeepingAdvisor.instance.suggestions.firstOrNull?.kind.group ??
+        (OllamaService.isAvailableOnThisPlatform ? null : SuggestionGroup.values.first);
   }
 
   /// Shows the segment [mode] of the mode selector and remembers it for the next visit.
@@ -309,7 +311,7 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
     final int questionCount = _chatHistory.where((ChatMessage message) => message.type == ChatFrom.user).length;
 
     return ViewAiHeader(
-      showChatControls: _group == null,
+      showChatControls: _group == null && OllamaService.isAvailableOnThisPlatform,
       availableModels: OllamaService.availableModels,
       selectedModel: OllamaService.selectedModel,
       onModelSelected: (String selectedModel) async {
@@ -358,7 +360,7 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
     );
   }
 
-  /// Builds the selector of the suggestion groups and, where it can run, the chat; each group caption counts its suggestions waiting.
+  /// Builds the selector of the suggestion groups and the chat; each group caption counts its suggestions waiting.
   Widget _buildModeSelector() {
     return ListenableBuilder(
       listenable: Listenable.merge(<Listenable>[DataAccess.trackMutations, BookkeepingAdvisor.instance]),
@@ -379,8 +381,7 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
                   ),
                 ),
               ),
-            if (OllamaService.isAvailableOnThisPlatform)
-              ButtonSegment<int>(value: _chatMode, label: Text(AppL10n.tr(AppTranslationKeys.assistantChatTab))),
+            ButtonSegment<int>(value: _chatMode, label: Text(AppL10n.tr(AppTranslationKeys.assistantChatTab))),
           ],
           selectedId: _group?.index ?? _chatMode,
           onSelectionChanged: _selectMode,
@@ -389,8 +390,12 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
     );
   }
 
-  /// Builds the chat with the AI model, or the steps to install and start Ollama.
+  /// Builds the chat with the AI model, the steps to install and start Ollama, or, where the chat cannot run,
+  /// where to get the desktop app that runs it.
   Widget _buildChatContent() {
+    if (!OllamaService.isAvailableOnThisPlatform) {
+      return const AiChatDesktopOnly();
+    }
     if (_isChecking) {
       return Center(
         child: Column(

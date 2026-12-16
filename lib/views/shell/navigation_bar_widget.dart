@@ -115,7 +115,7 @@ class MyNavigationBar extends StatelessWidget {
           icon: ViewId.viewRentals.getIcon(),
         ),
 
-      // On every platform: only its Chat segment needs the local AI, see OllamaService.isAvailableOnThisPlatform.
+      // On every platform: only its chat needs the local AI, see OllamaService.isAvailableOnThisPlatform.
       MyNavigationItem(
         viewId: ViewId.viewAI,
         label: AppL10n.tr(AppTranslationKeys.navAssistant),

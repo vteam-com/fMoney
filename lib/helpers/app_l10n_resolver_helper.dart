@@ -217,12 +217,18 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.assistantCategoryTransactionCount(p['count'] ?? '');
     case AppTranslationKeys.assistantChatTab:
       return l10n.assistantChatTab;
+    case AppTranslationKeys.assistantChatDesktopOnlyMessage:
+      return l10n.assistantChatDesktopOnlyMessage;
+    case AppTranslationKeys.assistantChatDesktopOnlyTitle:
+      return l10n.assistantChatDesktopOnlyTitle;
     case AppTranslationKeys.assistantDanglingTransferExplanation:
       return l10n.assistantDanglingTransferExplanation;
     case AppTranslationKeys.assistantDanglingTransferSummary:
       return l10n.assistantDanglingTransferSummary;
     case AppTranslationKeys.assistantDismiss:
       return l10n.assistantDismiss;
+    case AppTranslationKeys.assistantInstallOnPlatform:
+      return l10n.assistantInstallOnPlatform(p['platform'] ?? '');
     case AppTranslationKeys.assistantLinkAsTransfers:
       return l10n.assistantLinkAsTransfers;
     case AppTranslationKeys.assistantLinkAsTransfersQuestion:
@@ -601,12 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.fieldDate;
     case AppTranslationKeys.fieldDateReceived:
       return l10n.fieldDateReceived;
-    case AppTranslationKeys.fieldDates:
-      return l10n.fieldDates;
-    case AppTranslationKeys.fieldDenominator:
-      return l10n.fieldDenominator;
-    case AppTranslationKeys.fieldDescription:
-      return l10n.fieldDescription;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

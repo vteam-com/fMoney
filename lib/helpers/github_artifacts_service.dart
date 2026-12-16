@@ -24,6 +24,10 @@ class GitHubArtifactsService {
   /// Web page of this repository's source code on github.com.
   static const String repoUrl = 'https://github.com/$_repoOwner/$_repoName';
 
+  /// Returns the download URL of the asset named [assetName] in the latest release; GitHub redirects
+  /// it to that release's file, so it needs no API call and always gets the newest one.
+  static String latestReleaseAssetUrl(String assetName) => '$repoUrl/releases/latest/download/$assetName';
+
   /// API path listing the latest successful build of the main branch.
   static const String _latestBuildRunsPath = 'actions/workflows/builds.yml/runs?branch=main&status=success&per_page=1';
 

@@ -104,6 +104,8 @@
   "assistantAttachToParent": "Anexar ao pai",
   "assistantCategoriesTab": "Categorias ({count})",
   "assistantCategoryTransactionCount": "{count} transações",
+  "assistantChatDesktopOnlyMessage": "Faça perguntas sobre suas finanças a uma IA que roda no seu próprio computador, assim seus dados nunca saem dele. O chat está disponível no aplicativo fMoney para desktop no macOS e Windows.",
+  "assistantChatDesktopOnlyTitle": "Converse com uma IA no seu computador",
   "assistantChatTab": "Chat",
   "@assistantChatTab": {
     "description": "reviewed"
@@ -114,6 +116,7 @@
   "@assistantDismiss": {
     "description": "reviewed"
   },
+  "assistantInstallOnPlatform": "Instalar no {platform}",
   "assistantLinkAsTransfers": "Linkar tudo como transferências",
   "assistantLinkAsTransfersQuestion": "Linkar estes {count} pares como transferências? As alterações ficam pendentes até você salvar.",
   "assistantLinkPair": "Linkar",

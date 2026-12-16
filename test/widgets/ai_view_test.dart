@@ -3,8 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/ai_chat_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/data/services/ollama_service.dart';
@@ -19,6 +20,7 @@ import 'package:money/shared/domain/suggestion_group_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/ai/ai_view.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,6 +28,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../helpers/ai_tools_fixture_helper.dart';
 import '../helpers/fake_ollama_server_helper.dart';
 import '../helpers/test_fixtures_helper.dart';
+
+/// The method channel url_launcher falls back to in tests.
+const MethodChannel _urlLauncherChannel = MethodChannel('plugins.flutter.io/url_launcher');
 
 /// Model that Ollama says cannot call tools, so the view sends one prompt with the accounts' data.
 const String _plainModel = 'plain-model';
@@ -663,26 +668,90 @@ void main() {
       AppL10n.tr(AppTranslationKeys.assistantTransfersTab, params: <String, String>{'count': '0'}),
     );
 
-    tearDown(() => OllamaService.isAvailableOnThisPlatform = true);
+    final List<String> launchedUrls = <String>[];
+
+    setUp(() {
+      launchedUrls.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+        _urlLauncherChannel,
+        (MethodCall call) async {
+          launchedUrls.add((call.arguments as Map<Object?, Object?>)['url']! as String);
+          return true;
+        },
+      );
+    });
+
+    tearDown(() {
+      OllamaService.isAvailableOnThisPlatform = true;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+        _urlLauncherChannel,
+        null,
+      );
+    });
+
+    /// Pumps the Assistant where the chat cannot run, at [size], on a device of [platform], opening on the Chat.
+    Future<void> pumpWithoutChat(WidgetTester tester, Size size, TargetPlatform platform) async {
+      OllamaService.isAvailableOnThisPlatform = false;
+      debugDefaultTargetPlatformOverride = platform;
+      await startOn(_plainModel, <String, Object>{modeKey: SuggestionGroup.values.length});
+      await pumpTestApp(tester, services, ViewAI(data: Data()), size: size);
+      await _settle(tester);
+    }
 
     for (final Size size in <Size>[testWindowSize, const Size(360, 700)]) {
-      testWidgets('where the chat cannot run, the Assistant shows only its suggestions at ${size.width}', (
-        WidgetTester tester,
-      ) async {
-        OllamaService.isAvailableOnThisPlatform = false;
-        // The chat was the segment last shown, for example on a desktop sharing these settings.
-        await startOn(_plainModel, <String, Object>{modeKey: SuggestionGroup.values.length});
-        await pumpTestApp(tester, services, ViewAI(data: Data()), size: size);
-        await _settle(tester);
+      for (final (TargetPlatform, String, String) device in <(TargetPlatform, String, String)>[
+        (TargetPlatform.macOS, AppTranslationKeys.platformMacos, 'mymoney-app-macos.zip'),
+        (TargetPlatform.windows, AppTranslationKeys.platformWindows, 'mymoney-app-windows.zip'),
+      ]) {
+        testWidgets('in a browser on ${device.$1}, Chat offers that desktop app at ${size.width}', (
+          WidgetTester tester,
+        ) async {
+          await pumpWithoutChat(tester, size, device.$1);
+
+          expect(tester.takeException(), isNull);
+          expect(find.text(AppL10n.tr(AppTranslationKeys.navAssistant)), findsOneWidget);
+          expect(find.text(AppL10n.tr(AppTranslationKeys.assistantChatDesktopOnlyTitle)), findsOneWidget);
+          expect(clearChatButton, findsNothing);
+          expect(statusChecks, 0);
+
+          await tester.tap(
+            find.text(
+              AppL10n.tr(
+                AppTranslationKeys.assistantInstallOnPlatform,
+                params: <String, String>{'platform': AppL10n.tr(device.$2)},
+              ),
+            ),
+          );
+          await tester.pump();
+          expect(launchedUrls, <String>['https://github.com/vteam-com/fMoney/releases/latest/download/${device.$3}']);
+          debugDefaultTargetPlatformOverride = null;
+        });
+      }
+    }
+
+    for (final TargetPlatform platform in <TargetPlatform>[TargetPlatform.linux, TargetPlatform.iOS]) {
+      testWidgets('on $platform, Chat says it is in the desktop app without offering one', (WidgetTester tester) async {
+        await pumpWithoutChat(tester, const Size(360, 700), platform);
 
         expect(tester.takeException(), isNull);
-        expect(find.text(AppL10n.tr(AppTranslationKeys.navAssistant)), findsOneWidget);
-        expect(chatSegment, findsNothing);
-        expect(clearChatButton, findsNothing);
-        expect(find.text(AppL10n.tr(AppTranslationKeys.assistantNoSuggestions)), findsOneWidget);
-        expect(statusChecks, 0);
+        expect(find.text(AppL10n.tr(AppTranslationKeys.assistantChatDesktopOnlyMessage)), findsOneWidget);
+        expect(find.byType(MyButton), findsNothing);
+        debugDefaultTargetPlatformOverride = null;
       });
     }
+
+    testWidgets('where the chat cannot run, the Assistant first opens on its suggestions', (
+      WidgetTester tester,
+    ) async {
+      OllamaService.isAvailableOnThisPlatform = false;
+      await startOn(_plainModel);
+      await pumpView(tester);
+
+      expect(find.text(AppL10n.tr(AppTranslationKeys.assistantNoSuggestions)), findsOneWidget);
+      await tester.tap(chatSegment);
+      await _settle(tester);
+      expect(find.text(AppL10n.tr(AppTranslationKeys.assistantChatDesktopOnlyTitle)), findsOneWidget);
+    });
 
     testWidgets('the chat controls show only on Chat, and the segment picked is remembered', (
       WidgetTester tester,

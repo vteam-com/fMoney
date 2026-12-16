@@ -392,6 +392,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get assistantChatDesktopOnlyMessage =>
+      'Haz preguntas sobre tus finanzas a una IA que funciona en tu propia computadora, así tus datos nunca salen de ella. El chat está disponible en la aplicación de escritorio fMoney para macOS y Windows.';
+
+  @override
+  String get assistantChatDesktopOnlyTitle => 'Chatea con una IA en tu computadora';
+
+  @override
   String get assistantChatTab => 'Conversación';
 
   @override
@@ -403,6 +410,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get assistantDismiss => 'Descartar';
+
+  @override
+  String assistantInstallOnPlatform(String platform) {
+    return 'Instalar en $platform';
+  }
 
   @override
   String get assistantLinkAsTransfers => 'Vincular todo como transferencias';

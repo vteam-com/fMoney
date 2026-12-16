@@ -380,6 +380,14 @@
       }
     }
   },
+  "assistantChatDesktopOnlyMessage": "Ask questions about your finances to an AI that runs on your own computer, so your data never leaves it. The chat is available in the fMoney desktop app for macOS and Windows.",
+  "@assistantChatDesktopOnlyMessage": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantChatDesktopOnlyTitle": "Chat with an AI on your computer",
+  "@assistantChatDesktopOnlyTitle": {
+    "description": "Bookkeeping suggestions"
+  },
   "assistantChatTab": "Chat",
   "@assistantChatTab": {
     "description": "Bookkeeping suggestions"
@@ -395,6 +403,15 @@
   "assistantDismiss": "Dismiss",
   "@assistantDismiss": {
     "description": "Bookkeeping suggestions"
+  },
+  "assistantInstallOnPlatform": "Install on {platform}",
+  "@assistantInstallOnPlatform": {
+    "description": "Bookkeeping suggestions",
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
   },
   "assistantLinkAsTransfers": "Link all as transfers",
   "@assistantLinkAsTransfers": {

@@ -719,6 +719,18 @@ abstract class AppLocalizations {
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
+  /// **'Ask questions about your finances to an AI that runs on your own computer, so your data never leaves it. The chat is available in the fMoney desktop app for macOS and Windows.'**
+  String get assistantChatDesktopOnlyMessage;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with an AI on your computer'**
+  String get assistantChatDesktopOnlyTitle;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
   /// **'Chat'**
   String get assistantChatTab;
 
@@ -739,6 +751,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dismiss'**
   String get assistantDismiss;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Install on {platform}'**
+  String assistantInstallOnPlatform(String platform);
 
   /// Bookkeeping suggestions
   ///
