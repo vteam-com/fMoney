@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -48,15 +47,13 @@ class PendingChangesDialog extends StatefulWidget {
         child: PendingChangesDialog(),
       ),
       actionButtons: <Widget>[
-        // Saving writes local files, which the web build cannot do (same rule as the app bar File menu)
-        if (!kIsWeb)
-          MyButton(
-            text: AppL10n.tr(AppTranslationKeys.save),
-            onPressed: () {
-              DataFileController.to.onSave();
-              Navigator.of(context).pop(true);
-            },
-          ),
+        MyButton(
+          text: AppL10n.tr(AppTranslationKeys.save),
+          onPressed: () {
+            DataFileController.to.onSave();
+            Navigator.of(context).pop(true);
+          },
+        ),
       ],
     );
   }

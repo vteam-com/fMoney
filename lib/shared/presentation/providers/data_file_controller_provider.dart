@@ -358,7 +358,7 @@ class DataFileController extends ChangeNotifier {
   /// Saves the pending changes into the open file, in that file's own format (.mmdb or .mmcsv).
   ///
   /// New files and copies that cannot be written back (mobile, web) go through [onSaveAs], in the open
-  /// file's format (SQLite for a new file).
+  /// file's format (SQLite for a new file); on the web that downloads the file.
   /// Refuses (and suggests Save As) when the file vanished or another app changed it since it was opened.
   Future<bool> onSave() async {
     final String fileNameAndPath = currentLoadedFileName.value;
@@ -430,13 +430,14 @@ class DataFileController extends ChangeNotifier {
 
   /// True when [filePath] is a money file (see [moneyFileFormats]) on this computer that can be updated in place.
   ///
-  /// On mobile the opened file is a cache copy the OS may purge, so it is never updated in place.
+  /// On mobile the opened file is a cache copy the OS may purge, and the web only has the bytes of the opened file,
+  /// so neither is ever updated in place.
   bool _canSaveInPlace(String filePath) {
-    return hasRealFilePath && !isPlatformMobile() && moneyFileFormatOf(filePath) != null;
+    return !kIsWeb && hasRealFilePath && !isPlatformMobile() && moneyFileFormatOf(filePath) != null;
   }
 
   /// Lets the user pick where to save [bytes]; returns the saved file path, '' when the platform
-  /// saved it somewhere without a file path (e.g. a mobile document provider), or null if cancelled.
+  /// saved it somewhere without a file path (e.g. a mobile document provider, a web download), or null if cancelled.
   /// [extension] includes the leading dot.
   Future<String?> _saveBytesWithDialog({required Uint8List bytes, required String extension}) async {
     final String suggestedName = hasRealFilePath
@@ -450,7 +451,8 @@ class DataFileController extends ChangeNotifier {
         initialDirectory: hasRealFilePath ? p.dirname(currentLoadedFileName.value) : null,
       );
       if (savedUri == null) {
-        return null;
+        // the web downloads the file, which cannot be cancelled, and reports no location
+        return kIsWeb ? '' : null;
       }
       return savedUri.isScheme(SharedStrings.uriSchemeFile) ? savedUri.toFilePath() : '';
     } catch (e) {

@@ -34,41 +34,38 @@
     <script>
         var db;
 
-        // Function to load database from Uint8Array
+        // Loads the database from a Uint8Array, or makes a new empty one from null (Save As builds one)
         function loadDatabaseFromBinary(binaryData) {
             try {
                 db = new SQL.Database(binaryData);
-                // console.log("Database loaded from Uint8Array.", db);
             } catch (e) {
                 console.error("Error initializing database:", e);
                 throw e; // let the app report it instead of opening an empty file
             }
         }
 
-        // all Dart SQL interactions are done here
+        // all Dart SQL interactions are done here: returns one result set per statement that returns rows,
+        // or an "Error: ..." string
         function executeSql(query) {
-            // console.info('executing "' + query + '"');
             if (!db) {
                 return "Error: Database not initialized.";
             }
             try {
-                // console.info('Executing db.exec(query)');
-                const result = db.exec(query);
-                if (!result) {
-                    return [];
-                }
-
-                if (query.trim().toLowerCase().startsWith('select')) {
-                    // For SELECT queries, return the values
-                    return result;
-                } else {
-                    // For other queries, return affected row count
-                    return { rowsAffected: this.db.getRowsModified() };
-                }
+                return db.exec(query);
             } catch (e) {
                 console.error("SQL Error:", e);
                 return `Error: ${e.message}`;
             }
+        }
+
+        // how many rows the last statement inserted, updated or deleted
+        function changedRowCount() {
+            return db.getRowsModified();
+        }
+
+        // the whole database as the bytes of a SQLite file
+        function exportDatabase() {
+            return db.export();
         }
     </script>
 </head>

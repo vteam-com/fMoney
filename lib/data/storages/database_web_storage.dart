@@ -1,53 +1,41 @@
 // ignore_for_file: avoid_web_libraries_in_flutter
-import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 import 'dart:typed_data';
 
 import 'package:money/data/models/database_interface.dart';
+import 'package:money/data/storages/sql_row_writer_helper.dart';
 import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 
-/// implement the Sqlite3 WASM Web Support see https://pub.dev/packages/sqlite3#wasm-web-support
-/// Web database implementation: read-only, the web version never saves, so the operations that write throw.
-class MyDatabaseImplementation implements DatabaseInterface {
-  /// Why the operations that write throw.
-  static const String _readOnly = 'The web version is read-only.';
-
+/// Web database implementation over SQL.js (see the functions `web/index.html` defines): the database lives in the
+/// page, read from the bytes of an opened file, or new and empty for Save As, which exports it with [toBytes].
+class MyDatabaseImplementation with SqlRowWriter implements DatabaseInterface {
   /// Nothing to close: the database lives in the page.
   @override
   void dispose() {}
 
-  /// Throws: the web database is read-only.
+  /// Rows the last statement inserted, updated or deleted.
   @override
-  void execute(String command) => throw UnsupportedError(_readOnly);
+  int get changedRowCount => globalContext.callMethod<JSNumber>('changedRowCount'.toJS).toDartInt;
 
-  /// Throws: the web database is read-only.
+  /// Executes the SQL [command]; throws when SQL.js reports an error.
   @override
-  void itemDelete(String tableName, String whereClause) => throw UnsupportedError(_readOnly);
+  void execute(String command) => _runSql(command);
 
-  /// Throws: the web database is read-only.
-  @override
-  void itemInsert(String tableName, MyJson data) => throw UnsupportedError(_readOnly);
-
-  /// Throws: the web database is read-only.
-  @override
-  void itemUpdate(
-    String tableName,
-    MyJson jsonMap,
-    String whereClause,
-  ) => throw UnsupportedError(_readOnly);
-
-  /// Loads database from file bytes in web environment using JavaScript.
+  /// Loads the database from [fileBytes], or makes a new one with every table when there are none.
   @override
   Future<void> load(String fileToOpen, Uint8List fileBytes) async {
     try {
-      // Pass byte array to JavaScript function to load the database.
-      await _callJsPromise(
-        'loadDatabaseFromBinary',
-        <JSAny?>[fileBytes.toList().jsify()],
+      globalContext.callMethod<JSAny?>(
+        'loadDatabaseFromBinary'.toJS,
+        fileBytes.isEmpty ? null : fileBytes.toJS,
       );
+      if (fileBytes.isEmpty) {
+        // a new database, like a new native file
+        execute(SharedSqlStrings.sqlSchemaBootstrap);
+      }
     } catch (e, stackTrace) {
       AppLogger.error(
         module: 'database_web_storage',
@@ -60,9 +48,6 @@ class MyDatabaseImplementation implements DatabaseInterface {
         },
       );
       rethrow;
-    } finally {
-      // Clean up the temporary table
-      // _db.execute('DROP TABLE IF EXISTS temp_table');
     }
   }
 
@@ -70,37 +55,7 @@ class MyDatabaseImplementation implements DatabaseInterface {
   @override
   Future<List<MyJson>> select(String query) async {
     try {
-      final JSAny? jsObjectResult = await _callJsPromise(
-        'executeSql',
-        <JSAny?>[query.toJS],
-      );
-      final Object? dartResult = jsObjectResult?.dartify();
-      if (dartResult is String) {
-        // the JS bridge reports failures as an "Error: ..." string
-        throw StateError(dartResult);
-      }
-
-      if (dartResult is! List<dynamic> || dartResult.isEmpty) {
-        return <Map<String, dynamic>>[];
-      }
-
-      // Access the first result set, ensuring it's a map-like object.
-      final dynamic firstResult = dartResult.first;
-      if (firstResult is! Map<dynamic, dynamic>) {
-        AppLogger.warning(
-          module: 'database_web_storage',
-          operation: 'select',
-          message: 'Unexpected result set structure.',
-          context: <String, Object?>{'query': query},
-        );
-        return <Map<String, dynamic>>[];
-      }
-      // Convert the first result map to List<Map<String, dynamic>>.
-      return _convertJsResultToList(
-        firstResult.map(
-          (dynamic key, dynamic value) => MapEntry<String, dynamic>(key.toString(), value),
-        ),
-      );
+      return selectRows(query);
     } catch (e, stackTrace) {
       AppLogger.error(
         module: 'database_web_storage',
@@ -112,6 +67,33 @@ class MyDatabaseImplementation implements DatabaseInterface {
       // a failed read must not look like an empty table
       rethrow;
     }
+  }
+
+  /// Executes the SELECT [query] and returns the rows of its first result set.
+  @override
+  List<MyJson> selectRows(String query) {
+    final Object? dartResult = _runSql(query);
+    if (dartResult is! List<dynamic> || dartResult.isEmpty) {
+      return <Map<String, dynamic>>[];
+    }
+
+    // Access the first result set, ensuring it's a map-like object.
+    final dynamic firstResult = dartResult.first;
+    if (firstResult is! Map<dynamic, dynamic>) {
+      AppLogger.warning(
+        module: 'database_web_storage',
+        operation: 'select',
+        message: 'Unexpected result set structure.',
+        context: <String, Object?>{'query': query},
+      );
+      return <Map<String, dynamic>>[];
+    }
+    // Convert the first result map to List<Map<String, dynamic>>.
+    return _convertJsResultToList(
+      firstResult.map(
+        (dynamic key, dynamic value) => MapEntry<String, dynamic>(key.toString(), value),
+      ),
+    );
   }
 
   /// Check if a table exists in the database
@@ -134,20 +116,16 @@ class MyDatabaseImplementation implements DatabaseInterface {
     }
   }
 
-  /// Calls a JavaScript function on `globalThis` and awaits its Promise result.
-  Future<JSAny?> _callJsPromise(
-    String method,
-    List<JSAny?> arguments,
-  ) async {
-    final JSAny? result = globalContext.callMethodVarArgs<JSAny?>(
-      method.toJS,
-      arguments,
-    );
-    if (result == null) {
-      return null;
-    }
-    if (result.isA<JSPromise<JSAny?>>()) {
-      return (result as JSPromise<JSAny?>).toDart;
+  /// Exports the database as the bytes of a SQLite file.
+  @override
+  Uint8List toBytes() => globalContext.callMethod<JSUint8Array>('exportDatabase'.toJS).toDart;
+
+  /// Runs [sql] with SQL.js and returns its result sets; throws when SQL.js reports an error.
+  Object? _runSql(String sql) {
+    final Object? result = globalContext.callMethod<JSAny?>('executeSql'.toJS, sql.toJS).dartify();
+    if (result is String) {
+      // the JS bridge reports failures as an "Error: ..." string
+      throw StateError(result);
     }
     return result;
   }

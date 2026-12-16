@@ -1,6 +1,6 @@
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:money/data/models/data_source_model.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -32,21 +32,25 @@ class SqliteFileFormat extends MoneyFileFormat {
     return errorMessage;
   }
 
-  /// Writes all of [data] into a new SQLite file in the temporary folder and returns its bytes.
+  /// Writes all of [data] into a new SQLite file in the temporary folder (in the page on the web) and returns its
+  /// bytes.
   @override
   Future<MoneyFileBytes> toBytes(Data data) async {
+    if (kIsWeb) {
+      return MoneyDataIO().writeAllToNewSqlFile(data, filePath: '');
+    }
     final Directory temporaryFolder = await getTemporaryDirectory();
     final String temporaryPath = p.join(
       temporaryFolder.path,
       'fmoney_${DateTime.now().millisecondsSinceEpoch}$extension',
     );
-    final String? errorMessage = await MoneyDataIO().writeAllToNewSqlFile(data, filePath: temporaryPath);
-    if (errorMessage != null) {
-      return (bytes: null, error: errorMessage);
+    try {
+      return await MoneyDataIO().writeAllToNewSqlFile(data, filePath: temporaryPath);
+    } finally {
+      final File temporaryFile = File(temporaryPath);
+      if (temporaryFile.existsSync()) {
+        temporaryFile.deleteSync();
+      }
     }
-    final File temporaryFile = File(temporaryPath);
-    final Uint8List bytes = temporaryFile.readAsBytesSync();
-    temporaryFile.deleteSync();
-    return (bytes: bytes, error: null);
   }
 }

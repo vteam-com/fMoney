@@ -3,7 +3,8 @@
     "allow": [
       "ClaudeInChromeDomain(localhost:8765)",
       "mcp__claude-in-chrome__tabs_create_mcp",
-      "mcp__claude-in-chrome__tabs_context_mcp"
+      "mcp__claude-in-chrome__tabs_context_mcp",
+      "ClaudeInChromeDomain(127.0.0.1:8765)"
     ]
   }
 }

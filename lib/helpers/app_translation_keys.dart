@@ -111,9 +111,9 @@ abstract class AppTranslationKeys {
   static const String assistantAttachToParent = 'assistantAttachToParent';
   static const String assistantCategoriesTab = 'assistantCategoriesTab';
   static const String assistantCategoryTransactionCount = 'assistantCategoryTransactionCount';
-  static const String assistantChatTab = 'assistantChatTab';
   static const String assistantChatDesktopOnlyMessage = 'assistantChatDesktopOnlyMessage';
   static const String assistantChatDesktopOnlyTitle = 'assistantChatDesktopOnlyTitle';
+  static const String assistantChatTab = 'assistantChatTab';
   static const String assistantDanglingTransferExplanation = 'assistantDanglingTransferExplanation';
   static const String assistantDanglingTransferSummary = 'assistantDanglingTransferSummary';
   static const String assistantDismiss = 'assistantDismiss';

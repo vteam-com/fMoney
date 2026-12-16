@@ -94,16 +94,19 @@ class MoneyDataIO {
     );
   }
 
-  /// Writes every live object into a brand-new SQLite file at [filePath] (used by Save As).
+  /// Writes every live object into a brand-new SQLite file at [filePath] and returns its bytes (used by Save As).
   ///
+  /// On the web the database is made in the page instead, and [filePath] is not used.
   /// Pending changes stay pending: call [markAllSaved] once the file reached its destination.
-  /// Returns null on success, else the error message.
-  Future<String?> writeAllToNewSqlFile(Data data, {required String filePath}) async {
-    final File file = File(filePath);
-    if (file.existsSync()) {
-      file.deleteSync();
+  Future<MoneyFileBytes> writeAllToNewSqlFile(Data data, {required String filePath}) async {
+    if (!kIsWeb) {
+      final File file = File(filePath);
+      if (file.existsSync()) {
+        file.deleteSync();
+      }
     }
     String? errorMessage;
+    Uint8List? bytes;
     await _saveInTransaction(
       data,
       filePath: filePath,
@@ -111,8 +114,9 @@ class MoneyDataIO {
       onSaveCompleted: (bool success, String message) => errorMessage = success ? null : message,
       writeTable: (DatabaseInterface db, String tableName, MoneyObjects<DataObject> collection) =>
           collection.saveAllSql(db, tableName),
+      onCommitted: (DatabaseInterface db) => bytes = db.toBytes(),
     );
-    return errorMessage;
+    return (bytes: bytes, error: errorMessage);
   }
 
   /// Marks every collection as matching the saved file (see [MoneyObjects.onSaveCommitted]).
@@ -122,15 +126,18 @@ class MoneyDataIO {
     }
   }
 
-  /// Runs [writeTable] for every table inside one SQL transaction, then (if [commitState]) marks the data as saved.
+  /// Runs [writeTable] for every table inside one SQL transaction, then [onCommitted] with the database still open,
+  /// then (if [commitState]) marks the data as saved.
   Future<bool> _saveInTransaction(
     Data data, {
     required String filePath,
     required void Function(bool success, String errorMessage) onSaveCompleted,
     required void Function(DatabaseInterface db, String tableName, MoneyObjects<DataObject> collection) writeTable,
     bool commitState = true,
+    void Function(DatabaseInterface db)? onCommitted,
   }) async {
-    final bool isExistingFile = File(filePath).existsSync();
+    // the web has no file system: its database is always a new one in the page
+    final bool isExistingFile = !kIsWeb && File(filePath).existsSync();
     final DatabaseInterface db = _openDatabase();
     try {
       await db.load(filePath, Uint8List(0));
@@ -151,6 +158,7 @@ class MoneyDataIO {
         db.execute(SharedSqlStrings.sqlRollbackTransaction);
         rethrow;
       }
+      onCommitted?.call(db);
     } catch (e) {
       onSaveCompleted(false, e.toString());
       return false;

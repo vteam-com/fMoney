@@ -15,6 +15,7 @@ import 'package:money/shared/domain/reconcile_service.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/money_data_io_service.dart';
+import 'package:money/shared/presentation/services/money_file_format_model.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 /// Text with every character that has broken serialization before (quotes, separators, newline, unicode).
@@ -176,7 +177,9 @@ void main() {
   test('writing every row into a new file keeps every value', () async {
     await _load(original);
     final String file = '${folder.path}/new.mmdb';
-    expect(await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: file), isNull);
+    final MoneyFileBytes written = await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: file);
+    expect(written.error, isNull);
+    expect(written.bytes, File(file).readAsBytesSync());
     expect(_differences(original, file), isEmpty);
   });
 
@@ -184,10 +187,10 @@ void main() {
     await _load(original);
     final String file = '${folder.path}/no_such_folder/new.mmdb';
 
-    final String? error = await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: file);
+    final MoneyFileBytes written = await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: file);
 
-    expect(error, isNotNull);
-    expect(error, isNotEmpty);
+    expect(written.error, isNotEmpty);
+    expect(written.bytes, isNull);
     expect(File(file).existsSync(), isFalse);
   });
 
@@ -198,7 +201,7 @@ void main() {
     await MoneyDataIO().loadFromZippedCsv(Data(), '', Uint8List.fromList(archive));
     Data().recalculateBalances();
     final String file = '${folder.path}/from_csv.mmdb';
-    expect(await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: file), isNull);
+    expect((await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: file)).error, isNull);
     expect(_differences(original, file), isEmpty);
   });
 
@@ -210,7 +213,7 @@ void main() {
     await MoneyDataIO().loadFromZippedCsv(Data(), archive, Uint8List(0));
     Data().recalculateBalances();
     final String file = '${folder.path}/from_archive.mmdb';
-    expect(await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: file), isNull);
+    expect((await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: file)).error, isNull);
     expect(_differences(original, file), isEmpty);
   });
 

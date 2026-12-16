@@ -2,13 +2,17 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:money/data/models/database_interface.dart';
+import 'package:money/data/storages/sql_row_writer_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 /// local client SQLite access
-class MyDatabaseImplementation implements DatabaseInterface {
+class MyDatabaseImplementation with SqlRowWriter implements DatabaseInterface {
   late final Database _db;
+
+  /// The file [load] opened.
+  late final String _filePath;
 
   /// Whether [load] opened [_db]; when opening failed there is nothing to close.
   bool _isOpen = false;
@@ -35,81 +39,22 @@ class MyDatabaseImplementation implements DatabaseInterface {
     // Add more tables or alter the schema as needed
   }
 
-  /// SQL Delete
+  /// Rows the last statement inserted, updated or deleted.
   @override
-  void itemDelete(String tableName, String whereClause) {
-    final String statement = SharedSqlStrings.sqlDeleteTemplate
-        .replaceAll(SharedSqlStrings.sqlPlaceholderTable, tableName)
-        .replaceAll(SharedSqlStrings.sqlPlaceholderWhere, whereClause);
-    _db.execute(statement);
-  }
+  int get changedRowCount => _db.updatedRows;
 
-  /// Column names already present per table, so older files get missing columns added once.
-  final Map<String, Set<String>> _knownColumns = <String, Set<String>>{};
-
-  /// Adds any of [columnNames] missing from [tableName] (older files lack newer columns),
-  /// so a save never fails with "no such column".
-  void _ensureColumns(String tableName, Iterable<String> columnNames) {
-    final Set<String> known = _knownColumns.putIfAbsent(
-      tableName,
-      () => _db
-          .select(SharedSqlStrings.sqlTableInfoTemplate.replaceAll(SharedSqlStrings.sqlPlaceholderTable, tableName))
-          .map((Row row) => row[SharedSqlStrings.columnName] as String)
-          .toSet(),
-    );
-    for (final String columnName in columnNames) {
-      if (known.add(columnName)) {
-        _db.execute(
-          SharedSqlStrings.sqlAddColumnTemplate
-              .replaceAll(SharedSqlStrings.sqlPlaceholderTable, tableName)
-              .replaceAll(SharedSqlStrings.sqlPlaceholderColumns, columnName),
-        );
-      }
-    }
-  }
-
-  /// SQL Insert
+  /// Executes the SELECT [query] and returns its rows.
   @override
-  void itemInsert(String tableName, MyJson data) {
-    _ensureColumns(tableName, data.keys);
-    final String columnNames = data.keys.map((String key) => '"$key"').join(', ');
-    final String columnValues = data.values.map((dynamic value) => encodeValueWrapStringTypes(value)).join(', ');
-    final String statement = SharedSqlStrings.sqlInsertTemplate
-        .replaceAll(SharedSqlStrings.sqlPlaceholderTable, tableName)
-        .replaceAll(SharedSqlStrings.sqlPlaceholderColumns, columnNames)
-        .replaceAll(SharedSqlStrings.sqlPlaceholderValues, columnValues);
-    _db.execute(statement);
-  }
+  List<MyJson> selectRows(String query) => _db.select(query);
 
-  /// SQL Update
+  /// Reads the database file: call it once the writes are committed.
   @override
-  void itemUpdate(
-    String tableName,
-    MyJson jsonMap,
-    String whereClause,
-  ) {
-    _ensureColumns(tableName, jsonMap.keys);
-    final List<String> setStatements = jsonMap.keys
-        .map(
-          (String key) => '"$key" = ${encodeValueWrapStringTypes(jsonMap[key])}',
-        )
-        .toList();
-
-    final String fieldNamesAndValues = setStatements.join(', ');
-    final String statement = SharedSqlStrings.sqlUpdateTemplate
-        .replaceAll(SharedSqlStrings.sqlPlaceholderTable, tableName)
-        .replaceAll(SharedSqlStrings.sqlPlaceholderSet, fieldNamesAndValues)
-        .replaceAll(SharedSqlStrings.sqlPlaceholderWhere, whereClause);
-    _db.execute(statement);
-    if (_db.updatedRows == 0) {
-      // the row is missing from the file: write it rather than silently dropping the change
-      itemInsert(tableName, jsonMap);
-    }
-  }
+  Uint8List toBytes() => File(_filePath).readAsBytesSync();
 
   /// Loads database from file path.
   @override
   Future<void> load(String fileToOpen, Uint8List _ /* fileBytes */) async {
+    _filePath = fileToOpen;
     if (File(fileToOpen).existsSync()) {
       _db = sqlite3.open(fileToOpen);
       _isOpen = true;
@@ -129,9 +74,7 @@ class MyDatabaseImplementation implements DatabaseInterface {
 
   /// Executes SELECT query and returns results as list of MyJson.
   @override
-  Future<List<MyJson>> select(String query) async {
-    return _db.select(query);
-  }
+  Future<List<MyJson>> select(String query) async => selectRows(query);
 
   /// Checks if table exists in the database.
   @override

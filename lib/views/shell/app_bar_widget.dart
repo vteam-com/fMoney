@@ -161,19 +161,17 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
           AppL10n.tr(AppTranslationKeys.fileLocationMenuItem),
           CupertinoIcons.folder_open,
         ),
-      if (!kIsWeb) ...<PopupMenuItem<int>>[
-        _buildMenuItem(Constants.commandFileSave, AppL10n.tr(AppTranslationKeys.save), CupertinoIcons.floppy_disk),
-        _buildMenuItem(
-          Constants.commandFileSaveAsSqlite,
-          AppL10n.tr(AppTranslationKeys.saveAsSqlite),
-          CupertinoIcons.floppy_disk,
-        ),
-        _buildMenuItem(
-          Constants.commandFileSaveAsCsvZip,
-          AppL10n.tr(AppTranslationKeys.saveAsCsvZip),
-          CupertinoIcons.floppy_disk,
-        ),
-      ],
+      _buildMenuItem(Constants.commandFileSave, AppL10n.tr(AppTranslationKeys.save), CupertinoIcons.floppy_disk),
+      _buildMenuItem(
+        Constants.commandFileSaveAsSqlite,
+        AppL10n.tr(AppTranslationKeys.saveAsSqlite),
+        CupertinoIcons.floppy_disk,
+      ),
+      _buildMenuItem(
+        Constants.commandFileSaveAsCsvZip,
+        AppL10n.tr(AppTranslationKeys.saveAsCsvZip),
+        CupertinoIcons.floppy_disk,
+      ),
       _buildMenuItem(Constants.commandFileClose, AppL10n.tr(AppTranslationKeys.closeFile), CupertinoIcons.xmark),
     ];
 

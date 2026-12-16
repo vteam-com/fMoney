@@ -215,12 +215,12 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.assistantCategoriesTab(p['count'] ?? '');
     case AppTranslationKeys.assistantCategoryTransactionCount:
       return l10n.assistantCategoryTransactionCount(p['count'] ?? '');
-    case AppTranslationKeys.assistantChatTab:
-      return l10n.assistantChatTab;
     case AppTranslationKeys.assistantChatDesktopOnlyMessage:
       return l10n.assistantChatDesktopOnlyMessage;
     case AppTranslationKeys.assistantChatDesktopOnlyTitle:
       return l10n.assistantChatDesktopOnlyTitle;
+    case AppTranslationKeys.assistantChatTab:
+      return l10n.assistantChatTab;
     case AppTranslationKeys.assistantDanglingTransferExplanation:
       return l10n.assistantDanglingTransferExplanation;
     case AppTranslationKeys.assistantDanglingTransferSummary:
