@@ -150,6 +150,8 @@
   "avgLabel": "Média: ",
   "badDateFormat": "Formato de data inválido",
   "banks": "Bancos",
+  "browserFileMissing": "{fileName} não existe mais.",
+  "browserOpenDenied": "O navegador não permitiu que o fMoney abrisse {fileName}.",
   "browserWriteDenied": "O navegador não permitiu que o fMoney salvasse em {fileName}.",
   "budget": "Orçamento",
   "budgetAccuracyActualZero": "O valor real é zero. Não é possível calcular percentuais.",

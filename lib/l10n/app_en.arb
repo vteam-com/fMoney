@@ -550,6 +550,22 @@
   "avgLabel": "Avg: ",
   "badDateFormat": "Bad Date Format",
   "banks": "Banks",
+  "browserFileMissing": "{fileName} no longer exists.",
+  "@browserFileMissing": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "browserOpenDenied": "The browser did not allow fMoney to open {fileName}.",
+  "@browserOpenDenied": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
   "browserWriteDenied": "The browser did not allow fMoney to save to {fileName}.",
   "@browserWriteDenied": {
     "placeholders": {

@@ -129,6 +129,46 @@
             await writable.write(bytes);
             await writable.close();
         }
+
+        // Handles kept in IndexedDB by file name, so the recent files reopen after the page reloads
+        const handleStoreName = 'fileHandles';
+
+        // runs the request made by makeRequest(store) on the handle store; resolves to its result
+        function onHandleStore(mode, makeRequest) {
+            return new Promise((resolve, reject) => {
+                const opening = indexedDB.open('fMoney', 1);
+                opening.onupgradeneeded = () => opening.result.createObjectStore(handleStoreName);
+                opening.onerror = () => reject(opening.error);
+                opening.onsuccess = () => {
+                    const database = opening.result;
+                    const request = makeRequest(database.transaction(handleStoreName, mode).objectStore(handleStoreName));
+                    request.onsuccess = () => { database.close(); resolve(request.result); };
+                    request.onerror = () => { database.close(); reject(request.error); };
+                };
+            });
+        }
+
+        // keeps the handle under the file name, replacing any other file of that name
+        async function rememberFileHandle(name, handle) {
+            await onHandleStore('readwrite', store => store.put(handle, name));
+        }
+
+        // the handle remembered as name, once the user allows reading and writing it (asking only when mayAsk, as
+        // browsers only ask right after a click); else why not: "notRemembered", "needsPermission" or "denied"
+        async function reopenFileHandle(name, mayAsk) {
+            const handle = await onHandleStore('readonly', store => store.get(name));
+            if (!handle) {
+                return 'notRemembered';
+            }
+            const options = { mode: 'readwrite' };
+            if ((await handle.queryPermission(options)) === 'granted') {
+                return handle;
+            }
+            if (!mayAsk) {
+                return 'needsPermission';
+            }
+            return (await handle.requestPermission(options)) === 'granted' ? handle : 'denied';
+        }
     </script>
 </head>
 

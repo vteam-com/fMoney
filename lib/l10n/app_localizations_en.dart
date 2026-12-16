@@ -531,6 +531,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get banks => 'Banks';
 
   @override
+  String browserFileMissing(String fileName) {
+    return '$fileName no longer exists.';
+  }
+
+  @override
+  String browserOpenDenied(String fileName) {
+    return 'The browser did not allow fMoney to open $fileName.';
+  }
+
+  @override
   String browserWriteDenied(String fileName) {
     return 'The browser did not allow fMoney to save to $fileName.';
   }

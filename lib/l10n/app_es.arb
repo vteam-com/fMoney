@@ -293,6 +293,8 @@
   "avgLabel": "Prom.: ",
   "badDateFormat": "Formato de fecha incorrecto",
   "banks": "Bancos",
+  "browserFileMissing": "{fileName} ya no existe.",
+  "browserOpenDenied": "El navegador no permitió que fMoney abriera {fileName}.",
   "browserWriteDenied": "El navegador no permitió que fMoney guardara en {fileName}.",
   "budget": "Presupuesto",
   "@budget": {

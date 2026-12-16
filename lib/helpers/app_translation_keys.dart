@@ -151,6 +151,8 @@ abstract class AppTranslationKeys {
   static const String avgLabel = 'avgLabel';
   static const String badDateFormat = 'badDateFormat';
   static const String banks = 'banks';
+  static const String browserFileMissing = 'browserFileMissing';
+  static const String browserOpenDenied = 'browserOpenDenied';
   static const String browserWriteDenied = 'browserWriteDenied';
   static const String budget = 'budget';
   static const String budgetAccuracyActualZero = 'budgetAccuracyActualZero';

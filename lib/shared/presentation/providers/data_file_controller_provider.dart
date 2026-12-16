@@ -24,7 +24,9 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/entity_widgets/entity_widget_providers_model.dart';
 import 'package:money/shared/presentation/providers/merge_payee_provider.dart';
 import 'package:money/shared/presentation/providers/suggestion_approval_provider.dart';
+import 'package:money/shared/presentation/services/browser_file_access_model.dart';
 import 'package:money/shared/presentation/services/browser_file_model.dart';
+import 'package:money/shared/presentation/services/browser_file_reopen_failure_enum.dart';
 import 'package:money/shared/presentation/services/browser_file_stub_service.dart'
     if (dart.library.html) 'package:money/shared/presentation/services/browser_file_web_service.dart';
 import 'package:money/shared/presentation/services/money_data_io_service.dart';
@@ -79,15 +81,14 @@ class DataFileController extends ChangeNotifier {
   /// Global access to the live app data file controller.
   static DataFileController? instance;
 
-  /// Picks the files to open where the browser can write them back (Chromium on desktop), else null; tests
-  /// replace it.
-  BrowserFilePicker? browserFilePicker = browserFilePickerOfThisPlatform();
+  /// Opens the files the browser can write back to (Chromium on desktop), else null; tests replace it.
+  BrowserFileAccess? browserFiles = browserFileAccessOfThisPlatform();
 
-  /// The open file when it was opened with [browserFilePicker]: Save writes back into it.
+  /// The open file when it was opened through [browserFiles]: Save writes back into it.
   BrowserFile? _browserFile;
 
   /// True when Save downloads a copy of the file instead of writing it back: on the web, unless the open file
-  /// came from [browserFilePicker].
+  /// came from [browserFiles].
   bool get savesByDownload => kIsWeb && _browserFile == null;
 
   /// Notifies listeners that the underlying data model has changed.
@@ -208,7 +209,20 @@ class DataFileController extends ChangeNotifier {
     if (!await confirmUnsavedChanges()) {
       return false;
     }
-    return await loadFile(dataSource);
+    return await _reopenRecentFile(dataSource, mayAsk: true);
+  }
+
+  /// Loads the recent file of [dataSource]: on the web, the file the browser remembers by that name (asking for
+  /// access only when [mayAsk]), else the file at that path.
+  Future<bool> _reopenRecentFile(DataSource dataSource, {required bool mayAsk}) async {
+    final BrowserFileAccess? access = browserFiles;
+    if (access != null) {
+      final bool? reopened = await _reopenBrowserFile(access, dataSource.filePath, mayAsk: mayAsk);
+      if (reopened != null) {
+        return reopened;
+      }
+    }
+    return loadFile(dataSource);
   }
 
   /// Closes the current file after asking about unsaved changes; returns false if the user cancelled.
@@ -266,8 +280,13 @@ class DataFileController extends ChangeNotifier {
 
       final List<String> mru = PreferenceController.to.mru;
       if (mru.isNotEmpty) {
-        final bool loaded = await loadFile(DataSource(filePath: mru.first));
+        final bool loaded = await _reopenRecentFile(DataSource(filePath: mru.first), mayAsk: false);
         if (!loaded) {
+          // a file the browser did not reopen never reached loadFile, which ends the loading; and a frame must come
+          // for the welcome page to show
+          isLoading.value = false;
+          notifyListeners();
+          SchedulerBinding.instance.ensureVisualUpdate();
           SchedulerBinding.instance.addPostFrameCallback((Duration _) {
             AppRouter.pushReplacementNamed<dynamic, dynamic>(Constants.routeWelcomePage);
           });
@@ -319,9 +338,9 @@ class DataFileController extends ChangeNotifier {
     if (!await confirmUnsavedChanges()) {
       return false;
     }
-    final BrowserFilePicker? pickBrowserFile = browserFilePicker;
-    if (pickBrowserFile != null) {
-      return _openBrowserFile(pickBrowserFile);
+    final BrowserFileAccess? access = browserFiles;
+    if (access != null) {
+      return _openBrowserFile(access.pick);
     }
     PlatformFile? pickedFile;
 
@@ -388,7 +407,43 @@ class DataFileController extends ChangeNotifier {
       SnackBarService.displayError(message: e.toString());
       return false;
     }
-    if (file == null || moneyFileFormatOf(file.name) == null) {
+    return file != null && await _loadBrowserFile(file);
+  }
+
+  /// Reopens the recent file [name] that the browser remembers, asking for access when needed and [mayAsk]
+  /// (right after the user's click), which also reports why it did not reopen; null when it remembers no such file.
+  Future<bool?> _reopenBrowserFile(BrowserFileAccess access, String name, {required bool mayAsk}) async {
+    final BrowserFileReopening reopening;
+    try {
+      reopening = await access.reopen(name, mayAsk: mayAsk);
+    } catch (e) {
+      logger.e(e.toString());
+      if (mayAsk) {
+        SnackBarService.displayError(message: e.toString());
+      }
+      return false;
+    }
+    final BrowserFile? file = reopening.file;
+    if (file != null) {
+      return _loadBrowserFile(file);
+    }
+    final BrowserFileReopenFailure failure = reopening.failure ?? BrowserFileReopenFailure.missing;
+    if (failure == BrowserFileReopenFailure.notRemembered) {
+      return null;
+    }
+    // needsPermission comes only when not asking (startup): reopening from the recent files lets the browser ask
+    if (mayAsk && failure != BrowserFileReopenFailure.needsPermission) {
+      final String reason = failure == BrowserFileReopenFailure.denied
+          ? AppTranslationKeys.browserOpenDenied
+          : AppTranslationKeys.browserFileMissing;
+      SnackBarService.displayError(message: AppL10n.tr(reason, params: <String, String>{'fileName': name}));
+    }
+    return false;
+  }
+
+  /// Loads [file], opened in the browser, and remembers it for the recent files; Save then writes back into it.
+  Future<bool> _loadBrowserFile(BrowserFile file) async {
+    if (moneyFileFormatOf(file.name) == null) {
       return false;
     }
     // a file that failed to load must not open as an empty "Untitled" file
@@ -398,12 +453,18 @@ class DataFileController extends ChangeNotifier {
     _browserFile = file;
     currentLoadedFileDateTime.value = await file.modifiedTime();
     notifyListeners();
+    try {
+      await file.remember();
+    } catch (e) {
+      // the file is open; only reopening it after a reload is lost
+      logger.e(e.toString());
+    }
     return true;
   }
 
   /// Saves the pending changes into the open file, in that file's own format (.mmdb or .mmcsv).
   ///
-  /// A file opened in the browser with [browserFilePicker] is rewritten whole. Other new files and copies that
+  /// A file opened in the browser through [browserFiles] is rewritten whole. Other new files and copies that
   /// cannot be written back (mobile, web) go through [onSaveAs], in the open file's format (SQLite for a new
   /// file); on the web that downloads the file.
   /// Refuses (and suggests Save As) when the file vanished or another app changed it since it was opened.

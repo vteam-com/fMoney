@@ -295,6 +295,10 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.badDateFormat;
     case AppTranslationKeys.banks:
       return l10n.banks;
+    case AppTranslationKeys.browserFileMissing:
+      return l10n.browserFileMissing(p['fileName'] ?? '');
+    case AppTranslationKeys.browserOpenDenied:
+      return l10n.browserOpenDenied(p['fileName'] ?? '');
     case AppTranslationKeys.browserWriteDenied:
       return l10n.browserWriteDenied(p['fileName'] ?? '');
     case AppTranslationKeys.budget:
@@ -603,10 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.fieldColor;
     case AppTranslationKeys.fieldCommission:
       return l10n.fieldCommission;
-    case AppTranslationKeys.fieldCultureCode:
-      return l10n.fieldCultureCode;
-    case AppTranslationKeys.fieldCurrency:
-      return l10n.fieldCurrency;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

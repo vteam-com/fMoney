@@ -956,6 +956,18 @@ abstract class AppLocalizations {
   /// **'Banks'**
   String get banks;
 
+  /// No description provided for @browserFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{fileName} no longer exists.'**
+  String browserFileMissing(String fileName);
+
+  /// No description provided for @browserOpenDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser did not allow fMoney to open {fileName}.'**
+  String browserOpenDenied(String fileName);
+
   /// No description provided for @browserWriteDenied.
   ///
   /// In en, this message translates to:

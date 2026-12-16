@@ -15,7 +15,9 @@ import 'package:money/helpers/window_manager_service.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
+import 'package:money/shared/presentation/services/browser_file_access_model.dart';
 import 'package:money/shared/presentation/services/browser_file_model.dart';
+import 'package:money/shared/presentation/services/browser_file_reopen_failure_enum.dart';
 import 'package:money/shared/presentation/services/money_data_io_service.dart';
 import 'package:money/shared/presentation/services/money_file_formats_helper.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
@@ -70,21 +72,80 @@ class _FakeBrowserDisk {
 
   /// How many times the app wrote the file.
   int writeCount = 0;
+}
 
-  /// Hands the file to the app as the browser does after the user picked it.
-  BrowserFile open() => BrowserFile(
-    name: name,
-    bytes: bytes,
-    modifiedTime: () async => modified,
-    requestWriteAccess: () async => allowsWriting,
-    write: (Uint8List newBytes) async {
-      final Object? error = writeError;
+/// A Chromium browser that opens [_FakeBrowserDisk] files and remembers them across reloads.
+class _FakeBrowser {
+  /// The files remembered by name, as the browser keeps them across reloads.
+  final Map<String, _FakeBrowserDisk> remembered = <String, _FakeBrowserDisk>{};
+
+  /// The file the user picks; null when the user cancels.
+  _FakeBrowserDisk? toPick;
+
+  /// Thrown by picking when set.
+  Object? pickError;
+
+  /// The answer to reopening a remembered file when set, instead of the file.
+  BrowserFileReopenFailure? refusal;
+
+  /// Thrown by reopening when set.
+  Object? reopenError;
+
+  /// Thrown by remembering when set.
+  Object? rememberError;
+
+  /// Whether the last reopening was allowed to ask the user.
+  bool? lastMayAsk;
+
+  /// The access the app gets to this browser's files.
+  BrowserFileAccess get access => BrowserFileAccess(
+    pick: (List<String> extensions) async {
+      expect(extensions, <String>['.mmdb', '.mmcsv']);
+      final Object? error = pickError;
       if (error != null) {
         throw error;
       }
-      bytes = newBytes;
-      writeCount++;
-      modified = modified!.add(const Duration(minutes: 1));
+      final _FakeBrowserDisk? disk = toPick;
+      return disk == null ? null : _open(disk);
+    },
+    reopen: (String name, {required bool mayAsk}) async {
+      lastMayAsk = mayAsk;
+      final Object? error = reopenError;
+      if (error != null) {
+        throw error;
+      }
+      final BrowserFileReopenFailure? failure = refusal;
+      if (failure != null) {
+        return (file: null, failure: failure);
+      }
+      final _FakeBrowserDisk? disk = remembered[name];
+      return disk == null
+          ? (file: null, failure: BrowserFileReopenFailure.notRemembered)
+          : (file: _open(disk), failure: null);
+    },
+  );
+
+  /// Hands [disk] to the app as the browser does once the user picked it or allowed reopening it.
+  BrowserFile _open(_FakeBrowserDisk disk) => BrowserFile(
+    name: disk.name,
+    bytes: disk.bytes,
+    modifiedTime: () async => disk.modified,
+    requestWriteAccess: () async => disk.allowsWriting,
+    write: (Uint8List newBytes) async {
+      final Object? error = disk.writeError;
+      if (error != null) {
+        throw error;
+      }
+      disk.bytes = newBytes;
+      disk.writeCount++;
+      disk.modified = disk.modified!.add(const Duration(minutes: 1));
+    },
+    remember: () async {
+      final Object? error = rememberError;
+      if (error != null) {
+        throw error;
+      }
+      remembered[disk.name] = disk;
     },
   );
 }
@@ -751,6 +812,13 @@ void main() {
   });
 
   group('browser file', () {
+    late _FakeBrowser browser;
+
+    setUp(() {
+      browser = _FakeBrowser();
+      controller.browserFiles = browser.access;
+    });
+
     /// Opens, through the fake browser, a file called [name] holding the sample as a CSV-ZIP archive (or [bytes]),
     /// and returns it; [opened] is what opening it should answer.
     Future<_FakeBrowserDisk> openInBrowser(
@@ -764,10 +832,7 @@ void main() {
         name,
         bytes ?? Uint8List.fromList(MoneyDataIO().getCsvZipAchieveListOfInt(Data())),
       );
-      controller.browserFilePicker = (List<String> extensions) async {
-        expect(extensions, <String>['.mmdb', '.mmcsv']);
-        return disk.open();
-      };
+      browser.toPick = disk;
       expect(await run(tester, controller.onFileOpen), opened);
       return disk;
     }
@@ -836,7 +901,6 @@ void main() {
 
     testWidgets('cancelling the browser picker opens nothing', (WidgetTester tester) async {
       await pumpApp(tester);
-      controller.browserFilePicker = (List<String> _) async => null;
 
       expect(await run(tester, controller.onFileOpen), isFalse);
 
@@ -845,7 +909,7 @@ void main() {
 
     testWidgets('a browser picker failure is reported', (WidgetTester tester) async {
       await pumpApp(tester);
-      controller.browserFilePicker = (List<String> _) async => throw Exception('picker broke');
+      browser.pickError = Exception('picker broke');
 
       expect(await run(tester, controller.onFileOpen), isFalse);
 
@@ -950,6 +1014,130 @@ void main() {
       expect(await run(tester, controller.onSave), isFalse);
 
       expect(disk.writeCount, 0);
+    });
+
+    /// Opens the sample through the fake browser, then forgets the open file and data, as when the page reloads.
+    Future<_FakeBrowserDisk> openThenReload(WidgetTester tester) async {
+      final _FakeBrowserDisk disk = await openInBrowser(tester);
+      expect(browser.remembered.keys, <String>['budget.mmcsv']);
+      expect(preferences.mru.first, 'budget.mmcsv');
+      controller.closeFile();
+      return disk;
+    }
+
+    testWidgets('a recent file opened in the browser reopens after a reload and saves back', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      final _FakeBrowserDisk disk = await openThenReload(tester);
+
+      expect(await run(tester, () => controller.loadFileFromPath(DataSource(filePath: 'budget.mmcsv'))), isTrue);
+
+      expect(browser.lastMayAsk, isTrue);
+      expect(controller.currentLoadedFileName.value, 'budget.mmcsv');
+      expect(controller.savesByDownload, isFalse);
+      addAccount();
+      expect(await run(tester, controller.onSave), isTrue);
+      expect(disk.writeCount, 1);
+    });
+
+    testWidgets('at launch, the last file reopens when the browser still allows it, without asking', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openThenReload(tester);
+
+      await run(tester, controller.loadLastFileSaved);
+
+      expect(browser.lastMayAsk, isFalse);
+      expect(controller.currentLoadedFileName.value, 'budget.mmcsv');
+      expect(find.byKey(const Key('home')), findsOneWidget);
+    });
+
+    testWidgets('at launch, a file the browser must ask for again waits on the welcome page', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openThenReload(tester);
+      browser.refusal = BrowserFileReopenFailure.needsPermission;
+
+      await run(tester, controller.loadLastFileSaved);
+
+      expect(controller.hasRealFilePath, isFalse);
+      expect(find.byKey(const Key('welcome')), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('at launch, a failure reopening the last file leads quietly to the welcome page', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await openThenReload(tester);
+      browser.reopenError = Exception('store broke');
+
+      await run(tester, controller.loadLastFileSaved);
+
+      expect(find.byKey(const Key('welcome')), findsOneWidget);
+      expect(showsMessage('store broke'), isFalse);
+    });
+
+    testWidgets('reopening a recent file the user does not allow is reported', (WidgetTester tester) async {
+      await pumpApp(tester);
+      await openThenReload(tester);
+      browser.refusal = BrowserFileReopenFailure.denied;
+
+      expect(await run(tester, () => controller.loadFileFromPath(DataSource(filePath: 'budget.mmcsv'))), isFalse);
+
+      expect(
+        showsMessage(
+          AppL10n.tr(AppTranslationKeys.browserOpenDenied, params: <String, String>{'fileName': 'budget.mmcsv'}),
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('reopening a recent file that is gone is reported', (WidgetTester tester) async {
+      await pumpApp(tester);
+      await openThenReload(tester);
+      browser.refusal = BrowserFileReopenFailure.missing;
+
+      expect(await run(tester, () => controller.loadFileFromPath(DataSource(filePath: 'budget.mmcsv'))), isFalse);
+
+      expect(
+        showsMessage(
+          AppL10n.tr(AppTranslationKeys.browserFileMissing, params: <String, String>{'fileName': 'budget.mmcsv'}),
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('a failure reopening a recent file is reported', (WidgetTester tester) async {
+      await pumpApp(tester);
+      await openThenReload(tester);
+      browser.reopenError = Exception('store broke');
+
+      expect(await run(tester, () => controller.loadFileFromPath(DataSource(filePath: 'budget.mmcsv'))), isFalse);
+
+      expect(showsMessage('store broke'), isTrue);
+    });
+
+    testWidgets('a recent file the browser does not remember opens from its path', (WidgetTester tester) async {
+      await pumpApp(tester);
+
+      expect(await run(tester, () => controller.loadFileFromPath(DataSource(filePath: samplePath))), isTrue);
+
+      expect(controller.currentLoadedFileName.value, samplePath);
+      expect(controller.savesByDownload, isFalse);
+    });
+
+    testWidgets('a file the browser cannot remember still opens', (WidgetTester tester) async {
+      await pumpApp(tester);
+      browser.rememberError = Exception('store full');
+
+      await openInBrowser(tester);
+
+      expect(browser.remembered, isEmpty);
+      expect(controller.currentLoadedFileName.value, 'budget.mmcsv');
     });
 
     testWidgets('after Save As, saving goes to the copy, not the opened file', (WidgetTester tester) async {
