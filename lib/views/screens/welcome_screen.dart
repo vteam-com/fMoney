@@ -8,6 +8,7 @@ import 'package:money/shared/presentation/providers/data_file_controller_provide
 import 'package:money/widgets/components/app_scaffold_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
+import 'package:money/widgets/pure/working_indicator_widget.dart';
 
 const double _footerOpacity = 0.5;
 
@@ -27,13 +28,17 @@ class WelcomePage extends StatelessWidget {
   /// Constructs a [WelcomePage] widget with the provided [key].
   const WelcomePage({super.key});
 
-  /// Builds the welcome page scaffold.
+  /// Builds the welcome page scaffold, with a spinner instead of the actions while a file loads.
   @override
   Widget build(BuildContext context) {
     return myScaffold(
       context,
       myNavigationBar(context, AppL10n.tr(AppTranslationKeys.welcomeToFmoney)),
-      _buildWelcomeContent(context),
+      ValueListenableBuilder<bool>(
+        valueListenable: DataFileController.to.isLoading,
+        builder: (BuildContext context, bool isLoading, Widget? _) =>
+            isLoading ? const WorkingIndicator() : _buildWelcomeContent(context),
+      ),
     );
   }
 
@@ -78,7 +83,6 @@ class WelcomePage extends StatelessWidget {
                 },
                 text: AppL10n.tr(AppTranslationKeys.newFile),
                 icon: CupertinoIcons.doc,
-                isPrimary: true,
               ),
               MyButton(
                 onPressed: () async {
@@ -100,34 +104,35 @@ class WelcomePage extends StatelessWidget {
                 },
                 text: AppL10n.tr(AppTranslationKeys.useDemoData),
                 icon: CupertinoIcons.play_circle,
+                isPrimary: true,
               ),
             ],
           ),
           gapHuge(),
           const MruDropdown(),
           const Spacer(),
-          IntrinsicWidth(
-            child: Opacity(
-              opacity: _footerOpacity,
-              child: Row(
-                children: <Widget>[
-                  MyButton(
-                    text: AppL10n.tr(AppTranslationKeys.privacyPolicy),
-                    onPressed: () {
-                      AppRouter.pushNamed<dynamic>(Constants.routePolicyPage);
-                    },
-                    isPlain: true,
-                  ),
-                  gapHuge(),
-                  MyButton(
-                    text: AppL10n.tr(AppTranslationKeys.licenses),
-                    onPressed: () {
-                      showLicensePage(context: context);
-                    },
-                    isPlain: true,
-                  ),
-                ],
-              ),
+          Opacity(
+            opacity: _footerOpacity,
+            // wraps onto two lines when narrow, like the actions above
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: SizeForPadding.huge,
+              children: <Widget>[
+                MyButton(
+                  text: AppL10n.tr(AppTranslationKeys.privacyPolicy),
+                  onPressed: () {
+                    AppRouter.pushNamed<dynamic>(Constants.routePolicyPage);
+                  },
+                  isPlain: true,
+                ),
+                MyButton(
+                  text: AppL10n.tr(AppTranslationKeys.licenses),
+                  onPressed: () {
+                    showLicensePage(context: context);
+                  },
+                  isPlain: true,
+                ),
+              ],
             ),
           ),
           gapHuge(),

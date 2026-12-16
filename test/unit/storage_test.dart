@@ -12,7 +12,7 @@ void main() {
         expect(bytes.isNotEmpty, true);
 
         final Archive zip = ZipDecoder().decodeBytes(bytes);
-        MoneyDataIO().loadFromArchive(Data(), zip);
+        await MoneyDataIO().loadFromArchive(Data(), zip);
       });
     });
   });

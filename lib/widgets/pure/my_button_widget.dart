@@ -7,8 +7,16 @@ export 'package:material_ui/material_ui.dart';
 
 const double _iconOpacity = 0.5;
 
+/// Opacity of a primary button's accent glass: light enough for the glass's sheen and rim to show, and for its
+/// label-colored caption to reach 4.5:1 over the shell with every theme color (test/widgets/my_button_widget_test).
+const double _primaryTintAlpha = 0.3;
+
+/// Opacity of a disabled primary button's accent glass.
+const double _disabledPrimaryTintAlpha = 0.12;
+
 /// The app's one text button for actions, in dialogs and on screens alike: a Liquid Glass capsule by default (a tinted
-/// capsule when it already sits on glass), an accent-filled capsule when [isPrimary] marks the main action, borderless when [isPlain] marks an inline link such as "Read more". Only this file builds a button of this kind; tool/a11y_lint_helper.dart
+/// capsule when it already sits on glass), accent-tinted glass when [isPrimary] marks the main action (accent-filled on
+/// glass), borderless when [isPlain] marks an inline link such as "Read more". Only this file builds a button of this kind; tool/a11y_lint_helper.dart
 /// fails on a Material [OutlinedButton], [FilledButton] or [ElevatedButton] anywhere else.
 class MyButton extends StatelessWidget {
   const MyButton({
@@ -73,6 +81,23 @@ class MyButton extends StatelessWidget {
       );
     }
     const BorderRadius capsule = BorderRadius.all(Radius.circular(liquidGlassCapsuleRadius));
+    final bool isOnGlass = LiquidGlass.isOnGlass(context);
+    if (isPrimary && !isOnGlass) {
+      // Apple's prominent glass: the main action is glass tinted with the accent, like the other buttons' glass
+      final Color accent = destructiveColor ?? CupertinoTheme.of(context).primaryColor;
+      return LiquidGlass(
+        radius: liquidGlassCapsuleRadius,
+        tint: accent.withValues(alpha: onPressed == null ? _disabledPrimaryTintAlpha : _primaryTintAlpha),
+        child: CupertinoButton(
+          sizeStyle: size,
+          // the label color (black or white) reads on the light tint, where the accent's contrasting color does not;
+          // disabled, the button dims its caption itself, as it does the other buttons'
+          foregroundColor: onPressed == null ? null : CupertinoDynamicColor.resolve(CupertinoColors.label, context),
+          onPressed: onPressed,
+          child: child,
+        ),
+      );
+    }
     if (isPrimary) {
       return CupertinoButton.filled(
         sizeStyle: size,
@@ -83,7 +108,7 @@ class MyButton extends StatelessWidget {
       );
     }
     // Already on glass (a toolbar group, a dialog): a tinted capsule, as Apple never stacks glass on glass.
-    if (LiquidGlass.isOnGlass(context)) {
+    if (isOnGlass) {
       return CupertinoButton.tinted(
         sizeStyle: size,
         foregroundColor: destructiveColor,

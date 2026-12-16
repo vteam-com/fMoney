@@ -154,20 +154,24 @@
             await onHandleStore('readwrite', store => store.put(handle, name));
         }
 
-        // the handle remembered as name, once the user allows reading and writing it (asking only when mayAsk, as
-        // browsers only ask right after a click); else why not: "notRemembered", "needsPermission" or "denied"
+        // the permission to read a file: opening asks only for it, so the browser does not ask to "save changes";
+        // Save asks for readWrite (requestWriteAccess)
+        const readOnly = { mode: 'read' };
+
+        // the handle remembered as name, once the user allows reading it (asking only when mayAsk, as browsers only
+        // ask right after a click); else why not: "notRemembered", "needsPermission" or "denied"
         async function reopenFileHandle(name, mayAsk) {
             const handle = await onHandleStore('readonly', store => store.get(name));
             if (!handle) {
                 return 'notRemembered';
             }
-            if ((await handle.queryPermission(readWrite)) === 'granted') {
+            if ((await handle.queryPermission(readOnly)) === 'granted') {
                 return handle;
             }
             if (!mayAsk) {
                 return 'needsPermission';
             }
-            return (await handle.requestPermission(readWrite)) === 'granted' ? handle : 'denied';
+            return (await handle.requestPermission(readOnly)) === 'granted' ? handle : 'denied';
         }
     </script>
 </head>

@@ -17,6 +17,8 @@ import 'package:money/helpers/file_systems_service.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/page_unload_guard_helper.dart'
     if (dart.library.html) 'package:money/helpers/page_unload_guard_web_helper.dart';
+import 'package:money/helpers/screen_paint_helper.dart'
+    if (dart.library.html) 'package:money/helpers/screen_paint_web_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/window_manager_service.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -173,6 +175,7 @@ class DataFileController extends ChangeNotifier {
     }
 
     // All individual table were loaded, now let the cross reference money object create linked to other tables
+    await letTheScreenPaintWhenDue();
     data.recalculateBalances();
     return true;
   }
@@ -180,6 +183,10 @@ class DataFileController extends ChangeNotifier {
   /// Loads data file from specified data source.
   Future<bool> loadFile(DataSource dataSource) async {
     this.closeFile(false); // ensure that we closed current file and state
+    // the spinner shows from now, before the loading keeps the page busy
+    isLoading.value = true;
+    notifyListeners();
+    await letTheScreenPaint();
 
     try {
       final bool success = await _loadFromSource(Data(), dataSource);
@@ -265,6 +272,9 @@ class DataFileController extends ChangeNotifier {
     if (preferences.mru.isNotEmpty) {
       await loadLastFileSaved();
     } else {
+      // nothing to load: the welcome page shows its actions, not the spinner
+      isLoading.value = false;
+      notifyListeners();
       // queue changing screen after app loaded
       Future<void>.delayed(const Duration(milliseconds: DurationInMs.quick), () {
         AppRouter.pushReplacementNamed<dynamic, dynamic>(Constants.routeWelcomePage);

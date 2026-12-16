@@ -414,9 +414,16 @@ void main() {
   group('open', () {
     testWidgets('loading a database names it, dates it and shows the home page', (WidgetTester tester) async {
       await pumpApp(tester);
+      // the spinner shows before any table loads, and goes once the file is open
+      final List<(bool, bool)> loadingAndHasAccounts = <(bool, bool)>[];
+      void recordLoading() => loadingAndHasAccounts.add((controller.isLoading.value, Data().accounts.isNotEmpty));
+      controller.isLoading.addListener(recordLoading);
+      addTearDown(() => controller.isLoading.removeListener(recordLoading));
 
       await loadSample(tester);
 
+      expect(loadingAndHasAccounts, contains((true, false)));
+      expect(loadingAndHasAccounts.last, (false, true));
       expect(controller.currentLoadedFileName.value, samplePath);
       expect(controller.currentLoadedFileDateTime.value, File(samplePath).statSync().modified);
       expect(preferences.mru.first, samplePath);

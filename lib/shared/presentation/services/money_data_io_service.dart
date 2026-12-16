@@ -9,6 +9,8 @@ import 'package:money/data/models/database_interface.dart';
 import 'package:money/data/storages/database_storage.dart';
 import 'package:money/helpers/file_systems_service.dart';
 import 'package:money/helpers/json_helper.dart';
+import 'package:money/helpers/screen_paint_helper.dart'
+    if (dart.library.html) 'package:money/helpers/screen_paint_web_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -47,6 +49,8 @@ class MoneyDataIO {
         await db.load(filePath, fileBytes);
         // Tables in dependency order (splits after transactions); a table missing from an older file loads empty
         for (final _Table table in _tables(data)) {
+          // a spinner keeps turning on the web, where each table is read synchronously
+          await letTheScreenPaintWhenDue();
           if (await db.tableExists(table.tableName)) {
             table.collection.loadFromJson(await _selectAll(db, table.tableName));
           }
@@ -193,14 +197,15 @@ class MoneyDataIO {
     Uint8List fileBytes,
   ) async {
     final List<int> bytes = fileBytes.isNotEmpty ? fileBytes : await File(filePathToLoad).readAsBytes();
-    loadFromArchive(data, ZipDecoder().decodeBytes(bytes, verify: true));
+    await loadFromArchive(data, ZipDecoder().decodeBytes(bytes, verify: true));
   }
 
   /// Loads data from archive containing multiple CSV files.
   ///
   /// Files are loaded in [_tables] order (not archive order) so that splits
   /// are attached to transactions that are already loaded.
-  void loadFromArchive(Data data, Archive archive) {
+  /// Lets the screen paint between files (see [letTheScreenPaintWhenDue]).
+  Future<void> loadFromArchive(Data data, Archive archive) async {
     final Map<String, String> contentByFileName = <String, String>{};
     for (final ArchiveFile file in archive) {
       if (file.isFile) {
@@ -209,6 +214,7 @@ class MoneyDataIO {
     }
 
     for (final _Table table in _tables(data)) {
+      await letTheScreenPaintWhenDue();
       final String? fileContent = contentByFileName[table.csvFileName];
       if (fileContent != null) {
         table.collection.loadFromJson(convertFromRawCsvTextToListOfJSonObject(fileContent));
