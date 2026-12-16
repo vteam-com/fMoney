@@ -502,23 +502,15 @@ class DataFileController extends ChangeNotifier {
     try {
       // first, while the user's click still lets the browser ask
       if (!await browserFile.requestWriteAccess()) {
-        SnackBarService.displayError(
-          autoDismiss: false,
-          message: AppL10n.tr(
-            AppTranslationKeys.browserWriteDenied,
-            params: <String, String>{'fileName': browserFile.name},
-          ),
-        );
+        _reportNotSaved(AppTranslationKeys.browserWriteDenied, browserFile.name);
         return false;
       }
       if (!_isUnchangedSinceLoaded(await browserFile.modifiedTime())) {
         return false;
       }
       // the file opened, so its format is known
-      final MoneyFileBytes file = await moneyFileFormatOf(browserFile.name)!.toBytes(Data());
-      final Uint8List? bytes = file.bytes;
+      final Uint8List? bytes = await _allDataAsBytes(moneyFileFormatOf(browserFile.name)!);
       if (bytes == null) {
-        SnackBarService.displayError(autoDismiss: false, message: file.error ?? '');
         return false;
       }
       await browserFile.write(bytes);
@@ -535,22 +527,32 @@ class DataFileController extends ChangeNotifier {
   /// True when the open file, last changed at [modifiedOnDisk] (null when it no longer exists), is unchanged since
   /// it was loaded or saved; otherwise tells the user why it is not saved.
   bool _isUnchangedSinceLoaded(DateTime? modifiedOnDisk) {
-    final String fileName = currentLoadedFileName.value;
     if (modifiedOnDisk == null) {
-      SnackBarService.displayError(
-        autoDismiss: false,
-        message: AppL10n.tr(AppTranslationKeys.fileNoLongerExists, params: <String, String>{'fileName': fileName}),
-      );
+      _reportNotSaved(AppTranslationKeys.fileNoLongerExists, currentLoadedFileName.value);
       return false;
     }
     if (currentLoadedFileDateTime.value != null && modifiedOnDisk != currentLoadedFileDateTime.value) {
-      SnackBarService.displayError(
-        autoDismiss: false,
-        message: AppL10n.tr(AppTranslationKeys.fileChangedOnDisk, params: <String, String>{'fileName': fileName}),
-      );
+      _reportNotSaved(AppTranslationKeys.fileChangedOnDisk, currentLoadedFileName.value);
       return false;
     }
     return true;
+  }
+
+  /// Tells the user, until dismissed, why [fileName] is not saved: the message of [translationKey].
+  void _reportNotSaved(String translationKey, String fileName) {
+    SnackBarService.displayError(
+      autoDismiss: false,
+      message: AppL10n.tr(translationKey, params: <String, String>{'fileName': fileName}),
+    );
+  }
+
+  /// Returns all the data as the content of a file of [format]; null, once the user is told why, when it fails.
+  Future<Uint8List?> _allDataAsBytes(MoneyFileFormat format) async {
+    final MoneyFileBytes file = await format.toBytes(Data());
+    if (file.bytes == null) {
+      SnackBarService.displayError(autoDismiss: false, message: file.error ?? '');
+    }
+    return file.bytes;
   }
 
   /// Marks the data as matching the file just written: nothing is pending anymore.
@@ -561,10 +563,8 @@ class DataFileController extends ChangeNotifier {
 
   /// Writes all the data as a new file of [format] at a location the user picks, which becomes the open file.
   Future<bool> onSaveAs(MoneyFileFormat format) async {
-    final MoneyFileBytes file = await format.toBytes(Data());
-    final Uint8List? bytes = file.bytes;
+    final Uint8List? bytes = await _allDataAsBytes(format);
     if (bytes == null) {
-      SnackBarService.displayError(autoDismiss: false, message: file.error ?? '');
       return false;
     }
 

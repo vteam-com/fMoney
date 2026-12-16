@@ -845,6 +845,14 @@ void main() {
       return reloaded;
     }
 
+    /// True when the message of [translationKey] about budget.mmcsv, the file [openInBrowser] opens, is shown.
+    bool showsMessageAboutBudget(String translationKey) =>
+        showsMessage(AppL10n.tr(translationKey, params: <String, String>{'fileName': 'budget.mmcsv'}));
+
+    /// Reopens budget.mmcsv from the recent files, as the user does by clicking it; returns whether it opened.
+    Future<bool> reopenBudget(WidgetTester tester) =>
+        run(tester, () => controller.loadFileFromPath(DataSource(filePath: 'budget.mmcsv')));
+
     testWidgets('a file opened in the browser loads, and saving writes it back whole', (WidgetTester tester) async {
       await pumpApp(tester);
       final _FakeBrowserDisk disk = await openInBrowser(tester);
@@ -950,12 +958,7 @@ void main() {
 
       expect(disk.writeCount, 0);
       expect(controller.trackMutations.isMutated(), isTrue);
-      expect(
-        showsMessage(
-          AppL10n.tr(AppTranslationKeys.browserWriteDenied, params: <String, String>{'fileName': 'budget.mmcsv'}),
-        ),
-        isTrue,
-      );
+      expect(showsMessageAboutBudget(AppTranslationKeys.browserWriteDenied), isTrue);
     });
 
     testWidgets('saving refuses when the opened file is gone', (WidgetTester tester) async {
@@ -967,12 +970,7 @@ void main() {
       expect(await run(tester, controller.onSave), isFalse);
 
       expect(disk.writeCount, 0);
-      expect(
-        showsMessage(
-          AppL10n.tr(AppTranslationKeys.fileNoLongerExists, params: <String, String>{'fileName': 'budget.mmcsv'}),
-        ),
-        isTrue,
-      );
+      expect(showsMessageAboutBudget(AppTranslationKeys.fileNoLongerExists), isTrue);
     });
 
     testWidgets('saving refuses when another app changed the opened file', (WidgetTester tester) async {
@@ -984,12 +982,7 @@ void main() {
       expect(await run(tester, controller.onSave), isFalse);
 
       expect(disk.writeCount, 0);
-      expect(
-        showsMessage(
-          AppL10n.tr(AppTranslationKeys.fileChangedOnDisk, params: <String, String>{'fileName': 'budget.mmcsv'}),
-        ),
-        isTrue,
-      );
+      expect(showsMessageAboutBudget(AppTranslationKeys.fileChangedOnDisk), isTrue);
     });
 
     testWidgets('a failed write is reported and the changes stay pending', (WidgetTester tester) async {
@@ -1031,7 +1024,7 @@ void main() {
       await pumpApp(tester);
       final _FakeBrowserDisk disk = await openThenReload(tester);
 
-      expect(await run(tester, () => controller.loadFileFromPath(DataSource(filePath: 'budget.mmcsv'))), isTrue);
+      expect(await reopenBudget(tester), isTrue);
 
       expect(browser.lastMayAsk, isTrue);
       expect(controller.currentLoadedFileName.value, 'budget.mmcsv');
@@ -1086,14 +1079,9 @@ void main() {
       await openThenReload(tester);
       browser.refusal = BrowserFileReopenFailure.denied;
 
-      expect(await run(tester, () => controller.loadFileFromPath(DataSource(filePath: 'budget.mmcsv'))), isFalse);
+      expect(await reopenBudget(tester), isFalse);
 
-      expect(
-        showsMessage(
-          AppL10n.tr(AppTranslationKeys.browserOpenDenied, params: <String, String>{'fileName': 'budget.mmcsv'}),
-        ),
-        isTrue,
-      );
+      expect(showsMessageAboutBudget(AppTranslationKeys.browserOpenDenied), isTrue);
     });
 
     testWidgets('reopening a recent file that is gone is reported', (WidgetTester tester) async {
@@ -1101,14 +1089,9 @@ void main() {
       await openThenReload(tester);
       browser.refusal = BrowserFileReopenFailure.missing;
 
-      expect(await run(tester, () => controller.loadFileFromPath(DataSource(filePath: 'budget.mmcsv'))), isFalse);
+      expect(await reopenBudget(tester), isFalse);
 
-      expect(
-        showsMessage(
-          AppL10n.tr(AppTranslationKeys.browserFileMissing, params: <String, String>{'fileName': 'budget.mmcsv'}),
-        ),
-        isTrue,
-      );
+      expect(showsMessageAboutBudget(AppTranslationKeys.browserFileMissing), isTrue);
     });
 
     testWidgets('a failure reopening a recent file is reported', (WidgetTester tester) async {
@@ -1116,7 +1099,7 @@ void main() {
       await openThenReload(tester);
       browser.reopenError = Exception('store broke');
 
-      expect(await run(tester, () => controller.loadFileFromPath(DataSource(filePath: 'budget.mmcsv'))), isFalse);
+      expect(await reopenBudget(tester), isFalse);
 
       expect(showsMessage('store broke'), isTrue);
     });

@@ -91,36 +91,37 @@
             }
         }
 
-        // the file of the handle as { name, bytes }, or null when it no longer exists
-        async function readFileHandle(handle) {
+        // the File of the handle, or null when it no longer exists
+        async function fileOfHandle(handle) {
             try {
-                const file = await handle.getFile();
-                return { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) };
+                return await handle.getFile();
             } catch (e) {
                 if (e.name === 'NotFoundError') {
                     return null;
                 }
                 throw e;
             }
+        }
+
+        // the file of the handle as { name, bytes }, or null when it no longer exists
+        async function readFileHandle(handle) {
+            const file = await fileOfHandle(handle);
+            return file && { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) };
         }
 
         // when the file of the handle last changed, in milliseconds since 1970, or null when it no longer exists
         async function fileHandleModified(handle) {
-            try {
-                return (await handle.getFile()).lastModified;
-            } catch (e) {
-                if (e.name === 'NotFoundError') {
-                    return null;
-                }
-                throw e;
-            }
+            const file = await fileOfHandle(handle);
+            return file && file.lastModified;
         }
+
+        // the permission to read and change a file
+        const readWrite = { mode: 'readwrite' };
 
         // asks the user, unless already allowed, to let the page change the file; resolves to true when allowed
         async function requestWriteAccess(handle) {
-            const options = { mode: 'readwrite' };
-            return (await handle.queryPermission(options)) === 'granted' ||
-                (await handle.requestPermission(options)) === 'granted';
+            return (await handle.queryPermission(readWrite)) === 'granted' ||
+                (await handle.requestPermission(readWrite)) === 'granted';
         }
 
         // replaces the content of the file of the handle with the bytes
@@ -160,14 +161,13 @@
             if (!handle) {
                 return 'notRemembered';
             }
-            const options = { mode: 'readwrite' };
-            if ((await handle.queryPermission(options)) === 'granted') {
+            if ((await handle.queryPermission(readWrite)) === 'granted') {
                 return handle;
             }
             if (!mayAsk) {
                 return 'needsPermission';
             }
-            return (await handle.requestPermission(options)) === 'granted' ? handle : 'denied';
+            return (await handle.requestPermission(readWrite)) === 'granted' ? handle : 'denied';
         }
     </script>
 </head>
