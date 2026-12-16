@@ -18,7 +18,6 @@
   "addNewTransactions": "Ajouter des transactions",
   "addTransactionBetweenTwoAccounts": "Un virement d'un de vos comptes vers un autre.",
   "addTransactionsMenuItem": "Ajouter des transactions...",
-  "aiAssistant": "Assistant IA",
   "aiChangeAddAccount": "Ajouter le compte « {name} » :",
   "aiChangeAddEvent": "Ajouter l'événement « {name} » :",
   "aiChangeCreateAlias": "Créer la règle de nom « {pattern} » pour le bénéficiaire « {payee} ». Transactions renommées ({count}) :",
@@ -975,9 +974,13 @@
   },
   "navAccounts": "Comptes",
   "navAccountsTooltip": "Vos comptes bancaires, cartes de crédit, prêts et placements",
-  "navAiAssistantTooltip": "Analyses financières assistées par IA",
   "navAliases": "Règles de noms",
   "navAliasesTooltip": "Des règles qui transforment le texte de la banque en nom de bénéficiaire",
+  "navAssistant": "Assistant",
+  "@navAssistant": {
+    "description": "REVIEWED"
+  },
+  "navAssistantTooltip": "Vérifie votre comptabilité et propose des corrections",
   "navCashflow": "Flux",
   "navCashflowTooltip": "D'où vient votre argent et où il va",
   "navCategories": "Catégories",

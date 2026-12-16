@@ -25,7 +25,6 @@ abstract class AppTranslationKeys {
   static const String addNewTransactions = 'addNewTransactions';
   static const String addTransactionBetweenTwoAccounts = 'addTransactionBetweenTwoAccounts';
   static const String addTransactionsMenuItem = 'addTransactionsMenuItem';
-  static const String aiAssistant = 'aiAssistant';
   static const String aiChangeAddAccount = 'aiChangeAddAccount';
   static const String aiChangeAddEvent = 'aiChangeAddEvent';
   static const String aiChangeCreateAlias = 'aiChangeCreateAlias';
@@ -508,9 +507,10 @@ abstract class AppTranslationKeys {
   static const String mutationModified = 'mutationModified';
   static const String navAccounts = 'navAccounts';
   static const String navAccountsTooltip = 'navAccountsTooltip';
-  static const String navAiAssistantTooltip = 'navAiAssistantTooltip';
   static const String navAliases = 'navAliases';
   static const String navAliasesTooltip = 'navAliasesTooltip';
+  static const String navAssistant = 'navAssistant';
+  static const String navAssistantTooltip = 'navAssistantTooltip';
   static const String navCashflow = 'navCashflow';
   static const String navCashflowTooltip = 'navCashflowTooltip';
   static const String navCategories = 'navCategories';

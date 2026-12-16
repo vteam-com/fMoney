@@ -1,7 +1,4 @@
-import 'dart:io' show Platform;
-
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
@@ -118,13 +115,13 @@ class MyNavigationBar extends StatelessWidget {
           icon: ViewId.viewRentals.getIcon(),
         ),
 
-      if (!kIsWeb && (Platform.isMacOS || Platform.isWindows))
-        MyNavigationItem(
-          viewId: ViewId.viewAI,
-          label: AppL10n.tr(AppTranslationKeys.aiAssistant),
-          tooltip: AppL10n.tr(AppTranslationKeys.navAiAssistantTooltip),
-          icon: SuggestionsBadge(child: ViewId.viewAI.getIcon()),
-        ),
+      // On every platform: only its Chat segment needs the local AI, see OllamaService.isAvailableOnThisPlatform.
+      MyNavigationItem(
+        viewId: ViewId.viewAI,
+        label: AppL10n.tr(AppTranslationKeys.navAssistant),
+        tooltip: AppL10n.tr(AppTranslationKeys.navAssistantTooltip),
+        icon: SuggestionsBadge(child: ViewId.viewAI.getIcon()),
+      ),
     ];
 
     return appBarDestinations;

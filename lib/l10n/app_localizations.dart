@@ -206,12 +206,6 @@ abstract class AppLocalizations {
   /// **'Add transactions...'**
   String get addTransactionsMenuItem;
 
-  /// No description provided for @aiAssistant.
-  ///
-  /// In en, this message translates to:
-  /// **'AI Assistant'**
-  String get aiAssistant;
-
   /// No description provided for @aiChangeAddAccount.
   ///
   /// In en, this message translates to:
@@ -3098,12 +3092,6 @@ abstract class AppLocalizations {
   /// **'Your bank, credit card, loan and investment accounts'**
   String get navAccountsTooltip;
 
-  /// No description provided for @navAiAssistantTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'AI-powered financial insights'**
-  String get navAiAssistantTooltip;
-
   /// No description provided for @navAliases.
   ///
   /// In en, this message translates to:
@@ -3115,6 +3103,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rules that turn bank text into a payee name'**
   String get navAliasesTooltip;
+
+  /// No description provided for @navAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant'**
+  String get navAssistant;
+
+  /// No description provided for @navAssistantTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks your bookkeeping and suggests fixes'**
+  String get navAssistantTooltip;
 
   /// No description provided for @navCashflow.
   ///

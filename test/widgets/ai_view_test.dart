@@ -15,6 +15,7 @@ import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/suggestion_group_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/ai/ai_view.dart';
@@ -651,6 +652,54 @@ void main() {
       await tester.pump();
 
       expect(PreferenceController.to.getString(draftKey), 'Unsent');
+    });
+  });
+
+  group('segments', () {
+    final String modeKey = ViewId.viewAI.getViewPreferenceId('aiSelectedMode');
+    final Finder chatSegment = find.text(AppL10n.tr(AppTranslationKeys.assistantChatTab));
+    final Finder clearChatButton = find.byTooltip(AppL10n.tr(AppTranslationKeys.clearConversation));
+    final Finder transfersSegment = find.text(
+      AppL10n.tr(AppTranslationKeys.assistantTransfersTab, params: <String, String>{'count': '0'}),
+    );
+
+    tearDown(() => OllamaService.isAvailableOnThisPlatform = true);
+
+    for (final Size size in <Size>[testWindowSize, const Size(360, 700)]) {
+      testWidgets('where the chat cannot run, the Assistant shows only its suggestions at ${size.width}', (
+        WidgetTester tester,
+      ) async {
+        OllamaService.isAvailableOnThisPlatform = false;
+        // The chat was the segment last shown, for example on a desktop sharing these settings.
+        await startOn(_plainModel, <String, Object>{modeKey: SuggestionGroup.values.length});
+        await pumpTestApp(tester, services, ViewAI(data: Data()), size: size);
+        await _settle(tester);
+
+        expect(tester.takeException(), isNull);
+        expect(find.text(AppL10n.tr(AppTranslationKeys.navAssistant)), findsOneWidget);
+        expect(chatSegment, findsNothing);
+        expect(clearChatButton, findsNothing);
+        expect(find.text(AppL10n.tr(AppTranslationKeys.assistantNoSuggestions)), findsOneWidget);
+        expect(statusChecks, 0);
+      });
+    }
+
+    testWidgets('the chat controls show only on Chat, and the segment picked is remembered', (
+      WidgetTester tester,
+    ) async {
+      await startOn(_plainModel);
+      await pumpView(tester);
+      expect(clearChatButton, findsOneWidget);
+
+      await tester.tap(transfersSegment);
+      await _settle(tester);
+      expect(clearChatButton, findsNothing);
+      expect(PreferenceController.to.getInt(modeKey), SuggestionGroup.transfers.index);
+
+      await tester.tap(chatSegment);
+      await _settle(tester);
+      expect(clearChatButton, findsOneWidget);
+      expect(PreferenceController.to.getInt(modeKey), SuggestionGroup.values.length);
     });
   });
 }

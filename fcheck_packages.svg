@@ -347,7 +347,7 @@
     font-weight: 900;
   }
 </style>
-<text x="675.0" y="28.0" class="packageLabelTitle" text-anchor="middle">money v1.24.4</text>
+<text x="675.0" y="28.0" class="packageLabelTitle" text-anchor="middle">money v1.24.5</text>
 <g class="packageMetadataPill"><title>Dart &gt;=3.14.0</title><rect x="600.55" y="36.0" width="65.3" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="633.1999999999999" y="41" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.14.0</text></g>
 <g class="packageMetadataPill"><title>Flutter &gt;=3.50.0</title><rect x="671.8499999999999" y="36.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="710.6499999999999" y="41" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.50.0</text></g>
 <text x="355.0" y="70.0" class="packageLabelSection">dependencies (28 items)</text>
@@ -706,7 +706,7 @@
 </g>
 <g>
   <path d="M 995.0 406.0 H 1007.0 Q 1013.0 406.0 1013.0 412.0 V 2653.0 Q 1013.0 2659.0 1007.0 2659.0 H 815.0" class="edgeVertical"/>
-  <title>mockito -> analyzer v14.7.0</title>
+  <title>mockito -> analyzer v14.8.0</title>
 </g>
 <g>
   <path d="M 995.0 406.0 H 1010.0 Q 1016.0 406.0 1016.0 412.0 V 2909.0 Q 1016.0 2915.0 1010.0 2915.0 H 815.0" class="edgeVertical"/>
@@ -978,7 +978,7 @@
 </g>
 <g>
   <path d="M 815.0 2670.0 H 965.0 Q 971.0 2670.0 971.0 2676.0 V 7532.0 Q 971.0 7538.0 965.0 7538.0 H 535.0" class="edgeVertical"/>
-  <title>analyzer -> _fe_analyzer_shared v111.0.0</title>
+  <title>analyzer -> _fe_analyzer_shared v112.0.0</title>
 </g>
 <g>
   <path d="M 815.0 3944.0 H 968.0 Q 974.0 3944.0 974.0 3950.0 V 8812.0 Q 974.0 8818.0 968.0 8818.0 H 535.0" class="edgeVertical"/>
@@ -1444,7 +1444,7 @@
 <g class="packageMetadataPill"><title>Dart ^3.13.0</title><rect x="644.4" y="2677.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="675.0" y="2682" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.13.0</text></g>
 <g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.13.0</title><rect x="661.0" y="2661.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="675.0" y="2667.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
 <text x="543.0" y="2656.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">analyzer</text>
-<text x="807.0" y="2656.0" class="packageLabelDerivedVersion" text-anchor="end">^14.7.0</text>
+<text x="807.0" y="2656.0" class="packageLabelDerivedVersion" text-anchor="end">^14.8.0</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 809.0,2659.0 L 821.0,2652.0 Q 824.0,2652.0 824.0,2655.0 L 824.0,2663.0 Q 824.0,2666.0 821.0,2666.0 Z" fill="#3b82f6"/>
@@ -2259,7 +2259,7 @@
 <g class="packageMetadataPill"><title>Dart ^3.13.0</title><rect x="644.4" y="7551.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="675.0" y="7556" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.13.0</text></g>
 <g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.13.0</title><rect x="661.0" y="7535.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="675.0" y="7541.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
 <text x="543.0" y="7530.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">_fe_analyzer_shared</text>
-<text x="807.0" y="7530.0" class="packageLabelDerivedVersion" text-anchor="end">^111.0.0</text>
+<text x="807.0" y="7530.0" class="packageLabelDerivedVersion" text-anchor="end">^112.0.0</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 809.0,7538.0 L 821.0,7531.0 Q 824.0,7531.0 824.0,7534.0 L 824.0,7542.0 Q 824.0,7545.0 821.0,7545.0 Z" fill="#3b82f6"/>

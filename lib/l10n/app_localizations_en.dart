@@ -69,9 +69,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTransactionsMenuItem => 'Add transactions...';
 
   @override
-  String get aiAssistant => 'AI Assistant';
-
-  @override
   String aiChangeAddAccount(String name) {
     return 'Add the account \"$name\":';
   }
@@ -1679,13 +1676,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navAccountsTooltip => 'Your bank, credit card, loan and investment accounts';
 
   @override
-  String get navAiAssistantTooltip => 'AI-powered financial insights';
-
-  @override
   String get navAliases => 'Name rules';
 
   @override
   String get navAliasesTooltip => 'Rules that turn bank text into a payee name';
+
+  @override
+  String get navAssistant => 'Assistant';
+
+  @override
+  String get navAssistantTooltip => 'Checks your bookkeeping and suggests fixes';
 
   @override
   String get navCashflow => 'Cash flow';

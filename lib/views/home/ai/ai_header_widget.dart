@@ -19,6 +19,7 @@ class ViewAiHeader extends StatelessWidget {
     required this.questionCount,
     required this.contextTokensCount,
     this.onCopyConversation,
+    this.showChatControls = true,
     super.key,
   });
 
@@ -37,6 +38,9 @@ class ViewAiHeader extends StatelessWidget {
 
   final String selectedModel;
 
+  /// Whether the model picker, the conversation buttons and counts show; off while a suggestion group is shown.
+  final bool showChatControls;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -49,8 +53,8 @@ class ViewAiHeader extends StatelessWidget {
             child: Row(
               spacing: SizeForPadding.large,
               children: <Widget>[
-                Flexible(child: TextTitle(AppL10n.tr(AppTranslationKeys.aiAssistant))),
-                if (availableModels.isNotEmpty)
+                Flexible(child: TextTitle(AppL10n.tr(AppTranslationKeys.navAssistant))),
+                if (showChatControls && availableModels.isNotEmpty)
                   Flexible(
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -81,40 +85,41 @@ class ViewAiHeader extends StatelessWidget {
               ],
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: <Widget>[
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  if (onCopyConversation != null)
-                    buildCopyButton(
-                      onCopyConversation!,
-                      tooltip: AppL10n.tr(AppTranslationKeys.copyConversation),
+          if (showChatControls)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (onCopyConversation != null)
+                      buildCopyButton(
+                        onCopyConversation!,
+                        tooltip: AppL10n.tr(AppTranslationKeys.copyConversation),
+                      ),
+                    MyIconButton(
+                      onPressed: onClearChat,
+                      tooltip: AppL10n.tr(AppTranslationKeys.clearConversation),
+                      icon: CupertinoIcons.trash,
                     ),
-                  MyIconButton(
-                    onPressed: onClearChat,
-                    tooltip: AppL10n.tr(AppTranslationKeys.clearConversation),
-                    icon: CupertinoIcons.trash,
-                  ),
-                ],
-              ),
-              if (questionCount > 0 || contextTokensCount > 0)
-                Text(
-                  AppL10n.tr(
-                    AppTranslationKeys.questionsQuestioncountTokensTokencount,
-                    params: <String, String>{
-                      'questionCount': questionCount.toString(),
-                      'tokenCount': formatByteSize(contextTokensCount),
-                    },
-                  ),
-                  style: TextStyle(
-                    fontSize: SizeForText.small,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                  ],
                 ),
-            ],
-          ),
+                if (questionCount > 0 || contextTokensCount > 0)
+                  Text(
+                    AppL10n.tr(
+                      AppTranslationKeys.questionsQuestioncountTokensTokencount,
+                      params: <String, String>{
+                        'questionCount': questionCount.toString(),
+                        'tokenCount': formatByteSize(contextTokensCount),
+                      },
+                    ),
+                    style: TextStyle(
+                      fontSize: SizeForText.small,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
         ],
       ),
     );

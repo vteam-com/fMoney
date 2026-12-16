@@ -45,8 +45,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.addTransactionBetweenTwoAccounts;
     case AppTranslationKeys.addTransactionsMenuItem:
       return l10n.addTransactionsMenuItem;
-    case AppTranslationKeys.aiAssistant:
-      return l10n.aiAssistant;
     case AppTranslationKeys.aiChangeAddAccount:
       return l10n.aiChangeAddAccount(p['name'] ?? '');
     case AppTranslationKeys.aiChangeAddEvent:
@@ -607,6 +605,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.fieldDates;
     case AppTranslationKeys.fieldDenominator:
       return l10n.fieldDenominator;
+    case AppTranslationKeys.fieldDescription:
+      return l10n.fieldDescription;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

@@ -52,7 +52,7 @@ void main() {
   });
 
   group('ViewAiHeader Widget Tests', () {
-    testWidgets('displays AI Assistant title', (WidgetTester tester) async {
+    testWidgets('displays the Assistant title', (WidgetTester tester) async {
       await tester.pumpWidget(
         DummyHostingApp(
           child: ViewAiHeader(
@@ -66,7 +66,7 @@ void main() {
         ),
       );
 
-      expect(find.text('AI Assistant'), findsOneWidget);
+      expect(find.text('Assistant'), findsOneWidget);
     });
 
     testWidgets('displays selected model name', (WidgetTester tester) async {
@@ -170,7 +170,7 @@ void main() {
       );
 
       // Title should still be visible, but model selector should not
-      expect(find.text('AI Assistant'), findsOneWidget);
+      expect(find.text('Assistant'), findsOneWidget);
       expect(find.text('llama3.2:3b'), findsNothing);
     });
 
@@ -189,6 +189,28 @@ void main() {
       );
 
       expect(find.byIcon(CupertinoIcons.trash), findsOneWidget);
+    });
+
+    testWidgets('without the chat controls, shows only the title', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        DummyHostingApp(
+          child: ViewAiHeader(
+            availableModels: mockModels,
+            selectedModel: selectedModel,
+            onModelSelected: (String model) {},
+            onClearChat: () {},
+            onCopyConversation: () {},
+            questionCount: questionCount,
+            contextTokensCount: contextTokensCount,
+            showChatControls: false,
+          ),
+        ),
+      );
+
+      expect(find.text('Assistant'), findsOneWidget);
+      expect(find.text(selectedModel), findsNothing);
+      expect(find.byIcon(CupertinoIcons.trash), findsNothing);
+      expect(find.byIcon(CupertinoIcons.doc_on_doc), findsNothing);
     });
 
     testWidgets('opens model selector popup when tapped', (WidgetTester tester) async {

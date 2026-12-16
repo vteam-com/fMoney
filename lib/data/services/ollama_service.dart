@@ -104,6 +104,10 @@ class OllamaService {
   static final List<Map<String, dynamic>> availableModels = <Map<String, dynamic>>[];
   static String selectedModel = '';
 
+  /// Whether the AI chat can run here: it needs a local Ollama, so macOS or Windows, never a browser.
+  /// Tests turn it off to check the Assistant without its chat.
+  static bool isAvailableOnThisPlatform = !kIsWeb && (Platform.isMacOS || Platform.isWindows);
+
   /// Starts the Ollama server process for [startOllama]; tests replace it so no process is launched.
   @visibleForTesting
   static Future<Process> Function(

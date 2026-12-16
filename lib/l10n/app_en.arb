@@ -18,7 +18,6 @@
   "addNewTransactions": "Add transactions",
   "addTransactionBetweenTwoAccounts": "A transfer from one of your accounts to another.",
   "addTransactionsMenuItem": "Add transactions...",
-  "aiAssistant": "AI Assistant",
   "aiChangeAddAccount": "Add the account \"{name}\":",
   "@aiChangeAddAccount": {
     "placeholders": {
@@ -1657,9 +1656,10 @@
   },
   "navAccounts": "Accounts",
   "navAccountsTooltip": "Your bank, credit card, loan and investment accounts",
-  "navAiAssistantTooltip": "AI-powered financial insights",
   "navAliases": "Name rules",
   "navAliasesTooltip": "Rules that turn bank text into a payee name",
+  "navAssistant": "Assistant",
+  "navAssistantTooltip": "Checks your bookkeeping and suggests fixes",
   "navCashflow": "Cash flow",
   "navCashflowTooltip": "Where your money comes from and where it goes",
   "navCategories": "Categories",

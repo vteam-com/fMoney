@@ -89,7 +89,7 @@ void main() {
     expect(find.byType(GlassKnob), findsNothing);
   });
 
-  testWidgets('enabling rentals adds its destination before the AI assistant', (WidgetTester tester) async {
+  testWidgets('enabling rentals adds its destination before the Assistant', (WidgetTester tester) async {
     services.preferenceController.includeRentalManagement = true;
     final List<ViewId> picked = <ViewId>[];
     final MyNavigationBar bar = await pumpNavigationBar(
@@ -101,6 +101,8 @@ void main() {
 
     final List<ViewId> views = bar.getAppBarDestinations().map((MyNavigationItem item) => item.viewId).toList();
     expect(views.indexOf(ViewId.viewRentals), views.indexOf(ViewId.viewStocks) + 1);
+    // the Assistant is on every platform, web included: only its Chat segment needs the local AI
+    expect(views.last, ViewId.viewAI);
     expect(
       tester.widget<NavigationGlass>(find.byType(NavigationGlass)).selectedIndex,
       views.indexOf(ViewId.viewRentals),
