@@ -804,6 +804,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get download => 'Télécharger';
 
   @override
+  String get downloadAsCsvZip => 'Télécharger en CSV-ZIP';
+
+  @override
+  String get downloadAsSqlite => 'Télécharger en SQLite';
+
+  @override
   String downloadingUpdate(String version) {
     return 'Téléchargement de fMoney $version...';
   }
@@ -2436,6 +2442,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get unsavedChanges => 'Modifications non enregistrées';
+
+  @override
+  String unsavedChangesDownloadMessage(String count) {
+    return 'Vous avez $count modifications non enregistrées. Télécharger une copie du fichier qui les contient avant de continuer ?';
+  }
 
   @override
   String unsavedChangesMessage(String count) {

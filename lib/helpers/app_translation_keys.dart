@@ -232,6 +232,8 @@ abstract class AppTranslationKeys {
   static const String dividend = 'dividend';
   static const String done = 'done';
   static const String download = 'download';
+  static const String downloadAsCsvZip = 'downloadAsCsvZip';
+  static const String downloadAsSqlite = 'downloadAsSqlite';
   static const String downloadingUpdate = 'downloadingUpdate';
   static const String dropFilesHere = 'dropFilesHere';
   static const String duplicate = 'duplicate';
@@ -742,6 +744,7 @@ abstract class AppTranslationKeys {
   static const String units = 'units';
   static const String unknown = 'unknown';
   static const String unsavedChanges = 'unsavedChanges';
+  static const String unsavedChangesDownloadMessage = 'unsavedChangesDownloadMessage';
   static const String unsavedChangesMessage = 'unsavedChangesMessage';
   static const String unselectAllCount = 'unselectAllCount';
   static const String unsupportedFileType = 'unsupportedFileType';

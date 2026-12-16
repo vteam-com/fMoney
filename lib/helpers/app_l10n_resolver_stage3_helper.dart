@@ -6,6 +6,10 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 3; returns [key] when unknown.
 String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.propertiesToRentDescription:
+      return l10n.propertiesToRentDescription;
+    case AppTranslationKeys.quantity:
+      return l10n.quantity;
     case AppTranslationKeys.questionsQuestioncountTokensTokencount:
       return l10n.questionsQuestioncountTokensTokencount(p['questionCount'] ?? '', p['tokenCount'] ?? '');
     case AppTranslationKeys.range:
@@ -270,6 +274,8 @@ String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, St
       return l10n.unknown;
     case AppTranslationKeys.unsavedChanges:
       return l10n.unsavedChanges;
+    case AppTranslationKeys.unsavedChangesDownloadMessage:
+      return l10n.unsavedChangesDownloadMessage(p['count'] ?? '');
     case AppTranslationKeys.unsavedChangesMessage:
       return l10n.unsavedChangesMessage(p['count'] ?? '');
     case AppTranslationKeys.unselectAllCount:

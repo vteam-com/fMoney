@@ -742,6 +742,8 @@
   "dividend": "Dividend",
   "done": "Done",
   "download": "Download",
+  "downloadAsCsvZip": "Download as CSV-ZIP",
+  "downloadAsSqlite": "Download as SQLite",
   "downloadingUpdate": "Downloading fMoney {version}...",
   "@downloadingUpdate": {
     "placeholders": {
@@ -2211,6 +2213,14 @@
   "units": "Units",
   "unknown": "Unknown",
   "unsavedChanges": "Unsaved changes",
+  "unsavedChangesDownloadMessage": "You have {count} unsaved changes. Download a copy of the file with them before continuing?",
+  "@unsavedChangesDownloadMessage": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "unsavedChangesMessage": "You have {count} unsaved changes. Save them before continuing?",
   "@unsavedChangesMessage": {
     "placeholders": {

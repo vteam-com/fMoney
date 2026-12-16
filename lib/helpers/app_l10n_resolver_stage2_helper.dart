@@ -7,6 +7,10 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 2; returns [key] when unknown.
 String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.fieldDate:
+      return l10n.fieldDate;
+    case AppTranslationKeys.fieldDateReceived:
+      return l10n.fieldDateReceived;
     case AppTranslationKeys.fieldDates:
       return l10n.fieldDates;
     case AppTranslationKeys.fieldDenominator:
@@ -603,10 +607,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.privacyPolicyMarkdown;
     case AppTranslationKeys.profit:
       return l10n.profit;
-    case AppTranslationKeys.propertiesToRentDescription:
-      return l10n.propertiesToRentDescription;
-    case AppTranslationKeys.quantity:
-      return l10n.quantity;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }

@@ -455,6 +455,8 @@
   "dividend": "Dividendo",
   "done": "Listo",
   "download": "Descargar",
+  "downloadAsCsvZip": "Descargar como CSV-ZIP",
+  "downloadAsSqlite": "Descargar como SQLite",
   "downloadingUpdate": "Descargando fMoney {version}...",
   "@downloadingUpdate": {
     "placeholders": {
@@ -1419,6 +1421,7 @@
   "units": "Unidades",
   "unknown": "Desconocido",
   "unsavedChanges": "Cambios sin guardar",
+  "unsavedChangesDownloadMessage": "Tiene {count} cambios sin guardar. ¿Descargar una copia del archivo con ellos antes de continuar?",
   "unsavedChangesMessage": "Tiene {count} cambios sin guardar. ¿Guardarlos antes de continuar?",
   "@unsavedChangesMessage": {
     "placeholders": {

@@ -1442,6 +1442,18 @@ abstract class AppLocalizations {
   /// **'Download'**
   String get download;
 
+  /// No description provided for @downloadAsCsvZip.
+  ///
+  /// In en, this message translates to:
+  /// **'Download as CSV-ZIP'**
+  String get downloadAsCsvZip;
+
+  /// No description provided for @downloadAsSqlite.
+  ///
+  /// In en, this message translates to:
+  /// **'Download as SQLite'**
+  String get downloadAsSqlite;
+
   /// No description provided for @downloadingUpdate.
   ///
   /// In en, this message translates to:
@@ -4483,6 +4495,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unsaved changes'**
   String get unsavedChanges;
+
+  /// No description provided for @unsavedChangesDownloadMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {count} unsaved changes. Download a copy of the file with them before continuing?'**
+  String unsavedChangesDownloadMessage(String count);
 
   /// No description provided for @unsavedChangesMessage.
   ///

@@ -2,6 +2,7 @@ import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/helpers/file_save_captions_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -48,7 +49,7 @@ class PendingChangesDialog extends StatefulWidget {
       ),
       actionButtons: <Widget>[
         MyButton(
-          text: AppL10n.tr(AppTranslationKeys.save),
+          text: saveCaption(),
           onPressed: () {
             DataFileController.to.onSave();
             Navigator.of(context).pop(true);

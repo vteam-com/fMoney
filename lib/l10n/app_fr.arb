@@ -455,6 +455,8 @@
   "dividend": "Dividende",
   "done": "Terminé",
   "download": "Télécharger",
+  "downloadAsCsvZip": "Télécharger en CSV-ZIP",
+  "downloadAsSqlite": "Télécharger en SQLite",
   "downloadingUpdate": "Téléchargement de fMoney {version}...",
   "@downloadingUpdate": {
     "placeholders": {
@@ -1446,6 +1448,7 @@
   "units": "Unités",
   "unknown": "Inconnu",
   "unsavedChanges": "Modifications non enregistrées",
+  "unsavedChangesDownloadMessage": "Vous avez {count} modifications non enregistrées. Télécharger une copie du fichier qui les contient avant de continuer ?",
   "unsavedChangesMessage": "Vous avez {count} modifications non enregistrées. Les enregistrer avant de continuer ?",
   "@unsavedChangesMessage": {
     "placeholders": {
