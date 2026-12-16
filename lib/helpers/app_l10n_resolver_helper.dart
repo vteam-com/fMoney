@@ -295,6 +295,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.badDateFormat;
     case AppTranslationKeys.banks:
       return l10n.banks;
+    case AppTranslationKeys.browserWriteDenied:
+      return l10n.browserWriteDenied(p['fileName'] ?? '');
     case AppTranslationKeys.budget:
       return l10n.budget;
     case AppTranslationKeys.budgetAccuracyActualZero:
@@ -605,8 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.fieldCultureCode;
     case AppTranslationKeys.fieldCurrency:
       return l10n.fieldCurrency;
-    case AppTranslationKeys.fieldCuspid:
-      return l10n.fieldCuspid;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

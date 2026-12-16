@@ -7,10 +7,15 @@ import 'package:money/widgets/pure/my_button_widget.dart';
 /// What the user chose when asked about unsaved changes.
 enum UnsavedChangesChoice { save, discard, cancel }
 
-/// Asks whether to save or discard [numberOfChanges] unsaved changes before continuing.
+/// Asks whether to save or discard [numberOfChanges] unsaved changes before continuing; Save says Download when it
+/// [savesByDownload] a copy of the file.
 ///
 /// Dismissing the dialog counts as [UnsavedChangesChoice.cancel], so nothing is lost by accident.
-Future<UnsavedChangesChoice> showUnsavedChangesDialog(BuildContext context, int numberOfChanges) async {
+Future<UnsavedChangesChoice> showUnsavedChangesDialog(
+  BuildContext context,
+  int numberOfChanges, {
+  required bool savesByDownload,
+}) async {
   final UnsavedChangesChoice? choice = await showDialog<UnsavedChangesChoice>(
     context: context,
     barrierDismissible: false,
@@ -34,13 +39,13 @@ Future<UnsavedChangesChoice> showUnsavedChangesDialog(BuildContext context, int 
             onPressed: () => close(UnsavedChangesChoice.cancel),
           ),
           MyButton(
-            text: saveCaption(),
+            text: saveCaption(downloads: savesByDownload),
             onPressed: () => close(UnsavedChangesChoice.save),
             isPrimary: true,
           ),
         ],
         child: Text(
-          unsavedChangesMessage(numberOfChanges),
+          unsavedChangesMessage(numberOfChanges, downloads: savesByDownload),
           textAlign: TextAlign.center,
         ),
       );

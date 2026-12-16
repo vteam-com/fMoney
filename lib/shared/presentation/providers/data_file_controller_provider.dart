@@ -24,6 +24,9 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/entity_widgets/entity_widget_providers_model.dart';
 import 'package:money/shared/presentation/providers/merge_payee_provider.dart';
 import 'package:money/shared/presentation/providers/suggestion_approval_provider.dart';
+import 'package:money/shared/presentation/services/browser_file_model.dart';
+import 'package:money/shared/presentation/services/browser_file_stub_service.dart'
+    if (dart.library.html) 'package:money/shared/presentation/services/browser_file_web_service.dart';
 import 'package:money/shared/presentation/services/money_data_io_service.dart';
 import 'package:money/shared/presentation/services/money_file_format_model.dart';
 import 'package:money/shared/presentation/services/money_file_formats_helper.dart';
@@ -76,6 +79,17 @@ class DataFileController extends ChangeNotifier {
   /// Global access to the live app data file controller.
   static DataFileController? instance;
 
+  /// Picks the files to open where the browser can write them back (Chromium on desktop), else null; tests
+  /// replace it.
+  BrowserFilePicker? browserFilePicker = browserFilePickerOfThisPlatform();
+
+  /// The open file when it was opened with [browserFilePicker]: Save writes back into it.
+  BrowserFile? _browserFile;
+
+  /// True when Save downloads a copy of the file instead of writing it back: on the web, unless the open file
+  /// came from [browserFilePicker].
+  bool get savesByDownload => kIsWeb && _browserFile == null;
+
   /// Notifies listeners that the underlying data model has changed.
   void update() {
     notifyListeners();
@@ -93,6 +107,7 @@ class DataFileController extends ChangeNotifier {
 
   /// Resets file state to untitled when file is closed.
   void dataFileIsClosed() {
+    _browserFile = null;
     currentLoadedFileName.value = Constants.untitledFileName;
     currentLoadedFileDateTime.value = null;
     notifyListeners();
@@ -215,7 +230,11 @@ class DataFileController extends ChangeNotifier {
     if (context == null) {
       return false;
     }
-    switch (await showUnsavedChangesDialog(context, trackMutations.numberOfChanges())) {
+    switch (await showUnsavedChangesDialog(
+      context,
+      trackMutations.numberOfChanges(),
+      savesByDownload: savesByDownload,
+    )) {
       case UnsavedChangesChoice.save:
         return onSave();
       case UnsavedChangesChoice.discard:
@@ -300,6 +319,10 @@ class DataFileController extends ChangeNotifier {
     if (!await confirmUnsavedChanges()) {
       return false;
     }
+    final BrowserFilePicker? pickBrowserFile = browserFilePicker;
+    if (pickBrowserFile != null) {
+      return _openBrowserFile(pickBrowserFile);
+    }
     PlatformFile? pickedFile;
 
     final List<String> supportedFileTypes = <String>[
@@ -355,36 +378,49 @@ class DataFileController extends ChangeNotifier {
     return false;
   }
 
+  /// Opens a file picked with [pickBrowserFile], which the browser can write back to: Save then updates it.
+  Future<bool> _openBrowserFile(BrowserFilePicker pickBrowserFile) async {
+    final BrowserFile? file;
+    try {
+      file = await pickBrowserFile(<String>[for (final MoneyFileFormat format in moneyFileFormats) format.extension]);
+    } catch (e) {
+      logger.e(e.toString());
+      SnackBarService.displayError(message: e.toString());
+      return false;
+    }
+    if (file == null || moneyFileFormatOf(file.name) == null) {
+      return false;
+    }
+    // a file that failed to load must not open as an empty "Untitled" file
+    if (!await loadFile(DataSource(filePath: file.name, fileBytes: file.bytes))) {
+      return false;
+    }
+    _browserFile = file;
+    currentLoadedFileDateTime.value = await file.modifiedTime();
+    notifyListeners();
+    return true;
+  }
+
   /// Saves the pending changes into the open file, in that file's own format (.mmdb or .mmcsv).
   ///
-  /// New files and copies that cannot be written back (mobile, web) go through [onSaveAs], in the open
-  /// file's format (SQLite for a new file); on the web that downloads the file.
+  /// A file opened in the browser with [browserFilePicker] is rewritten whole. Other new files and copies that
+  /// cannot be written back (mobile, web) go through [onSaveAs], in the open file's format (SQLite for a new
+  /// file); on the web that downloads the file.
   /// Refuses (and suggests Save As) when the file vanished or another app changed it since it was opened.
   Future<bool> onSave() async {
+    final BrowserFile? browserFile = _browserFile;
+    if (browserFile != null) {
+      return _saveToBrowserFile(browserFile);
+    }
     final String fileNameAndPath = currentLoadedFileName.value;
     if (!_canSaveInPlace(fileNameAndPath)) {
       return onSaveAs(moneyFileFormatOf(fileNameAndPath) ?? sqliteFileFormat);
     }
 
-    if (!File(fileNameAndPath).existsSync()) {
-      SnackBarService.displayError(
-        autoDismiss: false,
-        message: AppL10n.tr(
-          AppTranslationKeys.fileNoLongerExists,
-          params: <String, String>{'fileName': fileNameAndPath},
-        ),
-      );
-      return false;
-    }
-    final DateTime? modifiedOnDisk = await MyFileSystems.getFileModifiedTime(fileNameAndPath);
-    if (currentLoadedFileDateTime.value != null && modifiedOnDisk != currentLoadedFileDateTime.value) {
-      SnackBarService.displayError(
-        autoDismiss: false,
-        message: AppL10n.tr(
-          AppTranslationKeys.fileChangedOnDisk,
-          params: <String, String>{'fileName': fileNameAndPath},
-        ),
-      );
+    final DateTime? modifiedOnDisk = File(fileNameAndPath).existsSync()
+        ? await MyFileSystems.getFileModifiedTime(fileNameAndPath)
+        : null;
+    if (!_isUnchangedSinceLoaded(modifiedOnDisk)) {
       return false;
     }
 
@@ -397,6 +433,62 @@ class DataFileController extends ChangeNotifier {
     trackMutations.reset();
     currentLoadedFileDateTime.value = await MyFileSystems.getFileModifiedTime(fileNameAndPath);
     notifyListeners();
+    return true;
+  }
+
+  /// Writes all the data back into [browserFile], the open file, in its own format.
+  Future<bool> _saveToBrowserFile(BrowserFile browserFile) async {
+    try {
+      // first, while the user's click still lets the browser ask
+      if (!await browserFile.requestWriteAccess()) {
+        SnackBarService.displayError(
+          autoDismiss: false,
+          message: AppL10n.tr(
+            AppTranslationKeys.browserWriteDenied,
+            params: <String, String>{'fileName': browserFile.name},
+          ),
+        );
+        return false;
+      }
+      if (!_isUnchangedSinceLoaded(await browserFile.modifiedTime())) {
+        return false;
+      }
+      // the file opened, so its format is known
+      final MoneyFileBytes file = await moneyFileFormatOf(browserFile.name)!.toBytes(Data());
+      final Uint8List? bytes = file.bytes;
+      if (bytes == null) {
+        SnackBarService.displayError(autoDismiss: false, message: file.error ?? '');
+        return false;
+      }
+      await browserFile.write(bytes);
+      _markEverythingSaved();
+      currentLoadedFileDateTime.value = await browserFile.modifiedTime();
+    } catch (e) {
+      SnackBarService.displayError(autoDismiss: false, message: e.toString());
+      return false;
+    }
+    notifyListeners();
+    return true;
+  }
+
+  /// True when the open file, last changed at [modifiedOnDisk] (null when it no longer exists), is unchanged since
+  /// it was loaded or saved; otherwise tells the user why it is not saved.
+  bool _isUnchangedSinceLoaded(DateTime? modifiedOnDisk) {
+    final String fileName = currentLoadedFileName.value;
+    if (modifiedOnDisk == null) {
+      SnackBarService.displayError(
+        autoDismiss: false,
+        message: AppL10n.tr(AppTranslationKeys.fileNoLongerExists, params: <String, String>{'fileName': fileName}),
+      );
+      return false;
+    }
+    if (currentLoadedFileDateTime.value != null && modifiedOnDisk != currentLoadedFileDateTime.value) {
+      SnackBarService.displayError(
+        autoDismiss: false,
+        message: AppL10n.tr(AppTranslationKeys.fileChangedOnDisk, params: <String, String>{'fileName': fileName}),
+      );
+      return false;
+    }
     return true;
   }
 
@@ -421,6 +513,8 @@ class DataFileController extends ChangeNotifier {
       return false;
     }
     _markEverythingSaved();
+    // the copy just written is the file now, so a file opened in the browser is no longer saved into
+    _browserFile = null;
     if (savedPath.isNotEmpty) {
       setCurrentFileName(savedPath);
       currentLoadedFileDateTime.value = await MyFileSystems.getFileModifiedTime(savedPath);

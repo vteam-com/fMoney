@@ -8,7 +8,7 @@ const String _beforeUnloadHandlerName = 'onbeforeunload';
 const String _preventDefaultMethodName = 'preventDefault';
 
 /// Makes the browser ask for confirmation before leaving the page while [hasUnsavedChanges]
-/// returns true, since edits cannot be saved from the web version.
+/// returns true, since the edits live only in the page until saved.
 void installPageUnloadGuard(bool Function() hasUnsavedChanges) {
   globalContext.setProperty(
     _beforeUnloadHandlerName.toJS,

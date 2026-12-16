@@ -49,7 +49,7 @@ class PendingChangesDialog extends StatefulWidget {
       ),
       actionButtons: <Widget>[
         MyButton(
-          text: saveCaption(),
+          text: saveCaption(downloads: DataFileController.to.savesByDownload),
           onPressed: () {
             DataFileController.to.onSave();
             Navigator.of(context).pop(true);

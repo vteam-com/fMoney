@@ -550,6 +550,14 @@
   "avgLabel": "Avg: ",
   "badDateFormat": "Bad Date Format",
   "banks": "Banks",
+  "browserWriteDenied": "The browser did not allow fMoney to save to {fileName}.",
+  "@browserWriteDenied": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
   "budget": "Budget",
   "@budget": {
     "description": "REVIEWED"

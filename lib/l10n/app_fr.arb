@@ -293,6 +293,7 @@
   "avgLabel": "Moy. : ",
   "badDateFormat": "Format de date invalide",
   "banks": "Banques",
+  "browserWriteDenied": "Le navigateur n'a pas autorisé fMoney à enregistrer dans {fileName}.",
   "budget": "Budget",
   "@budget": {
     "description": "REVIEWED"

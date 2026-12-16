@@ -293,6 +293,7 @@
   "avgLabel": "Prom.: ",
   "badDateFormat": "Formato de fecha incorrecto",
   "banks": "Bancos",
+  "browserWriteDenied": "El navegador no permitió que fMoney guardara en {fileName}.",
   "budget": "Presupuesto",
   "@budget": {
     "description": "REVIEWED"

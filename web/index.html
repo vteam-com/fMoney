@@ -68,6 +68,68 @@
             return db.export();
         }
     </script>
+    <script>
+        // File System Access API (Chromium browsers on desktop): files opened this way can be written back in place
+
+        // true when this browser can write back to the files it opens
+        function canWriteBackFiles() {
+            return 'showOpenFilePicker' in window;
+        }
+
+        // lets the user pick a file with one of the extensions (".mmdb"); resolves to its handle, or null if cancelled
+        async function pickFileHandle(extensions) {
+            try {
+                const [handle] = await window.showOpenFilePicker({
+                    types: [{ description: 'fMoney', accept: { 'application/octet-stream': extensions } }],
+                });
+                return handle;
+            } catch (e) {
+                if (e.name === 'AbortError') {
+                    return null;
+                }
+                throw e;
+            }
+        }
+
+        // the file of the handle as { name, bytes }, or null when it no longer exists
+        async function readFileHandle(handle) {
+            try {
+                const file = await handle.getFile();
+                return { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) };
+            } catch (e) {
+                if (e.name === 'NotFoundError') {
+                    return null;
+                }
+                throw e;
+            }
+        }
+
+        // when the file of the handle last changed, in milliseconds since 1970, or null when it no longer exists
+        async function fileHandleModified(handle) {
+            try {
+                return (await handle.getFile()).lastModified;
+            } catch (e) {
+                if (e.name === 'NotFoundError') {
+                    return null;
+                }
+                throw e;
+            }
+        }
+
+        // asks the user, unless already allowed, to let the page change the file; resolves to true when allowed
+        async function requestWriteAccess(handle) {
+            const options = { mode: 'readwrite' };
+            return (await handle.queryPermission(options)) === 'granted' ||
+                (await handle.requestPermission(options)) === 'granted';
+        }
+
+        // replaces the content of the file of the handle with the bytes
+        async function writeFileHandle(handle, bytes) {
+            const writable = await handle.createWritable();
+            await writable.write(bytes);
+            await writable.close();
+        }
+    </script>
 </head>
 
 <body>

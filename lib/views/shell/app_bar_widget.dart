@@ -7,6 +7,7 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/file_save_captions_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/window_manager_service.dart';
+import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/imports/import_wizard_view.dart';
 import 'package:money/views/shell/app_commands_helper.dart';
@@ -162,7 +163,11 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
           AppL10n.tr(AppTranslationKeys.fileLocationMenuItem),
           CupertinoIcons.folder_open,
         ),
-      _buildMenuItem(Constants.commandFileSave, saveCaption(), CupertinoIcons.floppy_disk),
+      _buildMenuItem(
+        Constants.commandFileSave,
+        saveCaption(downloads: DataFileController.to.savesByDownload),
+        CupertinoIcons.floppy_disk,
+      ),
       _buildMenuItem(
         Constants.commandFileSaveAsSqlite,
         saveAsSqliteCaption(),

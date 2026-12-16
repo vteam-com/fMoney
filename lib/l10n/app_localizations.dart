@@ -956,6 +956,12 @@ abstract class AppLocalizations {
   /// **'Banks'**
   String get banks;
 
+  /// No description provided for @browserWriteDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser did not allow fMoney to save to {fileName}.'**
+  String browserWriteDenied(String fileName);
+
   /// REVIEWED
   ///
   /// In en, this message translates to:

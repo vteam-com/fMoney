@@ -150,6 +150,7 @@
   "avgLabel": "Média: ",
   "badDateFormat": "Formato de data inválido",
   "banks": "Bancos",
+  "browserWriteDenied": "O navegador não permitiu que o fMoney salvasse em {fileName}.",
   "budget": "Orçamento",
   "budgetAccuracyActualZero": "O valor real é zero. Não é possível calcular percentuais.",
   "budgetAccuracyBothZero": "Os valores orçado e real são zero. A precisão é indefinida.",

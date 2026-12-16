@@ -531,6 +531,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get banks => 'Banks';
 
   @override
+  String browserWriteDenied(String fileName) {
+    return 'The browser did not allow fMoney to save to $fileName.';
+  }
+
+  @override
   String get budget => 'Budget';
 
   @override

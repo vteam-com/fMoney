@@ -15,6 +15,7 @@ import 'package:money/helpers/window_manager_service.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
+import 'package:money/shared/presentation/services/browser_file_model.dart';
 import 'package:money/shared/presentation/services/money_data_io_service.dart';
 import 'package:money/shared/presentation/services/money_file_formats_helper.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
@@ -45,6 +46,47 @@ final class _FakePickedFile extends PlatformFile {
   /// The controller only reads the name and the path of a picked file.
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A file on the user's disk opened through the fake browser: it records what the app does to it.
+class _FakeBrowserDisk {
+  /// A file called [name] holding [bytes].
+  _FakeBrowserDisk(this.name, this.bytes);
+
+  /// The file name the browser reports.
+  final String name;
+
+  /// The content of the file.
+  Uint8List bytes;
+
+  /// When the file last changed, null once it is deleted.
+  DateTime? modified = DateTime(2024);
+
+  /// Whether the user lets the page change the file.
+  bool allowsWriting = true;
+
+  /// Thrown by writing when set.
+  Object? writeError;
+
+  /// How many times the app wrote the file.
+  int writeCount = 0;
+
+  /// Hands the file to the app as the browser does after the user picked it.
+  BrowserFile open() => BrowserFile(
+    name: name,
+    bytes: bytes,
+    modifiedTime: () async => modified,
+    requestWriteAccess: () async => allowsWriting,
+    write: (Uint8List newBytes) async {
+      final Object? error = writeError;
+      if (error != null) {
+        throw error;
+      }
+      bytes = newBytes;
+      writeCount++;
+      modified = modified!.add(const Duration(minutes: 1));
+    },
+  );
 }
 
 /// Preferences whose recent files cannot be read, as when the preferences store fails.
@@ -705,6 +747,223 @@ void main() {
         ),
         isTrue,
       );
+    });
+  });
+
+  group('browser file', () {
+    /// Opens, through the fake browser, a file called [name] holding the sample as a CSV-ZIP archive (or [bytes]),
+    /// and returns it; [opened] is what opening it should answer.
+    Future<_FakeBrowserDisk> openInBrowser(
+      WidgetTester tester, {
+      String name = 'budget.mmcsv',
+      Uint8List? bytes,
+      bool opened = true,
+    }) async {
+      await loadSample(tester);
+      final _FakeBrowserDisk disk = _FakeBrowserDisk(
+        name,
+        bytes ?? Uint8List.fromList(MoneyDataIO().getCsvZipAchieveListOfInt(Data())),
+      );
+      controller.browserFilePicker = (List<String> extensions) async {
+        expect(extensions, <String>['.mmdb', '.mmcsv']);
+        return disk.open();
+      };
+      expect(await run(tester, controller.onFileOpen), opened);
+      return disk;
+    }
+
+    /// Reads [disk] back as a CSV-ZIP archive into fresh data.
+    Future<Data> reread(WidgetTester tester, _FakeBrowserDisk disk) async {
+      final Data reloaded = Data();
+      reloaded.clearExistingData();
+      await run(tester, () => MoneyDataIO().loadFromZippedCsv(reloaded, '', disk.bytes));
+      return reloaded;
+    }
+
+    testWidgets('a file opened in the browser loads, and saving writes it back whole', (WidgetTester tester) async {
+      await pumpApp(tester);
+      final _FakeBrowserDisk disk = await openInBrowser(tester);
+
+      expect(controller.currentLoadedFileName.value, 'budget.mmcsv');
+      expect(controller.currentLoadedFileDateTime.value, disk.modified);
+      expect(controller.savesByDownload, isFalse);
+      addAccount();
+
+      expect(await run(tester, controller.onSave), isTrue);
+
+      expect(disk.writeCount, 1);
+      expect(controller.trackMutations.isMutated(), isFalse);
+      expect(controller.currentLoadedFileDateTime.value, disk.modified);
+      expect((await reread(tester, disk)).accounts.getByName('Added by test'), isNotNull);
+
+      // a second save is accepted too: the file changed only by the app's own save
+      addAccount('Second');
+      expect(await run(tester, controller.onSave), isTrue);
+      expect(disk.writeCount, 2);
+    });
+
+    testWidgets('a SQLite file opened in the browser is written back as SQLite', (WidgetTester tester) async {
+      await pumpApp(tester);
+      useTemporaryFolder(tester, folder.path);
+      final _FakeBrowserDisk disk = await openInBrowser(
+        tester,
+        name: samplePath,
+        bytes: File(samplePath).readAsBytesSync(),
+      );
+      addAccount();
+
+      expect(await run(tester, controller.onSave), isTrue);
+
+      expect(String.fromCharCodes(disk.bytes.take(6)), 'SQLite');
+      expect(controller.trackMutations.isMutated(), isFalse);
+    });
+
+    testWidgets('a SQLite file that cannot be written is reported and nothing is saved', (WidgetTester tester) async {
+      await pumpApp(tester);
+      useTemporaryFolder(tester, '${folder.path}/no_such_folder');
+      final _FakeBrowserDisk disk = await openInBrowser(
+        tester,
+        name: samplePath,
+        bytes: File(samplePath).readAsBytesSync(),
+      );
+      addAccount();
+
+      expect(await run(tester, controller.onSave), isFalse);
+
+      expect(disk.writeCount, 0);
+      expect(controller.trackMutations.isMutated(), isTrue);
+    });
+
+    testWidgets('cancelling the browser picker opens nothing', (WidgetTester tester) async {
+      await pumpApp(tester);
+      controller.browserFilePicker = (List<String> _) async => null;
+
+      expect(await run(tester, controller.onFileOpen), isFalse);
+
+      expect(controller.hasRealFilePath, isFalse);
+    });
+
+    testWidgets('a browser picker failure is reported', (WidgetTester tester) async {
+      await pumpApp(tester);
+      controller.browserFilePicker = (List<String> _) async => throw Exception('picker broke');
+
+      expect(await run(tester, controller.onFileOpen), isFalse);
+
+      expect(showsMessage('picker broke'), isTrue);
+    });
+
+    testWidgets('a picked file that is no money file is not opened', (WidgetTester tester) async {
+      await pumpApp(tester);
+      await openInBrowser(tester, name: 'notes.txt', opened: false);
+
+      expect(controller.savesByDownload, isFalse);
+      expect(controller.currentLoadedFileName.value, samplePath);
+    });
+
+    testWidgets('a damaged file is not opened, nor written back later', (WidgetTester tester) async {
+      await pumpApp(tester);
+      useTemporaryFolder(tester, folder.path);
+      final _FakeBrowserDisk disk = await openInBrowser(
+        tester,
+        bytes: Uint8List.fromList(<int>[1, 2, 3]),
+        opened: false,
+      );
+      addAccount();
+      picker.saveTo = null;
+
+      expect(await run(tester, controller.onSave), isFalse);
+
+      expect(disk.writeCount, 0);
+    });
+
+    testWidgets('saving refuses when the browser is not allowed to change the file', (WidgetTester tester) async {
+      await pumpApp(tester);
+      final _FakeBrowserDisk disk = await openInBrowser(tester);
+      disk.allowsWriting = false;
+      addAccount();
+
+      expect(await run(tester, controller.onSave), isFalse);
+
+      expect(disk.writeCount, 0);
+      expect(controller.trackMutations.isMutated(), isTrue);
+      expect(
+        showsMessage(
+          AppL10n.tr(AppTranslationKeys.browserWriteDenied, params: <String, String>{'fileName': 'budget.mmcsv'}),
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('saving refuses when the opened file is gone', (WidgetTester tester) async {
+      await pumpApp(tester);
+      final _FakeBrowserDisk disk = await openInBrowser(tester);
+      disk.modified = null;
+      addAccount();
+
+      expect(await run(tester, controller.onSave), isFalse);
+
+      expect(disk.writeCount, 0);
+      expect(
+        showsMessage(
+          AppL10n.tr(AppTranslationKeys.fileNoLongerExists, params: <String, String>{'fileName': 'budget.mmcsv'}),
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('saving refuses when another app changed the opened file', (WidgetTester tester) async {
+      await pumpApp(tester);
+      final _FakeBrowserDisk disk = await openInBrowser(tester);
+      disk.modified = DateTime(2030);
+      addAccount();
+
+      expect(await run(tester, controller.onSave), isFalse);
+
+      expect(disk.writeCount, 0);
+      expect(
+        showsMessage(
+          AppL10n.tr(AppTranslationKeys.fileChangedOnDisk, params: <String, String>{'fileName': 'budget.mmcsv'}),
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('a failed write is reported and the changes stay pending', (WidgetTester tester) async {
+      await pumpApp(tester);
+      final _FakeBrowserDisk disk = await openInBrowser(tester);
+      disk.writeError = Exception('disk full');
+      addAccount();
+
+      expect(await run(tester, controller.onSave), isFalse);
+
+      expect(controller.trackMutations.isMutated(), isTrue);
+      expect(showsMessage('disk full'), isTrue);
+    });
+
+    testWidgets('after closing, the opened file is no longer written back', (WidgetTester tester) async {
+      await pumpApp(tester);
+      useTemporaryFolder(tester, folder.path);
+      final _FakeBrowserDisk disk = await openInBrowser(tester);
+      controller.closeFile();
+      addAccount();
+
+      expect(await run(tester, controller.onSave), isFalse);
+
+      expect(disk.writeCount, 0);
+    });
+
+    testWidgets('after Save As, saving goes to the copy, not the opened file', (WidgetTester tester) async {
+      await pumpApp(tester);
+      final _FakeBrowserDisk disk = await openInBrowser(tester);
+      final String copyPath = '${folder.path}/copy.mmcsv';
+      picker.saveTo = Uri.file(copyPath);
+      expect(await run(tester, () => controller.onSaveAs(csvZipFileFormat)), isTrue);
+      addAccount();
+
+      expect(await run(tester, controller.onSave), isTrue);
+
+      expect(disk.writeCount, 0);
+      expect(controller.currentLoadedFileName.value, copyPath);
     });
   });
 
