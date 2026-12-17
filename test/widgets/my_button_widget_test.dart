@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money/widgets/pure/glass_group_widget.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/state/theme_controller.dart';
@@ -77,22 +78,47 @@ void main() {
     expect(_glassTint(tester), red.withValues(alpha: 0.3));
   });
 
-  testWidgets('on glass, a primary button is a filled capsule, never glass on glass', (WidgetTester tester) async {
+  testWidgets('in a glass group, a primary button is a filled capsule sharing the group\'s glass', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: Center(
-            child: LiquidGlass(
-              radius: 20,
-              child: MyButton(text: 'Save', onPressed: () {}, isPrimary: true),
+            child: GlassGroup(
+              children: <Widget>[MyButton(text: 'Save', onPressed: () {}, isPrimary: true)],
             ),
           ),
         ),
       ),
     );
 
-    // only the glass it sits on: the button adds none of its own
+    // only the group's glass: the button adds none of its own
     expect(find.byType(LiquidGlass), findsOneWidget);
+  });
+
+  testWidgets('on a glass dialog, buttons keep their own glass', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: LiquidGlass(
+              radius: 20,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  MyButton(text: 'Cancel', onPressed: () {}),
+                  MyButton(text: 'Delete', onPressed: () {}, isDestructive: true),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // the dialog's glass and one for each button
+    expect(find.byType(LiquidGlass), findsNWidgets(3));
   });
 
   testWidgets('a primary button\'s caption reads at 4.5:1 on its glass, with every theme color and brightness', (

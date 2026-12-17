@@ -8,6 +8,7 @@ import 'package:money/shared/presentation/entity_widgets/entity_widgets_helper.d
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
+import 'package:money/widgets/pure/glass_group_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
@@ -51,8 +52,7 @@ class MoneyObjectCard<T extends DataObject> extends StatelessWidget {
       filled: false,
       trailing: instance == null || !showActions
           ? null
-          : Row(
-              mainAxisSize: MainAxisSize.min,
+          : GlassGroup(
               children: buildMoneyObjectCardActions<T>(
                 context,
                 instance,

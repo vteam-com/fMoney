@@ -6,6 +6,7 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/liquid_glass_widget.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 
 const int _outlineAlpha = 100;
@@ -175,11 +176,9 @@ class _ChatInputAreaState extends State<ChatInputArea> {
 
                   return items;
                 },
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: getColorTheme(context).outline),
-                    borderRadius: BorderRadius.circular(SizeForRadius.large),
-                  ),
+                // A Liquid Glass pop-up button, like MyDropdown's
+                child: LiquidGlass(
+                  radius: liquidGlassCapsuleRadius,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: SizeForPadding.large,
@@ -189,7 +188,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         Text(accountsCaption),
-                        const Icon(CupertinoIcons.chevron_down),
+                        const Icon(CupertinoIcons.chevron_up_chevron_down, size: SizeForIcon.small),
                       ],
                     ),
                   ),

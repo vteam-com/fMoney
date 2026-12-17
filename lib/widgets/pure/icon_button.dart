@@ -4,12 +4,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/widgets/pure/glass_group_widget.dart';
 
-/// The app's one icon-only button, so every icon button looks and behaves alike: an Apple plain [CupertinoButton]
-/// under a [Tooltip] (Cupertino has none). tool/a11y_lint_helper.dart fails on a Material [IconButton] anywhere.
+/// The app's one icon-only button, so every icon button looks and behaves alike: an Apple [CupertinoButton] on a
+/// Liquid Glass circle, under a [Tooltip] (Cupertino has none). tool/a11y_lint_helper.dart fails on a Material
+/// [IconButton] anywhere.
 ///
-/// [tooltip] is required: it is the label screen readers announce. [compact] trims the padding and the minimum
-/// touch size, for buttons inside a list row or a dense footer.
+/// [tooltip] is required: it is the label screen readers announce. [compact] marks a button inside content (a text
+/// field, a list row, a dense footer): it trims the padding and the minimum touch size and is drawn plain, as Apple's
+/// apps draw inline icons. Inside a [GlassGroup] it shares the group's glass.
 class MyIconButton extends StatelessWidget {
   const MyIconButton({
     super.key,
@@ -46,20 +49,18 @@ class MyIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double padding = compact ? SizeForPadding.small : SizeForPadding.normal;
-    return Tooltip(
-      message: tooltip,
-      child: _HoverTint(
-        color: color,
-        hoverColor: hoverColor,
-        builder: (Color? tint) => CupertinoButton(
-          padding: EdgeInsets.all(padding),
-          minimumSize: Size.zero,
-          foregroundColor: tint,
-          onPressed: onPressed,
-          child: Icon(icon, size: size ?? (compact ? SizeForIcon.medium : null), semanticLabel: tooltip),
-        ),
+    final Widget button = _HoverTint(
+      color: color,
+      hoverColor: hoverColor,
+      builder: (Color? tint) => CupertinoButton(
+        padding: EdgeInsets.all(padding),
+        minimumSize: Size.zero,
+        foregroundColor: tint,
+        onPressed: onPressed,
+        child: Icon(icon, size: size ?? (compact ? SizeForIcon.medium : null), semanticLabel: tooltip),
       ),
     );
+    return Tooltip(message: tooltip, child: compact ? button : glassUnlessGrouped(context, button));
   }
 }
 

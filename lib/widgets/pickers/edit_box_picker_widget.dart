@@ -134,6 +134,7 @@ class _PickerEditBoxState extends State<PickerEditBox> {
       },
       tooltip: AppL10n.tr(AppTranslationKeys.add),
       icon: CupertinoIcons.add_circled,
+      compact: true,
     );
   }
 
@@ -141,6 +142,7 @@ class _PickerEditBoxState extends State<PickerEditBox> {
   Widget _buildDropDownButton() {
     return MyIconButton(
       key: const Key('key_dropdown'),
+      compact: true,
       tooltip: AppL10n.tr(AppTranslationKeys.showList),
       onPressed: () {
         showPopupSelection(

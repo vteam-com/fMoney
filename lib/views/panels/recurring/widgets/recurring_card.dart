@@ -204,6 +204,7 @@ class RecurringCard extends StatelessWidget {
                 },
                 tooltip: AppL10n.tr(AppTranslationKeys.showPayeeTransactions),
                 icon: CupertinoIcons.arrow_up_right_square,
+                compact: true,
               ),
             ],
           ),

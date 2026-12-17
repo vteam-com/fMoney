@@ -34,10 +34,9 @@ final List<ButtonSegment<int>> _segments = <ButtonSegment<int>>[
 /// Finds the stand-in currency flag.
 const Key _flagKey = Key('flag');
 
-/// Pumps a segment selector laid out along [direction] with [selectedId], recording the selections.
+/// Pumps a segment selector with [selectedId], recording the selections.
 Future<List<int>> _pumpSelector(
   WidgetTester tester, {
-  required Axis direction,
   int selectedId = 0,
   Size size = const Size(800, 600),
   bool isCompact = false,
@@ -53,7 +52,6 @@ Future<List<int>> _pumpSelector(
             segments: _segments,
             selectedId: selectedId,
             onSelectionChanged: selections.add,
-            direction: direction,
             isCompact: isCompact,
           ),
         ),
@@ -61,18 +59,6 @@ Future<List<int>> _pumpSelector(
     ),
   );
   return selections;
-}
-
-/// The background color of the vertical button that shows [label].
-Color? _background(WidgetTester tester, Finder label) {
-  final TextButton button = tester.widget<TextButton>(find.ancestor(of: label, matching: find.byType(TextButton)));
-  return button.style!.backgroundColor!.resolve(<WidgetState>{});
-}
-
-/// The text color of the vertical button that shows [label].
-Color? _foreground(WidgetTester tester, Finder label) {
-  final TextButton button = tester.widget<TextButton>(find.ancestor(of: label, matching: find.byType(TextButton)));
-  return button.style!.foregroundColor!.resolve(<WidgetState>{});
 }
 
 /// The color [text] is painted in.
@@ -93,7 +79,7 @@ void main() {
   testWidgets('horizontal: a sliding segmented control that reports the newly selected segment', (
     WidgetTester tester,
   ) async {
-    final List<int> selections = await _pumpSelector(tester, direction: Axis.horizontal);
+    final List<int> selections = await _pumpSelector(tester);
 
     final MySegmentedControl control = tester.widget<MySegmentedControl>(
       find.byType(MySegmentedControl),
@@ -105,7 +91,7 @@ void main() {
   });
 
   testWidgets('horizontal: the selected segment is drawn on the accent color', (WidgetTester tester) async {
-    await _pumpSelector(tester, direction: Axis.horizontal);
+    await _pumpSelector(tester);
 
     final ColorScheme colors = Theme.of(tester.element(find.text('Chart'))).colorScheme;
     final MySegmentedControl control = tester.widget<MySegmentedControl>(
@@ -121,35 +107,11 @@ void main() {
   testWidgets('a selected segment keeps the colors of its pictures, such as a currency flag', (
     WidgetTester tester,
   ) async {
-    await _pumpSelector(tester, direction: Axis.horizontal, selectedId: 3);
+    await _pumpSelector(tester, selectedId: 3);
 
     final ColorScheme colors = Theme.of(tester.element(find.text('EUR'))).colorScheme;
     expect(_textColor(tester, 'EUR'), colors.onPrimary);
     expect(find.ancestor(of: find.byKey(_flagKey), matching: find.byType(ColorFiltered)), findsNothing);
-  });
-
-  testWidgets('vertical: one button per segment, the selected one highlighted', (WidgetTester tester) async {
-    final List<int> selections = await _pumpSelector(tester, direction: Axis.vertical, selectedId: 1);
-
-    expect(find.byType(MySegmentedControl), findsNothing);
-    expect(find.byType(TextButton), findsNWidgets(4));
-    // icon and label together, label only, icon only
-    expect(find.byIcon(Icons.list), findsOneWidget);
-    expect(find.text('List'), findsOneWidget);
-    expect(find.text('Chart'), findsOneWidget);
-    expect(find.byIcon(Icons.table_chart), findsOneWidget);
-
-    final ColorScheme colors = Theme.of(tester.element(find.text('Chart'))).colorScheme;
-    expect(_background(tester, find.text('Chart')), colors.primary);
-    expect(_foreground(tester, find.text('Chart')), colors.onPrimary);
-    expect(_textColor(tester, 'Chart'), colors.onPrimary);
-    expect(_textColor(tester, 'List'), isNot(colors.onPrimary));
-    expect(_background(tester, find.text('List')), Colors.transparent);
-    expect(_foreground(tester, find.text('List')), colors.onSurface);
-
-    await tester.tap(find.byIcon(Icons.table_chart));
-    await tester.tap(find.text('List'));
-    expect(selections, <int>[2, 0]);
   });
 
   testWidgets('a single segment shows as is and keeps its taps from what lies behind', (WidgetTester tester) async {
@@ -180,7 +142,7 @@ void main() {
   });
 
   testWidgets('a compact selector sizes each segment to its label, in smaller type', (WidgetTester tester) async {
-    await _pumpSelector(tester, direction: Axis.horizontal, isCompact: true);
+    await _pumpSelector(tester, isCompact: true);
 
     final MySegmentedControl control = tester.widget<MySegmentedControl>(
       find.byType(MySegmentedControl),
@@ -190,7 +152,7 @@ void main() {
   });
 
   testWidgets('a regular selector keeps equal-width segments', (WidgetTester tester) async {
-    await _pumpSelector(tester, direction: Axis.horizontal);
+    await _pumpSelector(tester);
 
     final MySegmentedControl control = tester.widget<MySegmentedControl>(
       find.byType(MySegmentedControl),

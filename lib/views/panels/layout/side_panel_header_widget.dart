@@ -7,6 +7,7 @@ import 'package:money/views/panels/layout/side_panel_sub_view_helper.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/glass_group_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
@@ -53,6 +54,7 @@ class SidePanelHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
+        final List<Widget> actions = actionButtons(true);
         return InkWell(
           onTap: () {
             onExpanded(!isExpanded);
@@ -77,8 +79,8 @@ class SidePanelHeader extends StatelessWidget {
                   ),
                 ),
                 gapNormal(),
-                IntrinsicWidth(child: Row(children: actionButtons(true))),
-                gapNormal(),
+                // One glass group, like the main view header's actions
+                if (actions.isNotEmpty) ...<Widget>[GlassGroup(children: actions), gapNormal()],
                 _buildCurrencySelections(context, constraints),
               ],
             ),

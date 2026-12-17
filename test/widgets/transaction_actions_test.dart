@@ -1,7 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -14,6 +13,7 @@ import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/transactions/transaction_actions_helper.dart';
 import 'package:money/views/home/transactions/transactions_view.dart';
 import 'package:money/views/panels/dialogs/similar_payees_dialog.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 import '../helpers/money_objects_view_test_helper.dart';
 import '../helpers/test_fixtures_helper.dart';
@@ -63,7 +63,7 @@ void main() {
 
     changeCategory.run(tester.element(find.byType(ViewTransactions)), <Transaction>[first, second]);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ActionChip, 'Food'));
+    await tester.tap(find.widgetWithText(MyButton, 'Food'));
     await tester.pump();
     await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.apply)));
     await tester.pumpAndSettle();

@@ -9,6 +9,7 @@ import 'package:money/widgets/components/filter_input_widget.dart';
 import 'package:money/widgets/components/info_banner_widget.dart';
 import 'package:money/widgets/components/three_part_label_widget.dart';
 import 'package:money/widgets/list/multiple_selection_toggle_widget.dart';
+import 'package:money/widgets/pure/glass_group_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 
 /// Exports
@@ -17,7 +18,6 @@ export 'package:money/widgets/pure/scale_down_widget.dart';
 
 const int _zeroInt = 0;
 const int _autoSubmitDisabled = -1;
-const double _actionRowHeight = 40.0;
 const double _filterWidth = 200.0;
 
 /// A widget that displays a header for a view.
@@ -98,34 +98,44 @@ class ViewHeader extends StatelessWidget {
     widgets.add(
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        // Room between the scroll buttons' glass and the description
+        spacing: SizeForPadding.small,
         children: <Widget>[
-          IntrinsicWidth(
-            child: Row(
-              children: <Widget>[
-                ThreePartLabel(
-                  text1: title,
-                  text2: getIntAsText(itemCount.toInt()),
+          // The scroll buttons go under the title when a narrow header has no room beside it
+          Wrap(
+            // Room between the count and the scroll buttons' glass, so the glass does not touch the text
+            spacing: SizeForPadding.large,
+            runSpacing: SizeForPadding.normal,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              ThreePartLabel(
+                text1: title,
+                text2: getIntAsText(itemCount.toInt()),
+              ),
+              if (onScrollToTop != null || onScrollToSelection != null || onScrollToBottom != null)
+                GlassGroup(
+                  children: <Widget>[
+                    if (onScrollToTop != null)
+                      MyIconButton(
+                        icon: CupertinoIcons.arrow_up_to_line,
+                        tooltip: SharedStrings.tooltipScrollToTop,
+                        onPressed: onScrollToTop!,
+                      ),
+                    if (onScrollToSelection != null)
+                      MyIconButton(
+                        icon: CupertinoIcons.scope,
+                        tooltip: SharedStrings.tooltipScrollToSelection,
+                        onPressed: onScrollToSelection!,
+                      ),
+                    if (onScrollToBottom != null)
+                      MyIconButton(
+                        icon: CupertinoIcons.arrow_down_to_line,
+                        tooltip: SharedStrings.tooltipScrollToBottom,
+                        onPressed: onScrollToBottom!,
+                      ),
+                  ],
                 ),
-                if (onScrollToTop != null)
-                  MyIconButton(
-                    icon: CupertinoIcons.arrow_up_to_line,
-                    tooltip: SharedStrings.tooltipScrollToTop,
-                    onPressed: onScrollToTop!,
-                  ),
-                if (onScrollToSelection != null)
-                  MyIconButton(
-                    icon: CupertinoIcons.scope,
-                    tooltip: SharedStrings.tooltipScrollToSelection,
-                    onPressed: onScrollToSelection!,
-                  ),
-                if (onScrollToBottom != null)
-                  MyIconButton(
-                    icon: CupertinoIcons.arrow_down_to_line,
-                    tooltip: SharedStrings.tooltipScrollToBottom,
-                    onPressed: onScrollToBottom!,
-                  ),
-              ],
-            ),
+            ],
           ),
           IntrinsicWidth(
             child: highlightDescription
@@ -152,17 +162,9 @@ class ViewHeader extends StatelessWidget {
         );
       }
 
-      widgets.add(
-        IntrinsicWidth(
-          child: SizedBox(
-            height: _actionRowHeight,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: listOfActionButtons,
-            ),
-          ),
-        ),
-      );
+      if (listOfActionButtons.isNotEmpty) {
+        widgets.add(GlassGroup(children: listOfActionButtons));
+      }
     }
 
     if (child != null) {

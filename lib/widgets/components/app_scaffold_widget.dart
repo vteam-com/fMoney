@@ -2,7 +2,6 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/window_manager_service.dart';
 import 'package:money/widgets/pure/icon_button.dart';
-import 'package:money/widgets/pure/liquid_glass_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
 // Exports
@@ -43,13 +42,10 @@ PreferredSizeWidget myNavigationBar(BuildContext context, String title) {
   // A Liquid Glass circle, as Apple's back buttons are.
   final Widget? backButton = canPop
       ? Center(
-          child: LiquidGlass(
-            radius: liquidGlassCapsuleRadius,
-            child: MyIconButton(
-              icon: CupertinoIcons.back,
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
+          child: MyIconButton(
+            icon: CupertinoIcons.back,
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
         )
       : null;

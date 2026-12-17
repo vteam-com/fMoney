@@ -1,6 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
@@ -15,6 +14,7 @@ import 'package:money/shared/presentation/dialogs/mutate_money_object_dialog.dar
 import 'package:money/shared/presentation/entity_widgets/transaction_widgets_helper.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/widgets/pickers/payee_or_transfer_picker_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -189,7 +189,7 @@ void main() {
         final Transaction transaction = createTestTransaction(checking, 'Grocer');
         await edit(tester, transaction, width: width);
 
-        await tester.tap(find.widgetWithText(ActionChip, 'Food'));
+        await tester.tap(find.widgetWithText(MyButton, 'Food'));
         await tester.pumpAndSettle();
 
         expect(transaction.fieldCategoryId.value, food.uniqueId);

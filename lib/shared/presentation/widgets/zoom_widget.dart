@@ -3,6 +3,7 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
+import 'package:money/widgets/pure/glass_group_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
@@ -39,8 +40,7 @@ class _ZoomIncreaseDecreaseState extends State<ZoomIncreaseDecrease> {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return GlassGroup(
       children: <Widget>[
         MyIconButton(
           key: Constants.keyZoomDecrease,

@@ -15,8 +15,8 @@ import 'package:money/views/shell/app_menu_bar_widget.dart';
 import 'package:money/views/shell/app_title_widget.dart';
 import 'package:money/widgets/components/popup_menu_icon_button.dart';
 import 'package:money/widgets/components/three_part_label_widget.dart';
+import 'package:money/widgets/pure/glass_group_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
-import 'package:money/widgets/pure/liquid_glass_widget.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
@@ -51,7 +51,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
           leading: hasFileMenu
               ? Padding(
                   padding: EdgeInsetsDirectional.only(start: inset),
-                  child: Center(child: _buildGlassGroup(<Widget>[_buildPopupMenu()])),
+                  child: Center(child: GlassGroup(children: <Widget>[_buildPopupMenu()])),
                 )
               : null,
           centerTitle: hasFileMenu ? null : false,
@@ -61,12 +61,14 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
           actions: <Widget>[
             Padding(
               padding: const EdgeInsetsDirectional.only(end: SizeForPadding.normal),
-              child: _buildGlassGroup(<Widget>[
-                _buildAddButton(context),
-                if (!context.isWidthSmall) _buildToggleClosedAccountsButton(context, preferencesController),
-                _buildToggleThemeButton(themeController),
-                _buildSettingsMenu(),
-              ]),
+              child: GlassGroup(
+                children: <Widget>[
+                  _buildAddButton(context),
+                  if (!context.isWidthSmall) _buildToggleClosedAccountsButton(context, preferencesController),
+                  _buildToggleThemeButton(themeController),
+                  _buildSettingsMenu(),
+                ],
+              ),
             ),
           ],
         );
@@ -96,17 +98,6 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
       text: AppL10n.tr(AppTranslationKeys.add),
       icon: CupertinoIcons.add,
       onPressed: onPressed,
-    );
-  }
-
-  /// Builds a Liquid Glass capsule holding [controls] side by side, as Apple's toolbars group their buttons.
-  Widget _buildGlassGroup(List<Widget> controls) {
-    return LiquidGlass(
-      radius: liquidGlassCapsuleRadius,
-      child: Padding(
-        padding: const EdgeInsets.all(SizeForPadding.nano),
-        child: Row(mainAxisSize: MainAxisSize.min, children: controls),
-      ),
     );
   }
 

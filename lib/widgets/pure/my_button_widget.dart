@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/glass_group_widget.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
 export 'package:material_ui/material_ui.dart';
@@ -14,10 +15,11 @@ const double _primaryTintAlpha = 0.3;
 /// Opacity of a disabled primary button's accent glass.
 const double _disabledPrimaryTintAlpha = 0.12;
 
-/// The app's one text button for actions, in dialogs and on screens alike: a Liquid Glass capsule by default (a tinted
-/// capsule when it already sits on glass), accent-tinted glass when [isPrimary] marks the main action (accent-filled on
-/// glass), borderless when [isPlain] marks an inline link such as "Read more". Only this file builds a button of this kind; tool/a11y_lint_helper.dart
-/// fails on a Material [OutlinedButton], [FilledButton] or [ElevatedButton] anywhere else.
+/// The app's one text button for actions, in dialogs and on screens alike: a Liquid Glass capsule by default,
+/// accent-tinted glass when [isPrimary] marks the main action, borderless when [isPlain] marks an inline link such as
+/// "Read more". Inside a [GlassGroup] it shares the group's glass: a tinted capsule, accent-filled when primary.
+/// Only this file builds a button of this kind; tool/a11y_lint_helper.dart fails on a Material [OutlinedButton],
+/// [FilledButton] or [ElevatedButton] anywhere else.
 class MyButton extends StatelessWidget {
   const MyButton({
     super.key,
@@ -81,8 +83,8 @@ class MyButton extends StatelessWidget {
       );
     }
     const BorderRadius capsule = BorderRadius.all(Radius.circular(liquidGlassCapsuleRadius));
-    final bool isOnGlass = LiquidGlass.isOnGlass(context);
-    if (isPrimary && !isOnGlass) {
+    final bool isGrouped = GlassGroup.isIn(context);
+    if (isPrimary && !isGrouped) {
       // Apple's prominent glass: the main action is glass tinted with the accent, like the other buttons' glass
       final Color accent = destructiveColor ?? CupertinoTheme.of(context).primaryColor;
       return LiquidGlass(
@@ -107,8 +109,8 @@ class MyButton extends StatelessWidget {
         child: child,
       );
     }
-    // Already on glass (a toolbar group, a dialog): a tinted capsule, as Apple never stacks glass on glass.
-    if (isOnGlass) {
+    // In a toolbar group, which is the glass: a tinted capsule, as Apple's toolbar buttons share their group's glass.
+    if (isGrouped) {
       return CupertinoButton.tinted(
         sizeStyle: size,
         foregroundColor: destructiveColor,

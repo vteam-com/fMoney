@@ -123,6 +123,7 @@ class _SuggestionApprovalState extends State<SuggestionApproval> with SingleTick
                 tooltip: AppL10n.tr(AppTranslationKeys.approveCategory),
                 hoverColor: context.colorTheme.success,
                 onPressed: _fadeOutAndApproved,
+                compact: true,
               ),
 
             // Optional Dropdown button
@@ -131,6 +132,7 @@ class _SuggestionApprovalState extends State<SuggestionApproval> with SingleTick
                 icon: CupertinoIcons.chevron_down,
                 tooltip: AppL10n.tr(AppTranslationKeys.selectCategory),
                 hoverColor: context.colorTheme.info,
+                compact: true,
                 onPressed: () {
                   if (context.mounted) {
                     widget.onChooseCategory?.call(context);

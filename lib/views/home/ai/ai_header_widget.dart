@@ -5,6 +5,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/widgets/components/text_title_widget.dart';
+import 'package:money/widgets/pure/glass_group_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/pure/my_svg_widget.dart';
@@ -89,8 +90,7 @@ class ViewAiHeader extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: <Widget>[
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+                GlassGroup(
                   children: <Widget>[
                     if (onCopyConversation != null)
                       buildCopyButton(

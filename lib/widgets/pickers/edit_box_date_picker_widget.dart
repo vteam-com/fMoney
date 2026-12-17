@@ -104,6 +104,7 @@ class _PickerEditBoxDateState extends State<PickerEditBoxDate> {
         },
         icon: CupertinoIcons.calendar,
         tooltip: AppL10n.tr(AppTranslationKeys.selectDate),
+        compact: true,
       ),
     );
   }

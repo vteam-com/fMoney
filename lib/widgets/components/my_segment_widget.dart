@@ -3,13 +3,11 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/components/my_segmented_control_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 
-const double _segmentVisualDensity = -4.0;
-
 /// Fewest segments a sliding control needs: one alone has nothing to slide between.
 const int _minimumSlidingSegments = 2;
 
-/// Builds a segmented control: Apple's Liquid Glass [MySegmentedControl] when horizontal, a column of buttons
-/// when vertical. Each segment shows its icon and label (either may be absent) and keeps its tooltip.
+/// Builds a segmented control: Apple's Liquid Glass [MySegmentedControl]. Each segment shows its icon and label
+/// (either may be absent) and keeps its tooltip.
 ///
 /// The selected segment is drawn in the accent color (primary, with onPrimary content), like the selected sidebar
 /// row, so every selection in the app looks the same.
@@ -23,7 +21,6 @@ Widget mySegmentSelector({
 
   /// returns the new selected segment ID
   required void Function(int) onSelectionChanged,
-  Axis direction = Axis.horizontal,
   bool isCompact = false,
 }) {
   if (segments.length < _minimumSlidingSegments) {
@@ -39,55 +36,16 @@ Widget mySegmentSelector({
       child: _segmentContent(only),
     );
   }
-  if (direction == Axis.horizontal) {
-    return MySegmentedControl(
-      groupValue: selectedId,
-      proportionalWidth: isCompact,
-      thumbColor: Theme.of(context).colorScheme.primary,
-      onValueChanged: onSelectionChanged,
-      children: <int, Widget>{
-        for (final ButtonSegment<int> segment in segments)
-          segment.value: _compactText(isCompact, _segmentContent(segment)),
-      },
-    );
-  } else {
-    // Vertical orientation - use Column of buttons
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: segments.map<Widget>((ButtonSegment<int> segment) {
-        final bool isSelected = segment.value == selectedId;
-        // ignore: a11y_button - one segment of the app's segmented control, drawn selected or not
-        return TextButton(
-          onPressed: () => onSelectionChanged(segment.value),
-          style: ButtonStyle(
-            backgroundColor: WidgetStateProperty.resolveWith<Color>((Set<WidgetState> _) {
-              if (isSelected) {
-                return Theme.of(context).colorScheme.primary;
-              }
-              return Colors.transparent;
-            }),
-            foregroundColor: WidgetStateProperty.resolveWith<Color>((Set<WidgetState> _) {
-              if (isSelected) {
-                return Theme.of(context).colorScheme.onPrimary;
-              }
-              return Theme.of(context).colorScheme.onSurface;
-            }),
-            visualDensity: const VisualDensity(
-              horizontal: _segmentVisualDensity,
-              vertical: _segmentVisualDensity,
-            ),
-            padding: const WidgetStatePropertyAll<EdgeInsetsGeometry?>(
-              EdgeInsets.symmetric(
-                horizontal: SizeForPadding.large,
-                vertical: SizeForPadding.normal,
-              ),
-            ),
-          ),
-          child: isSelected ? onAccentColors(context, _segmentContent(segment)) : _segmentContent(segment),
-        );
-      }).toList(),
-    );
-  }
+  return MySegmentedControl(
+    groupValue: selectedId,
+    proportionalWidth: isCompact,
+    thumbColor: Theme.of(context).colorScheme.primary,
+    onValueChanged: onSelectionChanged,
+    children: <int, Widget>{
+      for (final ButtonSegment<int> segment in segments)
+        segment.value: _compactText(isCompact, _segmentContent(segment)),
+    },
+  );
 }
 
 /// Sets [child] in the compact control's smaller type when [isCompact], else returns it as is.
