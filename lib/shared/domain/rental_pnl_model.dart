@@ -44,10 +44,9 @@ class RentalPnL {
   String appendDistribution() {
     String text = '';
 
+    // Named by their owner, never empty
     distributions.forEach((String name, double percentage) {
-      if (name.isNotEmpty) {
-        text += textAmount(name, profit * (percentage / _percentScale));
-      }
+      text += textAmount(name, profit * (percentage / _percentScale));
     });
     return text;
   }

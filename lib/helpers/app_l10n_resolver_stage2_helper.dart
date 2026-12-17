@@ -509,8 +509,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.noMatchingAliases;
     case AppTranslationKeys.noMatchingTransactions:
       return l10n.noMatchingTransactions;
-    case AppTranslationKeys.noNeedToMergeCategoryToItself:
-      return l10n.noNeedToMergeCategoryToItself;
     case AppTranslationKeys.noneLabel:
       return l10n.noneLabel;
     case AppTranslationKeys.noneWithTitle:
@@ -607,6 +605,8 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.preview;
     case AppTranslationKeys.price:
       return l10n.price;
+    case AppTranslationKeys.privacyPolicy:
+      return l10n.privacyPolicy;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }

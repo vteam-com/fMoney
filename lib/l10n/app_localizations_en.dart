@@ -1845,9 +1845,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noMatchingTransactions => 'No matching transactions';
 
   @override
-  String get noNeedToMergeCategoryToItself => 'No need to merge to itself, select a different category.';
-
-  @override
   String get noneLabel => 'None';
 
   @override

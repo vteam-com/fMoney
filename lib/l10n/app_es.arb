@@ -1025,10 +1025,6 @@
   },
   "noMatchingAliases": "Ninguna regla de nombre coincide con las transacciones seleccionadas",
   "noMatchingTransactions": "No hay transacciones coincidentes",
-  "noNeedToMergeCategoryToItself": "No es necesario combinar una categoría consigo misma, selecciona una categoría diferente.",
-  "@noNeedToMergeCategoryToItself": {
-    "description": "REVIEWED"
-  },
   "noneLabel": "Ninguno",
   "noneWithTitle": "Ninguno {title}",
   "@noneWithTitle": {

@@ -202,11 +202,8 @@ class _ViewTransfersState extends ViewForMoneyObjectsState<Transfer> {
     _refreshPotentialTransferSheet();
   }
 
-  /// Updates transfer finder scope and rescans.
+  /// Updates transfer finder scope and rescans; the sheet's switch reports only a flip, so [value] is always new.
   void _setIncludeClosedAccountsInFinder(bool value) {
-    if (_includeClosedAccountsInFinder == value) {
-      return;
-    }
     _includeClosedAccountsInFinder = value;
     _runTransferSuggestionScan();
   }

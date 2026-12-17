@@ -3398,12 +3398,6 @@ abstract class AppLocalizations {
   /// **'No matching transactions'**
   String get noMatchingTransactions;
 
-  /// REVIEWED
-  ///
-  /// In en, this message translates to:
-  /// **'No need to merge to itself, select a different category.'**
-  String get noNeedToMergeCategoryToItself;
-
   /// No description provided for @noneLabel.
   ///
   /// In en, this message translates to:

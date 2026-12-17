@@ -109,6 +109,25 @@ void main() {
     }
   });
 
+  testWidgets('the P&L shares the profit between the owners, on the card and in its copy', (
+    WidgetTester tester,
+  ) async {
+    building
+      ..fieldOwnershipName1.value = 'Alice'
+      ..fieldOwnershipPercentage1.value = 60
+      ..fieldOwnershipName2.value = 'Bob'
+      ..fieldOwnershipPercentage2.value = 40;
+    Data().rentBuildings.onAllDataLoaded();
+    await pumpPanel(tester, pnlFor(<int>[building.uniqueId]));
+
+    // The 2022 card: 60% and 40% of its 1000 profit
+    final Finder card2022 = find.ancestor(of: find.text('2022'), matching: find.byType(RentalPnLCard));
+    expect(find.descendant(of: card2022, matching: find.text('  Alice (60.0%)')), findsOneWidget);
+    expect(find.descendant(of: card2022, matching: find.text('  Bob (40.0%)')), findsOneWidget);
+    expect(building.lifeTimePnL.toString(), contains('Alice (60.0%):'));
+    expect(building.lifeTimePnL.toString(), contains('Bob (40.0%):'));
+  });
+
   testWidgets('tapping a yearly card caption opens Categories on the category of that role', (
     WidgetTester tester,
   ) async {

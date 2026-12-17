@@ -110,12 +110,11 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
                 'to': to,
               },
             ),
+            // Append and Merge are offered only once a category other than the one to move is picked.
             MyButton(
               text: AppL10n.tr(AppTranslationKeys.append),
               onPressed: () {
-                if (_categoryPicked == widget.categoryToMove) {
-                  SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.noNeedToMergeCategoryToItself));
-                } else if (Data().categories.reparentCategory(widget.categoryToMove, _categoryPicked)) {
+                if (Data().categories.reparentCategory(widget.categoryToMove, _categoryPicked)) {
                   Navigator.pop(context);
                 } else {
                   SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.cannotMoveCategoryUnderItself));
@@ -136,9 +135,7 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
             MyButton(
               text: AppL10n.tr(AppTranslationKeys.merge),
               onPressed: () {
-                if (_categoryPicked == widget.categoryToMove) {
-                  SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.noNeedToMergeCategoryToItself));
-                } else if (Data().mergeCategoryInto(widget.categoryToMove, _categoryPicked)) {
+                if (Data().mergeCategoryInto(widget.categoryToMove, _categoryPicked)) {
                   Navigator.pop(context);
                 } else {
                   SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.cannotMoveCategoryUnderItself));

@@ -106,17 +106,16 @@ class RentalPnLCard extends StatelessWidget {
   Widget distribution() {
     final List<Widget> widgets = <Widget>[];
 
+    // Named by their owner, never empty
     pnl.distributions.forEach((String name, double percentage) {
-      if (name.isNotEmpty) {
-        widgets.add(
-          LabelAndValue.amount(
-            caption: '  $name',
-            amount: pnl.profit * (percentage / _percentageScale),
-            currencyIso4217: pnl.currency,
-            small: true,
-          ),
-        );
-      }
+      widgets.add(
+        LabelAndValue.amount(
+          caption: '  $name',
+          amount: pnl.profit * (percentage / _percentageScale),
+          currencyIso4217: pnl.currency,
+          small: true,
+        ),
+      );
     });
 
     return Column(children: widgets);

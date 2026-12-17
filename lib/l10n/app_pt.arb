@@ -584,7 +584,6 @@
   "noItemsWereTitle": "Nenhum item foi {title}",
   "noMatchingAliases": "Nenhuma regra de nome corresponde às transações selecionadas",
   "noMatchingTransactions": "Nenhuma transação correspondente",
-  "noNeedToMergeCategoryToItself": "Não é necessário mesclar consigo mesma; selecione outra categoria.",
   "noneLabel": "Nenhum",
   "noneWithTitle": "Nenhum {title}",
   "noPicker": "nenhum seletor",

@@ -1847,9 +1847,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noMatchingTransactions => 'Nenhuma transação correspondente';
 
   @override
-  String get noNeedToMergeCategoryToItself => 'Não é necessário mesclar consigo mesma; selecione outra categoria.';
-
-  @override
   String get noneLabel => 'Nenhum';
 
   @override

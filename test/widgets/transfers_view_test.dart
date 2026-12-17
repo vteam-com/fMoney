@@ -201,4 +201,29 @@ void main() {
     expect(Data().transactions.iterableList().where((Transaction t) => t.isTransfer), hasLength(2));
     expect(find.text(AppL10n.tr(AppTranslationKeys.possibleTransferMatches)), findsNothing);
   });
+
+  testWidgets('the magic wand looks into closed accounts only when asked to', (WidgetTester tester) async {
+    await pumpTestApp(tester, services, const ViewTransfers());
+    final Account checking = createTestAccount('Main Checking')..isOpen = true;
+    // An old account emptied into checking before it was closed
+    final Account oldSavings = createTestAccount('Old Savings')..isOpen = false;
+    createTestTransaction(oldSavings, null, amount: -500, date: DateTime(2020, 3, 1));
+    createTestTransaction(checking, null, amount: 500, date: DateTime(2020, 3, 1));
+    final Finder suggestion = find.text(AppL10n.tr(AppTranslationKeys.recordATransferBetweenTwoAccounts));
+    final Finder includeClosed = find.text(AppL10n.tr(AppTranslationKeys.includeClosedAccountsInFinder));
+
+    await tester.tap(find.byTooltip(AppL10n.tr(AppTranslationKeys.findMissingTransfers)));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(suggestion, findsNothing);
+
+    await tester.tap(includeClosed);
+    await tester.pumpAndSettle();
+    expect(suggestion, findsOneWidget);
+
+    await tester.tap(includeClosed);
+    await tester.pumpAndSettle();
+    expect(suggestion, findsNothing);
+  });
 }

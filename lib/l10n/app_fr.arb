@@ -1052,10 +1052,6 @@
   },
   "noMatchingAliases": "Aucune règle de nom ne correspond aux transactions sélectionnées",
   "noMatchingTransactions": "Aucune transaction correspondante",
-  "noNeedToMergeCategoryToItself": "Pas besoin de fusionner une catégorie avec elle-même, sélectionnez une catégorie différente.",
-  "@noNeedToMergeCategoryToItself": {
-    "description": "REVIEWED"
-  },
   "noneLabel": "Aucun",
   "noneWithTitle": "Aucun {title}",
   "@noneWithTitle": {

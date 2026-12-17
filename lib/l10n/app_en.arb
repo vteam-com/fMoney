@@ -1766,10 +1766,6 @@
   },
   "noMatchingAliases": "No name rule matches the selected transactions",
   "noMatchingTransactions": "No matching transactions",
-  "noNeedToMergeCategoryToItself": "No need to merge to itself, select a different category.",
-  "@noNeedToMergeCategoryToItself": {
-    "description": "REVIEWED"
-  },
   "noneLabel": "None",
   "noneWithTitle": "None {title}",
   "@noneWithTitle": {

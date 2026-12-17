@@ -1852,10 +1852,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noMatchingTransactions => 'No hay transacciones coincidentes';
 
   @override
-  String get noNeedToMergeCategoryToItself =>
-      'No es necesario combinar una categoría consigo misma, selecciona una categoría diferente.';
-
-  @override
   String get noneLabel => 'Ninguno';
 
   @override

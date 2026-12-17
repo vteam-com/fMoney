@@ -558,7 +558,6 @@ abstract class AppTranslationKeys {
   static const String noItemsWereTitle = 'noItemsWereTitle';
   static const String noMatchingAliases = 'noMatchingAliases';
   static const String noMatchingTransactions = 'noMatchingTransactions';
-  static const String noNeedToMergeCategoryToItself = 'noNeedToMergeCategoryToItself';
   static const String noneLabel = 'noneLabel';
   static const String noneWithTitle = 'noneWithTitle';
   static const String noPicker = 'noPicker';
