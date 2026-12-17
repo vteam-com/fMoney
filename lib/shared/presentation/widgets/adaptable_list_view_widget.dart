@@ -46,7 +46,6 @@ class AdaptiveViewWithList extends StatefulWidget {
     this.flexBottom = 1,
     this.sortByFieldIndex = 0,
     this.sortAscending = true,
-    this.onItemTap,
     this.onItemContextMenu,
     this.onColumnHeaderTap,
     this.onColumnHeaderLongPress,
@@ -65,7 +64,6 @@ class AdaptiveViewWithList extends StatefulWidget {
 
   /// Called when the user right-clicks a row.
   final ListItemContextMenuCallback? onItemContextMenu;
-  final void Function(BuildContext, int)? onItemTap;
   final void Function(int) onSelectionChanged;
   final ValueNotifier<List<int>> selectedItemsByUniqueId;
 
@@ -177,7 +175,6 @@ class _AdaptiveViewWithListState extends State<AdaptiveViewWithList> {
             getColumnFooterWidget: widget.getColumnFooterWidget,
 
             // Selection
-            onItemTap: widget.onItemTap,
             selectedItemsByUniqueId: widget.selectedItemsByUniqueId,
             isMultiSelectionOn: widget.isMultiSelectionOn,
             onSelectionChanged: widget.onSelectionChanged,

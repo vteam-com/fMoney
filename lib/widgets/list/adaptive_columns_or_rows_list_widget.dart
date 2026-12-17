@@ -38,7 +38,6 @@ class AdaptiveListColumnsOrRows extends StatefulWidget {
     this.onContextMenu,
     this.onColumnHeaderTap,
     this.onColumnHeaderLongPress,
-    this.onItemTap,
     this.onItemLongPress,
     this.getColumnFooterWidget,
     this.backgroundColorForHeaderFooter,
@@ -55,7 +54,6 @@ class AdaptiveListColumnsOrRows extends StatefulWidget {
   final void Function(int columnHeaderIndex)? onColumnHeaderTap;
   final ListItemContextMenuCallback? onContextMenu;
   final void Function(BuildContext context, int itemId)? onItemLongPress;
-  final void Function(BuildContext context, int itemId)? onItemTap;
   final void Function(int uniqueId)? onSelectionChanged;
   final ValueNotifier<List<int>> selectedItemsByUniqueId;
 
@@ -145,7 +143,6 @@ class _AdaptiveListColumnsOrRowsState extends State<AdaptiveListColumnsOrRows> {
             showRightAdornment: widget.showRightAdornment,
             onSelectionChanged: widget.onSelectionChanged,
             displayAsColumn: widget.displayAsColumns,
-            onTap: widget.onItemTap,
             onLongPress: widget.onItemLongPress,
             onContextMenu: widget.onContextMenu,
             scrollController: widget.listController.scrollController,

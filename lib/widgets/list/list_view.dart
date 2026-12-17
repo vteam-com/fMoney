@@ -30,7 +30,6 @@ class MyListView<T extends DataObject> extends StatefulWidget {
     required this.columnWidths,
     required this.widgetBuilders,
     super.key,
-    this.onTap,
     this.onDoubleTap,
     this.onLongPress,
     this.onContextMenu,
@@ -53,7 +52,6 @@ class MyListView<T extends DataObject> extends StatefulWidget {
   final void Function(BuildContext, int uniqueId)? onDoubleTap;
   final void Function(BuildContext, int uniqueId)? onLongPress;
   final void Function(int /* uniqueId */)? onSelectionChanged;
-  final void Function(BuildContext, int uniqueId)? onTap;
   final ScrollController scrollController;
   final ValueNotifier<List<int>> selectedItemIds;
 

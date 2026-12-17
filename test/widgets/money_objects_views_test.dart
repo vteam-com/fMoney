@@ -1,12 +1,15 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/helpers/investment_type_helper.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/data_access_model.dart';
+import 'package:money/data/models/data_object_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
+import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -15,6 +18,7 @@ import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/rent_building_entity.dart';
 import 'package:money/shared/domain/rental_unit_entity.dart';
 import 'package:money/shared/domain/security_entity.dart';
+import 'package:money/shared/domain/stock_split_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/accounts/accounts_view.dart';
@@ -28,13 +32,30 @@ import 'package:money/views/panels/layout/side_panel_header_widget.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/views/panels/layout/side_panel_widget.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
+import 'package:money/widgets/list/adaptive_columns_or_rows_list_widget.dart';
 import 'package:money/widgets/list/list_item.dart';
+import 'package:money/widgets/list/list_view.dart';
 import 'package:money/widgets/list/view_header_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/money_objects_view_test_helper.dart';
 import '../helpers/test_fixtures_helper.dart';
+
+/// Enough securities for the stocks list to scroll.
+const int _scrollingSecurityCount = 60;
+
+/// Returns the scroll position of the stocks view's main list.
+ScrollPosition _stocksListPosition(WidgetTester tester) => tester
+    .state<ScrollableState>(
+      find
+          .descendant(
+            of: find.descendant(of: find.byType(ViewStocks), matching: find.byType(MyListView<DataObject>)),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    )
+    .position;
 
 /// Returns the title of the dialog editing a new item of the kind named by [itemKey].
 String _newItemTitle(String itemKey) =>
@@ -341,5 +362,109 @@ void main() {
 
     expect(find.text('Upstairs'), findsOneWidget);
     expect(find.text('Downstairs'), findsOneWidget);
+  });
+
+  testWidgets('the header scroll buttons move the list to its top, its selection and its bottom', (
+    WidgetTester tester,
+  ) async {
+    final List<Security> securities = <Security>[
+      for (int i = 0; i < _scrollingSecurityCount; i++) createTestSecurity('S${i.toString().padLeft(2, '0')}'),
+    ];
+    await services.preferenceController.setInt(
+      ViewId.viewStocks.getViewPreferenceId(settingKeySelectedListItemId),
+      securities[_scrollingSecurityCount ~/ 2].uniqueId,
+    );
+    await pumpTestApp(tester, services, const ViewStocks());
+
+    await tester.tap(find.byTooltip(SharedStrings.tooltipScrollToBottom));
+    await tester.pumpAndSettle();
+    final ScrollPosition position = _stocksListPosition(tester);
+    expect(position.pixels, position.maxScrollExtent);
+
+    await tester.tap(find.byTooltip(SharedStrings.tooltipScrollToTop));
+    await tester.pumpAndSettle();
+    expect(position.pixels, 0);
+
+    await tester.tap(find.byTooltip(SharedStrings.tooltipScrollToSelection));
+    await tester.pumpAndSettle();
+    expect(position.pixels, greaterThan(0));
+    expect(position.pixels, lessThan(position.maxScrollExtent));
+  });
+
+  testWidgets('the header clear filters button shows every item again', (WidgetTester tester) async {
+    createTestSecurity('ACME');
+    createTestSecurity('BETA');
+    await pumpTestApp(tester, services, const ViewStocks());
+    tester.widget<ViewHeader>(find.byType(ViewHeader)).onTextFilterChanged!('ACME');
+    await tester.pumpAndSettle();
+    expect(tester.listLength<ViewStocks>(), 1);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ViewHeader),
+        matching: find.byIcon(CupertinoIcons.line_horizontal_3_decrease_circle),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.listLength<ViewStocks>(), 2);
+    expect(
+      services.preferenceController.getString(ViewId.viewStocks.getViewPreferenceId(settingKeyFilterText)),
+      isEmpty,
+    );
+  });
+
+  testWidgets('the stocks side panel transactions add the split columns only for a security that split', (
+    WidgetTester tester,
+  ) async {
+    final Security acme = createTestSecurity('ACME')
+      ..splitsHistory = <StockSplit>[
+        StockSplit(date: DateTime(2021), security: 0, numerator: 2, denominator: 1, data: Data()),
+      ];
+    final Security beta = createTestSecurity('BETA');
+    final Account brokerage = createTestAccount('Brokerage')
+      ..fieldType.value = AccountType.investment
+      ..isOpen = true;
+    for (final Security security in <Security>[acme, beta]) {
+      final Transaction purchase = createTestTransaction(brokerage, 'Broker', amount: -100);
+      Data().investments.appendMoneyObject(
+        Investment(
+          id: purchase.uniqueId,
+          security: security.uniqueId,
+          unitPrice: 10,
+          units: 10,
+          investmentType: InvestmentType.buy.index,
+          tradeType: InvestmentTradeType.buy.index,
+          data: Data(),
+        ),
+      );
+    }
+    services.preferenceController.selectedSidePanelTabId = SidePanelSubViewEnum.transactions;
+    services.preferenceController.sidePanelHeight = Constants.sidePanelHeightExpandedDefault;
+    services.preferenceController.isSidePanelExpanded = true;
+    await services.preferenceController.setInt(
+      ViewId.viewStocks.getViewPreferenceId(settingKeySelectedListItemId),
+      acme.uniqueId,
+    );
+    await pumpTestApp(
+      tester,
+      services,
+      const ViewStocks(),
+      size: Size(testWindowSize.width, testWindowSize.height * 2),
+    );
+    int sidePanelColumnCount() => tester
+        .widget<AdaptiveListColumnsOrRows>(
+          find.descendant(of: find.byType(SidePanel), matching: find.byType(AdaptiveListColumnsOrRows)),
+        )
+        .fieldDefinitions
+        .length;
+
+    final int withSplits = sidePanelColumnCount();
+    // its symbol in the main list, above the side panel
+    await tester.tap(find.text(beta.fieldSymbol.value).first);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(sidePanelColumnCount(), lessThan(withSplits));
   });
 }

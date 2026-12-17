@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/shared/presentation/helpers/money_objects_ui_helper.dart';
-import 'package:money/widgets/pure/working_indicator_widget.dart';
 
 /// Builds the empty-state UI for money-object list views.
 Widget buildMoneyObjectsEmptyState({
@@ -30,18 +29,6 @@ Widget buildMoneyObjectsEmptyState({
                 classNamePlural: classNamePlural,
               ),
       ),
-    ],
-  );
-}
-
-/// Builds the loading-state UI for money-object list views.
-Widget buildMoneyObjectsLoadingScreen({
-  required Widget header,
-}) {
-  return Column(
-    children: <Widget>[
-      header,
-      const Expanded(child: WorkingIndicator()),
     ],
   );
 }

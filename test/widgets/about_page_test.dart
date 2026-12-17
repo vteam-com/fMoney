@@ -1,6 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/views/screens/about_screen.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
@@ -131,6 +133,21 @@ void main() {
 
       final BuildContext appBarContext = tester.element(find.byType(CupertinoNavigationBar));
       expect(MediaQuery.textScalerOf(appBarContext), const TextScaler.linear(1.5));
+    });
+
+    testWidgets('the View licenses button opens the licenses of the app and its dependencies', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(const MaterialApp(home: AboutPage()));
+      await tester.pumpAndSettle();
+
+      final Finder viewLicenses = find.text(AppL10n.tr(AppTranslationKeys.viewLicenses));
+      await tester.ensureVisible(viewLicenses);
+      await tester.tap(viewLicenses);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LicensePage), findsOneWidget);
+      expect(find.text(AppL10n.tr(AppTranslationKeys.appName)), findsWidgets);
     });
   });
 }

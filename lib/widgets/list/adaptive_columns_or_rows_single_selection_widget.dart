@@ -23,7 +23,6 @@ class AdaptiveListColumnsOrRowsSingleSelection extends StatefulWidget {
     this.onSelectionChanged,
     this.onColumnHeaderTap,
     this.onColumnHeaderLongPress,
-    this.onItemTap,
     this.onItemLongPress,
     this.backgroundColorForHeaderFooter,
   });
@@ -43,8 +42,6 @@ class AdaptiveListColumnsOrRowsSingleSelection extends StatefulWidget {
   final void Function(int columnHeaderIndex)? onColumnHeaderTap;
 
   final void Function(BuildContext context, int itemId)? onItemLongPress;
-
-  final void Function(BuildContext context, int itemId)? onItemTap;
 
   final void Function(int uniqueId)? onSelectionChanged;
 
@@ -98,7 +95,6 @@ class _AdaptiveListColumnsOrRowsSingleSelectionState extends State<AdaptiveListC
       displayAsColumns: true,
       onColumnHeaderTap: widget.onColumnHeaderTap,
       onColumnHeaderLongPress: widget.onColumnHeaderLongPress,
-      onItemTap: widget.onItemTap,
       onItemLongPress: widget.onItemLongPress,
       getColumnFooterWidget: getColumnFooterWidget,
       backgroundColorForHeaderFooter: widget.backgroundColorForHeaderFooter,

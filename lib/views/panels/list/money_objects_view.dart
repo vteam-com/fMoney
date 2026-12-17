@@ -12,7 +12,6 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/list_controller.dart';
 import 'package:money/helpers/list_helper.dart';
-import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
 import 'package:money/shared/presentation/dialogs/delete_money_objects_dialog.dart';
@@ -87,7 +86,6 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
   bool _sortAscending = true;
   int _sortByFieldIndex = 0;
   final DataFileController dataController = DataFileController.to;
-  bool firstLoadCompleted = false;
   final ListControllerMain lc = ListControllerMain();
   List<T> list = <T>[];
   List<ValueSelection> listOfValueSelected = <ValueSelection>[];
@@ -125,10 +123,6 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
             '${preferenceController.includeClosedAccounts}|${list.length}|${areFiltersOn()}|${dataController.lastUpdateAsString}|${sidePanelOptions.selectedCurrency}}',
           );
 
-          if (firstLoadCompleted == false) {
-            return _buildLoadingScreen();
-          }
-
           if (list.isEmpty) {
             return _buildInformUserOfEmptyList(key);
           }
@@ -152,7 +146,6 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
               _selectedItemsByUniqueId.value = _selectedItemsByUniqueId.value.toList();
               saveLastUserChoicesOfView();
             },
-            onItemTap: _onItemTap,
             onItemContextMenu: onItemContextMenu,
             flexBottom: preferenceController.isSidePanelExpanded ? 1 : 0,
             bottom: SidePanel(
@@ -296,7 +289,7 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
   }
 
   /// Performs initial load and restores user preferences.
-  Future<void> firstLoad() async {
+  void firstLoad() {
     _fieldToDisplay = getFieldsForTable();
 
     // restore last user choices for this view
@@ -340,7 +333,6 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
 
     /// restore selection of items
     setSelectedItem(_lastSelectedItemId);
-    firstLoadCompleted = true;
   }
 
   /// Calculates footer accumulators for the current list data.
@@ -509,7 +501,7 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
 
   /// Builds side panel view details for the selected items; their actions are in the side panel's header.
   Widget getSidePanelViewDetails({required List<int> selectedIds}) {
-    return _buildViewDetails(selectedIds: selectedIds, inSidePanel: true);
+    return _buildViewDetails(selectedIds: selectedIds);
   }
 
   /// Returns the unique ID of the first selected item.
@@ -689,7 +681,6 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
     setState(() {
       clearSelection();
       list = getList();
-      firstLoadCompleted = true;
       setSelectedItem(uniqueId);
     });
   }
@@ -734,14 +725,9 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
     );
   }
 
-  /// Builds the loading state UI for this view.
-  Widget _buildLoadingScreen() {
-    return buildMoneyObjectsLoadingScreen(header: buildHeader());
-  }
-
-  /// Builds the details of the selected items: the card is titled and carries its own actions unless
-  /// [inSidePanel], where the panel's header has them.
-  Widget _buildViewDetails({required List<int> selectedIds, required bool inSidePanel}) {
+  /// Builds the details of the selected items for the side panel: an untitled card, whose actions are in the
+  /// panel's header.
+  Widget _buildViewDetails({required List<int> selectedIds}) {
     if (selectedIds.length > 1) {
       return CenterMessage(
         kind: CenterMessageKind.notice,
@@ -766,11 +752,11 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints constraints) {
         final Widget card = MoneyObjectCard<T>(
-          title: inSidePanel ? '' : getClassNameSingular(),
+          title: '',
           moneyObject: moneyObject,
           onEdit: _onUserRequestToEdit,
           onDelete: _onUserRequestedToDelete,
-          showActions: !inSidePanel,
+          showActions: false,
           visibleHeight: constraints.maxHeight,
         );
         return SingleChildScrollView(
@@ -820,18 +806,6 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
     });
   }
 
-  /// Handles taps on list items on mobile by showing a details dialog.
-  void _onItemTap(BuildContext context, int uniqueId) {
-    if (isPlatformMobile()) {
-      adaptiveScreenSizeDialog(
-        context: context,
-        title: '${getClassNameSingular()} #${uniqueId + 1}',
-        actionButtons: <Widget>[],
-        child: _buildViewDetails(selectedIds: <int>[uniqueId], inSidePanel: false),
-      );
-    }
-  }
-
   /// Opens the edit dialog on [moneyObjects], from the header Edit button or the details card;
   /// Apply then passes them to [onEditApplied].
   void _onUserRequestToEdit(
@@ -861,7 +835,7 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
   /// Reloads [list] when the user changed whether closed accounts are shown since it was loaded.
   void _reloadListIfClosedAccountsChoiceChanged() {
     final bool includeClosedAccounts = preferenceController.includeClosedAccounts;
-    if (firstLoadCompleted && includeClosedAccounts != _listIncludesClosedAccounts) {
+    if (includeClosedAccounts != _listIncludesClosedAccounts) {
       _listIncludesClosedAccounts = includeClosedAccounts;
       list = getList();
     }
