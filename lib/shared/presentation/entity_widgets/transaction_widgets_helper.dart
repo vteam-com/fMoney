@@ -26,11 +26,8 @@ import 'package:money/widgets/pickers/payee_or_transfer_picker_widget.dart';
 import 'package:money/widgets/pickers/picker_panel.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
-import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
-import 'package:money/widgets/widgets_domain/data_object_widget_builders_model.dart';
-import 'package:money/widgets/widgets_domain/data_object_widgets_helper.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 const int _transactionZeroInt = 0;
@@ -38,15 +35,6 @@ const double _transferPickerWidth = 300.0;
 const double _transferPickerHeight = 80.0;
 const int _maxCategorySuggestions = 3;
 const int _potentialTransferSingleBestMatch = 1;
-const double _potentialTransferPreviewCardPreferredWidth = 320.0;
-
-/// Builders used by the potential-transfer preview cards, which only ever show transactions.
-final DataObjectWidgetBuilders _transactionPreviewWidgetBuilders = DataObjectWidgetBuilders(
-  buildFieldWidget: (DataObject instance, AnyField field) =>
-      buildTransactionFieldDisplayWidget(instance as Transaction, field),
-  buildEditWidget: (DataObject _, AnyField _, void Function(bool) _) => null,
-  buildSmallScreen: (DataObject instance) => buildTransactionSmallScreenWidget(instance as Transaction),
-);
 
 /// Returns the [Transaction]-specific display widget for [field], or null for the generic one.
 Widget? buildTransactionFieldDisplayWidget(Transaction transaction, AnyField field) {
@@ -402,7 +390,6 @@ void _showPotentialTransferMatchPanel(
             children: <Widget>[
               buildPotentialTransferCard(
                 preview: preview,
-                previewWidget: _buildTransferSenderReceiverPreview(preview),
                 onConverted: () => Navigator.of(sheetContext).pop(),
               ),
             ],
@@ -410,52 +397,5 @@ void _showPotentialTransferMatchPanel(
         ),
       ],
     ),
-  );
-}
-
-/// Builds a side-panel style preview with sender and receiver cards.
-Widget _buildTransferSenderReceiverPreview(Transfer transfer) {
-  return SingleChildScrollView(
-    child: Center(
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        spacing: SizeForPadding.large,
-        runSpacing: SizeForPadding.large,
-        children: <Widget>[
-          SizedBox(
-            width: _potentialTransferPreviewCardPreferredWidth,
-            child: _buildTransferPreviewObjectCard(
-              title: AppL10n.tr(AppTranslationKeys.sender),
-              transaction: transfer.source,
-            ),
-          ),
-          SizedBox(
-            width: _potentialTransferPreviewCardPreferredWidth,
-            child: _buildTransferPreviewObjectCard(
-              title: AppL10n.tr(AppTranslationKeys.receiver),
-              transaction: transfer.relatedTransaction,
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-/// Builds sender/receiver preview using local card content.
-Widget _buildTransferPreviewObjectCard({
-  required String title,
-  required Transaction? transaction,
-}) {
-  return SectionCard(
-    title: title,
-    filled: false,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: <Widget>[
-      if (transaction == null)
-        Text(AppL10n.tr(AppTranslationKeys.notFound))
-      else
-        buildNamesValuesFlow(transaction, builders: _transactionPreviewWidgetBuilders),
-    ],
   );
 }

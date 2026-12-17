@@ -13,6 +13,7 @@ import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/dialogs/mutation_type_display_helper.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
+import 'package:money/widgets/pure/count_badge_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
@@ -162,9 +163,9 @@ class _PendingChangesDialogState extends State<PendingChangesDialog> {
       final MutationGroup group = mutations.mutationGroups[i];
       final Container w = Container(
         padding: const EdgeInsets.only(bottom: SizeForPadding.medium),
-        child: Badge(
-          backgroundColor: mutations.typeOfMutation.getColor(context),
-          label: Text(getIntAsText(group.whatWasMutated.length)),
+        child: CountBadge(
+          color: mutations.typeOfMutation.getColor(context),
+          count: group.whatWasMutated.length,
           child: MyButton(
             text: group.title,
             isSmall: true,

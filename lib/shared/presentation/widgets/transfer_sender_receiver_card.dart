@@ -2,15 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
-import 'package:money/views/panels/cards/money_transaction_card.dart';
+import 'package:money/shared/presentation/widgets/money_object_card_widget.dart';
 import 'package:money/widgets/pure/name_value_flow_widget.dart';
 
 /// Displays a view that shows the sender and receiver information for a transfer.
 ///
-/// This widget is a part of the `view_transfers` sub-view in the home screen of the app.
-/// It takes a [Transfer] object as a required parameter and renders two [TransactionCard] widgets, one for the
-/// sender and one for the receiver, side by side when the width allows, in a [SingleChildScrollView].
+/// The app's one view of a transfer's two legs, used by the Transfers and Transactions views and by the
+/// potential-transfer sheet: a [MoneyObjectCard] for the sender and one for the receiver, side by side when the
+/// width allows, in a [SingleChildScrollView].
 class TransferSenderReceiver extends StatelessWidget {
   /// Constructs a [TransferSenderReceiver] widget with the given [Transfer] object.
   ///
@@ -23,8 +24,14 @@ class TransferSenderReceiver extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<Widget> cards = <Widget>[
-      TransactionCard(title: AppL10n.tr(AppTranslationKeys.sender), transaction: transfer.senderTransaction),
-      TransactionCard(title: AppL10n.tr(AppTranslationKeys.receiver), transaction: transfer.receiverTransaction),
+      MoneyObjectCard<Transaction>(
+        title: AppL10n.tr(AppTranslationKeys.sender),
+        moneyObject: transfer.senderTransaction,
+      ),
+      MoneyObjectCard<Transaction>(
+        title: AppL10n.tr(AppTranslationKeys.receiver),
+        moneyObject: transfer.receiverTransaction,
+      ),
     ];
     // Side by side when each half still fits a column of fields, one above the other otherwise.
     return LayoutBuilder(

@@ -6,7 +6,7 @@ import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
-import 'package:money/views/panels/cards/transfer_sender_receiver_card.dart';
+import 'package:money/shared/presentation/widgets/transfer_sender_receiver_card.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 

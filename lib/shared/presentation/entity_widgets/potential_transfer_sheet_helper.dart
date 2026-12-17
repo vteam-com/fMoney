@@ -3,6 +3,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
+import 'package:money/shared/presentation/entity_widgets/entity_widget_providers_model.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/section_card_widget.dart';
 
@@ -38,13 +39,9 @@ Future<void> showPotentialTransferSheet({
   );
 }
 
-/// Builds one transfer suggestion: a button that links the two legs of [preview] as a transfer, above
-/// [previewWidget] showing them. [onConverted] runs once the legs are linked.
-Widget buildPotentialTransferCard({
-  required Transfer preview,
-  required Widget previewWidget,
-  required VoidCallback onConverted,
-}) {
+/// Builds one transfer suggestion: a button that links the two legs of [preview] as a transfer, above the
+/// [EntityWidgetProviders.transferPreview] showing them. [onConverted] runs once the legs are linked.
+Widget buildPotentialTransferCard({required Transfer preview, required VoidCallback onConverted}) {
   return SectionCard(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: SizeForPadding.normal,
@@ -62,7 +59,7 @@ Widget buildPotentialTransferCard({
         },
         isPrimary: true,
       ),
-      previewWidget,
+      EntityWidgetProviders.transferPreview!(preview),
     ],
   );
 }

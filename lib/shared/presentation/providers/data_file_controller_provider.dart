@@ -24,6 +24,7 @@ import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/window_manager_service.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/transfer_entity.dart';
 import 'package:money/shared/presentation/entity_widgets/entity_widget_providers_model.dart';
 import 'package:money/shared/presentation/providers/merge_payee_provider.dart';
 import 'package:money/shared/presentation/providers/suggestion_approval_provider.dart';
@@ -32,6 +33,7 @@ import 'package:money/shared/presentation/services/browser_file_session_service.
 import 'package:money/shared/presentation/services/money_data_io_service.dart';
 import 'package:money/shared/presentation/services/money_file_format_model.dart';
 import 'package:money/shared/presentation/services/money_file_formats_helper.dart';
+import 'package:money/shared/presentation/widgets/transfer_sender_receiver_card.dart';
 import 'package:money/shared/simulation/data_simulator_service.dart';
 import 'package:money/widgets/dialogs/unsaved_changes_dialog.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
@@ -64,6 +66,9 @@ class DataFileController extends ChangeNotifier {
 
     // Bind the merge payee provider
     EntityWidgetProviders.mergePayee = DefaultMergePayeeProvider();
+
+    // Bind the transfer preview of the potential-transfer sheet
+    EntityWidgetProviders.transferPreview = (Transfer transfer) => TransferSenderReceiver(transfer: transfer);
 
     // Account lists follow the user's "include closed accounts" preference
     Data().accounts.isIncludingClosedAccounts = () => PreferenceController.to.includeClosedAccounts;

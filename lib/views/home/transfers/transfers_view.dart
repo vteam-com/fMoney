@@ -14,17 +14,17 @@ import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transactions_collection.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
 import 'package:money/shared/presentation/entity_widgets/potential_transfer_sheet_helper.dart';
-import 'package:money/views/panels/cards/transfer_sender_receiver_card.dart';
+import 'package:money/shared/presentation/widgets/transfer_sender_receiver_card.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
+import 'package:money/widgets/pure/count_badge_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/labeled_switch_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
 const int _potentialTransferPausePollMilliseconds = 100;
-const int _badgeLimit = 99;
 
 /// Widget for displaying transfers between accounts.
 class ViewTransfers extends ViewForMoneyObjects {
@@ -218,23 +218,14 @@ class _ViewTransfersState extends ViewForMoneyObjectsState<Transfer> {
   Widget _buildMagicWandButton() {
     final String tooltip = AppL10n.tr(AppTranslationKeys.findMissingTransfers);
 
-    return Badge(
-      isLabelVisible: _potentialTransferMatchCount > 0,
-      label: Text(_getBadgeLabelText(_potentialTransferMatchCount)),
+    return CountBadge(
+      count: _potentialTransferMatchCount,
       child: MyIconButton(
         tooltip: tooltip,
         onPressed: _onMagicWandPressed,
         icon: CupertinoIcons.wand_stars,
       ),
     );
-  }
-
-  /// Builds text for the badge with an upper bound to keep the header compact.
-  String _getBadgeLabelText(int count) {
-    if (count > _badgeLimit) {
-      return '$_badgeLimit+';
-    }
-    return '$count';
   }
 
   /// Opens suggestions panel and auto-starts the transfer suggestion scan.
@@ -303,7 +294,6 @@ class _ViewTransfersState extends ViewForMoneyObjectsState<Transfer> {
                         final Transfer preview = _cachedSuggestions[index];
                         return buildPotentialTransferCard(
                           preview: preview,
-                          previewWidget: TransferSenderReceiver(transfer: preview),
                           onConverted: () {
                             setState(() {
                               _cachedSuggestions.removeAt(index);
