@@ -54,7 +54,6 @@ class SidePanelHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final List<Widget> actions = actionButtons(true);
         return InkWell(
           onTap: () {
             onExpanded(!isExpanded);
@@ -80,7 +79,8 @@ class SidePanelHeader extends StatelessWidget {
                 ),
                 gapNormal(),
                 // One glass group, like the main view header's actions
-                if (actions.isNotEmpty) ...<Widget>[GlassGroup(children: actions), gapNormal()],
+                GlassGroup(children: actionButtons(true)),
+                gapNormal(),
                 _buildCurrencySelections(context, constraints),
               ],
             ),

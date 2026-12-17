@@ -83,4 +83,29 @@ void main() {
 
     expect(picks, isEmpty);
   });
+
+  testWidgets('on a glass dialog, the control keeps its own glass, like the buttons beside it', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: LiquidGlass(
+              radius: 20,
+              child: MySegmentedControl(
+                groupValue: 0,
+                thumbColor: Colors.teal,
+                onValueChanged: (int _) {},
+                children: const <int, Widget>{0: Text('One'), 1: Text('Two')},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // the dialog's glass and the control's own
+    expect(find.byType(LiquidGlass), findsNWidgets(2));
+  });
 }

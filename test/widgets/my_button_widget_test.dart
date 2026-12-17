@@ -164,4 +164,21 @@ void main() {
   test('a button cannot be both primary and plain', () {
     expect(() => MyButton(text: 'x', onPressed: () {}, isPrimary: true, isPlain: true), throwsAssertionError);
   });
+
+  testWidgets('a selection is the accent when on and plain when off, and screen readers hear which', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    await _pumpButton(tester, MyButton(text: 'On', onPressed: () {}, isSelected: true));
+
+    expect(_glassTint(tester), _accent(tester).withValues(alpha: 0.3));
+    expect(tester.getSemantics(find.text('On')), isSemantics(isSelected: true));
+
+    await _pumpButton(tester, MyButton(text: 'Off', onPressed: () {}, isSelected: false));
+
+    expect(find.byType(LiquidGlass), findsNothing);
+    expect(_background(tester), isNull);
+    expect(tester.getSemantics(find.text('Off')), isSemantics(isSelected: false));
+    semantics.dispose();
+  });
 }

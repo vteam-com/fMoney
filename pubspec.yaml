@@ -34,7 +34,7 @@ dependencies:
   intl: 0.20.3
   logger: 2.8.0
   markdown: 7.4.0
-  material_ui: 1.13.0
+  material_ui: 1.14.0
   multi_split_view: 3.6.2
   pasteboard: 0.6.2
   path: 1.9.1

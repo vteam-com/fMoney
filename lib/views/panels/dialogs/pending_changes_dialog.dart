@@ -165,18 +165,15 @@ class _PendingChangesDialogState extends State<PendingChangesDialog> {
         child: Badge(
           backgroundColor: mutations.typeOfMutation.getColor(context),
           label: Text(getIntAsText(group.whatWasMutated.length)),
-          child: Semantics(
-            selected: i == mutations.selectedGroup,
-            child: MyButton(
-              text: group.title,
-              isSmall: true,
-              isPrimary: i == mutations.selectedGroup,
-              onPressed: () {
-                setState(() {
-                  mutations.selectedGroup = i;
-                });
-              },
-            ),
+          child: MyButton(
+            text: group.title,
+            isSmall: true,
+            isSelected: i == mutations.selectedGroup,
+            onPressed: () {
+              setState(() {
+                mutations.selectedGroup = i;
+              });
+            },
           ),
         ),
       );

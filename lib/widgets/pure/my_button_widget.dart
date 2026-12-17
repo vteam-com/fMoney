@@ -18,6 +18,7 @@ const double _disabledPrimaryTintAlpha = 0.12;
 /// The app's one text button for actions, in dialogs and on screens alike: a Liquid Glass capsule by default,
 /// accent-tinted glass when [isPrimary] marks the main action, borderless when [isPlain] marks an inline link such as
 /// "Read more". Inside a [GlassGroup] it shares the group's glass: a tinted capsule, accent-filled when primary.
+/// A toggle or a choice among several sets [isSelected], so every selection in the app looks alike.
 /// Only this file builds a button of this kind; tool/a11y_lint_helper.dart fails on a Material [OutlinedButton],
 /// [FilledButton] or [ElevatedButton] anywhere else.
 class MyButton extends StatelessWidget {
@@ -31,7 +32,9 @@ class MyButton extends StatelessWidget {
     this.isPlain = false,
     this.isSmall = false,
     this.content,
-  }) : assert(!(isPrimary && isPlain));
+    this.isSelected,
+  }) : assert(!(isPrimary && isPlain)),
+       assert(isSelected == null || (!isPrimary && !isPlain));
 
   /// Shown in place of [text] and [icon], for a caption richer than text (counters in colors); [text] still names
   /// the button for screen readers.
@@ -48,6 +51,10 @@ class MyButton extends StatelessWidget {
   /// Whether this button is the main action, drawn filled to stand out.
   final bool isPrimary;
 
+  /// Whether this toggle or choice is on, or null when the button is neither: on, it is drawn as [isPrimary] (the
+  /// accent); off, as [isPlain]; screen readers hear it as selected or not.
+  final bool? isSelected;
+
   /// Whether this button is smaller, to sit on a line of text such as the toolbar's title.
   final bool isSmall;
 
@@ -57,6 +64,18 @@ class MyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool? isSelected = this.isSelected;
+    if (isSelected == null) {
+      return _buildButton(context, primary: isPrimary, plain: isPlain);
+    }
+    return Semantics(
+      selected: isSelected,
+      child: _buildButton(context, primary: isSelected, plain: !isSelected),
+    );
+  }
+
+  /// Builds the button, drawn as the main action when [primary] or as an inline link when [plain].
+  Widget _buildButton(BuildContext context, {required bool primary, required bool plain}) {
     final Widget? content = this.content;
     final CupertinoButtonSize size = isSmall ? CupertinoButtonSize.small : CupertinoButtonSize.medium;
     final Widget child = content != null
@@ -74,7 +93,7 @@ class MyButton extends StatelessWidget {
     final Color? destructiveColor = isDestructive
         ? CupertinoDynamicColor.resolve(CupertinoColors.destructiveRed, context)
         : null;
-    if (isPlain) {
+    if (plain) {
       return CupertinoButton(
         sizeStyle: CupertinoButtonSize.small,
         foregroundColor: destructiveColor,
@@ -84,7 +103,7 @@ class MyButton extends StatelessWidget {
     }
     const BorderRadius capsule = BorderRadius.all(Radius.circular(liquidGlassCapsuleRadius));
     final bool isGrouped = GlassGroup.isIn(context);
-    if (isPrimary && !isGrouped) {
+    if (primary && !isGrouped) {
       // Apple's prominent glass: the main action is glass tinted with the accent, like the other buttons' glass
       final Color accent = destructiveColor ?? CupertinoTheme.of(context).primaryColor;
       return LiquidGlass(
@@ -100,7 +119,7 @@ class MyButton extends StatelessWidget {
         ),
       );
     }
-    if (isPrimary) {
+    if (primary) {
       return CupertinoButton.filled(
         sizeStyle: size,
         color: destructiveColor,

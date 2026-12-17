@@ -1,9 +1,8 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/color_helper.dart';
-import 'package:money/helpers/constants_helper.dart';
-import 'package:money/widgets/pure/glass_group_widget.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 
-/// Creates an icon button that opens a popup menu of [list], drawn on a Liquid Glass circle like MyIconButton.
+/// Creates a [MyIconButton] that opens a popup menu of [list] under itself and reports the value picked to
+/// [onSelected], so menu buttons look and behave like every other icon button.
 Widget myPopupMenuIconButton({
   Key? key,
   required IconData icon,
@@ -12,25 +11,25 @@ Widget myPopupMenuIconButton({
   required void Function(int) onSelected,
 }) {
   return Builder(
-    builder: (BuildContext context) => glassUnlessGrouped(
-      context,
-      PopupMenuButton<int>(
-        key: key,
-        icon: Icon(icon),
-        // Sized and colored like MyIconButton, so the two read as one kind of button.
-        iconColor: CupertinoTheme.of(context).primaryColor,
-        padding: const EdgeInsets.all(SizeForPadding.normal),
-        style: const ButtonStyle(
-          minimumSize: WidgetStatePropertyAll<Size>(Size.zero),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-        tooltip: tooltip,
-        position: PopupMenuPosition.under,
-        itemBuilder: (BuildContext _) {
-          return list;
-        },
-        onSelected: onSelected,
-      ),
+    builder: (BuildContext context) => MyIconButton(
+      key: key,
+      icon: icon,
+      tooltip: tooltip,
+      onPressed: () async {
+        final int? picked = await showMenu<int>(context: context, position: _under(context), items: list);
+        if (picked != null && context.mounted) {
+          onSelected(picked);
+        }
+      },
     ),
   );
+}
+
+/// Where a menu opens under the button of [context], left-aligned with it, as [PopupMenuPosition.under] places it.
+RelativeRect _under(BuildContext context) {
+  final RenderBox button = context.findRenderObject()! as RenderBox;
+  final RenderBox overlay = Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+  final Offset bottomLeft = button.localToGlobal(button.size.bottomLeft(Offset.zero), ancestor: overlay);
+  final Offset bottomRight = button.localToGlobal(button.size.bottomRight(Offset.zero), ancestor: overlay);
+  return RelativeRect.fromRect(Rect.fromPoints(bottomLeft, bottomRight), Offset.zero & overlay.size);
 }

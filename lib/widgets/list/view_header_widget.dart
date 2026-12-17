@@ -94,6 +94,26 @@ class ViewHeader extends StatelessWidget {
   /// Builds the header content including title, action buttons, filters, and optional child.
   Widget _buildContent(BuildContext context) {
     final List<Widget> widgets = <Widget>[];
+    final List<Widget> scrollButtons = <Widget>[
+      if (onScrollToTop != null)
+        MyIconButton(
+          icon: CupertinoIcons.arrow_up_to_line,
+          tooltip: SharedStrings.tooltipScrollToTop,
+          onPressed: onScrollToTop!,
+        ),
+      if (onScrollToSelection != null)
+        MyIconButton(
+          icon: CupertinoIcons.scope,
+          tooltip: SharedStrings.tooltipScrollToSelection,
+          onPressed: onScrollToSelection!,
+        ),
+      if (onScrollToBottom != null)
+        MyIconButton(
+          icon: CupertinoIcons.arrow_down_to_line,
+          tooltip: SharedStrings.tooltipScrollToBottom,
+          onPressed: onScrollToBottom!,
+        ),
+    ];
 
     widgets.add(
       Column(
@@ -112,29 +132,8 @@ class ViewHeader extends StatelessWidget {
                 text1: title,
                 text2: getIntAsText(itemCount.toInt()),
               ),
-              if (onScrollToTop != null || onScrollToSelection != null || onScrollToBottom != null)
-                GlassGroup(
-                  children: <Widget>[
-                    if (onScrollToTop != null)
-                      MyIconButton(
-                        icon: CupertinoIcons.arrow_up_to_line,
-                        tooltip: SharedStrings.tooltipScrollToTop,
-                        onPressed: onScrollToTop!,
-                      ),
-                    if (onScrollToSelection != null)
-                      MyIconButton(
-                        icon: CupertinoIcons.scope,
-                        tooltip: SharedStrings.tooltipScrollToSelection,
-                        onPressed: onScrollToSelection!,
-                      ),
-                    if (onScrollToBottom != null)
-                      MyIconButton(
-                        icon: CupertinoIcons.arrow_down_to_line,
-                        tooltip: SharedStrings.tooltipScrollToBottom,
-                        onPressed: onScrollToBottom!,
-                      ),
-                  ],
-                ),
+              // no Wrap spacing kept for a group without buttons
+              if (scrollButtons.isNotEmpty) GlassGroup(children: scrollButtons),
             ],
           ),
           IntrinsicWidth(
@@ -162,6 +161,7 @@ class ViewHeader extends StatelessWidget {
         );
       }
 
+      // no slot in the spaced-out Wrap for a group without buttons
       if (listOfActionButtons.isNotEmpty) {
         widgets.add(GlassGroup(children: listOfActionButtons));
       }

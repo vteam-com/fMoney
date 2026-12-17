@@ -1,12 +1,9 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
-import 'package:money/widgets/pure/liquid_glass_widget.dart';
+import 'package:money/widgets/pure/pop_up_button_face_widget.dart';
 
-/// Width kept for the chevron at the end of the field.
-const double _chevronRoom = 28;
-
-/// The app's one dropdown: an Apple pop-up button on Liquid Glass showing the chosen item, opening the app's popup menu with a
+/// The app's one dropdown: an Apple pop-up button ([PopUpButtonFace]) showing the chosen item, opening the app's popup menu with a
 /// checkmark on the chosen item.
 ///
 /// Flutter's [DropdownButton] paints its menu in the page color with no border, so in dark mode it blends into the
@@ -50,25 +47,6 @@ class MyDropdown<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String? chosen = items[value];
-    final Widget field = InputDecorator(
-      isEmpty: chosen == null,
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        isDense: true,
-        // The glass is the field's fill.
-        filled: false,
-        border: InputBorder.none,
-        // Apple's pop-up button is as tall as its text: no room kept for a 48-pixel touch target around the chevron.
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: SizeForPadding.large,
-          vertical: SizeForPadding.medium,
-        ),
-        suffixIcon: const Icon(CupertinoIcons.chevron_up_chevron_down, size: SizeForIcon.small),
-        suffixIconConstraints: const BoxConstraints(minWidth: _chevronRoom),
-      ),
-      child: chosen == null ? null : Text(chosen, overflow: TextOverflow.ellipsis),
-    );
     return PopupMenuButton<T>(
       tooltip: label ?? chosen ?? hint,
       initialValue: value,
@@ -78,12 +56,7 @@ class MyDropdown<T> extends StatelessWidget {
         for (final MapEntry<T, String> item in items.entries)
           PopupMenuItem<T>(value: item.key, child: _buildMenuRow(context, item.key, item.value)),
       ],
-      // A text field needs a bounded width: fill it, or take the content's own (which an unbounded Row allows).
-      child: LiquidGlass(
-        // A capsule, as Apple's pop-up buttons; a floating label needs the field's squarer corners.
-        radius: label == null ? liquidGlassCapsuleRadius : SizeForRadius.normal,
-        child: expand ? SizedBox(width: double.infinity, child: field) : IntrinsicWidth(child: field),
-      ),
+      child: PopUpButtonFace(text: chosen, label: label, hint: hint, expand: expand),
     );
   }
 

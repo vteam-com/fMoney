@@ -236,7 +236,10 @@ void main() {
 
     /// Picks the menu entry [labelKey] on the card of [symbol].
     Future<void> pickOnCard(WidgetTester tester, String symbol, String labelKey) async {
-      final Finder menu = find.descendant(of: holdingCard(symbol), matching: find.byType(PopupMenuButton<int>));
+      final Finder menu = find.descendant(
+        of: holdingCard(symbol),
+        matching: find.byTooltip(AppL10n.tr(AppTranslationKeys.switchView)),
+      );
       await tester.ensureVisible(menu);
       await tester.pumpAndSettle();
       await tester.tap(menu);

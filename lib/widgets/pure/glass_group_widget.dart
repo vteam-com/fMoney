@@ -7,7 +7,7 @@ Widget glassUnlessGrouped(BuildContext context, Widget child) =>
     GlassGroup.isIn(context) ? child : LiquidGlass(radius: liquidGlassCapsuleRadius, child: child);
 
 /// One Liquid Glass capsule holding [children] side by side, as Apple's toolbars group their buttons: the buttons
-/// inside share the group's glass, so they drop their own.
+/// inside share the group's glass, so they drop their own. With no children it draws nothing, not an empty capsule.
 class GlassGroup extends StatelessWidget {
   const GlassGroup({super.key, required this.children});
 
@@ -15,6 +15,9 @@ class GlassGroup extends StatelessWidget {
   final List<Widget> children;
   @override
   Widget build(BuildContext context) {
+    if (children.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return LiquidGlass(
       radius: liquidGlassCapsuleRadius,
       child: Padding(

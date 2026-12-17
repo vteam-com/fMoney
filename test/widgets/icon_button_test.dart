@@ -148,4 +148,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(picks, <int>[7]);
   });
+
+  testWidgets('a glass group without buttons draws nothing', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(child: GlassGroup(children: <Widget>[])),
+        ),
+      ),
+    );
+
+    expect(find.byType(LiquidGlass), findsNothing);
+    expect(tester.getSize(find.byType(GlassGroup)), Size.zero);
+  });
+
+  testWidgets('myPopupMenuIconButton is a MyIconButton: in a group it shares the glass, and its menu opens under it', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: GlassGroup(
+              children: <Widget>[
+                myPopupMenuIconButton(
+                  icon: Icons.menu,
+                  tooltip: 'Menu',
+                  list: <PopupMenuItem<int>>[const PopupMenuItem<int>(value: 7, child: Text('Seven'))],
+                  onSelected: (int _) {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(MyIconButton), findsOneWidget);
+    expect(find.byType(LiquidGlass), findsOneWidget);
+    final Rect button = tester.getRect(find.byType(MyIconButton));
+    await tester.tap(find.byTooltip('Menu'));
+    await tester.pumpAndSettle();
+    final Rect item = tester.getRect(find.text('Seven'));
+    expect(item.top, greaterThanOrEqualTo(button.bottom));
+    expect(item.left, greaterThanOrEqualTo(button.left));
+  });
 }

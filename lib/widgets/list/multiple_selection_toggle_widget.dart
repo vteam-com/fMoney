@@ -22,19 +22,14 @@ class MultipleSelectionToggle extends StatelessWidget {
       builder: (BuildContext _, List<int> _, _) {
         return Tooltip(
           message: SharedStrings.tooltipToggleMultiSelection,
-          // The app's one button: plain beside the header's other icons while off, accent-filled while on.
-          child: Semantics(
-            toggled: isSelected,
-            child: MyButton(
-              key: Constants.keyMultiSelectionToggle,
-              icon: CupertinoIcons.checkmark_rectangle,
-              text: getIntAsText(multipleSelection!.selectedItems.value.length),
-              isPrimary: isSelected,
-              isPlain: !isSelected,
-              onPressed: () {
-                multipleSelection!.onToggleMode!();
-              },
-            ),
+          child: MyButton(
+            key: Constants.keyMultiSelectionToggle,
+            icon: CupertinoIcons.checkmark_rectangle,
+            text: getIntAsText(multipleSelection!.selectedItems.value.length),
+            isSelected: isSelected,
+            onPressed: () {
+              multipleSelection!.onToggleMode!();
+            },
           ),
         );
       },

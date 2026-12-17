@@ -6,6 +6,8 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/pure/chat_input_area_widget.dart';
+import 'package:money/widgets/pure/my_dropdown_widget.dart';
+import 'package:money/widgets/pure/pop_up_button_face_widget.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -86,6 +88,27 @@ void main() {
   }
 
   group('ChatInputArea Widget Tests', () {
+    for (final double width in <double>[1100, 360]) {
+      testWidgets('the accounts menu is the app\'s pop-up button, as tall as a MyDropdown, at $width wide', (
+        WidgetTester tester,
+      ) async {
+        setTestWindowSize(tester, Size(width, 800));
+        await tester.pumpWidget(
+          DummyHostingApp(
+            child: Center(
+              child: MyDropdown<int>(value: 1, items: const <int, String>{1: 'All'}, onChanged: (int _) {}),
+            ),
+          ),
+        );
+        final double dropdownHeight = tester.getSize(find.byType(PopUpButtonFace)).height;
+
+        await tester.pumpWidget(buildWidget());
+
+        expect(tester.getSize(find.byType(PopUpButtonFace)).height, dropdownHeight);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('displays preset buttons', (WidgetTester tester) async {
       await tester.pumpWidget(buildWidget());
 

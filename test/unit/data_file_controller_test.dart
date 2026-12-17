@@ -18,6 +18,7 @@ import 'package:money/shared/presentation/providers/data_file_controller_provide
 import 'package:money/shared/presentation/services/browser_file_access_model.dart';
 import 'package:money/shared/presentation/services/browser_file_model.dart';
 import 'package:money/shared/presentation/services/browser_file_reopen_failure_enum.dart';
+import 'package:money/shared/presentation/services/browser_file_session_service.dart';
 import 'package:money/shared/presentation/services/money_data_io_service.dart';
 import 'package:money/shared/presentation/services/money_file_formats_helper.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
@@ -823,7 +824,7 @@ void main() {
 
     setUp(() {
       browser = _FakeBrowser();
-      controller.browserFiles = browser.access;
+      controller.browserFiles = BrowserFileSession(browser.access);
     });
 
     /// Opens, through the fake browser, a file called [name] holding the sample as a CSV-ZIP archive (or [bytes]),

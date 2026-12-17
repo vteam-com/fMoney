@@ -1,4 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/widgets/pure/glass_knob_widget.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
@@ -101,16 +100,7 @@ class _MySegmentedControlState extends State<MySegmentedControl> {
         ),
       ),
     );
-    // Already on glass (a glass panel): a plain filled track, as Apple never stacks glass on glass.
-    if (LiquidGlass.isOnGlass(context)) {
-      return DecoratedBox(
-        decoration: ShapeDecoration(
-          shape: const StadiumBorder(),
-          color: CupertinoDynamicColor.resolve(CupertinoColors.tertiarySystemFill, context),
-        ),
-        child: track,
-      );
-    }
+    // Its own glass everywhere, a glass dialog included, like the buttons beside it.
     return LiquidGlass(radius: liquidGlassCapsuleRadius, child: track);
   }
 

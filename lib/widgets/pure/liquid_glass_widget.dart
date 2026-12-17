@@ -108,10 +108,7 @@ class LiquidGlass extends StatelessWidget {
             ),
           ),
           // List tiles and ink on the glass paint on this, not under the tint.
-          child: Material(
-            type: MaterialType.transparency,
-            child: _OnGlass(child: child),
-          ),
+          child: Material(type: MaterialType.transparency, child: child),
         ),
       ),
     );
@@ -128,10 +125,6 @@ class LiquidGlass extends StatelessWidget {
       ),
     );
   }
-
-  /// Whether [context] sits on a piece of Liquid Glass: controls there drop their own glass, as Apple's never stack
-  /// glass on glass.
-  static bool isOnGlass(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_OnGlass>() != null;
 
   /// Loads the shader that bends what is behind the glass, where the renderer can run it.
   /// Called once before the app starts; without it, the glass is blurred but not bent.
@@ -251,12 +244,4 @@ class _RimPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RimPainter oldDelegate) => oldDelegate.radius != radius || oldDelegate.light != light;
-}
-
-/// Marks what sits on a piece of Liquid Glass; see [LiquidGlass.isOnGlass].
-class _OnGlass extends InheritedWidget {
-  const _OnGlass({required super.child});
-
-  @override
-  bool updateShouldNotify(_OnGlass oldWidget) => false;
 }

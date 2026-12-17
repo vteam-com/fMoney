@@ -26,11 +26,8 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/entity_widgets/entity_widget_providers_model.dart';
 import 'package:money/shared/presentation/providers/merge_payee_provider.dart';
 import 'package:money/shared/presentation/providers/suggestion_approval_provider.dart';
-import 'package:money/shared/presentation/services/browser_file_access_model.dart';
 import 'package:money/shared/presentation/services/browser_file_model.dart';
-import 'package:money/shared/presentation/services/browser_file_reopen_failure_enum.dart';
-import 'package:money/shared/presentation/services/browser_file_stub_service.dart'
-    if (dart.library.html) 'package:money/shared/presentation/services/browser_file_web_service.dart';
+import 'package:money/shared/presentation/services/browser_file_session_service.dart';
 import 'package:money/shared/presentation/services/money_data_io_service.dart';
 import 'package:money/shared/presentation/services/money_file_format_model.dart';
 import 'package:money/shared/presentation/services/money_file_formats_helper.dart';
@@ -84,14 +81,11 @@ class DataFileController extends ChangeNotifier {
   static DataFileController? instance;
 
   /// Opens the files the browser can write back to (Chromium on desktop), else null; tests replace it.
-  BrowserFileAccess? browserFiles = browserFileAccessOfThisPlatform();
-
-  /// The open file when it was opened through [browserFiles]: Save writes back into it.
-  BrowserFile? _browserFile;
+  BrowserFileSession? browserFiles = BrowserFileSession.ofThisPlatform();
 
   /// True when Save downloads a copy of the file instead of writing it back: on the web, unless the open file
   /// came from [browserFiles].
-  bool get savesByDownload => kIsWeb && _browserFile == null;
+  bool get savesByDownload => kIsWeb && browserFiles?.file == null;
 
   /// Notifies listeners that the underlying data model has changed.
   void update() {
@@ -104,13 +98,18 @@ class DataFileController extends ChangeNotifier {
     Data().close();
     dataFileIsClosed();
     trackMutations.reset();
-    isLoading.value = false;
+    _setLoading(false);
+  }
+
+  /// Shows ([value] true) or hides the spinner of a file loading.
+  void _setLoading(bool value) {
+    isLoading.value = value;
     notifyListeners();
   }
 
   /// Resets file state to untitled when file is closed.
   void dataFileIsClosed() {
-    _browserFile = null;
+    browserFiles?.close();
     currentLoadedFileName.value = Constants.untitledFileName;
     currentLoadedFileDateTime.value = null;
     notifyListeners();
@@ -133,12 +132,10 @@ class DataFileController extends ChangeNotifier {
 
   /// Loads demo data for testing and demonstration purposes.
   Future<void> loadDemoData() async {
-    isLoading.value = true;
-    notifyListeners();
+    _setLoading(true);
     DataSimulator().generateData();
     Data().recalculateBalances();
-    isLoading.value = false;
-    notifyListeners();
+    _setLoading(false);
   }
 
   /// Loads the file of [source] into [data] in the format its extension names, then recalculates the balances;
@@ -184,8 +181,7 @@ class DataFileController extends ChangeNotifier {
   Future<bool> loadFile(DataSource dataSource) async {
     this.closeFile(false); // ensure that we closed current file and state
     // the spinner shows from now, before the loading keeps the page busy
-    isLoading.value = true;
-    notifyListeners();
+    _setLoading(true);
     await letTheScreenPaint();
 
     try {
@@ -206,8 +202,7 @@ class DataFileController extends ChangeNotifier {
       logger.e('Failed to load file: ${dataSource.filePath}', error: e, stackTrace: stackTrace);
       return false;
     } finally {
-      isLoading.value = false;
-      notifyListeners();
+      _setLoading(false);
     }
   }
 
@@ -222,11 +217,12 @@ class DataFileController extends ChangeNotifier {
   /// Loads the recent file of [dataSource]: on the web, the file the browser remembers by that name (asking for
   /// access only when [mayAsk]), else the file at that path.
   Future<bool> _reopenRecentFile(DataSource dataSource, {required bool mayAsk}) async {
-    final BrowserFileAccess? access = browserFiles;
-    if (access != null) {
-      final bool? reopened = await _reopenBrowserFile(access, dataSource.filePath, mayAsk: mayAsk);
-      if (reopened != null) {
-        return reopened;
+    final BrowserFileSession? browserFiles = this.browserFiles;
+    if (browserFiles != null) {
+      final BrowserFileReopened reopened = await browserFiles.reopen(dataSource.filePath, mayAsk: mayAsk);
+      if (reopened.isRemembered) {
+        final BrowserFile? file = reopened.file;
+        return file != null && await _loadBrowserFile(browserFiles, file);
       }
     }
     return loadFile(dataSource);
@@ -273,8 +269,7 @@ class DataFileController extends ChangeNotifier {
       await loadLastFileSaved();
     } else {
       // nothing to load: the welcome page shows its actions, not the spinner
-      isLoading.value = false;
-      notifyListeners();
+      _setLoading(false);
       // queue changing screen after app loaded
       Future<void>.delayed(const Duration(milliseconds: DurationInMs.quick), () {
         AppRouter.pushReplacementNamed<dynamic, dynamic>(Constants.routeWelcomePage);
@@ -282,40 +277,21 @@ class DataFileController extends ChangeNotifier {
     }
   }
 
-  /// Loads the last saved file from preferences.
+  /// Loads the last saved file from preferences, or shows the welcome page when there is none or it does not load.
   Future<void> loadLastFileSaved() async {
+    _setLoading(true);
+    bool loaded = false;
     try {
-      isLoading.value = true;
-      notifyListeners();
-
       final List<String> mru = PreferenceController.to.mru;
-      if (mru.isNotEmpty) {
-        final bool loaded = await _reopenRecentFile(DataSource(filePath: mru.first), mayAsk: false);
-        if (!loaded) {
-          // a file the browser did not reopen never reached loadFile, which ends the loading; and a frame must come
-          // for the welcome page to show
-          isLoading.value = false;
-          notifyListeners();
-          SchedulerBinding.instance.ensureVisualUpdate();
-          SchedulerBinding.instance.addPostFrameCallback((Duration _) {
-            AppRouter.pushReplacementNamed<dynamic, dynamic>(Constants.routeWelcomePage);
-          });
-        }
-        return;
-      } else {
-        // Once the file is loaded, navigate to the main screen
-        isLoading.value = false;
-        notifyListeners();
-
-        SchedulerBinding.instance.addPostFrameCallback((Duration _) {
-          AppRouter.pushReplacementNamed<dynamic, dynamic>(Constants.routeWelcomePage);
-        });
-      }
+      loaded = mru.isNotEmpty && await _reopenRecentFile(DataSource(filePath: mru.first), mayAsk: false);
     } catch (e, stackTrace) {
-      // Handle error
       logger.e('Error fetching data', error: e, stackTrace: stackTrace);
-      isLoading.value = false;
-      notifyListeners();
+    }
+    if (!loaded) {
+      // a loaded file ends the loading in loadFile; a file the browser did not reopen never reached it, and a frame
+      // must come for the welcome page to show
+      _setLoading(false);
+      SchedulerBinding.instance.ensureVisualUpdate();
       SchedulerBinding.instance.addPostFrameCallback((Duration _) {
         AppRouter.pushReplacementNamed<dynamic, dynamic>(Constants.routeWelcomePage);
       });
@@ -348,9 +324,10 @@ class DataFileController extends ChangeNotifier {
     if (!await confirmUnsavedChanges()) {
       return false;
     }
-    final BrowserFileAccess? access = browserFiles;
-    if (access != null) {
-      return _openBrowserFile(access.pick);
+    final BrowserFileSession? browserFiles = this.browserFiles;
+    if (browserFiles != null) {
+      final BrowserFile? file = await browserFiles.pick();
+      return file != null && await _loadBrowserFile(browserFiles, file);
     }
     PlatformFile? pickedFile;
 
@@ -407,52 +384,8 @@ class DataFileController extends ChangeNotifier {
     return false;
   }
 
-  /// Opens a file picked with [pickBrowserFile], which the browser can write back to: Save then updates it.
-  Future<bool> _openBrowserFile(BrowserFilePicker pickBrowserFile) async {
-    final BrowserFile? file;
-    try {
-      file = await pickBrowserFile(<String>[for (final MoneyFileFormat format in moneyFileFormats) format.extension]);
-    } catch (e) {
-      logger.e(e.toString());
-      SnackBarService.displayError(message: e.toString());
-      return false;
-    }
-    return file != null && await _loadBrowserFile(file);
-  }
-
-  /// Reopens the recent file [name] that the browser remembers, asking for access when needed and [mayAsk]
-  /// (right after the user's click), which also reports why it did not reopen; null when it remembers no such file.
-  Future<bool?> _reopenBrowserFile(BrowserFileAccess access, String name, {required bool mayAsk}) async {
-    final BrowserFileReopening reopening;
-    try {
-      reopening = await access.reopen(name, mayAsk: mayAsk);
-    } catch (e) {
-      logger.e(e.toString());
-      if (mayAsk) {
-        SnackBarService.displayError(message: e.toString());
-      }
-      return false;
-    }
-    final BrowserFile? file = reopening.file;
-    if (file != null) {
-      return _loadBrowserFile(file);
-    }
-    final BrowserFileReopenFailure failure = reopening.failure ?? BrowserFileReopenFailure.missing;
-    if (failure == BrowserFileReopenFailure.notRemembered) {
-      return null;
-    }
-    // needsPermission comes only when not asking (startup): reopening from the recent files lets the browser ask
-    if (mayAsk && failure != BrowserFileReopenFailure.needsPermission) {
-      final String reason = failure == BrowserFileReopenFailure.denied
-          ? AppTranslationKeys.browserOpenDenied
-          : AppTranslationKeys.browserFileMissing;
-      SnackBarService.displayError(message: AppL10n.tr(reason, params: <String, String>{'fileName': name}));
-    }
-    return false;
-  }
-
-  /// Loads [file], opened in the browser, and remembers it for the recent files; Save then writes back into it.
-  Future<bool> _loadBrowserFile(BrowserFile file) async {
+  /// Loads [file], opened in the browser, and makes it the open file of [browserFiles]; Save then writes back into it.
+  Future<bool> _loadBrowserFile(BrowserFileSession browserFiles, BrowserFile file) async {
     if (moneyFileFormatOf(file.name) == null) {
       return false;
     }
@@ -460,15 +393,9 @@ class DataFileController extends ChangeNotifier {
     if (!await loadFile(DataSource(filePath: file.name, fileBytes: file.bytes))) {
       return false;
     }
-    _browserFile = file;
+    await browserFiles.open(file);
     currentLoadedFileDateTime.value = await file.modifiedTime();
     notifyListeners();
-    try {
-      await file.remember();
-    } catch (e) {
-      // the file is open; only reopening it after a reload is lost
-      logger.e(e.toString());
-    }
     return true;
   }
 
@@ -479,7 +406,7 @@ class DataFileController extends ChangeNotifier {
   /// file); on the web that downloads the file.
   /// Refuses (and suggests Save As) when the file vanished or another app changed it since it was opened.
   Future<bool> onSave() async {
-    final BrowserFile? browserFile = _browserFile;
+    final BrowserFile? browserFile = browserFiles?.file;
     if (browserFile != null) {
       return _saveToBrowserFile(browserFile);
     }
@@ -585,7 +512,7 @@ class DataFileController extends ChangeNotifier {
     }
     _markEverythingSaved();
     // the copy just written is the file now, so a file opened in the browser is no longer saved into
-    _browserFile = null;
+    browserFiles?.close();
     if (savedPath.isNotEmpty) {
       setCurrentFileName(savedPath);
       currentLoadedFileDateTime.value = await MyFileSystems.getFileModifiedTime(savedPath);
