@@ -20,7 +20,7 @@ dependencies:
   csv: 8.1.0
   cupertino_icons: 2.0.0 # font for CupertinoIcons (no Dart imports)
   cupertino_ui: 1.1.8
-  dart_jsonwebtoken: 3.4.1
+  dart_jsonwebtoken: 3.4.2
   desktop_drop: 0.8.4
   file_picker: 13.6.3
   fl_chart: 1.3.2
@@ -52,7 +52,7 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
-  mockito: 5.9.0
+  mockito: 5.9.1
 
 flutter:
   # Regenerate lib/l10n/app_localizations*.dart from the ARBs on pub get/build.
