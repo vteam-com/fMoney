@@ -56,8 +56,8 @@ class Constants {
   static const int commandCheckForUpdates = 1700;
   static const int flex2x = 2;
 
-  /// The collapsed side panel: its header row, its padding and the glass panel's inset from the window.
-  static const int sidePanelHeightCollapsedDefault = 64;
+  /// The collapsed side panel: its grabber strip, its header row, its padding and its inset from the window's bottom.
+  static const int sidePanelHeightCollapsedDefault = 70;
   static const int sidePanelHeightExpandedDefault = 380;
   static int sidePanelHeightWhenCollapsed = sidePanelHeightCollapsedDefault;
   static int sidePanelHeightWhenExpanded = sidePanelHeightExpandedDefault;
@@ -99,7 +99,6 @@ class Constants {
   static const Key keyPendingChanges = Key('key_pending_changes');
   static const Key keySettingsButton = Key('key_settings_button');
   static const Key keyPlatformsButton = Key('key_platforms_button');
-  static const Key keySidePanelExpando = Key('key_side_panel_expando');
   static const Key keyZoomDecrease = Key('keyZoomDecrease');
   static const Key keyZoomIncrease = Key('keyZoomIncrease');
   static const Key keyZoomNormal = Key('keyZoomNormal');

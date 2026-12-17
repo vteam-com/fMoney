@@ -919,10 +919,11 @@ Future<void> sidePanelTabs(
 }) async {
   // Expand the side panel if not already expanded
   if (PreferenceController.to.isSidePanelExpanded == false) {
-    await tapOnKey(tester, Constants.keySidePanelExpando);
+    // Tapping the grabber expands it
+    await tapOnKeyString(tester, 'SidePanelSplitter');
 
     final Finder splitterHandle = findByKeyString('SidePanelSplitter');
-    expect(splitterHandle, findsWidgets); // Ensure at least one splitter exists
+    expect(splitterHandle, findsWidgets); // Ensure at least one grabber exists
 
     // final Offset initialPosition = tester.getCenter(splitterHandle.first);
     // Drag the handle to the 340 from the bottom

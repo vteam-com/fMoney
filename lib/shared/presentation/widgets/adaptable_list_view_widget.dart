@@ -2,10 +2,13 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/data/models/field_model.dart';
+import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/list_controller.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
@@ -13,18 +16,19 @@ import 'package:money/shared/presentation/entity_widgets/entity_widgets_helper.d
 import 'package:money/widgets/components/app_scaffold_widget.dart';
 import 'package:money/widgets/list/adaptive_columns_or_rows_list_widget.dart';
 import 'package:money/widgets/list/list_view.dart';
+import 'package:money/widgets/pure/grabber_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
-import 'package:money/widgets/state/theme_controller.dart';
-import 'package:multi_split_view/multi_split_view.dart';
 
 export 'package:material_ui/material_ui.dart';
 
-const double _zeroDouble = 0.0;
 const double _sidePanelExpandedMinExtra = 100.0;
 
 /// Height the list pane keeps above the side panel: its view header, column header and footer, and a few rows.
 const double _listPaneMinHeight = 240;
+
+/// Gap between the list and the side panel, the same as the panel's inset from the window's sides and bottom.
+const double _gapAboveSidePanel = SizeForPadding.normal;
 
 /// A stateful widget for adaptive view with list.
 class AdaptiveViewWithList extends StatefulWidget {
@@ -73,32 +77,23 @@ class AdaptiveViewWithList extends StatefulWidget {
 }
 
 class _AdaptiveViewWithListState extends State<AdaptiveViewWithList> {
-  bool _isPersistingSidePanelHeight = false;
+  /// The side panel height while the user drags its grabber, null otherwise.
+  double? _dragHeight;
+
+  /// True while the pointer hovers the grabber.
+  bool _isGrabberHovered = false;
+
   final FocusNode _keyboardFocusNode = FocusNode();
 
-  /// The tallest the side panel can be in the height the view has, so the list keeps [_listPaneMinHeight].
-  double? _sidePanelMaxHeight;
-  final MultiSplitViewController _splitController = MultiSplitViewController();
-  @override
-  void initState() {
-    super.initState();
+  /// The side panel height of the last layout, where a drag starts from.
+  double _sidePanelHeight = Constants.sidePanelHeightWhenCollapsed.toDouble();
 
-    // final double hightOfTopPanel = widget.preferences.sidePanelDistance;
-    _splitController.areas = <Area>[
-      Area(flex: 1),
-      Area(
-        size: PreferenceController.to.sidePanelHeight.toDouble(),
-        min: Constants.sidePanelHeightWhenCollapsed.toDouble(),
-      ),
-    ];
-    // start listening to user change
-    _splitController.addListener(_rebuild);
-  }
+  /// The tallest the side panel can be in the last layout, so the list keeps [_listPaneMinHeight].
+  double _sidePanelMaxHeight = double.infinity;
 
   @override
   void dispose() {
     _keyboardFocusNode.dispose();
-    _splitController.removeListener(_rebuild);
     super.dispose();
   }
 
@@ -113,7 +108,7 @@ class _AdaptiveViewWithListState extends State<AdaptiveViewWithList> {
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        _configureSplitPanelAreas(constraints.maxHeight);
+        _sidePanelHeight = _sidePanelHeightIn(constraints.maxHeight);
         final bool displayAsColumns = context.isWidthSmall == false;
 
         return Focus(
@@ -131,13 +126,21 @@ class _AdaptiveViewWithListState extends State<AdaptiveViewWithList> {
                   _,
                 ) {
                   keepUnused(selectedItems);
-                  return MultiSplitView(
-                    controller: _splitController,
-                    axis: Axis.vertical,
-                    dividerBuilder: _buildSplitDivider,
-                    builder: (BuildContext _, Area area) {
-                      return area.index == 0 ? topSection(displayAsColumns) : widget.bottom;
-                    },
+                  return Column(
+                    children: <Widget>[
+                      Expanded(child: topSection(displayAsColumns)),
+                      const SizedBox(height: _gapAboveSidePanel),
+                      SizedBox(
+                        height: _sidePanelHeight,
+                        // The grabber sits inside the top of the panel, in the room the panel keeps for it.
+                        child: Stack(
+                          children: <Widget>[
+                            Positioned.fill(child: widget.bottom),
+                            Positioned(top: 0, left: 0, right: 0, child: _buildGrabber()),
+                          ],
+                        ),
+                      ),
+                    ],
                   );
                 },
           ),
@@ -185,54 +188,33 @@ class _AdaptiveViewWithListState extends State<AdaptiveViewWithList> {
     );
   }
 
-  /// Builds the draggable divider widget between the main list and side panel.
-  Widget _buildSplitDivider(
-    Axis axis,
-    int index,
-    bool resizable,
-    bool dragging,
-    bool highlighted,
-    MultiSplitViewThemeData themeData,
-  ) {
-    keepUnused(axis, index, resizable, dragging);
-    keepUnused(themeData);
-    return ColoredBox(
+  /// Builds the side panel's grabber: tap it to expand or collapse the panel, drag it to resize the panel.
+  Widget _buildGrabber() {
+    return Semantics(
       key: const Key('SidePanelSplitter'),
-      color: highlighted ? ThemeController.to.primaryColor : Colors.transparent,
+      button: true,
+      label: AppL10n.tr(AppTranslationKeys.sidePanelExpandCollapseTooltip),
+      onTap: _toggleSidePanel,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.resizeRow,
+        onEnter: (_) => setState(() => _isGrabberHovered = true),
+        onExit: (_) => setState(() => _isGrabberHovered = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          // The panel follows the whole drag, its first pixels included, so it stays under the pointer.
+          dragStartBehavior: DragStartBehavior.down,
+          onTap: _toggleSidePanel,
+          onVerticalDragStart: (_) => setState(() => _dragHeight = _sidePanelHeight),
+          onVerticalDragUpdate: _onGrabberDragged,
+          onVerticalDragEnd: (_) => _onGrabberReleased(),
+          child: Grabber(highlighted: _isGrabberHovered || _dragHeight != null),
+        ),
+      ),
     );
   }
 
-  /// Configures the split controller areas based on persisted side panel state, in a view [height] tall: the side
-  /// panel never takes so much that the list above it cannot show its header, footer and a few rows.
-  void _configureSplitPanelAreas(double height) {
-    final double minSize = PreferenceController.to.isSidePanelExpanded
-        ? Constants.sidePanelHeightWhenCollapsed + _sidePanelExpandedMinExtra
-        : Constants.sidePanelHeightWhenCollapsed + _zeroDouble;
-    final double targetSize = PreferenceController.to.isSidePanelExpanded
-        ? PreferenceController.to.sidePanelHeight.toDouble()
-        : Constants.sidePanelHeightWhenCollapsed.toDouble();
-    // In a view too short for both, the side panel keeps its own minimum.
-    final double? maxSize = height.isFinite
-        ? math.max(minSize, height - _listPaneMinHeight - MultiSplitViewThemeData.defaultDividerThickness)
-        : null;
-    _sidePanelMaxHeight = maxSize;
-
-    final Area panel = _splitController.areas[1];
-    if (panel.min != minSize) {
-      // The max goes first: the area refuses a max below its min, so it must not linger above the new min.
-      panel.max = null;
-      panel.min = minSize;
-    }
-    if (panel.max != maxSize) {
-      panel.max = maxSize;
-    }
-
-    // The area clamps a size it is given, not the one it has when its max changes.
-    final double size = maxSize == null ? targetSize : math.min(targetSize, maxSize);
-    if (panel.size != size) {
-      panel.size = size;
-    }
-  }
+  /// The lowest a side panel can be expanded.
+  double get _expandedMinHeight => Constants.sidePanelHeightWhenCollapsed + _sidePanelExpandedMinExtra;
 
   /// Handles keyboard shortcuts that toggle the side panel.
   KeyEventResult _handleKeyboardShortcuts(FocusNode _, KeyEvent event) {
@@ -253,53 +235,42 @@ class _AdaptiveViewWithListState extends State<AdaptiveViewWithList> {
     return KeyEventResult.ignored;
   }
 
-  /// Whether the side panel's [size] is its maximum, below the height the user picked.
-  bool _isHeldAtMax(double size) {
-    final double? max = _sidePanelMaxHeight;
-    return max != null && size >= max && PreferenceController.to.sidePanelHeight > max;
+  /// Follows the pointer: dragging the grabber up makes the side panel taller.
+  void _onGrabberDragged(DragUpdateDetails details) {
+    final double dragged = (_dragHeight ?? _sidePanelHeight) - details.delta.dy;
+    // Held within its limits, so dragging back past one moves it at once.
+    setState(() => _dragHeight = dragged.clamp(Constants.sidePanelHeightWhenCollapsed.toDouble(), _sidePanelMaxHeight));
   }
 
-  /// Persists side panel size changes after the current frame.
-  void _persistSidePanelHeightIfNeeded() {
-    if (!mounted || _isPersistingSidePanelHeight || !PreferenceController.to.isSidePanelExpanded) {
-      return;
+  /// Settles the side panel where the user let go of its grabber, like a sheet on its detents: below halfway between
+  /// collapsed and the lowest expanded height it collapses; otherwise it expands at that height, which is remembered.
+  void _onGrabberReleased() {
+    final double dragged = _dragHeight ?? _sidePanelHeight;
+    final double halfway = (Constants.sidePanelHeightWhenCollapsed + _expandedMinHeight) / 2;
+    final bool expand = dragged >= halfway;
+    if (expand) {
+      PreferenceController.to.sidePanelHeight = math.max(dragged, _expandedMinHeight).toInt();
     }
-
-    final double? currentSize = _splitController.areas[1].size;
-    if (currentSize == null) {
-      return;
-    }
-
-    final int newHeight = currentSize.toInt();
-    // A side panel held at its maximum by a short window keeps the height the user picked, for a taller window.
-    if (PreferenceController.to.sidePanelHeight == newHeight || _isHeldAtMax(currentSize)) {
-      return;
-    }
-
-    _isPersistingSidePanelHeight = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _isPersistingSidePanelHeight = false;
-      if (!mounted || !PreferenceController.to.isSidePanelExpanded) {
-        return;
-      }
-
-      final double? scheduledSize = _splitController.areas[1].size;
-      if (scheduledSize == null) {
-        return;
-      }
-
-      final int scheduledHeight = scheduledSize.toInt();
-      if (PreferenceController.to.sidePanelHeight != scheduledHeight && !_isHeldAtMax(scheduledSize)) {
-        PreferenceController.to.sidePanelHeight = scheduledHeight;
-      }
-    });
+    setState(() => _dragHeight = null);
+    PreferenceController.to.isSidePanelExpanded = expand;
   }
 
-  /// Persists side panel size changes when rebuilding.
-  void _rebuild() {
-    _persistSidePanelHeightIfNeeded();
+  /// The side panel's height in a view [height] tall: the height being dragged, else the one the user picked when
+  /// expanded; never so tall that the list above it cannot show its header, footer and a few rows.
+  double _sidePanelHeightIn(double height) {
+    final double collapsed = Constants.sidePanelHeightWhenCollapsed.toDouble();
+    final bool isExpanded = PreferenceController.to.isSidePanelExpanded;
+    final double target = _dragHeight ?? (isExpanded ? PreferenceController.to.sidePanelHeight.toDouble() : collapsed);
+    // While dragged it follows the pointer down to collapsed, so the user sees where it will settle.
+    final double minSize = isExpanded && _dragHeight == null ? _expandedMinHeight : collapsed;
+    // In a view too short for both, the side panel keeps its own minimum.
+    _sidePanelMaxHeight = height.isFinite
+        ? math.max(minSize, height - _listPaneMinHeight - _gapAboveSidePanel)
+        : double.infinity;
+    return target.clamp(minSize, _sidePanelMaxHeight);
   }
 
+  /// Expands a collapsed side panel, or collapses an expanded one.
   void _toggleSidePanel() {
     setState(() {
       PreferenceController.to.isSidePanelExpanded = !PreferenceController.to.isSidePanelExpanded;

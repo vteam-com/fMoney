@@ -8,7 +8,6 @@ import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/glass_group_widget.dart';
-import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
@@ -64,7 +63,6 @@ class SidePanelHeader extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: <Widget>[
-                _buildExpando(),
                 // Scrolls rather than overflows when even the icons do not fit
                 Expanded(
                   child: SingleChildScrollView(
@@ -136,18 +134,6 @@ class SidePanelHeader extends StatelessWidget {
       onSelectionChanged: (int newSelection) {
         currentSelectionChanged(newSelection);
       },
-    );
-  }
-
-  /// Builds the expand/collapse button for the side panel.
-  Widget _buildExpando() {
-    return MyIconButton(
-      key: Constants.keySidePanelExpando,
-      onPressed: () {
-        onExpanded(!isExpanded);
-      },
-      icon: isExpanded ? CupertinoIcons.chevron_down : CupertinoIcons.chevron_up,
-      tooltip: AppL10n.tr(AppTranslationKeys.sidePanelExpandCollapseTooltip),
     );
   }
 

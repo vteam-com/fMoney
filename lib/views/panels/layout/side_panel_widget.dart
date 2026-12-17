@@ -2,6 +2,7 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/views/panels/layout/side_panel_header_widget.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
+import 'package:money/widgets/pure/grabber_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
@@ -53,8 +54,9 @@ class _SidePanelState extends State<SidePanel> {
     // A rounded panel inset from the window's edges, beside the main view rather than over it: an opaque gradient,
     // not glass, so its own controls (segment groups, buttons) wear the Liquid Glass.
     final ColorScheme colors = getColorTheme(context);
+    // No room on top: the view above it keeps the gap.
     return Padding(
-      padding: const EdgeInsets.all(SizeForPadding.normal),
+      padding: const EdgeInsets.fromLTRB(SizeForPadding.normal, 0, SizeForPadding.normal, SizeForPadding.normal),
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: _panelCorners,
@@ -80,59 +82,60 @@ class _SidePanelState extends State<SidePanel> {
                     return ListenableBuilder(
                       listenable: PreferenceController.to,
                       builder: (BuildContext _, Widget? _) {
-                        return Column(
-                          // Collapsed, the header is centered in the panel, with the same room above and below.
-                          mainAxisAlignment: widget.isExpanded ? MainAxisAlignment.start : MainAxisAlignment.center,
-                          children: <Widget>[
-                            Padding(
-                              // Expanded, the header gets the room above it that centering gives it when collapsed.
-                              padding: EdgeInsets.only(top: widget.isExpanded ? SizeForPadding.small : 0),
-                              child: SidePanelHeader(
-                                isExpanded: widget.isExpanded,
-                                onExpanded: widget.onExpanded,
+                        // The room on top is the view's grabber's, which it draws over the panel.
+                        return Padding(
+                          padding: const EdgeInsets.only(top: grabberStripHeight),
+                          child: Column(
+                            // Collapsed, the header is centered in the panel, with the same room above and below.
+                            mainAxisAlignment: widget.isExpanded ? MainAxisAlignment.start : MainAxisAlignment.center,
+                            children: <Widget>[
+                              Padding(
+                                // Expanded, the header gets the room above it that centering gives it when collapsed.
+                                padding: EdgeInsets.only(top: widget.isExpanded ? SizeForPadding.small : 0),
+                                child: SidePanelHeader(
+                                  isExpanded: widget.isExpanded,
+                                  onExpanded: widget.onExpanded,
 
-                                // SubPanel
-                                sidePanelSupport: widget.sidePanelSupport,
-                                subViewSelected: effectiveSubView,
-                                showChartViewAs:
-                                    effectiveSubView == SidePanelSubViewEnum.chart &&
-                                    (widget.sidePanelSupport.chartOffersViewAs?.call(listOfSelectedItemIndex) ?? false),
-                                subViewSelectionChanged:
-                                    (
-                                      SidePanelSubViewEnum selected,
-                                    ) {
-                                      PreferenceController.to.selectedSidePanelTabId = selected;
-                                    },
+                                  // SubPanel
+                                  sidePanelSupport: widget.sidePanelSupport,
+                                  subViewSelected: effectiveSubView,
+                                  showChartViewAs:
+                                      effectiveSubView == SidePanelSubViewEnum.chart &&
+                                      (widget.sidePanelSupport.chartOffersViewAs?.call(listOfSelectedItemIndex) ??
+                                          false),
+                                  subViewSelectionChanged:
+                                      (
+                                        SidePanelSubViewEnum selected,
+                                      ) {
+                                        PreferenceController.to.selectedSidePanelTabId = selected;
+                                      },
 
-                                // Currency
-                                currencyChoices: widget.getCurrencyChoices(
-                                  effectiveSubView,
-                                  listOfSelectedItemIndex,
-                                ),
-                                currencySelected: widget.currencySelected,
-                                currentSelectionChanged: widget.currencySelectionChanged,
-
-                                // Actions
-                                actionButtons: widget.getActionButtons,
-                              ),
-                            ),
-                            if (widget.isExpanded)
-                              Expanded(
-                                // Keeps the content off the panel's rounded corners.
-                                child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    SizeForPadding.normal,
-                                    0,
-                                    SizeForPadding.normal,
-                                    SizeForPadding.normal,
-                                  ),
-                                  child: widget.sidePanelSupport.getSidePanelContent(
+                                  // Currency
+                                  currencyChoices: widget.getCurrencyChoices(
                                     effectiveSubView,
                                     listOfSelectedItemIndex,
                                   ),
+                                  currencySelected: widget.currencySelected,
+                                  currentSelectionChanged: widget.currencySelectionChanged,
+
+                                  // Actions
+                                  actionButtons: widget.getActionButtons,
                                 ),
                               ),
-                          ],
+                              if (widget.isExpanded)
+                                Expanded(
+                                  // Room on the sides only: scrolling content runs to the panel's bottom edge, which
+                                  // clips it, rather than stopping short of it in mid-air.
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.normal),
+                                    child: widget.sidePanelSupport.getSidePanelContent(
+                                      effectiveSubView,
+                                      listOfSelectedItemIndex,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                         );
                       },
                     );
