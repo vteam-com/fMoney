@@ -86,20 +86,20 @@ void main() {
     expect(opened, <String>['memo b']);
   });
 
-  testWidgets('an adaptive box lists its rows, or says it has none', (WidgetTester tester) async {
+  testWidgets('a list card lists its rows, or says it has none', (WidgetTester tester) async {
     await pumpTestApp(
       tester,
       services,
       Builder(
         builder: (BuildContext context) => Column(
           children: <Widget>[
-            buildAdaptiveBox(
+            buildListSectionCard(
               context: context,
               title: 'Renters',
               count: 2,
               itemBuilder: (BuildContext _, int index) => Text('row $index'),
             ),
-            buildAdaptiveBox(
+            buildListSectionCard(
               context: context,
               title: 'Splits',
               count: 0,

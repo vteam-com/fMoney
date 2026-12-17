@@ -15,6 +15,21 @@ const int _bytesPerKilobyte = 1024;
 const int _bytesPerMegabyte = _bytesPerKilobyte * _bytesPerKilobyte;
 const int _bytesPerGigabyte = _bytesPerMegabyte * _bytesPerKilobyte;
 const int _byteSizePrecision = 1;
+const double _percentScale = 100;
+
+/// Smallest ratio [formatPercent] shows as a number; smaller non-zero ratios show as [_lessThanOnePercent].
+const double _smallestShownPercent = 0.01;
+const String _percentSign = '%';
+const String _lessThanOnePercent = '<1%';
+
+/// Matches any character that is not a digit.
+final RegExp _notDigit = RegExp('[^0-9]');
+
+/// Matches any character that is not an ASCII letter or digit.
+final RegExp _notAlphanumeric = RegExp('[^A-Za-z0-9]');
+
+/// How many trailing digits of an account number statements and banks show, as in "ending in 1234".
+const int accountDigitsShown = 4;
 
 /// Returns the count of occurrences of a single character in a given string.
 ///
@@ -92,6 +107,28 @@ String getAmountAsShorthandText(
   symbol: symbol, // if you want to add currency symbol then pass that in this else leave it empty.
 ).format(value);
 
+/// Formats [ratio] (0.25 for 25%) as a whole percentage, such as "25%", showing "<1%" for small non-zero ratios.
+String formatPercent(double ratio) {
+  if (ratio != 0 && ratio.abs() < _smallestShownPercent) {
+    return _lessThanOnePercent;
+  }
+  return '${(ratio * _percentScale).round()}$_percentSign';
+}
+
+/// Returns only the digits of [text], such as "1234" for "ACCT-12 34".
+String digitsOnly(String text) => text.replaceAll(_notDigit, '');
+
+/// Returns the last [accountDigitsShown] digits of [text], ignoring other characters, or null when it has fewer.
+String? lastAccountDigits(String text) {
+  final String digits = digitsOnly(text);
+  return digits.length < accountDigitsShown ? null : digits.substring(digits.length - accountDigitsShown);
+}
+
+/// Returns [text] with only its ASCII letters and digits, and any character of [alsoKeep] (such as `*`), so
+/// "T-Bird" and "TBird" compare equal once their casing is made the same.
+String alphanumericOnly(String text, {String alsoKeep = ''}) =>
+    text.replaceAll(alsoKeep.isEmpty ? _notAlphanumeric : RegExp('[^A-Za-z0-9${RegExp.escape(alsoKeep)}]'), '');
+
 /// Converts integer to formatted string with optional plus sign.
 String getIntAsText(int value, {bool showPlusSign = false}) =>
     getPrefixPlusSignIfNeeded(value, showPlusSign: showPlusSign) + NumberFormat.decimalPattern().format(value);
@@ -101,60 +138,6 @@ String getPrefixPlusSignIfNeeded(
   num value, {
   bool showPlusSign = false,
 }) => (showPlusSign ? getPlusSignIfPositive(value) : '');
-
-/// Parses a raw text string and splits it into rows and columns based on a specified separator character.
-///
-/// The function handles quoted fields and escaped quotes within the text. It returns a list of rows,
-/// where each row is represented as a list of strings (fields).
-///
-/// [content] The raw text string to be parsed.
-/// [separator] The character used to separate fields within a row. Defaults to a comma `,`.
-///
-/// Returns a `List<List<String>>` representing the parsed rows and fields.
-List<List<String>> getLinesFromRawTextWithSeparator(
-  String content, [
-  String separator = ',',
-]) {
-  final List<List<String>> rows = <List<String>>[];
-  List<String> currentRow = <String>[];
-  StringBuffer currentField = StringBuffer();
-  bool inQuotes = false;
-
-  for (int i = _zeroInt; i < content.length; i++) {
-    final String char = content[i];
-
-    if (inQuotes && char == '"' && (i + _oneInt < content.length && content[i + _oneInt] == '"')) {
-      // Handle escaped quotes; outside quotes `""` is an empty field, not a quote character
-      currentField.write('"');
-      i++; // Skip the next quote
-    } else if (char == '"') {
-      inQuotes = !inQuotes; // Toggle the inQuotes state
-    } else if ((char == separator) && !inQuotes) {
-      // End of a field
-      currentRow.add(currentField.toString());
-      currentField = StringBuffer();
-    } else if ((char == '\n' || char == '\r') && !inQuotes) {
-      // End of a row (handle both \n and \r\n)
-      if (currentField.isNotEmpty || currentRow.isNotEmpty) {
-        currentRow.add(currentField.toString());
-        rows.add(currentRow);
-        currentRow = <String>[];
-        currentField = StringBuffer();
-      }
-    } else {
-      // Normal character
-      currentField.write(char);
-    }
-  }
-
-  // Add the last row if it exists
-  if (currentField.isNotEmpty || currentRow.isNotEmpty) {
-    currentRow.add(currentField.toString());
-    rows.add(currentRow);
-  }
-
-  return rows;
-}
 
 /// Clean up input string by removing "white noise"
 String getNormalizedValue(String? s) {

@@ -1,15 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/models/account_types_enum.dart';
+import 'package:money/data/models/data_object_model.dart';
+import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/money_objects_collection_base.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/securities_collection.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/shared/presentation/helpers/mutation_group_model.dart';
+import 'package:money/shared/presentation/helpers/mutation_groups_helper.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUp(resetTestData);
 
   tearDown(() => Data().clearExistingData());
@@ -83,5 +89,31 @@ void main() {
     Data().mergePayeesWithNoTransactionsInto(<int>[oldPayee.uniqueId], newPayee.uniqueId);
 
     expect(oldPayee.isDeleted, isTrue);
+  });
+
+  test('new accounts and categories take the first free name', () {
+    expect(Data().accounts.addNewAccount('Bank').fieldName.value, 'Bank');
+    expect(Data().accounts.addNewAccount('Bank').fieldName.value, 'Bank 1');
+    expect(Data().accounts.addNewAccount('Bank').fieldName.value, 'Bank 2');
+    expect(Data().categories.uniqueName('Food'), 'Food');
+    createTestCategory('Food');
+    expect(Data().categories.uniqueName('food'), 'food 1', reason: 'names compare ignoring case');
+  });
+
+  test('every collection saves to its own table and shows a translated name', () {
+    final List<String> tableNames = Data().tables.map((MoneyObjects<DataObject> table) => table.tableName).toList();
+    expect(tableNames.toSet().length, tableNames.length);
+    expect(Data().rentBuildings.tableName, 'RentBuildings');
+    expect(Data().rentBuildings.displayName, 'Rental buildings');
+    expect(Data().aliases.displayName, 'Name rules');
+    for (final MoneyObjects<DataObject> table in Data().tables) {
+      expect(table.displayName, isNot(table.displayNameKey), reason: table.tableName);
+    }
+  });
+
+  test('the pending changes are grouped under the translated name of their table', () {
+    Data().payees.getOrCreate('Shop', fireNotification: false).mutation = MutationType.inserted;
+    final List<MutationGroup> groups = getMutationGroups(Data(), MutationType.inserted);
+    expect(groups.map((MutationGroup group) => group.title), contains('Payees'));
   });
 }

@@ -26,8 +26,9 @@ cat coverage/cc.txt
 
 open coverage/html/index.html
 
-# Coverage gate: the merged unit + integration line coverage must not drop below the minimum.
-MIN_COVERAGE=95
+# Coverage gate: the merged unit + integration line coverage must not drop below the minimum, a high-water mark:
+# raise it when coverage rises, never lower it.
+MIN_COVERAGE=97
 awk -v min="$MIN_COVERAGE" '/^DA:/ { split($0, a, ","); total++; if (a[2] > 0) hit++ }
 	END {
 		rate = 100 * hit / total

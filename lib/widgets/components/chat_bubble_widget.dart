@@ -23,7 +23,7 @@ class ChatBubble extends StatelessWidget {
   /// Builds the padded, rounded bubble.
   @override
   Widget build(BuildContext context) {
-    const Radius round = Radius.circular(SizeForRadius.large);
+    const Radius round = Radius.circular(SizeForRadius.floating);
     const Radius tail = Radius.circular(SizeForRadius.small);
     return Container(
       margin: const EdgeInsets.symmetric(vertical: SizeForPadding.medium),

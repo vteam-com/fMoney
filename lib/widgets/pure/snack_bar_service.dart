@@ -142,7 +142,7 @@ class SnackBarService {
       behavior: SnackBarBehavior.floating,
       width: _snackBarWidth(),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(SizeForRadius.normal),
+        borderRadius: BorderRadius.circular(SizeForRadius.card),
       ),
       elevation: _snackBarElevation,
       dismissDirection: DismissDirection.horizontal,

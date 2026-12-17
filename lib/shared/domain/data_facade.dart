@@ -1,6 +1,7 @@
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/data_access_model.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
@@ -40,6 +41,9 @@ import 'package:money/shared/domain/transaction_extras_collection.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
 import 'package:money/shared/domain/transactions_collection.dart';
 import 'package:money/shared/domain/transfer_linkage_service.dart';
+
+/// A row field holding the id of another row: [owner] is the row and [field] its id field.
+typedef IdReference = ({DataObject owner, Field<DataObject, int> field});
 
 /// Represents data.
 ///
@@ -234,67 +238,89 @@ class Data implements DataAbstract {
     final Set<int> payeeIds = _idsOf<Payee>(itemsToDelete);
     final Set<int> securityIds = _idsOf<Security>(itemsToDelete);
 
-    int count = 0;
-
-    /// Adds one reference when [referrer] is live, outside the batch, and one of [ids] matches.
-    void tally(DataObject referrer, Set<int> ids, Iterable<int> referencedIds) {
-      if (ids.isEmpty || referrer.isDeleted || batch.contains(referrer)) {
-        return;
+    /// Counts the live rows outside the batch that hold one of [ids] in at least one of [references].
+    int countReferrers(Set<int> ids, Iterable<IdReference> Function() references) {
+      if (ids.isEmpty) {
+        return 0;
       }
-      if (referencedIds.any(ids.contains)) {
-        count++;
-      }
+      return references()
+          .where((IdReference r) => ids.contains(r.field.value) && !r.owner.isDeleted && !batch.contains(r.owner))
+          .map((IdReference r) => r.owner)
+          .toSet()
+          .length;
     }
 
-    if (accountIds.isNotEmpty || categoryIds.isNotEmpty || payeeIds.isNotEmpty) {
-      for (final Transaction t in transactions.iterableList()) {
-        tally(t, accountIds, <int>[t.fieldAccountId.value]);
-        tally(t, categoryIds, <int>[t.fieldCategoryId.value]);
-        tally(t, payeeIds, <int>[t.fieldPayee.value]);
-      }
-      for (final TransactionSplit split in splits.iterableList()) {
-        tally(split, categoryIds, <int>[split.fieldCategoryId.value]);
-        tally(split, payeeIds, <int>[split.fieldPayeeId.value]);
-      }
+    return countReferrers(categoryIds, categoryReferences) +
+        countReferrers(payeeIds, payeeReferences) +
+        countReferrers(
+          categoryIds,
+          () => <IdReference>[
+            for (final Category category in categories.iterableList()) (owner: category, field: category.fieldParentId),
+          ],
+        ) +
+        countReferrers(
+          accountIds,
+          () => <IdReference>[
+            for (final Transaction t in transactions.iterableList()) (owner: t, field: t.fieldAccountId),
+            for (final LoanPayment payment in loanPayments.iterableList())
+              (owner: payment, field: payment.fieldAccountId),
+            // Investments of live transactions are already counted through those transactions.
+            for (final Investment investment in investments.iterableList())
+              if (transactions.get(investment.uniqueId) case final Transaction owner when owner.isDeleted)
+                (owner: investment, field: owner.fieldAccountId),
+          ],
+        ) +
+        countReferrers(
+          securityIds,
+          () => <IdReference>[
+            for (final Investment investment in investments.iterableList())
+              (owner: investment, field: investment.fieldSecurity),
+            for (final StockSplit stockSplit in stockSplits.iterableList())
+              (owner: stockSplit, field: stockSplit.fieldSecurity),
+          ],
+        );
+  }
+
+  /// Returns every row field holding a category id: transactions (deleted ones included), split lines, the
+  /// principal and interest categories of loan accounts, events and the category roles of rental buildings.
+  ///
+  /// Child categories are left out: they hold their parent id and are reparented rather than re-pointed.
+  Iterable<IdReference> categoryReferences() sync* {
+    for (final Transaction t in transactions.iterableList(includeDeleted: true)) {
+      yield (owner: t, field: t.fieldCategoryId);
     }
-    for (final LoanPayment payment in loanPayments.iterableList()) {
-      tally(payment, accountIds, <int>[payment.fieldAccountId.value]);
-    }
-    for (final Investment investment in investments.iterableList()) {
-      tally(investment, securityIds, <int>[investment.fieldSecurity.value]);
-      final Transaction? owner = transactions.get(investment.uniqueId);
-      // Investments of live transactions are already counted through those transactions.
-      if (owner != null && owner.isDeleted) {
-        tally(investment, accountIds, <int>[owner.fieldAccountId.value]);
-      }
-    }
-    for (final StockSplit stockSplit in stockSplits.iterableList()) {
-      tally(stockSplit, securityIds, <int>[stockSplit.fieldSecurity.value]);
-    }
-    for (final Category category in categories.iterableList()) {
-      tally(category, categoryIds, <int>[category.fieldParentId.value]);
+    for (final TransactionSplit split in splits.iterableList()) {
+      yield (owner: split, field: split.fieldCategoryId);
     }
     // Only loan accounts use these; other accounts carry the 0 default, which is not a real reference.
     for (final Account account in accounts.iterableList().where((Account a) => a.fieldType.value == AccountType.loan)) {
-      tally(account, categoryIds, <int>[
-        account.fieldCategoryIdForPrincipal.value,
-        account.fieldCategoryIdForInterest.value,
-      ]);
+      yield (owner: account, field: account.fieldCategoryIdForPrincipal);
+      yield (owner: account, field: account.fieldCategoryIdForInterest);
     }
     for (final Event event in events.iterableList()) {
-      tally(event, categoryIds, <int>[event.fieldCategoryId.value]);
+      yield (owner: event, field: event.fieldCategoryId);
     }
     for (final RentBuilding building in rentBuildings.iterableList()) {
-      tally(
-        building,
-        categoryIds,
-        RentalCategoryRole.values.map((RentalCategoryRole role) => building.categoryFieldOf(role).value),
-      );
+      for (final RentalCategoryRole role in RentalCategoryRole.values) {
+        yield (owner: building, field: building.categoryFieldOf(role));
+      }
+    }
+  }
+
+  /// Returns every row field holding a payee id: transactions (deleted ones included) when [withTransactions],
+  /// split lines and aliases.
+  Iterable<IdReference> payeeReferences({bool withTransactions = true}) sync* {
+    if (withTransactions) {
+      for (final Transaction t in transactions.iterableList(includeDeleted: true)) {
+        yield (owner: t, field: t.fieldPayee);
+      }
+    }
+    for (final TransactionSplit split in splits.iterableList()) {
+      yield (owner: split, field: split.fieldPayeeId);
     }
     for (final Alias alias in aliases.iterableList()) {
-      tally(alias, payeeIds, <int>[alias.fieldPayeeId.value]);
+      yield (owner: alias, field: alias.fieldPayeeId);
     }
-    return count;
   }
 
   /// Returns the ids of the items of type [T] in [items].
@@ -434,37 +460,15 @@ class Data implements DataAbstract {
   /// loan accounts, events and rental buildings; then deletes [source].
   ///
   /// Returns false, changing nothing, when [target] is [source] or one of its subcategories.
+  @override
   bool mergeCategoryInto(Category source, Category target) {
     if (categories.isSameOrDescendantOf(target, source)) {
       return false;
     }
 
-    /// Moves [field] of [item] from [source] to [target] as a pending edit.
-    void repoint(DataObject item, Field<DataObject, int> field) {
-      if (field.value == source.uniqueId) {
-        item.stashValueBeforeEditing();
-        field.value = target.uniqueId;
-        notifyMutationChanged(mutation: MutationType.changed, moneyObject: item, recalculateBalances: false);
-      }
-    }
-
-    for (final Transaction t in transactions.iterableList(includeDeleted: true)) {
-      repoint(t, t.fieldCategoryId);
-    }
-    for (final TransactionSplit split in splits.iterableList()) {
-      repoint(split, split.fieldCategoryId);
-    }
-    // Only loan accounts use these; other accounts carry the 0 default, which is not a real reference.
-    for (final Account account in accounts.iterableList().where((Account a) => a.fieldType.value == AccountType.loan)) {
-      repoint(account, account.fieldCategoryIdForPrincipal);
-      repoint(account, account.fieldCategoryIdForInterest);
-    }
-    for (final Event event in events.iterableList()) {
-      repoint(event, event.fieldCategoryId);
-    }
-    for (final RentBuilding building in rentBuildings.iterableList()) {
-      for (final RentalCategoryRole role in RentalCategoryRole.values) {
-        repoint(building, building.categoryFieldOf(role));
+    for (final IdReference reference in categoryReferences().toList()) {
+      if (reference.field.value == source.uniqueId) {
+        reference.owner.recordEdit(() => reference.field.value = target.uniqueId);
       }
     }
     // Children keep their own subtree; reparenting renames them and marks them changed.
@@ -490,22 +494,52 @@ class Data implements DataAbstract {
       if (transactions.iterableList().any((Transaction t) => t.isForPayee(payeeId))) {
         continue; // still in use: a partial merge keeps this payee and its references
       }
-      for (final TransactionSplit split in splits.iterableList()) {
-        if (split.fieldPayeeId.value == payeeId) {
-          split.stashValueBeforeEditing();
-          split.fieldPayeeId.value = toPayeeId;
-          notifyMutationChanged(mutation: MutationType.changed, moneyObject: split, recalculateBalances: false);
-        }
-      }
-      for (final Alias alias in aliases.iterableList()) {
-        if (alias.fieldPayeeId.value == payeeId) {
-          alias.stashValueBeforeEditing();
-          alias.fieldPayeeId.value = toPayeeId;
-          notifyMutationChanged(mutation: MutationType.changed, moneyObject: alias, recalculateBalances: false);
+      for (final IdReference reference in payeeReferences(withTransactions: false).toList()) {
+        if (reference.field.value == payeeId) {
+          reference.owner.recordEdit(() => reference.field.value = toPayeeId);
         }
       }
       payees.deleteItem(payee);
     }
+  }
+
+  /// Moves [moved] to payee [toPayeeId], deleted rows included, as pending edits, then removes the payees they came
+  /// from once left without transactions (see [mergePayeesWithNoTransactionsInto]).
+  ///
+  /// With a [categoryId], every moved transaction takes it; without one, those without a category take the category
+  /// the target payee's transactions pass on (see [getInheritedCategoryIdForPayee]).
+  @override
+  void moveTransactionsToPayee(List<Transaction> moved, int toPayeeId, {int? categoryId}) =>
+      _moveTransactionsToPayee(moved, toPayeeId, categoryId, <int>{});
+
+  /// Merges the payees in [fromPayeeIds] into [toPayeeId]: moves their transactions, deleted rows included, then
+  /// removes each emptied payee after re-pointing its split lines and aliases. Returns how many transactions moved.
+  int mergePayeesInto(List<int> fromPayeeIds, int toPayeeId) {
+    final List<Transaction> moved = transactions.ofPayees(fromPayeeIds);
+    // Payees with only split lines or aliases have no transaction to move, but are merged too.
+    _moveTransactionsToPayee(moved, toPayeeId, null, fromPayeeIds.toSet());
+    return moved.length;
+  }
+
+  /// Moves [moved] to [toPayeeId] (see [moveTransactionsToPayee]), then merges the payees in [fromPayeeIds] and those
+  /// the moved transactions came from into [toPayeeId].
+  void _moveTransactionsToPayee(List<Transaction> moved, int toPayeeId, int? categoryId, Set<int> fromPayeeIds) {
+    final int? blankCategoryFill = categoryId == null ? getInheritedCategoryIdForPayee(toPayeeId) : null;
+    for (final Transaction t in moved) {
+      fromPayeeIds.add(t.fieldPayee.value);
+      t.recordEdit(() {
+        // Keeps the current payee as the original bank text, so merging payees never loses that text.
+        t.stashOriginalPayee();
+        t.fieldPayee.value = toPayeeId;
+        if (categoryId != null) {
+          t.fieldCategoryId.value = categoryId;
+        } else if (blankCategoryFill != null && t.fieldCategoryId.value == unsetId) {
+          t.fieldCategoryId.value = blankCategoryFill;
+        }
+      });
+    }
+    mergePayeesWithNoTransactionsInto(fromPayeeIds.toList(), toPayeeId);
+    updateAll();
   }
 
   /// The transactions an alias can rename: all but transfers, which aliases leave alone.
@@ -527,20 +561,18 @@ class Data implements DataAbstract {
     }
     int count = 0;
     for (final Transaction t in transactionsRenamedBy(alias).toList()) {
-      t.stashValueBeforeEditing();
-      t.stashOriginalPayee();
-      t.fieldPayee.value = toPayeeId;
-      t.applyCategoryFromPayeeHistory();
-      notifyMutationChanged(mutation: MutationType.changed, moneyObject: t, recalculateBalances: false);
+      t.recordEdit(() {
+        t.stashOriginalPayee();
+        t.fieldPayee.value = toPayeeId;
+        t.applyCategoryFromPayeeHistory();
+      });
       count++;
     }
     for (final TransactionSplit split in splits.iterableList()) {
       if (split.fieldPayeeId.value != toPayeeId &&
           split.fieldTransferId.value == -1 &&
           alias.isMatch(getPayeeName(split.fieldPayeeId.value))) {
-        split.stashValueBeforeEditing();
-        split.fieldPayeeId.value = toPayeeId;
-        notifyMutationChanged(mutation: MutationType.changed, moneyObject: split, recalculateBalances: false);
+        split.recordEdit(() => split.fieldPayeeId.value = toPayeeId);
         count++;
       }
     }
@@ -637,16 +669,18 @@ class Data implements DataAbstract {
 
   @override
   Map<int, int> getCategoryCountsForPayee(int payeeId) {
-    final Map<int, int> countByCategoryId = <int, int>{};
-    if (payeeId == -1) {
-      return countByCategoryId;
+    if (payeeId == unsetId) {
+      return <int, int>{};
     }
-    for (final Transaction t in transactions.iterableList()) {
-      final int categoryId = t.fieldCategoryId.value;
-      if (t.isForPayee(payeeId) && categoryId != -1 && !categories.isSplitCategoryId(categoryId)) {
-        countByCategoryId[categoryId] = (countByCategoryId[categoryId] ?? 0) + 1;
-      }
-    }
+    final Map<int, int> countByCategoryId = countBy(
+      transactions.iterableList().where(
+        (Transaction t) =>
+            t.isForPayee(payeeId) &&
+            t.fieldCategoryId.value != unsetId &&
+            !categories.isSplitCategoryId(t.fieldCategoryId.value),
+      ),
+      (Transaction t) => t.fieldCategoryId.value,
+    );
     final List<int> mostUsedFirst = countByCategoryId.keys.toList()
       ..sort((int a, int b) => countByCategoryId[b]!.compareTo(countByCategoryId[a]!));
     return <int, int>{for (final int id in mostUsedFirst) id: countByCategoryId[id]!};

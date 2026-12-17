@@ -6,6 +6,24 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 3; returns [key] when unknown.
 String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.platformWindows:
+      return l10n.platformWindows;
+    case AppTranslationKeys.pleaseMapAllFieldsDateDescriptionAmount:
+      return l10n.pleaseMapAllFieldsDateDescriptionAmount;
+    case AppTranslationKeys.pleaseSelectDifferentAccounts:
+      return l10n.pleaseSelectDifferentAccounts;
+    case AppTranslationKeys.pnl:
+      return l10n.pnl;
+    case AppTranslationKeys.policy:
+      return l10n.policy;
+    case AppTranslationKeys.possibleTransferMatches:
+      return l10n.possibleTransferMatches;
+    case AppTranslationKeys.preview:
+      return l10n.preview;
+    case AppTranslationKeys.price:
+      return l10n.price;
+    case AppTranslationKeys.privacyPolicy:
+      return l10n.privacyPolicy;
     case AppTranslationKeys.privacyPolicyMarkdown:
       return l10n.privacyPolicyMarkdown;
     case AppTranslationKeys.profit:
@@ -148,14 +166,6 @@ String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, St
       return l10n.setUpClaudeDesktop;
     case AppTranslationKeys.shares:
       return l10n.shares;
-    case AppTranslationKeys.shortcutAddTransactions:
-      return l10n.shortcutAddTransactions;
-    case AppTranslationKeys.shortcutNewFile:
-      return l10n.shortcutNewFile;
-    case AppTranslationKeys.shortcutOpenFile:
-      return l10n.shortcutOpenFile;
-    case AppTranslationKeys.shortcutRebalance:
-      return l10n.shortcutRebalance;
     case AppTranslationKeys.shortcutZoomDecrease:
       return l10n.shortcutZoomDecrease;
     case AppTranslationKeys.shortcutZoomIncrease:

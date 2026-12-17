@@ -1,6 +1,5 @@
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
-import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -59,19 +58,13 @@ class ReconcileService {
 
     final List<Transaction> toReconcile = _clearedOnStatement.toList();
     for (final Transaction transaction in toReconcile) {
-      transaction.stashValueBeforeEditing();
-      transaction.fieldStatus.value = TransactionStatus.reconciled;
-      transaction.fieldReconciledDate.value = statementDate;
-      data.notifyMutationChanged(
-        mutation: MutationType.changed,
-        moneyObject: transaction,
-        recalculateBalances: false,
-      );
+      transaction.recordEdit(() {
+        transaction.fieldStatus.value = TransactionStatus.reconciled;
+        transaction.fieldReconciledDate.value = statementDate;
+      });
     }
 
-    account.stashValueBeforeEditing();
-    account.fieldLastBalance.value = statementDate;
-    data.notifyMutationChanged(mutation: MutationType.changed, moneyObject: account);
+    account.recordEdit(() => account.fieldLastBalance.value = statementDate, rebalance: true);
 
     return toReconcile.length;
   }

@@ -49,22 +49,9 @@ class DataCollections {
       events,
     ];
 
-    // Inject data interface to managers
-    accounts.data = data;
-    aliases.data = data;
-    categories.data = data;
-    payees.data = data;
-    investments.data = data;
-    loanPayments.data = data;
-    securities.data = data;
-    rentBuildings.data = data;
-    splits.data = data;
-    events.data = data;
-    transactions.data = data;
-    stockSplits.data = data;
-
-    // Note: Some data managers use dependency injection (accounts, aliases, categories, payees, investments, loanPayments, securities, rentBuildings, splits, events, transactions)
-    // while others use the global Data() singleton directly for cross-collection access
+    for (final MoneyObjects<DataObject> table in tables) {
+      table.data = data;
+    }
   }
 
   late final List<MoneyObjects<DataObject>> tables;

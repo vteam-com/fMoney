@@ -6,7 +6,6 @@ import 'package:money/helpers/date_helper.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pickers/edit_box_picker_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
-import 'package:money/widgets/pure/my_text_input_widget.dart';
 
 const int _minDateYear = 1950;
 
@@ -38,8 +37,9 @@ Future<DateTime?> _showCalendar(BuildContext context, DateTime initialDate) {
   );
 }
 
-/// A stateful widget for picker edit box date.
-class PickerEditBoxDate extends StatefulWidget {
+/// A date text box with a calendar button inside it.
+class PickerEditBoxDate extends StatelessWidget {
+  /// Creates a box starting with the date text [initialValue].
   const PickerEditBoxDate({
     required this.onChanged,
     super.key,
@@ -50,62 +50,25 @@ class PickerEditBoxDate extends StatefulWidget {
   final void Function(String) onChanged;
 
   @override
-  State<PickerEditBoxDate> createState() => _PickerEditBoxDateState();
-}
-
-/// State for picker edit box date.
-class _PickerEditBoxDateState extends State<PickerEditBoxDate> {
-  final TextEditingController _textController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    _textController.text = widget.initialValue ?? '';
-  }
-
-  /// Releases the text controller owned by this state.
-  @override
-  void dispose() {
-    _textController.dispose();
-    super.dispose();
-  }
-
-  /// Shows a date the owner changed from outside; an owner echoing the date being typed (even
-  /// formatted differently) leaves the text box alone.
-  @override
-  void didUpdateWidget(PickerEditBoxDate oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    showOwnerValueChange(
-      _textController,
-      oldWidget.initialValue,
-      widget.initialValue,
-      isSameValue: (String text, String value) => attemptToGetDateFromText(text) == attemptToGetDateFromText(value),
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
-    // The app's text field, the calendar button inside it.
-    return MyTextInput(
-      controller: _textController,
-      onChanged: (String value) {
-        setState(() {
-          widget.onChanged(value);
-        });
-      },
-      suffix: MyIconButton(
-        onPressed: () async {
-          final DateTime dateSelected = attemptToGetDateFromText(_textController.text) ?? DateTime.now();
-          final DateTime? pickedDate = await _showCalendar(context, dateSelected);
-          if (pickedDate != null) {
-            _textController.text = dateToString(pickedDate);
-            widget.onChanged(_textController.text);
-          }
-        },
-        icon: CupertinoIcons.calendar,
-        tooltip: AppL10n.tr(AppTranslationKeys.selectDate),
-        compact: true,
-      ),
+    return PickerTextBox(
+      initialValue: initialValue,
+      onChanged: onChanged,
+      // An owner echoing the date being typed (even formatted differently) leaves the text box alone.
+      isSameValue: (String text, String value) => attemptToGetDateFromText(text) == attemptToGetDateFromText(value),
+      suffixBuilder: (BuildContext context, TextEditingController controller, ValueChanged<String> pick) =>
+          MyIconButton(
+            onPressed: () async {
+              final DateTime dateSelected = attemptToGetDateFromText(controller.text) ?? DateTime.now();
+              final DateTime? pickedDate = await _showCalendar(context, dateSelected);
+              if (pickedDate != null) {
+                pick(dateToString(pickedDate));
+              }
+            },
+            icon: CupertinoIcons.calendar,
+            tooltip: AppL10n.tr(AppTranslationKeys.selectDate),
+            compact: true,
+          ),
     );
   }
 }

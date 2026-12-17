@@ -1,12 +1,10 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/helpers/color_helper.dart';
-import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/presentation/entity_widgets/entity_widgets_helper.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
-import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/glass_group_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
@@ -14,9 +12,11 @@ import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/widgets_domain/data_object_widgets_helper.dart';
 
-const double _adaptiveBoxHeight = 300.0;
+/// Height of a [buildListSectionCard], its rows scrolling within it.
+const double _listCardHeight = 300.0;
 
-const int _dividerAlpha = 100;
+/// Widest a [buildListSectionCard] gets beside the other cards of a side panel.
+const double _listCardMaxWidth = 500.0;
 
 /// The fields of a [T] money object, filling the width they get, with its edit, merge and delete actions.
 class MoneyObjectCard<T extends DataObject> extends StatelessWidget {
@@ -92,34 +92,29 @@ List<Widget> buildMoneyObjectCardActions<T extends DataObject>(
   ];
 }
 
-/// Builds an adaptive box titled [title] listing [count] rows made by [itemBuilder], separated by dividers.
-Widget buildAdaptiveBox({
+/// Builds a card titled [title] listing [count] rows made by [itemBuilder] with hairlines between them, its count in
+/// secondary text after the title and [footer] (such as a total) kept at the bottom while the rows scroll.
+Widget buildListSectionCard({
   required BuildContext context,
   required String title,
   required int count,
   required IndexedWidgetBuilder itemBuilder,
   Widget? footer,
 }) {
-  return Box(
-    height: _adaptiveBoxHeight,
-    color: getColorTheme(context).primaryContainer,
-    header: buildHeaderTitleAndCounter(
-      context,
-      title,
-      count == 0 ? '' : getIntAsText(count),
-    ),
+  return SectionCard(
+    title: title,
+    detail: count == 0 ? null : getIntAsText(count),
+    maxWidth: _listCardMaxWidth,
+    height: _listCardHeight,
+    separated: count > 0,
     footer: footer,
-    padding: SizeForPadding.huge,
-    child: count == 0
-        ? CenterMessage(
-            message: AppL10n.tr(AppTranslationKeys.emptyListMessage, params: <String, String>{'items': title}),
-          )
-        : ListView.separated(
-            itemCount: count,
-            itemBuilder: itemBuilder,
-            separatorBuilder: (BuildContext context, int _) => Divider(
-              color: getColorTheme(context).onPrimaryContainer.withAlpha(_dividerAlpha),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: count == 0
+        ? <Widget>[
+            CenterMessage(
+              message: AppL10n.tr(AppTranslationKeys.emptyListMessage, params: <String, String>{'items': title}),
             ),
-          ),
+          ]
+        : <Widget>[for (int index = 0; index < count; index++) itemBuilder(context, index)],
   );
 }

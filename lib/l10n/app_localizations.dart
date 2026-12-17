@@ -1214,6 +1214,60 @@ abstract class AppLocalizations {
   /// **'Close Position'**
   String get closePosition;
 
+  /// No description provided for @collectionAccountAliases.
+  ///
+  /// In en, this message translates to:
+  /// **'Account aliases'**
+  String get collectionAccountAliases;
+
+  /// No description provided for @collectionCurrencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Currencies'**
+  String get collectionCurrencies;
+
+  /// No description provided for @collectionLoanPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan payments'**
+  String get collectionLoanPayments;
+
+  /// No description provided for @collectionOnlineAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Online accounts'**
+  String get collectionOnlineAccounts;
+
+  /// No description provided for @collectionRentBuildings.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental buildings'**
+  String get collectionRentBuildings;
+
+  /// No description provided for @collectionRentUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental units'**
+  String get collectionRentUnits;
+
+  /// No description provided for @collectionSecurities.
+  ///
+  /// In en, this message translates to:
+  /// **'Securities'**
+  String get collectionSecurities;
+
+  /// No description provided for @collectionStockSplits.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock splits'**
+  String get collectionStockSplits;
+
+  /// No description provided for @collectionTransactionExtras.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction extras'**
+  String get collectionTransactionExtras;
+
   /// No description provided for @columnFilterName.
   ///
   /// In en, this message translates to:
@@ -4117,30 +4171,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shares'**
   String get shares;
-
-  /// REVIEWED
-  ///
-  /// In en, this message translates to:
-  /// **'Ctrl+T'**
-  String get shortcutAddTransactions;
-
-  /// REVIEWED
-  ///
-  /// In en, this message translates to:
-  /// **'Ctrl+N'**
-  String get shortcutNewFile;
-
-  /// REVIEWED
-  ///
-  /// In en, this message translates to:
-  /// **'Ctrl+O'**
-  String get shortcutOpenFile;
-
-  /// REVIEWED
-  ///
-  /// In en, this message translates to:
-  /// **'Ctrl+R'**
-  String get shortcutRebalance;
 
   /// No description provided for @shortcutZoomDecrease.
   ///

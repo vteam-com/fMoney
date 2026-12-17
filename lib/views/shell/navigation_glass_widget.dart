@@ -70,7 +70,7 @@ class NavigationGlass extends StatelessWidget {
   /// Apple's tab bar does, so every icon fits a phone's width.
   Widget _buildCapsule() {
     return LiquidGlass(
-      radius: liquidGlassCapsuleRadius,
+      radius: SizeForRadius.capsule,
       child: Padding(
         padding: const EdgeInsets.all(_glassInset),
         child: Row(

@@ -1,6 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
@@ -77,7 +76,7 @@ void main() {
     await tester.tap(find.byKey(const Key('key_import_tab_free_style')));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.descendant(of: find.byKey(const Key('key_input_value')), matching: find.byType(TextField)),
+      find.descendant(of: find.byKey(const Key('key_input_value')), matching: find.byType(CupertinoTextField)),
       '2024-06-03; Coffee; -4.50',
     );
     // The input box reports its text after a debounce delay.

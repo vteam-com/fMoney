@@ -3,12 +3,13 @@ import 'package:money/widgets/pure/icon_button.dart';
 
 /// Creates a [MyIconButton] that opens a popup menu of [list] under itself and reports the value picked to
 /// [onSelected], so menu buttons look and behave like every other icon button.
-Widget myPopupMenuIconButton({
+/// Its items have values of type [T].
+Widget myPopupMenuIconButton<T>({
   Key? key,
   required IconData icon,
   required String tooltip,
-  required List<PopupMenuItem<int>> list,
-  required void Function(int) onSelected,
+  required List<PopupMenuItem<T>> list,
+  required void Function(T) onSelected,
 }) {
   return Builder(
     builder: (BuildContext context) => MyIconButton(
@@ -16,7 +17,7 @@ Widget myPopupMenuIconButton({
       icon: icon,
       tooltip: tooltip,
       onPressed: () async {
-        final int? picked = await showMenu<int>(context: context, position: _under(context), items: list);
+        final T? picked = await showMenu<T>(context: context, position: _under(context), items: list);
         if (picked != null && context.mounted) {
           onSelected(picked);
         }

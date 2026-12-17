@@ -14,6 +14,7 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/security_entity.dart';
 import 'package:money/shared/domain/stock_split_entity.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
+import 'package:money/shared/presentation/services/stock_cache_lookup_service.dart';
 import 'package:money/views/panels/charts/stock_chart.dart';
 import 'package:money/widgets/charts/chart_event_model.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
@@ -169,6 +170,21 @@ void main() {
 
     expect(find.text(AppL10n.tr(AppTranslationKeys.setApiKey)), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows the body of a failed price request as an error', (WidgetTester tester) async {
+    addSecurity('DOWN');
+    late StockPriceHistoryCache result;
+    await _withBackend(requests, _route(timeSeries: (_) async => http.Response('Service unavailable', 503)), () async {
+      await _pump(tester, services, const SizedBox());
+      result = await loadFromBackendAndSaveToCache('DOWN');
+      await tester.pumpAndSettle();
+    });
+
+    expect(result.status, StockLookupStatus.error);
+    expect(find.text('Service unavailable'), findsOneWidget);
+    expect(services.preferenceController.getString('stock-down'), isEmpty);
+    await dismissSnackBars(tester);
   });
 
   testWidgets('shows no data for a symbol the service does not know', (WidgetTester tester) async {

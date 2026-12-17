@@ -1,10 +1,10 @@
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
+import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/event_entity.dart';
 import 'package:money/shared/presentation/entity_widgets/category_widgets_helper.dart';
 import 'package:money/widgets/list/list_item_card.dart';
-import 'package:money/widgets/pickers/category_picker_widget.dart';
 import 'package:money/widgets/pickers/edit_box_date_picker_widget.dart';
 import 'package:money/widgets/pickers/token_text_widget.dart';
 
@@ -26,14 +26,14 @@ Widget? buildEventFieldEditWidget(
   void Function(bool /* wasModified */) onEdited,
 ) {
   if (field.isSameDefinition(event.fieldCategoryId)) {
-    return pickerCategory(
+    final CategoryData data = event.data!;
+    return pickerCategoryOf(
       key: const Key('key_pick_category'),
-      categoryNames: event.data!.getCategoriesAsStrings(),
-      selectedName: event.data!.getCategoryNameFromId(event.fieldCategoryId.value),
-      onSelected: (String? name) {
-        final int? newId = event.data!.getCategoryIdFromName(name!);
-        if (newId != null) {
-          event.fieldCategoryId.value = newId;
+      data: data,
+      selected: data.getCategory(event.fieldCategoryId.value),
+      onSelected: (Category? category) {
+        if (category != null) {
+          event.fieldCategoryId.value = category.uniqueId;
           // notify container
           onEdited(true);
         }

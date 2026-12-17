@@ -672,6 +672,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closePosition => 'Close Position';
 
   @override
+  String get collectionAccountAliases => 'Account aliases';
+
+  @override
+  String get collectionCurrencies => 'Currencies';
+
+  @override
+  String get collectionLoanPayments => 'Loan payments';
+
+  @override
+  String get collectionOnlineAccounts => 'Online accounts';
+
+  @override
+  String get collectionRentBuildings => 'Rental buildings';
+
+  @override
+  String get collectionRentUnits => 'Rental units';
+
+  @override
+  String get collectionSecurities => 'Securities';
+
+  @override
+  String get collectionStockSplits => 'Stock splits';
+
+  @override
+  String get collectionTransactionExtras => 'Transaction extras';
+
+  @override
   String columnFilterName(String name) {
     return 'Column Filter ($name)';
   }
@@ -2228,18 +2255,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shares => 'Shares';
-
-  @override
-  String get shortcutAddTransactions => 'Ctrl+T';
-
-  @override
-  String get shortcutNewFile => 'Ctrl+N';
-
-  @override
-  String get shortcutOpenFile => 'Ctrl+O';
-
-  @override
-  String get shortcutRebalance => 'Ctrl+R';
 
   @override
   String get shortcutZoomDecrease => 'Cmd/Ctrl -';

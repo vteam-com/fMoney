@@ -10,6 +10,7 @@ import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/date_helper.dart';
+import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 
@@ -27,6 +28,9 @@ bool defaultCallbackValueFalse(DataInterface _) => false;
 /// Its callbacks are reached through methods, which check the owner type of their argument, so a field
 /// read through this type still only runs on rows of the entity that declared it.
 typedef AnyField = Field<DataInterface, dynamic>;
+
+/// Reads, from a stored [row], the value a field keeps under [key], its serialize name.
+typedef FieldReader<T> = T Function(MyJson row, String key);
 
 /// A generic class representing a field in a data model.
 ///
@@ -64,6 +68,7 @@ class Field<O extends DataInterface, T> {
     this._getValueForReading,
     this._getValueForSerialization = defaultCallbackValue,
     this._getJumpBarText,
+    this._readValue,
     this._setValue,
     this._sort,
   }) {
@@ -118,6 +123,28 @@ class Field<O extends DataInterface, T> {
 
   /// Applies an edited value to its owner; null when the field is read-only.
   final dynamic Function(O, dynamic)? _setValue;
+
+  /// Reads the value of this field from a stored row; null when the field is not read from rows.
+  final FieldReader<T>? _readValue;
+
+  /// Returns, for a row, the copy of this field that the row holds; set by [bindToRows].
+  Field<O, dynamic> Function(O row)? _fieldOfRow;
+
+  /// True when [loadFromRow] reads this field: it is stored under a name and knows how to read it back.
+  bool get isLoadedFromRow => serializeName.isNotEmpty && _readsRows;
+
+  /// True when this field knows how to read its value from a stored row.
+  bool get _readsRows => _readValue != null;
+
+  /// Sets the copy of this field that [owner] holds to the value [row] stores; does nothing unless [isLoadedFromRow].
+  void loadFromRow(O owner, MyJson row) {
+    if (isLoadedFromRow) {
+      (_fieldOfRow?.call(owner) ?? this)._loadOwnValue(row);
+    }
+  }
+
+  /// Sets this field's own value to the one [row] stores under [serializeName].
+  void _loadOwnValue(MyJson row) => value = _readValue!(row, serializeName);
 
   /// Returns the text a person reads for a [FieldType.widget] field; null uses the serialized value.
   final dynamic Function(O)? _getValueForReading;
@@ -209,6 +236,7 @@ class Field<O extends DataInterface, T> {
   /// field declared without callbacks would otherwise show and save the template's value.
   /// [fieldOf] returns, for a row, the field that this definition describes.
   void bindToRows(Field<O, dynamic> Function(O row) fieldOf) {
+    _fieldOfRow = fieldOf;
     final dynamic Function(dynamic)? defaultDisplay = type.defaultDisplayConverter;
     if (_displaysOwnValue && defaultDisplay != null) {
       _getValueForDisplay = (O row) => defaultDisplay(fieldOf(row).value);
@@ -259,7 +287,9 @@ class FieldDate<O extends DataInterface> extends Field<O, DateTime?> {
     super.useAsDetailPanels,
     super.sort,
     super.columnWidth = ColumnWidth.tiny,
+    FieldReader<DateTime?>? readValue,
   }) : super(
+         readValue: readValue ?? _readDate,
          defaultValue: null,
          align: TextAlign.left,
          type: FieldType.date,
@@ -278,7 +308,7 @@ class FieldDouble<O extends DataInterface> extends Field<O, double> {
     super.defaultValue = 0.00,
     super.useAsDetailPanels,
     super.sort,
-  }) : super(align: TextAlign.right, type: FieldType.numeric);
+  }) : super(align: TextAlign.right, type: FieldType.numeric, readValue: _readDouble);
 }
 
 /// Represents field percentage.
@@ -296,17 +326,20 @@ class FieldPercentage<O extends DataInterface> extends Field<O, double> {
          align: TextAlign.right,
          type: FieldType.percentage,
          fixedFont: true,
+         readValue: _readDouble,
        );
 }
 
-/// Represents field id.
+/// Represents field id: stored as the [DataInterface.uniqueId] of its owner, read back as the unset id when missing.
 class FieldId<O extends DataInterface> extends Field<O, int> {
-  FieldId({super.getValueForDisplay, super.getValueForSerialization})
+  FieldId()
     : super(
         serializeName: SharedStrings.fieldId,
         useAsDetailPanels: defaultCallbackValueFalse,
         defaultValue: unsetId,
         columnWidth: ColumnWidth.hidden,
+        getValueForSerialization: (O instance) => instance.uniqueId,
+        readValue: (MyJson row, String key) => row.getInt(key, unsetId),
       );
 }
 
@@ -328,7 +361,8 @@ class FieldInt<O extends DataInterface> extends Field<O, int> {
     super.align = TextAlign.right,
     super.type = FieldType.numeric,
     super.footer = FooterType.sum,
-  });
+    int valueWhenMissing = 0,
+  }) : super(readValue: (MyJson row, String key) => row.getInt(key, valueWhenMissing));
 }
 
 /// Represents field money.
@@ -352,6 +386,13 @@ class FieldMoney<O extends DataInterface> extends Field<O, AmountModel> {
 
   /// Sets the amount held by this field from [newValue] (a number or numeric text).
   void setAmount(dynamic newValue) => value.setAmount(newValue);
+
+  /// Money is read as a number, into the amount this field already holds.
+  @override
+  bool get _readsRows => true;
+
+  @override
+  void _loadOwnValue(MyJson row) => setAmount(row.getDouble(serializeName));
 }
 
 /// Represents field quantity.
@@ -370,7 +411,7 @@ class FieldQuantity<O extends DataInterface> extends Field<O, double> {
     super.type = FieldType.quantity,
     super.footer = FooterType.sum,
     super.sort,
-  });
+  }) : super(readValue: _readDouble);
 }
 
 /// Represents field string.
@@ -390,8 +431,18 @@ class FieldString<O extends DataInterface> extends Field<O, String> {
     super.type = FieldType.text,
     super.footer = FooterType.count,
     super.sort,
-  }) : super(defaultValue: '');
+    FieldReader<String>? readValue,
+  }) : super(defaultValue: '', readValue: readValue ?? _readString);
 }
+
+/// Reads the date stored under [key], null when missing.
+DateTime? _readDate(MyJson row, String key) => row.getDate(key);
+
+/// Reads the number stored under [key], 0 when missing.
+double _readDouble(MyJson row, String key) => row.getDouble(key);
+
+/// Reads the text stored under [key], empty when missing.
+String _readString(MyJson row, String key) => row.getString(key);
 
 /// Represents fields.
 class Fields<T> {

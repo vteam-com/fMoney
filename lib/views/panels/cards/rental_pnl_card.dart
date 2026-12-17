@@ -3,15 +3,19 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/shared/domain/rental_category_role_enum.dart';
 import 'package:money/shared/domain/rental_pnl_model.dart';
-import 'package:money/widgets/components/box_with_scrolling_content_widget.dart';
 import 'package:money/widgets/components/label_and_value_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
 const double _percentageScale = 100.0;
 
-/// A stateless widget for rental pn l card.
+/// Widest the card gets beside the other years' cards.
+const double _cardMaxWidth = 300.0;
+
+/// A rental's profit and loss for a year (or [customTitle]'s period): its income, expenses by kind, profit and how
+/// the profit is distributed, in the app's card with a copy button.
 class RentalPnLCard extends StatelessWidget {
   const RentalPnLCard({
     required this.pnl,
@@ -24,24 +28,16 @@ class RentalPnLCard extends StatelessWidget {
   final RentalPnL pnl;
   @override
   Widget build(BuildContext context) {
-    return BoxWithScrollingContent(
+    return SectionCard(
+      title: customTitle ?? pnl.date.year.toString(),
+      maxWidth: _cardMaxWidth,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      trailing: buildCopyButton(
+        () => copyToClipboardAndInformUser(context, pnl.toString()),
+        key: const Key('key_card_copy_to_clipboard'),
+        tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
+      ),
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            gapMassive(),
-            Expanded(
-              child: Text(
-                customTitle == null ? pnl.date.year.toString() : customTitle!,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            buildCopyButton(
-              () => copyToClipboardAndInformUser(context, pnl.toString()),
-              key: const Key('key_card_copy_to_clipboard'),
-              tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
-            ),
-          ],
-        ),
         LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.incomeLabel),
           amount: pnl.income,
@@ -57,35 +53,35 @@ class RentalPnLCard extends StatelessWidget {
         gapNormal(),
         LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.interest),
-          amount: pnl.expenseInterest,
+          amount: pnl.amountOf(RentalCategoryRole.interest),
           currencyIso4217: pnl.currency,
           onCaptionTap: _tapHandlerForAmountType(RentalCategoryRole.interest),
           small: true,
         ),
         LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.maintenance),
-          amount: pnl.expenseMaintenance,
+          amount: pnl.amountOf(RentalCategoryRole.maintenance),
           currencyIso4217: pnl.currency,
           onCaptionTap: _tapHandlerForAmountType(RentalCategoryRole.maintenance),
           small: true,
         ),
         LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.management),
-          amount: pnl.expenseManagement,
+          amount: pnl.amountOf(RentalCategoryRole.management),
           currencyIso4217: pnl.currency,
           onCaptionTap: _tapHandlerForAmountType(RentalCategoryRole.management),
           small: true,
         ),
         LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.repairs),
-          amount: pnl.expenseRepairs,
+          amount: pnl.amountOf(RentalCategoryRole.repairs),
           currencyIso4217: pnl.currency,
           onCaptionTap: _tapHandlerForAmountType(RentalCategoryRole.repairs),
           small: true,
         ),
         LabelAndValue.amount(
           caption: AppL10n.tr(AppTranslationKeys.taxes),
-          amount: pnl.expenseTaxes,
+          amount: pnl.amountOf(RentalCategoryRole.taxes),
           currencyIso4217: pnl.currency,
           onCaptionTap: _tapHandlerForAmountType(RentalCategoryRole.taxes),
           small: true,

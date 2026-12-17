@@ -1,18 +1,15 @@
 import 'package:money/data/models/data_object_model.dart';
-import 'package:money/data/models/mutation_type_enum.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
-import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
 
 /// Represents splits.
 class Splits extends MoneyObjects<TransactionSplit> {
-  Splits() {
-    collectionName = SharedDomainStrings.domainString127;
-  }
-  late DataAbstract data;
+  /// Creates the collection of the Splits table.
+  Splits() : super(tableName: SharedStrings.tableSplits, displayNameKey: AppTranslationKeys.splits);
 
   @override
   void appendMoneyObject(TransactionSplit moneyObject) {
@@ -25,19 +22,9 @@ class Splits extends MoneyObjects<TransactionSplit> {
     }
   }
 
-  /// Appends a new [moneyObject] split with an id unique within its parent transaction,
-  /// since splits are keyed by (Transaction, Id).
+  /// Gives a new split an id unique within its parent transaction, since splits are keyed by (Transaction, Id).
   @override
-  TransactionSplit appendNewMoneyObject(TransactionSplit split, {bool fireNotification = true}) {
-    split.uniqueId = getNextSplitIdForTransaction(split.fieldTransactionId.value);
-    appendMoneyObject(split);
-    DataObject.onMutationChanged?.call(
-      mutation: MutationType.inserted,
-      moneyObject: split,
-      recalculateBalances: fireNotification,
-    );
-    return split;
-  }
+  int nextIdFor(TransactionSplit item) => getNextSplitIdForTransaction(item.fieldTransactionId.value);
 
   /// Returns the next split id for [transactionId]: one more than its highest existing split id.
   int getNextSplitIdForTransaction(int transactionId) {

@@ -1,4 +1,5 @@
 #!/bin/sh
 
 echo --- Formatting
-dart format . -l 120
+# The line length is analysis_options.yaml's formatter page_width
+dart format .

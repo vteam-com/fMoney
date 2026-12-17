@@ -56,7 +56,7 @@ class _ColorPickerState extends State<ColorPicker> {
     }
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(SizeForRadius.normal),
+        borderRadius: BorderRadius.circular(SizeForRadius.card),
         border: Border.all(
           color: getColorTheme(context).onSurface.withValues(alpha: _borderAlpha),
           width: _borderWidth,
@@ -64,7 +64,7 @@ class _ColorPickerState extends State<ColorPicker> {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(
-          SizeForRadius.normal - 1,
+          SizeForRadius.card - 1,
         ), // Same radius as container
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

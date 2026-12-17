@@ -4,6 +4,8 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
+import 'package:money/helpers/screen_width_helper.dart';
+import 'package:money/helpers/string_helper.dart';
 import 'package:money/views/panels/charts/breakdown_chart_helper.dart';
 import 'package:money/views/panels/charts/donut_chart.dart';
 import 'package:money/views/panels/charts/trend_tooltip_entry_model.dart';
@@ -11,7 +13,6 @@ import 'package:money/views/panels/charts/trend_tooltip_widget.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
-import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/sankey/sankey_painter_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
@@ -103,7 +104,7 @@ class BreakdownChart extends StatelessWidget {
           TrendTooltipEntry(
             color: color,
             label: AppL10n.tr(AppTranslationKeys.sankeyShare),
-            value: formatSankeyPercent(entry.share),
+            value: formatPercent(entry.share),
           ),
       ],
     );

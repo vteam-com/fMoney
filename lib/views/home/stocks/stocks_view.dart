@@ -20,19 +20,26 @@ import 'package:money/views/panels/charts/stock_chart.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/views/panels/list/side_panel_lists_helper.dart';
+import 'package:money/views/panels/list/view_pivot_model.dart';
 import 'package:money/widgets/charts/chart_event_model.dart';
-import 'package:money/widgets/pure/box_widget.dart';
+import 'package:money/widgets/components/label_and_value_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 
 export 'package:money/views/panels/charts/stock_chart.dart';
 
 const double _zeroDouble = 0.0;
 
-/// Pivot toggles in order: label translation key and whether the toggle lists a security, from the shares it holds.
-final List<(String, bool Function(Security))> _pivots = <(String, bool Function(Security))>[
-  (AppTranslationKeys.closedLabel, (Security security) => isConsideredZero(security.fieldHoldingShares.value)),
-  (AppTranslationKeys.activeLabel, (Security security) => !isConsideredZero(security.fieldHoldingShares.value)),
-  (AppTranslationKeys.allLabel, (Security _) => true),
+/// Pivot toggles in order, each filtering on whether it lists a security, from the shares it holds.
+final List<ViewPivot<bool Function(Security)>> _pivots = <ViewPivot<bool Function(Security)>>[
+  ViewPivot<bool Function(Security)>(
+    labelKey: AppTranslationKeys.closedLabel,
+    filter: (Security security) => isConsideredZero(security.fieldHoldingShares.value),
+  ),
+  ViewPivot<bool Function(Security)>(
+    labelKey: AppTranslationKeys.activeLabel,
+    filter: (Security security) => !isConsideredZero(security.fieldHoldingShares.value),
+  ),
+  ViewPivot<bool Function(Security)>(labelKey: AppTranslationKeys.allLabel, filter: (Security _) => true),
 ];
 
 /// Represents view stocks.
@@ -46,10 +53,8 @@ class ViewStocks extends ViewForMoneyObjects {
 class _ViewStocksState extends ViewForMoneyObjectsState<Security> {
   _ViewStocksState() {
     viewId = ViewId.viewStocks;
+    selectedPivotIndex = _pivots.length - 1;
   }
-
-  // Filter related
-  final List<bool> _selectedPivot = <bool>[false, false, true];
 
   /// Adds the pivot toggles, each with the profit of the securities it lists.
   @override
@@ -59,18 +64,11 @@ class _ViewStocksState extends ViewForMoneyObjectsState<Security> {
       applyFilter: false,
     );
     return super.buildHeader(
-      buildStandardPivotToggleRow(
-        selectedPivot: _selectedPivot,
-        pivots: <(Key?, String, String)>[
-          for (final (String labelKey, bool Function(Security) isListed) in _pivots)
-            (
-              null,
-              AppL10n.tr(labelKey),
-              getAmountAsStringUsingCurrency(
-                securities.where(isListed).fold(_zeroDouble, (double sum, Security security) => sum + security.profit),
-              ),
-            ),
-        ],
+      buildPivotRow(
+        pivots: _pivots,
+        totalOf: (bool Function(Security) isListed) => getAmountAsStringUsingCurrency(
+          securities.where(isListed).fold(_zeroDouble, (double sum, Security security) => sum + security.profit),
+        ),
       ),
     );
   }
@@ -128,17 +126,13 @@ class _ViewStocksState extends ViewForMoneyObjectsState<Security> {
     bool includeDeleted = false,
     bool applyFilter = true,
   }) {
-    List<Security> list = Data().securities.iterableList(includeDeleted: includeDeleted).toList();
-
-    if (applyFilter) {
-      list = list
-          .where(
-            (Security instance) => isMatchingFilters(instance) && isMatchingPivot(instance),
-          )
-          .toList();
-    }
-
-    return list;
+    // The pivot filters along with the other filters, so the pivot totals add up all the securities
+    return filterList(
+      Data().securities
+          .iterableList(includeDeleted: includeDeleted)
+          .where((Security instance) => !applyFilter || isMatchingPivot(instance)),
+      applyFilter: applyFilter,
+    );
   }
 
   @override
@@ -174,7 +168,7 @@ class _ViewStocksState extends ViewForMoneyObjectsState<Security> {
   }
 
   /// Returns true if the security holding matches the selected pivot for closed status.
-  bool isMatchingPivot(Security instance) => _pivots[_selectedPivot.indexOf(true)].$2(instance);
+  bool isMatchingPivot(Security instance) => _pivots[selectedPivotIndex].filter(instance);
 
   /// Builds the dividend panel showing all dividend payments for the selected security.
   Widget _buildPanelForDividend(
@@ -186,23 +180,15 @@ class _ViewStocksState extends ViewForMoneyObjectsState<Security> {
       (double sum, Dividend dividend) => sum + dividend.amount,
     );
 
-    return buildAdaptiveBox(
+    return buildListSectionCard(
       context: context,
       title: AppL10n.tr(AppTranslationKeys.dividend),
       count: security.dividends.length,
       itemBuilder: (BuildContext _, int index) {
         final Dividend dividend = security.dividends[index];
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            Text(dividend.date.toString()),
-            Text(getAmountAsStringUsingCurrency(dividend.amount)),
-          ],
-        );
+        return LabelAndValue.amount(caption: dateToString(dividend.date), amount: dividend.amount);
       },
-      footer: Box.buildFooter(
-        getAmountAsStringUsingCurrency(totalDividend),
-      ),
+      footer: LabelAndValue.amount(caption: AppL10n.tr(AppTranslationKeys.total), amount: totalDividend),
     );
   }
 
@@ -213,7 +199,7 @@ class _ViewStocksState extends ViewForMoneyObjectsState<Security> {
   ) {
     final List<StockSplit> splits = security.splitsHistory;
 
-    return buildAdaptiveBox(
+    return buildListSectionCard(
       context: context,
       title: AppL10n.tr(AppTranslationKeys.splits),
       count: splits.length,

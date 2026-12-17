@@ -22,7 +22,7 @@ const double _knobHeight = 20;
 const double _pressedGrowth = 12;
 
 /// How long a knob takes to swell or settle.
-const Duration _motion = Duration(milliseconds: 180);
+const Duration _motion = Duration(milliseconds: DurationInMs.glassControl);
 
 /// Share of the range one arrow key moves a knob when the slider has no divisions.
 const double _keyboardStepShare = 0.05;

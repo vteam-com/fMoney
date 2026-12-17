@@ -28,14 +28,13 @@ import 'package:money/views/home/ai/suggestions/suggestion_apply_all_controller.
 import 'package:money/views/home/ai/suggestions/suggestion_item_tile_widget.dart';
 import 'package:money/views/home/ai/suggestions/transfer_pair_tile_widget.dart';
 import 'package:money/widgets/dialogs/confirmation_dialog.dart';
+import 'package:money/widgets/list/list_item_card.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
-import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/widgets_domain/field_widgets_helper.dart';
 
 const int _maxRows = 20;
-const String _detailSeparator = ' · ';
 const String _typeArrow = ' → ';
 
 const double _arrowSize = 24;
@@ -294,7 +293,9 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
   /// compact on a narrow card ([isCompact]); clicking it shows the category.
   Widget _buildCategoryRow(Category category, {required bool isCompact}) {
     final CategoryType? type = suggestion.suggestedTypes[category.uniqueId];
-    final int count = suggestion.transactions.where((Transaction t) => t.categoryId == category.uniqueId).length;
+    final int count = suggestion.transactions
+        .where((Transaction t) => t.fieldCategoryId.value == category.uniqueId)
+        .length;
     return _buildItemTile(
       key: ValueKey<int>(category.uniqueId),
       isCompact: isCompact,
@@ -315,9 +316,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
         subtitle: Text(
           AppL10n.tr(AppTranslationKeys.assistantCategoryTransactionCount, params: <String, String>{'count': '$count'}),
         ),
-        onTap: () => unawaited(
-          NavigationController.to.jumpToView(viewId: ViewId.viewCategories, selectedId: category.uniqueId),
-        ),
+        onTap: () => MenuEntry.toCategory(category: category).onPressed(),
       ),
     );
   }
@@ -395,7 +394,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
   /// shows the transaction in the Transactions view.
   Widget _buildTransactionRow(Transaction t, {required bool isCompact}) {
     final String date = dateToString(t.fieldDateTime.value);
-    final String details = '${t.accountName}$_detailSeparator${t.categoryName}';
+    final String details = joinCardDetails(<String>[t.accountName, t.categoryName]);
     return _buildItemTile(
       key: ValueKey<int>(t.uniqueId),
       isCompact: isCompact,
@@ -406,7 +405,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
         // every date the same width, so the payees line up
         leading: isCompact ? null : Text(date, style: const TextStyle(fontFeatures: tabularFigures)),
         title: Text(t.getPayeeOrTransferCaption()),
-        subtitle: Text(isCompact ? '$date$_detailSeparator$details' : details),
+        subtitle: Text(isCompact ? joinCardDetails(<String>[date, details]) : details),
         contentPadding: const EdgeInsets.symmetric(horizontal: SizeForPadding.large),
         onTap: () => MenuEntry.toTransactions(transactionId: t.uniqueId).onPressed(),
       ),

@@ -76,15 +76,17 @@ class MenuEntry {
     );
   }
 
-  factory MenuEntry.toCategory({required Category category}) {
+  factory MenuEntry.toCategory({required Category category}) => MenuEntry.toCategoryId(category.uniqueId);
+
+  /// Jumps to the Categories view, selecting the category of id [categoryId].
+  factory MenuEntry.toCategoryId(int categoryId) {
     return MenuEntry(
       icon: ViewId.viewCategories.getIconData(),
       title: AppL10n.tr(AppTranslationKeys.navCategories),
       onPressed: () {
-        // Prepare the Transaction view Filter to show only the selected account
         NavigationController.to.jumpToView(
           viewId: ViewId.viewCategories,
-          selectedId: category.uniqueId,
+          selectedId: categoryId,
         );
       },
     );

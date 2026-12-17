@@ -35,46 +35,56 @@ import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/views/panels/list/reconcile_bar_widget.dart';
 import 'package:money/views/panels/list/side_panel_lists_helper.dart';
 import 'package:money/views/panels/list/transactions_list_view.dart';
+import 'package:money/views/panels/list/view_pivot_model.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
-import 'package:money/widgets/components/box_with_scrolling_content_widget.dart';
 import 'package:money/widgets/components/label_and_value_widget.dart';
-import 'package:money/widgets/components/text_title_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
-import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
+import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
-import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
-import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 const int _zeroInt = 0;
 const int _oneInt = 1;
 const double _zeroDouble = 0.0;
-const double _stockPanelHeight = 180.0;
-const double _summaryPanelHeight = 150.0;
+
+/// Widest a holding's card gets beside the account's card.
+const double _holdingCardMaxWidth = 300.0;
 const int _chartMaxPointsLarge = 100;
 const int _chartMaxPointsSmall = 10;
 
 /// Side panel list id keeping the loan payments sort apart from the transactions sort.
 const String _loanPaymentsListId = 'loan_payments_';
 
-/// Pivot toggles in order: widget key (the integration tests tap them), label translation key
-/// and the account types listed (all when empty).
-const List<(Key, String, List<AccountType>)> _pivots = <(Key, String, List<AccountType>)>[
-  (Key('key_toggle_show_bank'), AppTranslationKeys.banks, <AccountType>[AccountType.checking, AccountType.savings]),
-  (
-    Key('key_toggle_show_investment'),
-    AppTranslationKeys.investments,
-    <AccountType>[AccountType.investment, AccountType.retirement],
+/// Pivot toggles in order (the integration tests tap their keys), each filtering on the account types it lists
+/// (all when empty).
+const List<ViewPivot<List<AccountType>>> _pivots = <ViewPivot<List<AccountType>>>[
+  ViewPivot<List<AccountType>>(
+    key: Key('key_toggle_show_bank'),
+    labelKey: AppTranslationKeys.banks,
+    filter: <AccountType>[AccountType.checking, AccountType.savings],
   ),
-  (Key('key_toggle_show_credit'), AppTranslationKeys.credit, <AccountType>[AccountType.credit, AccountType.creditLine]),
-  (
-    Key('key_toggle_show_assets'),
-    AppTranslationKeys.assets,
-    <AccountType>[AccountType.asset, AccountType.cash, AccountType.loan],
+  ViewPivot<List<AccountType>>(
+    key: Key('key_toggle_show_investment'),
+    labelKey: AppTranslationKeys.investments,
+    filter: <AccountType>[AccountType.investment, AccountType.retirement],
   ),
-  (Key('key_toggle_show_all'), AppTranslationKeys.allLabel, <AccountType>[]),
+  ViewPivot<List<AccountType>>(
+    key: Key('key_toggle_show_credit'),
+    labelKey: AppTranslationKeys.credit,
+    filter: <AccountType>[AccountType.credit, AccountType.creditLine],
+  ),
+  ViewPivot<List<AccountType>>(
+    key: Key('key_toggle_show_assets'),
+    labelKey: AppTranslationKeys.assets,
+    filter: <AccountType>[AccountType.asset, AccountType.cash, AccountType.loan],
+  ),
+  ViewPivot<List<AccountType>>(
+    key: Key('key_toggle_show_all'),
+    labelKey: AppTranslationKeys.allLabel,
+    filter: <AccountType>[],
+  ),
 ];
 
 /// Main view for all Accounts
@@ -88,13 +98,11 @@ class ViewAccounts extends ViewForMoneyObjects {
 class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewItemButtonMixin<Account> {
   _ViewAccountsState() {
     viewId = ViewId.viewAccounts;
+    selectedPivotIndex = _pivots.length - 1;
   }
 
   // Footer related
   final DateRange _footerColumnDate = DateRange();
-
-  // Filter related
-  final List<bool> _selectedPivot = <bool>[false, false, false, false, true];
 
   /// Reconciliation in progress, shown in its account's side panel transactions.
   ReconcileService? _reconcile;
@@ -144,12 +152,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
                     : Data().findPotentialTransferMatches(transaction: selectedInfoTransaction).firstOrNull;
                 // Switch view
                 if (matchingTransaction != null) {
-                  NavigationController.to.jumpToView(
-                    viewId: ViewId.viewTransactions,
-                    selectedId: matchingTransaction.uniqueId,
-                    textFilter: '',
-                    columnFilters: null,
-                  );
+                  MenuEntry.toTransactions(transactionId: matchingTransaction.uniqueId).onPressed();
                   return;
                 }
               }
@@ -224,16 +227,13 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
     bool includeDeleted = false,
     bool applyFilter = true,
   }) {
-    List<Account> list = Data().accounts.activeAccounts(
-      getSelectedAccountType(),
-      isActive: PreferenceController.to.includeClosedAccounts ? null : true,
+    final List<Account> list = filterList(
+      Data().accounts.activeAccounts(
+        getSelectedAccountType(),
+        isActive: PreferenceController.to.includeClosedAccounts ? null : true,
+      ),
+      applyFilter: applyFilter,
     );
-
-    if (applyFilter) {
-      list = list.where((Account instance) => isMatchingFilters(instance)).toList();
-    } else {
-      list = list.toList();
-    }
 
     _footerColumnDate.clear();
 
@@ -291,17 +291,14 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
   }
 
   /// Returns the account types listed by the selected pivot toggle; all when empty.
-  List<AccountType> getSelectedAccountType() => _pivots[_selectedPivot.indexOf(true)].$3;
+  List<AccountType> getSelectedAccountType() => _pivots[selectedPivotIndex].filter;
 
   /// Builds the horizontal toggle row used to select account type pivots, each with its total balance.
   Widget _renderToggles() {
-    return buildStandardPivotToggleRow(
+    return buildPivotRow(
       key: const Key('view_accounts_pivots'),
-      selectedPivot: _selectedPivot,
-      pivots: <(Key?, String, String)>[
-        for (final (Key key, String labelKey, List<AccountType> types) in _pivots)
-          (key, AppL10n.tr(labelKey), getAmountAsStringUsingCurrency(getTotalBalanceOfAccounts(types))),
-      ],
+      pivots: _pivots,
+      totalOf: (List<AccountType> types) => getAmountAsStringUsingCurrency(getTotalBalanceOfAccounts(types)),
     );
   }
 
@@ -325,54 +322,49 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
 
     final List<Widget> stockPanels = stockSummaries
         .map(
-          (StockSummary summary) => BoxWithScrollingContent(
-            height: _stockPanelHeight,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(child: TextTitle(summary.symbol)),
-                  buildMenuButton(<MenuEntry>[
-                    MenuEntry.toInvestments(
-                      symbol: summary.symbol,
-                      accountName: account.fieldName.value,
-                    ),
-                    MenuEntry.toStocks(symbol: summary.symbol),
-                    MenuEntry.toWeb(
-                      url: 'https://finance.yahoo.com/quote/${summary.symbol}/',
-                    ),
-                    MenuEntry.customAction(
-                      icon: CupertinoIcons.arrow_clockwise,
-                      text: AppL10n.tr(AppTranslationKeys.getLatestPrice),
-                      onPressed: () async {
-                        await loadFromBackendAndSaveToCache(summary.symbol);
-                      },
-                    ),
-                    MenuEntry.customAction(
-                      icon: CupertinoIcons.add,
-                      text: AppL10n.tr(AppTranslationKeys.addInvestment),
-                      onPressed: () async {
-                        showImportInvestment(
-                          data: Data(),
-                          inputData: InvestmentImportFields(
-                            account: account,
-                            date: DateTime.now(),
-                            // inverse the position
-                            investmentType: summary.shares > 0 ? InvestmentType.sell : InvestmentType.buy,
-                            category: Data().categories.investmentOther,
-                            symbol: summary.symbol,
-                            units: summary.shares,
-                            amountPerUnit: summary.sharePrice,
-                            transactionAmount: summary.shares * summary.sharePrice,
-                            description: AppL10n.tr(AppTranslationKeys.closePosition),
-                          ),
-                        );
-                      },
-                    ),
-                  ]),
-                ],
+          (StockSummary summary) => SectionCard(
+            title: summary.symbol,
+            maxWidth: _holdingCardMaxWidth,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            trailing: buildMenuButton(<MenuEntry>[
+              MenuEntry.toInvestments(
+                symbol: summary.symbol,
+                accountName: account.fieldName.value,
               ),
-              gapNormal(),
-
+              MenuEntry.toStocks(symbol: summary.symbol),
+              MenuEntry.toWeb(
+                url: 'https://finance.yahoo.com/quote/${summary.symbol}/',
+              ),
+              MenuEntry.customAction(
+                icon: CupertinoIcons.arrow_clockwise,
+                text: AppL10n.tr(AppTranslationKeys.getLatestPrice),
+                onPressed: () async {
+                  await loadFromBackendAndSaveToCache(summary.symbol);
+                },
+              ),
+              MenuEntry.customAction(
+                icon: CupertinoIcons.add,
+                text: AppL10n.tr(AppTranslationKeys.addInvestment),
+                onPressed: () async {
+                  showImportInvestment(
+                    data: Data(),
+                    inputData: InvestmentImportFields(
+                      account: account,
+                      date: DateTime.now(),
+                      // inverse the position
+                      investmentType: summary.shares > 0 ? InvestmentType.sell : InvestmentType.buy,
+                      category: Data().categories.investmentOther,
+                      symbol: summary.symbol,
+                      units: summary.shares,
+                      amountPerUnit: summary.sharePrice,
+                      transactionAmount: summary.shares * summary.sharePrice,
+                      description: AppL10n.tr(AppTranslationKeys.closePosition),
+                    ),
+                  );
+                },
+              ),
+            ]),
+            children: <Widget>[
               // number of shares
               LabelAndValue.quantity(caption: AppL10n.tr(AppTranslationKeys.shares), quantity: summary.shares),
 
@@ -389,7 +381,6 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
               ),
 
               // Hold value
-              gapNormal(),
               const Divider(),
               LabelAndValue.amount(
                 caption: AppL10n.tr(AppTranslationKeys.value),
@@ -410,41 +401,26 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
 
     stockPanels.insert(
       _zeroInt,
-      BoxWithScrollingContent(
-        height: _summaryPanelHeight,
+      SectionCard(
+        maxWidth: _holdingCardMaxWidth,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          gapNormal(),
-          // Cash
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Flexible(child: TextTitle(AppL10n.tr(AppTranslationKeys.cash))),
-              WidgetFromData(
-                amountModel: AmountModel(
-                  amount: totalCash,
-                  iso4217: account.getAccountCurrencyAsText(),
-                  autoColor: true,
-                ),
-              ),
-            ],
+          LabelAndValue.amount(
+            caption: AppL10n.tr(AppTranslationKeys.cash),
+            amount: totalCash,
+            currencyIso4217: account.getAccountCurrencyAsText(),
           ),
-          gapNormal(),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Flexible(child: TextTitle(AppL10n.tr(AppTranslationKeys.investments))),
-              WidgetFromData(
-                amountModel: AmountModel(
-                  amount: totalInvestment,
-                  iso4217: account.getAccountCurrencyAsText(),
-                  autoColor: true,
-                ),
-              ),
-            ],
+          LabelAndValue.amount(
+            caption: AppL10n.tr(AppTranslationKeys.investments),
+            amount: totalInvestment,
+            currencyIso4217: account.getAccountCurrencyAsText(),
           ),
-          gapNormal(),
           const Divider(),
-          LabelAndValue.amount(caption: AppL10n.tr(AppTranslationKeys.value), amount: account.balance),
+          LabelAndValue.amount(
+            caption: AppL10n.tr(AppTranslationKeys.value),
+            amount: account.balance,
+            currencyIso4217: account.getAccountCurrencyAsText(),
+          ),
         ],
       ),
     );

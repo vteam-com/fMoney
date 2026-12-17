@@ -99,187 +99,142 @@ const List<String> _priceColumnPatterns = <String>[
   'rate',
 ];
 
-/// A stateful widget for csv column mapper dialog.
+/// A column the CSV column mapper maps, with the header [patterns] that auto-detect it.
+enum CsvColumnRole {
+  /// When the transaction happened; a column with values in the preview wins over an empty one.
+  date(csvDateColumnPatterns, isRequired: true, preferNonEmptyCells: true),
+
+  /// What the transaction is.
+  description(csvDescriptionColumnPatterns, isRequired: true),
+
+  /// How much money moved.
+  amount(csvAmountColumnPatterns, isRequired: true),
+
+  /// Shares traded, for investment rows.
+  quantity(_quantityColumnPatterns),
+
+  /// Price of one share, for investment rows.
+  price(_priceColumnPatterns);
+
+  /// Creates a role auto-detected by [patterns].
+  const CsvColumnRole(this.patterns, {this.isRequired = false, this.preferNonEmptyCells = false});
+
+  /// Whether the import needs this column.
+  final bool isRequired;
+
+  /// Header patterns of the column, highest priority first.
+  final List<String> patterns;
+
+  /// Whether a column with values in the preview rows ranks higher.
+  final bool preferNonEmptyCells;
+
+  /// Caption of the role's column picker, marking optional roles.
+  String get label {
+    final String name = AppL10n.tr(switch (this) {
+      CsvColumnRole.date => AppTranslationKeys.date,
+      CsvColumnRole.description => AppTranslationKeys.description,
+      CsvColumnRole.amount => AppTranslationKeys.amount,
+      CsvColumnRole.quantity => AppTranslationKeys.quantity,
+      CsvColumnRole.price => AppTranslationKeys.price,
+    });
+    return isRequired ? name : '$name (${AppL10n.tr(AppTranslationKeys.optional)})';
+  }
+
+  /// Color highlighting the role's column in the preview, none for the optional roles.
+  Color? highlightOf(ColorScheme colorScheme) => switch (this) {
+    CsvColumnRole.date => colorScheme.primary,
+    CsvColumnRole.description => colorScheme.secondary,
+    CsvColumnRole.amount => colorScheme.tertiary,
+    CsvColumnRole.quantity || CsvColumnRole.price => null,
+  };
+}
+
+/// Returns, for each role, the unique column id (see [buildUniqueColumnIds]) of the header that best matches it in
+/// [headers], or null when none does; [dataRows] break ties for roles that prefer populated columns.
+Map<CsvColumnRole, String?> autoDetectCsvColumns(List<String> headers, List<List<String>> dataRows) {
+  final List<String> uniqueIds = buildUniqueColumnIds(headers);
+  return <CsvColumnRole, String?>{
+    for (final CsvColumnRole role in CsvColumnRole.values)
+      role: switch (findBestMatchingColumnIndex(
+        headers: headers,
+        patterns: role.patterns,
+        dataRows: dataRows,
+        preferNonEmptyCells: role.preferNonEmptyCells,
+      )) {
+        < 0 => null,
+        final int index => uniqueIds[index],
+      },
+  };
+}
+
+/// Column pickers, one per [CsvColumnRole], over a preview of the first rows highlighting the chosen columns.
 class CsvColumnMapperDialog extends StatefulWidget {
+  /// Creates the pickers over [headers], previewing [dataRows]; the choices are kept in [selected].
   const CsvColumnMapperDialog({
     super.key,
     required this.headers,
     required this.dataRows,
+    required this.selected,
   });
 
+  /// Rows previewed under the pickers.
   final List<List<String>> dataRows;
 
+  /// Column names of the file.
   final List<String> headers;
 
-  /// Creates state for the column mapper dialog.
+  /// Unique column id chosen for each role, null when none is; updated as the user picks.
+  final Map<CsvColumnRole, String?> selected;
+
+  /// Creates state for the column mapper.
   @override
   State<CsvColumnMapperDialog> createState() => _CsvColumnMapperDialogState();
 }
 
 class _CsvColumnMapperDialogState extends State<CsvColumnMapperDialog> {
-  String? _selectedAmountColumn;
-  String? _selectedDateColumn;
-  String? _selectedDescriptionColumn;
-  String? _selectedPriceColumn;
-  String? _selectedQuantityColumn;
-
   /// Unique identifiers for each header (handles duplicates)
-  late final List<String> _uniqueIds;
-  @override
-  void initState() {
-    super.initState();
-    // Initialize unique header mappings
-    _initializeUniqueHeaderMappings();
-    // Auto-detect the best matching columns based on header names
-    _autoDetectColumns();
-  }
+  late final List<String> _uniqueIds = buildUniqueColumnIds(widget.headers);
 
   @override
   Widget build(BuildContext context) {
-    if (widget.headers.isEmpty) {
-      // Should not happen if CSV is valid and has headers
-      return MyAlertDialog(
-        title: AppL10n.tr(AppTranslationKeys.error),
-        actions: <Widget>[
-          MyButton(
-            text: AppL10n.tr(AppTranslationKeys.confirm),
-            onPressed: () => Navigator.of(context).pop(),
-            isPrimary: true,
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          for (final CsvColumnRole role in CsvColumnRole.values) _buildDropdown(role),
+          gapHuge(),
+          Text(
+            AppL10n.tr(AppTranslationKeys.dataPreviewFirst5Rows),
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
+          _buildPreviewTable(),
         ],
-        child: Text(AppL10n.tr(AppTranslationKeys.csvHeadersAreMissingOrEmpty)),
-      );
-    }
-
-    return MyAlertDialog(
-      title: AppL10n.tr(AppTranslationKeys.chooseColumns),
-      actions: <Widget>[
-        MyButton(
-          text: AppL10n.tr(AppTranslationKeys.cancel),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        MyButton(
-          text: AppL10n.tr(AppTranslationKeys.confirm),
-          onPressed: () {
-            if (_selectedDateColumn == null || _selectedDescriptionColumn == null || _selectedAmountColumn == null) {
-              SnackBarService.displayWarning(
-                message: AppL10n.tr(AppTranslationKeys.pleaseMapAllFieldsDateDescriptionAmount),
-              );
-              return;
-            }
-
-            final Map<String, String> mapping = <String, String>{
-              'date': _selectedDateColumn!,
-              'description': _selectedDescriptionColumn!,
-              'amount': _selectedAmountColumn!,
-            };
-
-            if (_selectedQuantityColumn != null) {
-              mapping['quantity'] = _selectedQuantityColumn!;
-            }
-            if (_selectedPriceColumn != null) {
-              mapping['price'] = _selectedPriceColumn!;
-            }
-
-            Navigator.of(context).pop(mapping);
-          },
-          isPrimary: true,
-        ),
-      ],
-      child: SingleChildScrollView(
-        child: SizedBox(
-          width: double.maxFinite, // Use available width
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              _buildMappingDropdowns(),
-              gapHuge(),
-              Text(
-                AppL10n.tr(AppTranslationKeys.dataPreviewFirst5Rows),
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              _buildPreviewTable(),
-            ],
-          ),
-        ),
       ),
     );
   }
 
-  /// Attempts to auto-select the most likely date/description/amount columns.
-  void _autoDetectColumns() {
-    if (widget.headers.isEmpty) {
-      return;
-    }
-
-    // Find best matches for each required column type
-    _selectedDateColumn = _findBestMatchUniqueId(csvDateColumnPatterns, preferNonEmptyCells: true);
-    _selectedDescriptionColumn = _findBestMatchUniqueId(csvDescriptionColumnPatterns);
-    _selectedAmountColumn = _findBestMatchUniqueId(csvAmountColumnPatterns);
-
-    // Find best matches for optional columns
-    _selectedQuantityColumn = _findBestMatchUniqueId(_quantityColumnPatterns);
-    _selectedPriceColumn = _findBestMatchUniqueId(_priceColumnPatterns);
+  /// Builds one preview cell showing [text] over [color].
+  Widget _buildCell(String text, Color? color) {
+    return Container(
+      color: color,
+      padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.normal, vertical: SizeForPadding.medium),
+      child: Text(text),
+    );
   }
 
-  /// Builds a dropdown for selecting a unique header id for a required field.
-  Widget _buildDropdown(String label, String? currentValue, ValueChanged<String?> onChanged) {
+  /// Builds the picker of the column of [role].
+  Widget _buildDropdown(CsvColumnRole role) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: SizeForPadding.normal),
       child: MyDropdown<String>(
         expand: true,
-        label: label,
-        value: currentValue,
+        label: role.label,
+        value: widget.selected[role],
         hint: AppL10n.tr(AppTranslationKeys.selectColumn),
         // Unique IDs (with a suffix when a header repeats) keep the values distinct.
         items: <String, String>{for (final String uniqueId in _uniqueIds) uniqueId: uniqueId},
-        onChanged: onChanged,
+        onChanged: (String? newValue) => setState(() => widget.selected[role] = newValue),
       ),
-    );
-  }
-
-  /// Builds the mapping dropdowns for date, description, amount, and optional quantity/price.
-  Widget _buildMappingDropdowns() {
-    final String quantityLabel =
-        '${AppL10n.tr(AppTranslationKeys.quantity)} (${AppL10n.tr(AppTranslationKeys.optional)})';
-    final String priceLabel = '${AppL10n.tr(AppTranslationKeys.price)} (${AppL10n.tr(AppTranslationKeys.optional)})';
-
-    return Column(
-      children: <Widget>[
-        _buildDropdown(AppL10n.tr(AppTranslationKeys.date), _selectedDateColumn, (String? newValue) {
-          setState(() {
-            _selectedDateColumn = newValue;
-          });
-        }),
-        _buildDropdown(AppL10n.tr(AppTranslationKeys.description), _selectedDescriptionColumn, (String? newValue) {
-          setState(() {
-            _selectedDescriptionColumn = newValue;
-          });
-        }),
-        _buildDropdown(AppL10n.tr(AppTranslationKeys.amount), _selectedAmountColumn, (String? newValue) {
-          setState(() {
-            _selectedAmountColumn = newValue;
-          });
-        }),
-        _buildDropdown(
-          quantityLabel,
-          _selectedQuantityColumn,
-          (String? newValue) {
-            setState(() {
-              _selectedQuantityColumn = newValue;
-            });
-          },
-        ),
-        _buildDropdown(
-          priceLabel,
-          _selectedPriceColumn,
-          (String? newValue) {
-            setState(() {
-              _selectedPriceColumn = newValue;
-            });
-          },
-        ),
-      ],
     );
   }
 
@@ -291,123 +246,46 @@ class _CsvColumnMapperDialogState extends State<CsvColumnMapperDialog> {
       return Text(AppL10n.tr(AppTranslationKeys.noDataRowsToPreview));
     }
 
+    // Theme-aware highlight of each chosen column, by column index; the first role choosing a column colors it
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
-
-    // Use theme-aware colors that work in both light and dark modes
-    final Color dateColumnColor = colorScheme.primary.withValues(alpha: _columnHighlightAlpha);
-    final Color dateCellColor = colorScheme.primary.withValues(alpha: _cellHighlightAlpha);
-    final Color descriptionColumnColor = colorScheme.secondary.withValues(alpha: _columnHighlightAlpha);
-    final Color descriptionCellColor = colorScheme.secondary.withValues(alpha: _cellHighlightAlpha);
-    final Color amountColumnColor = colorScheme.tertiary.withValues(alpha: _columnHighlightAlpha);
-    final Color amountCellColor = colorScheme.tertiary.withValues(alpha: _cellHighlightAlpha);
-
-    // Unique IDs are in header order, so their position is the column index
-    final Map<String, int> uniqueIdToIndexMap = <String, int>{
-      for (int i = 0; i < _uniqueIds.length; i++) _uniqueIds[i]: i,
-    };
-
-    // Find which columns are selected for highlighting using unique IDs
-    final int? dateColumnIndex = _selectedDateColumn != null ? uniqueIdToIndexMap[_selectedDateColumn!] : null;
-    final int? descriptionColumnIndex = _selectedDescriptionColumn != null
-        ? uniqueIdToIndexMap[_selectedDescriptionColumn!]
-        : null;
-    final int? amountColumnIndex = _selectedAmountColumn != null ? uniqueIdToIndexMap[_selectedAmountColumn!] : null;
+    final Map<int, Color> highlights = <int, Color>{};
+    for (final CsvColumnRole role in CsvColumnRole.values) {
+      final int columnIndex = _uniqueIds.indexOf(widget.selected[role] ?? '');
+      final Color? highlight = role.highlightOf(colorScheme);
+      if (columnIndex >= 0 && highlight != null) {
+        highlights.putIfAbsent(columnIndex, () => highlight);
+      }
+    }
 
     return SingleChildScrollView(
-      // Added SingleChildScrollView
-      scrollDirection: Axis.horizontal, // Set to horizontal scroll
+      scrollDirection: Axis.horizontal,
       child: DataTable(
-        columns: List<DataColumn>.generate(widget.headers.length, (int headerIndex) {
-          final String header = widget.headers[headerIndex];
-          Color? columnColor;
-
-          if (headerIndex == dateColumnIndex) {
-            columnColor = dateColumnColor;
-          } else if (headerIndex == descriptionColumnIndex) {
-            columnColor = descriptionColumnColor;
-          } else if (headerIndex == amountColumnIndex) {
-            columnColor = amountColumnColor;
-          }
-
-          return DataColumn(
-            label: Container(
-              color: columnColor,
-              padding: const EdgeInsets.symmetric(
-                horizontal: SizeForPadding.normal,
-                vertical: SizeForPadding.medium,
+        columns: <DataColumn>[
+          for (int columnIndex = 0; columnIndex < widget.headers.length; columnIndex++)
+            DataColumn(
+              label: _buildCell(
+                widget.headers[columnIndex],
+                highlights[columnIndex]?.withValues(alpha: _columnHighlightAlpha),
               ),
-              child: Text(header),
             ),
-          );
-        }),
-        rows: widget.dataRows.sublist(0, previewRowCount).map((List<String> row) {
-          final int numExpectedColumns = widget.headers.length;
-          final List<DataCell> cells = <DataCell>[];
-          for (int i = 0; i < numExpectedColumns; i++) {
-            Color? cellColor;
-
-            // Highlight the cells in selected columns
-            if (i == dateColumnIndex) {
-              cellColor = dateCellColor;
-            } else if (i == descriptionColumnIndex) {
-              cellColor = descriptionCellColor;
-            } else if (i == amountColumnIndex) {
-              cellColor = amountCellColor;
-            }
-
-            if (i < row.length) {
-              cells.add(
-                DataCell(
-                  Container(
-                    color: cellColor,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: SizeForPadding.normal,
-                      vertical: SizeForPadding.medium,
+        ],
+        rows: <DataRow>[
+          for (final List<String> row in widget.dataRows.take(previewRowCount))
+            DataRow(
+              cells: <DataCell>[
+                // Missing cells show empty; extra cells beyond the headers are left out
+                for (int columnIndex = 0; columnIndex < widget.headers.length; columnIndex++)
+                  DataCell(
+                    _buildCell(
+                      columnIndex < row.length ? row[columnIndex] : '',
+                      highlights[columnIndex]?.withValues(alpha: _cellHighlightAlpha),
                     ),
-                    child: Text(row[i]),
                   ),
-                ),
-              );
-            } else {
-              cells.add(
-                DataCell(
-                  Container(
-                    color: cellColor,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: SizeForPadding.normal,
-                      vertical: SizeForPadding.medium,
-                    ),
-                    child: const Text(''),
-                  ),
-                ),
-              );
-            }
-          }
-          // If row.length > numExpectedColumns, extra cells in 'row' are implicitly truncated
-          // because we only iterate up to numExpectedColumns.
-          return DataRow(cells: cells);
-        }).toList(),
-      ), // End DataTable
-    ); // End SingleChildScrollView
-  }
-
-  /// Finds the best matching unique header id for a list of expected patterns.
-  String? _findBestMatchUniqueId(
-    List<String> patterns, {
-    bool preferNonEmptyCells = false,
-  }) {
-    final int bestIndex = findBestMatchingColumnIndex(
-      headers: widget.headers,
-      patterns: patterns,
-      dataRows: widget.dataRows,
-      preferNonEmptyCells: preferNonEmptyCells,
+              ],
+            ),
+        ],
+      ),
     );
-    return bestIndex < 0 ? null : _uniqueIds[bestIndex];
-  }
-
-  /// Initializes mappings from potentially duplicated header names to unique ids.
-  void _initializeUniqueHeaderMappings() {
-    _uniqueIds = buildUniqueColumnIds(widget.headers);
   }
 }
 
@@ -488,18 +366,50 @@ int _countNonEmptyValuesInColumn(List<List<String>> dataRows, int columnIndex) {
   return count;
 }
 
-// Helper function to show the dialog (optional, but good practice)
-/// Shows the CSV column mapper dialog and returns the chosen mapping.
-Future<Map<String, String>?> showCsvColumnMapperDialog({
+/// Shows the CSV column mapper over [headers], previewing [dataRows], and returns the column chosen for each mapped
+/// role, or null when the user cancels. Without headers it only tells the user so.
+Future<Map<CsvColumnRole, String>?> showCsvColumnMapperDialog({
   required BuildContext context,
   required List<String> headers,
   required List<List<String>> dataRows,
-}) {
-  return showDialog<Map<String, String>?>(
+}) async {
+  if (headers.isEmpty) {
+    // Should not happen if CSV is valid and has headers
+    await adaptiveScreenSizeDialog(
+      context: context,
+      title: AppL10n.tr(AppTranslationKeys.error),
+      captionForClose: AppL10n.tr(AppTranslationKeys.confirm),
+      isCompact: true,
+      child: Text(AppL10n.tr(AppTranslationKeys.csvHeadersAreMissingOrEmpty)),
+    );
+    return null;
+  }
+
+  final Map<CsvColumnRole, String?> selected = autoDetectCsvColumns(headers, dataRows);
+  Map<CsvColumnRole, String>? mapping;
+  await adaptiveScreenSizeDialog(
     context: context,
-    barrierDismissible: false, // User must make a choice
-    builder: (BuildContext _) {
-      return CsvColumnMapperDialog(headers: headers, dataRows: dataRows);
-    },
+    title: AppL10n.tr(AppTranslationKeys.chooseColumns),
+    captionForClose: AppL10n.tr(AppTranslationKeys.cancel),
+    actionButtons: <Widget>[
+      MyButton(
+        text: AppL10n.tr(AppTranslationKeys.confirm),
+        isPrimary: true,
+        onPressed: () {
+          if (CsvColumnRole.values.any((CsvColumnRole role) => role.isRequired && selected[role] == null)) {
+            SnackBarService.displayWarning(
+              message: AppL10n.tr(AppTranslationKeys.pleaseMapAllFieldsDateDescriptionAmount),
+            );
+            return;
+          }
+          mapping = <CsvColumnRole, String>{
+            for (final CsvColumnRole role in CsvColumnRole.values) role: ?selected[role],
+          };
+          Navigator.pop(context);
+        },
+      ),
+    ],
+    child: CsvColumnMapperDialog(headers: headers, dataRows: dataRows, selected: selected),
   );
+  return mapping;
 }

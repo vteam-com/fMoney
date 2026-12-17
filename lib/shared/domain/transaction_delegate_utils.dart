@@ -7,7 +7,6 @@ import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/investment_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
-import 'package:money/shared/domain/transaction_split_entity.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
 
 const int _transactionZeroInt = 0;
@@ -135,17 +134,11 @@ bool transactionIsMatchingAnyOfTheseCategories(
   Transaction transaction,
   List<int> categoriesToMatch,
 ) {
-  if (categoriesToMatch.contains(transaction.fieldCategoryId.value)) {
-    return true;
-  }
-  if (transaction.isSplit) {
-    for (final TransactionSplit split in transaction.splits) {
-      if (categoriesToMatch.contains(split.fieldCategoryId.value)) {
-        return true;
-      }
-    }
-  }
-  return false;
+  // A split transaction also matches on its own category.
+  return categoriesToMatch.contains(transaction.fieldCategoryId.value) ||
+      transaction.categoryLines.any(
+        (CategoryLine line) => categoriesToMatch.contains(line.categoryId),
+      );
 }
 
 /// Links [transaction] and [relatedTransaction] as a transfer pair: each side caches its own [Transfer]

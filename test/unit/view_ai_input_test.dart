@@ -185,7 +185,7 @@ void main() {
     testWidgets('displays text input field with proper hint', (WidgetTester tester) async {
       await tester.pumpWidget(buildWidget());
 
-      expect(find.byType(TextField), findsOneWidget);
+      expect(find.byType(CupertinoTextField), findsOneWidget);
       expect(find.text(SharedStrings.aiAssistantHint), findsOneWidget);
     });
 
@@ -229,7 +229,7 @@ void main() {
       const String testText = 'Test prompt';
       await tester.pumpWidget(buildWidget());
 
-      await tester.enterText(find.byType(TextField), testText);
+      await tester.enterText(find.byType(CupertinoTextField), testText);
       await tester.tap(find.byIcon(CupertinoIcons.paperplane));
       await tester.pump();
 
@@ -252,7 +252,7 @@ void main() {
       const String testText = 'Test prompt from enter';
       await tester.pumpWidget(buildWidget());
 
-      await tester.enterText(find.byType(TextField), testText);
+      await tester.enterText(find.byType(CupertinoTextField), testText);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
 
@@ -263,7 +263,7 @@ void main() {
     testWidgets('does not call onSendPrompt when shift+enter is pressed in text field', (WidgetTester tester) async {
       await tester.pumpWidget(buildWidget());
 
-      await tester.enterText(find.byType(TextField), 'First line');
+      await tester.enterText(find.byType(CupertinoTextField), 'First line');
       await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
@@ -275,7 +275,7 @@ void main() {
     testWidgets('text field accepts multiple lines', (WidgetTester tester) async {
       await tester.pumpWidget(buildWidget());
 
-      final TextField field = tester.widget<TextField>(find.byType(TextField));
+      final CupertinoTextField field = tester.widget<CupertinoTextField>(find.byType(CupertinoTextField));
       expect(field.maxLines, greaterThan(1));
       expect(field.textInputAction, TextInputAction.newline);
     });
@@ -283,7 +283,7 @@ void main() {
     testWidgets('does not call onSendPrompt when enter is pressed with blank text', (WidgetTester tester) async {
       await tester.pumpWidget(buildWidget());
 
-      await tester.enterText(find.byType(TextField), '   ');
+      await tester.enterText(find.byType(CupertinoTextField), '   ');
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
 
@@ -296,7 +296,7 @@ void main() {
         await tester.pumpWidget(buildWidget());
 
         await tester.enterText(
-          find.byType(TextField),
+          find.byType(CupertinoTextField),
           List<String>.filled(10, 'A long line of prompt text').join('\n'),
         );
         await tester.pump();

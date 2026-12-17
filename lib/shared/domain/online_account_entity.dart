@@ -1,6 +1,5 @@
-import 'package:money/data/models/data_interface.dart';
-import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -55,25 +54,13 @@ const List<String> _passThroughColumns = <String>[
 ];
 
 /// Represents online account.
-class OnlineAccount extends DataObject {
+class OnlineAccount extends IdEntity<OnlineAccount> {
   OnlineAccount({required String name}) {
     this.fieldName.value = name;
   }
 
   /// Constructor from a SQLite row
-  factory OnlineAccount.fromJson(MyJson row) {
-    final OnlineAccount account = OnlineAccount(name: row.getString(SharedDomainStrings.domainString088))
-      ..fieldId.value = row.getInt(SharedDomainStrings.domainString057, unsetId);
-    for (final FieldString<OnlineAccount> field in account.passThroughFields) {
-      field.value = row[field.serializeName]?.toString() ?? '';
-    }
-    return account;
-  }
-
-  // 0
-  FieldId<OnlineAccount> fieldId = FieldId<OnlineAccount>(
-    getValueForSerialization: (OnlineAccount instance) => instance.uniqueId,
-  );
+  factory OnlineAccount.fromJson(MyJson row) => OnlineAccount(name: '')..loadFieldsFromJson(row);
 
   // 1
   FieldString<OnlineAccount> fieldName = FieldString<OnlineAccount>(
@@ -88,6 +75,8 @@ class OnlineAccount extends DataObject {
       serializeName: _passThroughColumns[index],
       useAsDetailPanels: defaultCallbackValueFalse,
       columnWidth: ColumnWidth.hidden,
+      // any stored value, read as text
+      readValue: (MyJson row, String key) => row[key]?.toString() ?? '',
       getValueForSerialization: (OnlineAccount instance) {
         final String text = instance.passThroughFields[index].value;
         return text.isEmpty ? null : text;
@@ -100,7 +89,7 @@ class OnlineAccount extends DataObject {
   FieldDefinitions get fieldDefinitions => fields.definitions;
 
   static final FieldDefinitionCache<OnlineAccount> _fieldDefinitionCache = FieldDefinitionCache<OnlineAccount>(
-    instanceFactory: () => OnlineAccount.fromJson(<String, dynamic>{}),
+    instanceFactory: () => OnlineAccount(name: ''),
     blueprints: <FieldBlueprint<OnlineAccount>>[
       FieldBlueprint<OnlineAccount>(selector: (OnlineAccount tmp) => tmp.fieldId),
       FieldBlueprint<OnlineAccount>(selector: (OnlineAccount tmp) => tmp.fieldName),
@@ -113,10 +102,4 @@ class OnlineAccount extends DataObject {
 
   /// Returns the field definitions for OnlineAccount entities.
   static Fields<OnlineAccount> get fields => _fieldDefinitionCache.fields;
-
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
 }

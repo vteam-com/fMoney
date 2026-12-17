@@ -94,7 +94,7 @@ void main() {
       expect(menus.isEnabled(save), isTrue);
 
       // A command from the menu bar runs as it does from the toolbar menus: Settings opens over the open file
-      runAppCommand(Constants.commandSettings);
+      appCommandSettings.run();
       await tester.pumpAndSettle();
       expect(find.text(Constants.routeSettingsPage), findsOneWidget);
       expect(menus.isEnabled(save), isTrue);

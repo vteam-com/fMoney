@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/data_object_model.dart';
+import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
+import 'package:money/helpers/amount_model.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -73,7 +75,7 @@ void main() {
     expect(building.units.length, 1);
     expect(building.account, same(checking));
     expect(building.lifeTimePnL.income, 100);
-    expect(building.lifeTimePnL.expenseTaxes, -30);
+    expect(building.lifeTimePnL.amountOf(RentalCategoryRole.taxes), -30);
     expect(building.lifeTimePnL.profit, 70);
     expect(building.dateRangeOfOperation.max!.year, 2024);
 
@@ -99,15 +101,35 @@ void main() {
     expect(pnl.amountOf(RentalCategoryRole.repairs), -1);
     expect(
       <double>[
-        pnl.expenseInterest,
-        pnl.expenseMaintenance,
-        pnl.expenseManagement,
-        pnl.expenseRepairs,
-        pnl.expenseTaxes,
+        pnl.amountOf(RentalCategoryRole.interest),
+        pnl.amountOf(RentalCategoryRole.maintenance),
+        pnl.amountOf(RentalCategoryRole.management),
+        pnl.amountOf(RentalCategoryRole.repairs),
+        pnl.amountOf(RentalCategoryRole.taxes),
       ],
       <double>[-1, -1, -1, -1, -1],
     );
     expect(pnl.expenses, -5);
     expect(pnl.profit, 5);
+  });
+
+  test('each role has a lifetime field and a line in the P&L text', () {
+    addTransaction(taxes, -30, 2024);
+    Data().rentBuildings.onAllDataLoaded();
+
+    expect(building.lifeTimeFieldOf(RentalCategoryRole.income).name, 'Revenue');
+    expect(building.lifeTimeFieldOf(RentalCategoryRole.repairs).name, '  Expense-Repair');
+    expect(
+      building.lifeTimeFieldOf(RentalCategoryRole.taxes).getValueForDisplay(building),
+      isA<AmountModel>().having((AmountModel amount) => amount.asDouble(), 'amount', -30),
+    );
+    expect(
+      RentBuilding.fieldsForColumnView.definitions.where(
+        (AnyField field) => RentalCategoryRole.values.any((RentalCategoryRole r) => r.totalFieldName == field.name),
+      ),
+      hasLength(RentalCategoryRole.values.length),
+    );
+    expect(building.lifeTimePnL.toString(), contains('  Repairs:'));
+    expect(building.lifeTimePnL.toString(), contains('  Taxes:'));
   });
 }

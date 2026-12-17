@@ -21,7 +21,7 @@ List<MutationGroup> getMutationGroups(Data data, MutationType typeOfMutation) {
     );
     if (mutatedInstances.isNotEmpty) {
       final MutationGroup mutationGroup = MutationGroup();
-      mutationGroup.title = moneyObjects.collectionName;
+      mutationGroup.title = moneyObjects.displayName;
       mutationGroup.whatWasMutated = buildWhatWasMutatedWidgets(
         mutatedInstances,
       );

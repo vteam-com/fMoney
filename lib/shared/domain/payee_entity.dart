@@ -1,5 +1,5 @@
-import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
@@ -17,12 +17,11 @@ const int _doubleCategoryCount = 2;
   1|Name|nvarchar(255)|1||0
  */
 /// Represents payee.
-class Payee extends DataObject {
+class Payee extends IdEntity<Payee> {
   Payee();
 
-  factory Payee.fromJson(MyJson _ /* json */) {
-    return Payee();
-  }
+  /// Constructor from a SQLite row
+  factory Payee.fromJson(MyJson row) => Payee()..loadFieldsFromJson(row);
 
   Set<String> categories = <String>{};
   FieldString<Payee> fieldCategoriesAsText = FieldString<Payee>(
@@ -35,11 +34,6 @@ class Payee extends DataObject {
     labelKey: AppTranslationKeys.fieldTransactions,
     name: SharedDomainStrings.domainString143,
     columnWidth: ColumnWidth.small,
-  );
-
-  // 0 - ID
-  FieldId<Payee> fieldId = FieldId<Payee>(
-    getValueForSerialization: (Payee instance) => instance.uniqueId,
   );
 
   // 1
@@ -63,14 +57,8 @@ class Payee extends DataObject {
     return fieldName.value;
   }
 
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
-
   static final FieldDefinitionCache<Payee> _fieldDefinitionCache = FieldDefinitionCache<Payee>(
-    instanceFactory: () => Payee.fromJson(<String, dynamic>{}),
+    instanceFactory: Payee.new,
     blueprints: <FieldBlueprint<Payee>>[
       FieldBlueprint<Payee>(selector: (Payee tmp) => tmp.fieldId),
       FieldBlueprint<Payee>(selector: (Payee tmp) => tmp.fieldName, includeInColumnView: true),

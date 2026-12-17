@@ -5,6 +5,7 @@ import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -34,7 +35,7 @@ const double _zeroDouble = 0.0;
 typedef TransactionSplitData = EntityDataOperations<DataObject, Payee, Category, DataObject, DataObject, DataObject>;
 
 /// Represents transaction split.
-class TransactionSplit extends DataObject {
+class TransactionSplit extends IdEntity<TransactionSplit> {
   /// Private constructor for static fields only
   TransactionSplit._static({
     required int id,
@@ -57,29 +58,13 @@ class TransactionSplit extends DataObject {
     this.fieldFlags.value = flags;
     this.fieldBudgetBalanceDate.value = budgetBalanceDate;
   }
-  factory TransactionSplit.fromJson(MyJson row, TransactionSplitData data) {
-    return TransactionSplit(
-      // 0
-      transactionId: row.getInt(SharedDomainStrings.domainString141, unsetId),
-      // 1
-      id: row.getInt(SharedDomainStrings.domainString057, unsetId),
-      // 2
-      categoryId: row.getInt(SharedDomainStrings.domainString029, unsetId),
-      // 3
-      payeeId: row.getInt(SharedDomainStrings.domainString105, unsetId),
-      // 4
-      amount: row.getDouble(SharedDomainStrings.domainString017),
-      // 5
-      transferId: row.getInt(SharedDomainStrings.domainString144, unsetId),
-      // 6
-      memo: row.getString(SharedDomainStrings.domainString086),
-      // 7
-      flags: row.getInt(SharedDomainStrings.domainString055),
-      // 8
-      budgetBalanceDate: row.getDate(SharedDomainStrings.domainString025),
-      data: data,
-    );
-  }
+
+  /// Creates a split of [data] whose fields all hold their default value.
+  TransactionSplit._blank(this.data);
+
+  /// Constructor from a SQLite row
+  factory TransactionSplit.fromJson(MyJson row, TransactionSplitData data) =>
+      TransactionSplit._blank(data)..loadFieldsFromJson(row);
 
   /// Constructor
   TransactionSplit({
@@ -136,6 +121,7 @@ class TransactionSplit extends DataObject {
   FieldInt<TransactionSplit> fieldCategoryId = FieldInt<TransactionSplit>(
     labelKey: AppTranslationKeys.fieldCategory,
     serializeName: SharedDomainStrings.domainString029,
+    valueWhenMissing: unsetId,
     type: FieldType.text,
     align: TextAlign.left,
     getValueForDisplay: (TransactionSplit instance) => instance.categoryName,
@@ -152,11 +138,6 @@ class TransactionSplit extends DataObject {
     align: TextAlign.center,
   );
 
-  // 1
-  FieldId<TransactionSplit> fieldId = FieldId<TransactionSplit>(
-    getValueForSerialization: (TransactionSplit instance) => instance.uniqueId,
-  );
-
   // 6
   FieldString<TransactionSplit> fieldMemo = FieldString<TransactionSplit>(
     labelKey: AppTranslationKeys.fieldMemo,
@@ -168,6 +149,7 @@ class TransactionSplit extends DataObject {
   FieldInt<TransactionSplit> fieldPayeeId = FieldInt<TransactionSplit>(
     labelKey: AppTranslationKeys.fieldPayee,
     serializeName: SharedDomainStrings.domainString105,
+    valueWhenMissing: unsetId,
     type: FieldType.text,
     align: TextAlign.left,
     getValueForDisplay: (TransactionSplit instance) => instance.data.getPayeeName(instance.fieldPayeeId.value),
@@ -178,6 +160,7 @@ class TransactionSplit extends DataObject {
   FieldInt<TransactionSplit> fieldTransactionId = FieldInt<TransactionSplit>(
     labelKey: AppTranslationKeys.fieldTransaction,
     serializeName: SharedDomainStrings.domainString141,
+    valueWhenMissing: unsetId,
     columnWidth: ColumnWidth.hidden,
   );
 
@@ -185,6 +168,7 @@ class TransactionSplit extends DataObject {
   FieldInt<TransactionSplit> fieldTransferId = FieldInt<TransactionSplit>(
     labelKey: AppTranslationKeys.fieldTransfer,
     serializeName: SharedDomainStrings.domainString144,
+    valueWhenMissing: unsetId,
     columnWidth: ColumnWidth.hidden,
   );
 
@@ -197,12 +181,6 @@ class TransactionSplit extends DataObject {
   String getWhereClause() {
     return '${SharedDomainStrings.domainString160}${fieldTransactionId.value}${SharedDomainStrings.domainString161}$uniqueId';
   }
-
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
 
   /// Returns the category name for this split.
   String get categoryName => data.getCategoryNameFromId(fieldCategoryId.value);

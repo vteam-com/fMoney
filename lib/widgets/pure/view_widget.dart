@@ -17,15 +17,11 @@ abstract class ViewWidget extends StatefulWidget {
 abstract class ViewWidgetState<T extends ViewWidget> extends State<T> {
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (BuildContext _, BoxConstraints _) {
-        return Column(
-          children: <Widget>[
-            buildHeader(),
-            Expanded(child: buildViewContent(Center(child: Text(AppL10n.tr(AppTranslationKeys.contentGoesHere))))),
-          ],
-        );
-      },
+    return Column(
+      children: <Widget>[
+        buildHeader(),
+        Expanded(child: buildViewContent(Center(child: Text(AppL10n.tr(AppTranslationKeys.contentGoesHere))))),
+      ],
     );
   }
 

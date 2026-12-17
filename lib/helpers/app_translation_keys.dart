@@ -194,6 +194,15 @@ abstract class AppTranslationKeys {
   static const String closedLabel = 'closedLabel';
   static const String closeFile = 'closeFile';
   static const String closePosition = 'closePosition';
+  static const String collectionAccountAliases = 'collectionAccountAliases';
+  static const String collectionCurrencies = 'collectionCurrencies';
+  static const String collectionLoanPayments = 'collectionLoanPayments';
+  static const String collectionOnlineAccounts = 'collectionOnlineAccounts';
+  static const String collectionRentBuildings = 'collectionRentBuildings';
+  static const String collectionRentUnits = 'collectionRentUnits';
+  static const String collectionSecurities = 'collectionSecurities';
+  static const String collectionStockSplits = 'collectionStockSplits';
+  static const String collectionTransactionExtras = 'collectionTransactionExtras';
   static const String columnFilterName = 'columnFilterName';
   static const String columnIndex = 'columnIndex';
   static const String confirm = 'confirm';
@@ -680,10 +689,6 @@ abstract class AppTranslationKeys {
   static const String settingsMenuItem = 'settingsMenuItem';
   static const String setUpClaudeDesktop = 'setUpClaudeDesktop';
   static const String shares = 'shares';
-  static const String shortcutAddTransactions = 'shortcutAddTransactions';
-  static const String shortcutNewFile = 'shortcutNewFile';
-  static const String shortcutOpenFile = 'shortcutOpenFile';
-  static const String shortcutRebalance = 'shortcutRebalance';
   static const String shortcutZoomDecrease = 'shortcutZoomDecrease';
   static const String shortcutZoomIncrease = 'shortcutZoomIncrease';
   static const String shortcutZoomReset = 'shortcutZoomReset';

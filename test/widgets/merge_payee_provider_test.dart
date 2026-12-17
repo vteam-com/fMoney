@@ -26,7 +26,7 @@ void main() {
       services,
       Builder(
         builder: (BuildContext context) => TextButton(
-          onPressed: () => EntityWidgetProviders.mergePayee!.showMergePayee<Transaction>(
+          onPressed: () => EntityWidgetProviders.mergePayee!.showMergePayee(
             context,
             payee,
             <Transaction>[],
@@ -40,6 +40,6 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(MergeTransactionsDialog<Transaction>), findsOneWidget);
+    expect(find.byType(MergeTransactionsDialog), findsOneWidget);
   });
 }

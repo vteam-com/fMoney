@@ -5,21 +5,33 @@ import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/database_interface.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
+import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
+import 'package:money/shared/domain/data_abstract_interface.dart';
 
 const int _zeroInt = 0;
 const int _nextIdIncrement = 1;
 
 /// Collection of [T] money objects as both List and Map.
 abstract class MoneyObjects<T extends DataObject> {
-  /// Constructor
-  MoneyObjects();
+  /// Creates the collection stored in the table [tableName], shown to people as the text of [displayNameKey].
+  MoneyObjects({required this.tableName, required this.displayNameKey});
 
-  String collectionName = '';
+  /// Name of the SQL table, and of the CSV file in snake case, the collection is saved in; never translated.
+  final String tableName;
+
+  /// Translation key of the name people see for this collection, e.g. in the pending changes.
+  final String displayNameKey;
+
+  /// Returns the name people see for this collection, translated.
+  String get displayName => AppL10n.tr(displayNameKey);
+
+  /// The data the collection's items resolve their related items through; set by [DataCollections].
+  late DataAbstract data;
 
   final List<T> _list = <T>[];
   final Map<num, T> _map = <num, T>{};
@@ -44,7 +56,7 @@ abstract class MoneyObjects<T extends DataObject> {
     assert(moneyObject.uniqueId == unsetId);
 
     // assign the next available unique ID
-    moneyObject.uniqueId = getNextId();
+    moneyObject.uniqueId = nextIdFor(moneyObject);
 
     appendMoneyObject(moneyObject);
 
@@ -170,6 +182,9 @@ abstract class MoneyObjects<T extends DataObject> {
     }
     return max(nextId + _nextIdIncrement, _lowestNextId);
   }
+
+  /// Returns the id [appendNewMoneyObject] gives a new item: the next id of the collection, see [getNextId].
+  int nextIdFor(T _) => getNextId();
 
   /// Creates the [T] a row of the table or file describes.
   T instanceFromJson(MyJson json);
@@ -368,6 +383,15 @@ mixin NamedMoneyObjects<T extends DataObject> on MoneyObjects<T> {
     }
     final T? item = get(id);
     return item == null ? nameOfMissingId(id) : nameOf(item);
+  }
+
+  /// Returns [baseName], or when an item already has that name, the first free `baseName 1`, `baseName 2`, ...
+  String uniqueName(String baseName) {
+    String name = baseName;
+    for (int next = 1; getByName(name) != null; next++) {
+      name = '$baseName $next';
+    }
+    return name;
   }
 
   /// Returns true when [getListSorted] offers the given item; every item by default.

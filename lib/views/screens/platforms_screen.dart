@@ -4,15 +4,15 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/github_artifacts_service.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
-import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/components/grouped_row_widget.dart';
+import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const double _platformsPageWidth = 400.0;
-const int _platformButtonElevation = 9;
-const double _platformDescriptionOpacity = 0.8;
 
-/// A stateless widget for platforms page.
+/// The page listing where the app runs, as Apple's grouped lists: the desktop apps, the mobile apps and the web app,
+/// each row opening its download or its site.
 class PlatformsPage extends StatefulWidget {
   const PlatformsPage({super.key});
 
@@ -42,44 +42,58 @@ class _PlatformsPageState extends State<PlatformsPage> {
             final Map<String, String> artifactUrls = snapshot.data ?? GitHubArtifactsService.fallbackUrls;
 
             return Column(
+              spacing: SizeForPadding.huge,
               children: <Widget>[
-                _buildPlatformItem(
-                  AppL10n.tr(AppTranslationKeys.platformMacos),
-                  'assets/images/platforms/platformDesktopMacOS.png',
-                  AppL10n.tr(AppTranslationKeys.platformDesktopIntelSiliconSoftware),
-                  artifactUrls[SharedStrings.platformKeyMacos]!,
+                SectionCard(
+                  separated: true,
+                  children: <Widget>[
+                    _buildPlatformItem(
+                      AppL10n.tr(AppTranslationKeys.platformMacos),
+                      'assets/images/platforms/platformDesktopMacOS.png',
+                      AppL10n.tr(AppTranslationKeys.platformDesktopIntelSiliconSoftware),
+                      artifactUrls[SharedStrings.platformKeyMacos]!,
+                    ),
+                    _buildPlatformItem(
+                      AppL10n.tr(AppTranslationKeys.platformWindows),
+                      'assets/images/platforms/platformDesktopWindows.png',
+                      AppL10n.tr(AppTranslationKeys.platformDesktop64bitSoftware),
+                      artifactUrls[SharedStrings.platformKeyWindows]!,
+                    ),
+                    _buildPlatformItem(
+                      AppL10n.tr(AppTranslationKeys.platformLinux),
+                      'assets/images/platforms/platformDesktopLinux.png',
+                      AppL10n.tr(AppTranslationKeys.platformDesktopSoftware),
+                      artifactUrls[SharedStrings.platformKeyLinux]!,
+                    ),
+                  ],
                 ),
-                _buildPlatformItem(
-                  AppL10n.tr(AppTranslationKeys.platformWindows),
-                  'assets/images/platforms/platformDesktopWindows.png',
-                  AppL10n.tr(AppTranslationKeys.platformDesktop64bitSoftware),
-                  artifactUrls[SharedStrings.platformKeyWindows]!,
+                SectionCard(
+                  separated: true,
+                  children: <Widget>[
+                    _buildPlatformItem(
+                      AppL10n.tr(AppTranslationKeys.platformIos),
+                      'assets/images/platforms/platformMobileIOS.png',
+                      AppL10n.tr(AppTranslationKeys.platformMobileComingSoon),
+                      GitHubArtifactsService.repoUrl,
+                    ),
+                    _buildPlatformItem(
+                      AppL10n.tr(AppTranslationKeys.platformAndroid),
+                      'assets/images/platforms/platformMobileAndroid.png',
+                      AppL10n.tr(AppTranslationKeys.platformMobileComingSoon),
+                      GitHubArtifactsService.repoUrl,
+                    ),
+                  ],
                 ),
-                _buildPlatformItem(
-                  AppL10n.tr(AppTranslationKeys.platformLinux),
-                  'assets/images/platforms/platformDesktopLinux.png',
-                  AppL10n.tr(AppTranslationKeys.platformDesktopSoftware),
-                  artifactUrls[SharedStrings.platformKeyLinux]!,
-                ),
-                gapMassive(),
-                _buildPlatformItem(
-                  AppL10n.tr(AppTranslationKeys.platformIos),
-                  'assets/images/platforms/platformMobileIOS.png',
-                  AppL10n.tr(AppTranslationKeys.platformMobileComingSoon),
-                  GitHubArtifactsService.repoUrl,
-                ),
-                _buildPlatformItem(
-                  AppL10n.tr(AppTranslationKeys.platformAndroid),
-                  'assets/images/platforms/platformMobileAndroid.png',
-                  AppL10n.tr(AppTranslationKeys.platformMobileComingSoon),
-                  GitHubArtifactsService.repoUrl,
-                ),
-                gapMassive(),
-                _buildPlatformItem(
-                  AppL10n.tr(AppTranslationKeys.platformWebBrowser),
-                  'assets/images/platforms/platformWeb.png',
-                  AppL10n.tr(AppTranslationKeys.platformRunOnAnyOsWithMostBrowsers),
-                  'https://money.vteam.com',
+                SectionCard(
+                  separated: true,
+                  children: <Widget>[
+                    _buildPlatformItem(
+                      AppL10n.tr(AppTranslationKeys.platformWebBrowser),
+                      'assets/images/platforms/platformWeb.png',
+                      AppL10n.tr(AppTranslationKeys.platformRunOnAnyOsWithMostBrowsers),
+                      'https://money.vteam.com',
+                    ),
+                  ],
                 ),
                 if (snapshot.connectionState == ConnectionState.waiting)
                   const Padding(
@@ -94,34 +108,24 @@ class _PlatformsPageState extends State<PlatformsPage> {
     ),
   );
 
-  /// Builds a platform item widget with name, image, description, and URL.
+  /// Builds the grouped-list row of a platform: its logo [image], [name] and [description]; tapping it opens [url].
   Widget _buildPlatformItem(
     String name,
     String image,
     String description,
     String url,
-  ) => MaterialButton(
+  ) => GroupedRow(
     key: ValueKey<String>(name),
-    elevation: _platformButtonElevation.toDouble(),
-    padding: const EdgeInsets.all(SizeForPadding.huge),
-    onPressed: () {
+    leading: CircleAvatar(
+      // ignore: a11y_theme_color - the platform logos are drawn for a white background
+      backgroundColor: Colors.white,
+      foregroundImage: AssetImage(image),
+    ),
+    title: name,
+    subtitle: Text(description),
+    chevron: true,
+    onTap: () {
       launchUrl(Uri.parse(url));
     },
-    child: Row(
-      spacing: SizeForPadding.large,
-      children: <Widget>[
-        CircleAvatar(
-          // ignore: a11y_theme_color - the platform logos are drawn for a white background
-          backgroundColor: Colors.white,
-          foregroundImage: AssetImage(image),
-        ),
-        Expanded(
-          child: Text(name, style: const TextStyle(fontSize: SizeForText.large)),
-        ),
-        Expanded(
-          child: Opacity(opacity: _platformDescriptionOpacity, child: Text(description)),
-        ),
-      ],
-    ),
   );
 }

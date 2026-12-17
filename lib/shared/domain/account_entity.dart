@@ -6,6 +6,7 @@ import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -21,44 +22,12 @@ import 'package:money/shared/domain/field_definition_cache_helper.dart';
 const double _noCurrencyRatio = 0.0;
 
 /// Accounts like Banks
-class Account extends DataObject {
+class Account extends IdEntity<Account> {
   /// Constructor
   Account();
 
   /// Constructor from a SQLite row
-  factory Account.fromJson(MyJson row) {
-    return Account()
-      ..fieldId.value = row.getInt(SharedDomainStrings.domainString057, unsetId)
-      ..fieldAccountId.value = row.getString(SharedDomainStrings.domainString013)
-      ..fieldOfxAccountId.value = row.getString(SharedDomainStrings.domainString095)
-      ..fieldName.value = row.getString(SharedDomainStrings.domainString088)
-      ..fieldDescription.value = row.getString(SharedDomainStrings.domainString046)
-      ..fieldType.value = enumFromIndex(
-        AccountType.values,
-        row.getInt(SharedDomainStrings.domainString146),
-        AccountType.checking,
-      )
-      ..fieldOpeningBalance.value.setAmount(row.getDouble(SharedDomainStrings.domainString099))
-      ..fieldCurrency.value = row.getString(
-        SharedDomainStrings.domainString042,
-        Constants.defaultCurrency,
-      )
-      ..fieldOnlineAccount.value = row.getInt(SharedDomainStrings.domainString098)
-      ..fieldWebSite.value = row.getString(SharedDomainStrings.domainString152)
-      ..fieldReconcileWarning.value = row.getInt(SharedDomainStrings.domainString115)
-      ..fieldLastSync.value = row.getDate(SharedDomainStrings.domainString081)
-      ..fieldSyncGuid.value = row.getString(SharedDomainStrings.domainString132)
-      ..fieldFlags.value = row.getInt(SharedDomainStrings.domainString055)
-      ..fieldLastBalance.value = row.getDate(SharedDomainStrings.domainString078)
-      ..fieldCategoryIdForPrincipal.value = row.getInt(
-        SharedDomainStrings.domainString037,
-        -1,
-      )
-      ..fieldCategoryIdForInterest.value = row.getInt(
-        SharedDomainStrings.domainString036,
-        -1,
-      );
-  }
+  factory Account.fromJson(MyJson row) => Account()..loadFieldsFromJson(row);
 
   /// Balance
   double balance = 0.00;
@@ -109,6 +78,7 @@ class Account extends DataObject {
     serializeName: SharedDomainStrings.domainString036,
     type: FieldType.text,
     defaultValue: 0,
+    valueWhenMissing: unsetId,
     useAsDetailPanels: (Account instance) => instance.fieldType.value == AccountType.loan,
     getValueForDisplay: (Account instance) => DataObject.getCategoryName(
       instance.fieldCategoryIdForInterest.value,
@@ -124,6 +94,7 @@ class Account extends DataObject {
     serializeName: SharedDomainStrings.domainString037,
     type: FieldType.text,
     defaultValue: 0,
+    valueWhenMissing: unsetId,
     useAsDetailPanels: (Account instance) => instance.fieldType.value == AccountType.loan,
     getValueForDisplay: (Account instance) => DataObject.getCategoryName(
       instance.fieldCategoryIdForPrincipal.value,
@@ -154,6 +125,7 @@ class Account extends DataObject {
     getValueForReading: (Account instance) => instance.getAccountCurrencyAsText(),
     // save what was stored: a blank currency means "the default" and must stay blank
     getValueForSerialization: (Account instance) => instance.fieldCurrency.value,
+    readValue: (MyJson row, String key) => row.getString(key, Constants.defaultCurrency),
     setValue: (Account instance, dynamic value) => instance.fieldCurrency.value = value as String,
     sort: sortOnString<Account>((Account a) => a.getAccountCurrencyAsText()),
   );
@@ -172,12 +144,6 @@ class Account extends DataObject {
     labelKey: AppTranslationKeys.fieldFlags,
     serializeName: SharedDomainStrings.domainString055,
     useAsDetailPanels: defaultCallbackValueFalse,
-  );
-
-  // Id
-  // 0|Id|INT|0||1
-  FieldId<Account> fieldId = FieldId<Account>(
-    getValueForSerialization: (Account instance) => instance.uniqueId,
   );
 
   Field<Account, bool> fieldIsAccountOpen = Field<Account, bool>(
@@ -278,10 +244,11 @@ class Account extends DataObject {
     type: FieldType.text,
     align: TextAlign.center,
     columnWidth: ColumnWidth.small,
-    serializeName: SharedDomainStrings.domainString146,
+    serializeName: SharedStrings.fieldType,
     defaultValue: AccountType.checking,
     getValueForDisplay: (Account instance) => getTypeAsText(instance.fieldType.value),
     getValueForSerialization: (Account instance) => instance.fieldType.value.index,
+    readValue: (MyJson row, String key) => enumFromIndex(AccountType.values, row.getInt(key), AccountType.checking),
     setValue: (Account instance, dynamic value) {
       instance.fieldType.value = AccountType.values[value as int];
     },
@@ -323,14 +290,8 @@ class Account extends DataObject {
     return fieldName.value;
   }
 
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
-
   static final FieldDefinitionCache<Account> _fieldDefinitionCache = FieldDefinitionCache<Account>(
-    instanceFactory: () => Account.fromJson(<String, dynamic>{}),
+    instanceFactory: Account.new,
     blueprints: <FieldBlueprint<Account>>[
       FieldBlueprint<Account>(selector: (Account tmp) => tmp.fieldId),
       FieldBlueprint<Account>(selector: (Account tmp) => tmp.fieldName, includeInColumnView: true),

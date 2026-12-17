@@ -1,9 +1,9 @@
 // ignore_for_file: always_put_control_body_on_new_line
 
-import 'package:csv/csv.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/csv_parser_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -14,7 +14,6 @@ import 'package:money/views/imports/shared/import_row_helper.dart';
 import 'package:money/widgets/dialogs/csv_column_mapper_dialog.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
-const int _previewRowLimit = 5;
 const String _actionDescriptionSeparator = ' | ';
 const int _nearbyActionPrimaryOffset = 2;
 const int _nearbyActionSecondaryOffset = 1;
@@ -28,91 +27,28 @@ const List<String> _fallbackActionHeaderAliases = <String>[
   'memo',
 ];
 
-/// Represents parsed CSV headers and data rows.
-class CsvRowsData {
-  /// Creates parsed CSV rows data.
-  CsvRowsData({
-    required this.headers,
-    required this.dataRows,
-  });
-
-  /// Header columns from the first CSV row.
-  final List<String> headers;
-
-  /// Data rows from the remaining CSV rows.
-  final List<List<String>> dataRows;
-}
-
 /// Imports CSV file and parses transaction data from comma-separated format into [data].
 Future<void> importCSV(BuildContext context, String filePath, Data data) async {
   try {
-    final String? csvContent = await readImportFileAsText(filePath);
-
-    if (csvContent == null || !context.mounted) return; // Guard after await
-
-    if (csvContent.trim().isEmpty) {
-      SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.csvFileEmpty));
-      return;
-    }
+    final String? csvContent = await readNonEmptyImportText(context, filePath);
+    if (csvContent == null || !context.mounted) return;
 
     final CsvRowsData csvRowsData = parseCsvContent(csvContent);
-    final List<String> headers = csvRowsData.headers;
-    final List<List<String>> dataRows = csvRowsData.dataRows;
-    final List<List<String>> previewRows = dataRows.length > _previewRowLimit
-        ? dataRows.sublist(0, _previewRowLimit)
-        : dataRows;
-
-    final Map<String, String>? columnMapping = await showCsvColumnMapperDialog(
-      context: context,
-      headers: headers,
-      dataRows: previewRows,
+    await mapColumnsAndPresent(
+      context,
+      headers: csvRowsData.headers,
+      dataRows: csvRowsData.dataRows,
+      data: data,
+      load: (Map<CsvColumnRole, String> columnMapping) =>
+          loadCSV(csvRowsData.headers, csvRowsData.dataRows, columnMapping),
+      emptyMessage: AppL10n.tr(AppTranslationKeys.noValidEntriesFoundInCsvToImport),
+      cancelledMessage: AppL10n.tr(AppTranslationKeys.csvImportCancelled),
     );
-
-    if (!context.mounted) {
-      return;
-    } // Guard after await
-
-    if (columnMapping != null) {
-      presentImportData(
-        context,
-        loadCSV(headers, dataRows, columnMapping),
-        data,
-        emptyMessage: AppL10n.tr(AppTranslationKeys.noValidEntriesFoundInCsvToImport),
-      );
-    } else {
-      SnackBarService.displayInfo(message: AppL10n.tr(AppTranslationKeys.csvImportCancelled));
-    }
   } catch (e) {
     SnackBarService.displayError(
       message: AppL10n.tr(AppTranslationKeys.errorImportingCsvError, params: <String, String>{'error': e.toString()}),
     );
   }
-}
-
-/// Parses CSV [csvContent] into headers and data rows using RFC-compatible CSV rules.
-CsvRowsData parseCsvContent(String csvContent) {
-  final List<List<dynamic>> parsedRows = const CsvDecoder(
-    dynamicTyping: false,
-  ).convert(csvContent);
-  if (parsedRows.isEmpty) {
-    return CsvRowsData(headers: <String>[], dataRows: <List<String>>[]);
-  }
-
-  final List<String> headers = _rowToTrimmedStringList(parsedRows.first);
-  if (headers.isNotEmpty) {
-    headers[0] = headers[0].replaceFirst('\ufeff', '');
-  }
-  final List<List<String>> dataRows = parsedRows.skip(1).map(_rowToTrimmedStringList).toList();
-  return CsvRowsData(headers: headers, dataRows: dataRows);
-}
-
-/// Converts dynamic CSV row values into a trimmed string list.
-List<String> _rowToTrimmedStringList(List<dynamic> row) {
-  return row
-      .map(
-        (dynamic cell) => cell == null ? '' : cell.toString().trim(),
-      )
-      .toList();
 }
 
 /// Returns a case-insensitive header index or -1 if the header is absent.
@@ -241,15 +177,15 @@ String _resolveDescription(String descriptionValue, String actionValue) {
 ImportData loadCSV(
   List<String> headers,
   List<List<String>> dataRows,
-  Map<String, String> columnMapping,
+  Map<CsvColumnRole, String> columnMapping,
 ) {
   final ImportData importData = ImportData();
   importData.fileType = SharedStrings.fileTypeCsv;
   importData.diagnostics.processedRows = dataRows.length;
 
-  final String? dateColumnName = columnMapping['date'];
-  final String? descriptionColumnName = columnMapping['description'];
-  final String? amountColumnName = columnMapping['amount'];
+  final String? dateColumnName = columnMapping[CsvColumnRole.date];
+  final String? descriptionColumnName = columnMapping[CsvColumnRole.description];
+  final String? amountColumnName = columnMapping[CsvColumnRole.amount];
   if (dateColumnName == null || descriptionColumnName == null || amountColumnName == null) {
     importData.diagnostics.incrementSkipped(importSkipReasonMissingRequiredMapping);
     return importData;
@@ -266,8 +202,8 @@ ImportData loadCSV(
   }
 
   // Optional fields for investment/stock transactions
-  final String? quantityColumnName = columnMapping['quantity'];
-  final String? priceColumnName = columnMapping['price'];
+  final String? quantityColumnName = columnMapping[CsvColumnRole.quantity];
+  final String? priceColumnName = columnMapping[CsvColumnRole.price];
   final int quantityIndex = quantityColumnName != null ? indexOfMappedColumn(headers, quantityColumnName) : -1;
   final int priceIndex = priceColumnName != null ? indexOfMappedColumn(headers, priceColumnName) : -1;
   final DateFieldOrder dateOrder = dateFieldOrderForLocale();
@@ -314,18 +250,6 @@ ImportData loadCSV(
       continue;
     }
 
-    // Parse optional quantity and price fields
-    double stockQuantity = 0.0;
-    double stockPrice = 0.0;
-
-    if (quantityIndex >= 0 && quantityIndex < row.length) {
-      stockQuantity = parseAmountFlexible(row[quantityIndex]) ?? 0.0;
-    }
-
-    if (priceIndex >= 0 && priceIndex < row.length) {
-      stockPrice = parseAmountFlexible(row[priceIndex]) ?? 0.0;
-    }
-
     importData.entries.add(
       ImportEntry(
         date: date,
@@ -337,8 +261,8 @@ ImportData loadCSV(
         number: '',
         stockAction: '',
         stockSymbol: '',
-        stockQuantity: stockQuantity,
-        stockPrice: stockPrice,
+        stockQuantity: optionalAmountAt(row, quantityIndex),
+        stockPrice: optionalAmountAt(row, priceIndex),
         stockCommission: 0.0,
       ),
     );

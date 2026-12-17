@@ -34,4 +34,19 @@ void main() {
     expect(DateRange(min: DateTime(2024, 1, 2), max: DateTime(2024, 3, 4)).toString(), '2024-01-02 : 2024-03-04');
     expect(DateRange(min: DateTime(2024, 1, 2)).toString(), '2024-01-02 : ____-__-__');
   });
+
+  test('inflate widens the range to include a date and ignores a missing one', () {
+    final DateRange range = DateRange()..inflate(null);
+    expect(range.min, isNull);
+
+    range
+      ..inflate(DateTime(2024, 3, 1))
+      ..inflate(DateTime(2024, 1, 1))
+      ..inflate(DateTime(2024, 6, 1))
+      ..inflate(DateTime(2024, 2, 1))
+      ..inflate(null);
+
+    expect(range.min, DateTime(2024, 1, 1));
+    expect(range.max, DateTime(2024, 6, 1));
+  });
 }

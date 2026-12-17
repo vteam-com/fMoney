@@ -13,6 +13,7 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/cashflow/cashflow_view.dart';
 import 'package:money/views/panels/charts/net_worth_distribution_panel.dart';
+import 'package:money/widgets/pickers/number_picker_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 import 'package:money/widgets/timeline/years_range_selector.dart';
@@ -144,6 +145,46 @@ void main() {
 
     testWidgets('groups by currency on a narrow screen', (WidgetTester tester) async {
       await pickDistribution(tester, 360, severalCurrencies: true);
+    });
+  });
+
+  group('Net worth view', () {
+    late AppServices services;
+
+    setUp(() {
+      resetTestData();
+      services = createTestServices();
+      createTestTransaction(createTestAccount(), 'Grocer');
+      Data().recalculateBalances();
+    });
+
+    tearDown(() => disposeTestServices(services));
+
+    /// Pumps the Cash flow view [width] wide, picks its Net worth view, and checks its event tolerance picker fits the
+    /// header row.
+    Future<void> pickNetWorth(WidgetTester tester, double width) async {
+      await pumpTestApp(
+        tester,
+        services,
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(width: width, child: const ViewCashFlow()),
+        ),
+      );
+      await tester.tap(find.text('Net worth'));
+      await tester.pumpAndSettle();
+
+      expect(services.preferenceController.cashflowViewAs, CashflowViewAs.netWorthOverTime);
+      expect(find.byType(NumberPicker), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+
+    testWidgets('shows the event tolerance picker in the header row on a wide screen', (WidgetTester tester) async {
+      await pickNetWorth(tester, testWindowSize.width);
+    });
+
+    testWidgets('shows the event tolerance picker in the header row on a narrow screen', (WidgetTester tester) async {
+      await pickNetWorth(tester, 360);
     });
   });
 }

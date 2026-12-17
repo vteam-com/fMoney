@@ -6,6 +6,7 @@ import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/data_interface.dart';
 import 'package:money/helpers/date_helper.dart';
+import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -60,9 +61,6 @@ const int _inactiveYears = 3;
 
 /// Smallest amount, without sign, that is not zero.
 const double _minAmount = 0.01;
-
-/// Characters other than letters and digits, removed before comparing names.
-final RegExp _notAlphanumeric = RegExp('[^a-z0-9]');
 
 /// Separator of the levels of an account name, as in RealEstate:Quebec:Sixplex.
 const String _levelSeparator = ':';
@@ -460,7 +458,7 @@ bool _mentions(Transaction t, String name) =>
     name.isNotEmpty && _normalized('${t.payeeName} ${t.categoryName} ${t.fieldMemo.value}').contains(name);
 
 /// Returns [text] in lowercase with only its letters and digits, so "T-Bird" and "TBIRD" compare equal.
-String _normalized(String text) => text.toLowerCase().replaceAll(_notAlphanumeric, '');
+String _normalized(String text) => alphanumericOnly(text.toLowerCase());
 
 /// Returns the number of calendar days between [a] and [b].
 int _daysApart(Transaction a, Transaction b) => calendarDaysBetween(a.fieldDateTime.value!, b.fieldDateTime.value!);

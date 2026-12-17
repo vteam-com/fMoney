@@ -1,10 +1,10 @@
 import 'dart:ui' show TextAlign;
 
 import 'package:money/data/helpers/investment_type_helper.dart';
-import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/dividend_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -29,7 +29,7 @@ import 'package:money/shared/domain/stock_split_entity.dart';
  */
 
 /// Represents security.
-class Security extends DataObject {
+class Security extends IdEntity<Security> {
   Security({
     required int id,
     required String name,
@@ -52,29 +52,11 @@ class Security extends DataObject {
     this.fieldPriceDate.value = priceDate;
   }
 
+  /// Creates a security whose fields all hold their default value.
+  Security._blank();
+
   /// Constructor from a SQLite row
-  factory Security.fromJson(MyJson row) {
-    return Security(
-      // 0
-      id: row.getInt(SharedDomainStrings.domainString057, -1),
-      // 1
-      name: row.getString(SharedDomainStrings.domainString088),
-      // 2
-      symbol: row.getString(SharedDomainStrings.domainString131),
-      // 3
-      price: row.getDouble(SharedDomainStrings.domainString108),
-      // 4
-      lastPrice: row.getDouble(SharedDomainStrings.domainString079),
-      // 5
-      cuspid: row.getString(SharedDomainStrings.domainString027),
-      // 6
-      securityType: row.getInt(SharedDomainStrings.domainString120),
-      // 7
-      taxable: row.getInt(SharedDomainStrings.columnSecurityTaxable),
-      // 8
-      priceDate: row.getDate(SharedDomainStrings.domainString109),
-    );
-  }
+  factory Security.fromJson(MyJson row) => Security._blank()..loadFieldsFromJson(row);
 
   final FieldMoney<Security> fieldHoldingValue = FieldMoney<Security>(
     labelKey: AppTranslationKeys.fieldHoldingsValue,
@@ -103,11 +85,6 @@ class Security extends DataObject {
     labelKey: AppTranslationKeys.fieldHolding,
     name: 'Holding',
     columnWidth: ColumnWidth.small,
-  );
-
-  // 0
-  FieldId<Security> fieldId = FieldId<Security>(
-    getValueForSerialization: (Security instance) => instance.uniqueId,
   );
 
   // 4
@@ -186,7 +163,7 @@ class Security extends DataObject {
   // 6
   FieldInt<Security> fieldSecurityType = FieldInt<Security>(
     labelKey: AppTranslationKeys.fieldType,
-    name: SharedDomainStrings.domainString146,
+    name: SharedStrings.fieldType,
     serializeName: SharedDomainStrings.domainString120,
     columnWidth: ColumnWidth.tiny,
     type: FieldType.text,
@@ -232,14 +209,8 @@ class Security extends DataObject {
   @override
   FieldDefinitions get fieldDefinitions => fields.definitions;
 
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
-
   static final FieldDefinitionCache<Security> _fieldDefinitionCache = FieldDefinitionCache<Security>(
-    instanceFactory: () => Security.fromJson(<String, dynamic>{}),
+    instanceFactory: Security._blank,
     blueprints: <FieldBlueprint<Security>>[
       FieldBlueprint<Security>(selector: (Security tmp) => tmp.fieldId),
       FieldBlueprint<Security>(selector: (Security tmp) => tmp.fieldName, includeInColumnView: true),

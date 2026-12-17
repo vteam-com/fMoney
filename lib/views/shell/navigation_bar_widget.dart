@@ -3,10 +3,10 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/helpers/screen_width_helper.dart';
 import 'package:money/views/home/ai/suggestions/suggestions_badge_widget.dart';
 import 'package:money/views/shell/navigation_glass_widget.dart';
 import 'package:money/views/shell/navigation_item_model.dart';
-import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
 // Exports

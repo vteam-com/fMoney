@@ -10,6 +10,7 @@ import 'package:money/data/models/data_access_model.dart';
 import 'package:money/data/models/data_mutations_model.dart';
 import 'package:money/data/models/data_source_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
@@ -37,6 +38,9 @@ import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:path/path.dart' as p;
+
+/// Module name of this controller's log entries.
+const String _logModule = 'data_file_controller';
 
 /// Controller for managing data file operations.
 /// Features:
@@ -147,7 +151,7 @@ class DataFileController extends ChangeNotifier {
         autoDismiss: false,
         message: AppL10n.tr(
           AppTranslationKeys.unsupportedFileType,
-          params: <String, String>{'fileType': MyFileSystems.getFileExtension(source.filePath)},
+          params: <String, String>{'fileType': p.extension(source.filePath)},
         ),
       );
       return false;
@@ -189,7 +193,7 @@ class DataFileController extends ChangeNotifier {
 
       if (success) {
         setCurrentFileName(dataSource.filePath);
-        currentLoadedFileDateTime.value = await MyFileSystems.getFileModifiedTime(
+        currentLoadedFileDateTime.value = await getFileModifiedTime(
           dataSource.filePath,
         );
         notifyListeners();
@@ -199,7 +203,13 @@ class DataFileController extends ChangeNotifier {
       }
       return success;
     } catch (e, stackTrace) {
-      logger.e('Failed to load file: ${dataSource.filePath}', error: e, stackTrace: stackTrace);
+      AppLogger.error(
+        module: _logModule,
+        operation: 'loadFile',
+        error: e,
+        stackTrace: stackTrace,
+        context: <String, Object?>{'filePath': dataSource.filePath},
+      );
       return false;
     } finally {
       _setLoading(false);
@@ -285,7 +295,7 @@ class DataFileController extends ChangeNotifier {
       final List<String> mru = PreferenceController.to.mru;
       loaded = mru.isNotEmpty && await _reopenRecentFile(DataSource(filePath: mru.first), mayAsk: false);
     } catch (e, stackTrace) {
-      logger.e('Error fetching data', error: e, stackTrace: stackTrace);
+      AppLogger.error(module: _logModule, operation: 'loadLastFileSaved', error: e, stackTrace: stackTrace);
     }
     if (!loaded) {
       // a loaded file ends the loading in loadFile; a file the browser did not reopen never reached it, and a frame
@@ -336,13 +346,8 @@ class DataFileController extends ChangeNotifier {
     ];
 
     try {
-      // WEB
-      if (kIsWeb) {
-        pickedFile = await FilePicker.pickFile(type: FileType.any);
-      } else
-      // Mobile
-      if (Platform.isAndroid || Platform.isIOS) {
-        // See https://github.com/miguelpruivo/flutter_file_picker/issues/729
+      // Web and mobile: see https://github.com/miguelpruivo/flutter_file_picker/issues/729
+      if (kIsWeb || isPlatformMobile()) {
         pickedFile = await FilePicker.pickFile(type: FileType.any);
       } else
       // Desktop
@@ -353,7 +358,7 @@ class DataFileController extends ChangeNotifier {
         );
       }
     } catch (e) {
-      logger.e(e.toString());
+      AppLogger.error(module: _logModule, operation: 'onFileOpen', error: e);
       SnackBarService.displayError(message: e.toString());
       return false;
     }
@@ -377,7 +382,7 @@ class DataFileController extends ChangeNotifier {
           return await loadFile(dataSource);
         }
       } catch (e) {
-        logger.e(e.toString());
+        AppLogger.error(module: _logModule, operation: 'onFileOpen', error: e);
         SnackBarService.displayError(message: e.toString());
       }
     }
@@ -416,7 +421,7 @@ class DataFileController extends ChangeNotifier {
     }
 
     final DateTime? modifiedOnDisk = File(fileNameAndPath).existsSync()
-        ? await MyFileSystems.getFileModifiedTime(fileNameAndPath)
+        ? await getFileModifiedTime(fileNameAndPath)
         : null;
     if (!_isUnchangedSinceLoaded(modifiedOnDisk)) {
       return false;
@@ -429,7 +434,7 @@ class DataFileController extends ChangeNotifier {
       return false;
     }
     trackMutations.reset();
-    currentLoadedFileDateTime.value = await MyFileSystems.getFileModifiedTime(fileNameAndPath);
+    currentLoadedFileDateTime.value = await getFileModifiedTime(fileNameAndPath);
     notifyListeners();
     return true;
   }
@@ -515,7 +520,7 @@ class DataFileController extends ChangeNotifier {
     browserFiles?.close();
     if (savedPath.isNotEmpty) {
       setCurrentFileName(savedPath);
-      currentLoadedFileDateTime.value = await MyFileSystems.getFileModifiedTime(savedPath);
+      currentLoadedFileDateTime.value = await getFileModifiedTime(savedPath);
     }
     return true;
   }

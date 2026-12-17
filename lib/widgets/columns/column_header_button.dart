@@ -5,7 +5,6 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/columns/column_cell_helper.dart';
-import 'package:money/widgets/columns/column_content_center_widget.dart';
 
 /// Builds a column header button with optional sorting/filter indicators.
 ///
@@ -33,58 +32,32 @@ Widget buildColumnHeaderButton({
   );
 }
 
-/// Constrains the header label to the space left by its sort/filter adorners.
+/// Constrains the header label to the space left by its sort/filter adorners, aligned by [align]: a right-aligned
+/// label takes all the room so it hugs the adorners on the right edge.
 Widget _buildTextAndSortAndFilter(
   BuildContext context,
   TextAlign align,
   String text,
   Widget adorner,
 ) {
-  switch (align) {
-    case TextAlign.center:
-      return HeaderContentCenter(text: text, trailingWidget: adorner);
-
-    case TextAlign.right:
-    case TextAlign.end:
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: <Widget>[
-          Expanded(
-            child: Text(
-              text,
-              softWrap: false,
-              textAlign: TextAlign.right,
-              overflow: TextOverflow.clip,
-              style: getTextTheme(
-                context,
-              ).labelSmall!.copyWith(color: getColorTheme(context).secondary),
-            ),
-          ),
-          adorner,
-        ],
-      );
-
-    case TextAlign.left:
-    case TextAlign.start:
-    default:
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: <Widget>[
-          Flexible(
-            child: Text(
-              text,
-              softWrap: false,
-              textAlign: TextAlign.left,
-              overflow: TextOverflow.clip,
-              style: getTextTheme(
-                context,
-              ).labelSmall!.copyWith(color: getColorTheme(context).secondary),
-            ),
-          ),
-          adorner,
-        ],
-      );
-  }
+  final bool isRight = align == TextAlign.right || align == TextAlign.end;
+  final bool isCenter = align == TextAlign.center;
+  final Text label = Text(
+    text,
+    softWrap: false,
+    textAlign: isRight ? TextAlign.right : (isCenter ? TextAlign.center : TextAlign.left),
+    overflow: TextOverflow.clip,
+    style: getTextTheme(context).labelSmall!.copyWith(color: getColorTheme(context).secondary),
+  );
+  return Row(
+    mainAxisAlignment: isRight
+        ? MainAxisAlignment.end
+        : (isCenter ? MainAxisAlignment.center : MainAxisAlignment.start),
+    children: <Widget>[
+      if (isRight) Expanded(child: label) else Flexible(child: label),
+      adorner,
+    ],
+  );
 }
 
 /// Builds the trailing adorners for a header cell.

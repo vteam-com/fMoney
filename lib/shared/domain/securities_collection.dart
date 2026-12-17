@@ -1,9 +1,9 @@
 import 'package:money/data/models/stock_cumulative_model.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
-import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/investment_entity.dart';
 import 'package:money/shared/domain/investments_collection.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
@@ -14,10 +14,9 @@ export 'package:money/shared/domain/security_entity.dart';
 
 /// Represents securities.
 class Securities extends MoneyObjects<Security> with NamedMoneyObjects<Security> {
-  Securities() {
-    collectionName = SharedDomainStrings.domainString124;
-  }
-  late DataAbstract data;
+  /// Creates the collection of the Securities table.
+  Securities()
+    : super(tableName: SharedStrings.tableSecurities, displayNameKey: AppTranslationKeys.collectionSecurities);
 
   @override
   Security instanceFromJson(MyJson json) {
@@ -27,16 +26,17 @@ class Securities extends MoneyObjects<Security> with NamedMoneyObjects<Security>
   // Processes all Security objects after all data has been loaded.
   @override
   void onAllDataLoaded() {
+    final Map<int, List<Investment>> investmentsBySecurityId = groupBy(
+      data.getInvestments(),
+      (Investment investment) => investment.fieldSecurity.value,
+    );
     for (final Security security in iterableList()) {
       security.splitsHistory = data.getStockSplitsForSecurity(
         security,
       );
 
       // Retrieves associated investments and updates various fields.
-      final List<Investment> list = data
-          .getInvestments()
-          .where((Investment item) => item.fieldSecurity.value == security.uniqueId)
-          .toList();
+      final List<Investment> list = investmentsBySecurityId[security.uniqueId] ?? <Investment>[];
       security.fieldNumberOfTrades.value = list.length;
 
       // Calculates cumulative shares and profit, and updates relevant fields.

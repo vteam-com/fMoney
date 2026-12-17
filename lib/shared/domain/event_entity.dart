@@ -1,9 +1,10 @@
 // ignore_for_file: unnecessary_this
 import 'dart:ui' show TextAlign;
 
-import 'package:money/data/models/data_object_model.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
@@ -13,7 +14,7 @@ import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
 
 /// Represents event.
-class Event extends DataObject {
+class Event extends IdEntity<Event> {
   /// Private constructor for static fields only
   Event._static({
     required int id,
@@ -54,16 +55,8 @@ class Event extends DataObject {
 
   /// Constructor from a SQLite row
   factory Event.fromJson(MyJson row, CategoryData data) {
-    return Event(
-      id: row.getInt(SharedDomainStrings.domainString057, -1),
-      name: row.getString(SharedDomainStrings.domainString088),
-      categoryId: row.getInt(SharedDomainStrings.domainString029, -1),
-      dateBegin: row.getDate(SharedDomainStrings.domainString021),
-      dateEnd: row.getDate(SharedDomainStrings.domainString047),
-      people: row.getString(SharedDomainStrings.domainString107),
-      memo: row.getString(SharedDomainStrings.domainString086),
-      data: data,
-    );
+    return Event(id: unsetId, name: '', dateBegin: null, dateEnd: null, people: '', memo: '', data: data)
+      ..loadFieldsFromJson(row);
   }
 
   /// Category Id
@@ -74,6 +67,7 @@ class Event extends DataObject {
     footer: FooterType.count,
     serializeName: SharedDomainStrings.domainString029,
     defaultValue: -1,
+    valueWhenMissing: unsetId,
     getValueForDisplay: (Event instance) => instance.categoryName,
 
     sort: sortOnString<Event>((Event e) => e.categoryName),
@@ -106,11 +100,6 @@ class Event extends DataObject {
     columnWidth: ColumnWidth.small,
     getValueForDisplay: (Event instance) => instance.durationAsString,
     sort: sortOnValue<Event>((Event e) => e.durationInDays),
-  );
-
-  /// ID
-  FieldId<Event> fieldId = FieldId<Event>(
-    getValueForSerialization: (Event instance) => instance.uniqueId,
   );
 
   /// Memo
@@ -149,12 +138,6 @@ class Event extends DataObject {
   String getRepresentation() {
     return eventName;
   }
-
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
 
   static final FieldDefinitionCache<Event> _fieldDefinitionCache = FieldDefinitionCache<Event>(
     instanceFactory: _createStaticFieldInstance,

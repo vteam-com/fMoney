@@ -3,9 +3,9 @@
 import 'dart:math';
 import 'dart:ui' show Color;
 
-import 'package:money/data/helpers/accumulator_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/stock_summary_model.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
 import 'package:money/helpers/json_helper.dart';
@@ -13,7 +13,6 @@ import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
-import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/investment_entity.dart';
 import 'package:money/shared/domain/investments_collection.dart';
 import 'package:money/shared/domain/loan_payment_entity.dart';
@@ -33,17 +32,13 @@ const int _zeroInt = 0;
 const int _oneInt = 1;
 const double _zeroDouble = 0.0;
 const double _negativeMultiplier = -1.0;
-const int _decimalBase = 10;
-const int _defaultPrecision = 2;
 const int _intBitCount = 32;
 const int _creditCardLookbackDays = 60;
 
 /// Represents accounts.
 class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
-  Accounts() {
-    collectionName = SharedDomainStrings.domainString014;
-  }
-  late DataAbstract data;
+  /// Creates the collection of the Accounts table.
+  Accounts() : super(tableName: SharedStrings.tableAccounts, displayNameKey: AppTranslationKeys.accounts);
 
   /// Returns whether account lists include closed accounts; bound to the user preference by the presentation layer.
   bool Function() isIncludingClosedAccounts = () => false;
@@ -173,59 +168,22 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
 
   /// Creates and adds a new account with a unique name derived from [accountName].
   Account addNewAccount(String accountName) {
-    // find next available name
-    String nextAvailableName = accountName;
-    int next = _oneInt;
-    while (getByName(nextAvailableName) != null) {
-      // already taken
-      nextAvailableName = '$accountName $next';
-      // the the next one
-      next++;
-    }
-
     // add a new Account
     final Account account = Account();
-    account.fieldName.value = nextAvailableName;
+    account.fieldName.value = uniqueName(accountName);
     account.isOpen = true;
 
     this.appendNewMoneyObject(account, fireNotification: false);
     return account;
   }
 
-  /// Compares two doubles [a] and [b] within a given [precision].
-  bool compareDoubles(double a, double b, int precision) {
-    final num threshold = pow(_decimalBase, -precision);
-    return (a - b).abs() < threshold;
-  }
-
-  /// Find a transaction that has a date in the future but not more than 2 months and has inverse amount
-  Transaction? findBackwardInTimeForTransactionBalanceThatMatchThisAmount(
-    List<Transaction> transactionForAccountSortedByDateAscending,
-    int indexStartingFrom,
-    DateTime validDateInThePast,
-    double amountToMatch,
-  ) {
-    for (int i = indexStartingFrom; i >= _zeroInt; i--) {
-      final Transaction t = transactionForAccountSortedByDateAscending[i];
-
-      if (t.fieldDateTime.value!.isBefore(validDateInThePast)) {
-        return null; // out of range break early
-      }
-
-      if (compareDoubles(t.balance, amountToMatch, _defaultPrecision)) {
-        return t;
-      }
-    }
-
-    return null;
-  }
-
-  /// Finds the transaction in [transactions] within the look-back window whose
-  /// running [balance] is closest to [amountToMatch].
+  /// Walks [transactions] back in time from [indexStartingFrom] down to [validDateInThePast], looking for a
+  /// running balance equal to [amountToMatch].
   ///
-  /// Used to produce a diagnostic hint when no exact statement-balance match
-  /// exists for a credit card payment, revealing missing or extra transactions.
-  Transaction? _findClosestMatchInWindow(
+  /// Returns the first transaction met whose balance matches as [match]; when none does, [closest] is the one whose
+  /// balance comes nearest, a diagnostic hint revealing missing or extra transactions. Both are null for an empty
+  /// window.
+  static ({Transaction? match, Transaction? closest}) _findBalanceInWindow(
     List<Transaction> transactions,
     int indexStartingFrom,
     DateTime validDateInThePast,
@@ -238,13 +196,16 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
       if (t.fieldDateTime.value!.isBefore(validDateInThePast)) {
         break;
       }
-      final double delta = (t.balance - amountToMatch).abs();
-      if (delta < smallestDelta) {
-        smallestDelta = delta;
+      final double delta = t.balance - amountToMatch;
+      if (isConsideredZero(delta)) {
+        return (match: t, closest: null);
+      }
+      if (delta.abs() < smallestDelta) {
+        smallestDelta = delta.abs();
         closest = t;
       }
     }
-    return closest;
+    return (match: null, closest: closest);
   }
 
   /// Finds an account by ID and optional account type.
@@ -266,16 +227,17 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
   /// Returns the holdings of [account], one per security symbol with shares: the shares adjusted
   /// for splits, the current share price (0 when no security has the symbol) and the average cost.
   List<StockSummary> holdingsOf(Account account) {
-    final AccumulatorList<String, Investment> investmentsBySymbol = AccumulatorList<String, Investment>();
-    for (final Investment investment in this.data.getInvestments()) {
-      final Security? security = this.data.getSecurity(investment.fieldSecurity.value);
-      if (security != null && investment.transactionInstance?.fieldAccountId.value == account.uniqueId) {
-        investmentsBySymbol.cumulate(security.fieldSymbol.value, investment);
-      }
-    }
+    final Map<String, List<Investment>> investmentsBySymbol = groupBy(
+      this.data.getInvestments().where(
+        (Investment investment) =>
+            investment.transactionInstance?.fieldAccountId.value == account.uniqueId &&
+            this.data.getSecurity(investment.fieldSecurity.value) != null,
+      ),
+      (Investment investment) => this.data.getSecurity(investment.fieldSecurity.value)!.fieldSymbol.value,
+    );
 
     final List<StockSummary> holdings = <StockSummary>[];
-    investmentsBySymbol.values.forEach((String symbol, Set<Investment> investments) {
+    investmentsBySymbol.forEach((String symbol, List<Investment> investments) {
       final double shares = Investments.applyHoldingSharesAdjustedForSplits(investments.toList());
       if (!isConsideredZero(shares)) {
         final double cost = investments.fold(
@@ -369,21 +331,17 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
         final DateTime maxDateToLookAt = t.fieldDateTime.value!.subtract(
           const Duration(days: _creditCardLookbackDays),
         );
-        final Transaction? transactionWithMatchingBalance = findBackwardInTimeForTransactionBalanceThatMatchThisAmount(
+        final ({Transaction? match, Transaction? closest}) found = _findBalanceInWindow(
           transactionForAccountSortedByDateAscending,
           i - _oneInt,
           maxDateToLookAt,
           t.fieldAmount.value.asDouble() * _negativeMultiplier,
         );
+        final Transaction? transactionWithMatchingBalance = found.match;
 
         if (transactionWithMatchingBalance == null) {
-          // No exact match — find the closest balance to hint at the discrepancy.
-          final Transaction? closest = _findClosestMatchInWindow(
-            transactionForAccountSortedByDateAscending,
-            i - _oneInt,
-            maxDateToLookAt,
-            t.fieldAmount.value.asDouble() * _negativeMultiplier,
-          );
+          // No exact match — the closest balance hints at the discrepancy.
+          final Transaction? closest = found.closest;
           if (closest != null) {
             final double target = t.fieldAmount.value.asDouble() * _negativeMultiplier;
             final double delta = closest.balance - target;

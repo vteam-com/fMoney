@@ -7,13 +7,13 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:money/data/models/ai_chat_model.dart';
 import 'package:money/helpers/app_logger_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const int _exitCodeSuccess = 0;
-const int _httpOkStatus = 200;
 const int _startupDelaySeconds = 5;
 
 /// How long to wait for the local Ollama server to accept a connection.
@@ -65,6 +65,10 @@ const String _keyCapabilities = 'capabilities';
 
 /// Capability Ollama lists for models that can call tools.
 const String _capabilityTools = 'tools';
+
+/// Module name of this service's log entries.
+const String _logModule = 'ollama_service';
+
 const String _defaultPathEnvKey = 'PATH';
 const String _windowsPathEnvKey = 'Path';
 const String _windowsProgramsDirName = 'Programs';
@@ -133,7 +137,7 @@ class OllamaService {
       return ollamaExecutablePath != null;
     } catch (e) {
       AppLogger.warning(
-        module: 'ollama_service',
+        module: _logModule,
         operation: 'checkIfOllamaInstalled',
         message: e.toString(),
       );
@@ -147,7 +151,7 @@ class OllamaService {
       return await _isServerResponding();
     } catch (e) {
       AppLogger.warning(
-        module: 'ollama_service',
+        module: _logModule,
         operation: 'checkIfOllamaRunning',
         message: e.toString(),
       );
@@ -179,7 +183,7 @@ class OllamaService {
       final String? ollamaExecutablePath = await _resolveOllamaExecutablePath();
       if (ollamaExecutablePath == null) {
         AppLogger.warning(
-          module: 'ollama_service',
+          module: _logModule,
           operation: 'startOllama',
           message: 'Ollama executable was not found on this machine',
         );
@@ -199,14 +203,14 @@ class OllamaService {
 
       if (!await _isServerResponding()) {
         AppLogger.warning(
-          module: 'ollama_service',
+          module: _logModule,
           operation: 'startOllama',
           message: 'Ollama started but not responding correctly',
         );
       }
     } catch (e) {
       AppLogger.error(
-        module: 'ollama_service',
+        module: _logModule,
         operation: 'startOllama',
         error: e,
       );
@@ -216,13 +220,8 @@ class OllamaService {
   /// Loads the list of available models from the local Ollama API.
   static Future<List<Map<String, dynamic>>> loadAvailableModels() async {
     try {
-      final (int statusCode, String responseBody) = await _withClient(
-        (HttpClient client) async {
-          final HttpClientResponse response = await (await client.getUrl(_tagsUri)).close();
-          return (response.statusCode, await response.transform(utf8.decoder).join());
-        },
-      ).timeout(_healthCheckTimeout);
-      if (statusCode == _httpOkStatus) {
+      final (int statusCode, String responseBody) = await _getTags();
+      if (statusCode == Constants.httpStatusOk) {
         final Map<String, dynamic> jsonResponse = jsonDecode(responseBody) as Map<String, dynamic>;
         final List<dynamic> models = jsonResponse['models'] as List<dynamic>;
         availableModels.clear();
@@ -254,7 +253,7 @@ class OllamaService {
       }
     } catch (e, stackTrace) {
       AppLogger.error(
-        module: 'ollama_service',
+        module: _logModule,
         operation: 'loadAvailableModels',
         error: e,
         stackTrace: stackTrace,
@@ -319,7 +318,7 @@ class OllamaService {
       }
     } catch (e, stackTrace) {
       AppLogger.error(
-        module: 'ollama_service',
+        module: _logModule,
         operation: 'compactSavedConversations',
         error: e,
         stackTrace: stackTrace,
@@ -403,7 +402,7 @@ class OllamaService {
       final List<dynamic> capabilities = (info[_keyCapabilities] as List<dynamic>?) ?? <dynamic>[];
       return _toolSupportByModel[model] = capabilities.contains(_capabilityTools);
     } catch (e) {
-      AppLogger.warning(module: 'ollama_service', operation: 'supportsTools', message: e.toString());
+      AppLogger.warning(module: _logModule, operation: 'supportsTools', message: e.toString());
       return false;
     }
   }
@@ -417,7 +416,7 @@ class OllamaService {
       request.add(utf8.encode(jsonEncode(body)));
       final HttpClientResponse response = await request.close();
       final String responseBody = await response.transform(utf8.decoder).join();
-      if (response.statusCode != _httpOkStatus) {
+      if (response.statusCode != Constants.httpStatusOk) {
         throw Exception('HTTP ${response.statusCode}: $responseBody');
       }
       return jsonDecode(responseBody) as Map<String, dynamic>;
@@ -443,27 +442,36 @@ class OllamaService {
     return window;
   }
 
+  /// Base URL of the local Ollama API; each endpoint below starts with it.
+  static const String _apiBaseUrl = 'http://localhost:11434/api';
+
   /// Local Ollama endpoint that lists installed models; also used as a health check.
-  static final Uri _tagsUri = Uri.parse('http://localhost:11434/api/tags');
+  static final Uri _tagsUri = Uri.parse('$_apiBaseUrl/tags');
 
   /// Local Ollama endpoint that completes a single prompt.
-  static final Uri _generateUri = Uri.parse('http://localhost:11434/api/generate');
+  static final Uri _generateUri = Uri.parse('$_apiBaseUrl/generate');
 
   /// Local Ollama endpoint that continues a conversation and can call tools.
-  static final Uri _chatUri = Uri.parse('http://localhost:11434/api/chat');
+  static final Uri _chatUri = Uri.parse('$_apiBaseUrl/chat');
 
   /// Local Ollama endpoint that describes a model, including its capabilities.
-  static final Uri _showUri = Uri.parse('http://localhost:11434/api/show');
+  static final Uri _showUri = Uri.parse('$_apiBaseUrl/show');
 
   /// Model names already checked by [supportsTools], with the answer.
   static final Map<String, bool> _toolSupportByModel = <String, bool>{};
 
   /// Returns true when the local Ollama API answers the model list request in time.
-  static Future<bool> _isServerResponding() {
+  static Future<bool> _isServerResponding() async {
+    final (int statusCode, String _) = await _getTags();
+    return statusCode == Constants.httpStatusOk;
+  }
+
+  /// GETs the installed model list ([_tagsUri]) within [_healthCheckTimeout] and returns the reply's
+  /// status code and body.
+  static Future<(int, String)> _getTags() {
     return _withClient((HttpClient client) async {
       final HttpClientResponse response = await (await client.getUrl(_tagsUri)).close();
-      await response.drain<void>();
-      return response.statusCode == _httpOkStatus;
+      return (response.statusCode, await response.transform(utf8.decoder).join());
     }).timeout(_healthCheckTimeout);
   }
 
@@ -515,17 +523,8 @@ class OllamaService {
       return fromLocator;
     }
 
-    final String? fromPath = await _resolveUsingPathEntries(environment);
-    if (fromPath != null) {
-      return fromPath;
-    }
-
-    final String? fromCommonLocations = await _resolveFromCommonLocations();
-    if (fromCommonLocations != null) {
-      return fromCommonLocations;
-    }
-
-    return null;
+    // The PATH entries include the common install folders added by [_buildProcessEnvironment].
+    return _resolveUsingPathEntries(environment);
   }
 
   /// Builds a process environment with augmented path entries for desktop app launches.
@@ -533,17 +532,19 @@ class OllamaService {
     final Map<String, String> environment = Map<String, String>.from(Platform.environment);
     final String pathKey = _resolvePathEnvironmentKey(environment);
     final String currentPath = environment[pathKey] ?? SharedStrings.empty;
-    final String separator = Platform.isWindows ? ';' : ':';
     final Set<String> pathEntries = currentPath
-        .split(separator)
+        .split(_pathListSeparator)
         .where((String entry) => entry.trim().isNotEmpty)
         .toSet();
 
     final Iterable<String> fallbackEntries = _platformFallbackPathEntries(environment);
     pathEntries.addAll(fallbackEntries.where((String entry) => entry.trim().isNotEmpty));
-    environment[pathKey] = pathEntries.join(separator);
+    environment[pathKey] = pathEntries.join(_pathListSeparator);
     return environment;
   }
+
+  /// Separator between the folders of the PATH environment variable on the current platform.
+  static String get _pathListSeparator => Platform.isWindows ? ';' : ':';
 
   /// Resolves which environment variable key stores PATH on the current platform.
   static String _resolvePathEnvironmentKey(Map<String, String> environment) {
@@ -615,41 +616,18 @@ class OllamaService {
     if (pathValue.isEmpty) {
       return null;
     }
-    final String separator = Platform.isWindows ? ';' : ':';
     final List<String> executableNames = Platform.isWindows
         ? <String>[_windowsOllamaExecutableName, 'ollama.cmd', 'ollama.bat', SharedStrings.executableOllama]
         : <String>[SharedStrings.executableOllama];
 
     final List<String> candidates = <String>[];
-    for (final String entry in pathValue.split(separator)) {
+    for (final String entry in pathValue.split(_pathListSeparator)) {
       final String trimmedEntry = entry.trim();
       if (trimmedEntry.isEmpty) {
         continue;
       }
       for (final String executableName in executableNames) {
         candidates.add('$trimmedEntry${Platform.pathSeparator}$executableName');
-      }
-    }
-    return _firstExistingPath(candidates);
-  }
-
-  /// Tries to resolve Ollama from common installation directories for each OS.
-  static Future<String?> _resolveFromCommonLocations() async {
-    final List<String> candidates = <String>[];
-    if (Platform.isMacOS || Platform.isLinux) {
-      final List<String> roots = Platform.isMacOS ? _commonMacOsPaths : _commonLinuxPaths;
-      for (final String root in roots) {
-        candidates.add('$root${Platform.pathSeparator}${SharedStrings.executableOllama}');
-      }
-    } else if (Platform.isWindows) {
-      for (final String root in _commonWindowsPaths) {
-        candidates.add('$root${Platform.pathSeparator}$_windowsOllamaExecutableName');
-      }
-      final String localAppData = Platform.environment['LOCALAPPDATA'] ?? SharedStrings.empty;
-      if (localAppData.isNotEmpty) {
-        candidates.add(
-          '$localAppData${Platform.pathSeparator}$_windowsProgramsDirName${Platform.pathSeparator}$_windowsOllamaDirName${Platform.pathSeparator}$_windowsOllamaExecutableName',
-        );
       }
     }
     return _firstExistingPath(candidates);

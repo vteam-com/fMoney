@@ -4,6 +4,7 @@ import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/list_controller.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/widgets/list/column_widths_notifier.dart';
@@ -11,10 +12,14 @@ import 'package:money/widgets/list/list_item_footer_widget.dart';
 import 'package:money/widgets/list/list_item_header_widget.dart';
 import 'package:money/widgets/list/list_jump_bar_widget.dart';
 import 'package:money/widgets/list/list_view.dart';
-import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/widgets_domain/data_object_widget_builders_model.dart';
 
 const double _minColumnLayoutWidth = 1500;
+
+/// The least room in which columns fill the width instead of scrolling sideways at [_minColumnLayoutWidth]: what a list
+/// gets in a window just wider than [Constants.screenWidthMedium] once the labeled navigation takes its share, so
+/// lists fill exactly where they did when this was decided from the window.
+const double _minColumnFillWidth = 1000;
 
 /// A stateful widget for adaptive list columns or rows.
 ///
@@ -109,7 +114,7 @@ class _AdaptiveListColumnsOrRowsState extends State<AdaptiveListColumnsOrRows> {
         // Header
         if (widget.displayAsColumns)
           MyListItemHeader<DataObject>(
-            backgroundColor: widget.backgroundColorForHeaderFooter ?? getColorTheme(context).surfaceContainerLow,
+            backgroundColor: _headerFooterColor,
             columns: widget.fieldDefinitions,
             filterOn: widget.filters,
             sortByColumn: widget.sortByFieldIndex,
@@ -154,7 +159,7 @@ class _AdaptiveListColumnsOrRowsState extends State<AdaptiveListColumnsOrRows> {
         // Footer
         if (widget.displayAsColumns && widget.getColumnFooterWidget != null)
           MyListItemFooter<DataObject>(
-            backgroundColor: widget.backgroundColorForHeaderFooter ?? getColorTheme(context).surfaceContainerLow,
+            backgroundColor: _headerFooterColor,
             columns: widget.fieldDefinitions,
             multiSelectionOn: widget.isMultiSelectionOn,
             columnWidths: _columnWidths,
@@ -163,10 +168,15 @@ class _AdaptiveListColumnsOrRowsState extends State<AdaptiveListColumnsOrRows> {
       ],
     );
 
-    final Widget content = widget.displayAsColumns && !context.isWidthLarge
-        ? SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SizedBox(width: _minColumnLayoutWidth, child: theContent),
+    // Columns given little room scroll sideways at a readable width.
+    final Widget content = widget.displayAsColumns
+        ? LayoutBuilder(
+            builder: (BuildContext _, BoxConstraints constraints) => constraints.maxWidth > _minColumnFillWidth
+                ? theContent
+                : SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: SizedBox(width: _minColumnLayoutWidth, child: theContent),
+                  ),
           )
         : theContent;
 
@@ -199,6 +209,9 @@ class _AdaptiveListColumnsOrRowsState extends State<AdaptiveListColumnsOrRows> {
     }
     return _jumpLetterIndexes;
   }
+
+  /// The color behind the header and footer: the one given, else the theme's low surface.
+  Color get _headerFooterColor => widget.backgroundColorForHeaderFooter ?? getColorTheme(context).surfaceContainerLow;
 
   /// Puts a list recreated by a rebuild (an edit, a filter change) back where the user was, then brings the
   /// first selected row into view, which a new sort order may have moved.

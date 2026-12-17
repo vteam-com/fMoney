@@ -154,6 +154,28 @@ void main() {
       expect(find.text('1.23M'), findsOneWidget);
     });
 
+    testWidgets('a numericShorthand cell shows the text the field exports, for whole and fractional numbers', (
+      WidgetTester tester,
+    ) async {
+      for (final num value in <num>[1234567, 12.5, 1234.5]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: buildWidgetFromTypeAndValue(
+                value: value,
+                type: FieldType.numericShorthand,
+                align: TextAlign.right,
+                fixedFont: false,
+              ),
+            ),
+          ),
+        );
+
+        expect(find.text(FieldType.numericShorthand.formatValue(value)), findsOneWidget, reason: '$value');
+      }
+      expect(FieldType.numericShorthand.formatValue(12.5), '12.5');
+    });
+
     testWidgets('renders quantity widget for quantity field with num value', (
       WidgetTester tester,
     ) async {

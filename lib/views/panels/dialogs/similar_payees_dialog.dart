@@ -8,8 +8,8 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/similar_payees_helper.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
-import 'package:money/shared/presentation/dialogs/merge_payees_dialog.dart';
 import 'package:money/shared/presentation/helpers/transactions_updated_snack_bar_helper.dart';
+import 'package:money/widgets/components/grouped_row_widget.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
@@ -57,12 +57,12 @@ class _SimilarPayeesDialogState extends State<SimilarPayeesDialog> {
           child: ListView(
             children: <Widget>[
               for (final Payee payee in _similarPayees)
-                CheckboxListTile(
+                GroupedRow.checkbox(
                   value: _checkedIds.contains(payee.uniqueId),
-                  title: Text(payee.fieldName.value),
-                  secondary: Text(getIntAsText(payee.fieldCount.value)),
-                  onChanged: (bool? checked) => setState(() {
-                    checked == true ? _checkedIds.add(payee.uniqueId) : _checkedIds.remove(payee.uniqueId);
+                  title: payee.fieldName.value,
+                  detail: getIntAsText(payee.fieldCount.value),
+                  onChanged: (bool checked) => setState(() {
+                    checked ? _checkedIds.add(payee.uniqueId) : _checkedIds.remove(payee.uniqueId);
                   }),
                 ),
             ],
@@ -103,6 +103,6 @@ class _SimilarPayeesDialogState extends State<SimilarPayeesDialog> {
 
   /// Moves the checked payees' transactions to the dialog payee and removes the emptied payees.
   void _merge() {
-    _close(mergePayeesInto(_checkedIds.toList(), widget.payee.uniqueId));
+    _close(Data().mergePayeesInto(_checkedIds.toList(), widget.payee.uniqueId));
   }
 }

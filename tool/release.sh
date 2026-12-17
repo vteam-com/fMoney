@@ -44,7 +44,7 @@ markdown_text() {
 [ $# -eq 1 ] || usage
 
 # --- The new version ----------------------------------------------------
-current="$(sed -n 's/^version: *//p' "$PUBSPEC")"
+current="$(tool/pubspec_field.sh version)"
 [ -n "$current" ] || fail "no version in $PUBSPEC"
 current_name="${current%%+*}"
 IFS=. read -r major minor patch <<<"$current_name"

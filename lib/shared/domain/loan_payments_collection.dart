@@ -1,4 +1,5 @@
 import 'package:money/data/models/data_interface.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -14,10 +15,9 @@ const double _zeroDouble = 0.0;
 
 /// Represents loan payments.
 class LoanPayments extends MoneyObjects<LoanPayment> {
-  LoanPayments() {
-    collectionName = SharedDomainStrings.domainString084;
-  }
-  late DataAbstract data;
+  /// Creates the collection of the LoanPayments table.
+  LoanPayments()
+    : super(tableName: SharedStrings.tableLoanPayments, displayNameKey: AppTranslationKeys.collectionLoanPayments);
 
   @override
   LoanPayment instanceFromJson(MyJson json) {

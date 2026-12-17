@@ -8,11 +8,11 @@ import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/shared/presentation/widgets/zoom_widget.dart';
 import 'package:money/views/home/ai/claude_desktop_setup_service.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
+import 'package:money/widgets/components/grouped_row_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
-import 'package:money/widgets/pure/my_switch_widget.dart';
 import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
@@ -90,19 +90,19 @@ class SettingsPage extends StatelessWidget {
       title: AppL10n.tr(AppTranslationKeys.appearance),
       separated: true,
       children: <Widget>[
-        _buildSwitchRow(
-          icon: themeController.isDarkTheme ? CupertinoIcons.moon : CupertinoIcons.sun_max,
+        GroupedRow.toggle(
+          leading: Icon(themeController.isDarkTheme ? CupertinoIcons.moon : CupertinoIcons.sun_max),
           title: AppL10n.tr(AppTranslationKeys.darkMode),
           value: themeController.isDarkTheme,
           onChanged: (bool _) => themeController.toggleThemeMode(),
         ),
-        _buildRow(
-          icon: CupertinoIcons.paintbrush,
+        GroupedRow(
+          leading: const Icon(CupertinoIcons.paintbrush),
           title: AppL10n.tr(AppTranslationKeys.themeColor),
           subtitle: _buildThemeColorSwatches(themeController),
         ),
-        _buildRow(
-          icon: CupertinoIcons.textformat,
+        GroupedRow(
+          leading: const Icon(CupertinoIcons.textformat),
           title: AppL10n.tr(AppTranslationKeys.zoom),
           trailing: ZoomIncreaseDecrease(
             onDecrease: themeController.fontScaleDecrease,
@@ -120,8 +120,8 @@ class SettingsPage extends StatelessWidget {
       title: AppL10n.tr(AppTranslationKeys.claudeDesktop),
       separated: true,
       children: <Widget>[
-        _buildSwitchRow(
-          icon: CupertinoIcons.sparkles,
+        GroupedRow.toggle(
+          leading: const Icon(CupertinoIcons.sparkles),
           title: AppL10n.tr(AppTranslationKeys.allowClaudeDesktop),
           subtitle: Text(AppL10n.tr(AppTranslationKeys.allowClaudeDesktopDetails)),
           value: preferenceController.allowClaudeDesktop,
@@ -140,8 +140,8 @@ class SettingsPage extends StatelessWidget {
     void connect() => _connectClaudeDesktop(preferenceController, setup);
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints constraints) {
-        return _buildRow(
-          icon: CupertinoIcons.link,
+        return GroupedRow(
+          leading: const Icon(CupertinoIcons.link),
           title: AppL10n.tr(AppTranslationKeys.setUpClaudeDesktop),
           subtitle: Text(
             AppL10n.tr(
@@ -164,8 +164,8 @@ class SettingsPage extends StatelessWidget {
       title: AppL10n.tr(AppTranslationKeys.general),
       separated: true,
       children: <Widget>[
-        _buildRow(
-          icon: CupertinoIcons.globe,
+        GroupedRow(
+          leading: const Icon(CupertinoIcons.globe),
           title: AppL10n.tr(AppTranslationKeys.language),
           trailing: MyDropdown<String>(
             value: _selectedLocaleCode(preferenceController.localeCode),
@@ -175,56 +175,20 @@ class SettingsPage extends StatelessWidget {
             onChanged: (String value) => preferenceController.localeCode = value,
           ),
         ),
-        _buildSwitchRow(
-          icon: CupertinoIcons.archivebox,
+        GroupedRow.toggle(
+          leading: const Icon(CupertinoIcons.archivebox),
           title: AppL10n.tr(AppTranslationKeys.viewClosedAccounts),
           value: preferenceController.includeClosedAccounts,
           onChanged: (bool value) => preferenceController.includeClosedAccounts = value,
         ),
-        _buildSwitchRow(
-          icon: ViewId.viewRentals.getIconData(),
+        GroupedRow.toggle(
+          leading: Icon(ViewId.viewRentals.getIconData()),
           title: AppL10n.tr(AppTranslationKeys.navRentals),
           subtitle: Text(AppL10n.tr(AppTranslationKeys.navRentalsDetails)),
           value: preferenceController.includeRentalManagement,
           onChanged: (bool value) => preferenceController.includeRentalManagement = value,
         ),
       ],
-    );
-  }
-
-  /// Builds one setting row: [icon], [title], an optional [subtitle] below and an optional [trailing] control.
-  Widget _buildRow({
-    required IconData icon,
-    required String title,
-    Widget? subtitle,
-    Widget? trailing,
-    VoidCallback? onTap,
-  }) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(icon),
-      title: Text(title),
-      subtitle: subtitle,
-      trailing: trailing,
-      onTap: onTap,
-    );
-  }
-
-  /// Builds a setting row whose control is a switch, with an optional [subtitle] below the [title];
-  /// tapping anywhere on the row flips it.
-  Widget _buildSwitchRow({
-    required IconData icon,
-    required String title,
-    required bool value,
-    required ValueChanged<bool> onChanged,
-    Widget? subtitle,
-  }) {
-    return _buildRow(
-      icon: icon,
-      title: title,
-      subtitle: subtitle,
-      trailing: MySwitch(value: value, onChanged: onChanged),
-      onTap: () => onChanged(!value),
     );
   }
 

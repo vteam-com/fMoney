@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/helpers/constants_helper.dart';
+import 'package:money/helpers/file_systems_service.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/views/imports/bank/enable_banking_import_view.dart';
@@ -12,10 +12,9 @@ import 'package:money/views/imports/import_file_dispatcher.dart';
 import 'package:money/views/imports/investment/investment_import_view.dart';
 import 'package:money/views/imports/shared/transactions_text_import_view.dart';
 import 'package:money/views/imports/transfer/transfer_import_view.dart';
-import 'package:money/widgets/components/wizard_choice_widget.dart';
+import 'package:money/widgets/components/grouped_row_widget.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
-import 'package:money/widgets/pure/gaps_helper.dart';
-import 'package:path/path.dart' as path;
+import 'package:money/widgets/pure/section_card_widget.dart';
 
 /// Supported file extensions accepted by the transaction import file picker.
 const List<String> _supportedTransactionImportFileExtensions = <String>[
@@ -29,21 +28,8 @@ const List<String> _supportedTransactionImportFileExtensions = <String>[
 
 /// Resolves the selected file extension from its name or falls back to its path.
 String _resolveSelectedFileExtension(PlatformFile file) {
-  final String extensionFromName = path.extension(file.name).trim().toLowerCase();
-  if (extensionFromName.isNotEmpty) {
-    return extensionFromName.startsWith('.') ? extensionFromName.substring(1) : extensionFromName;
-  }
-
-  final String filePath = file.path ?? '';
-  if (filePath.isEmpty) {
-    return '';
-  }
-
-  final String extensionFromPath = path.extension(filePath).trim().toLowerCase();
-  if (extensionFromPath.isEmpty) {
-    return '';
-  }
-  return extensionFromPath.startsWith('.') ? extensionFromPath.substring(1) : extensionFromPath;
+  final String extensionFromName = fileExtensionOf(file.name);
+  return extensionFromName.isNotEmpty ? extensionFromName : fileExtensionOf(file.path ?? '');
 }
 
 /// Shows wizard dialog for importing transactions from various sources into [data].
@@ -54,50 +40,54 @@ void showImportTransactionsWizard(Data data, [BuildContext? context]) {
     context: originalContext, // Use original context for showing the dialog
     captionForClose: AppL10n.tr(AppTranslationKeys.cancel),
     title: AppL10n.tr(AppTranslationKeys.importTransactions),
+    // Apple's grouped list of choices, each row opening its own import
     child: SingleChildScrollView(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: SizeForPadding.massive,
+      child: SectionCard(
+        separated: true,
         children: <Widget>[
-          gapNormal(),
-          WizardChoice(
+          GroupedRow(
             title: AppL10n.tr(AppTranslationKeys.importFromQfxQifXlsxCsvFile),
-            description: AppL10n.tr(AppTranslationKeys.importFromQfxQifXlsxCsvDescription),
-            onPressed: () {
+            subtitle: Text(AppL10n.tr(AppTranslationKeys.importFromQfxQifXlsxCsvDescription)),
+            chevron: true,
+            onTap: () {
               Navigator.of(originalContext).pop(true); // Use originalContext
               onImportFromFile(originalContext, data); // Pass original, still-mounted context
             },
           ),
           // The web build is left out: the bank API is not known to accept requests from a browser page.
           if (!kIsWeb)
-            WizardChoice(
+            GroupedRow(
               title: AppL10n.tr(AppTranslationKeys.importFromBank),
-              description: AppL10n.tr(AppTranslationKeys.importFromBankDescription),
-              onPressed: () {
+              subtitle: Text(AppL10n.tr(AppTranslationKeys.importFromBankDescription)),
+              chevron: true,
+              onTap: () {
                 Navigator.of(originalContext).pop(true);
                 showImportFromEnableBanking(originalContext, data);
               },
             ),
-          WizardChoice(
+          GroupedRow(
             title: AppL10n.tr(AppTranslationKeys.manualBulkTextInput),
-            description: AppL10n.tr(AppTranslationKeys.manualBulkTextInputDescription),
-            onPressed: () {
+            subtitle: Text(AppL10n.tr(AppTranslationKeys.manualBulkTextInputDescription)),
+            chevron: true,
+            onTap: () {
               Navigator.of(originalContext).pop(true); // Use originalContext
               showImportTransactionsFromTextInput(originalContext, data); // Use originalContext
             },
           ),
-          WizardChoice(
+          GroupedRow(
             title: AppL10n.tr(AppTranslationKeys.recordTransfer),
-            description: AppL10n.tr(AppTranslationKeys.addTransactionBetweenTwoAccounts),
-            onPressed: () {
+            subtitle: Text(AppL10n.tr(AppTranslationKeys.addTransactionBetweenTwoAccounts)),
+            chevron: true,
+            onTap: () {
               Navigator.of(originalContext).pop(true); // Use originalContext
               showImportTransfer(data: data);
             },
           ),
-          WizardChoice(
+          GroupedRow(
             title: AppL10n.tr(AppTranslationKeys.investmentTransaction),
-            description: AppL10n.tr(AppTranslationKeys.buySellDividend),
-            onPressed: () {
+            subtitle: Text(AppL10n.tr(AppTranslationKeys.buySellDividend)),
+            chevron: true,
+            onTap: () {
               Navigator.of(originalContext).pop(true); // Use originalContext
               showImportInvestment(data: data);
             },

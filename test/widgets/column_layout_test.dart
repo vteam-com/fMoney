@@ -4,10 +4,13 @@ import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/columns/column_header_button.dart';
 import 'package:money/widgets/list/column_resize_handle_widget.dart';
+import 'package:money/widgets/list/column_selection_checkbox_widget.dart';
 import 'package:money/widgets/list/column_widths_notifier.dart';
 import 'package:money/widgets/list/list_item.dart';
+import 'package:money/widgets/list/list_item_footer_widget.dart';
 import 'package:money/widgets/list/list_item_header_widget.dart';
 import 'package:money/widgets/list/list_view.dart';
 import 'package:money/widgets/widgets_domain/data_object_widget_builders_model.dart';
@@ -137,6 +140,54 @@ void main() {
     expect(longPresses, 1);
   });
 
+  for (final TextAlign align in <TextAlign>[TextAlign.left, TextAlign.center, TextAlign.right]) {
+    testWidgets('a $align column header places its label and sort indicator that way', (WidgetTester tester) async {
+      const String label = 'Amount';
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 300,
+                height: 48,
+                child: Builder(
+                  builder: (BuildContext context) => Row(
+                    children: <Widget>[
+                      buildColumnHeaderButton(
+                        context: context,
+                        text: label,
+                        textAlign: align,
+                        sortIndicator: SortIndicator.sortDescending,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      final Rect buttonRect = tester.getRect(find.byType(Tooltip));
+      final Rect labelRect = tester.getRect(find.text(label));
+      final Rect sortRect = tester.getRect(find.byIcon(CupertinoIcons.sort_down));
+      expect(labelRect.right, lessThanOrEqualTo(sortRect.left));
+      final double leftGap = labelRect.left - buttonRect.left;
+      final double rightGap = buttonRect.right - sortRect.right;
+      expect(tester.widget<Text>(find.text(label)).textAlign, align);
+      switch (align) {
+        case TextAlign.left:
+          expect(leftGap, lessThan(rightGap));
+        case TextAlign.right:
+          // The label takes all the room left of the indicator, its text drawn against it
+          expect(rightGap, moreOrLessEquals(leftGap));
+        default:
+          expect(leftGap, moreOrLessEquals(rightGap, epsilon: 1));
+      }
+    });
+  }
+
   group('buildVisibleColumnCells', () {
     test('skips hidden columns, sizes cells by ratio and puts a gap between neighbours', () {
       final List<String> built = <String>[];
@@ -229,6 +280,74 @@ void main() {
     expect(find.byType(ColumnResizeHandle), findsOneWidget);
 
     scrollController.dispose();
+  });
+
+  testWidgets('with multi-selection the header, rows and footer line up their check boxes and columns', (
+    WidgetTester tester,
+  ) async {
+    for (final double width in <double>[800, 360]) {
+      setTestWindowSize(tester, Size(width, 600));
+      final ScrollController scrollController = ScrollController();
+      final FieldDefinitions fields = <AnyField>[_column('A'), _column('B')];
+      final ColumnWidthsNotifier widths = ColumnWidthsNotifier.fromFields(fields);
+      final List<bool> selectAll = <bool>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Column(
+              children: <Widget>[
+                MyListItemHeader<DataObject>(
+                  columns: fields,
+                  filterOn: FieldFilters(),
+                  sortByColumn: 0,
+                  sortAscending: true,
+                  onTap: (int _) {},
+                  columnWidths: widths,
+                  onSelectAll: selectAll.add,
+                ),
+                Expanded(
+                  child: MyListView<DataObject>(
+                    fields: fields,
+                    list: <DataObject>[_Row()],
+                    selectedItemIds: ValueNotifier<List<int>>(<int>[]),
+                    scrollController: scrollController,
+                    columnWidths: widths,
+                    widgetBuilders: _genericBuilders,
+                    isMultiSelectionOn: true,
+                  ),
+                ),
+                MyListItemFooter<DataObject>(
+                  columns: fields,
+                  multiSelectionOn: true,
+                  getColumnFooterWidget: (AnyField field) => Text('${field.name} total'),
+                  columnWidths: widths,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      final List<double> boxLefts = tester
+          .widgetList<ColumnSelectionCheckbox>(find.byType(ColumnSelectionCheckbox))
+          .map((ColumnSelectionCheckbox box) => tester.getTopLeft(find.byWidget(box)).dx)
+          .toList();
+      expect(boxLefts, hasLength(3));
+      expect(boxLefts.toSet(), hasLength(1), reason: 'header, row and footer check boxes share one column');
+      expect(
+        tester.getTopLeft(find.text('B total')).dx,
+        moreOrLessEquals(
+          tester.getTopLeft(find.descendant(of: find.byType(Tooltip).at(1), matching: find.text('B'))).dx,
+        ),
+        reason: 'the footer cells start where the header cells do',
+      );
+      expect(find.byType(CupertinoCheckbox).hitTestable(), findsNWidgets(2), reason: "the footer's box is unseen");
+
+      await tester.tap(find.byKey(Constants.keyCheckboxToggleSelectAll));
+      expect(selectAll, <bool>[true]);
+      scrollController.dispose();
+    }
   });
 
   testWidgets('dragging a column boundary in the header resizes that column in the rows, wide and narrow', (

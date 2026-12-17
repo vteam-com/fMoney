@@ -3,202 +3,101 @@ import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 
-/// Generic accumulator for collecting values by key.
-/// Features:
-/// - Type-safe value accumulation
-/// - Set-based storage
-/// - Key-value lookups
-class AccumulatorList<K, V> {
-  final Map<K, Set<V>> values = <K, Set<V>>{};
+const double _zero = 0.0;
+
+/// Collects values of type [V] by key [K] into one slot of type [S] per key.
+///
+/// Each subclass only says how a value joins its slot; this class keeps the map and its lookups.
+class KeyedAccumulator<K, S, V> {
+  /// Creates an accumulator whose [_combine] returns the slot of a key after adding a value to it,
+  /// given the current slot (null for a new key).
+  KeyedAccumulator(this._combine);
+
+  /// Returns the slot holding a value added to the current slot (null when the key is new).
+  final S Function(S? slot, V value) _combine;
+
+  /// The slot of every key cumulated so far.
+  final Map<K, S> values = <K, S>{};
 
   /// Clears all accumulated values.
-  void clear() {
-    values.clear();
-  }
-
-  /// Returns true if the accumulator contains the specified key.
-  bool containsKey(K key) {
-    return values.containsKey(key);
-  }
-
-  /// Adds a value of type `V` to the set associated with the provided `key` of type `K`.
-  ///
-  /// If the `key` already exists in the `values` map, it retrieves the existing set
-  /// and adds the `value` to that set. If the `key` doesn't exist, it creates a new
-  /// set containing the `value` and associates it with the `key` in the `values` map.
-  void cumulate(K key, V value) {
-    if (values.containsKey(key)) {
-      final Set<V> existingSet = values[key] as Set<V>;
-      existingSet.add(value);
-    } else {
-      // first time setting the set
-      values[key] = <V>{value}; // Ensure type safety for the set
-    }
-  }
-
-  /// Returns a list of all the keys present in the `values` map.
-  List<K> getKeys() {
-    return values.keys.toList();
-  }
-
-  /// Retrieves the set of values associated with the provided `key`.
-  ///
-  /// If the `key` exists in the `values` map, it converts the set to a list and returns it.
-  /// If the `key` doesn't exist, it returns an empty list.
-  List<V> getList(K key) {
-    return values[key]?.toList() ?? <V>[];
-  }
-
-  /// Returns the set of values for the specified key, or null if not found.
-  Set<V>? getValue(K key) {
-    return values[key];
-  }
-}
-
-/// Accumulator for numeric sums mapped to keys.
-/// Features:
-/// - Generic numeric value support
-/// - Running sum calculation
-/// - Max value tracking
-class AccumulatorSum<K, V> {
-  final Map<K, V> values = <K, V>{};
-
-  /// Clears all accumulated sum values.
-  void clear() {
-    values.clear();
-  }
-
-  /// Returns true if the accumulator contains the specified key.
-  bool containsKey(K key) {
-    return values.containsKey(key);
-  }
-
-  /// Accumulates the value for the specified key, adding to existing sum.
-  void cumulate(K key, V value) {
-    if (values.containsKey(key)) {
-      // Use dynamic type for accumulated value as specific behavior depends on T
-      final V? existingValue = values[key];
-      values[key] = _accumulate(existingValue as V, value) as V;
-    } else {
-      values[key] = value;
-    }
-  }
-
-  /// Returns a list of all key-value entries in the accumulator.
-  ///
-  /// Each entry in the list is a [MapEntry] containing a key of type [K] and a value of type [V].
-  List<MapEntry<K, V>> getEntries() => values.entries.toList();
-
-  /// Returns the accumulated value for the specified key, or 0 if not found.
-  dynamic getValue(K key) => values[key] ?? 0;
-
-  // Replace this function with your specific logic for accumulating values of type T
-  dynamic _accumulate(V existingValue, V value) => (existingValue as num) + (value as num);
-}
-
-/// Tracks date ranges for values by key.
-/// Features:
-/// - Min/max date tracking
-/// - Date range expansion
-/// - Range retrieval
-class AccumulatorDateRange<K> {
-  final Map<K, DateRange> values = <K, DateRange>{};
-
-  /// Clears all accumulated date ranges.
-  void clear() {
-    values.clear();
-  }
+  void clear() => values.clear();
 
   /// Returns true if the accumulator contains the specified key.
   bool containsKey(K key) => values.containsKey(key);
 
-  /// Accumulates the date value for the specified key, expanding the date range.
-  void cumulate(K key, DateTime value) {
-    if (values.containsKey(key)) {
-      values[key]!.inflate(value);
-    } else {
-      values[key] = DateRange()..inflate(value);
-    }
-  }
+  /// Adds [value] to the slot of [key], creating the slot on first use.
+  void cumulate(K key, V value) => values[key] = _combine(values[key], value);
 
-  /// Returns list of all key-date range entries in the accumulator.
-  List<MapEntry<K, DateRange>> getEntries() => values.entries.toList();
+  /// Returns a list of all the keys present in the accumulator.
+  List<K> getKeys() => values.keys.toList();
 
-  /// Returns the date range for the specified key, or null if not found.
-  DateRange? getValue(K key) => values[key];
+  /// Returns the slot of [key], or null if not found.
+  S? getValue(K key) => values[key];
+}
+
+/// Collects the distinct values of each key.
+class AccumulatorList<K, V> extends KeyedAccumulator<K, Set<V>, V> {
+  /// Creates an empty accumulator of value sets.
+  AccumulatorList() : super((Set<V>? slot, V value) => (slot ?? <V>{})..add(value));
+
+  /// Returns the values of [key] as a list; empty when the key is missing.
+  List<V> getList(K key) => values[key]?.toList() ?? <V>[];
+}
+
+/// Sums the amounts of each key.
+class AccumulatorSum<K> extends KeyedAccumulator<K, double, double> {
+  /// Creates an empty accumulator of sums.
+  AccumulatorSum() : super((double? slot, double value) => (slot ?? _zero) + value);
+
+  /// Returns the sum of [key], or 0 if not found.
+  @override
+  double getValue(K key) => values[key] ?? _zero;
+}
+
+/// Tracks the date range of each key.
+class AccumulatorDateRange<K> extends KeyedAccumulator<K, DateRange, DateTime> {
+  /// Creates an empty accumulator of date ranges.
+  AccumulatorDateRange() : super((DateRange? slot, DateTime value) => (slot ?? DateRange())..inflate(value));
 }
 
 /// Calculates running averages for values by key.
-/// Features:
-/// - Running average calculation
-/// - Count tracking
-/// - Zero value handling
-class AccumulatorAverage<K> {
-  final Map<K, RunningAverage> values = <K, RunningAverage>{};
+class AccumulatorAverage<K> extends KeyedAccumulator<K, RunningAverage, num> {
+  /// Creates an empty accumulator of running averages.
+  AccumulatorAverage() : super((RunningAverage? slot, num value) => (slot ?? RunningAverage())..addValue(value));
+}
 
-  /// Clears all accumulated average values.
-  void clear() {
-    values.clear();
-  }
+/// Two-level accumulator: one [A] accumulator of second-level keys [I] and values [V] per first-level key [K].
+class MapAccumulator<K, I, V, A extends KeyedAccumulator<I, Object?, V>> {
+  /// Creates an empty two-level accumulator whose second level is built by [_create].
+  MapAccumulator(this._create);
 
-  /// Returns true if the accumulator contains the specified key.
-  bool containsKey(K key) => values.containsKey(key);
+  /// Builds the second-level accumulator of a new first-level key.
+  final A Function() _create;
 
-  /// Accumulates the value for the specified key, updating the running average.
-  void cumulate(K key, num value) {
-    final RunningAverage average = values.containsKey(key) ? values[key]! : values[key] = RunningAverage();
-    average.addValue(value);
-  }
+  /// The second-level accumulator of every first-level key.
+  final Map<K, A> map = <K, A>{};
 
-  /// Returns the running average for the specified key, or null if not found.
-  RunningAverage? getValue(K key) => values[key];
+  /// Accumulates [v] under the first-level key [k] and the second-level key [i].
+  void cumulate(K k, I i, V v) => map.putIfAbsent(k, _create).cumulate(i, v);
+
+  /// Returns the second-level accumulator of [key], or null if not found.
+  A? getLevel1(K key) => map[key];
 }
 
 /// Two-level accumulator mapping keys to sums.
-/// Features:
-/// - Nested key structure
-/// - Sum accumulation
-/// - Level-based access
-class MapAccumulatorSum<K, I, V> {
-  Map<K, AccumulatorSum<I, V>> map = <K, AccumulatorSum<I, V>>{};
-
-  /// Accumulates the value for the nested key structure.
-  void cumulate(K k, I i, V v) {
-    if (!map.containsKey(k)) {
-      map[k] = AccumulatorSum<I, V>();
-    }
-    map[k]!.cumulate(i, v);
-  }
-
-  /// Returns the level-1 accumulator for the specified key, or null if not found.
-  AccumulatorSum<I, V>? getLevel1(K key) => map[key];
+class MapAccumulatorSum<K, I> extends MapAccumulator<K, I, double, AccumulatorSum<I>> {
+  /// Creates an empty two-level accumulator of sums.
+  MapAccumulatorSum() : super(AccumulatorSum<I>.new);
 }
 
 /// Two-level accumulator mapping keys to sets.
-/// Features:
-/// - Nested key structure
-/// - Set-based storage
-/// - Level-based access
-class MapAccumulatorSet<K, I, V> {
-  Map<K, AccumulatorList<I, V>> map = <K, AccumulatorList<I, V>>{};
-
-  /// Accumulates the value for the nested key structure using set storage.
-  void cumulate(K k, I i, V v) {
-    if (!map.containsKey(k)) {
-      map[k] = AccumulatorList<I, V>();
-    }
-    map[k]!.cumulate(i, v);
-  }
+class MapAccumulatorSet<K, I, V> extends MapAccumulator<K, I, V, AccumulatorList<I, V>> {
+  /// Creates an empty two-level accumulator of value sets.
+  MapAccumulatorSet() : super(AccumulatorList<I, V>.new);
 
   /// Retrieves the set of values [V] associated with the given keys [K] and [I].
   /// If no values are found for the given keys, an empty set is returned.
-  Set<V> find(K key1, I key2) {
-    final AccumulatorList<I, V>? foundInLevel1 = map[key1];
-    return foundInLevel1?.getValue(key2) ?? <V>{};
-  }
-
-  /// Returns the level-1 accumulator for the specified key, or null if not found.
-  AccumulatorList<I, V>? getLevel1(K key1) => map[key1];
+  Set<V> find(K key1, I key2) => map[key1]?.getValue(key2) ?? <V>{};
 }
 
 /// Tracks running statistics for numeric values.

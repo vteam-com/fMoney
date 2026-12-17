@@ -4,10 +4,9 @@ import 'package:money/views/panels/layout/side_panel_header_widget.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/widgets/pure/grabber_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
-import 'package:money/widgets/state/theme_controller.dart';
 
 /// The panel's corners.
-const BorderRadius _panelCorners = BorderRadius.all(Radius.circular(floatingSurfaceRadius));
+const BorderRadius _panelCorners = BorderRadius.all(Radius.circular(SizeForRadius.floating));
 
 /// A stateful widget for side panel.
 class SidePanel extends StatefulWidget {

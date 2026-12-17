@@ -228,4 +228,30 @@ void main() {
       expect(concat('Payee Inc', 'Payee', ';', true), 'Payee Inc;Payee');
     });
   });
+
+  group('number and token helpers', () {
+    test('formatPercent shows whole percentages and "<1%" for small non-zero ratios', () {
+      expect(formatPercent(0.256), '26%');
+      expect(formatPercent(0), '0%');
+      expect(formatPercent(0.004), '<1%');
+      expect(formatPercent(-0.004), '<1%');
+      expect(formatPercent(-0.5), '-50%');
+    });
+
+    test('digitsOnly keeps the digits', () {
+      expect(digitsOnly('ACCT-12 34'), '1234');
+      expect(digitsOnly('none'), isEmpty);
+    });
+
+    test('lastAccountDigits returns the last four digits, or null when there are fewer', () {
+      expect(lastAccountDigits('**** 5678-90'), '7890');
+      expect(lastAccountDigits('1234'), '1234');
+      expect(lastAccountDigits('12-3'), isNull);
+    });
+
+    test('alphanumericOnly keeps ASCII letters, digits and the characters asked for', () {
+      expect(alphanumericOnly('T-Bird é 42'), 'TBird42');
+      expect(alphanumericOnly('**12-34 x', alsoKeep: '*'), '**1234x');
+    });
+  });
 }

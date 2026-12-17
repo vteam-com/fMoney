@@ -10,7 +10,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
-import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/potential_transfer_match_service.dart';
@@ -98,11 +98,15 @@ Widget? buildTransactionFieldEditWidget(
 Widget buildTransactionSmallScreenWidget(Transaction transaction) {
   return MyListItemAsCard(
     leftTopAsString: transaction.payeeName,
-    leftBottomAsString:
-        '${DataAbstract.instance.getCategoryNameFromId(transaction.fieldCategoryId.value)}${SharedDomainStrings.domainString158}${transaction.fieldMemo.value}',
+    leftBottomAsString: joinCardDetails(<String>[
+      DataAbstract.instance.getCategoryNameFromId(transaction.fieldCategoryId.value),
+      transaction.fieldMemo.value,
+    ]),
     rightTopAsAmount: transaction.fieldAmount.value,
-    rightBottomAsString:
-        '${transaction.dateTimeAsString}${SharedDomainStrings.domainString158}${DataAbstract.instance.getAccountName(transaction.fieldAccountId.value)}',
+    rightBottomAsString: joinCardDetails(<String>[
+      transaction.dateTimeAsString,
+      DataAbstract.instance.getAccountName(transaction.fieldAccountId.value),
+    ]),
   );
 }
 
@@ -259,13 +263,13 @@ Widget _buildCategoryEditWidget(Transaction transaction, void Function(bool /* w
       Row(
         children: <Widget>[
           Expanded(
-            child: pickerCategory(
+            child: pickerCategoryOf(
               key: const Key('key_pick_category'),
-              categoryNames: DataAbstract.instance.getCategoriesAsStrings(),
-              selectedName: DataAbstract.instance.getCategoryNameFromId(transaction.fieldCategoryId.value),
-              onSelected: (String? name) {
-                if (name != null) {
-                  DataAbstract.instance.changeCategoryFromCategoryName(transaction, name);
+              data: DataAbstract.instance,
+              selected: DataAbstract.instance.getCategory(transaction.fieldCategoryId.value),
+              onSelected: (Category? category) {
+                if (category != null) {
+                  Transaction.changeCategory(transaction, category.uniqueId);
                   onEdited(true);
                 }
               },
@@ -352,7 +356,7 @@ Widget _buildPayeeOrTransferEditWidget(Transaction transaction, void Function(bo
               )
               .where((Transaction t) => t.isForPayee(payee.uniqueId));
           Navigator.of(context).pop(false);
-          EntityWidgetProviders.mergePayee!.showMergePayee<Transaction>(
+          EntityWidgetProviders.mergePayee!.showMergePayee(
             context,
             payee,
             transactions,

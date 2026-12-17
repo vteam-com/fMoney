@@ -166,7 +166,7 @@ void main() {
 
   /// Types [text] in the prompt box and sends it with the Send button.
   Future<void> ask(WidgetTester tester, String text) async {
-    await tester.enterText(find.byType(TextField), text);
+    await tester.enterText(find.byType(CupertinoTextField), text);
     await tester.tap(find.byTooltip(AppL10n.tr(AppTranslationKeys.send)));
     await _settle(tester);
   }
@@ -216,7 +216,7 @@ void main() {
 
       expect(find.text(AppL10n.tr(AppTranslationKeys.checkingOllamaStatus)), findsNothing);
       expect(find.text(AppL10n.tr(AppTranslationKeys.welcomeToYourAiAccountant)), findsOneWidget);
-      expect(find.byType(TextField), findsOneWidget);
+      expect(find.byType(CupertinoTextField), findsOneWidget);
     });
 
     testWidgets('explains how to install Ollama when it is missing, and checks again on request', (
@@ -230,7 +230,7 @@ void main() {
         find.text(AppL10n.tr(AppTranslationKeys.ollamaIsRequiredToUseTheAiAssistantClickBelowToInstallIt)),
         findsOneWidget,
       );
-      expect(find.byType(TextField), findsNothing);
+      expect(find.byType(CupertinoTextField), findsNothing);
 
       status = OllamaStatus(isInstalled: true, isRunning: true);
       await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.runOllama)));
@@ -246,7 +246,7 @@ void main() {
       await pumpView(tester);
 
       expect(find.text(AppL10n.tr(AppTranslationKeys.runOllama)), findsOneWidget);
-      expect(find.byType(TextField), findsNothing);
+      expect(find.byType(CupertinoTextField), findsNothing);
     });
   });
 
@@ -284,7 +284,7 @@ void main() {
       expect(prompt, isNot(contains('Earlier messages in this conversation')));
       expect(find.text('Who did I pay?'), findsOneWidget);
       expect(find.text('You paid Hydro Quebec.'), findsOneWidget);
-      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+      expect(tester.widget<CupertinoTextField>(find.byType(CupertinoTextField)).controller!.text, isEmpty);
       expect(find.text(_headerCounts(1, 2048)), findsOneWidget);
 
       final List<ChatMessage> saved = await OllamaService.loadChatHistory();
@@ -336,7 +336,7 @@ void main() {
       await pumpView(tester);
 
       expect(find.text(AppL10n.tr(AppTranslationKeys.welcomeToYourAiAccountant)), findsOneWidget);
-      expect(find.byType(TextField), findsOneWidget);
+      expect(find.byType(CupertinoTextField), findsOneWidget);
     });
 
     testWidgets('a suggestion button sends its question right away', (WidgetTester tester) async {
@@ -636,9 +636,9 @@ void main() {
       final String draftKey = ViewId.viewAI.getViewPreferenceId(settingKeyAiPromptDraftText);
       await startOn(_plainModel, <String, Object>{draftKey: 'Half written'});
       await pumpView(tester);
-      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Half written');
+      expect(tester.widget<CupertinoTextField>(find.byType(CupertinoTextField)).controller!.text, 'Half written');
 
-      await tester.enterText(find.byType(TextField), 'Rewritten draft');
+      await tester.enterText(find.byType(CupertinoTextField), 'Rewritten draft');
       await tester.pump(const Duration(seconds: 5));
       expect(PreferenceController.to.getString(draftKey), 'Rewritten draft');
 
@@ -652,7 +652,7 @@ void main() {
       await startOn(_plainModel);
       await pumpView(tester);
 
-      await tester.enterText(find.byType(TextField), 'Unsent');
+      await tester.enterText(find.byType(CupertinoTextField), 'Unsent');
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
 

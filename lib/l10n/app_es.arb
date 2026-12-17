@@ -362,6 +362,15 @@
   "closedLabel": "Cerradas",
   "closeFile": "Cerrar archivo",
   "closePosition": "Cerrar posición",
+  "collectionAccountAliases": "Alias de cuentas",
+  "collectionCurrencies": "Monedas",
+  "collectionLoanPayments": "Pagos de préstamo",
+  "collectionOnlineAccounts": "Cuentas en línea",
+  "collectionRentBuildings": "Edificios de alquiler",
+  "collectionRentUnits": "Unidades de alquiler",
+  "collectionSecurities": "Valores",
+  "collectionStockSplits": "Divisiones de acciones",
+  "collectionTransactionExtras": "Extras de transacciones",
   "columnFilterName": "Filtro de columna ({name})",
   "@columnFilterName": {
     "placeholders": {
@@ -1240,22 +1249,6 @@
   "settingsMenuItem": "Configuración...",
   "setUpClaudeDesktop": "Configurar Claude Desktop",
   "shares": "Acciones",
-  "shortcutAddTransactions": "Ctrl+T",
-  "@shortcutAddTransactions": {
-    "description": "REVIEWED"
-  },
-  "shortcutNewFile": "Ctrl+N",
-  "@shortcutNewFile": {
-    "description": "REVIEWED"
-  },
-  "shortcutOpenFile": "Ctrl+O",
-  "@shortcutOpenFile": {
-    "description": "REVIEWED"
-  },
-  "shortcutRebalance": "Ctrl+R",
-  "@shortcutRebalance": {
-    "description": "REVIEWED"
-  },
   "shortcutZoomDecrease": "Comando/Ctrl -",
   "shortcutZoomIncrease": "Comando/Ctrl +",
   "shortcutZoomReset": "Comando/Ctrl 0",

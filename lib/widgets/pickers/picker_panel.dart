@@ -130,7 +130,7 @@ class _PickerPanelState extends State<PickerPanel> {
 
   /// Builds the filter text input used to narrow down available options.
   Widget _buildFilterTextField() {
-    return MyTextInput(
+    return MyTextInput.search(
       key: MyKeys.keyHeaderFilterTextInput,
       hintText: AppL10n.tr(AppTranslationKeys.filter),
       onChanged: (String value) {

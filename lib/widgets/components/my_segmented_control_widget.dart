@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/glass_knob_widget.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
@@ -15,10 +16,10 @@ const double _segmentVerticalPadding = 3;
 const double _draggedGrowth = 2;
 
 /// How long the thumb takes to slide to a newly picked segment.
-const Duration _slide = Duration(milliseconds: 260);
+const Duration _slide = Duration(milliseconds: DurationInMs.glassControl);
 
 /// Apple's Liquid Glass segmented control: the segments on a capsule of glass, the picked one under a capsule thumb
-/// in [thumbColor] with its label in the theme's onPrimary. Tap a segment to pick it, or drag across: the thumb
+/// in [thumbColor] with its label in bold. Tap a segment to pick it, or drag across: the thumb
 /// turns to clear glass and follows the finger, then settles on the segment it is let go over.
 ///
 /// The segments are as wide as the widest one, or each as wide as its own label when [proportionalWidth].
@@ -72,7 +73,7 @@ class _MySegmentedControlState extends State<MySegmentedControl> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         for (final int value in values)
-          widget.proportionalWidth ? _buildSegment(context, value) : Expanded(child: _buildSegment(context, value)),
+          widget.proportionalWidth ? _buildSegment(value) : Expanded(child: _buildSegment(value)),
       ],
     );
     final Rect? thumb = _thumbRect();
@@ -101,11 +102,11 @@ class _MySegmentedControlState extends State<MySegmentedControl> {
       ),
     );
     // Its own glass everywhere, a glass dialog included, like the buttons beside it.
-    return LiquidGlass(radius: liquidGlassCapsuleRadius, child: track);
+    return LiquidGlass(radius: SizeForRadius.capsule, child: track);
   }
 
-  /// Builds the segment of [value]: its label, on the accent color when it is the picked one at rest.
-  Widget _buildSegment(BuildContext context, int value) {
+  /// Builds the segment of [value]: its label, in bold when it is the picked one.
+  Widget _buildSegment(int value) {
     final bool isPicked = value == widget.groupValue;
     final Widget label = Padding(
       padding: const EdgeInsets.symmetric(horizontal: _segmentHorizontalPadding, vertical: _segmentVerticalPadding),
@@ -125,8 +126,8 @@ class _MySegmentedControlState extends State<MySegmentedControl> {
         key: _segmentKeys.putIfAbsent(value, GlobalKey.new),
         behavior: HitTestBehavior.opaque,
         onTap: () => widget.onValueChanged(value),
-        // While dragging, the thumb is clear glass, so the labels keep their own color.
-        child: isPicked && _dragX == null ? onAccentColors(context, label) : label,
+        // The thumb is a light accent tint (clear glass while dragged), so the labels keep their own color.
+        child: label,
       ),
     );
   }
@@ -200,21 +201,3 @@ class _MySegmentedControlState extends State<MySegmentedControl> {
 /// Returns whether [a] and [b] place the same segments at the same areas.
 bool _sameRects(Map<int, Rect> a, Map<int, Rect> b) =>
     a.length == b.length && a.entries.every((MapEntry<int, Rect> entry) => b[entry.key] == entry.value);
-
-/// Draws the text and icons of [child] in the onPrimary color, for content sitting on the accent color. The theme's
-/// text styles are recolored too, so a label styled from the text theme stays readable; images (a currency flag)
-/// keep their own colors. A label that sets an explicit color must drop it when its segment is picked.
-Widget onAccentColors(BuildContext context, Widget child) {
-  final ThemeData theme = Theme.of(context);
-  final Color onAccent = theme.colorScheme.onPrimary;
-  return Theme(
-    data: theme.copyWith(
-      textTheme: theme.textTheme.apply(bodyColor: onAccent, displayColor: onAccent),
-      iconTheme: theme.iconTheme.copyWith(color: onAccent),
-    ),
-    child: DefaultTextStyle.merge(
-      style: TextStyle(color: onAccent),
-      child: child,
-    ),
-  );
-}

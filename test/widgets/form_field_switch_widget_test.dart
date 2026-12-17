@@ -10,9 +10,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: SwitchFormField(
-            title: 'Closed',
             initialValue: false,
-            isReadOnly: false,
             validator: (bool? _) => null,
             onSaved: (bool? value) => saved = value,
           ),

@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -44,12 +45,12 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byType(CupertinoCheckbox));
     await tester.pump();
     expect(notifications, <int>[1]);
     expect(selectedIds.value, <int>[1]);
 
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byType(CupertinoCheckbox));
     await tester.pump();
     expect(notifications, <int>[1, 1]);
     expect(selectedIds.value, isEmpty);

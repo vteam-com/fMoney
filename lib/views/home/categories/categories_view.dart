@@ -20,6 +20,7 @@ import 'package:money/views/panels/list/add_new_item_button_mixin.dart';
 import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/views/panels/list/side_panel_lists_helper.dart';
 import 'package:money/views/panels/list/transactions_list_view.dart';
+import 'package:money/views/panels/list/view_pivot_model.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
@@ -27,18 +28,38 @@ import 'package:money/widgets/pure/my_button_widget.dart';
 const double _zeroDouble = 0.0;
 const int _chartMaxItems = 10;
 
-/// Pivot toggles in order: widget key, label translation key and the category types listed (all when empty).
-const List<(Key, String, List<CategoryType>)> _pivots = <(Key, String, List<CategoryType>)>[
-  (Key('key_toggle_show_none'), AppTranslationKeys.noneLabel, <CategoryType>[CategoryType.none]),
-  (
-    Key('key_toggle_show_expenses'),
-    AppTranslationKeys.expenseLabel,
-    <CategoryType>[CategoryType.expense, CategoryType.recurringExpense],
+/// Pivot toggles in order, each filtering on the category types it lists (all when empty).
+const List<ViewPivot<List<CategoryType>>> _pivots = <ViewPivot<List<CategoryType>>>[
+  ViewPivot<List<CategoryType>>(
+    key: Key('key_toggle_show_none'),
+    labelKey: AppTranslationKeys.noneLabel,
+    filter: <CategoryType>[CategoryType.none],
   ),
-  (Key('key_toggle_show_income'), AppTranslationKeys.incomeLabel, <CategoryType>[CategoryType.income]),
-  (Key('key_toggle_show_saving'), AppTranslationKeys.savingLabel, <CategoryType>[CategoryType.saving]),
-  (Key('key_toggle_show_investments'), AppTranslationKeys.investment, <CategoryType>[CategoryType.investment]),
-  (Key('key_toggle_show_all'), AppTranslationKeys.allLabel, <CategoryType>[]),
+  ViewPivot<List<CategoryType>>(
+    key: Key('key_toggle_show_expenses'),
+    labelKey: AppTranslationKeys.expenseLabel,
+    filter: <CategoryType>[CategoryType.expense, CategoryType.recurringExpense],
+  ),
+  ViewPivot<List<CategoryType>>(
+    key: Key('key_toggle_show_income'),
+    labelKey: AppTranslationKeys.incomeLabel,
+    filter: <CategoryType>[CategoryType.income],
+  ),
+  ViewPivot<List<CategoryType>>(
+    key: Key('key_toggle_show_saving'),
+    labelKey: AppTranslationKeys.savingLabel,
+    filter: <CategoryType>[CategoryType.saving],
+  ),
+  ViewPivot<List<CategoryType>>(
+    key: Key('key_toggle_show_investments'),
+    labelKey: AppTranslationKeys.investment,
+    filter: <CategoryType>[CategoryType.investment],
+  ),
+  ViewPivot<List<CategoryType>>(
+    key: Key('key_toggle_show_all'),
+    labelKey: AppTranslationKeys.allLabel,
+    filter: <CategoryType>[],
+  ),
 ];
 
 /// Represents view categories.
@@ -52,16 +73,8 @@ class ViewCategories extends ViewForMoneyObjects {
 class _ViewCategoriesState extends ViewForMoneyObjectsState<Category> with AddNewItemButtonMixin<Category> {
   _ViewCategoriesState() {
     viewId = ViewId.viewCategories;
+    selectedPivotIndex = _pivots.length - 1;
   }
-
-  final List<bool> _selectedPivot = <bool>[
-    false,
-    false,
-    false,
-    false,
-    false,
-    true,
-  ];
 
   @override
   String get addNewItemTooltip => AppL10n.tr(AppTranslationKeys.addNewCategory);
@@ -95,6 +108,7 @@ class _ViewCategoriesState extends ViewForMoneyObjectsState<Category> with AddNe
               captionForClose: AppL10n.tr(AppTranslationKeys.cancel), // this will hide the close button
               child: MergeCategoriesTransactionsDialog(
                 categoryToMove: category,
+                data: Data(),
               ),
             );
           }),
@@ -155,17 +169,14 @@ class _ViewCategoriesState extends ViewForMoneyObjectsState<Category> with AddNe
 
   /// Builds the horizontal toggle row used to filter categories by type, each with the sum of its categories.
   Widget _buildToggles() {
-    return buildStandardPivotToggleRow(
-      selectedPivot: _selectedPivot,
-      pivots: <(Key?, String, String)>[
-        for (final (Key key, String labelKey, List<CategoryType> types) in _pivots)
-          (key, AppL10n.tr(labelKey), getAmountAsStringUsingCurrency(_getTotalBalanceOfCategories(types))),
-      ],
+    return buildPivotRow(
+      pivots: _pivots,
+      totalOf: (List<CategoryType> types) => getAmountAsStringUsingCurrency(_getTotalBalanceOfCategories(types)),
     );
   }
 
   /// Returns the category types listed by the selected pivot toggle; all when empty.
-  List<CategoryType> _getSelectedCategoryType() => _pivots[_selectedPivot.indexOf(true)].$3;
+  List<CategoryType> _getSelectedCategoryType() => _pivots[selectedPivotIndex].filter;
 
   /// Sums the categories of [types] (all when empty) matching the view filters.
   double _getTotalBalanceOfCategories(List<CategoryType> types) {
@@ -200,21 +211,17 @@ class _ViewCategoriesState extends ViewForMoneyObjectsState<Category> with AddNe
   }) {
     keepUnused(showAsNativeCurrency);
     if (selectedIds.isEmpty) {
-      final Map<String, num> map = <String, num>{};
-
-      for (final Category item in getList()) {
-        if (item.fieldName.value != 'Split' && item.fieldName.value != 'Xfer to Deleted Account') {
-          final Category topCategory = Data().categories.getTopAncestor(item);
-          if (map[topCategory.fieldName.value] == null) {
-            map[topCategory.fieldName.value] = _zeroDouble;
-          }
-          map[topCategory.fieldName.value] = map[topCategory.fieldName.value]! + item.fieldSum.value.asDouble();
-        }
-      }
-      final List<PairXYY> listChart = <PairXYY>[];
-      map.forEach((String key, num value) {
-        listChart.add(PairXYY(key, value));
-      });
+      // The Split and the transfers to deleted accounts are bookkeeping, not spending
+      final Iterable<Category> categories = getList().where(
+        (Category item) =>
+            !Data().categories.isSplitCategoryId(item.uniqueId) &&
+            !Data().categories.isTransferToDeletedAccountId(item.uniqueId),
+      );
+      final List<PairXYY> listChart = sumAmountsByName(
+        categories,
+        (Category item) => Data().categories.getTopAncestor(item).fieldName.value,
+        (Category item) => item.fieldSum.value.asDouble(),
+      );
 
       return BreakdownChart(
         key: Key(selectedIds.toString()),

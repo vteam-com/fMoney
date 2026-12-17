@@ -135,15 +135,7 @@ void _markAll(MutationType mutation) {
 }
 
 /// Saves pending changes to [path] and returns the error message ('' on success).
-Future<String> _save(String path) async {
-  String error = '';
-  await MoneyDataIO().saveToSql(
-    Data(),
-    filePath: path,
-    onSaveCompleted: (bool success, String message) => error = message,
-  );
-  return error;
-}
+Future<String> _save(String path) async => await MoneyDataIO().saveToSql(Data(), filePath: path) ?? '';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

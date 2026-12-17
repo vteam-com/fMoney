@@ -1,23 +1,19 @@
 import 'package:money/data/models/data_interface.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
-import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 
 /// Represents payees.
 class Payees extends MoneyObjects<Payee> with NamedMoneyObjects<Payee> {
-  Payees() {
-    collectionName = SharedDomainStrings.domainString106;
-  }
-  late DataAbstract data;
+  /// Creates the collection of the Payees table.
+  Payees() : super(tableName: SharedStrings.tablePayees, displayNameKey: AppTranslationKeys.payees);
 
   @override
-  Payee instanceFromJson(MyJson json) => Payee()
-    ..fieldId.value = json.getInt(SharedDomainStrings.domainString057, unsetId)
-    ..fieldName.value = json[SharedDomainStrings.domainString088].toString();
+  Payee instanceFromJson(MyJson json) => Payee.fromJson(json);
 
   @override
   String nameOf(Payee item) => item.fieldName.value;

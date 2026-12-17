@@ -43,6 +43,10 @@ abstract class CategoryOperations<C extends DataObject> {
   /// Moves [category] under [newParent]; returns false, changing nothing, when that would create a cycle.
   bool reparentCategory(C category, C newParent);
 
+  /// Re-points everything that uses [source] to [target], then deletes [source]; returns false, changing nothing,
+  /// when [target] is [source] or one of its subcategories.
+  bool mergeCategoryInto(C source, C target);
+
   /// Returns whether [id] is the Split category; only finds it, never creates it.
   bool isSplitCategoryId(int id);
 

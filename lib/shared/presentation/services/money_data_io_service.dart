@@ -7,15 +7,14 @@ import 'package:flutter/foundation.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/database_interface.dart';
 import 'package:money/data/storages/database_storage.dart';
-import 'package:money/helpers/file_systems_service.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/screen_paint_helper.dart'
     if (dart.library.html) 'package:money/helpers/screen_paint_web_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
-import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
 import 'package:money/shared/presentation/services/money_file_format_model.dart';
+import 'package:path/path.dart' as p;
 
 /// Reads and writes all the money data as a SQLite database or a CSV-ZIP archive; see [MoneyFileFormat] for
 /// picking one by file.
@@ -76,23 +75,14 @@ class MoneyDataIO {
     return !kIsWeb && File(filePath).existsSync() ? filePath : null;
   }
 
-  /// Saves the pending changes into the SQLite file at [filePath] with completion callback.
+  /// Saves the pending changes into the SQLite file at [filePath]; returns null on success, else the error message.
   ///
   /// The previous file is kept as `<file>.bak`, and all changes are written in one transaction:
   /// on any error nothing is written and every pending change stays pending.
-  Future<bool> saveToSql(
-    Data data, {
-    required String filePath,
-    required void Function(
-      bool _, // success
-      String _, //errorMessage
-    )
-    onSaveCompleted,
-  }) async {
+  Future<String?> saveToSql(Data data, {required String filePath}) {
     return _saveInTransaction(
       data,
       filePath: filePath,
-      onSaveCompleted: onSaveCompleted,
       writeTable: (DatabaseInterface db, String tableName, MoneyObjects<DataObject> collection) =>
           collection.saveSql(db, tableName),
     );
@@ -109,13 +99,11 @@ class MoneyDataIO {
         file.deleteSync();
       }
     }
-    String? errorMessage;
     Uint8List? bytes;
-    await _saveInTransaction(
+    final String? errorMessage = await _saveInTransaction(
       data,
       filePath: filePath,
       commitState: false,
-      onSaveCompleted: (bool success, String message) => errorMessage = success ? null : message,
       writeTable: (DatabaseInterface db, String tableName, MoneyObjects<DataObject> collection) =>
           collection.saveAllSql(db, tableName),
       onCommitted: (DatabaseInterface db) => bytes = db.toBytes(),
@@ -131,11 +119,10 @@ class MoneyDataIO {
   }
 
   /// Runs [writeTable] for every table inside one SQL transaction, then [onCommitted] with the database still open,
-  /// then (if [commitState]) marks the data as saved.
-  Future<bool> _saveInTransaction(
+  /// then (if [commitState]) marks the data as saved; returns null on success, else the error message.
+  Future<String?> _saveInTransaction(
     Data data, {
     required String filePath,
-    required void Function(bool success, String errorMessage) onSaveCompleted,
     required void Function(DatabaseInterface db, String tableName, MoneyObjects<DataObject> collection) writeTable,
     bool commitState = true,
     void Function(DatabaseInterface db)? onCommitted,
@@ -164,8 +151,7 @@ class MoneyDataIO {
       }
       onCommitted?.call(db);
     } catch (e) {
-      onSaveCompleted(false, e.toString());
-      return false;
+      return e.toString();
     } finally {
       db.dispose();
     }
@@ -173,8 +159,7 @@ class MoneyDataIO {
     if (commitState) {
       markAllSaved(data);
     }
-    onSaveCompleted(true, '');
-    return true;
+    return null;
   }
 
   /// Copies [filePath] to `<file>.bak` (replacing an older backup) before it gets overwritten.
@@ -209,7 +194,7 @@ class MoneyDataIO {
     final Map<String, String> contentByFileName = <String, String>{};
     for (final ArchiveFile file in archive) {
       if (file.isFile) {
-        contentByFileName[MyFileSystems.getFileName(file.name).toLowerCase()] = getZipSingleFileContent(file);
+        contentByFileName[p.basename(file.name).toLowerCase()] = getZipSingleFileContent(file);
       }
     }
 
@@ -228,8 +213,7 @@ class MoneyDataIO {
   /// not open as an empty table that the next save would write over the real one.
   String getZipSingleFileContent(ArchiveFile file) {
     final List<int> fileBytes = file.content as List<int>;
-    // Remove UTF-8 BOM if present
-    return removeUtf8Bom(utf8.decode(fileBytes, allowMalformed: true));
+    return utf8.decode(fileBytes, allowMalformed: true);
   }
 
   /// Writes all the data as a CSV-ZIP archive at [filePath], replacing the file there.
@@ -258,28 +242,13 @@ class MoneyDataIO {
     // Create the ZIP archive
     final Archive archive = Archive();
 
-    // Add files to the archive
-    writeEachFiles(data, archive);
-    // Encode the archive to a byte array
-    final List<int> zipBytes = ZipEncoder().encode(archive);
-    return zipBytes;
-  }
-
-  /// Writes each data collection as CSV file to the archive.
-  void writeEachFiles(Data data, Archive archive) {
+    // One CSV file per table
     for (final _Table table in _tables(data)) {
-      addCsvToArchive(archive, table.csvFileName, table.collection.toCSV());
+      final List<int> bytes = utf8.encode(table.collection.toCSV());
+      archive.addFile(ArchiveFile(table.csvFileName, bytes.length, bytes));
     }
-  }
-
-  /// Adds CSV content as file to the archive.
-  void addCsvToArchive(
-    Archive archive,
-    String filename,
-    String textContent,
-  ) {
-    final List<int> bytes = utf8.encode(textContent);
-    archive.addFile(ArchiveFile(filename, bytes.length, bytes));
+    // Encode the archive to a byte array
+    return ZipEncoder().encode(archive);
   }
 }
 
@@ -289,43 +258,24 @@ typedef _Table = ({String tableName, String csvFileName, MoneyObjects<DataObject
 /// Matches the capital letters that start the second and later words of a table name.
 final RegExp _wordStart = RegExp(r'(?<!^)[A-Z]');
 
-/// Returns the table [tableName] of [collection]; its CSV file is the table name in snake case, e.g. rent_units.csv.
-_Table _table(String tableName, MoneyObjects<DataObject> collection) => (
-  tableName: tableName,
+/// Returns the table of [collection]; its CSV file is the table name in snake case, e.g. rent_units.csv.
+_Table _table(MoneyObjects<DataObject> collection) => (
+  tableName: collection.tableName,
   csvFileName:
-      '${tableName.replaceAllMapped(_wordStart, (Match m) => '_${m[0]}').toLowerCase()}.${SharedStrings.fileExtensionCsv}',
+      '${collection.tableName.replaceAllMapped(_wordStart, (Match m) => '_${m[0]}').toLowerCase()}.${SharedStrings.fileExtensionCsv}',
   collection: collection,
 );
 
-/// Returns every persisted table in load/save order, shared by SQL and CSV.
+/// Returns every persisted table in load/save order, shared by SQL and CSV: all of [Data.tables], so none goes unsaved.
 ///
-/// Splits must come after transactions so they attach to loaded transactions.
-/// Lists the same collections as [Data.tables] (which keeps the recalculation order), so none goes unsaved.
+/// Tables come in name order, which loads accounts before the transactions that look up their account,
+/// then the splits, which attach to transactions already loaded.
 List<_Table> _tables(Data data) {
-  final List<_Table> tables = <_Table>[
-    _table(SharedStrings.tableAccountAliases, data.accountAliases),
-    _table(SharedStrings.tableAccounts, data.accounts),
-    _table(SharedStrings.tableAliases, data.aliases),
-    _table(SharedStrings.tableCategories, data.categories),
-    _table(SharedStrings.tableCurrencies, data.currencies),
-    _table(SharedStrings.tableInvestments, data.investments),
-    _table(SharedStrings.tableLoanPayments, data.loanPayments),
-    _table(SharedStrings.tableOnlineAccounts, data.onlineAccounts),
-    _table(SharedStrings.tablePayees, data.payees),
-    _table(SharedStrings.tableRentBuildings, data.rentBuildings),
-    _table(SharedStrings.tableRentUnits, data.rentUnits),
-    _table(SharedStrings.tableSecurities, data.securities),
-    _table(SharedStrings.tableStockSplits, data.stockSplits),
-    _table(SharedStrings.tableEvents, data.events),
-    _table(SharedStrings.tableTransactions, data.transactions),
-    _table(SharedStrings.tableTransactionExtras, data.transactionExtras),
-    _table(SharedStrings.tableSplits, data.splits),
-  ];
-  assert(
-    tables.map((_Table table) => table.collection).toSet().containsAll(data.tables) &&
-        tables.length == data.tables.length,
-  );
-  return tables;
+  final List<MoneyObjects<DataObject>> collections =
+      data.tables.where((MoneyObjects<DataObject> collection) => collection != data.splits).toList()
+        ..sort((MoneyObjects<DataObject> a, MoneyObjects<DataObject> b) => a.tableName.compareTo(b.tableName))
+        ..add(data.splits);
+  return collections.map(_table).toList();
 }
 
 /// Returns every row of the table [tableName] of [db].

@@ -13,46 +13,23 @@ Future<void> showLocalFolder(String folderPath) async {
   }
 }
 
-const String initialAssetFile = 'assets/initial.json';
-const String localFilename = 'myMoney.json';
-
-/// Represents my file systems.
-class MyFileSystems {
-  /// Appends path separator between folder path and file name.
-  static String append(String folderPath, String toAppend) {
-    return '$folderPath${p.separator}$toAppend';
-  }
-
-  /// Checks if file exists at the specified path.
-  static Future<bool> doesFileExist(String pathToFile) async {
-    final File file = File(pathToFile);
-    return await file.exists();
-  }
-
-  /// Returns file extension from file path.
-  static String getFileExtension(String filePath) {
-    return p.extension(filePath);
-  }
-
-  /// Returns file modified time for the specified file path.
-  static Future<DateTime?> getFileModifiedTime(String filePath) async {
-    try {
-      if (await MyFileSystems.doesFileExist(filePath)) {
-        final File file = File(filePath);
-        final FileStat fileStat = await file.stat();
-        return fileStat.modified;
-      }
-      return null;
-    } catch (_) {
-      return null;
+/// Returns the modified time of the file at [filePath], or null when it does not exist or cannot be read.
+Future<DateTime?> getFileModifiedTime(String filePath) async {
+  try {
+    final File file = File(filePath);
+    if (await file.exists()) {
+      final FileStat fileStat = await file.stat();
+      return fileStat.modified;
     }
+    return null;
+  } catch (_) {
+    return null;
   }
+}
 
-  /// Returns file name from file path.
-  static String getFileName(String filePath) {
-    return p.basename(filePath);
-  }
-
-  /// Returns the system path separator.
-  static String get pathSeparator => p.separator;
+/// Returns the extension of [filePath] in lower case and without its dot, such as `csv` for `Report.CSV`;
+/// empty when it has none.
+String fileExtensionOf(String filePath) {
+  final String extension = p.extension(filePath);
+  return extension.isEmpty ? extension : extension.substring(1).trim().toLowerCase();
 }

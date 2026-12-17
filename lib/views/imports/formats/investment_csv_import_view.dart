@@ -3,11 +3,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/csv_parser_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
-import 'package:money/views/imports/formats/csv_import_view.dart';
 import 'package:money/views/imports/shared/data_import_view.dart';
 import 'package:money/views/imports/shared/import_file_reader_helper.dart';
 import 'package:money/views/imports/shared/import_row_helper.dart';
@@ -43,14 +43,8 @@ bool isInvestmentCSV(List<String> headers) {
 /// Imports investment CSV files into [data] and maps standard investment transaction fields.
 Future<void> importInvestmentCSV(BuildContext context, String filePath, Data data) async {
   try {
-    final String? csvContent = await readImportFileAsText(filePath);
-
+    final String? csvContent = await readNonEmptyImportText(context, filePath);
     if (csvContent == null || !context.mounted) return;
-
-    if (csvContent.trim().isEmpty) {
-      SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.csvFileEmpty));
-      return;
-    }
 
     // Parse CSV content
     final CsvRowsData csvRowsData = parseCsvContent(csvContent);
@@ -165,31 +159,6 @@ ImportData loadInvestmentCSV(
       continue;
     }
 
-    // Parse investment fields if present
-    String stockAction = '';
-    String stockSymbol = '';
-    double stockQuantity = 0.0;
-    double stockPrice = 0.0;
-    double stockCommission = 0.0;
-
-    if (symbolIndex != -1 && row.length > symbolIndex) {
-      stockSymbol = row[symbolIndex].trim();
-    }
-
-    stockAction = actionValue;
-
-    if (quantityIndex != -1 && row.length > quantityIndex) {
-      stockQuantity = parseAmountFlexible(row[quantityIndex]) ?? 0.0;
-    }
-
-    if (priceIndex != -1 && row.length > priceIndex) {
-      stockPrice = parseAmountFlexible(row[priceIndex]) ?? 0.0;
-    }
-
-    if (commissionIndex != -1 && row.length > commissionIndex) {
-      stockCommission = parseAmountFlexible(row[commissionIndex]) ?? 0.0;
-    }
-
     // Create entry
     final ImportEntry entry = ImportEntry(
       type: SharedStrings.importTypeInvestmentCsv,
@@ -199,11 +168,11 @@ ImportData loadInvestmentCSV(
       fitid: '${SharedStrings.importTypeInvestmentCsv}_${date.millisecondsSinceEpoch}_$i',
       memo: actionValue,
       number: '',
-      stockAction: stockAction,
-      stockSymbol: stockSymbol,
-      stockQuantity: stockQuantity,
-      stockPrice: stockPrice,
-      stockCommission: stockCommission,
+      stockAction: actionValue,
+      stockSymbol: symbolIndex != -1 && row.length > symbolIndex ? row[symbolIndex].trim() : '',
+      stockQuantity: optionalAmountAt(row, quantityIndex),
+      stockPrice: optionalAmountAt(row, priceIndex),
+      stockCommission: optionalAmountAt(row, commissionIndex),
     );
 
     importData.entries.add(entry);

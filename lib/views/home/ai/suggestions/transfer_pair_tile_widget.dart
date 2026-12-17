@@ -11,9 +11,8 @@ import 'package:money/shared/domain/transfer_entity.dart';
 import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
 import 'package:money/views/home/ai/suggestions/suggestion_apply_all_controller.dart';
 import 'package:money/views/home/ai/suggestions/suggestion_item_tile_widget.dart';
+import 'package:money/widgets/list/list_item_card.dart';
 import 'package:money/widgets/widgets_domain/field_widgets_helper.dart';
-
-const String _detailSeparator = ' · ';
 
 /// Narrowest room in which a transfer pair shows its two sides side by side rather than stacked.
 const double _sideBySideWidth = 700;
@@ -95,7 +94,7 @@ class TransferPairTile extends StatelessWidget {
           text: t.accountName,
           style: text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           children: <InlineSpan>[
-            if (category.isNotEmpty) TextSpan(text: '$_detailSeparator$category', style: text.bodyMedium),
+            if (category.isNotEmpty) TextSpan(text: '$cardDetailsSeparator$category', style: text.bodyMedium),
           ],
         ),
       ),

@@ -18,6 +18,10 @@ abstract class TransactionOperations<T extends DataObject> {
   /// Changes the category for a transaction.
   void changeCategory(T transaction, int categoryId);
 
+  /// Moves [moved] to payee [toPayeeId] as pending edits, setting their category to [categoryId] when given, then
+  /// removes the payees they came from once left without transactions.
+  void moveTransactionsToPayee(List<T> moved, int toPayeeId, {int? categoryId});
+
   /// Changes the category for a transaction by category name.
   void changeCategoryFromCategoryName(T transaction, String categoryName);
 

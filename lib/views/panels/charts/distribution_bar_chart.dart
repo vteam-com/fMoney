@@ -1,8 +1,10 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/presentation/entity_widgets/category_widgets_helper.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
@@ -91,8 +93,10 @@ class _DistributionBarState extends State<DistributionBar> {
         ),
         Opacity(
           opacity: category.isExpense ? _fullOpacity : _emptyOpacity,
-          child: Checkbox(
+          child: CupertinoCheckbox(
             value: category.isRecurring,
+            activeColor: Theme.of(context).colorScheme.primary,
+            checkColor: Theme.of(context).colorScheme.onPrimary,
             onChanged: (bool? value) {
               if (category.isExpense) {
                 setState(() {
@@ -174,7 +178,7 @@ class _DistributionBarState extends State<DistributionBar> {
       return const SizedBox();
     }
     return Text(
-      '$value%',
+      formatPercent(percentage),
       softWrap: false,
       overflow: TextOverflow.clip,
       style: TextStyle(color: color, fontSize: SizeForText.tiny),

@@ -26,6 +26,7 @@ import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/views/panels/layout/side_panel_widget.dart';
 import 'package:money/views/panels/list/money_objects_view_builders_helper.dart';
 import 'package:money/views/panels/list/money_objects_view_selection_helper.dart';
+import 'package:money/views/panels/list/view_pivot_model.dart';
 import 'package:money/widgets/components/pivot_toggle_row_widget.dart';
 import 'package:money/widgets/components/three_part_label_widget.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
@@ -97,6 +98,9 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
   /// Called when the user right-clicks a row of the main list; null shows no menu.
   ListItemContextMenuCallback? onItemContextMenu;
   PreferenceController preferenceController = AppScope.instance.preferenceController;
+
+  /// Index of the selected toggle of the pivot row built by [buildPivotRow].
+  int selectedPivotIndex = 0;
   late final SidePanelSupport sidePanelOptions;
   bool supportsMultiSelection = false;
   late final ViewId viewId;
@@ -252,22 +256,28 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
     );
   }
 
-  /// Builds this view's pivot toggle row, one toggle per (key, label, total) of [pivots], [selectedPivot]
-  /// flagging the active one; tapping a toggle selects it and refreshes the list.
-  Widget buildStandardPivotToggleRow({
+  /// Builds this view's pivot toggle row, one toggle per pivot of [pivots] showing its label and the total that
+  /// [totalOf] gives for its filter; tapping a toggle selects it and refreshes the list.
+  Widget buildPivotRow<F>({
     Key? key,
-    required List<bool> selectedPivot,
-    required List<(Key?, String, String)> pivots,
+    required List<ViewPivot<F>> pivots,
+    required String Function(F filter) totalOf,
   }) {
     return buildPivotToggleRow(
       key: key,
       context: context,
-      isSelected: selectedPivot,
+      isSelected: <bool>[for (int index = 0; index < pivots.length; index++) index == selectedPivotIndex],
       padding: const EdgeInsets.only(bottom: SizeForPadding.medium),
-      onPressed: (int index) => updatePivotSelectionAndRefresh(selectedPivot, index),
+      onPressed: selectPivot,
       children: <Widget>[
-        for (final (Key? pivotKey, String label, String total) in pivots)
-          ThreePartLabel(key: pivotKey, text1: label, small: true, isVertical: true, text2: total),
+        for (final ViewPivot<F> pivot in pivots)
+          ThreePartLabel(
+            key: pivot.key,
+            text1: AppL10n.tr(pivot.labelKey),
+            small: true,
+            isVertical: true,
+            text2: totalOf(pivot.filter),
+          ),
       ],
     );
   }
@@ -645,6 +655,15 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
     }
   }
 
+  /// Selects the pivot toggle at [index], refreshes the list, and clears the current row selection.
+  void selectPivot(int index) {
+    setState(() {
+      selectedPivotIndex = index;
+      list = getList();
+      clearSelection();
+    });
+  }
+
   /// Ids of the items selected in the main list.
   List<int> get selectedIds => _selectedItemsByUniqueId.value;
 
@@ -682,20 +701,6 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
       clearSelection();
       list = getList();
       setSelectedItem(uniqueId);
-    });
-  }
-
-  /// Selects a pivot by index, refreshes the list, and clears current row selection.
-  void updatePivotSelectionAndRefresh(
-    List<bool> selectedPivot,
-    int selectedIndex,
-  ) {
-    setState(() {
-      for (int i = 0; i < selectedPivot.length; i++) {
-        selectedPivot[i] = i == selectedIndex;
-      }
-      list = getList();
-      clearSelection();
     });
   }
 

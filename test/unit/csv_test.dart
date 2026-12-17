@@ -1,16 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money/helpers/csv_parser_helper.dart';
 import 'package:money/helpers/json_helper.dart';
-import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/accounts_collection.dart';
 
 void main() {
-  group('getLinesFromTextBlob', () {
+  group('parseCsvRows', () {
     test('parses simple comma-separated values', () {
       const String input = 'field1,field2,field3';
       final List<List<String>> expected = <List<String>>[
         <String>['field1', 'field2', 'field3'],
       ];
-      expect(getLinesFromRawTextWithSeparator(input), expected);
+      expect(parseCsvRows(input, separator: ','), expected);
     });
 
     test('parses multiple lines', () {
@@ -19,7 +19,7 @@ void main() {
         <String>['field1', 'field2', 'field3'],
         <String>['field4', 'field5', 'field6'],
       ];
-      expect(getLinesFromRawTextWithSeparator(input), expected);
+      expect(parseCsvRows(input, separator: ','), expected);
     });
 
     test('handles quoted fields with commas', () {
@@ -27,7 +27,7 @@ void main() {
       final List<List<String>> expected = <List<String>>[
         <String>['field1,with,commas', 'field2', 'field3'],
       ];
-      expect(getLinesFromRawTextWithSeparator(input), expected);
+      expect(parseCsvRows(input, separator: ','), expected);
     });
 
     test('handles quoted fields spanning multiple lines', () {
@@ -35,7 +35,7 @@ void main() {
       final List<List<String>> expected = <List<String>>[
         <String>['field1\nspanning\nmultiple\nlines', 'field2', 'field3'],
       ];
-      expect(getLinesFromRawTextWithSeparator(input), expected);
+      expect(parseCsvRows(input, separator: ','), expected);
     });
 
     test('handles escaped double quotes', () {
@@ -43,7 +43,7 @@ void main() {
       final List<List<String>> expected = <List<String>>[
         <String>['field1', 'field2"with"escaped"quotes', 'field3'],
       ];
-      expect(getLinesFromRawTextWithSeparator(input), expected);
+      expect(parseCsvRows(input, separator: ','), expected);
     });
 
     test('reads an empty quoted field as empty, not as a quote character', () {
@@ -51,7 +51,7 @@ void main() {
       final List<List<String>> expected = <List<String>>[
         <String>['1', '', 'x', ''],
       ];
-      expect(getLinesFromRawTextWithSeparator(input), expected);
+      expect(parseCsvRows(input, separator: ','), expected);
     });
 
     test('handles empty fields', () {
@@ -59,7 +59,7 @@ void main() {
       final List<List<String>> expected = <List<String>>[
         <String>['field1', '', 'field3'],
       ];
-      expect(getLinesFromRawTextWithSeparator(input), expected);
+      expect(parseCsvRows(input, separator: ','), expected);
     });
 
     test('handles trailing commas', () {
@@ -67,7 +67,7 @@ void main() {
       final List<List<String>> expected = <List<String>>[
         <String>['field1', 'field2', ''],
       ];
-      expect(getLinesFromRawTextWithSeparator(input), expected);
+      expect(parseCsvRows(input, separator: ','), expected);
     });
   });
 
@@ -135,6 +135,37 @@ void main() {
         <String, dynamic>{'name': 'Invalid', 'age': ''},
       ];
       expect(convertFromRawCsvTextToListOfJSonObject(input), expected);
+    });
+
+    test('ends rows at a lone carriage return, as at a line feed or CRLF', () {
+      const String input = 'name,age\rJohn,30\r\nJane,25\nBob,40';
+      expect(convertFromRawCsvTextToListOfJSonObject(input), <Map<String, String>>[
+        <String, String>{'name': 'John', 'age': '30'},
+        <String, String>{'name': 'Jane', 'age': '25'},
+        <String, String>{'name': 'Bob', 'age': '40'},
+      ]);
+    });
+
+    test('skips blank lines and rows of blank cells', () {
+      const String input = 'name,age\n\nJohn,30\r\n\r\n" ",""\n,\nJane,25\n';
+      expect(convertFromRawCsvTextToListOfJSonObject(input), <Map<String, String>>[
+        <String, String>{'name': 'John', 'age': '30'},
+        <String, String>{'name': 'Jane', 'age': '25'},
+      ]);
+    });
+
+    test('keeps line breaks inside quoted values', () {
+      const String input = '"name","memo"\n"John","line 1\nline 2\r\nline 3\rline 4"';
+      expect(convertFromRawCsvTextToListOfJSonObject(input), <Map<String, String>>[
+        <String, String>{'name': 'John', 'memo': 'line 1\nline 2\r\nline 3\rline 4'},
+      ]);
+    });
+
+    test('keeps the spaces around values', () {
+      const String input = 'name,memo\n"John"," padded "';
+      expect(convertFromRawCsvTextToListOfJSonObject(input), <Map<String, String>>[
+        <String, String>{'name': 'John', 'memo': ' padded '},
+      ]);
     });
 
     test('removes UTF-8 BOM from the first header', () {

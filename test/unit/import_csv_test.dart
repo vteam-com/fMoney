@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money/helpers/csv_parser_helper.dart';
 import 'package:money/views/imports/formats/csv_import_view.dart';
 import 'package:money/views/imports/shared/data_import_view.dart';
+import 'package:money/widgets/dialogs/csv_column_mapper_dialog.dart';
 
 void main() {
   group('loadCSV Tests', () {
@@ -11,10 +13,10 @@ void main() {
       final ImportData result = loadCSV(
         parsed.headers,
         parsed.dataRows,
-        <String, String>{
-          'date': 'Date',
-          'description': 'Description',
-          'amount': 'Amount',
+        <CsvColumnRole, String>{
+          CsvColumnRole.date: 'Date',
+          CsvColumnRole.description: 'Description',
+          CsvColumnRole.amount: 'Amount',
         },
       );
 
@@ -31,10 +33,10 @@ void main() {
         <String>['2023-01-15', 'Groceries', '50.25'],
         <String>['2023-01-16', 'Gas', '30.00'],
       ];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Date',
-        'description': 'Description',
-        'amount': 'Amount',
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount',
       };
 
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
@@ -57,10 +59,10 @@ void main() {
         <String>['50.25', '2023-01-15', 'Groceries'],
         <String>['30.00', '2023-01-16', 'Gas'],
       ];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Date',
-        'description': 'Description',
-        'amount': 'Amount',
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount',
       };
 
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
@@ -76,10 +78,10 @@ void main() {
       final List<List<String>> dataRows = <List<String>>[
         <String>[' 2023-01-15 ', ' Groceries ', ' 50.25 '],
       ];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Date',
-        'description': 'Description',
-        'amount': 'Amount',
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount',
       };
 
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
@@ -96,10 +98,10 @@ void main() {
         <String>['31/02/2023', 'Invalid Date', '10.00'], // February 31 does not exist
         <String>['2023-01-16', 'Valid Entry', '20.00'],
       ];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Date',
-        'description': 'Description',
-        'amount': 'Amount',
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount',
       };
 
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
@@ -116,10 +118,10 @@ void main() {
         <String>['15/01/2023', 'Day first', r'$1,234.56'],
         <String>['01/16/2023', 'Month first', '(12.00)'],
       ];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Date',
-        'description': 'Description',
-        'amount': 'Amount',
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount',
       };
 
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
@@ -136,10 +138,10 @@ void main() {
         <String>['2023-01-15', 'Non-numeric', 'ABC'],
         <String>['2023-01-16', 'Valid Entry', '20.00'],
       ];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Date',
-        'description': 'Description',
-        'amount': 'Amount',
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount',
       };
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
       expect(result.entries.length, 1);
@@ -156,10 +158,10 @@ void main() {
         <String>['2023-01-16', 'Missing Extra Column'], // Amount is effectively missing if mapped to 'Amount'
         <String>['2023-01-17', 'Valid Again', '30.00', 'MoreExtra'],
       ];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Date',
-        'description': 'Description',
-        'amount': 'Amount', // Mapped to 'Amount' which is index 2
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount', // Mapped to 'Amount' which is index 2
       };
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
       // The second row will be skipped because row.length (2) <= amountIndex (2)
@@ -174,10 +176,10 @@ void main() {
     test('Empty dataRows input', () {
       final List<String> headers = <String>['Date', 'Description', 'Amount'];
       final List<List<String>> dataRows = <List<String>>[];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Date',
-        'description': 'Description',
-        'amount': 'Amount',
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount',
       };
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
       expect(result.entries.isEmpty, true);
@@ -188,10 +190,10 @@ void main() {
       final List<List<String>> dataRows = <List<String>>[
         <String>['2023-01-15', 'Groceries', '50.25'],
       ];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Date', // This name is not in `headers`
-        'description': 'Description', // This name is not in `headers`
-        'amount': 'Amount', // This name is not in `headers`
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Date', // This name is not in `headers`
+        CsvColumnRole.description: 'Description', // This name is not in `headers`
+        CsvColumnRole.amount: 'Amount', // This name is not in `headers`
       };
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
       // loadCSV currently returns an empty ImportData if headers don't match.
@@ -203,10 +205,10 @@ void main() {
       final List<List<String>> dataRows = <List<String>>[
         <String>['2023-01-15T10:30:00', 'Meeting', '100.00'],
       ];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Timestamp',
-        'description': 'Event',
-        'amount': 'Value',
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Timestamp',
+        CsvColumnRole.description: 'Event',
+        CsvColumnRole.amount: 'Value',
       };
 
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
@@ -223,10 +225,10 @@ void main() {
         <String>['2023-01-15', '', '50.25'], // Empty description
         <String>['2023-01-16', 'Valid Description', '30.00'],
       ];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Date',
-        'description': 'Description',
-        'amount': 'Amount',
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount',
       };
 
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
@@ -240,10 +242,10 @@ void main() {
       final List<List<String>> dataRows = <List<String>>[
         <String>['2023-06-13', 'Account Owner', 'No Description', '-150.00'],
       ];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Date',
-        'description': 'Description',
-        'amount': 'Amount',
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount',
       };
 
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
@@ -264,10 +266,10 @@ void main() {
           '-17.09',
         ],
       ];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Date',
-        'description': 'Description',
-        'amount': 'Amount',
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount',
       };
 
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
@@ -283,10 +285,10 @@ void main() {
       final List<List<String>> dataRows = <List<String>>[
         <String>['2025-01-29', 'CARD PURCHASE', 'Coffee Shop', '-5.00'],
       ];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Date',
-        'description': 'Description',
-        'amount': 'Amount',
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount',
       };
 
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
@@ -340,10 +342,10 @@ void main() {
           '',
         ],
       ];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Run Date',
-        'description': 'Description',
-        'amount': 'Amount',
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Run Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount',
       };
 
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
@@ -375,10 +377,10 @@ void main() {
           '-17.09',
         ],
       ];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Run Date',
-        'description': 'Description',
-        'amount': 'Amount',
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Run Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount',
       };
 
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
@@ -394,12 +396,12 @@ void main() {
       final List<List<String>> dataRows = <List<String>>[
         <String>['2023-06-14', 'FUND', 'Energy Trust Fund', '-1000', '0.61', '610'],
       ];
-      final Map<String, String> columnMapping = <String, String>{
-        'date': 'Date',
-        'description': 'Description',
-        'amount': 'Amount',
-        'quantity': 'Quantity',
-        'price': 'Price',
+      final Map<CsvColumnRole, String> columnMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount',
+        CsvColumnRole.quantity: 'Quantity',
+        CsvColumnRole.price: 'Price',
       };
 
       final ImportData result = loadCSV(headers, dataRows, columnMapping);
@@ -421,12 +423,12 @@ void main() {
       final ImportData result = loadCSV(
         parsed.headers,
         parsed.dataRows,
-        <String, String>{
-          'date': 'Date',
-          'description': 'Description',
-          'amount': 'Amount',
-          'quantity': 'Quantity',
-          'price': 'Price',
+        <CsvColumnRole, String>{
+          CsvColumnRole.date: 'Date',
+          CsvColumnRole.description: 'Description',
+          CsvColumnRole.amount: 'Amount',
+          CsvColumnRole.quantity: 'Quantity',
+          CsvColumnRole.price: 'Price',
         },
       );
 
@@ -444,10 +446,10 @@ void main() {
   });
   group('loadCSV action fallback', () {
     /// Maps the Date, Description and Amount columns.
-    const Map<String, String> mapping = <String, String>{
-      'date': 'Date',
-      'description': 'Description',
-      'amount': 'Amount',
+    const Map<CsvColumnRole, String> mapping = <CsvColumnRole, String>{
+      CsvColumnRole.date: 'Date',
+      CsvColumnRole.description: 'Description',
+      CsvColumnRole.amount: 'Amount',
     };
 
     test('uses an action-like column next to a placeholder description', () {
@@ -481,7 +483,7 @@ void main() {
         <List<String>>[
           <String>['2024-02-01', 'Coffee', '-3.00'],
         ],
-        <String, String>{'date': 'Date', 'description': 'Description'},
+        <CsvColumnRole, String>{CsvColumnRole.date: 'Date', CsvColumnRole.description: 'Description'},
       );
 
       expect(result.entries, isEmpty);

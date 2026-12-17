@@ -1,11 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:money/helpers/app_intents_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/views/shell/app_command_model.dart';
 import 'package:money/views/shell/app_commands_helper.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
@@ -38,24 +37,24 @@ class AppMenuBar extends StatelessWidget {
 
   /// Builds the app menu, then File, View and Window; [isFileOpen] enables the commands that need an open file.
   List<PlatformMenuItem> _buildMenus({required bool isFileOpen}) {
+    /// The menu items of [commands], those that need an open file disabled while none is open.
+    PlatformMenuItemGroup group(List<AppCommand> commands) => PlatformMenuItemGroup(
+      members: <PlatformMenuItem>[
+        for (final AppCommand command in commands)
+          PlatformMenuItem(
+            label: command.label,
+            shortcut: command.menuBarShortcut,
+            onSelected: isFileOpen || !command.needsOpenFile ? command.run : null,
+          ),
+      ],
+    );
+
     return <PlatformMenuItem>[
       PlatformMenu(
         label: AppL10n.tr(AppTranslationKeys.appTitle),
         menus: <PlatformMenuItem>[
-          PlatformMenuItemGroup(
-            members: <PlatformMenuItem>[_command(AppTranslationKeys.aboutMenuItem, Constants.commandAbout)],
-          ),
-          PlatformMenuItemGroup(
-            members: <PlatformMenuItem>[
-              _command(
-                AppTranslationKeys.settingsMenuItem,
-                Constants.commandSettings,
-                shortcut: const SingleActivator(LogicalKeyboardKey.comma, meta: true),
-              ),
-              _command(AppTranslationKeys.checkForUpdatesMenuItem, Constants.commandCheckForUpdates),
-              _command(AppTranslationKeys.installAppMenuItem, Constants.commandInstallPlatforms),
-            ],
-          ),
+          group(<AppCommand>[appCommandAbout]),
+          group(<AppCommand>[appCommandSettings, appCommandCheckForUpdates, appCommandInstallPlatforms]),
           const PlatformMenuItemGroup(
             members: <PlatformMenuItem>[
               PlatformProvidedMenuItem(type: PlatformProvidedMenuItemType.servicesSubmenu),
@@ -76,65 +75,16 @@ class AppMenuBar extends StatelessWidget {
       PlatformMenu(
         label: AppL10n.tr(AppTranslationKeys.menuFile),
         menus: <PlatformMenuItem>[
-          PlatformMenuItemGroup(
-            members: <PlatformMenuItem>[
-              _command(
-                AppTranslationKeys.newMenuItem,
-                Constants.commandFileNew,
-                shortcut: const SingleActivator(LogicalKeyboardKey.keyN, meta: true),
-              ),
-              _command(
-                AppTranslationKeys.openMenuItem,
-                Constants.commandFileOpen,
-                shortcut: const SingleActivator(LogicalKeyboardKey.keyO, meta: true),
-              ),
-            ],
-          ),
-          PlatformMenuItemGroup(
-            members: <PlatformMenuItem>[
-              _command(
-                AppTranslationKeys.addTransactionsMenuItem,
-                Constants.commandAddTransactions,
-                isEnabled: isFileOpen,
-              ),
-              _intent(
-                AppTranslationKeys.rebalanceMenuItem,
-                const RebalanceIntent(),
-                LogicalKeyboardKey.keyR,
-                isEnabled: isFileOpen,
-              ),
-            ],
-          ),
-          PlatformMenuItemGroup(
-            members: <PlatformMenuItem>[
-              _command(
-                AppTranslationKeys.save,
-                Constants.commandFileSave,
-                isEnabled: isFileOpen,
-                shortcut: const SingleActivator(LogicalKeyboardKey.keyS, meta: true),
-              ),
-              _command(AppTranslationKeys.saveAsSqlite, Constants.commandFileSaveAsSqlite, isEnabled: isFileOpen),
-              _command(AppTranslationKeys.saveAsCsvZip, Constants.commandFileSaveAsCsvZip, isEnabled: isFileOpen),
-            ],
-          ),
-          PlatformMenuItemGroup(
-            members: <PlatformMenuItem>[
-              _command(AppTranslationKeys.fileLocationMenuItem, Constants.commandFileLocation, isEnabled: isFileOpen),
-              _command(AppTranslationKeys.closeFile, Constants.commandFileClose, isEnabled: isFileOpen),
-            ],
-          ),
+          group(<AppCommand>[appCommandFileNew, appCommandFileOpen]),
+          group(<AppCommand>[appCommandAddTransactions, appCommandRebalance]),
+          group(<AppCommand>[appCommandFileSave, appCommandFileSaveAsSqlite, appCommandFileSaveAsCsvZip]),
+          group(<AppCommand>[appCommandFileLocation, appCommandFileClose]),
         ],
       ),
       PlatformMenu(
         label: AppL10n.tr(AppTranslationKeys.menuView),
         menus: <PlatformMenuItem>[
-          PlatformMenuItemGroup(
-            members: <PlatformMenuItem>[
-              _intent(AppTranslationKeys.zoomActualSize, const ZoomResetIntent(), LogicalKeyboardKey.digit0),
-              _intent(AppTranslationKeys.zoomIn, const ZoomInIntent(), LogicalKeyboardKey.equal),
-              _intent(AppTranslationKeys.zoomOut, const ZoomOutIntent(), LogicalKeyboardKey.minus),
-            ],
-          ),
+          group(<AppCommand>[appCommandZoomReset, appCommandZoomIn, appCommandZoomOut]),
           PlatformMenuItemGroup(
             members: <PlatformMenuItem>[
               PlatformMenuItem(
@@ -176,31 +126,5 @@ class AppMenuBar extends StatelessWidget {
         ],
       ),
     ];
-  }
-
-  /// A menu item labelled by [labelKey] that runs the app [command]; disabled (greyed) when [isEnabled] is false.
-  PlatformMenuItem _command(String labelKey, int command, {bool isEnabled = true, MenuSerializableShortcut? shortcut}) {
-    return PlatformMenuItem(
-      label: AppL10n.tr(labelKey),
-      shortcut: shortcut,
-      onSelected: isEnabled ? () => runAppCommand(command) : null,
-    );
-  }
-
-  /// A menu item labelled by [labelKey] that invokes [intent], the same action ⌘[key] triggers in the app.
-  PlatformMenuItem _intent(String labelKey, Intent intent, LogicalKeyboardKey key, {bool isEnabled = true}) {
-    return PlatformMenuItem(
-      label: AppL10n.tr(labelKey),
-      shortcut: SingleActivator(key, meta: true),
-      onSelected: isEnabled ? () => _invokeIntent(intent) : null,
-    );
-  }
-
-  /// Invokes [intent] through the app's root [Actions], as its keyboard shortcut does.
-  void _invokeIntent(Intent intent) {
-    final BuildContext? context = AppRouter.context;
-    if (context != null) {
-      Actions.maybeInvoke<Intent>(context, intent);
-    }
   }
 }

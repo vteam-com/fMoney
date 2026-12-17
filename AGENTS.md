@@ -11,7 +11,7 @@
 
 ## Code Coverage
 
-- Merged line coverage (unit + macOS integration tests, as `tool/test.sh` reports it) must stay at or above 95%; `tool/test.sh` fails below it.
+- Merged line coverage (unit + macOS integration tests, as `tool/test.sh` reports it) must stay at or above 97%, a high-water mark; `tool/test.sh` fails below it. When coverage rises, raise `MIN_COVERAGE` in `tool/test.sh` (and this line) to the new whole percent; never lower it.
 - New or changed code ships with tests that execute it. When you find uncovered code, either reach it with a test the way real usage would, or, if no real usage can reach it, remove it as dead code (keeping natural counterparts of used APIs, tested).
 - Never exclude files from coverage or lower the minimum to pass the gate; generated localization files (`lib/l10n/`) are the only exclusion.
 

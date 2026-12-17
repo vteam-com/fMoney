@@ -11,7 +11,7 @@ import 'package:money/views/imports/import_wizard_view.dart';
 import 'package:money/views/imports/investment/investment_import_panel.dart';
 import 'package:money/views/imports/shared/transactions_import_panel.dart';
 import 'package:money/views/imports/transfer/transfer_import_panel.dart';
-import 'package:money/widgets/components/wizard_choice_widget.dart';
+import 'package:money/widgets/components/grouped_row_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_fixtures_helper.dart';
@@ -136,7 +136,7 @@ void main() {
     await tester.pumpAndSettle(); // For dialog animation
 
     expect(find.text('Add transactions'), findsOneWidget); // Dialog title
-    expect(find.widgetWithText(WizardChoice, 'Import a file'), findsOneWidget);
+    expect(find.widgetWithText(GroupedRow, 'Import a file'), findsOneWidget);
     expect(
       find.text(
         'A statement or export from your bank. CSV, Excel, OFX, QFX, QIF and PDF are recognized automatically.',
@@ -167,7 +167,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap the 'Import a file' option
-    await tester.tap(find.widgetWithText(WizardChoice, 'Import a file'));
+    await tester.tap(find.widgetWithText(GroupedRow, 'Import a file'));
 
     // Wait for dialog dismissal and FilePicker call
     await tester.pumpAndSettle();
@@ -212,7 +212,7 @@ void main() {
     expect(find.text('Add transactions'), findsOneWidget);
 
     // Tap the 'Import a file' option
-    await tester.tap(find.widgetWithText(WizardChoice, 'Import a file'));
+    await tester.tap(find.widgetWithText(GroupedRow, 'Import a file'));
 
     // The wizard dialog should pop, then onImportFromFile is called, which calls FilePicker.
     // Then, importCSV is called. importCSV will attempt to read the file, fail, and should show a SnackBar.
@@ -265,7 +265,7 @@ void main() {
       );
       await tester.tap(find.text('Show Wizard'));
       await tester.pumpAndSettle();
-      final Finder choice = find.widgetWithText(WizardChoice, AppL10n.tr(titleKey));
+      final Finder choice = find.widgetWithText(GroupedRow, AppL10n.tr(titleKey));
       await tester.ensureVisible(choice);
       await tester.pumpAndSettle();
       await tester.tap(choice);
@@ -343,7 +343,7 @@ void main() {
       mockFilePicker.setPickedFile(_RemotePlatformFile(name: 'statement.qif'));
       await tester.tap(find.text('Show Wizard'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(WizardChoice, AppL10n.tr(AppTranslationKeys.importFromQfxQifXlsxCsvFile)));
+      await tester.tap(find.widgetWithText(GroupedRow, AppL10n.tr(AppTranslationKeys.importFromQfxQifXlsxCsvFile)));
       await tester.pumpAndSettle();
       expect(find.byType(SnackBar), findsNothing);
     });

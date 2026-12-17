@@ -7,6 +7,16 @@ import 'package:money/views/imports/shared/import_row_helper.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
 void main() {
+  group('optionalAmountAt', () {
+    test('reads the amount of the cell, or 0 when the column is absent, beyond the row or not an amount', () {
+      const List<String> row = <String>['2024-01-01', '1,234.50', 'n/a'];
+      expect(optionalAmountAt(row, 1), 1234.5);
+      expect(optionalAmountAt(row, 2), 0);
+      expect(optionalAmountAt(row, 3), 0);
+      expect(optionalAmountAt(row, -1), 0);
+    });
+  });
+
   group('normalizeForPlaceholderCheck', () {
     test('lower-cases and collapses punctuation into single spaces', () {
       expect(normalizeForPlaceholderCheck('  No--Description!! '), 'no description');

@@ -1,16 +1,14 @@
 import 'dart:async';
 
-import 'package:http/http.dart' as http;
-import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/data/models/stock_date_price_model.dart';
 import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
-import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/security_entity.dart';
+import 'package:money/shared/presentation/services/twelve_data_service.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
@@ -20,12 +18,12 @@ const int _csvColumnCount = 2;
 const int _csvDateIndex = 0;
 const int _csvPriceIndex = 1;
 const int _historyYears = 40;
-const int _daysPerYear = 365;
-const int _httpOk = 200;
-const int _httpUnauthorized = 401;
-const int _httpForbidden = 403;
-const int _httpNotFound = 404;
-const int _httpConflict = 409;
+
+/// Module name of this service's log entries.
+const String _logModule = 'stock_cache_lookup_service';
+
+/// TwelveData endpoint of a symbol's daily price history.
+const String _endpointTimeSeries = 'time_series';
 
 /// Represents stock price history cache.
 class StockPriceHistoryCache {
@@ -103,7 +101,7 @@ Future<StockPriceHistoryCache> _loadFromCache(String symbol) async {
   } catch (error) {
     // An entry saved in another form (for example by another version): the prices are downloaded again
     AppLogger.warning(
-      module: 'stock_cache_lookup_service',
+      module: _logModule,
       operation: 'loadFromCache',
       message: 'The cached prices of $symbol could not be read: $error',
     );
@@ -149,69 +147,62 @@ Future<StockPriceHistoryCache> _loadFromBackend(String symbol) async {
   }
 
   final DateTime numberOfDaysInThePast = DateTime.now().subtract(
-    const Duration(days: _daysPerYear * _historyYears),
+    const Duration(days: daysPerYear * _historyYears),
   );
-
-  final String url =
-      'https://api.twelvedata.com/time_series?symbol=$symbol&interval=1day&start_date=${numberOfDaysInThePast.toIso8601String()}&apikey=${PreferenceController.to.apiKeyForStocks}';
-
-  final Uri uri = Uri.parse(url);
 
   if (symbol == Constants.mockStockSymbol) {
     result.prices = <StockDatePrice>[];
     return result;
   }
 
-  final http.Response response = await http.get(uri).timeout(Constants.httpRequestTimeout);
+  final TwelveDataReply reply = await twelveDataGet(_endpointTimeSeries, <String, String>{
+    'symbol': symbol,
+    'interval': '1day',
+    'start_date': numberOfDaysInThePast.toIso8601String(),
+  });
+  switch (reply.apiErrorCode) {
+    case Constants.httpStatusUnauthorized:
+    // Out of API credits for the current minute
+    case Constants.httpStatusConflict:
+      result.status = StockLookupStatus.invalidApiKey;
+      return result;
+    case Constants.httpStatusForbidden:
+    case Constants.httpStatusNotFound:
+      result.status = StockLookupStatus.invalidSymbol;
+      return result;
+  }
+  final MyJson? data = reply.json;
+  if (data == null) {
+    AppLogger.error(module: _logModule, operation: _endpointTimeSeries, error: reply.error);
+    result.errorMessage = reply.error;
+    result.status = StockLookupStatus.error;
+    return result;
+  }
 
-  if (response.statusCode == _httpOk) {
-    try {
-      final MyJson data = json.decode(response.body) as MyJson;
-      if (data['code'] == _httpUnauthorized) {
-        //data['message'];
-        result.status = StockLookupStatus.invalidApiKey;
-        return result;
-      }
+  try {
+    final List<dynamic> values = data['values'] as List<dynamic>;
 
-      if (data['code'] == _httpForbidden || data['code'] == _httpNotFound) {
-        // SYMBOL NOT FOUND
-        result.status = StockLookupStatus.invalidSymbol;
-        return result;
-      }
+    // Unfortunately for now (sometimes) the API may returns two entries with the same date
+    // for this ensure that we only have one date and price, last one wins
+    final Map<String, StockDatePrice> mapByUniqueDate = <String, StockDatePrice>{};
 
-      if (data['code'] == _httpConflict) {
-        // API error
-        // You have run out of API credits for the current minute. 9 API credits were used, with the current limit being 8. Wait for the new...
-        result.status = StockLookupStatus.invalidApiKey;
-        return result;
-      }
-      final List<dynamic> values = data['values'] as List<dynamic>;
+    for (final dynamic value in values) {
+      final String dateAsText = value['datetime'] as String;
 
-      // Unfortunately for now (sometimes) the API may returns two entries with the same date
-      // for this ensure that we only have one date and price, last one wins
-      final Map<String, StockDatePrice> mapByUniqueDate = <String, StockDatePrice>{};
-
-      for (final dynamic value in values) {
-        final String dateAsText = value['datetime'] as String;
-
-        final StockDatePrice sp = StockDatePrice(
-          date: DateTime.parse(dateAsText),
-          price: double.parse(value['close'] as String),
-        );
-        mapByUniqueDate[dateAsText] = sp;
-      }
-
-      // this will ensure that we only have one value per dates
-      for (final StockDatePrice sp in mapByUniqueDate.values) {
-        result.prices.add(sp);
-      }
-    } catch (error) {
-      logger.e(error.toString());
-      // unexpected payload: do not cache it as a valid (empty) price history
-      result.status = StockLookupStatus.error;
+      final StockDatePrice sp = StockDatePrice(
+        date: DateTime.parse(dateAsText),
+        price: double.parse(value['close'] as String),
+      );
+      mapByUniqueDate[dateAsText] = sp;
     }
-  } else {
-    result.errorMessage = response.body.toString();
+
+    // this will ensure that we only have one value per dates
+    for (final StockDatePrice sp in mapByUniqueDate.values) {
+      result.prices.add(sp);
+    }
+  } catch (error) {
+    AppLogger.error(module: _logModule, operation: _endpointTimeSeries, error: error);
+    // unexpected payload: do not cache it as a valid (empty) price history
     result.status = StockLookupStatus.error;
   }
   return result;
@@ -243,15 +234,11 @@ Future<void> _saveToCache(String symbol, List<StockDatePrice> prices) async {
     if (security.fieldPriceDate.value == null || latestPrice.date.isAfter(security.fieldPriceDate.value!)) {
       // update to the last known stock price
 
-      security.stashValueBeforeEditing();
-      security.fieldPrice.setValue(security, latestPrice.price);
-      security.fieldLastPrice.setValue(security, latestPrice.price);
-      security.fieldPriceDate.setValue(security, latestPrice.date);
-      Data().notifyMutationChanged(
-        mutation: MutationType.changed,
-        moneyObject: security,
-        recalculateBalances: true,
-      );
+      security.recordEdit(() {
+        security.fieldPrice.setValue(security, latestPrice.price);
+        security.fieldLastPrice.setValue(security, latestPrice.price);
+        security.fieldPriceDate.setValue(security, latestPrice.date);
+      }, rebalance: true);
     }
   }
 }

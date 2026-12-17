@@ -13,7 +13,6 @@ import 'package:money/widgets/columns/columns_input_widget.dart';
 import 'package:money/widgets/columns/value_parser.dart';
 import 'package:money/widgets/columns/value_quality.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
-import 'package:money/widgets/pickers/account_picker_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
@@ -62,7 +61,7 @@ class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
   bool _allowCurrencyAutoDetection = true;
   final List<String> _possibleDateFormats = <String>[
     // Dash
-    'yyyy-MM-dd',
+    isoDateFormat,
     'yy-MM-dd',
     'yyyy-dd-MM',
     'yy-dd-MM',
@@ -326,11 +325,10 @@ class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
         ),
         gapHuge(),
         Expanded(
-          child: pickerAccount(
-            accountNames: widget.data.accounts.getSortedAccountNames(),
-            selectedName: _account.fieldName.value,
-            onSelected: (String? name) {
-              final Account? accountSelected = name != null ? widget.data.accounts.getByName(name) : null;
+          child: pickerAccountOf(
+            data: widget.data,
+            selected: _account,
+            onSelected: (Account? accountSelected) {
               if (accountSelected != null) {
                 setState(() {
                   _account = accountSelected;

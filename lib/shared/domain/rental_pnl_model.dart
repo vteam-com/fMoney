@@ -25,15 +25,11 @@ class RentalPnL {
 
   @override
   String toString() {
-    String text =
-        textAmount('Income', income) +
-        textAmount('Expenses', expenses) +
-        textAmount('  Interest', expenseInterest) +
-        textAmount('  Maintenance', expenseMaintenance) +
-        textAmount('  Management', expenseManagement) +
-        textAmount('  Repairs', expenseRepairs) +
-        textAmount('  Taxes', expenseTaxes) +
-        textAmount('Profit', profit);
+    String text = textAmount('Income', income) + textAmount('Expenses', expenses);
+    for (final RentalCategoryRole role in _expenseRoles) {
+      text += textAmount('  ${role.name[0].toUpperCase()}${role.name.substring(1)}', amountOf(role));
+    }
+    text += textAmount('Profit', profit);
 
     text += appendDistribution();
 
@@ -59,25 +55,12 @@ class RentalPnL {
   /// Returns the total of [role].
   double amountOf(RentalCategoryRole role) => _amounts[role] ?? _zero;
 
-  /// Total of the interest expenses.
-  double get expenseInterest => amountOf(RentalCategoryRole.interest);
-
-  /// Total of the maintenance expenses.
-  double get expenseMaintenance => amountOf(RentalCategoryRole.maintenance);
-
-  /// Total of the management expenses.
-  double get expenseManagement => amountOf(RentalCategoryRole.management);
-
-  /// Total of the repair expenses.
-  double get expenseRepairs => amountOf(RentalCategoryRole.repairs);
-
-  /// Total of the tax expenses.
-  double get expenseTaxes => amountOf(RentalCategoryRole.taxes);
-
   /// Returns the sum of all expense categories.
-  double get expenses => RentalCategoryRole.values
-      .where((RentalCategoryRole role) => role.isExpense)
-      .fold(_zero, (double sum, RentalCategoryRole role) => sum + amountOf(role));
+  double get expenses => _expenseRoles.fold(_zero, (double sum, RentalCategoryRole role) => sum + amountOf(role));
+
+  /// The roles whose amounts are expenses, in declaration order.
+  static Iterable<RentalCategoryRole> get _expenseRoles =>
+      RentalCategoryRole.values.where((RentalCategoryRole role) => role.isExpense);
 
   /// Total of the incomes.
   double get income => amountOf(RentalCategoryRole.income);

@@ -13,6 +13,7 @@ import 'package:money/shared/presentation/entity_widgets/entity_widgets_helper.d
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/transactions/transactions_view.dart';
+import 'package:money/widgets/components/index_letter_widget.dart';
 import 'package:money/widgets/list/adaptive_columns_or_rows_list_widget.dart';
 import 'package:money/widgets/list/list_jump_bar_widget.dart';
 
@@ -100,8 +101,10 @@ void main() {
       expect(bar, findsOneWidget);
 
       // Letters with rows are tappable, letters without rows are not.
-      expect(find.descendant(of: bar, matching: find.widgetWithText(InkWell, 'C')), findsOneWidget);
-      expect(find.descendant(of: bar, matching: find.widgetWithText(InkWell, 'B')), findsNothing);
+      IndexLetter letter(String text) =>
+          tester.widget<IndexLetter>(find.descendant(of: bar, matching: find.widgetWithText(IndexLetter, text)));
+      expect(letter('C').onTap, isNotNull);
+      expect(letter('B').onTap, isNull);
       expect(find.descendant(of: bar, matching: find.text('B')), findsOneWidget);
 
       expect(find.text('M00'), findsNothing);

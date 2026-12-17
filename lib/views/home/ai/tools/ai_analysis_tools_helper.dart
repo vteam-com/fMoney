@@ -8,6 +8,7 @@ import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/potential_transfer_match_service.dart';
 import 'package:money/shared/domain/reconcile_service.dart';
 import 'package:money/shared/domain/rent_building_entity.dart';
+import 'package:money/shared/domain/rental_category_role_enum.dart';
 import 'package:money/shared/domain/rental_pnl_model.dart';
 import 'package:money/shared/domain/similar_payees_helper.dart';
 import 'package:money/shared/domain/statement_gap_kind_model.dart';
@@ -249,11 +250,8 @@ Map<String, Object> _rentalPnl(Map<String, dynamic> args, Data data) {
                       'year': e.key,
                       'income': aiRoundToCents(e.value.income),
                       'expenses': aiRoundToCents(e.value.expenses),
-                      'interest': aiRoundToCents(e.value.expenseInterest),
-                      'maintenance': aiRoundToCents(e.value.expenseMaintenance),
-                      'management': aiRoundToCents(e.value.expenseManagement),
-                      'repairs': aiRoundToCents(e.value.expenseRepairs),
-                      'taxes': aiRoundToCents(e.value.expenseTaxes),
+                      for (final RentalCategoryRole role in RentalCategoryRole.values)
+                        if (role.isExpense) role.name: aiRoundToCents(e.value.amountOf(role)),
                       'profit': aiRoundToCents(e.value.profit),
                     },
                   )

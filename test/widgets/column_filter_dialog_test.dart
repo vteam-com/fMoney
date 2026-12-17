@@ -1,5 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
@@ -13,6 +13,7 @@ import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/payees/payees_view.dart';
 import 'package:money/views/home/transactions/transactions_view.dart';
+import 'package:money/widgets/components/grouped_row_widget.dart';
 
 import '../helpers/money_objects_view_test_helper.dart';
 import '../helpers/test_fixtures_helper.dart';
@@ -31,14 +32,15 @@ void main() {
   AnyField transactionColumn(String name) => Transaction.fieldsForColumnView.getFieldByName(name);
 
   /// Returns the value labels of the open column filter, in display order.
-  List<String> shownValues(WidgetTester tester) => tester
-      .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
-      .map((CheckboxListTile tile) => (tile.title! as Text).data!)
-      .toList();
+  List<String> shownValues(WidgetTester tester) =>
+      tester.widgetList<GroupedRow>(find.byType(GroupedRow)).map((GroupedRow row) => row.title).toList();
 
   /// Returns whether [value] is ticked in the open column filter.
-  bool isTicked(WidgetTester tester, String value) =>
-      tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, value)).value!;
+  bool isTicked(WidgetTester tester, String value) => tester
+      .widget<CupertinoCheckbox>(
+        find.descendant(of: find.widgetWithText(GroupedRow, value), matching: find.byType(CupertinoCheckbox)),
+      )
+      .value!;
 
   /// Opens the filter of [column] on [tester], toggles each of [toggle], and applies it.
   Future<void> filterColumn<T extends Widget>(
@@ -49,7 +51,7 @@ void main() {
     tester.moneyObjectsList<T>().onColumnHeaderLongPress!(column);
     await tester.pumpAndSettle();
     for (final String value in toggle) {
-      await tester.tap(find.widgetWithText(CheckboxListTile, value));
+      await tester.tap(find.widgetWithText(GroupedRow, value));
       await tester.pump();
     }
     await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.apply)));
@@ -137,8 +139,8 @@ void main() {
     expect(shownValues(tester), <String>['9', '10', '100']);
     expect(
       tester
-          .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
-          .every((CheckboxListTile tile) => (tile.title! as Text).textAlign == TextAlign.right),
+          .widgetList<GroupedRow>(find.byType(GroupedRow))
+          .every((GroupedRow row) => row.titleAlign == TextAlign.right),
       isTrue,
     );
     await tester.tap(find.byKey(Constants.keyButtonCancel));

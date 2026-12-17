@@ -4,10 +4,12 @@ import 'package:money/data/helpers/accumulator_helper.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
+import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/widgets/pure/display_date.dart';
 import 'package:money/widgets/widgets_domain/footer_accumulators_helper.dart';
 import 'package:money/widgets/widgets_domain/footer_widgets_helper.dart';
 
@@ -123,7 +125,7 @@ void main() {
   });
 
   testWidgets('a footer number that is not finite shows a placeholder', (WidgetTester tester) async {
-    await _pumpFooter(tester, () => getFooterForNumber(double.nan));
+    await _pumpFooter(tester, () => getFooterForValue(double.nan));
 
     expect(_shownTexts(tester), contains('---'));
   });
@@ -156,6 +158,23 @@ void main() {
 
       expect(_shownTexts(tester), containsAll(<String>['2', '5', '9']), reason: 'width $width');
       expect(_shownTexts(tester).contains(minLabel), hasLabels, reason: 'width $width');
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('a date range footer shows both dates when wide and only the duration when narrow', (
+    WidgetTester tester,
+  ) async {
+    final DateRange range = DateRange(min: DateTime(2024), max: DateTime(2024, 3));
+    for (final (double width, bool hasDates) in <(double, bool)>[(200, true), (50, false)]) {
+      await _pumpFooter(
+        tester,
+        () => Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(width: width, child: getFooterForDateRange(range)),
+        ),
+      );
+      expect(find.byType(DisplayDate), hasDates ? findsNWidgets(2) : findsNothing, reason: 'width $width');
       expect(tester.takeException(), isNull);
     }
   });

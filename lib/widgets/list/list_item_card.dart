@@ -1,6 +1,5 @@
 import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/color_helper.dart';
-import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 export 'package:material_ui/material_ui.dart';
@@ -122,15 +121,11 @@ class MyListItemAsCard extends StatelessWidget {
       return a;
     }
     if (b != null) {
-      return AnimatedOpacity(
-        duration: const Duration(milliseconds: DurationInMs.slow),
-        opacity: 1,
-        child: Text(
-          b,
-          overflow: TextOverflow.ellipsis,
-          style: style,
-          textAlign: align,
-        ),
+      return Text(
+        b,
+        overflow: TextOverflow.ellipsis,
+        style: style,
+        textAlign: align,
       );
     }
     return const Text('');

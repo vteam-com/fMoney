@@ -15,11 +15,13 @@ const int _minValidMonth = 1;
 const int _maxValidMonth = 12;
 const int _minValidDay = 1;
 const int _maxValidDay = 31;
-const int _daysPerYear = 365;
 const int _daysPerMonthApprox = 30;
 
-/// Months in a year.
-const int monthsPerYear = 12;
+/// Days in a (non-leap) year, for durations counted in years.
+const int daysPerYear = 365;
+
+/// The ISO 8601 date pattern (`2024-01-31`) the app shows and stores dates with.
+const String isoDateFormat = 'yyyy-MM-dd';
 const int _endOfDayHour = 23;
 const int _endOfDayMinute = 59;
 const int _endOfDaySecond = 59;
@@ -316,7 +318,7 @@ String dateToString(DateTime? date) {
   if (date == null) {
     return '____-__-__';
   }
-  return DateFormat('yyyy-MM-dd').format(date);
+  return DateFormat(isoDateFormat).format(date);
 }
 
 /// Converts a nullable DateTime object to a string representation of the year.
@@ -385,9 +387,9 @@ String getElapsedTime(DateTime? dateTime, {DateTime? relativeTo}) {
   final DateTime now = relativeTo ?? DateTime.now();
   final Duration difference = now.difference(dateTime);
 
-  if (difference.inDays >= _daysPerYear) {
-    final int years = difference.inDays ~/ _daysPerYear;
-    final int remainingDays = difference.inDays % _daysPerYear;
+  if (difference.inDays >= daysPerYear) {
+    final int years = difference.inDays ~/ daysPerYear;
+    final int remainingDays = difference.inDays % daysPerYear;
     final int months = remainingDays ~/ _daysPerMonthApprox;
     final int days = remainingDays % _daysPerMonthApprox;
 
@@ -523,7 +525,8 @@ DateTime calendarDayUtc(DateTime date) => DateTime.utc(date.year, date.month, da
 int calendarDaysBetween(DateTime a, DateTime b) => calendarDayUtc(a).difference(calendarDayUtc(b)).inDays.abs();
 
 /// Returns the number of the calendar month of [date], counting months from January of year 0.
-int monthIndexOf(DateTime date) => date.year * monthsPerYear + date.month - 1;
+int monthIndexOf(DateTime date) => date.year * DateTime.monthsPerYear + date.month - 1;
 
 /// Returns the first day of the month numbered [monthIndex] by [monthIndexOf].
-DateTime firstDayOfMonthIndex(int monthIndex) => DateTime(monthIndex ~/ monthsPerYear, monthIndex % monthsPerYear + 1);
+DateTime firstDayOfMonthIndex(int monthIndex) =>
+    DateTime(monthIndex ~/ DateTime.monthsPerYear, monthIndex % DateTime.monthsPerYear + 1);

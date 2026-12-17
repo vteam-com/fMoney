@@ -177,7 +177,11 @@ void main() {
         <List<String>>[
           <String>['2024-01-15', 'Coffee', '1.00', '4.50'],
         ],
-        <String, String>{'date': 'Date', 'description': 'Description', 'amount': 'Amount (2)'},
+        <CsvColumnRole, String>{
+          CsvColumnRole.date: 'Date',
+          CsvColumnRole.description: 'Description',
+          CsvColumnRole.amount: 'Amount (2)',
+        },
       );
       expect(data.entries.single.amount, 4.50);
     });
@@ -213,7 +217,12 @@ void main() {
           <String>['45306', 'Trade', '25000', '3'],
           <String>['bad', 'Skipped', '1', ''],
         ],
-        <String, String>{'date': 'Date', 'description': 'Description', 'amount': 'Amount', 'quantity': 'Quantity'},
+        <CsvColumnRole, String>{
+          CsvColumnRole.date: 'Date',
+          CsvColumnRole.description: 'Description',
+          CsvColumnRole.amount: 'Amount',
+          CsvColumnRole.quantity: 'Quantity',
+        },
       );
       expect(data.entries.single.date, DateTime(2024, 1, 15));
       expect(data.entries.single.amount, 25000);

@@ -6,8 +6,8 @@ set -e
 
 cd "$(dirname "$0")/.."
 
-APP_NAME=$(awk -F': *' '/^name:/{print $2; exit}' pubspec.yaml | tr -d '"' | xargs)
-APP_VERSION_RAW=$(awk -F': *' '/^version:/{print $2; exit}' pubspec.yaml | tr -d '"' | xargs)
+APP_NAME=$(tool/pubspec_field.sh name)
+APP_VERSION_RAW=$(tool/pubspec_field.sh version)
 APP_VERSION=${APP_VERSION_RAW%%+*}
 
 if [ "$APP_VERSION_RAW" = "$APP_VERSION" ]; then

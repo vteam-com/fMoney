@@ -17,9 +17,6 @@ const int _microsecondPadding = 1;
 const int _zeroInt = 0;
 const int _minDurationDays = 1;
 const int _minDurationMonths = 1;
-const int _daysPerYear = 365;
-const int _compareLess = -1;
-const int _compareGreater = 1;
 const int _rangeStep = 1;
 
 /// Represents date range.
@@ -162,18 +159,8 @@ class DateRange {
 
   /// Expands the date range to include the specified date.
   void inflate(DateTime? dateTime) {
-    if (dateTime != null) {
-      min ??= dateTime;
-      max ??= dateTime;
-
-      if (dateTime.compareTo(min!) == _compareLess) {
-        min = dateTime;
-      }
-
-      if (dateTime.compareTo(max!) == _compareGreater) {
-        max = dateTime;
-      }
-    }
+    min = oldestDate(dateTime, min);
+    max = newestDate(dateTime, max);
   }
 
   /// Returns true if date is strictly between min and max (exclusive).
@@ -195,7 +182,7 @@ class DateRange {
 
   /// Returns string representation of duration (years or days).
   String toStringDuration() {
-    if (durationInDays >= _daysPerYear) {
+    if (durationInDays >= daysPerYear) {
       return durationInYearsText;
     }
     return durationInDaysText;

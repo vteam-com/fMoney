@@ -1,9 +1,10 @@
 // ignore_for_file: unnecessary_this
 import 'dart:ui' show TextAlign;
 
-import 'package:money/data/models/data_object_model.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -17,7 +18,6 @@ import 'package:money/shared/domain/rental_category_role_enum.dart';
 import 'package:money/shared/domain/rental_pnl_model.dart';
 import 'package:money/shared/domain/rental_unit_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
-import 'package:money/shared/domain/transaction_split_entity.dart';
 
 /*
     SQLite table definition
@@ -42,44 +42,16 @@ import 'package:money/shared/domain/transaction_split_entity.dart';
     17|CategoryForManagement|INT|0||0
    */
 /// Represents rent building.
-class RentBuilding extends DataObject {
+class RentBuilding extends IdEntity<RentBuilding> {
+  /// Constructor from a SQLite row
   factory RentBuilding.fromJson(MyJson row, [TransactionData? data]) {
-    final RentBuilding instance = RentBuilding();
+    final RentBuilding instance = RentBuilding()..loadFieldsFromJson(row);
     if (data != null) {
       instance.data = data;
     }
-
-    instance.fieldId.value = row.getInt(SharedDomainStrings.domainString057, -1);
-    instance.fieldName.value = row.getString(SharedDomainStrings.domainString088);
-    instance.fieldAddress.value = row.getString(SharedDomainStrings.domainString015);
-    instance.fieldPurchasedDate.value = row.getDate(
-      SharedDomainStrings.domainString111,
-      defaultIfNotFound: DateTime.now(),
-    );
-    instance.fieldPurchasedPrice.value.setAmount(
-      row.getDouble(SharedDomainStrings.domainString112),
-    );
-    instance.fieldLandValue.value.setAmount(row.getDouble(SharedDomainStrings.domainString077));
-    instance.fieldEstimatedValue.value.setAmount(
-      row.getDouble(SharedDomainStrings.domainString049),
-    );
-    instance.fieldOwnershipName1.value = row.getString('OwnershipName1');
-    instance.fieldOwnershipName2.value = row.getString('OwnershipName2');
-    instance.fieldOwnershipPercentage1.value = row.getDouble(
-      'OwnershipPercentage1',
-    );
-    instance.fieldOwnershipPercentage2.value = row.getDouble(
-      'OwnershipPercentage2',
-    );
-
-    for (final RentalCategoryRole role in RentalCategoryRole.values) {
-      instance.categoryFieldOf(role).value = row.getInt(role.columnName, -1);
-    }
-
-    instance.note.value = row.getString(SharedDomainStrings.domainString091);
-
     return instance;
   }
+
   RentBuilding();
 
   late TransactionData data;
@@ -107,6 +79,9 @@ class RentBuilding extends DataObject {
   /// CategoryForTaxes
   // 12    CategoryForTaxes          money
   final FieldInt<RentBuilding> categoryForTaxes = _categoryFieldFor(RentalCategoryRole.taxes);
+
+  /// Lifetime total of each category role, see [lifeTimeFieldOf].
+  final List<FieldMoney<RentBuilding>> _lifeTimeFields = RentalCategoryRole.values.map(_lifeTimeFieldFor).toList();
 
   /// Category ids of each role's category tree, see [updateCategoryTreeIds].
   final Map<RentalCategoryRole, List<int>> _categoryTreeIds = <RentalCategoryRole, List<int>>{};
@@ -147,12 +122,6 @@ class RentBuilding extends DataObject {
     getValueForDisplay: (RentBuilding instance) => AmountModel(amount: instance.lifeTimePnL.expenses),
   );
 
-  /// ID
-  // 0    Id                      INT            0                    1
-  FieldId<RentBuilding> fieldId = FieldId<RentBuilding>(
-    getValueForSerialization: (RentBuilding instance) => instance.uniqueId,
-  );
-
   /// LandValue
   // 5    LandValue          money
   FieldMoney<RentBuilding> fieldLandValue = FieldMoney<RentBuilding>(
@@ -160,51 +129,6 @@ class RentBuilding extends DataObject {
     serializeName: SharedDomainStrings.domainString077,
     getValueForSerialization: (RentBuilding instance) => instance.fieldLandValue.value.asDouble(),
     setValue: (RentBuilding instance, dynamic value) => instance.fieldLandValue.setAmount(value),
-  );
-
-  /// Expenses-Interest
-  FieldMoney<RentBuilding> fieldLifeTimeExpenseInterest = FieldMoney<RentBuilding>(
-    labelKey: AppTranslationKeys.fieldExpenseInterest,
-    name: '  Expense-Interest',
-    getValueForDisplay: (RentBuilding instance) => AmountModel(
-      amount: instance.lifeTimePnL.expenseInterest,
-    ),
-  );
-
-  /// Expenses-Maintenance
-  FieldMoney<RentBuilding> fieldLifeTimeExpenseMaintenance = FieldMoney<RentBuilding>(
-    labelKey: AppTranslationKeys.fieldExpenseMaintenance,
-    name: '  Expense-Maintenance',
-    getValueForDisplay: (RentBuilding instance) => AmountModel(
-      amount: instance.lifeTimePnL.expenseMaintenance,
-    ),
-  );
-
-  /// Expenses-Management
-  FieldMoney<RentBuilding> fieldLifeTimeExpenseManagement = FieldMoney<RentBuilding>(
-    labelKey: AppTranslationKeys.fieldExpenseManagement,
-    name: '  Expense-Management',
-    getValueForDisplay: (RentBuilding instance) => AmountModel(
-      amount: instance.lifeTimePnL.expenseManagement,
-    ),
-  );
-
-  /// Expenses-Repair
-  FieldMoney<RentBuilding> fieldLifeTimeExpenseRepair = FieldMoney<RentBuilding>(
-    labelKey: AppTranslationKeys.fieldExpenseRepair,
-    name: '  Expense-Repair',
-    getValueForDisplay: (RentBuilding instance) => AmountModel(
-      amount: instance.lifeTimePnL.expenseRepairs,
-    ),
-  );
-
-  /// Expenses-Taxes
-  FieldMoney<RentBuilding> fieldLifeTimeExpenseTaxes = FieldMoney<RentBuilding>(
-    labelKey: AppTranslationKeys.fieldExpenseTaxes,
-    name: '  Expense-Taxes',
-    getValueForDisplay: (RentBuilding instance) => AmountModel(
-      amount: instance.lifeTimePnL.expenseTaxes,
-    ),
   );
 
   /// Name
@@ -255,6 +179,7 @@ class RentBuilding extends DataObject {
     labelKey: AppTranslationKeys.fieldPurchasedDate,
     name: 'Purchased Date',
     serializeName: SharedDomainStrings.domainString111,
+    readValue: (MyJson row, String key) => row.getDate(key, defaultIfNotFound: DateTime.now()),
   );
 
   /// PurchasedPrice
@@ -264,13 +189,6 @@ class RentBuilding extends DataObject {
     name: 'Purchased Price',
     serializeName: SharedDomainStrings.domainString112,
     getValueForSerialization: (RentBuilding instance) => instance.fieldPurchasedPrice.value.asDouble(),
-  );
-
-  /// Revenue
-  FieldMoney<RentBuilding> fieldRevenue = FieldMoney<RentBuilding>(
-    labelKey: AppTranslationKeys.fieldRevenue,
-    name: 'Revenue',
-    getValueForDisplay: (RentBuilding instance) => AmountModel(amount: instance.lifeTimePnL.income),
   );
 
   FieldInt<RentBuilding> fieldTransactionsForExpenses = FieldInt<RentBuilding>(
@@ -303,14 +221,8 @@ class RentBuilding extends DataObject {
   @override
   FieldDefinitions get fieldDefinitions => fields.definitions;
 
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
-
   static final FieldDefinitionCache<RentBuilding> _fieldDefinitionCache = FieldDefinitionCache<RentBuilding>(
-    instanceFactory: () => RentBuilding.fromJson(<String, dynamic>{}),
+    instanceFactory: RentBuilding.new,
     blueprints: <FieldBlueprint<RentBuilding>>[
       FieldBlueprint<RentBuilding>(selector: (RentBuilding tmp) => tmp.fieldId),
       FieldBlueprint<RentBuilding>(selector: (RentBuilding tmp) => tmp.fieldName, includeInColumnView: true),
@@ -347,32 +259,20 @@ class RentBuilding extends DataObject {
         selector: (RentBuilding tmp) => tmp.fieldTransactionsForIncomes,
         includeInColumnView: true,
       ),
-      FieldBlueprint<RentBuilding>(selector: (RentBuilding tmp) => tmp.fieldRevenue, includeInColumnView: true),
+      FieldBlueprint<RentBuilding>(
+        selector: (RentBuilding tmp) => tmp.lifeTimeFieldOf(RentalCategoryRole.income),
+        includeInColumnView: true,
+      ),
       FieldBlueprint<RentBuilding>(
         selector: (RentBuilding tmp) => tmp.fieldTransactionsForExpenses,
         includeInColumnView: true,
       ),
       FieldBlueprint<RentBuilding>(selector: (RentBuilding tmp) => tmp.fieldExpense, includeInColumnView: true),
-      FieldBlueprint<RentBuilding>(
-        selector: (RentBuilding tmp) => tmp.fieldLifeTimeExpenseInterest,
-        includeInColumnView: true,
-      ),
-      FieldBlueprint<RentBuilding>(
-        selector: (RentBuilding tmp) => tmp.fieldLifeTimeExpenseMaintenance,
-        includeInColumnView: true,
-      ),
-      FieldBlueprint<RentBuilding>(
-        selector: (RentBuilding tmp) => tmp.fieldLifeTimeExpenseManagement,
-        includeInColumnView: true,
-      ),
-      FieldBlueprint<RentBuilding>(
-        selector: (RentBuilding tmp) => tmp.fieldLifeTimeExpenseRepair,
-        includeInColumnView: true,
-      ),
-      FieldBlueprint<RentBuilding>(
-        selector: (RentBuilding tmp) => tmp.fieldLifeTimeExpenseTaxes,
-        includeInColumnView: true,
-      ),
+      for (final RentalCategoryRole role in RentalCategoryRole.values.where((RentalCategoryRole r) => r.isExpense))
+        FieldBlueprint<RentBuilding>(
+          selector: (RentBuilding tmp) => tmp.lifeTimeFieldOf(role),
+          includeInColumnView: true,
+        ),
       FieldBlueprint<RentBuilding>(selector: (RentBuilding tmp) => tmp.fieldProfit, includeInColumnView: true),
     ],
   );
@@ -391,8 +291,6 @@ class RentBuilding extends DataObject {
 
   /// Updates year-based and lifetime profit-and-loss using the given transaction.
   void cumulatePnL(Transaction t) {
-    final int transactionCategoryId = t.fieldCategoryId.value;
-
     if (this.isTransactionOrSplitAssociatedWithThisRental(t)) {
       final int year = t.fieldDateTime.value!.year;
 
@@ -416,20 +314,8 @@ class RentBuilding extends DataObject {
         pnlOverYears[year] = pnl;
       }
 
-      if (t.isSplit) {
-        for (final TransactionSplit split in t.splits) {
-          cumulatePnLValues(
-            pnl,
-            split.fieldCategoryId.value,
-            split.fieldAmount.value.asDouble(),
-          );
-        }
-      } else {
-        cumulatePnLValues(
-          pnl,
-          transactionCategoryId,
-          t.fieldAmount.value.asDouble(),
-        );
+      for (final CategoryLine line in t.categoryLines) {
+        cumulatePnLValues(pnl, line.categoryId, line.amount);
       }
     }
   }
@@ -458,6 +344,9 @@ class RentBuilding extends DataObject {
     RentalCategoryRole.taxes => categoryForTaxes,
   };
 
+  /// Returns the field showing the lifetime total of [role].
+  FieldMoney<RentBuilding> lifeTimeFieldOf(RentalCategoryRole role) => _lifeTimeFields[role.index];
+
   /// Returns the ids of the category of [role] and of every category below it.
   List<int> categoryTreeIdsOf(RentalCategoryRole role) => _categoryTreeIds[role] ?? const <int>[];
 
@@ -480,8 +369,16 @@ class RentBuilding extends DataObject {
   static FieldInt<RentBuilding> _categoryFieldFor(RentalCategoryRole role) => FieldInt<RentBuilding>(
     labelKey: role.labelKey,
     serializeName: role.columnName,
+    valueWhenMissing: unsetId,
     getValueForDisplay: (RentBuilding instance) => instance.getCategoryName(instance.categoryFieldOf(role).value),
     getValueForSerialization: (RentBuilding instance) => instance.categoryFieldOf(role).value,
+  );
+
+  /// Builds the read-only field showing the lifetime total of [role].
+  static FieldMoney<RentBuilding> _lifeTimeFieldFor(RentalCategoryRole role) => FieldMoney<RentBuilding>(
+    labelKey: role.totalLabelKey,
+    name: role.totalFieldName,
+    getValueForDisplay: (RentBuilding instance) => AmountModel(amount: instance.lifeTimePnL.amountOf(role)),
   );
 
   /// Returns the field definitions for RentBuilding entities.
@@ -526,19 +423,7 @@ class RentBuilding extends DataObject {
   }
 
   /// Returns true if a transaction or any split is associated with this rental.
-  bool isTransactionOrSplitAssociatedWithThisRental(Transaction t) {
-    final int transactionCategoryId = t.fieldCategoryId.value;
-    if (t.isSplit) {
-      for (final TransactionSplit split in t.splits) {
-        if (isTransactionAssociatedWithThisRental(
-          split.fieldCategoryId.value,
-        )) {
-          return true;
-        }
-      }
-      return false;
-    } else {
-      return isTransactionAssociatedWithThisRental(transactionCategoryId);
-    }
-  }
+  bool isTransactionOrSplitAssociatedWithThisRental(Transaction t) => t.categoryLines.any(
+    (CategoryLine line) => isTransactionAssociatedWithThisRental(line.categoryId),
+  );
 }

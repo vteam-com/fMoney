@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -6,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/window_manager.dart';
@@ -70,7 +70,7 @@ abstract final class MyWindowManager {
     if (!kIsWeb) {
       // Enable Impeller for better performance
       // This reduces shader compilation jank on mobile platforms
-      if (Platform.isIOS || Platform.isAndroid) {
+      if (isPlatformMobile()) {
         // Impeller is enabled by default on iOS, but we can explicitly set it
         // For Android, we need to opt-in
         PlatformDispatcher.instance.onError =

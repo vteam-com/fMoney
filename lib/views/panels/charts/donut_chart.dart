@@ -6,12 +6,12 @@ import 'package:money/data/models/pair_xyz_model.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
+import 'package:money/helpers/string_helper.dart';
 import 'package:money/views/panels/charts/breakdown_chart_helper.dart';
 import 'package:money/widgets/charts/chart_hatch_gradient_model.dart';
 import 'package:money/widgets/charts/chart_palette_helper.dart';
 import 'package:money/widgets/pure/color_swatch_box_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
-import 'package:money/widgets/sankey/sankey_painter_widget.dart';
 import 'package:money/widgets/widgets_domain/field_widgets_helper.dart';
 
 const double _ringRatio = 0.38;
@@ -426,7 +426,7 @@ class _DonutChartState extends State<DonutChart> {
             ),
           SizedBox(
             width: _percentWidth,
-            child: Text(formatSankeyPercent(share), textAlign: TextAlign.end, style: secondary),
+            child: Text(formatPercent(share), textAlign: TextAlign.end, style: secondary),
           ),
         ],
       ),

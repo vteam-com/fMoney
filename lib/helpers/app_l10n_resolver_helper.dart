@@ -381,6 +381,24 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.closeFile;
     case AppTranslationKeys.closePosition:
       return l10n.closePosition;
+    case AppTranslationKeys.collectionAccountAliases:
+      return l10n.collectionAccountAliases;
+    case AppTranslationKeys.collectionCurrencies:
+      return l10n.collectionCurrencies;
+    case AppTranslationKeys.collectionLoanPayments:
+      return l10n.collectionLoanPayments;
+    case AppTranslationKeys.collectionOnlineAccounts:
+      return l10n.collectionOnlineAccounts;
+    case AppTranslationKeys.collectionRentBuildings:
+      return l10n.collectionRentBuildings;
+    case AppTranslationKeys.collectionRentUnits:
+      return l10n.collectionRentUnits;
+    case AppTranslationKeys.collectionSecurities:
+      return l10n.collectionSecurities;
+    case AppTranslationKeys.collectionStockSplits:
+      return l10n.collectionStockSplits;
+    case AppTranslationKeys.collectionTransactionExtras:
+      return l10n.collectionTransactionExtras;
     case AppTranslationKeys.columnFilterName:
       return l10n.columnFilterName(p['name'] ?? '');
     case AppTranslationKeys.columnIndex:
@@ -589,24 +607,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.fieldBudget;
     case AppTranslationKeys.fieldBudgetBalance:
       return l10n.fieldBudgetBalance;
-    case AppTranslationKeys.fieldBudgetBalanceDate:
-      return l10n.fieldBudgetBalanceDate;
-    case AppTranslationKeys.fieldBudgetedDate:
-      return l10n.fieldBudgetedDate;
-    case AppTranslationKeys.fieldBuilding:
-      return l10n.fieldBuilding;
-    case AppTranslationKeys.fieldCategories:
-      return l10n.fieldCategories;
-    case AppTranslationKeys.fieldCategory:
-      return l10n.fieldCategory;
-    case AppTranslationKeys.fieldCategoryForInterest:
-      return l10n.fieldCategoryForInterest;
-    case AppTranslationKeys.fieldCategoryForPrincipal:
-      return l10n.fieldCategoryForPrincipal;
-    case AppTranslationKeys.fieldColor:
-      return l10n.fieldColor;
-    case AppTranslationKeys.fieldCommission:
-      return l10n.fieldCommission;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

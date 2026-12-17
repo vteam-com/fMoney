@@ -1,8 +1,12 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:money/widgets/pure/rectangle_widget.dart';
+import 'package:money/helpers/color_helper.dart';
+import 'package:money/widgets/dotted_border/dotted_border_widget.dart';
 
-/// A stateless widget for my circle.
+const double _borderSize = 2;
+const List<double> _transparentDashPattern = <double>[4.0, 2.0];
+
+/// A filled circle in a ring, dashed when the fill is transparent.
 class MyCircle extends StatelessWidget {
+  /// Creates a circle [size] wide filled with [colorFill].
   const MyCircle({
     required this.colorFill,
     required this.size,
@@ -16,11 +20,17 @@ class MyCircle extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => MyRectangle(
-    key: key,
-    shape: BoxShape.circle,
-    colorFill: colorFill,
-    colorBorder: colorBorder,
-    size: size,
-  );
+  Widget build(BuildContext context) {
+    return DottedBorderWidget(
+      shape: DottedBorderShape.circle,
+      dashPattern: colorFill == Colors.transparent ? _transparentDashPattern : null,
+      color: colorBorder ?? getColorTheme(context).outline,
+      strokeWidth: _borderSize,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(color: colorFill, shape: BoxShape.circle),
+      ),
+    );
+  }
 }

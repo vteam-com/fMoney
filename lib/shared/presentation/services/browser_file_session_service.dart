@@ -1,6 +1,6 @@
 import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/shared/presentation/services/browser_file_access_model.dart';
 import 'package:money/shared/presentation/services/browser_file_model.dart';
 import 'package:money/shared/presentation/services/browser_file_reopen_failure_enum.dart';
@@ -9,6 +9,9 @@ import 'package:money/shared/presentation/services/browser_file_stub_service.dar
 import 'package:money/shared/presentation/services/money_file_format_model.dart';
 import 'package:money/shared/presentation/services/money_file_formats_helper.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
+
+/// Module name for this service's log entries.
+const String _logModule = 'browser_file_session';
 
 /// A browser file reopened from the recent files: [file] when it reopened; [isRemembered] is false when the browser
 /// remembers no file by that name, so it must be loaded another way.
@@ -40,7 +43,7 @@ class BrowserFileSession {
     try {
       return await _access.pick(<String>[for (final MoneyFileFormat format in moneyFileFormats) format.extension]);
     } catch (e) {
-      logger.e(e.toString());
+      AppLogger.error(module: _logModule, operation: 'pick', error: e);
       SnackBarService.displayError(message: e.toString());
       return null;
     }
@@ -53,7 +56,7 @@ class BrowserFileSession {
     try {
       reopening = await _access.reopen(name, mayAsk: mayAsk);
     } catch (e) {
-      logger.e(e.toString());
+      AppLogger.error(module: _logModule, operation: 'reopen', error: e);
       if (mayAsk) {
         SnackBarService.displayError(message: e.toString());
       }
@@ -84,7 +87,7 @@ class BrowserFileSession {
       await file.remember();
     } catch (e) {
       // the file is open; only reopening it after a reload is lost
-      logger.e(e.toString());
+      AppLogger.error(module: _logModule, operation: 'remember', error: e);
     }
   }
 

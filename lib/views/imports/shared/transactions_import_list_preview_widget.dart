@@ -13,9 +13,10 @@ import 'package:money/widgets/columns/column_header_button.dart';
 import 'package:money/widgets/columns/value_quality.dart';
 import 'package:money/widgets/components/my_banner_widget.dart';
 import 'package:money/widgets/components/semantic_text_widget.dart';
-import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/quantity_widget.dart';
+import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
@@ -56,17 +57,10 @@ class _ImportTransactionsListPreviewState extends State<ImportTransactionsListPr
 
   @override
   Widget build(BuildContext context) {
-    // Use double.infinity so Box fills the dialog's available width.
-    // LayoutBuilder cannot be used here because AlertDialog queries intrinsic
-    // dimensions, which LayoutBuilder does not support.
-    const double boxWidth = double.infinity;
-
     if (widget.values.isEmpty) {
-      return Box(
+      return SectionCard(
         title: AppL10n.tr(AppTranslationKeys.preview),
-        width: boxWidth,
-        padding: SizeForPadding.huge,
-        child: buildWarning(context, AppL10n.tr(AppTranslationKeys.noTransactions)),
+        children: <Widget>[buildWarning(context, AppL10n.tr(AppTranslationKeys.noTransactions))],
       );
     }
 
@@ -74,66 +68,47 @@ class _ImportTransactionsListPreviewState extends State<ImportTransactionsListPr
     final List<ValuesQuality> sortedValues = List<ValuesQuality>.of(widget.values);
     ValuesQuality.sort(sortedValues, _sortColumnIndex, _sortAscending);
 
-    return Box(
-      width: boxWidth,
-      header: buildHeaderTitleAndCounter(
-        context,
-        AppL10n.tr(AppTranslationKeys.preview),
-        buildTallyOfItemsToImportOrSkip(),
-      ),
-      copyToClipboard: () {
+    return SectionCard(
+      title: AppL10n.tr(AppTranslationKeys.preview),
+      detail: buildTallyOfItemsToImportOrSkip(),
+      trailing: buildCopyButton(() {
         final String text = widget.values.toList().join(SharedStrings.lineFeed);
         copyToClipboardAndInformUser(context, text);
-      },
-      child: Column(
+      }, compact: true),
+      // fills the dialog's height, the rows scrolling in their own list
+      height: double.infinity,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      footer: Row(
         children: <Widget>[
-          //
-          // header
-          //
-          _buildColumnHeaders(context),
-
-          //
-          // list
-          //
-          Expanded(
-            child: ListView.separated(
-              separatorBuilder: (BuildContext _, int _) => const Divider(),
-              itemCount: sortedValues.length,
-              itemBuilder: (BuildContext _, int index) => _buildTransactionRow(sortedValues[index]),
-            ),
+          Text(
+            ValuesQuality.getDateRange(widget.values).toStringDays(),
+            style: const TextStyle(fontSize: SizeForText.nano),
           ),
-
-          //
-          // Footer
-          //
-          Container(
-            color: getColorTheme(context).surfaceContainerLow,
-            padding: const EdgeInsets.all(SizeForPadding.small),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  ValuesQuality.getDateRange(widget.values).toStringDays(),
-                  style: const TextStyle(fontSize: SizeForText.nano),
-                ),
-                const Spacer(),
-                Text(
-                  AppL10n.tr(AppTranslationKeys.total),
-                  textAlign: TextAlign.right,
-                  style: const TextStyle(fontSize: SizeForText.nano),
-                ),
-                gapMedium(),
-                WidgetFromData(
-                  amountModel: AmountModel(
-                    amount: sumOfValues(),
-                    iso4217: widget.values.first.amount.currency,
-                  ),
-                ),
-              ],
+          const Spacer(),
+          Text(
+            AppL10n.tr(AppTranslationKeys.total),
+            textAlign: TextAlign.right,
+            style: const TextStyle(fontSize: SizeForText.nano),
+          ),
+          gapMedium(),
+          WidgetFromData(
+            amountModel: AmountModel(
+              amount: sumOfValues(),
+              iso4217: widget.values.first.amount.currency,
             ),
           ),
         ],
       ),
+      children: <Widget>[
+        _buildColumnHeaders(context),
+        Expanded(
+          child: ListView.separated(
+            separatorBuilder: (BuildContext _, int _) => const Divider(),
+            itemCount: sortedValues.length,
+            itemBuilder: (BuildContext _, int index) => _buildTransactionRow(sortedValues[index]),
+          ),
+        ),
+      ],
     );
   }
 

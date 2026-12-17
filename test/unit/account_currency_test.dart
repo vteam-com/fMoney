@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/helpers/amount_model.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/currency_entity.dart';
@@ -45,7 +46,8 @@ void main() {
     final Tooltip tooltip = card.rightBottomAsWidget! as Tooltip;
     final Text nativeBalance = (tooltip.child! as Row).children.first as Text;
 
-    expect(card.rightTopAsString, getAmountAsStringUsingCurrency(75));
+    expect(card.rightTopAsAmount!.asDouble(), 75);
+    expect(card.rightTopAsAmount!.iso4217, Constants.defaultCurrency);
     expect(nativeBalance.data, getAmountAsStringUsingCurrency(100, iso4217code: 'CAD'));
   });
 }

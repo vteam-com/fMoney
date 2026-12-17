@@ -19,10 +19,6 @@ const double _channelNudge = 1;
 const double _centerBlockMinHeight = 20;
 const double _centerHeightCompact = 200;
 const double _centerHeightRegular = 300;
-const double _percentScale = 100;
-const double _smallestShownPercent = 0.01;
-const String _percentSign = '%';
-const String _lessThanOnePercent = '<1%';
 const String _arrowUp = '▲';
 const String _arrowDown = '▼';
 const String _labelSeparator = ' · ';
@@ -227,26 +223,18 @@ class SankeyLayout {
     final String name = compact ? shortenLongText(entry.name) : entry.name;
     final double? change = entry.change;
     return '$name$_nameSeparator${getAmountAsShorthandText(entry.value)}'
-        '$_labelSeparator${formatSankeyPercent(entry.share)}'
+        '$_labelSeparator${formatPercent(entry.share)}'
         '${change == null ? '' : ' ${formatSankeyChange(change)}'}';
   }
 
   /// Label of a center node: name, then amount with its share of income when it has one.
   String _centerLabel(SanKeyEntry entry) {
     return '${entry.name}${SharedStrings.lineFeed}${getAmountAsShorthandText(entry.value)}'
-        '${entry.share == 0 ? '' : '$_labelSeparator${formatSankeyPercent(entry.share)}'}';
+        '${entry.share == 0 ? '' : '$_labelSeparator${formatPercent(entry.share)}'}';
   }
-}
-
-/// Formats [ratio] as a whole percentage, showing "<1%" for small non-zero ratios.
-String formatSankeyPercent(double ratio) {
-  if (ratio != 0 && ratio.abs() < _smallestShownPercent) {
-    return _lessThanOnePercent;
-  }
-  return '${(ratio * _percentScale).round()}$_percentSign';
 }
 
 /// Formats [change] as an arrow and a whole percentage, for example "▲12%".
 String formatSankeyChange(double change) {
-  return '${change < 0 ? _arrowDown : _arrowUp}${formatSankeyPercent(change.abs())}';
+  return '${change < 0 ? _arrowDown : _arrowUp}${formatPercent(change.abs())}';
 }

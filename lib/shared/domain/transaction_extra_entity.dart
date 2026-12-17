@@ -1,5 +1,6 @@
-import 'package:money/data/models/data_object_model.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/field_model.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -14,7 +15,7 @@ import 'package:money/shared/domain/field_definition_cache_helper.dart';
  */
 
 /// Represents transaction extra.
-class TransactionExtra extends DataObject {
+class TransactionExtra extends IdEntity<TransactionExtra> {
   /// Constructor
   TransactionExtra({
     // 0
@@ -32,26 +33,11 @@ class TransactionExtra extends DataObject {
     this.fieldTaxDate.value = taxDate;
   }
 
-  factory TransactionExtra.fromJson(MyJson row) {
-    final TransactionExtra t = TransactionExtra(
-      // id
-      id: row.getInt(SharedDomainStrings.domainString057, -1),
-      // Transaction Id
-      transaction: row.getInt(SharedDomainStrings.domainString141, -1),
-      // Tax Year
-      taxYear: row.getInt(SharedDomainStrings.domainString136),
-      // Tax Date
-      taxDate: row.getDate(SharedDomainStrings.domainString133),
-    );
+  /// Creates a transaction extra whose fields all hold their default value.
+  TransactionExtra._blank();
 
-    return t;
-  }
-
-  /// ID
-  /// SQLite  0|Id|bigint|0||1
-  FieldId<TransactionExtra> fieldId = FieldId<TransactionExtra>(
-    getValueForSerialization: (TransactionExtra instance) => instance.uniqueId,
-  );
+  /// Constructor from a SQLite row
+  factory TransactionExtra.fromJson(MyJson row) => TransactionExtra._blank()..loadFieldsFromJson(row);
 
   // 4
   FieldDate<TransactionExtra> fieldTaxDate = FieldDate<TransactionExtra>(
@@ -70,20 +56,15 @@ class TransactionExtra extends DataObject {
   FieldInt<TransactionExtra> fieldTransaction = FieldInt<TransactionExtra>(
     labelKey: AppTranslationKeys.fieldTransaction,
     serializeName: SharedDomainStrings.domainString141,
+    valueWhenMissing: unsetId,
   );
 
   // Fields for this instance
   @override
   FieldDefinitions get fieldDefinitions => fields.definitions;
 
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
-
   static final FieldDefinitionCache<TransactionExtra> _fieldDefinitionCache = FieldDefinitionCache<TransactionExtra>(
-    instanceFactory: () => TransactionExtra.fromJson(<String, dynamic>{}),
+    instanceFactory: TransactionExtra._blank,
     blueprints: <FieldBlueprint<TransactionExtra>>[
       FieldBlueprint<TransactionExtra>(selector: (TransactionExtra tmp) => tmp.fieldId),
       FieldBlueprint<TransactionExtra>(selector: (TransactionExtra tmp) => tmp.fieldTaxDate),

@@ -3,6 +3,8 @@
 // ignore: fcheck_magic_numbers
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
+import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/helpers/string_helper.dart';
 import 'package:path/path.dart' as path;
 import 'package:pdfrx/pdfrx.dart';
 
@@ -119,18 +121,18 @@ class BankStatementPdfService {
         lowercaseText.contains(' eur ') ||
         lowercaseText.contains(' euro ') ||
         lowercaseText.contains(' euros ')) {
-      return 'EUR';
+      return SharedStrings.currencyEur;
     }
 
     if (lowercaseText.contains('\$') ||
         lowercaseText.contains(' usd ') ||
         lowercaseText.contains(' us dollar ') ||
         lowercaseText.contains(' dollars ')) {
-      return 'USD';
+      return SharedStrings.currencyUsd;
     }
 
     if (lowercaseText.contains('£') || lowercaseText.contains(' gbp ') || lowercaseText.contains(' pound ')) {
-      return 'GBP';
+      return SharedStrings.currencyGbp;
     }
 
     return null;
@@ -261,21 +263,22 @@ class BankStatementPdfService {
 
     for (final String line in lines) {
       for (final RegExpMatch match in accountPattern.allMatches(line)) {
-        final String token = _normalizeToken(match.group(1) ?? '');
+        final String token = alphanumericOnly(match.group(1) ?? '', alsoKeep: '*').toUpperCase();
         if (token.length >= 4) {
           hints.add(token);
-          final String digits = _digitsOnly(token);
-          if (digits.length >= 4) {
-            hints.add(digits.substring(digits.length - 4));
+          final String? lastDigits = lastAccountDigits(token);
+          if (lastDigits != null) {
+            hints.add(lastDigits);
           }
         }
       }
 
       for (final RegExpMatch match in endingPattern.allMatches(line)) {
-        final String digits = _digitsOnly(match.group(1) ?? '');
-        if (digits.length >= 4) {
+        final String digits = digitsOnly(match.group(1) ?? '');
+        final String? lastDigits = lastAccountDigits(digits);
+        if (lastDigits != null) {
           hints.add(digits);
-          hints.add(digits.substring(digits.length - 4));
+          hints.add(lastDigits);
         }
       }
     }
@@ -534,15 +537,5 @@ class BankStatementPdfService {
       fallbackYear: fallbackYear,
       order: isDayFirst ? DateFieldOrder.dayMonthYear : DateFieldOrder.monthDayYear,
     );
-  }
-
-  /// Normalizes [token] to uppercase alphanumeric characters plus `*`.
-  String _normalizeToken(String token) {
-    return token.replaceAll(RegExp(r'[^A-Za-z0-9*]'), '').toUpperCase();
-  }
-
-  /// Extracts only digit characters from [token].
-  String _digitsOnly(String token) {
-    return token.replaceAll(RegExp(r'[^0-9]'), '');
   }
 }

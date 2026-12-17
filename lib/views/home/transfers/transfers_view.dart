@@ -1,12 +1,12 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
-import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/list_helper.dart';
-import 'package:money/helpers/misc_helpers.dart';
+import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/potential_transfer_match_service.dart';
@@ -83,7 +83,7 @@ class _ViewTransfersState extends ViewForMoneyObjectsState<Transfer> {
     bool includeDeleted = false,
     bool applyFilter = true,
   }) {
-    List<Transfer> listOfTransfers = <Transfer>[];
+    final List<Transfer> listOfTransfers = <Transfer>[];
 
     // Retrieve all transactions related to transfers.
     final List<Transaction> listOfTransactionsUseForTransfer = Data().transactions
@@ -118,22 +118,20 @@ class _ViewTransfersState extends ViewForMoneyObjectsState<Transfer> {
         if (transactionOfSender == null) {
           // Handle orphaned receiver transactions (sender not found).
           if (transactionOfReceiver.fieldTransferSplit.value != -1) {
-            logger.i('This is a split'); // Log split transactions.
+            AppLogger.debug(module: 'transfers_view', operation: 'loadTransfers', message: 'This is a split');
           }
           // Log the missing sender; without it there is no Transfer to list.
-          logger.e(
-            'related account not found ${transactionOfReceiver.uniqueId} ${transactionOfReceiver.fieldAmount.value}',
+          AppLogger.error(
+            module: 'transfers_view',
+            operation: 'loadTransfers',
+            error:
+                'related account not found ${transactionOfReceiver.uniqueId} ${transactionOfReceiver.fieldAmount.value}',
           );
         }
       }
     }
 
-    // Apply filters if enabled.
-    if (applyFilter) {
-      listOfTransfers = listOfTransfers.where((Transfer instance) => isMatchingFilters(instance)).toList();
-    }
-
-    return listOfTransfers;
+    return filterList(listOfTransfers, applyFilter: applyFilter);
   }
 
   @override
@@ -330,20 +328,13 @@ class _ViewTransfersState extends ViewForMoneyObjectsState<Transfer> {
     });
   }
 
-  /// Builds text for the scan progress row.
-  /// Formats an integer with locale-specific thousand separators.
-  String _formatNumber(int value) {
-    final NumberFormat formatter = NumberFormat.decimalPattern();
-    return formatter.format(value);
-  }
-
   /// Builds text summarizing found candidates and scanned transactions.
   String _getTransferScanSummaryText() {
     return AppL10n.tr(
       AppTranslationKeys.transferScanSummary,
       params: <String, String>{
-        'candidates': _formatNumber(_cachedSuggestions.length),
-        'accounts': _formatNumber(_potentialTransferScanProgressTotal),
+        'candidates': getIntAsText(_cachedSuggestions.length),
+        'accounts': getIntAsText(_potentialTransferScanProgressTotal),
       },
     );
   }

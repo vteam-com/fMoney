@@ -2,15 +2,13 @@ import 'package:money/data/helpers/accumulator_helper.dart';
 import 'package:money/data/models/field_type_enum.dart';
 import 'package:money/data/models/ranges_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
-import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/widgets/pure/display_date.dart';
-import 'package:money/widgets/pure/scale_down_widget.dart';
-import 'package:money/widgets/pure/theme_custom_model.dart';
+import 'package:money/widgets/widgets_domain/field_widgets_helper.dart';
 
 const double _dateFooterMinWidth = 80;
 const int _dateDurationPadWidth = 10;
@@ -21,65 +19,34 @@ const num _smallValueThreshold = 10000;
 
 /// Builds a footer widget for a [DateRange] (min/max plus duration).
 Widget getFooterForDateRange(DateRange dateRange) {
-  return LayoutBuilder(
-    builder: (BuildContext context, BoxConstraints constraints) {
-      final bool showDates = constraints.maxWidth > _dateFooterMinWidth;
-      return DefaultTextStyle(
-        style: TextStyle(
-          fontSize: SizeForText.tiny,
-          color: getColorTheme(context).onSurfaceVariant,
-          fontFeatures: tabularFigures,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            if (showDates) DisplayDate(date: dateRange.min),
-            if (showDates) DisplayDate(date: dateRange.max),
-            Text(
-              dateRange.toStringDuration().padLeft(_dateDurationPadWidth),
-              softWrap: true,
-              maxLines: _dateDurationMaxLines,
-            ),
-          ],
-        ),
-      );
-    },
+  return _buildFooterRange(
+    minWidthForDetails: _dateFooterMinWidth,
+    buildChildren: (bool showDates) => <Widget>[
+      if (showDates) DisplayDate(date: dateRange.min),
+      if (showDates) DisplayDate(date: dateRange.max),
+      Text(
+        dateRange.toStringDuration().padLeft(_dateDurationPadWidth),
+        softWrap: true,
+        maxLines: _dateDurationMaxLines,
+      ),
+    ],
   );
 }
 
-/// Builds a footer widget for a monetary [amount] in the [iso4217code] currency.
-Widget getFooterForAmount(
-  double amount, {
+/// Builds a footer widget for a numeric [value] after [prefix], formatted as [fieldType] (an amount in the
+/// [iso4217code] currency, a quantity keeping its decimals), colored by its sign unless [applyColorBasedOnValue]
+/// is false.
+Widget getFooterForValue(
+  num value, {
+  FieldType fieldType = FieldType.numeric,
+  bool applyColorBasedOnValue = true,
   String prefix = '',
   String iso4217code = Constants.defaultCurrency,
 }) {
-  return scaleDown(
-    Text(
-      prefix + _formatValue(amount, FieldType.amount, iso4217code: iso4217code),
-      style: TextStyle(
-        color: AppRouter.context!.colorTheme.colorBasedOnValue(amount),
-        fontFeatures: tabularFigures,
-      ),
-    ),
-  );
-}
-
-/// Builds a footer widget for a numeric [value], formatted as [fieldType] (a quantity keeps its decimals).
-Widget getFooterForNumber(
-  num value, {
-  bool applyColorBasedOnValue = true,
-  String prefix = '',
-  FieldType fieldType = FieldType.numeric,
-}) {
-  return scaleDown(
-    Text(
-      prefix + _formatValue(value.toDouble(), fieldType),
-      style: TextStyle(
-        color: applyColorBasedOnValue ? AppRouter.context!.colorTheme.colorBasedOnValue(value) : null,
-        fontFeatures: tabularFigures,
-      ),
-    ),
+  return buildColoredValueText(
+    prefix + _formatValue(value.toDouble(), fieldType, iso4217code: iso4217code),
+    value,
+    colored: applyColorBasedOnValue,
   );
 }
 
@@ -89,13 +56,53 @@ Widget getFooterForNumericRange(
   FieldType fieldType, {
   String iso4217code = Constants.defaultCurrency,
 }) {
+  final List<(String, double)> rows = <(String, double)>[
+    (AppL10n.tr(AppTranslationKeys.minLabel), range.range.min.toDouble()),
+    (AppL10n.tr(AppTranslationKeys.avgLabel), range.getAverage()),
+    (AppL10n.tr(AppTranslationKeys.maxLabel), range.range.max.toDouble()),
+  ];
+  return _buildFooterRange(
+    minWidthForDetails: _numericFooterMinWidth,
+    buildChildren: (bool showLabels) {
+      final List<(String, String)> texts = <(String, String)>[
+        for (final (String label, double value) in rows)
+          (label, _formatValue(value, fieldType, iso4217code: iso4217code)),
+      ];
+      if (showLabels) {
+        return <Widget>[
+          Table(
+            columnWidths: const <int, TableColumnWidth>{
+              0: IntrinsicColumnWidth(),
+              1: IntrinsicColumnWidth(),
+            },
+            children: <TableRow>[
+              for (final (String label, String value) in texts)
+                TableRow(
+                  children: <Widget>[
+                    Text(label),
+                    Text(value, textAlign: TextAlign.right),
+                  ],
+                ),
+            ],
+          ),
+        ];
+      }
+      return <Widget>[
+        for (final (String _, String value) in texts)
+          Text(value, maxLines: _numericFooterMaxLines, overflow: TextOverflow.ellipsis),
+      ];
+    },
+  );
+}
+
+/// Frames a range footer: [buildChildren] stacked in tiny secondary tabular text, told whether the footer is wider
+/// than [minWidthForDetails] and so has room for the details.
+Widget _buildFooterRange({
+  required double minWidthForDetails,
+  required List<Widget> Function(bool showDetails) buildChildren,
+}) {
   return LayoutBuilder(
     builder: (BuildContext context, BoxConstraints constraints) {
-      final bool showLabels = constraints.maxWidth > _numericFooterMinWidth;
-      final String min = _formatValue(range.range.min.toDouble(), fieldType, iso4217code: iso4217code);
-      final String max = _formatValue(range.range.max.toDouble(), fieldType, iso4217code: iso4217code);
-      final String avg = _formatValue(range.getAverage(), fieldType, iso4217code: iso4217code);
-
       return DefaultTextStyle(
         style: TextStyle(
           fontSize: SizeForText.tiny,
@@ -105,52 +112,7 @@ Widget getFooterForNumericRange(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            if (showLabels)
-              Table(
-                columnWidths: const <int, TableColumnWidth>{
-                  0: IntrinsicColumnWidth(),
-                  1: IntrinsicColumnWidth(),
-                },
-                children: <TableRow>[
-                  TableRow(
-                    children: <Widget>[
-                      Text(AppL10n.tr(AppTranslationKeys.minLabel)),
-                      Text(min, textAlign: TextAlign.right),
-                    ],
-                  ),
-                  TableRow(
-                    children: <Widget>[
-                      Text(AppL10n.tr(AppTranslationKeys.avgLabel)),
-                      Text(avg, textAlign: TextAlign.right),
-                    ],
-                  ),
-                  TableRow(
-                    children: <Widget>[
-                      Text(AppL10n.tr(AppTranslationKeys.maxLabel)),
-                      Text(max, textAlign: TextAlign.right),
-                    ],
-                  ),
-                ],
-              )
-            else ...<Widget>[
-              Text(
-                min,
-                maxLines: _numericFooterMaxLines,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                avg,
-                maxLines: _numericFooterMaxLines,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                max,
-                maxLines: _numericFooterMaxLines,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ],
+          children: buildChildren(constraints.maxWidth > minWidthForDetails),
         ),
       );
     },

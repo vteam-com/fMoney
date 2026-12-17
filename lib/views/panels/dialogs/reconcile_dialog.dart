@@ -7,7 +7,6 @@ import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/reconcile_service.dart';
-import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pickers/edit_box_date_picker_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
@@ -15,6 +14,9 @@ import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
 import 'package:money/widgets/pure/name_value_flow_widget.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
+
+/// The statement a reconciliation checks against: its date and ending balance, null until the user enters a valid one.
+typedef ReconcileStatement = ({DateTime? date, double? balance});
 
 /// Shows the dialog that starts reconciling [account]; [onStart] receives the new
 /// reconciliation once the user has entered the statement date and ending balance.
@@ -24,44 +26,75 @@ void showReconcileDialog({
   required DataAbstract data,
   required void Function(ReconcileService session) onStart,
 }) {
+  final ValueNotifier<ReconcileStatement> statement = ValueNotifier<ReconcileStatement>((
+    date: DateTime.now(),
+    balance: null,
+  ));
   adaptiveScreenSizeDialog(
     context: context,
     title: AppL10n.tr(AppTranslationKeys.reconcileWithStatement),
-    showCloseButton: false, // the dialog has its own Cancel button
-    child: ReconcileDialog(account: account, data: data, onStart: onStart),
+    captionForClose: AppL10n.tr(AppTranslationKeys.cancel),
+    actionButtons: <Widget>[
+      // Start is enabled once the statement date and balance are valid
+      ValueListenableBuilder<ReconcileStatement>(
+        valueListenable: statement,
+        builder: (BuildContext _, ReconcileStatement value, Widget? _) {
+          final DateTime? date = value.date;
+          final double? balance = value.balance;
+          return MyButton(
+            text: AppL10n.tr(AppTranslationKeys.start),
+            isPrimary: true,
+            onPressed: date == null || balance == null
+                ? null
+                : () {
+                    onStart(
+                      ReconcileService(account: account, data: data, statementDate: date, statementBalance: balance),
+                    );
+                    Navigator.pop(context);
+                  },
+          );
+        },
+      ),
+    ],
+    child: ReconcileDialog(account: account, data: data, statement: statement),
   );
 }
 
 /// Form asking for the statement date and ending balance before reconciling [account].
 class ReconcileDialog extends StatefulWidget {
-  /// Creates the form for [account]; [onStart] receives the reconciliation when the user starts it.
+  /// Creates the form for [account], keeping what the user enters in [statement], which it disposes.
   const ReconcileDialog({
     super.key,
     required this.account,
     required this.data,
-    required this.onStart,
+    required this.statement,
   });
 
   /// The account to reconcile.
   final Account account;
 
-  /// Data access used to compute the reconciled balance and to apply the reconciliation.
+  /// Data access used to compute the reconciled balance.
   final DataAbstract data;
 
-  /// Called with the new reconciliation when the user presses Start.
-  final void Function(ReconcileService session) onStart;
+  /// The statement date and ending balance entered, null while not valid.
+  final ValueNotifier<ReconcileStatement> statement;
 
   @override
   State<ReconcileDialog> createState() => _ReconcileDialogState();
 }
 
+/// State of [ReconcileDialog]: disposes the statement once the dialog has gone.
 class _ReconcileDialogState extends State<ReconcileDialog> {
-  double? _statementBalance;
-  DateTime? _statementDate = DateTime.now();
+  @override
+  void dispose() {
+    widget.statement.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final DateTime? lastReconciled = widget.account.fieldLastBalance.value;
+    final ValueNotifier<ReconcileStatement> statement = widget.statement;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -86,45 +119,21 @@ class _ReconcileDialogState extends State<ReconcileDialog> {
             (
               label: AppL10n.tr(AppTranslationKeys.statementDate),
               value: PickerEditBoxDate(
-                initialValue: dateToString(_statementDate),
-                onChanged: (String text) => setState(() => _statementDate = attemptToGetDateFromText(text)),
+                initialValue: dateToString(statement.value.date),
+                onChanged: (String text) =>
+                    statement.value = (date: attemptToGetDateFromText(text), balance: statement.value.balance),
               ),
             ),
             (
               label: AppL10n.tr(AppTranslationKeys.aiStatementBalance),
               value: MyTextInput(
-                onChanged: (String text) => setState(() => _statementBalance = parseAmountFlexible(text)),
+                onChanged: (String text) =>
+                    statement.value = (date: statement.value.date, balance: parseAmountFlexible(text)),
               ),
             ),
           ],
         ),
-        gapHuge(),
-        dialogActionButtons(<Widget>[
-          MyButton(
-            text: AppL10n.tr(AppTranslationKeys.cancel),
-            onPressed: () => Navigator.pop(context),
-          ),
-          if (_statementDate != null && _statementBalance != null)
-            MyButton(
-              text: AppL10n.tr(AppTranslationKeys.start),
-              onPressed: _start,
-              isPrimary: true,
-            ),
-        ]),
       ],
     );
-  }
-
-  /// Hands the new reconciliation to [ReconcileDialog.onStart] and closes the dialog.
-  void _start() {
-    widget.onStart(
-      ReconcileService(
-        account: widget.account,
-        data: widget.data,
-        statementDate: _statementDate!,
-        statementBalance: _statementBalance!,
-      ),
-    );
-    Navigator.pop(context);
   }
 }

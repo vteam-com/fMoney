@@ -1,19 +1,17 @@
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
-import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
 import 'package:money/shared/domain/security_entity.dart';
 import 'package:money/shared/domain/stock_split_entity.dart';
 
 /// Represents stock splits.
 class StockSplits extends MoneyObjects<StockSplit> {
-  StockSplits() {
-    collectionName = SharedDomainStrings.domainString129;
-  }
-
-  late DataAbstract data;
+  /// Creates the collection of the StockSplits table.
+  StockSplits()
+    : super(tableName: SharedStrings.tableStockSplits, displayNameKey: AppTranslationKeys.collectionStockSplits);
 
   @override
   StockSplit instanceFromJson(MyJson json) {

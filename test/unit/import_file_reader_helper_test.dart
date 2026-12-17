@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:money/views/imports/formats/csv_import_view.dart';
+import 'package:money/helpers/csv_parser_helper.dart';
 import 'package:money/views/imports/formats/qif_import_view.dart';
 import 'package:money/views/imports/shared/data_import_view.dart';
 import 'package:money/views/imports/shared/import_file_reader_helper.dart';

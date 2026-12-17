@@ -1,8 +1,12 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:money/data/models/field_filters_model.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/helpers/list_controller.dart';
+import 'package:money/shared/domain/alias_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/presentation/entity_widgets/entity_widgets_helper.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/aliases/aliases_view.dart';
 import 'package:money/views/panels/layout/side_panel_widget.dart';
@@ -153,4 +157,61 @@ void main() {
     await tester.pump();
     expect(isHighlighted(), isFalse);
   });
+  for (final (double width, bool asColumns) in <(double, bool)>[(1100, true), (500, false)]) {
+    testWidgets('a list given $width of room shows ${asColumns ? 'columns' : 'cards'}, whatever the window', (
+      WidgetTester tester,
+    ) async {
+      await pumpTestApp(
+        tester,
+        services,
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(width: width, child: const ViewAliases()),
+        ),
+        size: const Size(1600, 800),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.widget<AdaptiveListColumnsOrRows>(find.byType(AdaptiveListColumnsOrRows).first).displayAsColumns,
+        asColumns,
+      );
+    });
+  }
+
+  for (final (double width, bool scrolls) in <(double, bool)>[(1300, false), (900, true)]) {
+    testWidgets('columns given $width of room ${scrolls ? 'scroll sideways' : 'fill it'}', (
+      WidgetTester tester,
+    ) async {
+      final ListController listController = ListController();
+      await pumpTestApp(
+        tester,
+        services,
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: width,
+            child: AdaptiveListColumnsOrRows(
+              list: Data().aliases.iterableList().toList(),
+              fieldDefinitions: Alias.fieldsForColumnView.definitions,
+              filters: FieldFilters(),
+              selectedItemsByUniqueId: ValueNotifier<List<int>>(<int>[]),
+              displayAsColumns: true,
+              listController: listController,
+              widgetBuilders: entityWidgetBuilders,
+            ),
+          ),
+        ),
+        size: const Size(1600, 800),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.byWidgetPredicate(
+          (Widget widget) => widget is SingleChildScrollView && widget.scrollDirection == Axis.horizontal,
+        ),
+        scrolls ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 }

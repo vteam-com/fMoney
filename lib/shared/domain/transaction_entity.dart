@@ -7,14 +7,14 @@ import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
-import 'package:money/data/models/mergeable_item_interface.dart';
-import 'package:money/data/models/mutation_type_enum.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
+import 'package:money/helpers/locale_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
@@ -34,9 +34,12 @@ const double _zeroDouble = 0.0;
 /// related accounts, payees, categories, securities, investments and transactions through.
 typedef TransactionData = EntityDataOperations<Account, Payee, Category, Security, Investment, Transaction>;
 
+/// One line of a transaction: its category, its amount and whether it is a transfer (see [Transaction.categoryLines]).
+typedef CategoryLine = ({int categoryId, double amount, bool isTransfer});
+
 /// Main source of information for this App
 /// All transactions are loaded in this class [Transaction] and [Split]
-class Transaction extends DataObject implements MergeableItem {
+class Transaction extends IdEntity<Transaction> {
   Transaction({
     TransactionStatus status = TransactionStatus.none,
     int accountId = unsetId,
@@ -75,69 +78,13 @@ class Transaction extends DataObject implements MergeableItem {
     return t;
   }
 
+  /// Constructor from a SQLite row; [runningBalance] is the account balance after this transaction.
   factory Transaction.fromJSon(MyJson json, double runningBalance, {TransactionData? data}) {
-    final Transaction t = Transaction(date: json.getDate(SharedDomainStrings.domainString044), data: data);
-    // 0 ID
-    t.fieldId.value = json.getInt(SharedDomainStrings.domainString057, unsetId);
-    // 1 Account ID
-    t.fieldAccountId.value = json.getInt(SharedDomainStrings.domainString011, unsetId);
+    final Transaction t = Transaction(date: null, data: data)..loadFieldsFromJson(json);
     t.instanceOfAccount = t.data.getAccount(t.fieldAccountId.value);
-    // 3 Status
-    t.fieldStatus.value = enumFromIndex(
-      TransactionStatus.values,
-      json.getInt(SharedDomainStrings.domainString128),
-      TransactionStatus.none,
-    );
-    // 4 Payee ID
-    t.fieldPayee.value = json.getInt(SharedDomainStrings.domainString105, unsetId);
-    // 5 Original Payee
-    t.fieldOriginalPayee.value = json.getString(SharedDomainStrings.domainString100);
-    // 6 Category Id
-    t.fieldCategoryId.value = json.getInt(SharedDomainStrings.domainString029, unsetId);
-    // 7 Memo
-    t.fieldMemo.value = json.getString(SharedDomainStrings.domainString086);
-    // 8 Number
-    t.fieldNumber.value = json.getString(SharedDomainStrings.domainString092);
-    // 9 Reconciled Date
-    t.fieldReconciledDate.value = json.getDate(SharedDomainStrings.domainString116);
-    // 10 BudgetBalanceDate
-    t.fieldBudgetBalanceDate.value = json.getDate(SharedDomainStrings.domainString025);
-    // 11 Transfer
-    t.fieldTransfer.value = json.getInt(SharedDomainStrings.domainString144, unsetId);
-    // 12 FITID
-    t.fieldFitid.value = json.getString(SharedDomainStrings.domainString051);
-    // 13 Flags
-    t.fieldFlags.value = json.getInt(SharedDomainStrings.domainString055);
-
-    // 14 Amount
-    t.fieldAmount.value.setAmount(json.getDouble(SharedDomainStrings.domainString017));
-    // 15 Sales Tax
-    t.fieldSalesTax.value.setAmount(json.getDouble(SharedDomainStrings.domainString121));
-    // 16 Transfer Split
-    t.fieldTransferSplit.value = json.getInt(SharedDomainStrings.domainString145, unsetId);
-    // 17 Merge Date
-    t.fieldMergeDate.value = json.getDate(SharedDomainStrings.domainString087);
-
     // not serialized
     t.balance = runningBalance;
-
     return t;
-  }
-  @override
-  int get categoryId => fieldCategoryId.value;
-
-  @override
-  set categoryId(int value) => fieldCategoryId.value = value;
-
-  @override
-  int get payeeId => fieldPayee.value;
-
-  /// Moves this transaction to payee [value], first keeping the current payee as its original bank
-  /// text when none is stored, so merging payees never loses that text.
-  @override
-  set payeeId(int value) {
-    stashOriginalPayee();
-    fieldPayee.value = value;
   }
 
   /// Balance native
@@ -171,6 +118,7 @@ class Transaction extends DataObject implements MergeableItem {
     align: TextAlign.left,
     footer: FooterType.count,
     defaultValue: unsetId,
+    valueWhenMissing: unsetId,
     getValueForDisplay: (Transaction instance) => instance.data.getAccountName(
       instance.fieldAccountId.value,
     ),
@@ -258,6 +206,7 @@ class Transaction extends DataObject implements MergeableItem {
     footer: FooterType.count,
     serializeName: SharedDomainStrings.domainString029,
     defaultValue: unsetId,
+    valueWhenMissing: unsetId,
     getValueForDisplay: (Transaction instance) => instance.categoryName,
     getValueForReading: (Transaction instance) => instance.categoryName,
     getJumpBarText: (Transaction instance) => instance.categoryName,
@@ -300,12 +249,6 @@ class Transaction extends DataObject implements MergeableItem {
     labelKey: AppTranslationKeys.fieldFlags,
     serializeName: SharedDomainStrings.domainString055,
     useAsDetailPanels: defaultCallbackValueFalse,
-  );
-
-  /// ID
-  /// SQLite  0|Id|bigint|0||1
-  FieldId<Transaction> fieldId = FieldId<Transaction>(
-    getValueForSerialization: (Transaction instance) => instance.uniqueId,
   );
 
   /// Memo
@@ -362,6 +305,7 @@ class Transaction extends DataObject implements MergeableItem {
     name: columnIdPayee,
     serializeName: SharedDomainStrings.domainString105,
     defaultValue: unsetId,
+    valueWhenMissing: unsetId,
     type: FieldType.widget,
     footer: FooterType.count,
     align: TextAlign.left,
@@ -427,6 +371,8 @@ class Transaction extends DataObject implements MergeableItem {
     serializeName: SharedDomainStrings.domainString128,
     getValueForDisplay: (Transaction instance) => transactionStatusToLetter(instance.fieldStatus.value),
     getValueForSerialization: (Transaction instance) => instance.fieldStatus.value.index,
+    readValue: (MyJson row, String key) =>
+        enumFromIndex(TransactionStatus.values, row.getInt(key), TransactionStatus.none),
     setValue: (Transaction instance, dynamic newValue) => instance.fieldStatus.value = newValue as TransactionStatus,
     sort: (Transaction a, Transaction b, bool ascending) => sortByString(
       transactionStatusToLetter(a.fieldStatus.value),
@@ -441,6 +387,7 @@ class Transaction extends DataObject implements MergeableItem {
     labelKey: AppTranslationKeys.fieldTransfer,
     serializeName: SharedDomainStrings.domainString144,
     defaultValue: unsetId,
+    readValue: (MyJson row, String key) => row.getInt(key, unsetId),
     useAsDetailPanels: defaultCallbackValueFalse,
     getValueForDisplay: (Transaction instance) => instance.fieldTransfer.value,
   );
@@ -450,6 +397,7 @@ class Transaction extends DataObject implements MergeableItem {
   FieldInt<Transaction> fieldTransferSplit = FieldInt<Transaction>(
     labelKey: AppTranslationKeys.fieldTransferSplit,
     serializeName: SharedDomainStrings.domainString145,
+    valueWhenMissing: unsetId,
     useAsDetailPanels: defaultCallbackValueFalse,
   );
 
@@ -495,12 +443,6 @@ class Transaction extends DataObject implements MergeableItem {
   String toString() {
     return '$dateTimeAsString | $accountName | $oneLinePayeeAndDescription | $amountAsString';
   }
-
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
 
   static final FieldDefinitionCache<Transaction> _fieldDefinitionCache = FieldDefinitionCache<Transaction>(
     instanceFactory: () => Transaction(date: DateTime.now()),
@@ -573,21 +515,12 @@ class Transaction extends DataObject implements MergeableItem {
   /// Returns the resolved category name for this transaction.
   String get categoryName => data.getCategoryNameFromId(this.fieldCategoryId.value);
 
-  /// Changes the category for the given transaction and notifies listeners.
-  static void changeCategory(Transaction t, int categoryId) {
-    // record the change
-    t.stashValueBeforeEditing();
-
-    // Make change
-    t.fieldCategoryId.value = categoryId;
-    t.possibleMatchingCategoryId = unsetId;
-
-    // inform of changes
-    t.data.notifyMutationChanged(
-      mutation: MutationType.changed,
-      moneyObject: t,
-      recalculateBalances: true,
-    );
+  /// Changes the category of [t] as a pending edit and notifies listeners, recalculating balances when [rebalance].
+  static void changeCategory(Transaction t, int categoryId, {bool rebalance = true}) {
+    t.recordEdit(() {
+      t.fieldCategoryId.value = categoryId;
+      t.possibleMatchingCategoryId = unsetId;
+    }, rebalance: rebalance);
   }
 
   /// Returns a new, unsaved copy of this transaction's account, date, payee, category, amount and memo.
@@ -633,10 +566,7 @@ class Transaction extends DataObject implements MergeableItem {
   }
 
   /// Returns the transaction currency code derived from the linked account.
-  String get currency {
-    final String accountCurrency = instanceOfAccount?.fieldCurrency.value ?? '';
-    return accountCurrency.isEmpty ? Constants.defaultCurrency : accountCurrency;
-  }
+  String get currency => getCurrencyAsString(instanceOfAccount?.fieldCurrency.value ?? '');
 
   /// Returns the transaction date as a compact display string.
   String get dateTimeAsString => dateToString(fieldDateTime.value);
@@ -702,6 +632,20 @@ class Transaction extends DataObject implements MergeableItem {
 
   /// Returns true when this transaction has one or more splits.
   bool get isSplit => this.splits.isNotEmpty;
+
+  /// The category, amount and transfer status of each line of this transaction: one per split line when split,
+  /// otherwise this transaction itself.
+  Iterable<CategoryLine> get categoryLines => isSplit
+      ? splits.map(
+          (TransactionSplit split) => (
+            categoryId: split.fieldCategoryId.value,
+            amount: split.fieldAmount.value.asDouble(),
+            isTransfer: split.fieldTransferId.value != unsetId,
+          ),
+        )
+      : <CategoryLine>[
+          (categoryId: fieldCategoryId.value, amount: fieldAmount.value.asDouble(), isTransfer: isTransfer),
+        ];
 
   /// Returns true when this transaction is linked to a transfer.
   bool get isTransfer => fieldTransfer.value != unsetId;

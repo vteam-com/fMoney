@@ -20,11 +20,8 @@ class MiniTimelineDaily extends StatelessWidget {
     required this.values,
     required this.offsetStartingDay,
     super.key,
-    this.color,
     this.lineWidth = _defaultLineWidth,
   });
-
-  final Color? color;
 
   final double lineWidth;
 

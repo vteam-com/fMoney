@@ -62,7 +62,7 @@ class InfoBanner extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: color),
-        borderRadius: BorderRadius.circular(SizeForRadius.small),
+        borderRadius: BorderRadius.circular(SizeForRadius.card),
       ),
       padding: const EdgeInsets.symmetric(
         horizontal: SizeForPadding.large,

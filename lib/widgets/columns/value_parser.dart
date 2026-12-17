@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/ranges_model.dart';
+import 'package:money/helpers/csv_parser_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/columns/value_quality.dart';
@@ -142,10 +143,7 @@ class ValuesParser {
       //
       // CSV like text but use space as separator ' ', instead of ',' this is necessary because some currency use comma in the Amount value
       //
-      final List<List<String>> lines = getLinesFromRawTextWithSeparator(
-        trimmedInput,
-        ' ',
-      );
+      final List<List<String>> lines = parseCsvRows(trimmedInput, separator: ' ');
       if (lines.isNotEmpty) {
         for (final List<String> line in lines) {
           if (line.isNotEmpty) {

@@ -2,9 +2,9 @@ import 'package:money/data/models/data_access_model.dart';
 import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
+import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/list_helper.dart';
-import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_collections_registry_model.dart';
@@ -14,6 +14,12 @@ import 'package:money/shared/domain/transfer_entity.dart';
 
 /// A transfer has no payee: its counterpart is the linked transaction's account.
 const int _noPayeeId = -1;
+
+/// Module name of this service's log entries.
+const String _logModule = 'transfer_linkage_service';
+
+/// Logged when a transfer would link an account to itself.
+const String _errorSameAccount = 'Cannot transfer to same account';
 
 /// Id meaning "none" for transactions and accounts.
 /// Returns true when [a] and [b] can be linked as one transfer: two different transactions that can take part in
@@ -66,7 +72,7 @@ class TransferLinkageService {
     required Account destinationAccount,
   }) {
     if (transactionSource.fieldAccountId.value == destinationAccount.uniqueId) {
-      logger.e('Cannot transfer to same account');
+      AppLogger.error(module: _logModule, operation: 'getOrCreateRelatedTransaction', error: _errorSameAccount);
       return null;
     }
 
@@ -177,18 +183,14 @@ class TransferLinkageService {
       if (identical(counterpart, transaction) || counterpart.fieldTransfer.value != transaction.uniqueId) {
         continue;
       }
-      counterpart.stashValueBeforeEditing();
-      counterpart.fieldTransfer.value = unsetId;
-      counterpart.instanceOfTransfer = null;
-      // Older files stored the Transfer category id in the Payee column as a marker; it is not a real payee.
-      if (transferMarkerPayeeId != unsetId && counterpart.fieldPayee.value == transferMarkerPayeeId) {
-        counterpart.fieldPayee.value = unsetId;
-      }
-      notifyMutationChanged(
-        mutation: MutationType.changed,
-        moneyObject: counterpart,
-        recalculateBalances: false,
-      );
+      counterpart.recordEdit(() {
+        counterpart.fieldTransfer.value = unsetId;
+        counterpart.instanceOfTransfer = null;
+        // Older files stored the Transfer category id in the Payee column as a marker; it is not a real payee.
+        if (transferMarkerPayeeId != unsetId && counterpart.fieldPayee.value == transferMarkerPayeeId) {
+          counterpart.fieldPayee.value = unsetId;
+        }
+      });
     }
 
     transaction.fieldTransfer.value = unsetId;
@@ -296,7 +298,7 @@ class TransferLinkageService {
 
     final Transaction? counterpart = _counterpartOf(transaction);
     if (relatedAccount.uniqueId == transaction.fieldAccountId.value) {
-      logger.e('Cannot transfer to same account');
+      AppLogger.error(module: _logModule, operation: 'verifyApplyTransfer', error: _errorSameAccount);
       if (counterpart != null) {
         transaction.fieldTransfer.value = counterpart.uniqueId;
       }
@@ -312,14 +314,10 @@ class TransferLinkageService {
     }
 
     if (counterpart.fieldAccountId.value != relatedAccount.uniqueId) {
-      counterpart.stashValueBeforeEditing();
-      counterpart.fieldAccountId.value = relatedAccount.uniqueId;
-      counterpart.instanceOfAccount = relatedAccount;
-      notifyMutationChanged(
-        mutation: MutationType.changed,
-        moneyObject: counterpart,
-        recalculateBalances: false,
-      );
+      counterpart.recordEdit(() {
+        counterpart.fieldAccountId.value = relatedAccount.uniqueId;
+        counterpart.instanceOfAccount = relatedAccount;
+      });
     }
     transaction.fieldTransfer.value = counterpart.uniqueId;
   }

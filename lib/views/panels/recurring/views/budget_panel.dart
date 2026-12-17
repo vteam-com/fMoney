@@ -20,9 +20,9 @@ import 'package:money/views/panels/recurring/views/recurring_panel.dart';
 import 'package:money/widgets/columns/column_header_button.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/pickers/token_text_widget.dart';
-import 'package:money/widgets/pure/box_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
@@ -142,16 +142,22 @@ class _PanelBudgetState extends State<PanelBudget> {
 
   @override
   Widget build(BuildContext context) {
-    return Box(
-      margin: SizeForPadding.normal,
-      width: double.infinity,
-      height: double.infinity,
-      child: LayoutBuilder(
-        builder: (BuildContext _, BoxConstraints constraints) => Center(
-          child: constraints.maxWidth <= Constants.screenWidthSmall
-              ? _buildContentForSmallScreen()
-              : _buildContentAsList(),
-        ),
+    return Padding(
+      padding: const EdgeInsets.all(SizeForPadding.normal),
+      child: SectionCard(
+        height: double.infinity,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(
+            child: LayoutBuilder(
+              builder: (BuildContext _, BoxConstraints constraints) => Center(
+                child: constraints.maxWidth <= Constants.screenWidthSmall
+                    ? _buildContentForSmallScreen()
+                    : _buildContentAsList(),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -236,7 +242,7 @@ class _PanelBudgetState extends State<PanelBudget> {
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.all(SizeForPadding.normal),
-          child: headerText(context, widget.title),
+          child: Text(widget.title, style: getTextTheme(context).titleSmall),
         ),
         myEnumSegmentSelector<BudgetViewAs>(
           context: context,
@@ -395,8 +401,8 @@ class _PanelBudgetState extends State<PanelBudget> {
         _amountCell(sumForAllCategoriesBudget),
         _amountCell(sumForAllCategoriesActual),
         verticalLine(dividersColor),
-        _amountCell(sumForAllCategoriesBudget * monthsPerYear),
-        _amountCell(sumForAllCategoriesActual * monthsPerYear),
+        _amountCell(sumForAllCategoriesBudget * DateTime.monthsPerYear),
+        _amountCell(sumForAllCategoriesActual * DateTime.monthsPerYear),
         verticalLine(dividersColor),
         const Spacer(),
         _amountCell(sumForAllCategories),
@@ -461,8 +467,8 @@ class _PanelBudgetState extends State<PanelBudget> {
           flex: _columnFlexDouble,
           child: Row(
             children: <Widget>[
-              _amountCell(item.category.fieldBudget.value.asDouble() * monthsPerYear * adjustValue),
-              _amountCell(item.sumPerMonth * monthsPerYear),
+              _amountCell(item.category.fieldBudget.value.asDouble() * DateTime.monthsPerYear * adjustValue),
+              _amountCell(item.sumPerMonth * DateTime.monthsPerYear),
             ],
           ),
         ),

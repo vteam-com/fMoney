@@ -1,15 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
-import 'package:money/widgets/pure/box_widget.dart';
+import 'package:money/widgets/pure/form_field_widget.dart';
+import 'package:money/widgets/pure/my_text_input_widget.dart';
 import 'package:money/widgets/pure/ocr_widget.dart';
 
-const double _inputBoxHeight = 200;
-const double _inputBoxWidth = 800;
-
-/// A stateless widget for input values.
+/// A multi-line field for pasting or typing one value per line, under [title] and its line count, with a button to
+/// read the values from a pasted image.
 class InputValues extends StatelessWidget {
   const InputValues({
     super.key,
@@ -34,26 +32,18 @@ class InputValues extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        Box(
-          height: _inputBoxHeight,
-          width: _inputBoxWidth,
-          header: buildHeaderTitleAndCounter(
-            context,
-            title,
-            '${getIntAsText(lineCount)}${SharedStrings.suffixLines}',
-          ),
-          child: TextField(
+        // Apple's multi-line text entry: a filled field filling the box, under its caption and its line count
+        myFormField(
+          title: title,
+          detail: '${getIntAsText(lineCount)}${SharedStrings.suffixLines}',
+          fillHeight: true,
+          child: MyTextInput(
             key: const Key('key_input_text_field_value'),
             controller: controller,
-            // focusNode: focusNode,
-            autofocus: false,
+            isDense: true,
             maxLines: null,
+            expands: true,
             keyboardType: TextInputType.multiline,
-            textAlignVertical: TextAlignVertical.top,
-            style: const TextStyle(
-              fontSize: SizeForText.medium,
-              overflow: TextOverflow.fade,
-            ),
             inputFormatters: <TextInputFormatter>[
               _TextInputFormatterRemoveEmptyLines(), // remove empty line
             ],

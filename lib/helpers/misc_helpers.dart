@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:logger/logger.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Where every [AppLogger] entry goes; log through `AppLogger`, not this. Tests replace it to silence the logs.
 Logger logger = Logger(
   filter: null, // Use the default LogFilter (-> only log in debug mode)
   output: null, // Use the default LogOutput (-> send everything to console)

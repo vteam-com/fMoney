@@ -30,11 +30,11 @@ class RecurringPayment {
     categoryIdsAndSums = <Pair<int, double>>[];
     frequency = transactions.length;
 
-    final MapAccumulatorSum<int, int, double> payeeIdMonthAndSums = MapAccumulatorSum<int, int, double>();
-    final Map<int, AccumulatorSum<int, double>> payeeIdCategoryIdsAndSums = <int, AccumulatorSum<int, double>>{};
+    final MapAccumulatorSum<int, int> payeeIdMonthAndSums = MapAccumulatorSum<int, int>();
+    final Map<int, AccumulatorSum<int>> payeeIdCategoryIdsAndSums = <int, AccumulatorSum<int>>{};
 
     averagePerMonths = List<Pair<int, double>>.generate(
-      monthsPerYear,
+      DateTime.monthsPerYear,
       (int _) => Pair<int, double>(_zeroInt, _zeroDouble),
     );
 
@@ -69,7 +69,7 @@ class RecurringPayment {
       }
 
       if (!payeeIdCategoryIdsAndSums.containsKey(payeeId)) {
-        payeeIdCategoryIdsAndSums[payeeId] = AccumulatorSum<int, double>();
+        payeeIdCategoryIdsAndSums[payeeId] = AccumulatorSum<int>();
       }
       payeeIdCategoryIdsAndSums[payeeId]!.cumulate(
         transaction.fieldCategoryId.value,
@@ -78,8 +78,8 @@ class RecurringPayment {
     }
 
     // sum per month
-    sumPerMonths = List<double>.generate(monthsPerYear, (int _) => _zeroDouble);
-    final AccumulatorSum<int, double> monthSums2 = payeeIdMonthAndSums.getLevel1(payeeId)!;
+    sumPerMonths = List<double>.generate(DateTime.monthsPerYear, (int _) => _zeroDouble);
+    final AccumulatorSum<int> monthSums2 = payeeIdMonthAndSums.getLevel1(payeeId)!;
     monthSums2.values.forEach((int month, double sum) {
       sumPerMonths[month - _monthOffset] = sum.abs();
     });

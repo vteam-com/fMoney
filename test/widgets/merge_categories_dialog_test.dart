@@ -39,7 +39,7 @@ void main() {
           text: '',
           onPressed: () => adaptiveScreenSizeDialog(
             context: context,
-            child: MergeCategoriesTransactionsDialog(categoryToMove: food),
+            child: MergeCategoriesTransactionsDialog(categoryToMove: food, data: Data()),
           ),
         ),
       ),

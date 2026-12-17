@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
-import 'package:money/widgets/pickers/account_picker_widget.dart';
 import 'package:money/widgets/pickers/edit_box_picker_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 
@@ -114,10 +114,12 @@ class _PickPayeeOrTransferState extends State<PickPayeeOrTransfer> {
     } else {
       return presentInput(
         widget.amount > 0 ? AppL10n.tr(AppTranslationKeys.fromAccount) : AppL10n.tr(AppTranslationKeys.toAccount),
-        pickerAccount(
-          accountNames: widget.accountNames,
-          selectedName: widget.selectedAccountName,
-          onSelected: (String? name) {
+        PickerEditBox(
+          key: Constants.keyAccountPicker,
+          title: AppL10n.tr(AppTranslationKeys.account),
+          items: widget.accountNames,
+          initialValue: widget.selectedAccountName ?? '',
+          onChanged: (String name) {
             widget.onSelected(_choice, widget.selectedPayeeName, name);
           },
         ),

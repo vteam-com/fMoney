@@ -1,6 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -9,6 +8,7 @@ import 'package:money/shared/domain/reconcile_service.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/views/panels/dialogs/reconcile_dialog.dart';
 import 'package:money/views/panels/list/reconcile_bar_widget.dart';
+import 'package:money/widgets/pure/my_button_widget.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -33,18 +33,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    /// Whether the Start button can be pressed.
+    bool canStart() => tester.widget<MyButton>(find.widgetWithText(MyButton, 'Start')).onPressed != null;
+
     expect(find.text('Never'), findsOneWidget);
-    expect(find.text('Start'), findsNothing);
+    expect(canStart(), isFalse);
 
     final Finder dateInput = find.byType(CupertinoTextField).first;
     final Finder balanceInput = find.byType(CupertinoTextField).last;
     await tester.enterText(balanceInput, '1,234.50');
     await tester.pump();
-    expect(find.text('Start'), findsOneWidget);
+    expect(canStart(), isTrue);
 
     await tester.enterText(dateInput, 'not a date');
     await tester.pump();
-    expect(find.text('Start'), findsNothing);
+    expect(canStart(), isFalse);
 
     await tester.enterText(dateInput, '2024-05-31');
     await tester.pump();

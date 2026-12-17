@@ -53,10 +53,7 @@ enum FieldType {
     FieldType.numericShorthand ||
     FieldType.quantity ||
     FieldType.amountShorthand => sortByValue((a ?? 0) as num, (b ?? 0) as num, ascending),
-    FieldType.amount =>
-      a is AmountModel && b is AmountModel
-          ? sortByAmount(a, b, ascending)
-          : sortByValue(smartToDouble(a), smartToDouble(b), ascending),
+    FieldType.amount => sortByValue(smartToDouble(a), smartToDouble(b), ascending),
     FieldType.date => sortByDate(a as DateTime?, b as DateTime?, ascending),
     FieldType.text ||
     FieldType.percentage ||
@@ -68,7 +65,7 @@ enum FieldType {
   /// Formats [value] as text according to this type.
   String formatValue(dynamic value) => switch (this) {
     FieldType.numeric => value.toString(),
-    FieldType.numericShorthand => getAmountAsShorthandText(value as num),
+    FieldType.numericShorthand => getNumberShorthandText(value as num),
     FieldType.quantity || FieldType.percentage => formatDoubleUpToFiveZero(value as double),
     FieldType.amount => value is double ? getAmountAsStringUsingCurrency(value) : value.toString(),
     FieldType.amountShorthand => getAmountAsShorthandText(value as double),

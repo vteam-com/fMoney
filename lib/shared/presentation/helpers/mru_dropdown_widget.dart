@@ -1,4 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_source_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -6,17 +5,19 @@ import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
-import 'package:money/helpers/file_systems_service.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/widgets/pickers/picker_panel.dart';
 import 'package:money/widgets/pickers/token_text_widget.dart';
+import 'package:money/widgets/pure/pop_up_button_face_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
+import 'package:path/path.dart' as p;
 
 const double _mruDropdownWidth = 600.0;
 const double _timestampOpacity = 0.5;
 
-/// A stateless widget for mru dropdown.
+/// The name of the open file as Apple's pop-up button, opening the recent files to load another, beside how long ago
+/// the file was saved.
 class MruDropdown extends StatelessWidget {
   const MruDropdown({super.key});
 
@@ -24,7 +25,7 @@ class MruDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TokenTextStyle tokenStyle = TokenTextStyle(
-      separator: MyFileSystems.pathSeparator,
+      separator: p.separator,
       separatorPaddingLeft: SizeForPadding.nano,
       separatorPaddingRight: SizeForPadding.nano,
     );
@@ -71,14 +72,11 @@ class MruDropdown extends StatelessWidget {
                         },
                   );
                 },
-                child: Row(
-                  children: <Widget>[
-                    TokenText(
-                      dataController.currentLoadedFileName.value,
-                      style: tokenStyle,
-                    ),
-                    const Icon(CupertinoIcons.chevron_down),
-                  ],
+                customBorder: const StadiumBorder(),
+                // Apple's pop-up button, like the app's other menus
+                child: PopUpButtonFace(
+                  text: dataController.currentLoadedFileName.value,
+                  content: TokenText(dataController.currentLoadedFileName.value, style: tokenStyle),
                 ),
               ),
               _buildTimeStampOfFile(

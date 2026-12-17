@@ -6,6 +6,7 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/helpers/screen_width_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
@@ -16,7 +17,6 @@ import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/color_swatch_box_widget.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
-import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/sankey/sankey_painter_widget.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
@@ -81,7 +81,7 @@ class _SankeyPanelState extends State<SankeyPanel> {
                 Text(
                   AppL10n.tr(
                     AppTranslationKeys.sankeyCoverage,
-                    params: <String, String>{'percent': formatSankeyPercent(data.categorizedRatio)},
+                    params: <String, String>{'percent': formatPercent(data.categorizedRatio)},
                   ),
                 ),
             ],
@@ -179,9 +179,9 @@ class _SankeyPanelState extends State<SankeyPanel> {
             entry.kind == SankeyEntryKind.total
                 ? AppL10n.tr(
                     AppTranslationKeys.sankeyOfIncome,
-                    params: <String, String>{'percent': formatSankeyPercent(entry.share.abs())},
+                    params: <String, String>{'percent': formatPercent(entry.share.abs())},
                   )
-                : formatSankeyPercent(entry.share),
+                : formatPercent(entry.share),
           ),
         if (entry.transactionCount > 0) row(AppL10n.tr(AppTranslationKeys.transactions), '${entry.transactionCount}'),
         if (change != null) row(AppL10n.tr(AppTranslationKeys.sankeyChangeVsPrevious), formatSankeyChange(change)),

@@ -53,11 +53,13 @@ const double _halfSide = 2;
 /// The shader's own floats come after the size the engine sets (two floats).
 const int _firstShaderFloat = 2;
 
+/// Opacity of the accent tint that marks the main action or the picked item on glass (a primary or selected
+/// [MyButton], the segmented control's thumb, the picked index letter): light enough for the glass's sheen and rim to
+/// show, and for a label-colored caption to reach 4.5:1 over it with every theme color.
+const double accentGlassTintAlpha = 0.3;
+
 /// The blur under the bend, shared by every piece of glass: it never changes.
 final ui.ImageFilter _blur = ui.ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma);
-
-/// A corner radius past half the height of any control: the glass is clamped to a capsule.
-const double liquidGlassCapsuleRadius = 999;
 
 /// Apple's Liquid Glass: what is behind shows through, lightly blurred and bent along the curved rim, under a faint
 /// sheen and a specular rim. Use it only for the navigation layer that floats above content (sidebars, tab bars,
@@ -82,7 +84,7 @@ class LiquidGlass extends StatelessWidget {
   /// so it blurs and bends what is behind it; else it sits on a plain background and skips the backdrop filter.
   final bool floatsOverContent;
 
-  /// Corner radius; [liquidGlassCapsuleRadius] (or any radius past half the height) makes a capsule.
+  /// Corner radius; [SizeForRadius.capsule] (or any radius past half the height) makes a capsule.
   final double radius;
 
   /// Color of tinted glass (a surface that holds text, such as a dialog), or null for clear glass.

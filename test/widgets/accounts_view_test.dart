@@ -18,10 +18,11 @@ import 'package:money/views/panels/charts/breakdown_chart.dart';
 import 'package:money/views/panels/layout/side_panel_header_widget.dart';
 import 'package:money/views/panels/layout/side_panel_widget.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
-import 'package:money/widgets/components/box_with_scrolling_content_widget.dart';
-import 'package:money/widgets/components/text_title_widget.dart';
+import 'package:money/widgets/components/grouped_row_widget.dart';
+import 'package:money/widgets/components/label_and_value_widget.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/list/view_header_widget.dart';
+import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/money_objects_view_test_helper.dart';
@@ -139,8 +140,8 @@ void main() {
     tester.moneyObjectsList<ViewAccounts>().onColumnHeaderLongPress!(nameColumn);
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(CheckboxListTile, 'Alpha'), findsOneWidget);
-    expect(find.widgetWithText(CheckboxListTile, 'Beta'), findsOneWidget);
+    expect(find.widgetWithText(GroupedRow, 'Alpha'), findsOneWidget);
+    expect(find.widgetWithText(GroupedRow, 'Beta'), findsOneWidget);
   });
 
   testWidgets('copying the side panel transactions with no account selected copies no rows', (
@@ -231,8 +232,7 @@ void main() {
     }
 
     /// The card showing the holding of [symbol].
-    Finder holdingCard(String symbol) =>
-        find.ancestor(of: find.text(symbol), matching: find.byType(BoxWithScrollingContent));
+    Finder holdingCard(String symbol) => find.ancestor(of: find.text(symbol), matching: find.byType(SectionCard));
 
     /// Picks the menu entry [labelKey] on the card of [symbol].
     Future<void> pickOnCard(WidgetTester tester, String symbol, String labelKey) async {
@@ -261,12 +261,37 @@ void main() {
       await pumpAccounts(tester, SidePanelSubViewEnum.details);
       await tester.selectMoneyObject<ViewAccounts>(brokerage.uniqueId);
 
-      final List<String> titles = tester
-          .widgetList<TextTitle>(inSidePanel(find.byType(TextTitle)))
-          .map((TextTitle title) => title.title)
-          .where((String text) => text == 'SMALL' || text == 'LARGE' || text == AppL10n.tr(AppTranslationKeys.cash))
-          .toList();
-      expect(titles, <String>[AppL10n.tr(AppTranslationKeys.cash), 'LARGE', 'SMALL']);
+      final String cash = AppL10n.tr(AppTranslationKeys.cash);
+      final List<SectionCard> cards = tester.widgetList<SectionCard>(inSidePanel(find.byType(SectionCard))).toList();
+      final int summary = cards.indexWhere(
+        (SectionCard card) => card.children.any((Widget row) => row is LabelAndValue && row.caption == cash),
+      );
+      expect(summary, isNot(-1));
+      expect(cards.skip(summary + 1).map((SectionCard card) => card.title), <String>['LARGE', 'SMALL']);
+    });
+
+    testWidgets('sum the cash, investments and value in the account\'s own currency', (WidgetTester tester) async {
+      brokerage.fieldCurrency.value = 'EUR';
+      buy('ACME', 4, 25);
+      Data().investments.onAllDataLoaded();
+      await pumpAccounts(tester, SidePanelSubViewEnum.details);
+      await tester.selectMoneyObject<ViewAccounts>(brokerage.uniqueId);
+
+      // the summary card: the one without a title, after the account's own card
+      final SectionCard summary = tester
+          .widgetList<SectionCard>(inSidePanel(find.byType(SectionCard)))
+          .lastWhere((SectionCard card) => card.title == null);
+      final Map<String, String> currencyByCaption = <String, String>{
+        for (final Widget row in summary.children)
+          if (row is LabelAndValue) row.caption: row.currencyIso4217,
+      };
+      for (final String key in <String>[
+        AppTranslationKeys.cash,
+        AppTranslationKeys.investments,
+        AppTranslationKeys.value,
+      ]) {
+        expect(currencyByCaption[AppL10n.tr(key)], 'EUR', reason: key);
+      }
     });
 
     testWidgets('offer to refresh the price and to close the position', (WidgetTester tester) async {

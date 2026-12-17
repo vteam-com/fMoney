@@ -8,7 +8,9 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/widgets/dialogs/mutation_type_display_helper.dart';
+import 'package:money/widgets/list/column_aligned_row_widget.dart';
 import 'package:money/widgets/list/column_resize_handle_widget.dart';
+import 'package:money/widgets/list/column_selection_checkbox_widget.dart';
 import 'package:money/widgets/list/column_widths_notifier.dart';
 import 'package:money/widgets/list/list_item.dart';
 import 'package:money/widgets/widgets_domain/data_object_widget_builders_model.dart';
@@ -141,21 +143,20 @@ class MyListViewState<T extends DataObject> extends State<MyListView<T>> {
           final bool rawBottomCap = widget.showRightAdornment && itemInstance.getShowRightAdornmentBottomCap();
           final bool showRightAdornmentTopCap = flipRightAdornmentCaps ? rawBottomCap : rawTopCap;
           final bool showRightAdornmentBottomCap = flipRightAdornmentCaps ? rawTopCap : rawBottomCap;
-          return Padding(
+          return ColumnAlignedRow(
             padding: EdgeInsets.symmetric(horizontal: padding),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                if (widget.isMultiSelectionOn)
-                  Checkbox(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            selection: !widget.isMultiSelectionOn
+                ? null
+                : ColumnSelectionCheckbox(
                     value: isSelected,
-                    onChanged: (bool? value) {
+                    onChanged: (bool value) {
                       setState(() {
-                        if (value == true) {
+                        if (value) {
                           // selectedItem notifies onSelectionChanged itself
                           selectedItem(itemInstance.uniqueId);
                         }
-                        if (value == false) {
+                        if (!value) {
                           widget.selectedItemIds.value.remove(
                             itemInstance.uniqueId,
                           );
@@ -165,56 +166,52 @@ class MyListViewState<T extends DataObject> extends State<MyListView<T>> {
                       });
                     },
                   ),
-                Expanded(
-                  child: MyListItem(
-                    onTap: () {
-                      if (widget.selectedItemIds.value.contains(
-                        itemInstance.uniqueId,
-                      )) {
-                        widget.selectedItemIds.value.remove(
-                          itemInstance.uniqueId,
-                        );
-                      } else {
-                        if (widget.isMultiSelectionOn == false) {
-                          // single selection
-                          widget.selectedItemIds.value.clear();
-                        }
-                        widget.selectedItemIds.value.add(itemInstance.uniqueId);
-                      }
-                      widget.onSelectionChanged?.call(itemInstance.uniqueId);
+            child: MyListItem(
+              onTap: () {
+                if (widget.selectedItemIds.value.contains(
+                  itemInstance.uniqueId,
+                )) {
+                  widget.selectedItemIds.value.remove(
+                    itemInstance.uniqueId,
+                  );
+                } else {
+                  if (widget.isMultiSelectionOn == false) {
+                    // single selection
+                    widget.selectedItemIds.value.clear();
+                  }
+                  widget.selectedItemIds.value.add(itemInstance.uniqueId);
+                }
+                widget.onSelectionChanged?.call(itemInstance.uniqueId);
 
-                      _focusNode.requestFocus();
+                _focusNode.requestFocus();
+              },
+              onLongPress: () {
+                widget.onLongPress?.call(context, itemInstance.uniqueId);
+                _focusNode.requestFocus();
+              },
+              onContextMenu: widget.onContextMenu == null
+                  ? null
+                  : (Offset position) {
+                      if (!widget.selectedItemIds.value.contains(itemInstance.uniqueId)) {
+                        selectedItem(itemInstance.uniqueId);
+                      }
+                      widget.onContextMenu!(context, itemInstance.uniqueId, position);
                     },
-                    onLongPress: () {
-                      widget.onLongPress?.call(context, itemInstance.uniqueId);
-                      _focusNode.requestFocus();
-                    },
-                    onContextMenu: widget.onContextMenu == null
-                        ? null
-                        : (Offset position) {
-                            if (!widget.selectedItemIds.value.contains(itemInstance.uniqueId)) {
-                              selectedItem(itemInstance.uniqueId);
-                            }
-                            widget.onContextMenu!(context, itemInstance.uniqueId, position);
-                          },
-                    isSelected: isSelected,
-                    adornmentColor: itemInstance.mutation.getColor(context),
-                    rightAdornmentColor: rightAdornmentColor,
-                    showRightAdornmentTopCap: showRightAdornmentTopCap,
-                    showRightAdornmentBottomCap: showRightAdornmentBottomCap,
-                    child: LayoutBuilder(
-                      builder: (BuildContext _, BoxConstraints constraints) {
-                        return _buildListItemContent(
-                          isSelected,
-                          itemInstance,
-                          isLastItemOfTheList,
-                          constraints.maxWidth,
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ],
+              isSelected: isSelected,
+              adornmentColor: itemInstance.mutation.getColor(context),
+              rightAdornmentColor: rightAdornmentColor,
+              showRightAdornmentTopCap: showRightAdornmentTopCap,
+              showRightAdornmentBottomCap: showRightAdornmentBottomCap,
+              child: LayoutBuilder(
+                builder: (BuildContext _, BoxConstraints constraints) {
+                  return _buildListItemContent(
+                    isSelected,
+                    itemInstance,
+                    isLastItemOfTheList,
+                    constraints.maxWidth,
+                  );
+                },
+              ),
             ),
           );
         },

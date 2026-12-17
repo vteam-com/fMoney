@@ -1,6 +1,5 @@
-import 'dart:convert';
-
 import 'package:money/helpers/amount_model.dart';
+import 'package:money/helpers/csv_parser_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
@@ -189,34 +188,6 @@ extension MyJsonExtensions on MyJson {
       return defaultIfNotFound;
     }
   }
-
-  /// Generic converter the caller is responsible
-  /// This may throw an exception
-  T? getValue<T>(String key, {T? defaultValue}) {
-    if (containsKey(key)) {
-      return this[key] as T;
-    }
-    return defaultValue;
-  }
-
-  /// Decodes the provided JSON string and returns the result as an instance of type [T].
-  ///
-  /// This method uses [jsonDecode] to parse the JSON string and then casts the result to the
-  /// specified generic type [T]. It is the caller's responsibility to ensure that the JSON
-  /// string can be successfully deserialized into the target type.
-  ///
-  /// Example usage:
-  ///
-  /// ```final myObject = JsonHelper.fromJson<MyClass>('{"key":"value"}');```
-  ///
-  static T fromJson<T>(String jsonString) {
-    return jsonDecode(jsonString) as T;
-  }
-
-  /// Converts object to JSON string.
-  static String toJson(dynamic object) {
-    return jsonEncode(object);
-  }
 }
 
 /// Converts raw CSV text content into a list of [MyJson] objects.
@@ -235,13 +206,9 @@ extension MyJsonExtensions on MyJson {
 ///
 List<MyJson> convertFromRawCsvTextToListOfJSonObject(String fileContent) {
   final List<MyJson> rows = <MyJson>[];
-  final List<List<String>> lines = getLinesFromRawTextWithSeparator(
-    fileContent,
-  );
+  final List<List<String>> lines = parseCsvRows(fileContent, separator: ',');
   if (lines.length > 1) {
-    final List<String> csvHeaderColumns = lines.first
-        .map((String header) => removeUtf8Bom(header))
-        .toList(growable: false);
+    final List<String> csvHeaderColumns = lines.first;
     for (final List<String> csvRowValues in lines.skip(1)) {
       if (_isEmptyCsvRow(csvRowValues)) {
         continue;

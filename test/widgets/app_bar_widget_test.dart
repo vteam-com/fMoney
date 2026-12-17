@@ -5,7 +5,7 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/shell/app_bar_widget.dart';
-import 'package:money/widgets/components/wizard_choice_widget.dart';
+import 'package:money/widgets/components/grouped_row_widget.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -28,7 +28,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppL10n.tr(AppTranslationKeys.importTransactions)), findsOneWidget);
-    final Iterable<WizardChoice> choices = tester.widgetList<WizardChoice>(find.byType(WizardChoice));
+    final Iterable<GroupedRow> choices = tester.widgetList<GroupedRow>(find.byType(GroupedRow));
     expect(choices.first.title, AppL10n.tr(AppTranslationKeys.importFromQfxQifXlsxCsvFile));
   });
 }

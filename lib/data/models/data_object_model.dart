@@ -32,16 +32,8 @@ abstract class DataObject extends DataInterface {
   MyJson? valueBeforeEdit;
 
   @override
-  String toString() {
-    final List<String> fieldsAsText = fieldDefinitions
-        .where((AnyField field) => field.serializeName.isNotEmpty)
-        .map(
-          (AnyField field) => '${field.serializeName}:${field.getValueForSerialization(this)}',
-        )
-        .toList();
-
-    return fieldsAsText.join('|');
-  }
+  String toString() =>
+      getPersistableJSon().entries.map((MapEntry<String, dynamic> entry) => '${entry.key}:${entry.value}').join('|');
 
   /// Returns the field definitions for this object instance.
   FieldDefinitions get fieldDefinitions => <AnyField>[];
@@ -84,6 +76,14 @@ abstract class DataObject extends DataInterface {
     return json;
   }
 
+  /// Sets every field read from rows (see [Field.isLoadedFromRow]) to the value [row] stores for it:
+  /// the reverse of [getPersistableJSon].
+  void loadFieldsFromJson(MyJson row) {
+    for (final AnyField field in fieldDefinitions) {
+      field.loadFromRow(this, row);
+    }
+  }
+
   /// Return the best way to identify this instance, e.g. Name
   String getRepresentation() {
     return '${SharedStrings.idPrefixReadable}$uniqueId'; // By default the ID is the best unique way
@@ -120,6 +120,14 @@ abstract class DataObject extends DataInterface {
         recalculateBalances: rebalance,
       );
     }
+  }
+
+  /// Records [change] as a pending edit of this object: stashes the values before it, runs it, then reports
+  /// the change, recalculating balances when [rebalance] is true.
+  void recordEdit(void Function() change, {bool rebalance = false}) {
+    stashValueBeforeEditing();
+    change();
+    onMutationChanged?.call(mutation: MutationType.changed, moneyObject: this, recalculateBalances: rebalance);
   }
 
   /// Returns a rollup object with fields common across [moneyObjectInstances].

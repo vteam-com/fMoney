@@ -4,6 +4,8 @@ import 'package:money/data/helpers/accumulator_helper.dart';
 import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/pair_xyz_model.dart';
 import 'package:money/data/models/ranges_model.dart';
+import 'package:money/helpers/app_logger_helper.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
@@ -18,16 +20,11 @@ export 'package:money/shared/domain/transaction_entity.dart';
 
 const int _zeroInt = 0;
 const double _zeroDouble = 0.0;
-const int _yearTokenIndex = 0;
-const int _monthTokenIndex = 1;
-const int _dayTokenIndex = 2;
 
 /// Represents transactions.
 class Transactions extends MoneyObjects<Transaction> {
-  Transactions() {
-    collectionName = SharedDomainStrings.domainString143;
-  }
-  late DataAbstract data;
+  /// Creates the collection of the Transactions table.
+  Transactions() : super(tableName: SharedStrings.tableTransactions, displayNameKey: AppTranslationKeys.transactions);
 
   DateRange dateRangeActiveAccount = DateRange();
   DateRange dateRangeIncludingClosedAccount = DateRange();
@@ -123,8 +120,10 @@ class Transactions extends MoneyObjects<Transaction> {
 
         // check for error
         if (transactionRelated == null) {
-          logger.e(
-            'Transaction.transferID of ${transactionSource.uniqueId} missing related transaction id $transferId',
+          AppLogger.error(
+            module: 'transactions_collection',
+            operation: 'linkTransfers',
+            error: 'Transaction.transferID of ${transactionSource.uniqueId} missing related transaction id $transferId',
           );
           continue;
         }
@@ -150,53 +149,37 @@ class Transactions extends MoneyObjects<Transaction> {
     }
   }
 
-  /// Cumulates transactions per year/month for charting.
-  static List<FlSpot> cumulateTransactionPerYearMonth(
+  /// Returns the running total of [transactions] at the end of each calendar day they fall on, oldest first, for
+  /// charting; the days of [data]'s events are added with no amount so the chart has a point on each of them.
+  ///
+  /// Transactions without a date are left out.
+  static List<FlSpot> cumulateTransactionPerDay(
     List<Transaction> transactions,
     DataAbstract data,
   ) {
-    final AccumulatorSum<String, double> cumulateYearMonthBalance = AccumulatorSum<String, double>();
+    final AccumulatorSum<DateTime> sumPerDay = AccumulatorSum<DateTime>();
 
-    // Add transactions to the accumulator
     for (final Transaction t in transactions) {
-      final String dateKey = dateToString(t.fieldDateTime.value);
-      cumulateYearMonthBalance.cumulate(
-        dateKey,
-        t.fieldAmount.value.asDouble(),
-      );
+      final DateTime? date = t.fieldDateTime.value;
+      if (date != null) {
+        sumPerDay.cumulate(_dayOf(date), t.fieldAmount.value.asDouble());
+      }
     }
 
-    // Add events to the accumulator with zero amount
     for (final DateTime eventDate in data.getEventDates()) {
-      cumulateYearMonthBalance.cumulate(dateToString(eventDate), _zeroDouble);
+      sumPerDay.cumulate(_dayOf(eventDate), _zeroDouble);
     }
 
-    final List<FlSpot> tmpDataPoints = <FlSpot>[];
-    cumulateYearMonthBalance.getEntries().forEach((
-      MapEntry<String, double> entry,
-    ) {
-      final List<String> tokens = entry.key.split('-');
-      final DateTime dateForYearMonth = DateTime(
-        int.parse(tokens[_yearTokenIndex]),
-        int.parse(tokens[_monthTokenIndex]),
-        int.parse(tokens[_dayTokenIndex]),
-      );
-      tmpDataPoints.add(
-        FlSpot(dateForYearMonth.millisecondsSinceEpoch.toDouble(), entry.value),
-      );
-    });
-
-    tmpDataPoints.sort((FlSpot a, FlSpot b) => a.x.compareTo(b.x));
-
+    final List<DateTime> days = sumPerDay.getKeys()..sort();
     double netWorth = _zeroDouble;
-    final List<FlSpot> tmpDataPointsWithNetWorth = <FlSpot>[];
-    for (final FlSpot dp in tmpDataPoints) {
-      netWorth += dp.y;
-      tmpDataPointsWithNetWorth.add(FlSpot(dp.x, netWorth));
-    }
-
-    return tmpDataPointsWithNetWorth;
+    return <FlSpot>[
+      for (final DateTime day in days)
+        FlSpot(day.millisecondsSinceEpoch.toDouble(), netWorth += sumPerDay.getValue(day)),
+    ];
   }
+
+  /// Returns the calendar day of [date], at midnight.
+  static DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 
   /// match amount and date YYYY,MM,DD, optionally restrict to a specific account by passing -1
   ///
@@ -366,12 +349,11 @@ class Transactions extends MoneyObjects<Transaction> {
     List<Transaction> transactions,
     String Function(DateTime) keyGenerator,
   ) {
-    final Map<String, double> sums = <String, double>{};
-
-    for (final Transaction t in transactions) {
-      final String key = keyGenerator(t.fieldDateTime.value!);
-      sums[key] = (sums[key] ?? _zeroDouble) + t.fieldAmount.value.asDouble();
-    }
+    final Map<String, double> sums = sumBy(
+      transactions,
+      (Transaction t) => keyGenerator(t.fieldDateTime.value!),
+      (Transaction t) => t.fieldAmount.value.asDouble(),
+    );
 
     final List<PairXYY> result = sums.entries.map((MapEntry<String, double> e) => PairXYY(e.key, e.value)).toList();
     result.sort((PairXYY a, PairXYY b) => a.xText.compareTo(b.xText));

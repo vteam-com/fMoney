@@ -1,22 +1,23 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:money/data/helpers/alias_type_helper.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/keyboard_shortcut_helper.dart';
 import 'package:money/shared/domain/alias_entity.dart';
 import 'package:money/shared/domain/alias_pattern_suggestion_helper.dart';
 import 'package:money/shared/domain/aliases_collection.dart';
+import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/dialogs/mutate_money_object_dialog.dart';
+import 'package:money/shared/presentation/dialogs/pick_category_dialog.dart';
 import 'package:money/shared/presentation/entity_widgets/payee_widgets_helper.dart';
 import 'package:money/shared/presentation/entity_widgets/transaction_widgets_helper.dart';
 import 'package:money/shared/presentation/helpers/alias_apply_helper.dart';
 import 'package:money/views/panels/dialogs/similar_payees_dialog.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
-import 'package:money/widgets/pickers/category_picker_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 
@@ -27,21 +28,6 @@ typedef TransactionAction = ({
   bool shift,
   void Function(BuildContext context, List<Transaction> transactions) run,
 });
-
-/// macOS shows the Command key as this symbol.
-const String _macCommandSymbol = '⌘';
-
-/// macOS shows the Shift key as this symbol.
-const String _macShiftSymbol = '⇧';
-
-/// Other platforms prefix shortcuts with this.
-const String _controlPrefix = 'Ctrl+';
-
-/// Other platforms show Shift with this.
-const String _shiftPrefix = 'Shift+';
-
-/// Nothing, for a shortcut without Shift.
-const String _noModifier = '';
 
 /// The actions offered on selected transactions, in menu order.
 List<TransactionAction> get transactionActions => <TransactionAction>[
@@ -69,8 +55,8 @@ Map<ShortcutActivator, VoidCallback> transactionActionShortcuts(
 ) {
   return <ShortcutActivator, VoidCallback>{
     for (final TransactionAction action in transactionActions)
-      for (final bool useMeta in <bool>[false, true])
-        SingleActivator(action.key, control: !useMeta, meta: useMeta, shift: action.shift): () {
+      for (final SingleActivator activator in ctrlOrCmdActivators(action.key, shift: action.shift))
+        activator: () {
           final List<Transaction> selection = getSelection();
           if (selection.isNotEmpty) {
             action.run(context, selection);
@@ -96,7 +82,7 @@ Future<void> showTransactionActionsMenu(BuildContext context, Offset position, L
             children: <Widget>[
               Expanded(child: Text(action.label)),
               gapHuge(),
-              Text(_shortcutLabel(action)),
+              Text(ctrlOrCmdShortcutCaption(action.key, shift: action.shift)),
             ],
           ),
         ),
@@ -105,15 +91,6 @@ Future<void> showTransactionActionsMenu(BuildContext context, Offset position, L
   if (chosen != null && context.mounted) {
     chosen.run(context, transactions);
   }
-}
-
-/// Returns how [action]'s shortcut reads on this platform, such as "Ctrl+Shift+C" or "⇧⌘C".
-String _shortcutLabel(TransactionAction action) {
-  final bool isApple = defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.iOS;
-  if (isApple) {
-    return '${action.shift ? _macShiftSymbol : _noModifier}$_macCommandSymbol${action.key.keyLabel}';
-  }
-  return '$_controlPrefix${action.shift ? _shiftPrefix : _noModifier}${action.key.keyLabel}';
 }
 
 /// Opens the edit dialog on [transactions].
@@ -134,43 +111,16 @@ void mutateTransactions(Iterable<Transaction> transactions, void Function(Transa
 }
 
 /// Asks for a category, suggesting the ones the first transaction's payee uses, and gives it to all [transactions].
-void _changeCategory(BuildContext context, List<Transaction> transactions) {
-  String chosenName = '';
-  adaptiveScreenSizeDialog(
-    context: context,
+Future<void> _changeCategory(BuildContext context, List<Transaction> transactions) async {
+  final Category? category = await showPickCategoryDialog(
+    context,
     title: AppL10n.tr(AppTranslationKeys.changeCategory),
-    child: StatefulBuilder(
-      builder: (BuildContext _, StateSetter setState) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          pickerCategory(
-            key: const Key('key_pick_category'),
-            categoryNames: Data().getCategoriesAsStrings(),
-            selectedName: chosenName,
-            onSelected: (String? name) => chosenName = name ?? '',
-          ),
-          gapHuge(),
-          categorySuggestions(
-            categoryNames: suggestedCategoryNamesForPayee(transactions.first.fieldPayee.value),
-            onSelected: (String name) => setState(() => chosenName = name),
-          ),
-        ],
-      ),
-    ),
-    actionButtons: <Widget>[
-      MyButton(
-        text: AppL10n.tr(AppTranslationKeys.apply),
-        onPressed: () {
-          final int? categoryId = Data().getCategoryIdFromName(chosenName);
-          if (categoryId != null) {
-            mutateTransactions(transactions, (Transaction t) => t.fieldCategoryId.value = categoryId);
-          }
-          Navigator.pop(context);
-        },
-        isPrimary: true,
-      ),
-    ],
+    data: Data(),
+    suggestions: suggestedCategoryNamesForPayee(transactions.first.fieldPayee.value),
   );
+  if (category != null) {
+    mutateTransactions(transactions, (Transaction t) => t.fieldCategoryId.value = category.uniqueId);
+  }
 }
 
 /// Asks for a payee (existing or new) and gives it to every non-transfer transaction in [transactions].

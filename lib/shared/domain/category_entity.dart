@@ -6,7 +6,7 @@ import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
-import 'package:money/data/models/mutation_type_enum.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart' show getColorFromString;
 import 'package:money/helpers/json_helper.dart';
@@ -27,22 +27,12 @@ const Color _transparent = Color(0x00000000);
 typedef CategoryData = EntityDataOperations<DataObject, DataObject, Category, DataObject, DataObject, DataObject>;
 
 /// Represents category.
-class Category extends DataObject {
+class Category extends IdEntity<Category> {
+  /// Constructor from a SQLite row
   factory Category.fromJson(MyJson row, [CategoryData? data]) {
-    return Category(
-      id: row.getInt(SharedDomainStrings.domainString057, unsetId),
-      parentId: row.getInt(SharedDomainStrings.domainString102, unsetId),
-      name: row.getString(SharedDomainStrings.domainString088),
-      description: row.getString(SharedDomainStrings.domainString046),
-      color: row.getString(SharedDomainStrings.domainString038).trim(),
-      type: CategoryTypeExtension.fromInt(row.getInt(SharedDomainStrings.domainString146)),
-      budget: row.getDouble(SharedDomainStrings.domainString024),
-      budgetBalance: row.getDouble(SharedDomainStrings.domainString019),
-      frequency: row.getInt(SharedDomainStrings.domainString056),
-      taxRefNum: row.getInt(SharedDomainStrings.domainString135),
-      data: data,
-    );
+    return Category(id: unsetId, name: '', type: CategoryType.none, data: data)..loadFieldsFromJson(row);
   }
+
   Category({
     required int id,
     required String name,
@@ -101,6 +91,7 @@ class Category extends DataObject {
     defaultValue: '',
     getValueForDisplay: (Category instance) => instance.fieldColor.value,
     getValueForSerialization: (Category instance) => instance.fieldColor.value,
+    readValue: (MyJson row, String key) => row.getString(key).trim(),
     setValue: (Category instance, dynamic value) {
       instance.fieldColor.value = value as String;
     },
@@ -121,12 +112,6 @@ class Category extends DataObject {
     labelKey: AppTranslationKeys.fieldFrequency,
     serializeName: SharedDomainStrings.domainString056,
     useAsDetailPanels: defaultCallbackValueFalse,
-  );
-
-  /// Id
-  /// 0|Id|INT|0||1
-  FieldId<Category> fieldId = FieldId<Category>(
-    getValueForSerialization: (Category instance) => instance.uniqueId,
   );
 
   //-----------------------------------
@@ -161,6 +146,7 @@ class Category extends DataObject {
   FieldInt<Category> fieldParentId = FieldInt<Category>(
     labelKey: AppTranslationKeys.fieldParentId,
     serializeName: SharedDomainStrings.domainString102,
+    valueWhenMissing: unsetId,
   );
 
   /// Running Balance
@@ -202,11 +188,12 @@ class Category extends DataObject {
     labelKey: AppTranslationKeys.fieldType,
     type: FieldType.text,
     align: TextAlign.center,
-    serializeName: SharedDomainStrings.domainString146,
+    serializeName: SharedStrings.fieldType,
     defaultValue: CategoryType.none,
     footer: FooterType.count,
     getValueForDisplay: (Category instance) => instance.getTypeAsText(),
     getValueForSerialization: (Category instance) => instance.fieldType.value.index,
+    readValue: (MyJson row, String key) => CategoryTypeExtension.fromInt(row.getInt(key)),
     setValue: (Category instance, dynamic value) {
       instance.fieldType.value = CategoryTypeExtension.fromInt(value as int);
     },
@@ -221,14 +208,8 @@ class Category extends DataObject {
     return fieldName.value;
   }
 
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
-
   static final FieldDefinitionCache<Category> _fieldDefinitionCache = FieldDefinitionCache<Category>(
-    instanceFactory: () => Category.fromJson(<String, dynamic>{}),
+    instanceFactory: () => Category(id: unsetId, name: '', type: CategoryType.none),
     blueprints: <FieldBlueprint<Category>>[
       FieldBlueprint<Category>(selector: (Category tmp) => tmp.fieldId),
       FieldBlueprint<Category>(selector: (Category tmp) => tmp.fieldParentId),
@@ -343,13 +324,7 @@ class Category extends DataObject {
       // No update needed since there is not parent for this category
     } else {
       // rebuild the new full name parent full name + this leaf name
-      stashValueBeforeEditing();
-      fieldName.value = '${parentCategory!.fieldName.value}:$leafName';
-      data!.notifyMutationChanged(
-        mutation: MutationType.changed,
-        moneyObject: this,
-        recalculateBalances: false,
-      );
+      recordEdit(() => fieldName.value = '${parentCategory!.fieldName.value}:$leafName');
     }
   }
 }

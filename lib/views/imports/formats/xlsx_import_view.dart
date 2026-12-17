@@ -21,7 +21,6 @@ const int _oneInt = 1;
 const int _twoInt = 2;
 const int _unsetIndex = -1;
 const int _headerPreviewCount = 10;
-const int _previewRowLimit = 5;
 const int _datePadWidth = 2;
 const String _datePadChar = '0';
 const int _excelDateMin = 20000;
@@ -121,27 +120,15 @@ Future<void> importXLSX(BuildContext context, String filePath, Data data) async 
       return;
     }
 
-    final List<List<String>> previewRows = dataRows.length > _previewRowLimit
-        ? dataRows.sublist(_zeroInt, _previewRowLimit)
-        : dataRows;
-
-    final Map<String, String>? columnMapping = await showCsvColumnMapperDialog(
-      context: context,
+    await mapColumnsAndPresent(
+      context,
       headers: headers,
-      dataRows: previewRows,
+      dataRows: dataRows,
+      data: data,
+      load: (Map<CsvColumnRole, String> columnMapping) => loadXLSX(headers, dataRows, columnMapping),
+      emptyMessage: AppL10n.tr(AppTranslationKeys.noValidEntriesFoundInXlsxToImport),
+      cancelledMessage: AppL10n.tr(AppTranslationKeys.xlsxImportCancelled),
     );
-    if (!context.mounted) return;
-
-    if (columnMapping != null) {
-      presentImportData(
-        context,
-        loadXLSX(headers, dataRows, columnMapping),
-        data,
-        emptyMessage: AppL10n.tr(AppTranslationKeys.noValidEntriesFoundInXlsxToImport),
-      );
-    } else {
-      SnackBarService.displayInfo(message: AppL10n.tr(AppTranslationKeys.xlsxImportCancelled));
-    }
   } catch (e) {
     SnackBarService.displayError(
       message: AppL10n.tr(AppTranslationKeys.errorImportingXlsxError, params: <String, String>{'error': e.toString()}),
@@ -156,9 +143,9 @@ Future<void> importXLSX(BuildContext context, String filePath, Data data) async 
 ImportData loadXLSX(
   List<String> headers,
   List<List<String>> dataRows,
-  Map<String, String> columnMapping,
+  Map<CsvColumnRole, String> columnMapping,
 ) {
-  final String? dateColumn = columnMapping['date'];
+  final String? dateColumn = columnMapping[CsvColumnRole.date];
   final int dateIndex = dateColumn == null ? _unsetIndex : indexOfMappedColumn(headers, dateColumn);
   final List<List<String>> rows = dataRows.map((List<String> row) {
     if (dateIndex < _zeroInt || dateIndex >= row.length) {

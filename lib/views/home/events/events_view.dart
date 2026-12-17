@@ -1,4 +1,3 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -9,13 +8,11 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/event_entity.dart';
 import 'package:money/shared/domain/transactions_collection.dart';
 import 'package:money/views/panels/charts/net_worth_chart.dart';
-import 'package:money/views/panels/charts/stock_chart.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/views/panels/list/add_new_item_button_mixin.dart';
 import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/views/panels/list/side_panel_lists_helper.dart';
 import 'package:money/views/panels/list/transactions_list_view.dart';
-import 'package:money/widgets/charts/my_line_chart.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 
@@ -109,31 +106,10 @@ class _ViewEventsState extends ViewForMoneyObjectsState<Event> with AddNewItemBu
     required bool showAsNativeCurrency,
   }) {
     keepUnused(selectedIds, showAsNativeCurrency);
-    // get net worth over time
-    final List<Transaction> transactionsWithoutTransfers = Data().transactions
-        .iterableList()
-        .where((Transaction t) => t.isTransfer == false)
-        .toList();
-
-    final List<FlSpot> tmpDataPointsWithNetWorth = Transactions.cumulateTransactionPerYearMonth(
-      transactionsWithoutTransfers,
-      Data(),
-    );
-
-    return Stack(
-      alignment: Alignment.topCenter,
-      children: <Widget>[
-        if (tmpDataPointsWithNetWorth.isNotEmpty)
-          lineChartOverlay(
-            PaintActivities(
-              activities: chartEventsFromEvents(getList(), uncategorizedColor: context.colorTheme.info),
-              minX: tmpDataPointsWithNetWorth.first.x,
-              maxX: tmpDataPointsWithNetWorth.last.x,
-              theme: context.colorTheme,
-            ),
-          ),
-        MyLineChart(dataPoints: tmpDataPointsWithNetWorth, showDots: false),
-      ],
+    return buildNetWorthLineChart(
+      context,
+      dataPoints: netWorthDataPoints(),
+      activities: chartEventsFromEvents(getList(), uncategorizedColor: context.colorTheme.info),
     );
   }
 

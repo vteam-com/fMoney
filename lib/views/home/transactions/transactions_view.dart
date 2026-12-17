@@ -188,7 +188,7 @@ class _ViewTransactionsState extends ViewForMoneyObjectsState<Transaction> {
 
       if (transaction.isTransfer) {
         if (transaction.instanceOfTransfer == null) {
-          return Text(AppL10n.tr(AppTranslationKeys.missingTransfer));
+          return CenterMessage(message: AppL10n.tr(AppTranslationKeys.missingTransfer), kind: CenterMessageKind.notice);
         }
         return TransferSenderReceiver(
           transfer: transaction.instanceOfTransfer!,

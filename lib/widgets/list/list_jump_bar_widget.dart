@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:money/helpers/constants_helper.dart';
+import 'package:money/widgets/components/index_letter_widget.dart';
 
 /// Code unit of 'A', the first letter offered by [ListJumpBar].
 const int _firstLetterCodeUnit = 0x41;
@@ -7,14 +7,8 @@ const int _firstLetterCodeUnit = 0x41;
 /// Number of letters offered by [ListJumpBar], 'A' through 'Z'.
 const int _letterCount = 26;
 
-/// Width of the jump bar strip.
-const double _barWidth = 20;
-
 /// Smallest height a letter may get; below it the bar hides itself as unreadable.
 const double _minLetterHeight = 9;
-
-/// Opacity of letters that have no matching row.
-const double _unavailableLetterAlpha = 0.3;
 
 /// Letters offered by [ListJumpBar], in alphabetical order.
 final List<String> _letters = List<String>.generate(
@@ -64,17 +58,16 @@ class ListJumpBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints constraints) {
         if (constraints.maxHeight < _minLetterHeight * _letterCount) {
           return const SizedBox.shrink();
         }
         return SizedBox(
-          width: _barWidth,
+          width: indexLetterWidth,
           child: Column(
             children: <Widget>[
-              for (final String letter in _letters) Expanded(child: _buildLetter(letter, colors)),
+              for (final String letter in _letters) Expanded(child: _buildLetter(letter)),
             ],
           ),
         );
@@ -82,25 +75,9 @@ class ListJumpBar extends StatelessWidget {
     );
   }
 
-  /// Builds one letter, tappable in the primary color when it has rows, grayed out otherwise.
-  Widget _buildLetter(String letter, ColorScheme colors) {
+  /// Builds one letter, tappable when it has rows, grayed out otherwise.
+  Widget _buildLetter(String letter) {
     final int? rowIndex = firstIndexByLetter[letter];
-    final Widget label = Center(
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          letter,
-          style: TextStyle(
-            fontSize: SizeForText.tiny,
-            fontWeight: FontWeight.bold,
-            color: rowIndex == null ? colors.onSurface.withValues(alpha: _unavailableLetterAlpha) : colors.primary,
-          ),
-        ),
-      ),
-    );
-    if (rowIndex == null) {
-      return label;
-    }
-    return InkWell(onTap: () => onJump(rowIndex), child: label);
+    return IndexLetter(letter: letter, onTap: rowIndex == null ? null : () => onJump(rowIndex));
   }
 }

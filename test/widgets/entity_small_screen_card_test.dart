@@ -1,17 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:money/data/helpers/alias_type_helper.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/currency_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
+import 'package:money/shared/domain/alias_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/event_entity.dart';
 import 'package:money/shared/domain/investment_entity.dart';
+import 'package:money/shared/domain/loan_payment_entity.dart';
 import 'package:money/shared/domain/security_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/entity_widgets/entity_widgets_helper.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
+import 'package:money/widgets/list/list_item_card.dart';
+import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -126,6 +131,58 @@ void main() {
       expect(find.text('ACME'), findsOneWidget);
       expect(find.textContaining(checking.fieldName.value), findsOneWidget);
       expect(find.text('2024-05-01'), findsOneWidget);
+    });
+
+    testWidgets('a transaction card joins category and memo, and date and account, on one line each at width $width', (
+      WidgetTester tester,
+    ) async {
+      final Category food = createTestCategory('Food');
+      final Transaction withMemo = createTestTransaction(savings, 'Grocer', category: food)..fieldMemo.value = 'Lunch';
+      final Transaction withoutMemo = createTestTransaction(savings, 'Grocer', category: food);
+
+      await _pumpCard(tester, services, withMemo, width);
+      expect(tester.takeException(), isNull);
+      expect(find.text(joinCardDetails(<String>['Food', 'Lunch'])), findsOneWidget);
+      expect(find.text(joinCardDetails(<String>[withMemo.dateTimeAsString, 'Savings'])), findsOneWidget);
+
+      await _pumpCard(tester, services, withoutMemo, width);
+      expect(find.text('Food'), findsOneWidget, reason: 'no separator or empty line without a memo');
+    });
+
+    testWidgets('an alias card shows its type alone at width $width', (WidgetTester tester) async {
+      final Alias alias = Alias(
+        id: -1,
+        pattern: 'ATT*',
+        flags: 0,
+        payeeId: Data().payees.getOrCreate('AT&T', fireNotification: false).uniqueId,
+        data: Data(),
+      );
+
+      await _pumpCard(tester, services, alias, width);
+      expect(tester.takeException(), isNull);
+      expect(find.text(getAliasTypeAsString(alias.type)), findsOneWidget);
+    });
+
+    testWidgets('a loan payment card shows the principal in color in the account currency at width $width', (
+      WidgetTester tester,
+    ) async {
+      final Account loan = createTestAccount('Car loan')..fieldCurrency.value = 'EUR';
+      final LoanPayment payment = LoanPayment(
+        id: -1,
+        accountId: loan.uniqueId,
+        date: DateTime(2024),
+        memo: '',
+        principal: 100,
+        interest: 5,
+        data: Data(),
+      );
+
+      await _pumpCard(tester, services, payment, width);
+      expect(tester.takeException(), isNull);
+      final WidgetFromData principal = tester.widget<WidgetFromData>(find.byType(WidgetFromData));
+      expect(principal.amountModel.asDouble(), 100);
+      expect(principal.amountModel.iso4217, 'EUR');
+      expect(find.text(getAmountAsStringUsingCurrency(5, iso4217code: 'EUR')), findsOneWidget);
     });
   }
 }

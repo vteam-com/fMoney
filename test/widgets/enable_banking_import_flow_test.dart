@@ -318,6 +318,21 @@ void main() {
       expect((await SharedPreferences.getInstance()).getKeys(), isEmpty);
     });
 
+    testWidgets('fits a narrow window and still saves on continue', (WidgetTester tester) async {
+      await pumpTestApp(tester, services, const SizedBox(), size: const Size(360, 700));
+      final EnableBankingSettings settings = _completeSettings();
+
+      final Future<bool> answer = openDialog(tester, settings);
+
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.enterText(field(_countryField), 'fr');
+      await _tapButton(tester, AppTranslationKeys.continueLabel);
+
+      expect(await answer, isTrue);
+      expect((await EnableBankingSettings.load()).country, 'FR');
+    });
+
     testWidgets('keeps the session when the connection is unchanged', (WidgetTester tester) async {
       await pumpApp(tester);
       final EnableBankingSettings settings = _completeSettings();

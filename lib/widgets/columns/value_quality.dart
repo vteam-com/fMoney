@@ -82,7 +82,7 @@ class ValueQuality {
       return buildWarning(context, valueAsString);
     }
 
-    final String dateText = DateFormat('yyyy-MM-dd').format(parsedDate);
+    final String dateText = dateToString(parsedDate);
     return SelectableText(dateText);
   }
 

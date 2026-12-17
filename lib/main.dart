@@ -2,21 +2,15 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:money/helpers/app_intents_model.dart';
-import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
-import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/list_controller.dart';
 import 'package:money/helpers/window_manager_service.dart';
 import 'package:money/l10n/app_localizations.dart';
-import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/ai/mcp_server_service.dart';
-import 'package:money/views/imports/shared/transactions_text_import_view.dart';
 import 'package:money/views/screens/about_screen.dart';
 import 'package:money/views/screens/home_screen.dart';
 import 'package:money/views/screens/platforms_screen.dart';
@@ -57,65 +51,11 @@ class MyApp extends StatelessWidget {
     unawaited(DataFileController.to.start(_services.preferenceController));
     McpServerService.instance.follow(_services.preferenceController);
   }
-  final Map<Type, Action<Intent>> _actions = <Type, Action<Intent>>{
-    RebalanceIntent: CallbackAction<RebalanceIntent>(
-      onInvoke: (RebalanceIntent _) {
-        Data().recalculateBalances();
-        SnackBarService.displayInfo(
-          message: AppL10n.tr(AppTranslationKeys.success),
-          title: AppL10n.tr(AppTranslationKeys.rebalanceMenuItem),
-        );
-        return null;
-      },
-    ),
-    ZoomInIntent: CallbackAction<ZoomInIntent>(
-      onInvoke: (ZoomInIntent _) {
-        ThemeController.to.fontScaleIncrease();
-        return null;
-      },
-    ),
-    ZoomOutIntent: CallbackAction<ZoomOutIntent>(
-      onInvoke: (ZoomOutIntent _) {
-        ThemeController.to.fontScaleDecrease();
-        return null;
-      },
-    ),
-    ZoomResetIntent: CallbackAction<ZoomResetIntent>(
-      onInvoke: (ZoomResetIntent _) {
-        ThemeController.to.setFontScaleTo(1);
-        return null;
-      },
-    ),
-
-    FileNewIntent: CallbackAction<FileNewIntent>(
-      onInvoke: (FileNewIntent _) {
-        runAppCommand(Constants.commandFileNew);
-        return null;
-      },
-    ),
-    FileOpenIntent: CallbackAction<FileOpenIntent>(
-      onInvoke: (FileOpenIntent _) {
-        runAppCommand(Constants.commandFileOpen);
-        return null;
-      },
-    ),
-    NewTransactionIntent: CallbackAction<NewTransactionIntent>(
-      onInvoke: (NewTransactionIntent _) {
-        showImportTransactionsFromTextInput(AppRouter.context!, Data());
-        return null;
-      },
-    ),
-  };
   final AppServices _services = _createServices();
-  final Map<ShortcutActivator, Intent> _shortcuts = <ShortcutActivator, Intent>{
-    ...MyApp._dualShortcut(LogicalKeyboardKey.keyR, const RebalanceIntent()),
-    ...MyApp._dualShortcut(LogicalKeyboardKey.equal, const ZoomInIntent()),
-    ...MyApp._dualShortcut(LogicalKeyboardKey.minus, const ZoomOutIntent()),
-    ...MyApp._dualShortcut(LogicalKeyboardKey.digit0, const ZoomResetIntent()),
-    ...MyApp._dualShortcut(LogicalKeyboardKey.keyT, const NewTransactionIntent()),
-    ...MyApp._dualShortcut(LogicalKeyboardKey.keyN, const FileNewIntent()),
-    ...MyApp._dualShortcut(LogicalKeyboardKey.keyO, const FileOpenIntent()),
-  };
+
+  /// The app commands' keyboard shortcuts, with Ctrl or Cmd.
+  final Map<ShortcutActivator, VoidCallback> _shortcuts = appCommandShortcuts();
+
   @override
   Widget build(BuildContext context) {
     AppScope.register(_services);
@@ -159,17 +99,14 @@ class MyApp extends StatelessWidget {
             ),
           );
 
-          return Shortcuts(
-            shortcuts: _shortcuts,
-            child: Actions(
-              actions: _actions,
-              child: kIsWeb
-                  ? app
-                  : Focus(
-                      autofocus: true,
-                      child: app,
-                    ),
-            ),
+          return CallbackShortcuts(
+            bindings: _shortcuts,
+            child: kIsWeb
+                ? app
+                : Focus(
+                    autofocus: true,
+                    child: app,
+                  ),
           );
         },
       ),
@@ -186,13 +123,6 @@ class MyApp extends StatelessWidget {
       preferenceController: preferences,
       themeController: ThemeController(),
     );
-  }
-
-  static Map<ShortcutActivator, Intent> _dualShortcut(LogicalKeyboardKey key, Intent intent) {
-    return <ShortcutActivator, Intent>{
-      LogicalKeySet(LogicalKeyboardKey.control, key): intent,
-      LogicalKeySet(LogicalKeyboardKey.meta, key): intent,
-    };
   }
 
   /// Builds named routes for the standard Flutter navigator.

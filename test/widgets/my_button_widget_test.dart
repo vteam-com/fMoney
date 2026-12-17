@@ -27,6 +27,13 @@ double _contrast(Color a, Color b) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+/// Returns the accent-tinted capsule under the button captioned [text] in a glass group.
+ShapeDecoration _groupedTint(WidgetTester tester, String text) => tester
+    .widgetList<DecoratedBox>(find.ancestor(of: find.text(text), matching: find.byType(DecoratedBox)))
+    .map((DecoratedBox box) => box.decoration)
+    .whereType<ShapeDecoration>()
+    .firstWhere((ShapeDecoration decoration) => decoration.shape is StadiumBorder);
+
 /// The accent the buttons use: the theme's primary color.
 Color _accent(WidgetTester tester) => CupertinoTheme.of(tester.element(find.byType(CupertinoButton))).primaryColor;
 
@@ -180,5 +187,109 @@ void main() {
     expect(_background(tester), isNull);
     expect(tester.getSemantics(find.text('Off')), isSemantics(isSelected: false));
     semantics.dispose();
+  });
+
+  testWidgets('a toggle keeps its size, standalone and in a glass group, on or off', (WidgetTester tester) async {
+    for (final bool isGrouped in <bool>[false, true]) {
+      final List<Size> sizes = <Size>[];
+      for (final bool isSelected in <bool>[false, true]) {
+        final Widget toggle = MyButton(
+          key: const Key('toggle'),
+          text: '3',
+          icon: CupertinoIcons.checkmark_rectangle,
+          onPressed: () {},
+          isSelected: isSelected,
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(child: isGrouped ? GlassGroup(children: <Widget>[toggle]) : toggle),
+            ),
+          ),
+        );
+        sizes.add(tester.getSize(find.byKey(const Key('toggle'))));
+      }
+      expect(sizes.first, sizes.last, reason: 'grouped: $isGrouped');
+    }
+  });
+
+  testWidgets('in a glass group, a primary or selected button is the accent tint of a standalone one, a default one '
+      'sits bare like the icon buttons', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: GlassGroup(
+              children: <Widget>[
+                MyButton(text: 'Save', onPressed: () {}, isPrimary: true),
+                MyButton(text: 'On', onPressed: () {}, isSelected: true),
+                MyButton(text: 'Default', onPressed: () {}),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    for (final String text in <String>['Save', 'On']) {
+      final ShapeDecoration decoration = _groupedTint(tester, text);
+      final Color accent = CupertinoTheme.of(tester.element(find.text(text))).primaryColor;
+      expect(decoration.color, accent.withValues(alpha: 0.3), reason: text);
+      final CupertinoButton button = tester.widget<CupertinoButton>(
+        find.ancestor(of: find.text(text), matching: find.byType(CupertinoButton)),
+      );
+      expect(button.foregroundColor, CupertinoColors.label.resolveFrom(tester.element(find.text(text))), reason: text);
+    }
+    final CupertinoButton bare = tester.widget<CupertinoButton>(
+      find.ancestor(of: find.text('Default'), matching: find.byType(CupertinoButton)),
+    );
+    expect(bare.color, isNull);
+    expect(
+      tester
+          .widgetList<DecoratedBox>(find.ancestor(of: find.text('Default'), matching: find.byType(DecoratedBox)))
+          .where((DecoratedBox box) => box.decoration is ShapeDecoration)
+          .where((DecoratedBox box) => (box.decoration as ShapeDecoration).shape is StadiumBorder),
+      isEmpty,
+    );
+    // only the group's glass
+    expect(find.byType(LiquidGlass), findsOneWidget);
+  });
+
+  testWidgets('in a glass group, a primary button\'s caption reads at 4.5:1, with every theme color and brightness', (
+    WidgetTester tester,
+  ) async {
+    for (int colorIndex = 0; ; colorIndex++) {
+      final ThemeController themes = ThemeController()..colorSelected = colorIndex;
+      for (final ThemeData theme in <ThemeData>[themes.themeDataLight, themes.themeDataDark]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Center(
+              child: GlassGroup(
+                children: <Widget>[MyButton(text: 'Go', onPressed: () {}, isPrimary: true)],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final bool isDark = theme.brightness == Brightness.dark;
+        // the group's clear glass over the shell where it least contrasts with the caption (liquid_glass_widget.dart):
+        // the sheen's top under a white caption, its bottom under a black one
+        final Color group = Color.alphaBlend(
+          CupertinoColors.white.withValues(alpha: isDark ? 0.12 : 0.32),
+          theme.appBarTheme.backgroundColor!,
+        );
+        final Color capsule = Color.alphaBlend(_groupedTint(tester, 'Go').color!, group);
+        final Color caption = tester.widget<CupertinoButton>(find.byType(CupertinoButton)).foregroundColor!;
+        expect(
+          _contrast(caption, capsule),
+          greaterThanOrEqualTo(4.5),
+          reason: 'theme color $colorIndex, ${theme.brightness}',
+        );
+      }
+      if (themes.colorSelected != colorIndex) {
+        break;
+      }
+    }
   });
 }

@@ -112,52 +112,30 @@ List<String> padList(List<String> list, int length, String padding) {
   return paddedList;
 }
 
-/// Sorts items by date comparison.
+/// Returns [ascendingComparison], the result of comparing two items in ascending order, flipped unless [ascending].
+int sortDirected(int ascendingComparison, bool ascending) => ascending ? ascendingComparison : -ascendingComparison;
+
+/// Sorts items by date comparison; a missing date sorts before any date in ascending order.
 int sortByDate(
   DateTime? a,
   DateTime? b, [
   bool ascending = true,
 ]) {
-  if (a == null && b == null) {
-    return 0;
-  }
-
-  if (ascending) {
-    if (a == null) {
-      return -1;
-    }
-    if (b == null) {
-      return 1;
-    }
-    return a.compareTo(b);
-  } else {
-    if (a == null) {
-      return 1;
-    }
-    if (b == null) {
-      return -1;
-    }
-    return b.compareTo(a);
-  }
+  final int comparison = switch ((a, b)) {
+    (null, null) => 0,
+    (null, _) => -1,
+    (_, null) => 1,
+    (final DateTime dateA, final DateTime dateB) => dateA.compareTo(dateB),
+  };
+  return sortDirected(comparison, ascending);
 }
 
 /// Sorts items by string comparison.
-int sortByString(dynamic a, dynamic b, bool ascending) {
-  if (ascending) {
-    return stringCompareIgnoreCasing(a.toString(), b.toString());
-  } else {
-    return stringCompareIgnoreCasing(b.toString(), a.toString());
-  }
-}
+int sortByString(dynamic a, dynamic b, bool ascending) =>
+    sortDirected(stringCompareIgnoreCasing(a.toString(), b.toString()), ascending);
 
 /// Sorts items by numeric value comparison.
-int sortByValue(num a, num b, bool ascending) {
-  if (ascending) {
-    return a.compareTo(b);
-  } else {
-    return b.compareTo(a);
-  }
-}
+int sortByValue(num a, num b, bool ascending) => sortDirected(a.compareTo(b), ascending);
 
 /// Returns a sort callback comparing items of type [T] by the string produced by [key].
 int Function(Object, Object, bool) sortOnString<T>(Object? Function(T item) key) =>
@@ -206,4 +184,24 @@ Map<T, List<S>> groupBy<S, T>(Iterable<S> values, T Function(S element) key) {
     (map[key(element)] ??= <S>[]).add(element);
   }
   return map;
+}
+
+/// Sums [amount] of each of [values] by [key], keeping the keys in first-seen order.
+Map<K, double> sumBy<T, K>(Iterable<T> values, K Function(T element) key, double Function(T element) amount) {
+  final Map<K, double> sums = <K, double>{};
+  for (final T element in values) {
+    final K k = key(element);
+    sums[k] = (sums[k] ?? 0) + amount(element);
+  }
+  return sums;
+}
+
+/// Counts [values] by [key], keeping the keys in first-seen order.
+Map<K, int> countBy<T, K>(Iterable<T> values, K Function(T element) key) {
+  final Map<K, int> counts = <K, int>{};
+  for (final T element in values) {
+    final K k = key(element);
+    counts[k] = (counts[k] ?? 0) + 1;
+  }
+  return counts;
 }

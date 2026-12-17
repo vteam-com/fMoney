@@ -1,17 +1,27 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/widgets/pure/form_field_widget.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
-/// Width kept for the chevron at the end of the face.
-const double _chevronRoom = 28;
+/// Room kept at the end of the face for the chevron: its width and the gap before it.
+const double _chevronRoom = SizeForIcon.small + SizeForPadding.normal;
 
-/// The face of an Apple pop-up button on Liquid Glass: the current [text] (or [hint] while there is none) and the
-/// up-down chevron, under an optional floating [label]. Every pop-up menu shows it as its button ([MyDropdown], the
-/// Assistant's accounts menu), so they all look alike.
+/// The face of an Apple pop-up button on a Liquid Glass capsule: the current [text] (or [hint] while there is none)
+/// and the up-down chevron, under an optional caption [label] ([myFormField], as every form control). Every pop-up
+/// menu shows it as its button ([MyDropdown], the Assistant's accounts menu, the recent files), so they all look alike.
 class PopUpButtonFace extends StatelessWidget {
   /// Creates a face showing [text], or [hint] while [text] is null.
-  const PopUpButtonFace({super.key, required this.text, this.label, this.hint, this.expand = false});
+  const PopUpButtonFace({
+    super.key,
+    required this.text,
+    this.label,
+    this.hint,
+    this.expand = false,
+    this.content,
+  });
+
+  /// Shown in place of [text], for a caption richer than plain text, such as a file path's styled parts.
+  final Widget? content;
 
   /// Whether the face fills the available width (in a form) instead of fitting its content (in a toolbar).
   ///
@@ -21,7 +31,7 @@ class PopUpButtonFace extends StatelessWidget {
   /// Text shown while [text] is null.
   final String? hint;
 
-  /// Caption above the text.
+  /// Caption above the button.
   final String? label;
 
   /// The current choice, or null to show [hint].
@@ -30,30 +40,40 @@ class PopUpButtonFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String? text = this.text;
-    final Widget field = InputDecorator(
-      isEmpty: text == null,
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        isDense: true,
-        // The glass is the field's fill.
-        filled: false,
-        border: InputBorder.none,
-        // Apple's pop-up button is as tall as its text: no room kept for a 48-pixel touch target around the chevron.
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: SizeForPadding.large,
-          vertical: SizeForPadding.medium,
+    final Widget caption =
+        content ??
+        (text == null
+            ? Text(hint ?? '', overflow: TextOverflow.ellipsis, style: _hintStyle(context))
+            : Text(text, overflow: TextOverflow.ellipsis));
+    final Widget face = LiquidGlass(
+      radius: SizeForRadius.capsule,
+      child: DefaultTextStyle(
+        style: CupertinoTheme.of(context).textTheme.textStyle,
+        // The chevron sits in room kept at the end, outside the layout of the text: squeezed narrower than its chevron
+        // (a crowded toolbar), the face is cut off by its glass rather than overflow.
+        child: Stack(
+          alignment: AlignmentDirectional.centerStart,
+          children: <Widget>[
+            Padding(
+              // as tall as a text field (MyTextInput) and a button, in the same type, its text lined up with its caption
+              padding: formControlPadding.copyWith(right: formControlPadding.right + _chevronRoom),
+              child: expand ? SizedBox(width: double.infinity, child: caption) : caption,
+            ),
+            PositionedDirectional(
+              top: 0,
+              bottom: 0,
+              end: formControlPadding.right,
+              child: const Icon(CupertinoIcons.chevron_up_chevron_down, size: SizeForIcon.small),
+            ),
+          ],
         ),
-        suffixIcon: const Icon(CupertinoIcons.chevron_up_chevron_down, size: SizeForIcon.small),
-        suffixIconConstraints: const BoxConstraints(minWidth: _chevronRoom),
       ),
-      child: text == null ? null : Text(text, overflow: TextOverflow.ellipsis),
     );
-    // A text field needs a bounded width: fill it, or take the content's own (which an unbounded Row allows).
-    return LiquidGlass(
-      // A capsule, as Apple's pop-up buttons; a floating label needs the field's squarer corners.
-      radius: label == null ? liquidGlassCapsuleRadius : SizeForRadius.normal,
-      child: expand ? SizedBox(width: double.infinity, child: field) : IntrinsicWidth(child: field),
-    );
+    final String? label = this.label;
+    return label == null ? face : myFormField(title: label, child: face);
   }
+
+  /// The style of the [hint]: the placeholder color, as in a text field.
+  static TextStyle _hintStyle(BuildContext context) =>
+      TextStyle(color: CupertinoColors.placeholderText.resolveFrom(context));
 }

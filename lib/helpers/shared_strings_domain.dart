@@ -31,19 +31,10 @@ abstract class SharedDomainStrings {
   static const String domainString011 = 'Account';
 
   /// Domain string token.
-  static const String domainString012 = 'Account Aliases';
-
-  /// Domain string token.
   static const String domainString013 = 'AccountId';
 
   /// Domain string token.
-  static const String domainString014 = 'Accounts';
-
-  /// Domain string token.
   static const String domainString015 = 'Address';
-
-  /// Domain string token.
-  static const String domainString016 = 'Name rules';
 
   /// Domain string token.
   static const String domainString017 = 'Amount';
@@ -109,9 +100,6 @@ abstract class SharedDomainStrings {
   static const String domainString040 = 'CultureCode';
 
   /// Domain string token.
-  static const String domainString041 = 'Currencies';
-
-  /// Domain string token.
   static const String domainString042 = 'Currency';
 
   /// Domain string token.
@@ -148,16 +136,10 @@ abstract class SharedDomainStrings {
   static const String domainString056 = 'Frequency';
 
   /// Domain string token.
-  static const String domainString057 = 'Id';
-
-  /// Domain string token.
   static const String domainString059 = 'Interest';
 
   /// Domain string token.
   static const String domainString060 = 'InvestmentType';
-
-  /// Domain string token.
-  static const String domainString061 = 'Investments';
 
   /// Domain string token.
   static const String domainString062 = 'Investments:Bonds';
@@ -226,9 +208,6 @@ abstract class SharedDomainStrings {
   static const String domainString083 = 'Loan ';
 
   /// Domain string token.
-  static const String domainString084 = 'LoanPayments';
-
-  /// Domain string token.
   static const String domainString085 = 'MarkUpDown';
 
   /// Domain string token.
@@ -259,9 +238,6 @@ abstract class SharedDomainStrings {
   static const String domainString095 = 'OfxAccountId';
 
   /// Domain string token.
-  static const String domainString097 = 'Online Accounts';
-
-  /// Domain string token.
   static const String domainString098 = 'OnlineAccount';
 
   /// Domain string token.
@@ -281,9 +257,6 @@ abstract class SharedDomainStrings {
 
   /// Domain string token.
   static const String domainString105 = 'Payee';
-
-  /// Domain string token.
-  static const String domainString106 = 'Payees';
 
   /// Domain string token.
   static const String domainString107 = 'People';
@@ -313,12 +286,6 @@ abstract class SharedDomainStrings {
   static const String domainString116 = 'ReconciledDate';
 
   /// Domain string token.
-  static const String domainString117 = 'Rental Buildings';
-
-  /// Domain string token.
-  static const String domainString118 = 'RentalUnits';
-
-  /// Domain string token.
   static const String domainString119 = 'Renter';
 
   /// Domain string token.
@@ -334,22 +301,13 @@ abstract class SharedDomainStrings {
   static const String domainString123 = 'Savings:Interest';
 
   /// Domain string token.
-  static const String domainString124 = 'Securities';
-
-  /// Domain string token.
   static const String domainString125 = 'Security';
 
   /// Domain string token.
   static const String domainString126 = 'Split';
 
   /// Domain string token.
-  static const String domainString127 = 'Splits';
-
-  /// Domain string token.
   static const String domainString128 = 'Status';
-
-  /// Domain string token.
-  static const String domainString129 = 'Stock Splits';
 
   /// Domain string token.
   static const String domainString130 = 'Supply a parent ID or hierarchy names but not both';
@@ -391,9 +349,6 @@ abstract class SharedDomainStrings {
   static const String domainString141 = 'Transaction';
 
   /// Domain string token.
-  static const String domainString142 = 'TransactionExtras';
-
-  /// Domain string token.
   static const String domainString143 = 'Transactions';
 
   /// Domain string token.
@@ -401,9 +356,6 @@ abstract class SharedDomainStrings {
 
   /// Domain string token.
   static const String domainString145 = 'TransferSplit';
-
-  /// Domain string token.
-  static const String domainString146 = 'Type';
 
   /// Domain string token.
   static const String domainString147 = 'UnassignedSplit';
@@ -433,9 +385,6 @@ abstract class SharedDomainStrings {
   static const String domainString156 = 'Yes';
 
   /// Domain string token.
-  static const String domainString158 = '\n';
-
-  /// Domain string token.
   static const String domainString159 = 'x ';
 
   /// Domain string token.
@@ -452,4 +401,22 @@ abstract class SharedDomainStrings {
 
   /// Column name for how many alias patterns map to the same payee.
   static const String domainString164 = 'Patterns';
+
+  /// Name of the field showing a rental building's lifetime revenue.
+  static const String rentalTotalIncome = 'Revenue';
+
+  /// Name of the field showing a rental building's lifetime interest expenses.
+  static const String rentalTotalInterest = '  Expense-Interest';
+
+  /// Name of the field showing a rental building's lifetime maintenance expenses.
+  static const String rentalTotalMaintenance = '  Expense-Maintenance';
+
+  /// Name of the field showing a rental building's lifetime management expenses.
+  static const String rentalTotalManagement = '  Expense-Management';
+
+  /// Name of the field showing a rental building's lifetime repair expenses.
+  static const String rentalTotalRepairs = '  Expense-Repair';
+
+  /// Name of the field showing a rental building's lifetime tax expenses.
+  static const String rentalTotalTaxes = '  Expense-Taxes';
 }

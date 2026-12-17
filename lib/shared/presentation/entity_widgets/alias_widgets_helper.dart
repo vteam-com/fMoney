@@ -1,6 +1,5 @@
 import 'package:money/data/helpers/alias_type_helper.dart';
 import 'package:money/data/models/field_model.dart';
-import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/alias_entity.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/presentation/entity_widgets/alias_pattern_editor_widget.dart';
@@ -13,7 +12,7 @@ Widget buildAliasSmallScreenWidget(Alias alias) {
   return MyListItemAsCard(
     leftTopAsString: alias.payeeName,
     leftBottomAsString: alias.fieldPattern.value,
-    rightBottomAsString: '${getAliasTypeAsString(alias.type)}${SharedDomainStrings.domainString158}',
+    rightBottomAsString: getAliasTypeAsString(alias.type),
   );
 }
 

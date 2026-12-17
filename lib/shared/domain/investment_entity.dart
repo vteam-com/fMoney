@@ -4,10 +4,9 @@
 import 'dart:ui' show TextAlign;
 
 import 'package:money/data/helpers/investment_type_helper.dart';
-import 'package:money/data/models/data_interface.dart';
-import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
@@ -26,7 +25,7 @@ const int _positiveMultiplier = 1;
 const int _negativeMultiplier = -1;
 
 /// Represents investment.
-class Investment extends DataObject {
+class Investment extends IdEntity<Investment> {
   Investment({
     required int id, // 1
     required int security, // 1
@@ -59,37 +58,11 @@ class Investment extends DataObject {
   }
 
   /// Constructor from a SQLite row
-  factory Investment.fromJson(MyJson row, [TransactionData? data]) {
-    return Investment(
-      // 1
-      id: row.getInt(SharedDomainStrings.domainString057, unsetId),
-      // 1
-      security: row.getInt(SharedDomainStrings.domainString125),
-      // 2
-      unitPrice: row.getDouble(SharedDomainStrings.domainString148),
-      // 3
-      units: row.getDouble(SharedDomainStrings.domainString149),
-      // 4
-      commission: row.getDouble(SharedDomainStrings.domainString039),
-      // 5
-      markUpDown: row.getDouble(SharedDomainStrings.domainString085),
-      // 6
-      taxes: row.getDouble(SharedDomainStrings.domainString138),
-      // 7
-      fees: row.getDouble(SharedDomainStrings.domainString053),
-      // 8
-      load: row.getDouble(SharedDomainStrings.domainString082),
-      // 9
-      investmentType: row.getInt(SharedDomainStrings.domainString060),
-      // 10
-      tradeType: row.getInt(SharedDomainStrings.domainString140),
-      // 11
-      taxExempt: row.getInt(SharedDomainStrings.domainString134),
-      // 12
-      withholding: row.getDouble(SharedDomainStrings.domainString153),
-      data: data,
-    );
-  }
+  factory Investment.fromJson(MyJson row, [TransactionData? data]) => Investment._blank(data)..loadFieldsFromJson(row);
+
+  /// Creates an investment whose fields all hold their default value.
+  Investment._blank([this.data]);
+
   final TransactionData? data;
 
   FieldMoney<Investment> fieldActivityAmount = FieldMoney<Investment>(
@@ -127,12 +100,6 @@ class Investment extends DataObject {
         amount: instance.fieldHoldingShares.value * instance.unitPriceAdjusted,
       );
     },
-  );
-
-  /// Id
-  //// 0    Id              bigint  0                    1
-  FieldId<Investment> fieldId = FieldId<Investment>(
-    getValueForSerialization: (Investment instance) => instance.uniqueId,
   );
 
   /// 9    InvestmentType  INT     1                    0
@@ -330,14 +297,8 @@ class Investment extends DataObject {
     return '$uniqueId $date ${fieldInvestmentType.getValueForDisplay(this)} ${fieldSecuritySymbol.getValueForDisplay(this)} $effectiveUnits ${fieldUnitPrice.value} ${fieldHoldingShares.value} $activityAmount';
   }
 
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
-
   static final FieldDefinitionCache<Investment> _fieldDefinitionCache = FieldDefinitionCache<Investment>(
-    instanceFactory: () => Investment.fromJson(<String, dynamic>{}),
+    instanceFactory: Investment._blank,
     blueprints: <FieldBlueprint<Investment>>[
       FieldBlueprint<Investment>(selector: (Investment instance) => instance.fieldId),
       FieldBlueprint<Investment>(

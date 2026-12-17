@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:money/helpers/color_helper.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/glass_knob_widget.dart';
 
 /// Width of the switch's track, as Apple's.
@@ -22,7 +23,7 @@ const double _knobHeight = _trackHeight - _knobInset * 2;
 const double _pressedGrowth = 10;
 
 /// How long the knob takes to slide, swell or settle.
-const Duration _motion = Duration(milliseconds: 220);
+const Duration _motion = Duration(milliseconds: DurationInMs.glassControl);
 
 /// The app's one on/off switch, Apple's Liquid Glass switch: a capsule track, accent-colored when on, and a white
 /// pill knob that swells into clear glass while pressed or dragged, bending the track behind it. Tap it to flip it,

@@ -8,9 +8,7 @@ rm -rf ios/Pods ios/Podfile.lock ios/.symlinks
 rm -rf macos/Pods macos/Podfile.lock macos/.symlinks
 
 flutter clean
-flutter pub get
-flutter pub upgrade
-flutter pub outdated
+"$(dirname "$0")/pub_update.sh"
 
 rm test_output_sqlite.db
 rm flutter_*.log

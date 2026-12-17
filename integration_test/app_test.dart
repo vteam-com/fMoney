@@ -68,7 +68,7 @@ void main() {
 
       //------------------------------------------------------------------------
       // Close the current file, as the native menu bar's File ▸ Close file does
-      runAppCommand(Constants.commandFileClose);
+      appCommandFileClose.run();
       await tester.pumpAndSettle();
       // the import left unsaved changes: closing now asks first
       if (find.text("Don't Save").evaluate().isNotEmpty) {
@@ -154,11 +154,11 @@ Future<void> stepDemoDataViews(WidgetTester tester) async {
   await tapOnText(tester, 'Use Demo Data');
 
   for (final MoneyObjects<dynamic> table in Data().tables) {
-    expect(table.isNotEmpty, true, reason: table.collectionName);
+    expect(table.isNotEmpty, true, reason: table.tableName);
     final String text = table.firstItem(false).toString();
     // ignore: avoid_print
-    // print('${table.collectionName}>$text');
-    expect(text.isNotEmpty, true, reason: '${table.collectionName}=[$text]');
+    // print('${table.tableName}>$text');
+    expect(text.isNotEmpty, true, reason: '${table.tableName}=[$text]');
   }
 
   //------------------------------------------------------------------------
@@ -954,12 +954,12 @@ Future<void> testPendingChanges(WidgetTester tester) async {
   await tapOnTextFromParentType(tester, Wrap, 'Name rules');
   await tapOnTextFromParentType(tester, Wrap, 'Categories');
   await tapOnTextFromParentType(tester, Wrap, 'Currencies');
-  await tapOnTextFromParentType(tester, Wrap, 'LoanPayments');
-  await tapOnTextFromParentType(tester, Wrap, 'Online Accounts');
+  await tapOnTextFromParentType(tester, Wrap, 'Loan payments');
+  await tapOnTextFromParentType(tester, Wrap, 'Online accounts');
   await tapOnTextFromParentType(tester, Wrap, 'Payees');
   await tapOnTextFromParentType(tester, Wrap, 'Transactions');
   await tapOnTextFromParentType(tester, Wrap, 'Splits');
-  await tapOnTextFromParentType(tester, Wrap, 'Stock Splits');
+  await tapOnTextFromParentType(tester, Wrap, 'Stock splits');
   await tapOnTextFromParentType(tester, Wrap, 'Accounts');
 
   await tapOnText(tester, '1 modified');
@@ -977,15 +977,9 @@ Future<void> testPendingChanges(WidgetTester tester) async {
 
   // Save SQL
   // Save SQL
-  await MoneyDataIO().saveToSql(
-    Data(),
-    filePath: testFilename,
-    onSaveCompleted: (bool success, String errorMessage) {
-      // save completed
-      expect(success, true, reason: errorMessage);
-      DataFileController.to.trackMutations.reset();
-    },
-  );
+  final String? saveError = await MoneyDataIO().saveToSql(Data(), filePath: testFilename);
+  expect(saveError, isNull, reason: saveError);
+  DataFileController.to.trackMutations.reset();
 
   // Load from SQL
   {

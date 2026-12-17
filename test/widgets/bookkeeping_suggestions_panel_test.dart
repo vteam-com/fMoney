@@ -7,9 +7,9 @@ import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/suggestion_group_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/shared/presentation/dialogs/pick_category_dialog.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_advisor_service.dart';
-import 'package:money/views/home/ai/suggestions/bookkeeping_apply_category_dialog.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_suggestions_panel.dart';
 import 'package:money/views/home/ai/suggestions/suggestion_item_tile_widget.dart';
 import 'package:money/views/home/ai/suggestions/suggestions_badge_widget.dart';
@@ -231,7 +231,7 @@ void main() {
     await tester.tap(find.widgetWithText(CupertinoButton, 'Apply category'));
     await tester.pumpAndSettle();
 
-    final Finder chooser = find.byType(ApplyCategoryChooser);
+    final Finder chooser = find.byType(PickCategoryChooser);
     expect(tester.widget<TokenText>(find.descendant(of: chooser, matching: find.byType(TokenText))).text, 'Food');
 
     await tester.enterText(find.descendant(of: chooser, matching: find.byType(CupertinoTextField)), 'Rent');

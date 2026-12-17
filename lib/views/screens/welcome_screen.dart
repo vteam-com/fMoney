@@ -15,6 +15,9 @@ const double _footerOpacity = 0.5;
 /// Side of the app icon that opens the welcome page.
 const double _heroIconSize = 96;
 
+/// Corner radius of the app icon at [_heroIconSize]: the icon's own rounded square, not a surface of the app.
+const double _heroIconRadius = 16;
+
 /// The app icon shown at the top of the welcome page.
 const String _appIconAssetPath = 'assets/main_icon.png';
 
@@ -50,7 +53,7 @@ class WelcomePage extends StatelessWidget {
         children: <Widget>[
           const Spacer(),
           ClipRRect(
-            borderRadius: const BorderRadius.all(Radius.circular(SizeForRadius.large)),
+            borderRadius: const BorderRadius.all(Radius.circular(_heroIconRadius)),
             child: Image.asset(
               _appIconAssetPath,
               width: _heroIconSize,

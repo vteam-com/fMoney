@@ -1,5 +1,6 @@
-import 'package:money/data/models/data_object_model.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/field_model.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -15,17 +16,11 @@ import 'package:money/shared/domain/field_definition_cache_helper.dart';
   4|Note|nvarchar(255)|0||0
  */
 /// Represents rent unit.
-class RentUnit extends DataObject {
+class RentUnit extends IdEntity<RentUnit> {
   RentUnit();
 
-  factory RentUnit.fromJson(MyJson row) {
-    return RentUnit()
-      ..fieldId.value = row.getInt(SharedDomainStrings.domainString057, -1)
-      ..fieldName.value = row.getString(SharedDomainStrings.domainString088)
-      ..fieldBuilding.value = row.getInt(SharedDomainStrings.domainString026, -1)
-      ..fieldRenter.value = row.getString(SharedDomainStrings.domainString119)
-      ..fieldNote.value = row.getString(SharedDomainStrings.domainString091);
-  }
+  /// Constructor from a SQLite row
+  factory RentUnit.fromJson(MyJson row) => RentUnit()..loadFieldsFromJson(row);
 
   double balance = 0.00;
   // not persisted field
@@ -36,12 +31,7 @@ class RentUnit extends DataObject {
   FieldInt<RentUnit> fieldBuilding = FieldInt<RentUnit>(
     labelKey: AppTranslationKeys.fieldBuilding,
     serializeName: SharedDomainStrings.domainString026,
-  );
-
-  /// Id
-  /// 0|Id|INT|0||1
-  FieldId<RentUnit> fieldId = FieldId<RentUnit>(
-    getValueForSerialization: (RentUnit instance) => instance.uniqueId,
+    valueWhenMissing: unsetId,
   );
 
   /// 2
@@ -69,14 +59,8 @@ class RentUnit extends DataObject {
   @override
   FieldDefinitions get fieldDefinitions => fields.definitions;
 
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
-
   static final FieldDefinitionCache<RentUnit> _fieldDefinitionCache = FieldDefinitionCache<RentUnit>(
-    instanceFactory: () => RentUnit.fromJson(<String, dynamic>{}),
+    instanceFactory: RentUnit.new,
     blueprints: <FieldBlueprint<RentUnit>>[
       FieldBlueprint<RentUnit>(selector: (RentUnit tmp) => tmp.fieldId),
       FieldBlueprint<RentUnit>(selector: (RentUnit tmp) => tmp.fieldBuilding),

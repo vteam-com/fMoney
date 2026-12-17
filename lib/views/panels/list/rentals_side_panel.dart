@@ -8,30 +8,15 @@ import 'package:money/shared/domain/rent_building_entity.dart';
 import 'package:money/shared/domain/rental_category_role_enum.dart';
 import 'package:money/shared/domain/rental_pnl_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
 import 'package:money/views/panels/cards/rental_pnl_card.dart';
 import 'package:money/views/panels/charts/breakdown_chart.dart';
 import 'package:money/views/panels/list/transactions_list_view.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
-import 'package:money/widgets/state/navigation_controller.dart';
+import 'package:money/widgets/pure/center_message_widget.dart';
 
 /// Contains the logic for the side panel in the View Rentals screen.
 class ViewRentalsSidePanel {
-  /// Opens Categories view, selecting [categoryId].
-  static void openCategoriesForRentalCategory({
-    required int categoryId,
-  }) {
-    if (categoryId < 0) {
-      return;
-    }
-
-    NavigationController.to.jumpToView(
-      viewId: ViewId.viewCategories,
-      selectedId: categoryId,
-      textFilter: '',
-      columnFilters: null,
-    );
-  }
-
   /// Retrieves a list of all rent buildings, including deleted ones.
   static List<RentBuilding> getList() {
     return Data().rentBuildings.iterableList(includeDeleted: true).toList();
@@ -60,7 +45,10 @@ class ViewRentalsSidePanel {
       //
       final RentBuilding? rental = Data().rentBuildings.get(selectedIds.first);
       if (rental == null) {
-        return Center(child: Text(AppL10n.tr(AppTranslationKeys.rentalPropertyNotFound)));
+        return CenterMessage(
+          message: AppL10n.tr(AppTranslationKeys.rentalPropertyNotFound),
+          kind: CenterMessageKind.notice,
+        );
       }
 
       final List<PairXYY> dataPoints = <PairXYY>[];
@@ -86,13 +74,16 @@ class ViewRentalsSidePanel {
   }) {
     keepUnused(showAsNativeCurrency);
     if (selectedIds.isEmpty) {
-      return Text(AppL10n.tr(AppTranslationKeys.selectARentalPropertyToSeeItsPL));
+      return CenterMessage.noSelection(AppL10n.tr(AppTranslationKeys.selectARentalPropertyToSeeItsPL));
     }
 
     // Single Rental property selected
     final RentBuilding? rental = Data().rentBuildings.get(selectedIds.first);
     if (rental == null) {
-      return Center(child: Text(AppL10n.tr(AppTranslationKeys.rentalPropertyNotFound)));
+      return CenterMessage(
+        message: AppL10n.tr(AppTranslationKeys.rentalPropertyNotFound),
+        kind: CenterMessageKind.notice,
+      );
     }
 
     // Show PnL for the selected rental property, per year
@@ -107,9 +98,9 @@ class ViewRentalsSidePanel {
             pnl: pnl,
             onCaptionTap: (RentalCategoryRole role) {
               final int categoryId = rental.categoryFieldOf(role).value;
-              openCategoriesForRentalCategory(
-                categoryId: categoryId,
-              );
+              if (categoryId >= 0) {
+                MenuEntry.toCategoryId(categoryId).onPressed();
+              }
             },
           ),
         );

@@ -5,28 +5,71 @@ import 'package:money/models/pairs_model.dart';
 
 void main() {
   test('AccumulatorSum: empty map', () {
-    final AccumulatorSum<int, int> acc = AccumulatorSum<int, int>();
+    final AccumulatorSum<int> acc = AccumulatorSum<int>();
     expect(acc.values, isEmpty);
+    expect(acc.getValue(1), 0);
   });
 
   test('AccumulatorSum: one element', () {
-    final AccumulatorSum<int, int> acc = AccumulatorSum<int, int>();
+    final AccumulatorSum<int> acc = AccumulatorSum<int>();
     acc.cumulate(1, 2);
-    expect(acc.values, <int, int>{1: 2});
+    expect(acc.values, <int, double>{1: 2});
   });
 
   test('AccumulatorSum: two elements', () {
-    final AccumulatorSum<int, int> acc = AccumulatorSum<int, int>();
+    final AccumulatorSum<int> acc = AccumulatorSum<int>();
     acc.cumulate(1, 2);
     acc.cumulate(2, 3);
-    expect(acc.values, <int, int>{1: 2, 2: 3});
+    expect(acc.values, <int, double>{1: 2, 2: 3});
+    expect(acc.getKeys(), <int>[1, 2]);
   });
 
   test('AccumulatorSum: two elements with same key', () {
-    final AccumulatorSum<int, int> acc = AccumulatorSum<int, int>();
+    final AccumulatorSum<int> acc = AccumulatorSum<int>();
     acc.cumulate(1, 2);
     acc.cumulate(1, 3);
-    expect(acc.values, <int, int>{1: 5});
+    expect(acc.getValue(1), 5);
+    acc.clear();
+    expect(acc.containsKey(1), isFalse);
+  });
+
+  test('AccumulatorList keeps the distinct values of each key', () {
+    final AccumulatorList<String, int> acc = AccumulatorList<String, int>()
+      ..cumulate('a', 1)
+      ..cumulate('a', 1)
+      ..cumulate('a', 2);
+    expect(acc.getList('a'), <int>[1, 2]);
+    expect(acc.getList('b'), isEmpty);
+    expect(acc.getValue('b'), isNull);
+  });
+
+  test('AccumulatorDateRange and AccumulatorAverage widen their slot per key', () {
+    final AccumulatorDateRange<String> dates = AccumulatorDateRange<String>()
+      ..cumulate('a', DateTime(2024, 3))
+      ..cumulate('a', DateTime(2024, 1));
+    expect(dates.getValue('a')!.min, DateTime(2024, 1));
+    expect(dates.getValue('a')!.max, DateTime(2024, 3));
+    expect(dates.getKeys(), <String>['a']);
+
+    final AccumulatorAverage<String> averages = AccumulatorAverage<String>()
+      ..cumulate('a', 2)
+      ..cumulate('a', 4);
+    expect(averages.getValue('a')!.getAverage(), 3);
+  });
+
+  test('MapAccumulatorSum sums per second-level key of each first-level key', () {
+    final MapAccumulatorSum<int, int> acc = MapAccumulatorSum<int, int>()
+      ..cumulate(1, 10, 2)
+      ..cumulate(1, 10, 3)
+      ..cumulate(1, 11, 4);
+    expect(acc.getLevel1(1)!.values, <int, double>{10: 5, 11: 4});
+    expect(acc.getLevel1(2), isNull);
+  });
+
+  test('sumBy and countBy total the values of each key in first-seen order', () {
+    final List<String> words = <String>['bb', 'a', 'cc', 'ddd'];
+    expect(sumBy(words, (String w) => w.length, (String w) => w.length * 1.5), <int, double>{2: 6, 1: 1.5, 3: 4.5});
+    expect(countBy(words, (String w) => w.length), <int, int>{2: 2, 1: 1, 3: 1});
   });
 
   test('MapAccumulatorSet: level 1 groups the sets of each first key', () {

@@ -65,9 +65,7 @@ Widget _buildFieldEditor(
   }
   return switch (field.type) {
     FieldType.toggle => SwitchFormField(
-      title: field.label,
       initialValue: field.getValueForDisplay(instance) as bool,
-      isReadOnly: false,
       validator: null,
       onSaved: (bool? value) {
         field.setValue(instance, value);

@@ -32,22 +32,14 @@ class NetWorthChart extends StatefulWidget {
 
 /// State for net worth chart.
 class _NetWorthChartState extends State<NetWorthChart> {
-  List<ChartEvent> _milestoneTransactions = <ChartEvent>[];
-
-  List<Transaction> _transactions = <Transaction>[];
-
   final List<FlSpot> _yearMonthDataPoints = <FlSpot>[];
 
   @override
   void initState() {
     super.initState();
 
-    _transactions = Data().transactions.iterableList().where((Transaction t) => t.isTransfer == false).toList();
-
-    final List<FlSpot> tmpDataPointsWithNetWorth = Transactions.cumulateTransactionPerYearMonth(_transactions, Data());
-
     _yearMonthDataPoints.addAll(
-      tmpDataPointsWithNetWorth.where(
+      netWorthDataPoints().where(
         (FlSpot entry) => isBetweenOrEqual(
           DateTime.fromMillisecondsSinceEpoch(entry.x.toInt()).year,
           widget.minYear,
@@ -59,31 +51,48 @@ class _NetWorthChartState extends State<NetWorthChart> {
 
   @override
   Widget build(BuildContext context) {
-    _milestoneTransactions = getMilestonesEvents(
-      Data().transactions.getListFlattenSplitsInYearRange(
-        minYear: widget.minYear,
-        maxYear: widget.maxYear,
-        where: (Transaction t) => t.isTransfer == false,
+    return buildNetWorthLineChart(
+      context,
+      dataPoints: _yearMonthDataPoints,
+      activities: getMilestonesEvents(
+        Data().transactions.getListFlattenSplitsInYearRange(
+          minYear: widget.minYear,
+          maxYear: widget.maxYear,
+          where: (Transaction t) => t.isTransfer == false,
+        ),
+        uncategorizedColor: context.colorTheme.info,
       ),
-      uncategorizedColor: context.colorTheme.info,
-    );
-
-    return Stack(
-      alignment: Alignment.topCenter,
-      children: <Widget>[
-        if (_yearMonthDataPoints.isNotEmpty)
-          lineChartOverlay(
-            PaintActivities(
-              activities: _milestoneTransactions,
-              minX: _yearMonthDataPoints.first.x,
-              maxX: _yearMonthDataPoints.last.x,
-              theme: context.colorTheme,
-            ),
-          ),
-        MyLineChart(dataPoints: _yearMonthDataPoints, showDots: false),
-      ],
     );
   }
+}
+
+/// Net worth at the end of each month, from all the transactions except transfers, which only move money around.
+List<FlSpot> netWorthDataPoints() => Transactions.cumulateTransactionPerDay(
+  Data().transactions.iterableList().where((Transaction t) => t.isTransfer == false).toList(),
+  Data(),
+);
+
+/// Line of the net worth [dataPoints], without dots, with [activities] painted over the time they span.
+Widget buildNetWorthLineChart(
+  BuildContext context, {
+  required List<FlSpot> dataPoints,
+  required List<ChartEvent> activities,
+}) {
+  return Stack(
+    alignment: Alignment.topCenter,
+    children: <Widget>[
+      if (dataPoints.isNotEmpty)
+        lineChartOverlay(
+          PaintActivities(
+            activities: activities,
+            minX: dataPoints.first.x,
+            maxX: dataPoints.last.x,
+            theme: context.colorTheme,
+          ),
+        ),
+      MyLineChart(dataPoints: dataPoints, showDots: false),
+    ],
+  );
 }
 
 /// Converts [events] to chart events spanning each event's begin and end dates (today while it

@@ -1,10 +1,9 @@
-// ignore: fcheck_dead_code
-// Dead code: getInvestmentCategoryFromOfxType is tested but not yet used by the QFX import.
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/account_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
+import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
@@ -88,49 +87,6 @@ class OfxBankInfo {
   }
 }
 
-/// Returns the investment category ID, among the categories of [data], based on OFX transaction type.
-int getInvestmentCategoryFromOfxType(ImportEntry ofxTransaction, Data data) {
-  int categoryId = -1;
-  switch (ofxTransaction.type) {
-    case SharedStrings.ofxTypeCredit:
-      categoryId = data.categories.investmentCredit.fieldId.value;
-      break;
-    case SharedStrings.ofxTypeDebit:
-      categoryId = data.categories.investmentDebit.fieldId.value;
-      break;
-    case SharedStrings.ofxTypeInterest:
-      categoryId = data.categories.investmentInterest.fieldId.value;
-      break;
-    case SharedStrings.ofxTypeDividend:
-      categoryId = data.categories.investmentDividends.fieldId.value;
-      break;
-    case SharedStrings.ofxTypeFee:
-    case SharedStrings.ofxTypeServiceCharge:
-      categoryId = data.categories.investmentFees.fieldId.value;
-      break;
-    case SharedStrings.ofxTypeDeposit:
-    case SharedStrings.ofxTypeAtm:
-    case SharedStrings.ofxTypePos:
-    case SharedStrings.ofxTypePayment:
-    case SharedStrings.ofxTypeCash:
-    case SharedStrings.ofxTypeDirectDeposit:
-    case SharedStrings.ofxTypeDirectDebit:
-    case SharedStrings.ofxTypeRepeatPayment:
-    case SharedStrings.ofxTypeCheck:
-    case SharedStrings.ofxTypeOther:
-      if (ofxTransaction.amount > 0) {
-        categoryId = data.categories.investmentCredit.fieldId.value;
-      } else {
-        categoryId = data.categories.investmentDebit.fieldId.value;
-      }
-      break;
-    case SharedStrings.ofxTypeTransfer:
-      categoryId = data.categories.investmentTransfer.fieldId.value;
-      break;
-  }
-  return categoryId;
-}
-
 /// Parses OFX string content and returns list of transaction entries.
 /// Skipped transactions are counted in [diagnostics] when provided.
 List<ImportEntry> getTransactionFromOFX(String rawOfx, {ImportDiagnostics? diagnostics}) {
@@ -175,14 +131,22 @@ List<ImportEntry> parseQFXTransactions(List<String> lines, {ImportDiagnostics? d
       final String rawAmount = findAndGetValueOf(rawTransactionText, SharedStrings.ofxTagTransactionAmount, '0.00');
       final double? amount = parseAmountFlexible(rawAmount);
       if (amount == null) {
-        logger.w('Skipping QFX transaction with malformed amount: $rawAmount');
+        AppLogger.warning(
+          module: 'qfx_import_view',
+          operation: 'loadQfxTransactions',
+          message: 'Skipping QFX transaction with malformed amount: $rawAmount',
+        );
         diagnostics?.incrementSkipped(importSkipReasonInvalidAmount);
         continue;
       }
       final String rawDate = findAndGetValueOf(rawTransactionText, SharedStrings.ofxTagDatePosted, '');
       final DateTime? date = parseOfxDate(rawDate);
       if (date == null) {
-        logger.w('Skipping QFX transaction with malformed date: $rawDate');
+        AppLogger.warning(
+          module: 'qfx_import_view',
+          operation: 'loadQfxTransactions',
+          message: 'Skipping QFX transaction with malformed date: $rawDate',
+        );
         diagnostics?.incrementSkipped(importSkipReasonInvalidDate);
         continue;
       }

@@ -15,16 +15,8 @@ Widget dialogActionButtons(List<Widget> actionsButtons) {
   );
 }
 
-/// Builds a [MyIconButton] with a test [key], an [icon] and a [tooltip] that runs [onPressed].
-Widget _keyedIconButton({
-  required Key key,
-  required IconData icon,
-  required String tooltip,
-  required void Function() onPressed,
-}) => MyIconButton(key: key, icon: icon, tooltip: tooltip, onPressed: onPressed);
-
 /// Builds an IconButton that applies the selected alias to existing transactions.
-Widget buildApplyAliasButton(void Function() callback) => _keyedIconButton(
+Widget buildApplyAliasButton(void Function() callback) => MyIconButton(
   key: Constants.keyApplyAliasButton,
   icon: CupertinoIcons.arrow_2_squarepath,
   tooltip: AppL10n.tr(AppTranslationKeys.applyAliasToTransactions),
@@ -32,7 +24,7 @@ Widget buildApplyAliasButton(void Function() callback) => _keyedIconButton(
 );
 
 /// Builds an IconButton that lists the payees similar to the selected one.
-Widget buildFindSimilarPayeesButton(void Function() callback) => _keyedIconButton(
+Widget buildFindSimilarPayeesButton(void Function() callback) => MyIconButton(
   key: Constants.keyFindSimilarPayeesButton,
   icon: CupertinoIcons.doc_text_search,
   tooltip: AppL10n.tr(AppTranslationKeys.findSimilarPayees),
@@ -40,7 +32,7 @@ Widget buildFindSimilarPayeesButton(void Function() callback) => _keyedIconButto
 );
 
 /// Builds an IconButton for merging items with a key and tooltip.
-Widget buildMergeButton(void Function() callback) => _keyedIconButton(
+Widget buildMergeButton(void Function() callback) => MyIconButton(
   key: Constants.keyMergeButton,
   icon: CupertinoIcons.arrow_merge,
   tooltip: AppL10n.tr(AppTranslationKeys.mergeItems),
@@ -51,7 +43,7 @@ Widget buildMergeButton(void Function() callback) => _keyedIconButton(
 Widget buildAddItemButton(
   void Function() callback,
   String tooltip,
-) => _keyedIconButton(
+) => MyIconButton(
   key: Constants.keyAddNewItem,
   icon: CupertinoIcons.add_circled,
   tooltip: tooltip,
@@ -59,7 +51,7 @@ Widget buildAddItemButton(
 );
 
 /// Builds an IconButton for adding new transactions with a key and tooltip.
-Widget buildAddTransactionsButton(void Function() callback) => _keyedIconButton(
+Widget buildAddTransactionsButton(void Function() callback) => MyIconButton(
   key: Constants.keyButtonAddTransactions,
   icon: CupertinoIcons.doc_on_clipboard,
   tooltip: AppL10n.tr(AppTranslationKeys.addNewTransactions),
@@ -67,7 +59,7 @@ Widget buildAddTransactionsButton(void Function() callback) => _keyedIconButton(
 );
 
 /// Builds an IconButton for editing selected items with a key and tooltip.
-Widget buildEditButton(void Function() callback) => _keyedIconButton(
+Widget buildEditButton(void Function() callback) => MyIconButton(
   key: Constants.keyEditSelectedItems,
   icon: CupertinoIcons.pencil,
   tooltip: AppL10n.tr(AppTranslationKeys.editSelectedItems),
@@ -75,7 +67,7 @@ Widget buildEditButton(void Function() callback) => _keyedIconButton(
 );
 
 /// Builds an IconButton for deleting selected items with a key and tooltip.
-Widget buildDeleteButton(void Function() callback) => _keyedIconButton(
+Widget buildDeleteButton(void Function() callback) => MyIconButton(
   key: Constants.keyDeleteSelectedItems,
   icon: CupertinoIcons.trash,
   tooltip: AppL10n.tr(AppTranslationKeys.deleteSelectedItems),

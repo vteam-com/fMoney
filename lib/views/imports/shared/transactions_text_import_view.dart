@@ -7,9 +7,9 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -26,8 +26,6 @@ import 'package:money/widgets/dialogs/message_box_dialog.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
-
-const int _matchingLast4Digits = 4;
 
 /// Shows a loading dialog, parses [pdfFilePath] with AI, and opens the regular transaction import panel pre-filled
 /// to import into [data].
@@ -170,14 +168,14 @@ int _calculateAccountMatchScore({
 }) {
   int score = 0;
 
-  final String normalizedAccountId = _normalizeMatchToken(account.fieldAccountId.value);
-  final String normalizedOfxAccountId = _normalizeMatchToken(account.fieldOfxAccountId.value);
-  final String normalizedAccountName = _normalizeMatchToken(account.fieldName.value);
-  final String accountIdDigits = _extractDigits(normalizedAccountId);
-  final String ofxAccountIdDigits = _extractDigits(normalizedOfxAccountId);
+  final String normalizedAccountId = _normalizedMatchToken(account.fieldAccountId.value);
+  final String normalizedOfxAccountId = _normalizedMatchToken(account.fieldOfxAccountId.value);
+  final String normalizedAccountName = _normalizedMatchToken(account.fieldName.value);
+  final String accountIdDigits = digitsOnly(normalizedAccountId);
+  final String ofxAccountIdDigits = digitsOnly(normalizedOfxAccountId);
 
   for (final String hint in accountHints) {
-    final String normalizedHint = _normalizeMatchToken(hint);
+    final String normalizedHint = _normalizedMatchToken(hint);
     if (normalizedHint.isEmpty) {
       continue;
     }
@@ -192,13 +190,12 @@ int _calculateAccountMatchScore({
       score = max(score, 50);
     }
 
-    final String hintDigits = _extractDigits(normalizedHint);
-    if (hintDigits.length >= _matchingLast4Digits) {
-      final String last4 = hintDigits.substring(hintDigits.length - _matchingLast4Digits);
-      if (accountIdDigits.length >= _matchingLast4Digits && accountIdDigits.endsWith(last4)) {
+    final String? last4 = lastAccountDigits(normalizedHint);
+    if (last4 != null) {
+      if (accountIdDigits.endsWith(last4)) {
         score = max(score, 80);
       }
-      if (ofxAccountIdDigits.length >= _matchingLast4Digits && ofxAccountIdDigits.endsWith(last4)) {
+      if (ofxAccountIdDigits.endsWith(last4)) {
         score = max(score, 75);
       }
     }
@@ -208,14 +205,7 @@ int _calculateAccountMatchScore({
 }
 
 /// Normalizes account match tokens by removing non-alphanumeric characters and uppercasing.
-String _normalizeMatchToken(String token) {
-  return token.replaceAll(RegExp(r'[^A-Za-z0-9]'), '').toUpperCase();
-}
-
-/// Extracts only digits from [token].
-String _extractDigits(String token) {
-  return token.replaceAll(RegExp(r'[^0-9]'), '');
-}
+String _normalizedMatchToken(String token) => alphanumericOnly(token).toUpperCase();
 
 /// Returns the first account identifier hint with at least four digits, when present.
 String? _findUnmatchedAccountIdentifier(BankStatementParseResult statement) {
@@ -225,7 +215,7 @@ String? _findUnmatchedAccountIdentifier(BankStatementParseResult statement) {
       continue;
     }
 
-    if (_extractDigits(trimmedHint).length >= _matchingLast4Digits) {
+    if (lastAccountDigits(trimmedHint) != null) {
       return trimmedHint;
     }
   }
@@ -241,15 +231,7 @@ String? _resolvePreferredCurrencyCode(BankStatementParseResult statement) {
   }
 
   final String normalizedCode = detectedCurrencyCode.trim().toUpperCase();
-  if (normalizedCode.isEmpty) {
-    return null;
-  }
-
-  if (normalizedCode == SharedStrings.currencyUsd || normalizedCode == Constants.defaultCurrency) {
-    return SharedStrings.currencyUsd;
-  }
-
-  return normalizedCode;
+  return normalizedCode.isEmpty ? null : normalizedCode;
 }
 
 /// Shows a dialog notifying that [accountIdentifier] could not be matched to any local account.

@@ -17,7 +17,6 @@ import 'package:money/shared/domain/event_entity.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transfer_linkage_service.dart';
-import 'package:money/shared/presentation/dialogs/merge_payees_dialog.dart';
 import 'package:money/views/home/ai/tools/ai_data_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_tool_args_helper.dart';
 import 'package:money/views/home/ai/tools/ai_tool_model.dart';
@@ -535,7 +534,7 @@ Future<Map<String, Object>> _mergePayees(Map<String, dynamic> args, Data data, A
       params: <String, String>{'payee': to.fieldName.value, 'count': '$movedCount'},
     ),
     details: from.map((Payee p) => p.fieldName.value).toList(),
-    apply: () => _outcome(true, mergePayeesInto(fromIds, to.uniqueId)),
+    apply: () => _outcome(true, Data().mergePayeesInto(fromIds, to.uniqueId)),
   );
 }
 

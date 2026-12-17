@@ -1,14 +1,19 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/helpers/investment_type_helper.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/data_access_model.dart';
 import 'package:money/data/models/data_object_model.dart';
+import 'package:money/data/models/dividend_model.dart';
+import 'package:money/data/models/pair_xyz_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
+import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
@@ -28,9 +33,13 @@ import 'package:money/views/home/investments/investments_view.dart';
 import 'package:money/views/home/payees/payees_view.dart';
 import 'package:money/views/home/rentals/rentals_view.dart';
 import 'package:money/views/home/stocks/stocks_view.dart';
+import 'package:money/views/home/transactions/transactions_view.dart';
+import 'package:money/views/panels/charts/breakdown_chart.dart';
 import 'package:money/views/panels/layout/side_panel_header_widget.dart';
 import 'package:money/views/panels/layout/side_panel_support_model.dart';
 import 'package:money/views/panels/layout/side_panel_widget.dart';
+import 'package:money/widgets/charts/my_line_chart.dart';
+import 'package:money/widgets/components/label_and_value_widget.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/list/adaptive_columns_or_rows_list_widget.dart';
 import 'package:money/widgets/list/list_item.dart';
@@ -164,6 +173,86 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the category pivots filter by type, starting on all', (WidgetTester tester) async {
+    final Category salary = createTestCategory('Salary', CategoryType.income);
+    final Category food = createTestCategory('Food');
+    await pumpTestApp(tester, services, const ViewCategories());
+    expect(tester.listItems<ViewCategories>(), containsAll(<Category>[salary, food]));
+
+    await tester.tap(find.byKey(const Key('key_toggle_show_income')));
+    await tester.pumpAndSettle();
+
+    expect(tester.listItems<ViewCategories>(), <Category>[salary]);
+  });
+
+  testWidgets('the categories chart sums each top category, leaving out the Split and transfers to deleted accounts', (
+    WidgetTester tester,
+  ) async {
+    final Category food = createTestCategory('Food');
+    final Category groceries = Data().categories.addNewCategory(name: 'Groceries', parentId: food.uniqueId);
+    food.fieldSum.value.setAmount(-10);
+    groceries.fieldSum.value.setAmount(-30);
+    Data().categories.split.fieldSum.value.setAmount(-500);
+    Data().categories.transferToDeletedAccount.fieldSum.value.setAmount(-700);
+    await pumpTestApp(tester, services, const ViewCategories());
+
+    final BreakdownChart chart = tester.getSidePanelSupport<ViewCategories>().onChart!(
+      selectedIds: <int>[],
+      showAsNativeCurrency: false,
+    ) as BreakdownChart;
+
+    expect(chart.list.map((PairXYY pair) => (pair.xText, pair.yValue1)), <(String, num)>[('Food', -40)]);
+  });
+
+  testWidgets('the stock pivots list the closed, the active or all securities', (WidgetTester tester) async {
+    final Security closed = createTestSecurity('OLD');
+    final Security active = createTestSecurity('NEW')..fieldHoldingShares.value = 10;
+    await pumpTestApp(tester, services, const ViewStocks());
+    expect(tester.listItems<ViewStocks>(), unorderedEquals(<Security>[closed, active]));
+
+    await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.activeLabel)));
+    await tester.pumpAndSettle();
+    expect(tester.listItems<ViewStocks>(), <Security>[active]);
+
+    await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.closedLabel)));
+    await tester.pumpAndSettle();
+    expect(tester.listItems<ViewStocks>(), <Security>[closed]);
+  });
+
+  testWidgets('the events chart plots the net worth under the events', (WidgetTester tester) async {
+    final Account checking = createTestAccount();
+    createTestTransaction(checking, 'Employer', amount: 100, date: DateTime(2024, 1, 5));
+    createTestTransaction(checking, 'Shop', amount: -40, date: DateTime(2024, 3, 5));
+    Data().events.addNewEvent();
+    await pumpTestApp(tester, services, const ViewEvents());
+
+    final Widget chart = tester.getSidePanelSupport<ViewEvents>().onChart!(
+      selectedIds: <int>[],
+      showAsNativeCurrency: false,
+    );
+    await pumpTestApp(tester, services, SizedBox(width: 600, height: 400, child: chart));
+
+    final List<FlSpot> netWorth = tester.widget<MyLineChart>(find.byType(MyLineChart)).dataPoints;
+    expect((netWorth.first.y, netWorth.last.y), (100, 60));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a transfer whose other side is missing says so in the side panel', (WidgetTester tester) async {
+    final Transaction orphan = createTestTransaction(createTestAccount(), 'Bank', isTransfer: true);
+    await services.preferenceController.setInt(
+      ViewId.viewTransactions.getViewPreferenceId(settingKeySelectedListItemId),
+      orphan.uniqueId,
+    );
+    await pumpTestApp(tester, services, const ViewTransactions());
+
+    final Widget panel = tester.getSidePanelSupport<ViewTransactions>().onTransactions!(
+      selectedIds: <int>[orphan.uniqueId],
+      showAsNativeCurrency: false,
+    );
+
+    expect((panel as CenterMessage).message, AppL10n.tr(AppTranslationKeys.missingTransfer));
   });
 
   testWidgets('the account add button opens the new account for editing', (WidgetTester tester) async {
@@ -336,6 +425,29 @@ void main() {
     expect(find.text(_noItems(AppTranslationKeys.dividend)), findsOneWidget);
     // The side panel's header has the card's actions.
     expect(find.byKey(Constants.keyEditSelectedItems), findsNothing);
+  });
+
+  testWidgets('the stock details list each dividend on its date, as the app writes dates, and their total', (
+    WidgetTester tester,
+  ) async {
+    final Security acme = createTestSecurity('ACME')
+      ..dividends = <Dividend>[Dividend(DateTime(2024, 3, 15), 1.5), Dividend(DateTime(2024, 6, 14), 2)];
+    await pumpTestApp(tester, services, const ViewStocks());
+
+    await pumpTestApp(
+      tester,
+      services,
+      tester.getSidePanelSupport<ViewStocks>().onDetails!(selectedIds: <int>[acme.uniqueId]),
+    );
+
+    final List<LabelAndValue> rows = tester.widgetList<LabelAndValue>(find.byType(LabelAndValue)).toList();
+    expect(rows.map((LabelAndValue row) => row.caption), <String>[
+      dateToString(DateTime(2024, 3, 15)),
+      dateToString(DateTime(2024, 6, 14)),
+      AppL10n.tr(AppTranslationKeys.total),
+    ]);
+    expect(rows.map((LabelAndValue row) => row.value), <double>[1.5, 2, 3.5]);
+    expect(find.text(DateTime(2024, 3, 15).toString()), findsNothing);
   });
 
   testWidgets('the rental details list the renters with the card', (WidgetTester tester) async {

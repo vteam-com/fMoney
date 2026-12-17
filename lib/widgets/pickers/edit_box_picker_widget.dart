@@ -56,8 +56,98 @@ void showOwnerValueChange(
   );
 }
 
-/// A stateful widget for picker edit box.
-class PickerEditBox extends StatefulWidget {
+/// Builds the buttons shown inside a [PickerTextBox]: [controller] holds the text shown, and [pick] shows a
+/// text chosen from a list or calendar and reports it to the owner.
+typedef PickerSuffixBuilder = Widget Function(
+  BuildContext context,
+  TextEditingController controller,
+  ValueChanged<String> pick,
+);
+
+/// The app's text box with picker buttons inside it, as in Apple's search fields: it starts with [initialValue],
+/// reports each typed or picked text to [onChanged], and shows a value its owner changes from outside.
+class PickerTextBox extends StatefulWidget {
+  /// Creates a text box showing [initialValue], with the buttons [suffixBuilder] builds inside it; [isSameValue]
+  /// tells when an owner value is already shown (text equality by default).
+  const PickerTextBox({
+    required this.onChanged,
+    required this.suffixBuilder,
+    this.initialValue,
+    this.isSameValue,
+    super.key,
+  });
+
+  /// The owner's value, shown when it changes.
+  final String? initialValue;
+
+  /// Says whether the text shown already is the owner's value; null compares the texts.
+  final bool Function(String text, String value)? isSameValue;
+
+  /// Receives each typed or picked text.
+  final ValueChanged<String> onChanged;
+
+  /// Builds the buttons inside the box.
+  final PickerSuffixBuilder suffixBuilder;
+
+  @override
+  State<PickerTextBox> createState() => _PickerTextBoxState();
+}
+
+/// State of [PickerTextBox]: owns the text controller.
+class _PickerTextBoxState extends State<PickerTextBox> {
+  final TextEditingController _textController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _textController.text = widget.initialValue ?? '';
+  }
+
+  /// Releases the text controller owned by this state.
+  @override
+  void dispose() {
+    _textController.dispose();
+    super.dispose();
+  }
+
+  /// Shows a value the owner changed from outside (for example a tapped suggestion).
+  @override
+  void didUpdateWidget(PickerTextBox oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    showOwnerValueChange(
+      _textController,
+      oldWidget.initialValue,
+      widget.initialValue,
+      isSameValue: widget.isSameValue,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MyTextInput(
+      controller: _textController,
+      onChanged: (String value) {
+        setState(() {
+          widget.onChanged(value);
+        });
+      },
+      suffix: widget.suffixBuilder(context, _textController, _pick),
+    );
+  }
+
+  /// Shows [text] picked from a list or calendar and reports it.
+  void _pick(String text) {
+    setState(() {
+      _textController.text = text;
+      widget.onChanged(text);
+    });
+  }
+}
+
+/// A text box picking one of [items] from a drop-down list, with an Add button for a new entry when [onAddNew]
+/// is given.
+class PickerEditBox extends StatelessWidget {
+  /// Creates a box titled [title] over [items], starting with [initialValue].
   const PickerEditBox({
     required this.title,
     required this.items,
@@ -78,59 +168,27 @@ class PickerEditBox extends StatefulWidget {
   final String title;
 
   @override
-  State<PickerEditBox> createState() => _PickerEditBoxState();
-}
-
-/// State for picker edit box.
-class _PickerEditBoxState extends State<PickerEditBox> {
-  final TextEditingController _textController = TextEditingController();
-  @override
-  void initState() {
-    super.initState();
-    _textController.text = widget.initialValue ?? '';
-  }
-
-  /// Releases the text controller owned by this state.
-  @override
-  void dispose() {
-    _textController.dispose();
-    super.dispose();
-  }
-
-  /// Shows a value the owner changed from outside (for example a tapped suggestion).
-  @override
-  void didUpdateWidget(PickerEditBox oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    showOwnerValueChange(_textController, oldWidget.initialValue, widget.initialValue);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    // The app's text field, its buttons inside it, as in Apple's search fields.
-    return MyTextInput(
-      controller: _textController,
-      onChanged: (String value) {
-        setState(() {
-          widget.onChanged(value);
-        });
-      },
-      suffix: Row(
+    return PickerTextBox(
+      initialValue: initialValue,
+      onChanged: onChanged,
+      suffixBuilder: (BuildContext context, TextEditingController controller, ValueChanged<String> pick) => Row(
         mainAxisSize: MainAxisSize.min,
-        children: <Widget>[_buildDropDownButton(), _buildAddNew()],
+        children: <Widget>[_buildDropDownButton(context, controller, pick), _buildAddNew(controller)],
       ),
     );
   }
 
-  /// Builds an add button when the current text is not yet in the item list.
-  Widget _buildAddNew() {
+  /// Builds an add button when the text in [controller] is not yet in the item list.
+  Widget _buildAddNew(TextEditingController controller) {
     // Only show the Add New button if there's text not in the existing list of items
-    if (widget.onAddNew == null || _textController.text.trim().isEmpty || widget.items.contains(_textController.text)) {
+    if (onAddNew == null || controller.text.trim().isEmpty || items.contains(controller.text)) {
       return const SizedBox();
     }
 
     return MyIconButton(
       onPressed: () {
-        widget.onAddNew?.call(_textController.text.trim());
+        onAddNew?.call(controller.text.trim());
       },
       tooltip: AppL10n.tr(AppTranslationKeys.add),
       icon: CupertinoIcons.add_circled,
@@ -138,24 +196,19 @@ class _PickerEditBoxState extends State<PickerEditBox> {
     );
   }
 
-  /// Builds the dropdown button that opens the picker popup.
-  Widget _buildDropDownButton() {
+  /// Builds the dropdown button that opens the picker popup, which hands the chosen item to [pick].
+  Widget _buildDropDownButton(BuildContext context, TextEditingController controller, ValueChanged<String> pick) {
     return MyIconButton(
       key: const Key('key_dropdown'),
       compact: true,
       tooltip: AppL10n.tr(AppTranslationKeys.showList),
       onPressed: () {
         showPopupSelection(
-          title: widget.title,
+          title: title,
           context: context,
-          items: widget.items,
-          selectedItem: _textController.text,
-          onSelected: (String text) {
-            setState(() {
-              _textController.text = text;
-              widget.onChanged(text);
-            });
-          },
+          items: items,
+          selectedItem: controller.text,
+          onSelected: pick,
         );
       },
       icon: CupertinoIcons.chevron_down,

@@ -1,8 +1,9 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
 /// How long the knob takes to turn to glass and back.
-const Duration _morph = Duration(milliseconds: 200);
+const Duration _morph = Duration(milliseconds: DurationInMs.glassControl);
 
 /// Opacity of the knob's shadow while it is solid.
 const double _shadowAlpha = 0.2;
@@ -66,7 +67,7 @@ class GlassKnob extends StatelessWidget {
       child: isGlass
           ? const LiquidGlass(
               key: ValueKey<bool>(true),
-              radius: liquidGlassCapsuleRadius,
+              radius: SizeForRadius.capsule,
               // It lenses the track and the labels it slides over.
               floatsOverContent: true,
               child: SizedBox.expand(),

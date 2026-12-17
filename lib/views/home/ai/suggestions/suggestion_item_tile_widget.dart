@@ -159,7 +159,7 @@ class _SuggestionItemTileState extends State<SuggestionItemTile> with SingleTick
                   color: Color.lerp(colors.outlineVariant, colors.primary, worked)!,
                   width: suggestionItemBorderWidth + worked,
                 ),
-                borderRadius: BorderRadius.circular(SizeForRadius.normal),
+                borderRadius: BorderRadius.circular(SizeForRadius.card),
               ),
               child: Row(
                 children: <Widget>[

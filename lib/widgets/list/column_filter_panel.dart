@@ -2,6 +2,7 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/string_helper.dart';
+import 'package:money/widgets/components/grouped_row_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/my_text_input_widget.dart';
@@ -49,7 +50,7 @@ class _ColumnFilterPanelState extends State<ColumnFilterPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         // Filter input box
-        MyTextInput(
+        MyTextInput.search(
           key: const Key('key_picker_input_filter'),
           hintText: AppL10n.tr(AppTranslationKeys.filter),
           onChanged: (String value) {
@@ -84,12 +85,13 @@ class _ColumnFilterPanelState extends State<ColumnFilterPanel> {
             child: ListView.builder(
               itemCount: list.length,
               itemBuilder: (BuildContext _, int index) {
-                return CheckboxListTile(
-                  title: Text(list[index].name, textAlign: widget.textAlign),
+                return GroupedRow.checkbox(
+                  title: list[index].name,
+                  titleAlign: widget.textAlign,
                   value: list[index].isSelected,
-                  onChanged: (bool? isChecked) {
+                  onChanged: (bool isChecked) {
                     setState(() {
-                      list[index].isSelected = isChecked == true;
+                      list[index].isSelected = isChecked;
                     });
                   },
                 );

@@ -9,14 +9,13 @@ import 'package:http/http.dart' as http;
 import 'package:money/data/models/dividend_model.dart';
 import 'package:money/data/models/stock_date_price_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/helpers/chart_helper.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
-import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -24,6 +23,8 @@ import 'package:money/shared/domain/security_entity.dart';
 import 'package:money/shared/domain/stock_split_entity.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/stock_cache_lookup_service.dart';
+import 'package:money/shared/presentation/services/twelve_data_service.dart';
+import 'package:money/widgets/charts/chart_data_helper.dart';
 import 'package:money/widgets/charts/chart_event_model.dart';
 import 'package:money/widgets/charts/my_line_chart.dart';
 import 'package:money/widgets/dialogs/single_text_input_dialog.dart';
@@ -42,12 +43,11 @@ import 'package:money/widgets/state/preferences_controller.dart';
 /// Key: symbol (lowercase), Value: most recently fetched price cache
 final Map<String, StockPriceHistoryCache> _recentlyFetchedPrices = <String, StockPriceHistoryCache>{};
 
-const int _httpOkStatus = 200;
-const int _httpUnauthorized = 401;
-const int _httpForbidden = 403;
-const int _httpNotFound = 404;
-const int _httpConflict = 409;
-const List<int> _apiErrorCodes = <int>[_httpUnauthorized, _httpForbidden, _httpNotFound, _httpConflict];
+/// Module name of this chart's log entries.
+const String _logModule = 'stock_chart';
+
+/// TwelveData range that asks for a symbol's whole history.
+const String _twelveDataRangeFull = 'full';
 const int _epochMillisPerSecond = 1000;
 const int _zeroInt = 0;
 const int _oneInt = 1;
@@ -289,44 +289,38 @@ class _StockChartWidgetState extends State<StockChartWidget> {
     final List<StockSplit> splitsFound = <StockSplit>[];
 
     if (PreferenceController.to.apiKeyForStocks.isNotEmpty) {
-      final Uri uri = Uri.parse(
-        'https://api.twelvedata.com/splits?symbol=$symbol&range=full&apikey=${PreferenceController.to.apiKeyForStocks}',
+      final TwelveDataReply reply = await twelveDataGet(
+        SharedStrings.stockEventSplits,
+        <String, String>{'symbol': symbol, 'range': _twelveDataRangeFull},
       );
-
-      final http.Response response = await http.get(uri).timeout(Constants.httpRequestTimeout);
-
-      if (response.statusCode == _httpOkStatus) {
+      final MyJson? data = reply.json;
+      if (reply.statusCode != Constants.httpStatusOk) {
+        AppLogger.error(module: _logModule, operation: 'fetchSplitsFromTwelveData', error: reply.error);
+      } else if (data == null) {
+        AppLogger.error(module: _logModule, operation: 'fetchSplitsFromTwelveData', error: reply.error);
+        SnackBarService.displayError(message: reply.error);
+      } else {
         try {
-          final MyJson data = json.decode(response.body) as MyJson;
+          final List<dynamic> dataSplits = data['splits'] as List<dynamic>;
 
-          final int? subStatusCode = data['code'] as int?;
-          if (_apiErrorCodes.contains(subStatusCode)) {
-            logger.e(data.toString());
-            SnackBarService.displayError(message: data['message'] as String);
-          } else {
-            final List<dynamic> dataSplits = data['splits'] as List<dynamic>;
-
-            final int securityId = Data().securities.getBySymbol(symbol)!.uniqueId;
-            for (final dynamic dataSplit in dataSplits) {
-              final DateTime dateOfSplit = DateTime.parse(
-                dataSplit['date'] as String,
-              );
-              final StockSplit sp = StockSplit(
-                security: securityId,
-                date: dateOfSplit,
-                numerator: dataSplit['from_factor'] as int,
-                denominator: dataSplit['to_factor'] as int,
-                data: Data(),
-              );
-              splitsFound.add(sp);
-            }
+          final int securityId = Data().securities.getBySymbol(symbol)!.uniqueId;
+          for (final dynamic dataSplit in dataSplits) {
+            final DateTime dateOfSplit = DateTime.parse(
+              dataSplit['date'] as String,
+            );
+            final StockSplit sp = StockSplit(
+              security: securityId,
+              date: dateOfSplit,
+              numerator: dataSplit['from_factor'] as int,
+              denominator: dataSplit['to_factor'] as int,
+              data: Data(),
+            );
+            splitsFound.add(sp);
           }
         } catch (error) {
-          logger.e(error.toString());
+          AppLogger.error(module: _logModule, operation: 'fetchSplitsFromTwelveData', error: error);
           SnackBarService.displayError(message: error.toString());
         }
-      } else {
-        logger.e('Failed to fetch data: ${response.toString()}');
       }
     }
     return splitsFound;
@@ -353,7 +347,7 @@ class _StockChartWidgetState extends State<StockChartWidget> {
     final http.Response response = await http.get(uri).timeout(Constants.httpRequestTimeout);
 
     // Check if the request was successful
-    if (response.statusCode == _httpOkStatus) {
+    if (response.statusCode == Constants.httpStatusOk) {
       // Parse the response body as JSON
       final Map<String, dynamic> jsonResponse = jsonDecode(response.body) as Map<String, dynamic>;
       final Security? security = Data().securities.getBySymbol(symbol);
@@ -398,7 +392,11 @@ class _StockChartWidgetState extends State<StockChartWidget> {
         }
       } else {
         // Handle the error
-        logger.e('Failed to load stock splits for $symbol');
+        AppLogger.error(
+          module: _logModule,
+          operation: 'fetchStockSplitsFromYahoo',
+          error: 'Failed to load stock splits for $symbol',
+        );
       }
     }
     return splitsFound;
@@ -461,7 +459,7 @@ class _StockChartWidgetState extends State<StockChartWidget> {
           _refreshing = false;
         });
       }
-      logger.e('Failed to refresh stock price: $error');
+      AppLogger.error(module: _logModule, operation: 'refreshPrice', error: error);
     }
   }
 }

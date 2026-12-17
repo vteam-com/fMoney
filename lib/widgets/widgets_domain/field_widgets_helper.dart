@@ -7,7 +7,6 @@ import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
-import 'package:money/helpers/string_helper.dart';
 import 'package:money/widgets/pure/display_date.dart';
 import 'package:money/widgets/pure/quantity_widget.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
@@ -187,21 +186,30 @@ Widget buildFieldWidgetForAmount({
   TextAlign align = TextAlign.right,
   TextStyle? style,
 }) {
+  return buildColoredValueText(
+    shorthand
+        ? getAmountAsShortHandStringUsingCurrency(value, iso4217code: currency)
+        : getAmountAsStringUsingCurrency(value, iso4217code: currency),
+    value as num,
+    align: align,
+    style: style,
+  );
+}
+
+/// Shows [text], the formatted [value], in tabular figures scaled down to fit its room, aligned by [align] (centered
+/// when null): green when [value] is positive, red when negative, dimmed near zero, uncolored when [colored] is
+/// false; [style], when given, sets its size and weight.
+Widget buildColoredValueText(String text, num value, {TextAlign? align, TextStyle? style, bool colored = true}) {
   return scaleDown(
     Text(
-      shorthand
-          ? getAmountAsShortHandStringUsingCurrency(value, iso4217code: currency)
-          : getAmountAsStringUsingCurrency(
-              value,
-              iso4217code: currency,
-            ),
+      text,
       textAlign: align,
       style: (style ?? const TextStyle()).copyWith(
         fontFeatures: tabularFigures,
-        color: AppRouter.context?.colorTheme.getTextColorToUse(value as num),
+        color: colored ? AppRouter.context?.colorTheme.colorBasedOnValue(value) : null,
       ),
     ),
-    textAlignToAlignment(align),
+    align == null ? Alignment.center : textAlignToAlignment(align),
   );
 }
 
@@ -213,9 +221,7 @@ Widget buildFieldWidgetForNumber({
 }) {
   return scaleDown(
     Text(
-      shorthand
-          ? (value is double ? getAmountAsShorthandText(value) : getNumberShorthandText(value))
-          : value.toString(),
+      shorthand ? FieldType.numericShorthand.formatValue(value) : FieldType.numeric.formatValue(value),
       textAlign: align,
       style: const TextStyle(fontFeatures: tabularFigures),
     ),

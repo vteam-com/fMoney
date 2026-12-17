@@ -12,15 +12,15 @@ import 'package:money/shared/domain/transactions_collection.dart';
 import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
 import 'package:money/views/panels/charts/distribution_bar_chart.dart';
 import 'package:money/views/panels/recurring/widgets/recurring_payment_widget.dart';
-import 'package:money/widgets/pure/box_widget.dart';
+import 'package:money/widgets/components/label_and_value_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
+import 'package:money/widgets/pure/section_card_widget.dart';
 import 'package:money/widgets/timeline/date_range_timeline_widget.dart';
 import 'package:money/widgets/timeline/mini_timeline_daily_widget.dart';
 import 'package:money/widgets/timeline/mini_timeline_twelve_months_widget.dart';
 import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 
-const double _cardElevation = 4.0;
 const double _cardWidth = 400.0;
 const double _averagesChartHeight = 55.0;
 const double _timelineHeight = 50.0;
@@ -38,7 +38,6 @@ class RecurringCard extends StatelessWidget {
     required this.forIncomeTransaction,
     super.key,
   });
-
   final DateRange dateRangeSearch;
   final DateRange dateRangeSelected;
   final bool forIncomeTransaction;
@@ -47,126 +46,100 @@ class RecurringCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: getColorTheme(context).surface,
-      margin: const EdgeInsets.only(bottom: SizeForPadding.huge),
-      elevation: _cardElevation,
-      child: Container(
-        width: _cardWidth,
-        padding: const EdgeInsets.all(SizeForPadding.large),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            // Header
-            _buildHeader(context),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: SizeForPadding.huge),
+      child: SectionCard(
+        maxWidth: _cardWidth,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: SizeForPadding.huge,
+        children: <Widget>[
+          // Header
+          _buildHeader(context),
 
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: SizeForPadding.huge,
-              runSpacing: SizeForPadding.huge,
-              children: <Widget>[
-                // Time line
-                _buildBoxTimelinePerDayOverYears(context),
+          // Time line
+          _buildBoxTimelinePerDayOverYears(),
 
-                // break down the numbers
-                _buildBoxAverages(context),
+          // break down the numbers
+          _buildBoxAverages(context),
 
-                // Category Distributions
-                _buildBoxDistribution(context),
-              ],
-            ),
-          ],
-        ),
+          // Category Distributions
+          _buildBoxDistribution(context),
+        ],
       ),
     );
   }
 
   /// Builds the averages box showing yearly, monthly, and daily averages.
   Widget _buildBoxAverages(BuildContext context) {
-    return Box(
-      title: AppL10n.tr(AppTranslationKeys.averages),
-      padding: SizeForPadding.huge,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Container(
-            height: _averagesChartHeight,
-            margin: const EdgeInsets.symmetric(vertical: SizeForPadding.medium),
-            child: MiniTimelineTwelveMonths(
-              values: payment.averagePerMonths,
-              color: getColorTheme(context).primary,
-            ),
+    return _buildSection(
+      AppL10n.tr(AppTranslationKeys.averages),
+      <Widget>[
+        Container(
+          height: _averagesChartHeight,
+          margin: const EdgeInsets.symmetric(vertical: SizeForPadding.medium),
+          child: MiniTimelineTwelveMonths(
+            values: payment.averagePerMonths,
+            color: getColorTheme(context).primary,
           ),
+        ),
 
-          // Average per yearS
-          _buildTextAmountRow(
-            context,
-            AppL10n.tr(AppTranslationKeys.year),
-            payment.total / (payment.dateRangeFound.durationInYears),
-          ),
-          // Average per month
-          _buildTextAmountRow(
-            context,
-            AppL10n.tr(AppTranslationKeys.month),
-            payment.total / (payment.dateRangeFound.durationInMonths),
-          ),
-          // Average per day
-          _buildTextAmountRow(
-            context,
-            AppL10n.tr(AppTranslationKeys.day),
-            payment.total / (payment.dateRangeFound.durationInDays),
-          ),
-        ],
-      ),
+        // Average per year
+        LabelAndValue.amount(
+          caption: AppL10n.tr(AppTranslationKeys.year),
+          amount: payment.total / (payment.dateRangeFound.durationInYears),
+        ),
+        // Average per month
+        LabelAndValue.amount(
+          caption: AppL10n.tr(AppTranslationKeys.month),
+          amount: payment.total / (payment.dateRangeFound.durationInMonths),
+        ),
+        // Average per day
+        LabelAndValue.amount(
+          caption: AppL10n.tr(AppTranslationKeys.day),
+          amount: payment.total / (payment.dateRangeFound.durationInDays),
+        ),
+      ],
     );
   }
 
   /// Builds the category distribution box for the payment's category breakdown.
   Widget _buildBoxDistribution(BuildContext _) {
-    return Box(
-      title: AppL10n.tr(AppTranslationKeys.categories),
-      padding: SizeForPadding.huge,
-      child: DistributionBar(segments: payment.categoryDistribution),
-    );
+    return _buildSection(AppL10n.tr(AppTranslationKeys.categories), <Widget>[
+      DistributionBar(segments: payment.categoryDistribution),
+    ]);
   }
 
   /// Builds the timeline box showing daily sums over the searched date range.
-  Widget _buildBoxTimelinePerDayOverYears(BuildContext context) {
+  Widget _buildBoxTimelinePerDayOverYears() {
     final List<Pair<int, double>> sumByDays = Transactions.transactionSumByTime(
       payment.transactions,
     );
 
-    return Box(
-      title: AppL10n.tr(AppTranslationKeys.timeline),
-      padding: SizeForPadding.huge,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          SizedBox(
-            height: _timelineHeight,
-            child: MiniTimelineDaily(
-              values: sumByDays,
-              yearStart: dateRangeSearch.min!.year,
-              yearEnd: dateRangeSearch.max!.year,
-              offsetStartingDay: dateRangeSearch.min!.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay,
-              color: getColorTheme(context).primary,
-            ),
+    return _buildSection(
+      AppL10n.tr(AppTranslationKeys.timeline),
+      <Widget>[
+        SizedBox(
+          height: _timelineHeight,
+          child: MiniTimelineDaily(
+            values: sumByDays,
+            yearStart: dateRangeSearch.min!.year,
+            yearEnd: dateRangeSearch.max!.year,
+            offsetStartingDay: dateRangeSearch.min!.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay,
           ),
-          const Divider(height: _dividerHeight, thickness: _dividerHeight),
-          _buildDateRangeRow(payment.dateRangeFound),
-          gapHuge(),
-          _buildTextAmountRow(
-            context,
-            AppL10n.tr(
-              AppTranslationKeys.transactionsAveraging,
-              params: <String, String>{
-                'count': getIntAsText(payment.frequency),
-              },
-            ),
-            payment.total / payment.frequency,
+        ),
+        const Divider(height: _dividerHeight, thickness: _dividerHeight),
+        _buildDateRangeRow(payment.dateRangeFound),
+        gapHuge(),
+        LabelAndValue.amount(
+          caption: AppL10n.tr(
+            AppTranslationKeys.transactionsAveraging,
+            params: <String, String>{
+              'count': getIntAsText(payment.frequency),
+            },
           ),
-        ],
-      ),
+          amount: payment.total / payment.frequency,
+        ),
+      ],
     );
   }
 
@@ -214,19 +187,14 @@ class RecurringCard extends StatelessWidget {
       ],
     );
   }
-}
 
-/// Builds a label/value row for an amount.
-Widget _buildTextAmountRow(
-  BuildContext context,
-  String title,
-  double amount,
-) {
-  return Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: <Widget>[
-      Text(title, style: getTextTheme(context).labelMedium),
-      WidgetFromData(amountModel: AmountModel(amount: amount)),
-    ],
-  );
+  /// Builds a part of the card titled [title]: its heading above [children], on the card's own fill.
+  Widget _buildSection(String title, List<Widget> children) {
+    return SectionCard(
+      title: title,
+      filled: false,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+  }
 }

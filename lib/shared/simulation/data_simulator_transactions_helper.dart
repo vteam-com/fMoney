@@ -132,7 +132,7 @@ class DataSimulatorTransactionsDomain {
     required GenerateMonthlyExpensesCallback generateTransactionsMonthlyExpenses,
   }) {
     final DateTime dateForGym = today.subtract(
-      const Duration(days: DataSimulatorConstants.daysPerYear * DataSimulatorConstants.gymYearsBack),
+      const Duration(days: daysPerYear * DataSimulatorConstants.gymYearsBack),
     );
     generateTransactionsMonthlyExpenses(
       account: accountCreditCardUSD,
@@ -140,14 +140,12 @@ class DataSimulatorTransactionsDomain {
       category: categorySubscriptionsGym,
       amount: DataSimulatorConstants.gymAmount,
       yearMin: dateForGym.year,
-      yearMax: dateForGym
-          .add(const Duration(days: DataSimulatorConstants.daysPerYear * DataSimulatorConstants.gymDurationYears))
-          .year,
+      yearMax: dateForGym.add(const Duration(days: daysPerYear * DataSimulatorConstants.gymDurationYears)).year,
       dayOfTheMonth: DataSimulatorConstants.subscriptionGymDay,
     );
 
     final DateTime dateForNetflix = today.subtract(
-      const Duration(days: DataSimulatorConstants.daysPerYear * DataSimulatorConstants.netflixYearsBack),
+      const Duration(days: daysPerYear * DataSimulatorConstants.netflixYearsBack),
     );
     generateTransactionsMonthlyExpenses(
       account: accountCreditCardUSD,
@@ -250,7 +248,7 @@ class DataSimulatorTransactionsDomain {
   }) {
     final List<DateTime> dates = simulator_utils.generateListOfDates(
       yearInThePast: numberOfYearInThePast,
-      howManyPerYear: monthsPerYear,
+      howManyPerYear: DateTime.monthsPerYear,
       dayOfTheMonth: DataSimulatorConstants.salaryPaymentDay,
     );
     final DateTime dateOfFirstBigJob = dates[dates.length ~/ DataSimulatorConstants.midpointDivisor];
@@ -277,7 +275,7 @@ class DataSimulatorTransactionsDomain {
           date: date,
           payeeId: employer1.uniqueId,
           categoryId: categorySalaryPaycheck.uniqueId,
-          amount: yearlySalary / monthsPerYear,
+          amount: yearlySalary / DateTime.monthsPerYear,
         );
       } else {
         if (!switchedJob) {
@@ -298,7 +296,7 @@ class DataSimulatorTransactionsDomain {
           date: date,
           payeeId: employer2.uniqueId,
           categoryId: categorySalaryPaycheck.uniqueId,
-          amount: yearlySalary / monthsPerYear,
+          amount: yearlySalary / DateTime.monthsPerYear,
         );
 
         if (date.month == DataSimulatorConstants.holidayBonusMonth) {
@@ -353,7 +351,7 @@ class DataSimulatorTransactionsDomain {
 
     final List<DateTime> dates = simulator_utils.generateListOfDates(
       yearInThePast: numberOfYearInThePast,
-      howManyPerYear: monthsPerYear,
+      howManyPerYear: DateTime.monthsPerYear,
       dayOfTheMonth: DataSimulatorConstants.rentAndHomePaymentDay,
     );
     final DateTime midPointInTime = dates[dates.length ~/ DataSimulatorConstants.midpointDivisor];

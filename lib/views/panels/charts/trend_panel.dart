@@ -17,6 +17,7 @@ import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
 import 'package:money/views/panels/charts/trend_tooltip_entry_model.dart';
 import 'package:money/views/panels/charts/trend_tooltip_widget.dart';
 import 'package:money/views/panels/models/recurring_expenses_model.dart';
+import 'package:money/widgets/charts/chart_data_helper.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 import 'package:money/widgets/state/navigation_controller.dart';
@@ -122,8 +123,8 @@ class _PanelTrendState extends State<PanelTrend> {
             color: _amountBarColor(yearData.sumIncome),
             width: _barWidthWide,
             borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(SizeForRadius.normal),
-              topRight: Radius.circular(SizeForRadius.normal),
+              topLeft: Radius.circular(SizeForRadius.small),
+              topRight: Radius.circular(SizeForRadius.small),
             ),
           ),
           BarChartRodData(
@@ -132,8 +133,8 @@ class _PanelTrendState extends State<PanelTrend> {
             color: _amountBarColor(yearData.sumExpense),
             width: _barWidthWide,
             borderRadius: const BorderRadius.only(
-              bottomLeft: Radius.circular(SizeForRadius.normal),
-              bottomRight: Radius.circular(SizeForRadius.normal),
+              bottomLeft: Radius.circular(SizeForRadius.small),
+              bottomRight: Radius.circular(SizeForRadius.small),
             ),
           ),
           BarChartRodData(
@@ -211,33 +212,11 @@ class _PanelTrendState extends State<PanelTrend> {
 
   /// Builds axis title configuration for the bar chart.
   FlTitlesData _buildTitlesData() {
-    return FlTitlesData(
-      leftTitles: const AxisTitles(
-        sideTitles: SideTitles(
-          showTitles: true,
-          reservedSize: _axisReservedWidth,
-          getTitlesWidget: getWidgetChartAmount,
-        ),
-      ),
-      bottomTitles: AxisTitles(
-        sideTitles: SideTitles(
-          showTitles: true,
-          reservedSize: _axisReservedBottom,
-          getTitlesWidget: (double value, TitleMeta _) {
-            final int index = value.toInt();
-            if (index < 0 || index >= years.length) {
-              return const Text('');
-            }
-            return Text(
-              years[index].toString(),
-              style: const TextStyle(fontSize: SizeForText.tiny),
-            );
-          },
-          interval: _oneInt.toDouble(),
-        ),
-      ),
-      topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-      rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+    return chartTitlesData(
+      leftReservedSize: _axisReservedWidth,
+      bottomReservedSize: _axisReservedBottom,
+      getBottomTitle: chartIndexedTitles(years.map((int year) => year.toString()).toList()),
+      bottomInterval: _oneInt.toDouble(),
     );
   }
 

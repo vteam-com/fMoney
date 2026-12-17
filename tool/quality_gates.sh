@@ -24,4 +24,5 @@ echo "    Contrast: every theme meets WCAG 2 AA."
 
 echo --------------- Test
 echo "    Running tests..."
-flutter test --reporter=compact --no-pub
+# test/accessibility already ran above
+flutter test $(find test -name '*_test.dart' -not -path 'test/accessibility/*') --reporter=compact --no-pub

@@ -3,6 +3,8 @@ import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/date_helper.dart';
+import 'package:money/helpers/list_helper.dart';
+import 'package:money/helpers/statistics_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/category_entity.dart';
@@ -69,20 +71,19 @@ List<BookkeepingSuggestion> findWealthMovements(
   }
 
   final Map<String, Set<int>> yearsByPayee = _yearsByPayeeCategoryAndDirection(live);
-  final Map<String, List<Transaction>> byBranch = <String, List<Transaction>>{};
-  for (final Transaction t in live) {
-    final Category? category = t.category;
-    if (t.isTransfer ||
-        t.isSplit ||
-        excludedIds.contains(t.uniqueId) ||
-        category == null ||
-        !_isIncomeOrExpense(category) ||
-        t.amount.abs() < threshold ||
-        (yearsByPayee[_payeeKeyOf(t)]?.length ?? 0) >= recurringPayeeYears) {
-      continue;
-    }
-    (byBranch[category.fieldName.value.split(_pathSeparator).first] ??= <Transaction>[]).add(t);
-  }
+  final Map<String, List<Transaction>> byBranch = groupBy(
+    live.where(
+      (Transaction t) =>
+          !t.isTransfer &&
+          !t.isSplit &&
+          !excludedIds.contains(t.uniqueId) &&
+          t.category != null &&
+          _isIncomeOrExpense(t.category!) &&
+          t.amount.abs() >= threshold &&
+          (yearsByPayee[_payeeKeyOf(t)]?.length ?? 0) < recurringPayeeYears,
+    ),
+    (Transaction t) => t.category!.fieldName.value.split(_pathSeparator).first,
+  );
 
   return <BookkeepingSuggestion>[
     for (final MapEntry<String, List<Transaction>> branch in byBranch.entries)
@@ -98,14 +99,11 @@ List<BookkeepingSuggestion> findUnlinkedTransfers(List<Transaction> live) {
         .where((Transaction t) => isTransferMatchEligible(t, includeClosedAccounts: true))
         .toList(),
   );
-  final Map<String, List<Transfer>> byAccounts = <String, List<Transfer>>{};
-  for (final Transfer pair in pairs) {
-    final Transaction sender = pair.source!;
-    final Transaction receiver = pair.relatedTransaction!;
-    (byAccounts['${sender.fieldAccountId.value}$_keySeparator${receiver.fieldAccountId.value}'] ??= <Transfer>[]).add(
-      pair,
-    );
-  }
+  final Map<String, List<Transfer>> byAccounts = groupBy(
+    pairs,
+    (Transfer pair) =>
+        '${pair.source!.fieldAccountId.value}$_keySeparator${pair.relatedTransaction!.fieldAccountId.value}',
+  );
 
   return <BookkeepingSuggestion>[
     for (final List<Transfer> group in byAccounts.values) _unlinkedTransfers(group),
@@ -119,16 +117,17 @@ List<BookkeepingSuggestion> findUncategorizedWithKnownCategory(
   DataAbstract data, {
   Set<int> excludedIds = const <int>{},
 }) {
-  final Map<int, List<Transaction>> byCategory = <int, List<Transaction>>{};
-  for (final Transaction t in live) {
-    if (!t.isTransfer &&
-        !t.isSplit &&
-        !excludedIds.contains(t.uniqueId) &&
-        t.fieldCategoryId.value == unsetId &&
-        t.possibleMatchingCategoryId != unsetId) {
-      (byCategory[t.possibleMatchingCategoryId] ??= <Transaction>[]).add(t);
-    }
-  }
+  final Map<int, List<Transaction>> byCategory = groupBy(
+    live.where(
+      (Transaction t) =>
+          !t.isTransfer &&
+          !t.isSplit &&
+          !excludedIds.contains(t.uniqueId) &&
+          t.fieldCategoryId.value == unsetId &&
+          t.possibleMatchingCategoryId != unsetId,
+    ),
+    (Transaction t) => t.possibleMatchingCategoryId,
+  );
   return <BookkeepingSuggestion>[
     for (final MapEntry<int, List<Transaction>> group in byCategory.entries)
       if (data.getCategory(group.key) case final Category category)
@@ -158,17 +157,17 @@ List<BookkeepingSuggestion> findParentlessCategories(List<Transaction> live, Dat
 /// reports leave out. Each gets the type of its parent, or else income when its money mostly comes in. Categories
 /// are looked up in [data].
 List<BookkeepingSuggestion> findUntypedCategories(List<Transaction> live, DataAbstract data) {
-  final Map<int, double> netByCategory = <int, double>{};
-  for (final Transaction t in live) {
-    final Category? category = t.category;
-    if (!t.isTransfer &&
-        !t.isSplit &&
-        category != null &&
-        category.fieldType.value == CategoryType.none &&
-        !data.isSplitCategoryId(category.uniqueId)) {
-      netByCategory[category.uniqueId] = (netByCategory[category.uniqueId] ?? _zero) + t.amount;
-    }
-  }
+  final Map<int, double> netByCategory = sumBy(
+    live.where(
+      (Transaction t) =>
+          !t.isTransfer &&
+          !t.isSplit &&
+          t.category?.fieldType.value == CategoryType.none &&
+          !data.isSplitCategoryId(t.fieldCategoryId.value),
+    ),
+    (Transaction t) => t.fieldCategoryId.value,
+    (Transaction t) => t.amount,
+  );
   final List<Category> untyped = <Category>[
     for (final int id in netByCategory.keys)
       if (data.getCategory(id) case final Category category) category,
@@ -204,10 +203,7 @@ List<BookkeepingSuggestion> findDanglingTransfers(DataAbstract data) {
 /// Gives each of [transactions] [category], as pending edits recorded in [data]; nothing is saved.
 void applyCategory(List<Transaction> transactions, Category category, DataAbstract data) {
   for (final Transaction t in transactions) {
-    t.stashValueBeforeEditing();
-    t.fieldCategoryId.value = category.uniqueId;
-    t.possibleMatchingCategoryId = unsetId;
-    data.notifyMutationChanged(mutation: MutationType.changed, moneyObject: t, recalculateBalances: false);
+    Transaction.changeCategory(t, category.uniqueId, rebalance: false);
   }
   data.updateAll();
 }
@@ -233,9 +229,7 @@ void applyCategoryTypes(List<Category> categories, Map<int, CategoryType> types,
   for (final Category category in categories) {
     final CategoryType? type = types[category.uniqueId];
     if (type != null) {
-      category.stashValueBeforeEditing();
-      category.fieldType.value = type;
-      data.notifyMutationChanged(mutation: MutationType.changed, moneyObject: category, recalculateBalances: false);
+      category.recordEdit(() => category.fieldType.value = type);
     }
   }
   data.updateAll();
@@ -245,9 +239,7 @@ void applyCategoryTypes(List<Category> categories, Map<int, CategoryType> types,
 /// edits recorded in [data]; nothing is saved.
 void makeRegularTransactions(List<Transaction> transactions, DataAbstract data) {
   for (final Transaction t in transactions) {
-    t.stashValueBeforeEditing();
-    data.unlinkTransfer(t);
-    data.notifyMutationChanged(mutation: MutationType.changed, moneyObject: t, recalculateBalances: false);
+    t.recordEdit(() => data.unlinkTransfer(t));
   }
   data.updateAll();
 }
@@ -260,9 +252,7 @@ int moveTransactionsToAccount(List<Transaction> transactions, Account account, D
     if (t.isTransfer || t.fieldAccountId.value == account.uniqueId) {
       continue;
     }
-    t.stashValueBeforeEditing();
-    data.makeTransferLinkage(transactionSource: t, destinationAccount: account);
-    data.notifyMutationChanged(mutation: MutationType.changed, moneyObject: t, recalculateBalances: false);
+    t.recordEdit(() => data.makeTransferLinkage(transactionSource: t, destinationAccount: account));
     moved++;
   }
   data.updateAll();
@@ -311,14 +301,12 @@ List<BookkeepingSuggestion> _categoriesFinding(
   final List<Transaction> transactions = _byDate(
     live.where((Transaction t) => ids.contains(t.fieldCategoryId.value)).toList(),
   );
-  // The key follows the categories, which stay the same while their transactions come and go
-  final List<int> sortedIds = ids.toList()..sort();
-  final int hash = sortedIds.fold(_hashSeed, (int h, int id) => (h * _hashMultiplier + id) & _hashMask);
   return <BookkeepingSuggestion>[
     BookkeepingSuggestion(
       kind: kind,
       severity: severity,
-      key: '${kind.name}$_keySeparator${ids.length}$_keySeparator$hash',
+      // The key follows the categories, which stay the same while their transactions come and go
+      key: _keyOfIds(kind, ids),
       subject: '',
       transactions: transactions,
       amount: _sumAbs(transactions),
@@ -398,23 +386,21 @@ double _largeAmountThreshold(List<Transaction> live) => typicalMonthlyAmount(liv
 /// Returns the median monthly income of [live], or the median monthly expenses when there is no income; 0 when
 /// there is neither.
 double typicalMonthlyAmount(List<Transaction> live) {
-  final Map<int, double> incomeByMonth = <int, double>{};
-  final Map<int, double> expenseByMonth = <int, double>{};
-  for (final Transaction t in live) {
-    final Category? category = t.category;
-    final DateTime? date = t.fieldDateTime.value;
-    if (t.isTransfer || category == null || date == null) {
-      continue;
-    }
-    final int month = monthIndexOf(date);
-    final double amount = t.amount;
-    if (category.isIncome && amount > _zero) {
-      incomeByMonth[month] = (incomeByMonth[month] ?? _zero) + amount;
-    } else if (category.isExpense && amount < _zero) {
-      expenseByMonth[month] = (expenseByMonth[month] ?? _zero) - amount;
-    }
-  }
-  return _median(incomeByMonth.values) ?? _median(expenseByMonth.values) ?? _zero;
+  final Iterable<Transaction> dated = live.where(
+    (Transaction t) => !t.isTransfer && t.category != null && t.fieldDateTime.value != null,
+  );
+  int monthOf(Transaction t) => monthIndexOf(t.fieldDateTime.value!);
+  final Map<int, double> incomeByMonth = sumBy(
+    dated.where((Transaction t) => t.category!.isIncome && t.amount > _zero),
+    monthOf,
+    (Transaction t) => t.amount,
+  );
+  final Map<int, double> expenseByMonth = sumBy(
+    dated.where((Transaction t) => t.category!.isExpense && t.amount < _zero),
+    monthOf,
+    (Transaction t) => -t.amount,
+  );
+  return median(incomeByMonth.values) ?? median(expenseByMonth.values) ?? _zero;
 }
 
 /// Returns an asset or loan account of [data] whose name contains [branch], or that [branch] contains; null when none.
@@ -437,20 +423,14 @@ bool _isIncomeOrExpense(Category category) =>
     category.isIncome || category.isExpense || category.fieldType.value == CategoryType.saving;
 
 /// Returns a key that stays the same as long as the rule [kind] finds the same [transactions].
-String _keyOf(SuggestionKind kind, List<Transaction> transactions) {
-  final List<int> ids = transactions.map((Transaction t) => t.uniqueId).toList()..sort();
-  final int hash = ids.fold(_hashSeed, (int h, int id) => (h * _hashMultiplier + id) & _hashMask);
-  return '${kind.name}$_keySeparator${ids.length}$_keySeparator$hash';
-}
+String _keyOf(SuggestionKind kind, List<Transaction> transactions) =>
+    _keyOfIds(kind, transactions.map((Transaction t) => t.uniqueId));
 
-/// Returns the median of [values], or null when there are none.
-double? _median(Iterable<double> values) {
-  if (values.isEmpty) {
-    return null;
-  }
-  final List<double> sorted = values.toList()..sort();
-  final int middle = sorted.length ~/ 2;
-  return sorted.length.isOdd ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) * _half;
+/// Returns a key that stays the same as long as the rule [kind] finds the same [ids], in any order.
+String _keyOfIds(SuggestionKind kind, Iterable<int> ids) {
+  final List<int> sortedIds = ids.toList()..sort();
+  final int hash = sortedIds.fold(_hashSeed, (int h, int id) => (h * _hashMultiplier + id) & _hashMask);
+  return '${kind.name}$_keySeparator${sortedIds.length}$_keySeparator$hash';
 }
 
 /// Returns [transactions] oldest first.

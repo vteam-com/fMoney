@@ -3,7 +3,6 @@ class DataSimulatorConstants {
   static const int stockAppleId = 0;
   static const int stockFordId = 1;
   static const int firstDayOfMonth = 1;
-  static const int daysPerYear = 365;
   static const double averageDaysPerYear = 365.25;
   static const int defaultFlags = 0;
   static const int taxableFalse = 0;

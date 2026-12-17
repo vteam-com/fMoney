@@ -1,19 +1,12 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:money/helpers/chart_helper.dart';
-import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
+import 'package:money/widgets/charts/chart_data_helper.dart';
 import 'package:money/widgets/charts/chart_widget.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
-
-/// Default space a [MyLineChart] reserves left of its plot area for the amount labels.
-const double lineChartMarginLeft = 80;
-
-/// Default space a [MyLineChart] reserves below its plot area for the date labels.
-const double lineChartMarginBottom = 50;
 
 const int _trendSampleSize = 2;
 
@@ -36,13 +29,9 @@ class MyLineChart extends StatelessWidget {
     super.key,
     required this.dataPoints,
     required this.showDots,
-    this.marginLeft = lineChartMarginLeft,
-    this.marginBottom = lineChartMarginBottom,
   });
 
   final List<FlSpot> dataPoints;
-  final double marginBottom;
-  final double marginLeft;
   final bool showDots;
 
   @override
@@ -56,35 +45,14 @@ class MyLineChart extends StatelessWidget {
           getLineChartBarData(dataPoints, color: _trendColor(dataPoints, context.colorTheme), showDots: showDots),
         ],
         gridData: const FlGridData(show: false),
-        titlesData: FlTitlesData(
-          topTitles: const AxisTitles(), // hide
-          rightTitles: const AxisTitles(), // hide
-          leftTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: marginLeft,
-              getTitlesWidget: getWidgetChartAmount,
-            ),
-          ),
-          bottomTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: marginBottom,
-              getTitlesWidget: (double value, TitleMeta meta) {
-                if (value == meta.min || value == meta.max) {
-                  return const SizedBox();
-                }
-                final DateTime date = DateTime.fromMillisecondsSinceEpoch(
-                  value.toInt(),
-                );
-                return Text(
-                  formatDate(date),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: SizeForText.tiny),
-                ); // Format as HH:MM
-              },
-            ),
-          ),
+        titlesData: chartTitlesData(
+          getBottomTitle: (double value, TitleMeta meta) {
+            if (value == meta.min || value == meta.max) {
+              return const SizedBox();
+            }
+            final DateTime date = DateTime.fromMillisecondsSinceEpoch(value.toInt());
+            return chartBottomLabel(formatDate(date), textAlign: TextAlign.center);
+          },
         ),
         borderData: getBorders(0, 0),
         lineTouchData: LineTouchData(
@@ -112,7 +80,7 @@ class MyLineChart extends StatelessWidget {
 
 /// Places [child] over the plot area of a [MyLineChart] that uses the default margins.
 Widget lineChartPlotArea(Widget child) => Padding(
-  padding: const EdgeInsets.only(left: lineChartMarginLeft, bottom: lineChartMarginBottom),
+  padding: const EdgeInsets.only(left: chartLeftTitlesReservedSize, bottom: chartBottomTitlesReservedSize),
   child: child,
 );
 

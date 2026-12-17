@@ -1,6 +1,5 @@
 import 'package:money/data/helpers/investment_type_helper.dart';
 import 'package:money/data/models/data_interface.dart';
-import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -170,7 +169,7 @@ class DataSimulatorInvestmentsDomain {
 
     final List<DateTime> dates = simulator_utils.generateListOfDates(
       yearInThePast: DataSimulatorConstants.loanScheduleYearsBack,
-      howManyPerYear: monthsPerYear,
+      howManyPerYear: DateTime.monthsPerYear,
       dayOfTheMonth: DataSimulatorConstants.loanPaymentDay,
     );
 
@@ -180,7 +179,7 @@ class DataSimulatorInvestmentsDomain {
       }
 
       final double annuallyInterest = loanAmount * loanRate;
-      double monthlyInterest = annuallyInterest / monthsPerYear;
+      double monthlyInterest = annuallyInterest / DateTime.monthsPerYear;
       double principalForThisMonday = monthlyPayment - monthlyInterest;
       if (isConsideredZero(monthlyInterest)) {
         monthlyInterest = DataSimulatorConstants.zeroAmount;

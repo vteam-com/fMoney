@@ -7,6 +7,24 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 2; returns [key] when unknown.
 String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.fieldBudgetBalanceDate:
+      return l10n.fieldBudgetBalanceDate;
+    case AppTranslationKeys.fieldBudgetedDate:
+      return l10n.fieldBudgetedDate;
+    case AppTranslationKeys.fieldBuilding:
+      return l10n.fieldBuilding;
+    case AppTranslationKeys.fieldCategories:
+      return l10n.fieldCategories;
+    case AppTranslationKeys.fieldCategory:
+      return l10n.fieldCategory;
+    case AppTranslationKeys.fieldCategoryForInterest:
+      return l10n.fieldCategoryForInterest;
+    case AppTranslationKeys.fieldCategoryForPrincipal:
+      return l10n.fieldCategoryForPrincipal;
+    case AppTranslationKeys.fieldColor:
+      return l10n.fieldColor;
+    case AppTranslationKeys.fieldCommission:
+      return l10n.fieldCommission;
     case AppTranslationKeys.fieldCultureCode:
       return l10n.fieldCultureCode;
     case AppTranslationKeys.fieldCurrency:
@@ -589,24 +607,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.platformRunOnAnyOsWithMostBrowsers;
     case AppTranslationKeys.platformWebBrowser:
       return l10n.platformWebBrowser;
-    case AppTranslationKeys.platformWindows:
-      return l10n.platformWindows;
-    case AppTranslationKeys.pleaseMapAllFieldsDateDescriptionAmount:
-      return l10n.pleaseMapAllFieldsDateDescriptionAmount;
-    case AppTranslationKeys.pleaseSelectDifferentAccounts:
-      return l10n.pleaseSelectDifferentAccounts;
-    case AppTranslationKeys.pnl:
-      return l10n.pnl;
-    case AppTranslationKeys.policy:
-      return l10n.policy;
-    case AppTranslationKeys.possibleTransferMatches:
-      return l10n.possibleTransferMatches;
-    case AppTranslationKeys.preview:
-      return l10n.preview;
-    case AppTranslationKeys.price:
-      return l10n.price;
-    case AppTranslationKeys.privacyPolicy:
-      return l10n.privacyPolicy;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }

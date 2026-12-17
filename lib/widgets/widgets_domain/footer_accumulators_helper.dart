@@ -19,8 +19,8 @@ class FooterAccumulators {
   final AccumulatorAverage<AnyField> accumulatorNumericRange = AccumulatorAverage<AnyField>();
   final AccumulatorAverage<AnyField> accumulatorForAverage = AccumulatorAverage<AnyField>();
   final AccumulatorList<AnyField, String> accumulatorListOfText = AccumulatorList<AnyField, String>();
-  final AccumulatorSum<AnyField, double> accumulatorSumAmount = AccumulatorSum<AnyField, double>();
-  final AccumulatorSum<AnyField, double> accumulatorSumNumber = AccumulatorSum<AnyField, double>();
+  final AccumulatorSum<AnyField> accumulatorSumAmount = AccumulatorSum<AnyField>();
+  final AccumulatorSum<AnyField> accumulatorSumNumber = AccumulatorSum<AnyField>();
 
   /// List instance the accumulators were last computed for by [recomputeIfChanged].
   List<DataObject>? _computedForItems;
@@ -69,21 +69,22 @@ class FooterAccumulators {
           );
           return Tooltip(
             message: '$countLabel${SharedStrings.lineFeed}$samples',
-            child: getFooterForNumber(count, applyColorBasedOnValue: false),
+            child: getFooterForValue(count, applyColorBasedOnValue: false),
           );
         }
 
       case FooterType.sum:
         Widget? widget;
         if (accumulatorSumAmount.containsKey(field)) {
-          widget = getFooterForAmount(
-            accumulatorSumAmount.getValue(field) as double,
+          widget = getFooterForValue(
+            accumulatorSumAmount.getValue(field),
+            fieldType: FieldType.amount,
             iso4217code: _currencyOf(field),
           );
         } else {
           if (accumulatorSumNumber.containsKey(field)) {
-            widget = getFooterForNumber(
-              accumulatorSumNumber.getValue(field) as num,
+            widget = getFooterForValue(
+              accumulatorSumNumber.getValue(field),
               fieldType: field.type,
             );
           }
@@ -98,9 +99,12 @@ class FooterAccumulators {
           final RunningAverage range = accumulatorForAverage.getValue(field)!;
           final double value = range.getAverage();
           final String averagePrefix = AppL10n.tr(AppTranslationKeys.avgLabel);
-          final Widget widget = field.type == FieldType.amount
-              ? getFooterForAmount(value, prefix: averagePrefix, iso4217code: _currencyOf(field))
-              : getFooterForNumber(value, prefix: averagePrefix, fieldType: field.type);
+          final Widget widget = getFooterForValue(
+            value,
+            prefix: averagePrefix,
+            fieldType: field.type,
+            iso4217code: _currencyOf(field),
+          );
           return Tooltip(
             message: field.type == FieldType.amount ? range.descriptionAsMoney : range.descriptionAsInt,
             child: widget,

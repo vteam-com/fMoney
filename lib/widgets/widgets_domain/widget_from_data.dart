@@ -1,10 +1,10 @@
 import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/color_helper.dart';
-import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
 import 'package:money/helpers/locale_helper.dart';
 import 'package:money/widgets/pure/currency_label_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/split_decimals_text_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 
 const double _decimalFontScale = 0.8;
@@ -70,31 +70,17 @@ class WidgetFromData extends StatelessWidget {
         fontSize = getTextTheme(context).headlineLarge!.fontSize!;
     }
 
-    final TextStyle style = TextStyle(
-      fontFeatures: tabularFigures,
-      color: context.colorTheme.getTextColorToUse(value, amountModel.autoColor),
-      fontSize: fontSize,
-      fontWeight: FontWeight.w600,
-    );
-
     final (String leftSideOfDecimalPointAsString, String rightOfDecimalPoint) = getAmountAsStringPartsUsingCurrency(
       value,
       iso4217code: amountModel.iso4217,
     );
 
-    return SelectableText.rich(
-      maxLines: 1,
-      textAlign: TextAlign.right,
-      TextSpan(
-        style: style,
-        children: <InlineSpan>[
-          TextSpan(text: leftSideOfDecimalPointAsString),
-          TextSpan(
-            text: rightOfDecimalPoint,
-            style: TextStyle(fontSize: fontSize * _decimalFontScale),
-          ),
-        ],
-      ),
+    return buildSplitDecimalsText(
+      integerPart: leftSideOfDecimalPointAsString,
+      decimalPart: rightOfDecimalPoint,
+      fontSize: fontSize,
+      decimalFontSize: fontSize * _decimalFontScale,
+      color: context.colorTheme.getTextColorToUse(value, amountModel.autoColor),
     );
   }
 }

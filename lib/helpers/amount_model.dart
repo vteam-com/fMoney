@@ -73,15 +73,6 @@ class AmountModel {
   }
 }
 
-/// Sorts AmountModel objects by amount value.
-int sortByAmount(AmountModel a, AmountModel b, bool ascending) {
-  if (ascending) {
-    return a.asDouble().compareTo(b.asDouble());
-  } else {
-    return b.asDouble().compareTo(a.asDouble());
-  }
-}
-
 /// Converts [value] to a double: a number as is, an [AmountModel] by its amount and text
 /// through [attemptToGetDoubleFromText]. Returns [defaultValue] for null, for text without
 /// a number and for any other type.

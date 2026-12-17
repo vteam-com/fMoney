@@ -2,13 +2,13 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/amount_model.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/helpers/screen_width_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/helpers/mru_dropdown_widget.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/views/panels/layout/pending_changes_badge_widget.dart';
 import 'package:money/widgets/components/reveal_content_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
-import 'package:money/widgets/pure/scale_down_widget.dart';
 
 // Exports
 export 'package:money/shared/domain/data_facade.dart';

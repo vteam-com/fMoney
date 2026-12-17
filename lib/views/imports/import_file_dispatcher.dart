@@ -6,6 +6,8 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/csv_parser_helper.dart';
+import 'package:money/helpers/file_systems_service.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/views/imports/formats/csv_import_view.dart';
@@ -25,7 +27,7 @@ import 'package:path/path.dart' as path;
 /// file is found.
 String? pickFirstPdfPath(List<String> filePaths) {
   for (final String filePath in filePaths) {
-    if (path.extension(filePath).toLowerCase() == '.pdf') {
+    if (fileExtensionOf(filePath) == SharedStrings.fileExtensionPdf) {
       return filePath;
     }
   }
@@ -71,7 +73,7 @@ Future<void> importFileByPath(
   Data data, {
   String? fileExtension,
 }) async {
-  final String extension = (fileExtension ?? path.extension(filePath)).trim().toLowerCase().replaceFirst('.', '');
+  final String extension = fileExtension?.trim().toLowerCase() ?? fileExtensionOf(filePath);
   switch (extension) {
     case SharedStrings.fileExtensionQif:
       await importQIF(context, filePath, data);

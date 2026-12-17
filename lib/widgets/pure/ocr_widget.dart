@@ -4,8 +4,8 @@ import 'dart:ui';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/app_translation_keys.dart';
-import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
@@ -69,7 +69,7 @@ class _PasteImageOcrState extends State<PasteImageOcr> {
         appendRecognizedText(widget.textController, text, expectAmounts: widget.expectAmountAsInputValues);
       } on Exception catch (e) {
         // Handle potential errors
-        logger.e('Error recognizing text: $e');
+        AppLogger.error(module: 'ocr_widget', operation: 'recognizeText', error: e);
         SnackBarService.displayError(
           message: AppL10n.tr(AppTranslationKeys.failedToExtractTextFromImage),
         );

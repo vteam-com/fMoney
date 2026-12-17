@@ -1,5 +1,6 @@
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
 /// Skip reason: the row's date could not be read.
@@ -36,6 +37,11 @@ bool isDescriptionPlaceholder(String descriptionValue) {
   final String normalized = normalizeForPlaceholderCheck(descriptionValue);
   return normalized.isEmpty || normalized == _noDescriptionPlaceholder;
 }
+
+/// Returns the amount in the cell of [row] at [index], or 0 when the column is absent (a negative [index]), the row
+/// is shorter or the cell holds no amount.
+double optionalAmountAt(List<String> row, int index) =>
+    index >= 0 && index < row.length ? parseAmountFlexible(row[index]) ?? 0.0 : 0.0;
 
 /// Warns the user when [skipped] rows of a [fileType] file could not be read while [imported] rows were.
 void showSkippedRowsWarning({

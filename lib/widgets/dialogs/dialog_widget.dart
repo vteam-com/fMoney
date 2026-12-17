@@ -2,14 +2,13 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/helpers/screen_width_helper.dart';
 import 'package:money/widgets/dialogs/button_helpers.dart';
 import 'package:money/widgets/dialogs/dialog_full_screen.dart';
 import 'package:money/widgets/dialogs/escape_to_close_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
-import 'package:money/widgets/pure/scale_down_widget.dart';
-import 'package:money/widgets/state/theme_controller.dart';
 
 const double _dialogMinSize = 500;
 const double _dialogMaxSize = 1000;
@@ -81,7 +80,7 @@ class MyAlertDialog extends StatelessWidget {
         // The glass is the dialog's background, under the theme's border.
         backgroundColor: CupertinoColors.transparent,
         child: LiquidGlass(
-          radius: floatingSurfaceRadius,
+          radius: SizeForRadius.floating,
           // A compact alert floats over the page, which shows through it, blurred; a sheet hides it.
           floatsOverContent: isCompact,
           tint: _tint(context),

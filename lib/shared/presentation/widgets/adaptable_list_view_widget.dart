@@ -17,7 +17,6 @@ import 'package:money/widgets/components/app_scaffold_widget.dart';
 import 'package:money/widgets/list/adaptive_columns_or_rows_list_widget.dart';
 import 'package:money/widgets/list/list_view.dart';
 import 'package:money/widgets/pure/grabber_widget.dart';
-import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
 export 'package:material_ui/material_ui.dart';
@@ -105,9 +104,9 @@ class _AdaptiveViewWithListState extends State<AdaptiveViewWithList> {
     );
 
     return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
+      builder: (BuildContext _, BoxConstraints constraints) {
         _sidePanelHeight = _sidePanelHeightIn(constraints.maxHeight);
-        final bool displayAsColumns = context.isWidthSmall == false;
+        final bool displayAsColumns = constraints.maxWidth > Constants.screenWidthSmall;
 
         return Focus(
           focusNode: _keyboardFocusNode,

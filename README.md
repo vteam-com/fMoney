@@ -135,7 +135,7 @@ The app uses Flutter's built-in state management and navigation: `ChangeNotifier
 | `tool/check.sh`       | Run before every commit; it must pass cleanly. It updates the generated version data, gets packages, analyzes, runs the tests, runs [fCheck](https://pub.dev/packages/fcheck) in strict mode, then formats and fixes the code. |
 | `tool/quality_gates.sh` | The checks `check.sh` and the release script share: missing translations, analyzer, accessibility lint and contrast, tests. |
 | `tool/fcheck.sh`      | Runs the pinned fCheck version with the flags it is given. |
-| `tool/test.sh`        | Runs the unit tests and the macOS integration tests, and opens a merged coverage report (needs `lcov`); fails when line coverage is below 95%. |
+| `tool/test.sh`        | Runs the unit tests and the macOS integration tests, and opens a merged coverage report (needs `lcov`); fails when line coverage is below 97%. |
 | `tool/format.sh`      | Formats the code at 120 columns. |
 | `tool/run_macos.sh`   | Runs a macOS release build. |
 

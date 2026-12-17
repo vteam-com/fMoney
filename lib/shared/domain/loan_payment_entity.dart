@@ -1,8 +1,9 @@
 // ignore_for_file: unnecessary_this
 
-import 'package:money/data/models/data_object_model.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -11,25 +12,22 @@ import 'package:money/shared/domain/account_operations_interface.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
 
 /// Represents loan payment.
-class LoanPayment extends DataObject {
+class LoanPayment extends IdEntity<LoanPayment> {
   /// Constructor from a SQLite row
   factory LoanPayment.fromJson(MyJson row, AccountOperations<Account> data) {
-    return LoanPayment(
-      // 0
-      id: row.getInt(SharedDomainStrings.domainString057, -1),
-      // 1
-      accountId: row.getInt(SharedDomainStrings.domainString013, -1),
-      // 2
-      date: row.getDate(SharedDomainStrings.domainString044),
-      // 3
-      principal: row.getDouble(SharedDomainStrings.domainString110),
-      // 4
-      interest: row.getDouble(SharedDomainStrings.domainString059),
-      // 3
-      memo: row.getString(SharedDomainStrings.domainString086),
+    final LoanPayment payment = LoanPayment(
+      id: unsetId,
+      accountId: unsetId,
+      date: null,
+      memo: '',
+      principal: 0,
+      interest: 0,
       data: data,
-    );
+    )..loadFieldsFromJson(row);
+    payment.accountInstance = data.getAccount(payment.fieldAccountId.value);
+    return payment;
   }
+
   LoanPayment({
     required int id,
     required int accountId,
@@ -68,6 +66,7 @@ class LoanPayment extends DataObject {
     type: FieldType.text,
     getValueForDisplay: (LoanPayment instance) => Account.getName(instance.accountInstance),
     getValueForSerialization: (LoanPayment instance) => instance.fieldAccountId.value,
+    readValue: (MyJson row, String key) => row.getInt(key, unsetId),
   );
 
   FieldMoney<LoanPayment> fieldBalance = FieldMoney<LoanPayment>(
@@ -82,12 +81,6 @@ class LoanPayment extends DataObject {
   FieldDate<LoanPayment> fieldDate = FieldDate<LoanPayment>(
     labelKey: AppTranslationKeys.fieldDate,
     serializeName: SharedDomainStrings.domainString044,
-  );
-
-  /// ID
-  /// 0|Id|INT|1||0
-  FieldId<LoanPayment> fieldId = FieldId<LoanPayment>(
-    getValueForSerialization: (LoanPayment instance) => instance.uniqueId,
   );
 
   /// Interest
@@ -106,6 +99,7 @@ class LoanPayment extends DataObject {
     serializeName: SharedDomainStrings.domainString086,
     defaultValue: '',
     getValueForDisplay: (LoanPayment instance) => instance.fieldMemo.value,
+    readValue: (MyJson row, String key) => row.getString(key),
   );
 
   /// 3
@@ -143,12 +137,6 @@ class LoanPayment extends DataObject {
     // This can be improved
     return '${SharedDomainStrings.domainString083}$uniqueId';
   }
-
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
 
   static final FieldDefinitionCache<LoanPayment> _fieldDefinitionCache = FieldDefinitionCache<LoanPayment>(
     instanceFactory: _createStaticFieldInstance,

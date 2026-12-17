@@ -3,9 +3,10 @@
 import 'dart:ui' show TextAlign;
 
 import 'package:money/data/helpers/alias_type_helper.dart';
-import 'package:money/data/models/data_object_model.dart';
+import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/field_type_enum.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
@@ -16,40 +17,15 @@ import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/payee_operations_interface.dart';
 
 /// Represents alias.
-class Alias extends DataObject {
-  /// Constructor for backwards compatibility with static methods
-  Alias._legacy({
-    required int id,
-    required String pattern,
-    required int flags,
-    required int payeeId,
-  }) : data = null {
-    this.fieldId.value = id;
-    this.fieldPattern.value = pattern;
-    this.fieldFlags.value = flags;
-    this.fieldPayeeId.value = payeeId;
-  }
-
-  /// Factory method for static fields
-  factory Alias._fromJsonStatic(MyJson row) {
-    return Alias._legacy(
-      id: row.getInt(SharedDomainStrings.domainString057, -1),
-      pattern: row.getString(SharedDomainStrings.domainString104),
-      flags: row.getInt(SharedDomainStrings.domainString055),
-      payeeId: row.getInt(SharedDomainStrings.domainString105, -1),
-    );
-  }
+class Alias extends IdEntity<Alias> {
+  /// Template instance the field definitions are read from.
+  Alias._template() : data = null;
 
   /// Constructor from a SQLite row
   factory Alias.fromJson(MyJson row, PayeeOperations<Payee> data) {
-    return Alias(
-      id: row.getInt(SharedDomainStrings.domainString057, -1),
-      pattern: row.getString(SharedDomainStrings.domainString104),
-      flags: row.getInt(SharedDomainStrings.domainString055),
-      payeeId: row.getInt(SharedDomainStrings.domainString105, -1),
-      data: data,
-    );
+    return Alias(id: unsetId, pattern: '', flags: 0, payeeId: unsetId, data: data)..loadFieldsFromJson(row);
   }
+
   Alias({
     required int id,
     required String pattern,
@@ -78,12 +54,6 @@ class Alias extends DataObject {
     setValue: (Alias instance, dynamic value) => instance.fieldFlags.value = value as int,
   );
 
-  /// ID
-  /// 0    Id       INT            0                 1
-  FieldId<Alias> fieldId = FieldId<Alias>(
-    getValueForSerialization: (Alias instance) => instance.uniqueId,
-  );
-
   /// Pattern
   /// SQL[1] "Pattern"  nvarchar(255)
   FieldString<Alias> fieldPattern = FieldString<Alias>(
@@ -102,6 +72,7 @@ class Alias extends DataObject {
     footer: FooterType.count,
     serializeName: SharedDomainStrings.domainString105,
     defaultValue: 0,
+    valueWhenMissing: unsetId,
     getValueForDisplay: (Alias instance) => instance.payeeName,
     getValueForSerialization: (Alias instance) => instance.fieldPayeeId.value,
     setValue: (Alias instance, dynamic value) => instance.fieldPayeeId.value = value as int,
@@ -137,14 +108,8 @@ class Alias extends DataObject {
     return fieldPattern.value;
   }
 
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
-
   static final FieldDefinitionCache<Alias> _fieldDefinitionCache = FieldDefinitionCache<Alias>(
-    instanceFactory: () => Alias._fromJsonStatic(<String, dynamic>{}),
+    instanceFactory: Alias._template,
     blueprints: <FieldBlueprint<Alias>>[
       FieldBlueprint<Alias>(selector: (Alias tmp) => tmp.fieldId),
       FieldBlueprint<Alias>(selector: (Alias tmp) => tmp.fieldPattern),
@@ -155,7 +120,7 @@ class Alias extends DataObject {
 
   /// Columns of the Aliases view: the payee first, so its patterns read together under it.
   static final FieldDefinitionCache<Alias> _columnDefinitionCache = FieldDefinitionCache<Alias>(
-    instanceFactory: () => Alias._fromJsonStatic(<String, dynamic>{}),
+    instanceFactory: Alias._template,
     blueprints: <FieldBlueprint<Alias>>[
       FieldBlueprint<Alias>(selector: (Alias tmp) => tmp.fieldPayeeId, includeInColumnView: true),
       FieldBlueprint<Alias>(selector: (Alias tmp) => tmp.fieldPattern, includeInColumnView: true),

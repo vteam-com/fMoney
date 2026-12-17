@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/helpers/date_helper.dart';
+import 'package:money/helpers/list_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/reconcile_service.dart';
 import 'package:money/shared/domain/statement_gap_kind_model.dart';
@@ -39,12 +40,10 @@ List<StatementGap> findStatementGaps({
   required Iterable<Transaction> transactions,
   required DateTime today,
 }) {
-  final Map<int, List<Transaction>> byAccount = <int, List<Transaction>>{};
-  for (final Transaction t in transactions) {
-    if (t.fieldDateTime.value != null) {
-      byAccount.putIfAbsent(t.fieldAccountId.value, () => <Transaction>[]).add(t);
-    }
-  }
+  final Map<int, List<Transaction>> byAccount = groupBy(
+    transactions.where((Transaction t) => t.fieldDateTime.value != null),
+    (Transaction t) => t.fieldAccountId.value,
+  );
   return <StatementGap>[
     for (final Account account in accounts) ...<StatementGap>[
       ..._downloadGaps(account, byAccount[account.uniqueId] ?? <Transaction>[], today),

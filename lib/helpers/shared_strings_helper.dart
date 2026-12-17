@@ -286,8 +286,14 @@ abstract class SharedStrings {
   /// Yahoo/TwelveData stock event token for split history.
   static const String stockEventSplits = 'splits';
 
-  /// ISO currency token used as default during free-text imports.
+  /// ISO 4217 code of the US dollar, the app's default currency.
   static const String currencyUsd = 'USD';
+
+  /// ISO 4217 code of the euro.
+  static const String currencyEur = 'EUR';
+
+  /// ISO 4217 code of the pound sterling.
+  static const String currencyGbp = 'GBP';
 
   /// Generic multiplication marker used in generated import descriptions.
   static const String multiplierX = ' x ';

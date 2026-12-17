@@ -1,5 +1,5 @@
-import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -16,7 +16,7 @@ import 'package:money/shared/domain/field_definition_cache_helper.dart';
   5    CultureCode  nvarchar(80)  0                 0 
  */
 /// Represents currency.
-class Currency extends DataObject {
+class Currency extends IdEntity<Currency> {
   Currency({
     required int id, // 0
     required String symbol, // 1
@@ -33,23 +33,11 @@ class Currency extends DataObject {
     this.fieldLastRatio.value = lastRatio;
   }
 
+  /// Creates a currency whose fields all hold their default value.
+  Currency._blank();
+
   /// Constructor from a SQLite row
-  factory Currency.fromJson(MyJson row) {
-    return Currency(
-      // 0
-      id: row.getInt(SharedDomainStrings.domainString057, -1),
-      // 1
-      symbol: row.getString(SharedDomainStrings.domainString131),
-      // 2
-      name: row.getString(SharedDomainStrings.domainString088),
-      // 3
-      ratio: row.getDouble(SharedDomainStrings.domainString113),
-      // 4
-      lastRatio: row.getDouble(SharedDomainStrings.domainString080),
-      // 5
-      cultureCode: row.getString(SharedDomainStrings.domainString040),
-    );
-  }
+  factory Currency.fromJson(MyJson row) => Currency._blank()..loadFieldsFromJson(row);
 
   /// 5
   /// 5    CultureCode  nvarchar(80)
@@ -57,11 +45,6 @@ class Currency extends DataObject {
     labelKey: AppTranslationKeys.fieldCultureCode,
     name: 'Culture Code',
     serializeName: SharedDomainStrings.domainString040,
-  );
-
-  // 0
-  FieldId<Currency> fieldId = FieldId<Currency>(
-    getValueForSerialization: (Currency instance) => instance.uniqueId,
   );
 
   // 4
@@ -98,14 +81,8 @@ class Currency extends DataObject {
     return fieldName.value;
   }
 
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
-
   static final FieldDefinitionCache<Currency> _fieldDefinitionCache = FieldDefinitionCache<Currency>(
-    instanceFactory: () => Currency.fromJson(<String, dynamic>{}),
+    instanceFactory: Currency._blank,
     blueprints: <FieldBlueprint<Currency>>[
       FieldBlueprint<Currency>(selector: (Currency tmp) => tmp.fieldId),
       FieldBlueprint<Currency>(selector: (Currency tmp) => tmp.fieldSymbol),

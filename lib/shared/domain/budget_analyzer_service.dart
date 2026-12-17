@@ -1,7 +1,7 @@
 // ignore: fcheck_one_class_per_file
-import 'dart:math';
-
 import 'package:money/data/models/ranges_model.dart';
+import 'package:money/helpers/list_helper.dart';
+import 'package:money/helpers/statistics_helper.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 
 const double _zeroDouble = 0.0;
@@ -96,18 +96,13 @@ class BudgetAnalyzer {
       return (average: _zeroDouble, stdDev: _zeroDouble, trend: _zeroDouble);
     }
 
-    final double average = values.reduce((double a, double b) => a + b) / values.length;
-
-    final Iterable<double> squaredDiffs = values.map(
-      (double value) => (value - average) * (value - average),
-    );
-    final double variance = squaredDiffs.reduce((double a, double b) => a + b) / values.length;
-    final double stdDev = sqrt(variance);
+    final double average = mean(values);
+    final double stdDev = standardDeviation(values);
 
     double trend = _zeroDouble;
     if (values.length > _oneInt) {
-      final double firstAvg = values.take(_twoInt).reduce((double a, double b) => a + b) / _twoInt;
-      final double lastAvg = values.skip(values.length - _twoInt).reduce((double a, double b) => a + b) / _twoInt;
+      final double firstAvg = mean(values.take(_twoInt));
+      final double lastAvg = mean(values.skip(values.length - _twoInt));
       trend = firstAvg != _zeroDouble ? (lastAvg - firstAvg) / firstAvg : _zeroDouble;
     }
 
@@ -161,10 +156,10 @@ class BudgetAnalyzer {
     List<Transaction> expenses,
   ) {
     // Group transactions by category
-    final Map<String, List<Transaction>> categoryTransactions = <String, List<Transaction>>{};
-    for (final Transaction transaction in expenses) {
-      categoryTransactions.putIfAbsent(transaction.category!.name, () => <Transaction>[]).add(transaction);
-    }
+    final Map<String, List<Transaction>> categoryTransactions = groupBy(
+      expenses,
+      (Transaction transaction) => transaction.category!.name,
+    );
 
     // Analyze each category
     return categoryTransactions.map((
@@ -208,21 +203,12 @@ class BudgetAnalyzer {
   }
 
   /// Aggregates transactions into totals per month.
-  Map<DateTime, double> _calculateMonthlyTotals(List<Transaction> trans) {
-    final Map<DateTime, double> monthlyTotals = <DateTime, double>{};
-
-    for (final Transaction transaction in trans) {
-      final DateTime monthStart = DateTime(
-        transaction.fieldDateTime.value!.year,
-        transaction.fieldDateTime.value!.month,
-        _oneInt,
-      );
-
-      monthlyTotals[monthStart] = (monthlyTotals[monthStart] ?? _zeroDouble) + transaction.fieldAmount.value.asDouble();
-    }
-
-    return monthlyTotals;
-  }
+  Map<DateTime, double> _calculateMonthlyTotals(List<Transaction> trans) => sumBy(
+    trans,
+    (Transaction transaction) =>
+        DateTime(transaction.fieldDateTime.value!.year, transaction.fieldDateTime.value!.month, _oneInt),
+    (Transaction transaction) => transaction.fieldAmount.value.asDouble(),
+  );
 
   /// Calculates an average savings rate using the intersection of income/expense months.
   double _calculateSavingsRate(
@@ -276,17 +262,9 @@ class BudgetAnalyzer {
       return ExpenseFrequency.irregular;
     }
 
-    // Calculate average interval
-    final double avgInterval = intervals.reduce((int a, int b) => a + b) / intervals.length;
-
-    // Calculate variance to detect regularity
-    final double variance =
-        intervals.fold(
-          _zeroDouble,
-          (double sum, int interval) => sum + pow(interval - avgInterval, _twoInt),
-        ) /
-        intervals.length;
-    final double stdDev = sqrt(variance);
+    // Calculate average interval, and its spread to detect regularity
+    final double avgInterval = mean(intervals);
+    final double stdDev = standardDeviation(intervals);
 
     // If standard deviation is too high relative to average, consider it irregular
     if (stdDev > avgInterval * _irregularStdDevThreshold) {

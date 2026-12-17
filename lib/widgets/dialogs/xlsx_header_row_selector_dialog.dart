@@ -2,10 +2,12 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
+import 'package:money/widgets/components/grouped_row_widget.dart';
 import 'package:money/widgets/dialogs/csv_column_mapper_dialog.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
+import 'package:money/widgets/pure/section_card_widget.dart';
 
 const int _minHeaderColumnCount = 3;
 const int _maxPreviewRows = 10;
@@ -20,14 +22,21 @@ const int _preferredColumnCountMin = 3;
 const int _preferredColumnCountMax = 5;
 const int _preferredColumnBonus = 5;
 
-/// A stateful widget for xlsx header row selector dialog.
+/// Lists the first rows of a sheet so the user picks the one holding the column headers, the likeliest one picked
+/// at first.
 class XlsxHeaderRowSelectorDialog extends StatefulWidget {
+  /// Creates the list of [rows]; the picked row index is kept in [selectedRowIndex].
   const XlsxHeaderRowSelectorDialog({
     super.key,
     required this.rows,
+    required this.selectedRowIndex,
   });
 
+  /// Rows of the sheet offered.
   final List<List<String>> rows;
+
+  /// Index in [rows] of the picked row, -1 when none can be; set to the likeliest header row at first.
+  final ValueNotifier<int> selectedRowIndex;
 
   @override
   State<XlsxHeaderRowSelectorDialog> createState() => _XlsxHeaderRowSelectorDialogState();
@@ -37,8 +46,6 @@ class _XlsxHeaderRowSelectorDialogState extends State<XlsxHeaderRowSelectorDialo
   late List<List<String>> _filteredRows;
 
   late List<int> _originalIndices;
-
-  late int _selectedRowIndex;
 
   @override
   void initState() {
@@ -57,115 +64,92 @@ class _XlsxHeaderRowSelectorDialogState extends State<XlsxHeaderRowSelectorDialo
     // Find the best row to select by default (index in _filteredRows)
     final int filteredIndex = _findBestHeaderRowIndex(_filteredRows);
     // Convert to original index for return value
-    _selectedRowIndex = filteredIndex >= 0 ? _originalIndices[filteredIndex] : -1;
-    if (_selectedRowIndex < 0 && _originalIndices.isNotEmpty) {
-      _selectedRowIndex = _originalIndices[0]; // Fallback to first available row
+    int selectedRowIndex = filteredIndex >= 0 ? _originalIndices[filteredIndex] : -1;
+    if (selectedRowIndex < 0 && _originalIndices.isNotEmpty) {
+      selectedRowIndex = _originalIndices[0]; // Fallback to first available row
     }
+    widget.selectedRowIndex.value = selectedRowIndex;
   }
 
   @override
   Widget build(BuildContext context) {
     final int maxRowsToShow = _originalIndices.length > _maxPreviewRows ? _maxPreviewRows : _originalIndices.length;
 
-    return MyAlertDialog(
-      title: AppL10n.tr(AppTranslationKeys.selectHeaderRow),
-      actions: <Widget>[
-        MyButton(
-          text: AppL10n.tr(AppTranslationKeys.cancel),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        MyButton(
-          text: AppL10n.tr(AppTranslationKeys.confirm),
-          onPressed: () => Navigator.of(context).pop(_selectedRowIndex),
-          isPrimary: true,
-        ),
-      ],
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(
-              AppL10n.tr(
-                AppTranslationKeys.selectTheRowThatContainsTheColumnHeadersAutomaticallySelectedBasedOnContent,
-              ),
-              style: const TextStyle(fontWeight: FontWeight.bold),
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            AppL10n.tr(
+              AppTranslationKeys.selectTheRowThatContainsTheColumnHeadersAutomaticallySelectedBasedOnContent,
             ),
-            gapNormal(),
-            if (_originalIndices.isEmpty)
-              Text(
-                AppL10n.tr(AppTranslationKeys.noRowsFoundWith3OrMoreColumns),
-                style: const TextStyle(fontStyle: FontStyle.italic),
-              )
-            else
-              RadioGroup<int>(
-                groupValue: _selectedRowIndex,
-                onChanged: (int? value) {
-                  if (value != null) {
-                    setState(() {
-                      _selectedRowIndex = value;
-                    });
-                  }
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          gapNormal(),
+          if (_originalIndices.isEmpty)
+            Text(
+              AppL10n.tr(AppTranslationKeys.noRowsFoundWith3OrMoreColumns),
+              style: const TextStyle(fontStyle: FontStyle.italic),
+            )
+          else
+            SectionCard(
+              separated: true,
+              children: List<Widget>.generate(maxRowsToShow, (int index) {
+                final int originalIndex = _originalIndices[index];
+                final String rowText = widget.rows[originalIndex].join(' | ');
+                final String rowPreview = rowText.length > _rowPreviewMaxLength
+                    ? '${rowText.substring(0, _rowPreviewMaxLength)}...'
+                    : rowText;
+                return GroupedRow.choice(
+                  title: AppL10n.tr(
+                    AppTranslationKeys.rowIndex,
+                    params: <String, String>{
+                      'index': (originalIndex + _rowNumberOffset).toString(),
+                    },
+                  ),
+                  subtitle: Text(
+                    rowPreview,
+                    style: const TextStyle(fontSize: SizeForText.small),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  isSelected: widget.selectedRowIndex.value == originalIndex,
+                  onSelected: () => setState(() => widget.selectedRowIndex.value = originalIndex),
+                );
+              }),
+            ),
+          if (_originalIndices.length > _maxPreviewRows)
+            _buildFootnote(
+              AppL10n.tr(
+                AppTranslationKeys.showingFirstMaxrowsOfRowcountEligibleRows,
+                params: <String, String>{
+                  'maxRows': _maxPreviewRows.toString(),
+                  'rowCount': _originalIndices.length.toString(),
                 },
-                child: Column(
-                  children: List<Widget>.generate(maxRowsToShow, (int index) {
-                    final int originalIndex = _originalIndices[index];
-                    final String rowPreview = widget.rows[originalIndex].join(' | ').length > _rowPreviewMaxLength
-                        ? '${widget.rows[originalIndex].join(' | ').substring(0, _rowPreviewMaxLength)}...'
-                        : widget.rows[originalIndex].join(' | ');
-                    return RadioListTile<int>(
-                      title: Text(
-                        AppL10n.tr(
-                          AppTranslationKeys.rowIndex,
-                          params: <String, String>{
-                            'index': (originalIndex + _rowNumberOffset).toString(),
-                          },
-                        ),
-                        style: const TextStyle(fontWeight: FontWeight.w500),
-                      ),
-                      subtitle: Text(
-                        rowPreview,
-                        style: const TextStyle(fontSize: SizeForText.small),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      value: originalIndex,
-                    );
-                  }),
-                ),
               ),
-            if (_originalIndices.length > _maxPreviewRows)
-              Padding(
-                padding: const EdgeInsets.only(top: SizeForPadding.normal),
-                child: Text(
-                  AppL10n.tr(
-                    AppTranslationKeys.showingFirstMaxrowsOfRowcountEligibleRows,
-                    params: <String, String>{
-                      'maxRows': _maxPreviewRows.toString(),
-                      'rowCount': _originalIndices.length.toString(),
-                    },
-                  ),
-                  style: TextStyle(
-                    fontSize: SizeForText.small,
-                    color: getColorTheme(context).onSurfaceVariant,
-                  ),
-                ),
-              )
-            else if (_originalIndices.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: SizeForPadding.normal),
-                child: Text(
-                  AppL10n.tr(
-                    AppTranslationKeys.showingRowcountEligibleRowsExcludedRowsWith3Columns,
-                    params: <String, String>{
-                      'rowCount': _originalIndices.length.toString(),
-                    },
-                  ),
-                  style: TextStyle(
-                    fontSize: SizeForText.small,
-                    color: getColorTheme(context).onSurfaceVariant,
-                  ),
-                ),
+            )
+          else if (_originalIndices.isNotEmpty)
+            _buildFootnote(
+              AppL10n.tr(
+                AppTranslationKeys.showingRowcountEligibleRowsExcludedRowsWith3Columns,
+                params: <String, String>{
+                  'rowCount': _originalIndices.length.toString(),
+                },
               ),
-          ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Builds the small note under the rows saying how many of them are listed.
+  Widget _buildFootnote(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(top: SizeForPadding.normal),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: SizeForText.small,
+          color: getColorTheme(context).onSurfaceVariant,
         ),
       ),
     );
@@ -221,17 +205,30 @@ class _XlsxHeaderRowSelectorDialogState extends State<XlsxHeaderRowSelectorDialo
   }
 }
 
-// Helper function to show the dialog
-/// Shows a modal dialog for selecting the header row index from parsed XLSX rows.
+/// Shows the first [rows] of a sheet for the user to pick the header row; returns its index in [rows], or null
+/// when the user cancels.
 Future<int?> showXlsxHeaderRowSelectorDialog({
   required BuildContext context,
   required List<List<String>> rows,
-}) {
-  return showDialog<int>(
+}) async {
+  final ValueNotifier<int> selectedRowIndex = ValueNotifier<int>(-1);
+  int? picked;
+  await adaptiveScreenSizeDialog(
     context: context,
-    barrierDismissible: false,
-    builder: (BuildContext _) {
-      return XlsxHeaderRowSelectorDialog(rows: rows);
-    },
+    title: AppL10n.tr(AppTranslationKeys.selectHeaderRow),
+    captionForClose: AppL10n.tr(AppTranslationKeys.cancel),
+    actionButtons: <Widget>[
+      MyButton(
+        text: AppL10n.tr(AppTranslationKeys.confirm),
+        isPrimary: true,
+        onPressed: () {
+          picked = selectedRowIndex.value;
+          Navigator.pop(context);
+        },
+      ),
+    ],
+    child: XlsxHeaderRowSelectorDialog(rows: rows, selectedRowIndex: selectedRowIndex),
   );
+  selectedRowIndex.dispose();
+  return picked;
 }

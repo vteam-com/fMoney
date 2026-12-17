@@ -28,4 +28,17 @@ void main() {
 
     expect(purchase.fieldPaidOn.value, endsWith('-€10,00'));
   });
+
+  test('a payment equal to a recent statement balance marks that row paid on the payment date', () {
+    final Account card = createTestAccount('Visa');
+    card.fieldType.value = AccountType.credit;
+    _addTransaction(card, 1, -60.10);
+    final Transaction statementClose = _addTransaction(card, 2, -40);
+    _addTransaction(card, 5, -5);
+    final Transaction payment = _addTransaction(card, 10, 100.10, isTransfer: true);
+
+    Data().accounts.onAllDataLoaded();
+
+    expect(statementClose.fieldPaidOn.value, payment.dateTimeAsString);
+  });
 }

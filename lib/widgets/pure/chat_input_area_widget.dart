@@ -7,6 +7,7 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
+import 'package:money/widgets/pure/my_text_input_widget.dart';
 import 'package:money/widgets/pure/pop_up_button_face_widget.dart';
 
 const int _outlineAlpha = 100;
@@ -184,24 +185,14 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                   canRequestFocus: false,
                   skipTraversal: true,
                   onKeyEvent: _onPromptKey,
-                  child: TextField(
+                  child: MyTextInput(
                     controller: widget.inputController,
+                    hintText: SharedStrings.aiAssistantHint,
+                    isDense: true,
                     minLines: 1,
                     maxLines: _maxPromptLines,
                     keyboardType: TextInputType.multiline,
                     textInputAction: TextInputAction.newline,
-                    decoration: InputDecoration(
-                      hintText: SharedStrings.aiAssistantHint,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(SizeForRadius.large),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: SizeForPadding.large,
-                        vertical: SizeForPadding.large,
-                      ),
-                      filled: true,
-                      fillColor: getColorTheme(context).surface,
-                    ),
                   ),
                 ),
               ),

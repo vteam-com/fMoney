@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/string_helper.dart';
+import 'package:money/widgets/pure/split_decimals_text_widget.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 
 /// Formatted text using the supplied currency code and optional the currency/country flag
@@ -19,32 +20,18 @@ class QuantityWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle style = TextStyle(
-      fontFeatures: tabularFigures,
-      color: context.colorTheme.getTextColorToUseQuantity(quantity),
-      fontWeight: FontWeight.w600,
-    );
-
     // formatDoubleUpToFiveZero always formats with the en_US '.' decimal separator
     final (String leftSideOfDecimalPointAsString, String rightOfDecimalPoint) = splitAtDecimalSeparator(
       formatDoubleUpToFiveZero(quantity, showPlusSign: true),
       '.',
     );
 
-    return SelectableText.rich(
-      maxLines: 1,
-      textAlign: align,
-      TextSpan(
-        style: style,
-        children: <InlineSpan>[
-          TextSpan(text: leftSideOfDecimalPointAsString),
-          if (rightOfDecimalPoint.isNotEmpty)
-            TextSpan(
-              text: rightOfDecimalPoint,
-              style: const TextStyle(fontSize: SizeForText.tiny),
-            ),
-        ],
-      ),
+    return buildSplitDecimalsText(
+      integerPart: leftSideOfDecimalPointAsString,
+      decimalPart: rightOfDecimalPoint,
+      decimalFontSize: SizeForText.tiny,
+      color: context.colorTheme.getTextColorToUseQuantity(quantity),
+      align: align,
     );
   }
 }

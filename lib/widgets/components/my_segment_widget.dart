@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/components/my_segmented_control_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
 /// Fewest segments a sliding control needs: one alone has nothing to slide between.
 const int _minimumSlidingSegments = 2;
@@ -9,8 +10,8 @@ const int _minimumSlidingSegments = 2;
 /// Builds a segmented control: Apple's Liquid Glass [MySegmentedControl]. Each segment shows its icon and label
 /// (either may be absent) and keeps its tooltip.
 ///
-/// The selected segment is drawn in the accent color (primary, with onPrimary content), like the selected sidebar
-/// row, so every selection in the app looks the same.
+/// The selected segment is drawn on the accent tint of the selected and primary buttons ([MyButton]), its label in
+/// bold, so every selection in the app looks the same.
 ///
 /// [isCompact] marks a secondary choice nested under a page's main one, as Apple does with a small control: each
 /// segment is as wide as its own label, in smaller type.
@@ -39,7 +40,8 @@ Widget mySegmentSelector({
   return MySegmentedControl(
     groupValue: selectedId,
     proportionalWidth: isCompact,
-    thumbColor: Theme.of(context).colorScheme.primary,
+    // the accent tint of the app's selected buttons, so every selection looks alike
+    thumbColor: Theme.of(context).colorScheme.primary.withValues(alpha: accentGlassTintAlpha),
     onValueChanged: onSelectionChanged,
     children: <int, Widget>{
       for (final ButtonSegment<int> segment in segments)

@@ -1,7 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:money/widgets/charts/chart_widget.dart';
+import 'package:money/widgets/charts/chart_data_helper.dart';
 
 /// A left-axis [TitleMeta] from [min] to [max] with labels every [interval].
 TitleMeta _amountAxis({required double min, required double max, required double interval}) => TitleMeta(

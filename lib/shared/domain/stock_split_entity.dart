@@ -1,6 +1,7 @@
 // import 'package:money/data/collections/data.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -18,7 +19,7 @@ import 'package:money/shared/domain/security_operations_interface.dart';
  */
 
 /// Represents stock split.
-class StockSplit extends DataObject {
+class StockSplit extends IdEntity<StockSplit> {
   /// Private constructor for static fields only
   StockSplit._static({
     required DateTime? date,
@@ -34,13 +35,7 @@ class StockSplit extends DataObject {
 
   /// Constructor from a SQLite row
   factory StockSplit.fromJson(MyJson row, SecurityOperations<DataObject> data) {
-    return StockSplit(
-      date: row.getDate(SharedDomainStrings.domainString044),
-      security: row.getInt(SharedDomainStrings.domainString125),
-      numerator: row.getInt(SharedDomainStrings.domainString093),
-      denominator: row.getInt(SharedDomainStrings.domainString045),
-      data: data,
-    )..fieldId.value = row.getInt(SharedDomainStrings.domainString057, -1);
+    return StockSplit(date: null, security: 0, numerator: 0, denominator: 0, data: data)..loadFieldsFromJson(row);
   }
   StockSplit({
     required DateTime? date,
@@ -65,11 +60,6 @@ class StockSplit extends DataObject {
   FieldInt<StockSplit> fieldDenominator = FieldInt<StockSplit>(
     labelKey: AppTranslationKeys.fieldDenominator,
     serializeName: SharedDomainStrings.domainString045,
-  );
-
-  FieldId<StockSplit> fieldId = FieldId<StockSplit>(
-    getValueForDisplay: (StockSplit instance) => instance.uniqueId,
-    getValueForSerialization: (StockSplit instance) => instance.uniqueId,
   );
 
   FieldInt<StockSplit> fieldNumerator = FieldInt<StockSplit>(
@@ -98,12 +88,6 @@ class StockSplit extends DataObject {
   String toString() {
     return '${fieldDate.value}|${fieldSecurity.value}|${fieldNumerator.value} for ${fieldDenominator.value}';
   }
-
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
 
   static final FieldDefinitionCache<StockSplit> _fieldDefinitionCache = FieldDefinitionCache<StockSplit>(
     instanceFactory: () => StockSplit._static(date: null, security: -1, numerator: 1, denominator: 1),

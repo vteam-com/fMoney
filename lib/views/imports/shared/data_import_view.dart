@@ -21,6 +21,7 @@ import 'package:money/views/imports/shared/transactions_import_list_preview_widg
 import 'package:money/views/imports/shared/transactions_text_import_view.dart';
 import 'package:money/widgets/columns/value_quality.dart';
 import 'package:money/widgets/dialogs/confirmation_dialog.dart';
+import 'package:money/widgets/dialogs/csv_column_mapper_dialog.dart';
 import 'package:money/widgets/pickers/picker_panel.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 
@@ -232,7 +233,7 @@ void _showAndConfirmTransactionToImport(
   for (final ImportEntry item in list) {
     valuesQuality.add(
       ValuesQuality(
-        date: ValueQuality(dateToString(item.date), dateFormat: 'yyyy-MM-dd'),
+        date: ValueQuality(dateToString(item.date), dateFormat: isoDateFormat),
         description: ValueQuality(item.getDescription()),
         amount: ValueQuality(item.amount.toString()),
         stockSymbol: item.stockSymbol,
@@ -348,6 +349,33 @@ void presentImportData(BuildContext context, ImportData importData, Data data, {
   }
   showImportSkippedRowsWarning(importData);
   showAndConfirmTransactionToImport(context, importData, data);
+}
+
+/// Asks the user which columns of [headers] hold each [CsvColumnRole], previewing [dataRows], then presents what
+/// [load] reads from the rows with that mapping (see [presentImportData], with [emptyMessage]); tells the user
+/// [cancelledMessage] when they cancel.
+Future<void> mapColumnsAndPresent(
+  BuildContext context, {
+  required List<String> headers,
+  required List<List<String>> dataRows,
+  required Data data,
+  required ImportData Function(Map<CsvColumnRole, String> columnMapping) load,
+  required String emptyMessage,
+  required String cancelledMessage,
+}) async {
+  final Map<CsvColumnRole, String>? columnMapping = await showCsvColumnMapperDialog(
+    context: context,
+    headers: headers,
+    dataRows: dataRows,
+  );
+  if (!context.mounted) {
+    return;
+  }
+  if (columnMapping == null) {
+    SnackBarService.displayInfo(message: cancelledMessage);
+    return;
+  }
+  presentImportData(context, load(columnMapping), data, emptyMessage: emptyMessage);
 }
 
 /// Warns the user when rows of [importData] were skipped because they could not be read.

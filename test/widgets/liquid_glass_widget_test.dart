@@ -1,6 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
 void main() {
@@ -10,7 +11,7 @@ void main() {
       MaterialApp(
         home: Center(
           child: LiquidGlass(
-            radius: liquidGlassCapsuleRadius,
+            radius: SizeForRadius.capsule,
             floatsOverContent: floatsOverContent,
             child: const SizedBox(width: 100, height: 40),
           ),

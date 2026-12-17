@@ -1,5 +1,5 @@
-import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
+import 'package:money/data/models/id_entity_model.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -14,20 +14,12 @@ import 'package:money/shared/domain/field_definition_cache_helper.dart';
 
  */
 /// Represents account alias.
-class AccountAlias extends DataObject {
+class AccountAlias extends IdEntity<AccountAlias> {
   /// Constructor
-  AccountAlias() {
-    // body
-  }
+  AccountAlias();
 
   /// Constructor from a SQLite row
-  factory AccountAlias.fromJson(MyJson row) {
-    return AccountAlias()
-      ..fieldId.value = row.getInt(SharedDomainStrings.domainString057, -1)
-      ..fieldPattern.value = row.getString(SharedDomainStrings.domainString104)
-      ..fieldFlags.value = row.getInt(SharedDomainStrings.domainString055, 0)
-      ..fieldAccountId.value = row.getString(SharedDomainStrings.domainString013);
-  }
+  factory AccountAlias.fromJson(MyJson row) => AccountAlias()..loadFieldsFromJson(row);
 
   FieldString<AccountAlias> fieldAccountId = FieldString<AccountAlias>(
     labelKey: AppTranslationKeys.fieldAccountId,
@@ -38,10 +30,6 @@ class AccountAlias extends DataObject {
     labelKey: AppTranslationKeys.fieldFlags,
     serializeName: SharedDomainStrings.domainString055,
     defaultValue: 0,
-  );
-
-  FieldId<AccountAlias> fieldId = FieldId<AccountAlias>(
-    getValueForSerialization: (AccountAlias instance) => instance.uniqueId,
   );
 
   FieldString<AccountAlias> fieldPattern = FieldString<AccountAlias>(
@@ -58,14 +46,8 @@ class AccountAlias extends DataObject {
     return '${fieldPattern.value} ${fieldAccountId.value}';
   }
 
-  @override
-  int get uniqueId => fieldId.value;
-
-  @override
-  set uniqueId(int value) => fieldId.value = value;
-
   static final FieldDefinitionCache<AccountAlias> _fieldDefinitionCache = FieldDefinitionCache<AccountAlias>(
-    instanceFactory: () => AccountAlias.fromJson(<String, dynamic>{}),
+    instanceFactory: AccountAlias.new,
     blueprints: <FieldBlueprint<AccountAlias>>[
       FieldBlueprint<AccountAlias>(selector: (AccountAlias tmp) => tmp.fieldId),
       FieldBlueprint<AccountAlias>(selector: (AccountAlias tmp) => tmp.fieldPattern),

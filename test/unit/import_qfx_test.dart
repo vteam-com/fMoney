@@ -31,21 +31,6 @@ void main() {
     expect(bankInfo.accountType, 'SAVINGS');
   });
 
-  test('getInvestmentCategoryFromOfxType returns correct category ID', () {
-    final ImportEntry mockEntry = ImportEntry(
-      type: 'CREDIT',
-      date: DateTime.now(),
-      amount: 100.0,
-      name: 'Sample Name',
-      fitid: '12345',
-      memo: 'Sample Memo',
-      number: '123',
-    );
-
-    final int categoryId = getInvestmentCategoryFromOfxType(mockEntry, Data());
-    expect(categoryId, Data().categories.investmentCredit.fieldId.value);
-  });
-
   test('getTransactionFromOFX parses transactions correctly', () {
     const String ofxContent =
         '''<OFX><BANKTRANLIST><STMTTRN><TRNTYPE>CREDIT<DTPOSTED>20230810<TRNAMT>50.00<NAME>Sample Transaction</STMTTRN></BANKTRANLIST></OFX>''';
@@ -68,37 +53,6 @@ void main() {
     final String value = getValuePortion(line);
     expect(value, '00001 99-55555');
   });
-  test('getInvestmentCategoryFromOfxType maps each OFX type to its investment category', () {
-    /// Returns the category picked for an entry of [type] and [amount].
-    int categoryFor(String type, [double amount = 1]) => getInvestmentCategoryFromOfxType(
-      ImportEntry(type: type, date: DateTime(2024), amount: amount, name: 'n', fitid: 'f'),
-      Data(),
-    );
-
-    expect(categoryFor('DEBIT'), Data().categories.investmentDebit.fieldId.value);
-    expect(categoryFor('INT'), Data().categories.investmentInterest.fieldId.value);
-    expect(categoryFor('DIV'), Data().categories.investmentDividends.fieldId.value);
-    expect(categoryFor('FEE'), Data().categories.investmentFees.fieldId.value);
-    expect(categoryFor('SRVCHG'), Data().categories.investmentFees.fieldId.value);
-    for (final String cashType in <String>[
-      'DEP',
-      'ATM',
-      'POS',
-      'PAYMENT',
-      'CASH',
-      'DIRECTDEP',
-      'DIRECTDEBIT',
-      'REPEATPMT',
-      'CHECK',
-      'OTHER',
-    ]) {
-      expect(categoryFor(cashType, 5), Data().categories.investmentCredit.fieldId.value, reason: cashType);
-      expect(categoryFor(cashType, -5), Data().categories.investmentDebit.fieldId.value, reason: cashType);
-    }
-    expect(categoryFor('XFER'), Data().categories.investmentTransfer.fieldId.value);
-    expect(categoryFor('UNKNOWN'), -1);
-  });
-
   test('getTransactionFromOFX returns nothing for empty content', () {
     expect(getTransactionFromOFX(''), isEmpty);
   });

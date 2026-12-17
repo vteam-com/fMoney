@@ -1,5 +1,6 @@
 // ignore: fcheck_one_class_per_file
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:money/helpers/shared_strings_helper.dart';
 
 const String settingKeyCashflowView = 'keyCashflowView';
 const String settingKeyBudgetViewAsIncomes = 'keyBudgetViewAsIncomes';
@@ -41,19 +42,6 @@ void keepUnused([Object? value1, Object? value2, Object? value3, Object? value4]
 
 /// Represents constants.
 class Constants {
-  static const int commandAddTransactions = 1400;
-  static const int commandFileClose = 2006;
-  static const int commandFileLocation = 2002;
-  static const int commandFileNew = 2000;
-  static const int commandFileOpen = 2001;
-  static const int commandFileSaveAsCsvZip = 2004;
-  static const int commandFileSave = 2005;
-  static const int commandFileSaveAsSqlite = 2007;
-  static const int commandRebalance = 1500;
-  static const int commandSettings = 1100;
-  static const int commandInstallPlatforms = 1300;
-  static const int commandAbout = 1600;
-  static const int commandCheckForUpdates = 1700;
   static const int flex2x = 2;
 
   /// The collapsed side panel: its grabber strip, its header row, its padding and its inset from the window's bottom.
@@ -62,7 +50,7 @@ class Constants {
   static int sidePanelHeightWhenCollapsed = sidePanelHeightCollapsedDefault;
   static int sidePanelHeightWhenExpanded = sidePanelHeightExpandedDefault;
 
-  static const String defaultCurrency = 'USD';
+  static const String defaultCurrency = SharedStrings.currencyUsd;
   static String fakeStockApiKey = 'fakeStockApiKey';
   static const double gapBetweenChannels = 14.0;
   static const Key keyAccountPicker = Key('key_account_picker');
@@ -118,6 +106,18 @@ class Constants {
   static const double targetHeight = 200.0;
   static const int httpStatusOk = 200;
 
+  /// HTTP 401: the request's credentials (such as an API key) were refused.
+  static const int httpStatusUnauthorized = 401;
+
+  /// HTTP 403: the request is not allowed.
+  static const int httpStatusForbidden = 403;
+
+  /// HTTP 404: the requested item does not exist.
+  static const int httpStatusNotFound = 404;
+
+  /// HTTP 409: the request conflicts with the server's state; TwelveData answers it when the API credits run out.
+  static const int httpStatusConflict = 409;
+
   /// Longest wait for a web request (stock prices, GitHub releases) before giving up.
   static const Duration httpRequestTimeout = Duration(seconds: 30);
   static String untitledFileName = 'Untitled';
@@ -138,16 +138,28 @@ class SizeForPadding {
   static const double giant = 48;
 }
 
-/// The app's only corner-radius scale.
+/// The app's only corner-radius scale: one radius per kind of surface, so siblings always agree.
 class SizeForRadius {
+  /// Small marks inside content: checkboxes, color swatches, tags, tooltips, chart bars.
   static const double small = 4;
-  static const double normal = 8;
-  static const double large = 16;
+
+  /// Apple's content corner: cards and grouped lists, banners, snack bars, highlighted rows, multi-line text fields.
+  static const double card = 10;
+
+  /// Surfaces floating over the page: dialogs, sheets, popup menus, side panels, chat bubbles.
+  static const double floating = 14;
+
+  /// Controls: a radius past half the height of any control, clamped to a capsule, as Apple's Liquid Glass controls
+  /// (buttons, pop-up buttons, segmented controls, search and single-line text fields).
+  static const double capsule = 999;
 }
 
 /// Represents common animation and delay durations in milliseconds.
 class DurationInMs {
   static const int quick = 100;
+
+  /// How long a Liquid Glass control (switch, slider, segmented control, glass knob) takes to slide, swell or settle.
+  static const int glassControl = 220;
   static const int normal = 300;
   static const int slow = 500;
 }

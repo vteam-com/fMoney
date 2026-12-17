@@ -99,9 +99,6 @@ const Color _appleSecondaryLabelDark = Color(0xFFC7C7CC);
 /// Opacity of the label color in a separator hairline: enough to hold 1.5:1 on every surface, light and dark.
 const double _separatorAlpha = 0.2;
 
-/// Apple's control and card corner radius.
-const double _appleRadius = 10;
-
 const int _defaultThemeIndex = 0;
 const double _fontScaleStep = 0.10;
 const int _fontScalePercentFactor = 100;
@@ -112,9 +109,6 @@ const double _appWindowHeight = 900.0;
 
 /// Width of the border the theme draws around every floating surface: dialogs, popup menus, date pickers, bottom sheets.
 const double floatingSurfaceBorderWidth = 1;
-
-/// Apple's alert and sheet corner radius, the theme's shape for every floating surface.
-const double floatingSurfaceRadius = 14;
 
 /// Controller for managing app theme settings including:
 /// - Light/dark mode switching
@@ -253,14 +247,14 @@ class ThemeController extends ChangeNotifier {
     // behind it in both brightnesses (a dark dialog over its dimmed backdrop is otherwise below 3:1).
     final BorderSide floatingBorder = BorderSide(color: colorScheme.outline, width: floatingSurfaceBorderWidth);
     final RoundedRectangleBorder floatingShape = RoundedRectangleBorder(
-      borderRadius: const BorderRadius.all(Radius.circular(floatingSurfaceRadius)),
+      borderRadius: const BorderRadius.all(Radius.circular(SizeForRadius.floating)),
       side: floatingBorder,
     );
     const RoundedRectangleBorder controlShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(SizeForRadius.normal)),
+      borderRadius: BorderRadius.all(Radius.circular(SizeForRadius.capsule)),
     );
     const OutlineInputBorder noBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(SizeForRadius.normal)),
+      borderRadius: BorderRadius.all(Radius.circular(SizeForRadius.card)),
       borderSide: BorderSide.none,
     );
     const PageTransitionsTheme cupertinoTransitions = PageTransitionsTheme(
@@ -302,7 +296,7 @@ class ThemeController extends ChangeNotifier {
       cardTheme: CardThemeData(
         elevation: 0,
         color: colorScheme.surface,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(_appleRadius))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(SizeForRadius.card))),
       ),
       // Apple's separator: the label color, translucent, so a hairline shows on every surface in both brightnesses.
       dividerTheme: DividerThemeData(
@@ -316,7 +310,7 @@ class ThemeController extends ChangeNotifier {
         border: noBorder,
         enabledBorder: noBorder,
         focusedBorder: OutlineInputBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(SizeForRadius.normal)),
+          borderRadius: const BorderRadius.all(Radius.circular(SizeForRadius.card)),
           borderSide: BorderSide(color: colorScheme.primary, width: _focusBorderWidth),
         ),
       ),
@@ -332,7 +326,7 @@ class ThemeController extends ChangeNotifier {
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(_appleRadius))),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(SizeForRadius.card))),
       ),
       dialogTheme: DialogThemeData(
         shape: floatingShape,
@@ -383,7 +377,7 @@ class ThemeController extends ChangeNotifier {
       datePickerTheme: DatePickerThemeData(shape: floatingShape, elevation: 0),
       bottomSheetTheme: BottomSheetThemeData(
         shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(floatingSurfaceRadius)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(SizeForRadius.floating)),
           side: floatingBorder,
         ),
         elevation: 0,

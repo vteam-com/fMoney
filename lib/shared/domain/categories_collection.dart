@@ -1,18 +1,16 @@
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
-import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
 import 'package:money/shared/domain/transactions_collection.dart';
 
 /// Represents categories.
 class Categories extends MoneyObjects<Category> with NamedMoneyObjects<Category> {
-  Categories() {
-    collectionName = SharedDomainStrings.domainString028;
-  }
-  late DataAbstract data;
+  /// Creates the collection of the Categories table.
+  Categories() : super(tableName: SharedStrings.tableCategories, displayNameKey: AppTranslationKeys.categories);
 
   Category? _split;
 
@@ -78,16 +76,7 @@ class Categories extends MoneyObjects<Category> with NamedMoneyObjects<Category>
       return ensureAncestorExist(name: name, overrideTypeOfParent: type);
     }
 
-    // find next available name
-    final String prefixName = parent == null ? name : '${parent.fieldName.value}:$name';
-    String nextAvailableName = prefixName;
-    int next = 1;
-    while (getByName(nextAvailableName) != null) {
-      // already taken
-      nextAvailableName = '$prefixName $next';
-      // the the next one
-      next++;
-    }
+    final String nextAvailableName = uniqueName(parent == null ? name : '${parent.fieldName.value}:$name');
 
     CategoryType typeToUse = type ?? CategoryType.none;
 
@@ -210,6 +199,9 @@ class Categories extends MoneyObjects<Category> with NamedMoneyObjects<Category>
     final Category? split = _split ??= getByName(SharedDomainStrings.domainString126);
     return split != null && split.uniqueId == id;
   }
+
+  /// Returns whether [id] is the special SharedDomainStrings.domainString155 category; only finds it, never creates it.
+  bool isTransferToDeletedAccountId(int id) => getByName(SharedDomainStrings.domainString155)?.uniqueId == id;
 
   /// Gets or creates a category by [name] and [type]; restores if deleted.
   Category getOrCreate(String name, CategoryType type) {

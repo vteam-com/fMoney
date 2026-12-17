@@ -7,9 +7,11 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
+import 'package:money/shared/domain/category_operations_interface.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/widgets/dotted_border/dotted_border_widget.dart';
 import 'package:money/widgets/list/list_item_card.dart';
+import 'package:money/widgets/pickers/edit_box_picker_widget.dart';
 import 'package:money/widgets/pickers/mutate_field_color_widget.dart';
 import 'package:money/widgets/pickers/picker_category_type.dart';
 import 'package:money/widgets/pickers/token_text_widget.dart';
@@ -148,8 +150,25 @@ Widget _buildSplitCategoryWidget() {
     builder: (BuildContext context) => DottedBorderWidget(
       color: getColorTheme(context).outline,
       padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.medium),
-      radius: const Radius.circular(SizeForPadding.small),
+      radius: const Radius.circular(SizeForRadius.small),
       child: Text(AppL10n.tr(AppTranslationKeys.split)),
     ),
+  );
+}
+
+/// A category box listing [data]'s categories, starting on [selected]: [onSelected] receives the category typed or
+/// picked, and null while the text names none.
+Widget pickerCategoryOf({
+  required CategoryOperations<Category> data,
+  required ValueChanged<Category?> onSelected,
+  Category? selected,
+  Key? key,
+}) {
+  return PickerEditBox(
+    key: key,
+    title: AppL10n.tr(AppTranslationKeys.category),
+    items: data.getCategoriesAsStrings(),
+    initialValue: selected == null ? '' : data.getCategoryNameFromId(selected.uniqueId),
+    onChanged: (String name) => onSelected(data.getCategoryByName(name)),
   );
 }

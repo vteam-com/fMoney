@@ -2,10 +2,12 @@ import 'package:money/data/models/field_model.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/columns/column_cell_helper.dart';
+import 'package:money/widgets/list/column_aligned_row_widget.dart';
+import 'package:money/widgets/list/column_cells_row_widget.dart';
+import 'package:money/widgets/list/column_selection_checkbox_widget.dart';
 import 'package:money/widgets/list/column_widths_notifier.dart';
 import 'package:money/widgets/widgets_domain/field_widgets_helper.dart';
 
-const double _hiddenCheckboxOpacity = 0;
 const int _footerBorderAlpha = 100;
 const double _footerBorderWidth = 1;
 
@@ -33,48 +35,26 @@ class MyListItemFooter<T> extends StatelessWidget {
   /// Builds the footer using a pixel-aligned layout that matches the body.
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: columnWidths,
-      builder: (BuildContext _, Widget? _) {
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.normal),
-          decoration: _decoration(context),
-          child: Row(
-            children: <Widget>[
-              if (multiSelectionOn)
-                Opacity(
-                  opacity: _hiddenCheckboxOpacity,
-                  child: Checkbox(value: false, onChanged: (bool? _) {}),
-                ),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (BuildContext _, BoxConstraints constraints) {
-                    return Row(
-                      children: buildVisibleColumnCells(
-                        fields: columns,
-                        ratios: columnWidths.value,
-                        maxWidth: constraints.maxWidth,
-                        buildCell: (int i, double width) {
-                          final AnyField col = columns[i];
-                          return buildColumnCell(
-                            fixedWidth: width,
-                            child: Align(
-                              alignment: textAlignToAlignment(col.align),
-                              child: getColumnFooterWidget(col) ?? const SizedBox(),
-                            ),
-                          );
-                        },
-                        // A spacer matching the header/body drag-handle width.
-                        buildGap: (int _, double _) => const SizedBox(width: columnResizeHandleWidth),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+    return ColumnAlignedRow(
+      padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.normal),
+      decoration: _decoration(context),
+      selection: multiSelectionOn ? const ColumnSelectionCheckbox() : null,
+      child: ColumnCellsRow(
+        columnWidths: columnWidths,
+        fields: columns,
+        buildCell: (int i, double width) {
+          final AnyField col = columns[i];
+          return buildColumnCell(
+            fixedWidth: width,
+            child: Align(
+              alignment: textAlignToAlignment(col.align),
+              child: getColumnFooterWidget(col) ?? const SizedBox(),
+            ),
+          );
+        },
+        // A spacer matching the header/body drag-handle width.
+        buildGap: (int _, double _) => const SizedBox(width: columnResizeHandleWidth),
+      ),
     );
   }
 

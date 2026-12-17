@@ -238,11 +238,46 @@ void main() {
     await tester.tap(find.widgetWithText(MyButton, AppL10n.tr(AppTranslationKeys.confirm)));
     await tester.pumpAndSettle(); // Allow dialog to close and result to be processed
 
-    expect(result, isA<Map<String, String>>());
-    expect(result['date'], 'Date');
-    expect(result['description'], 'Description');
-    expect(result['amount'], 'Amount');
+    expect(result, isA<Map<CsvColumnRole, String>>());
+    expect(result[CsvColumnRole.date], 'Date');
+    expect(result[CsvColumnRole.description], 'Description');
+    expect(result[CsvColumnRole.amount], 'Amount');
   });
+
+  for (final Size size in <Size>[const Size(360, 800), const Size(1200, 800)]) {
+    testWidgets('returns the auto-detected columns, optional ones included, ${size.width.toInt()} wide', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(const MaterialApp(home: Scaffold()));
+
+      final Future<Map<CsvColumnRole, String>?> mapping = showCsvColumnMapperDialog(
+        context: tester.element(find.byType(Scaffold)),
+        headers: <String>['Date', 'Symbol', 'Quantity', 'Price', 'Amount', 'Description'],
+        dataRows: <List<String>>[
+          <String>['2024-01-15', 'AAPL', '10', '150', '-1500', 'Buy'],
+        ],
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(
+        find.text('${AppL10n.tr(AppTranslationKeys.quantity)} (${AppL10n.tr(AppTranslationKeys.optional)})'),
+        findsOneWidget,
+      );
+      await tester.tap(find.widgetWithText(MyButton, AppL10n.tr(AppTranslationKeys.confirm)));
+      await tester.pumpAndSettle();
+
+      expect(await mapping, <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount',
+        CsvColumnRole.quantity: 'Quantity',
+        CsvColumnRole.price: 'Price',
+      });
+    });
+  }
 
   testWidgets('Cancel button closes the dialog and returns null', (WidgetTester tester) async {
     dynamic result;

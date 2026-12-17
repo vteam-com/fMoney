@@ -93,7 +93,7 @@ class _ViewRentalsState extends ViewForMoneyObjectsState<RentBuilding> {
         )
         .toList();
 
-    return buildAdaptiveBox(
+    return buildListSectionCard(
       context: context,
       title: AppL10n.tr(AppTranslationKeys.renters),
       count: rentersInThisBuilding.length,

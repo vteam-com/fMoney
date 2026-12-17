@@ -2,9 +2,9 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
-import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/data_abstract_interface.dart';
+import 'package:money/shared/presentation/entity_widgets/category_widgets_helper.dart';
 import 'package:money/widgets/components/info_banner_widget.dart';
-import 'package:money/widgets/pickers/category_picker_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/name_value_flow_widget.dart';
@@ -16,10 +16,14 @@ const double _actionOfferingWidth = 250.0;
 class MergeCategoriesTransactionsDialog extends StatefulWidget {
   const MergeCategoriesTransactionsDialog({
     required this.categoryToMove,
+    required this.data,
     super.key,
   });
 
   final Category categoryToMove;
+
+  /// The data the categories are picked from and merged in.
+  final DataAbstract data;
 
   @override
   State<MergeCategoriesTransactionsDialog> createState() => _MergeCategoriesTransactionsDialogState();
@@ -40,11 +44,10 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
             (label: AppL10n.tr(AppTranslationKeys.fromCategory), value: Text(widget.categoryToMove.fieldName.value)),
             (
               label: AppL10n.tr(AppTranslationKeys.toCategory),
-              value: pickerCategory(
-                categoryNames: Data().categories.getCategoriesAsStrings(),
-                selectedName: widget.categoryToMove.fieldName.value,
-                onSelected: (String? name) {
-                  final Category? newSelection = name != null ? Data().categories.getByName(name) : null;
+              value: pickerCategoryOf(
+                data: widget.data,
+                selected: widget.categoryToMove,
+                onSelected: (Category? newSelection) {
                   if (newSelection != null) {
                     setState(() {
                       _categoryPicked = newSelection;
@@ -114,7 +117,7 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
             MyButton(
               text: AppL10n.tr(AppTranslationKeys.append),
               onPressed: () {
-                if (Data().categories.reparentCategory(widget.categoryToMove, _categoryPicked)) {
+                if (widget.data.reparentCategory(widget.categoryToMove, _categoryPicked)) {
                   Navigator.pop(context);
                 } else {
                   SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.cannotMoveCategoryUnderItself));
@@ -135,7 +138,7 @@ class _MergeCategoriesTransactionsDialogState extends State<MergeCategoriesTrans
             MyButton(
               text: AppL10n.tr(AppTranslationKeys.merge),
               onPressed: () {
-                if (Data().mergeCategoryInto(widget.categoryToMove, _categoryPicked)) {
+                if (widget.data.mergeCategoryInto(widget.categoryToMove, _categoryPicked)) {
                   Navigator.pop(context);
                 } else {
                   SnackBarService.displayWarning(message: AppL10n.tr(AppTranslationKeys.cannotMoveCategoryUnderItself));

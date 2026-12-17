@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/views/imports/formats/xlsx_import_view.dart';
 import 'package:money/views/imports/shared/data_import_view.dart';
+import 'package:money/widgets/dialogs/csv_column_mapper_dialog.dart';
 
 void main() {
   // ---------------------------------------------------------------------------
@@ -8,10 +9,10 @@ void main() {
   // ---------------------------------------------------------------------------
   group('loadXLSX', () {
     final List<String> headers = <String>['Date', 'Description', 'Amount'];
-    final Map<String, String> mapping = <String, String>{
-      'date': 'Date',
-      'description': 'Description',
-      'amount': 'Amount',
+    final Map<CsvColumnRole, String> mapping = <CsvColumnRole, String>{
+      CsvColumnRole.date: 'Date',
+      CsvColumnRole.description: 'Description',
+      CsvColumnRole.amount: 'Amount',
     };
 
     test('parses valid rows into import entries', () {
@@ -98,10 +99,10 @@ void main() {
         <List<String>>[
           <String>['2024-01-15', 'Payment', '100.00'],
         ],
-        <String, String>{
-          'date': 'Date',
-          'description': 'Description',
-          'amount': 'Amount',
+        <CsvColumnRole, String>{
+          CsvColumnRole.date: 'Date',
+          CsvColumnRole.description: 'Description',
+          CsvColumnRole.amount: 'Amount',
         },
       );
 
@@ -125,10 +126,10 @@ void main() {
 
     test('handles different column order via mapping', () {
       final List<String> shuffledHeaders = <String>['Amount', 'Description', 'Date'];
-      final Map<String, String> shuffledMapping = <String, String>{
-        'date': 'Date',
-        'description': 'Description',
-        'amount': 'Amount',
+      final Map<CsvColumnRole, String> shuffledMapping = <CsvColumnRole, String>{
+        CsvColumnRole.date: 'Date',
+        CsvColumnRole.description: 'Description',
+        CsvColumnRole.amount: 'Amount',
       };
       final ImportData result = loadXLSX(
         shuffledHeaders,

@@ -76,7 +76,12 @@ void main() {
 
       testWidgets('the category merge dialog shows the category to move and the pick', (WidgetTester tester) async {
         final Category food = createTestCategory('Food');
-        await pumpTestApp(tester, services, MergeCategoriesTransactionsDialog(categoryToMove: food), size: size);
+        await pumpTestApp(
+          tester,
+          services,
+          MergeCategoriesTransactionsDialog(categoryToMove: food, data: Data()),
+          size: size,
+        );
 
         expectLabelsInOneFlow(tester, <String>[AppTranslationKeys.fromCategory, AppTranslationKeys.toCategory]);
         expect(find.descendant(of: find.byType(NameValueFlow), matching: find.text('Food')), findsWidgets);
@@ -88,7 +93,7 @@ void main() {
         await pumpTestApp(
           tester,
           services,
-          MergeTransactionsDialog<Transaction>(
+          MergeTransactionsDialog(
             currentPayee: coffee,
             transactions: <Transaction>[transaction],
             data: Data(),

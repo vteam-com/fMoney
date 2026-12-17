@@ -17,7 +17,6 @@ import 'package:money/shared/domain/security_entity.dart';
 import 'package:money/shared/domain/stock_split_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
-import 'package:money/shared/presentation/dialogs/merge_payees_dialog.dart';
 import 'package:money/shared/presentation/dialogs/mutate_shared_dialog.dart';
 
 import '../helpers/test_fixtures_helper.dart';
@@ -330,7 +329,7 @@ void main() {
       );
       _markLoaded(<DataObject>[from, to, t, split, alias]);
 
-      mutateMergeableItemsToPayee<Transaction>(<Transaction>[t], to.uniqueId, null, Data());
+      Data().moveTransactionsToPayee(<Transaction>[t], to.uniqueId);
 
       expect(t.fieldPayee.value, to.uniqueId);
       expect(t.mutation, MutationType.changed);
@@ -357,7 +356,7 @@ void main() {
       _markLoaded(<DataObject>[from, to, groceries, dining, existing, blank, categorized]);
       Data().updateAll();
 
-      mutateMergeableItemsToPayee<Transaction>(<Transaction>[blank, categorized], to.uniqueId, null, Data());
+      Data().moveTransactionsToPayee(<Transaction>[blank, categorized], to.uniqueId);
 
       expect(blank.fieldCategoryId.value, groceries.uniqueId);
       expect(categorized.fieldCategoryId.value, dining.uniqueId);
@@ -381,9 +380,44 @@ void main() {
       _markLoaded(<DataObject>[from, to, groceries, existing, existingBlank, blank]);
       Data().updateAll();
 
-      mutateMergeableItemsToPayee<Transaction>(<Transaction>[blank], to.uniqueId, null, Data());
+      Data().moveTransactionsToPayee(<Transaction>[blank], to.uniqueId);
 
       expect(blank.fieldCategoryId.value, groceries.uniqueId);
+    });
+
+    test('moving transactions to a payee with a category gives them all that category', () {
+      final Payee from = _createPayee('From');
+      final Payee to = _createPayee('To');
+      final Category dining = _createCategory('Dining');
+      final Transaction t = createTestTransaction(checking, null, amount: -2);
+      t.fieldPayee.value = from.uniqueId;
+      _markLoaded(<DataObject>[from, to, dining, t]);
+
+      Data().moveTransactionsToPayee(<Transaction>[t], to.uniqueId, categoryId: dining.uniqueId);
+
+      expect(t.fieldPayee.value, to.uniqueId);
+      expect(t.fieldCategoryId.value, dining.uniqueId);
+      expect(from.isDeleted, isTrue);
+    });
+
+    test('merging payees also removes the payees left with only an alias', () {
+      final Payee from = _createPayee('From');
+      final Payee aliasOnly = _createPayee('Alias only');
+      final Payee to = _createPayee('To');
+      final Transaction t = createTestTransaction(checking, null, amount: -2);
+      t.fieldPayee.value = from.uniqueId;
+      final Alias alias = Data().aliases.appendNewMoneyObject(
+        Alias(id: -1, pattern: 'ALIAS', flags: 0, payeeId: aliasOnly.uniqueId, data: Data()),
+        fireNotification: false,
+      );
+      _markLoaded(<DataObject>[from, aliasOnly, to, t, alias]);
+
+      expect(Data().mergePayeesInto(<int>[from.uniqueId, aliasOnly.uniqueId], to.uniqueId), 1);
+
+      expect(t.fieldPayee.value, to.uniqueId);
+      expect(alias.fieldPayeeId.value, to.uniqueId);
+      expect(from.isDeleted, isTrue);
+      expect(aliasOnly.isDeleted, isTrue);
     });
 
     test('category merge moves splits and child categories', () {

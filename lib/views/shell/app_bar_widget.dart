@@ -1,15 +1,13 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/foundation.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
-import 'package:money/helpers/file_save_captions_helper.dart';
-import 'package:money/helpers/misc_helpers.dart';
+import 'package:money/helpers/screen_width_helper.dart';
 import 'package:money/helpers/window_manager_service.dart';
-import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/imports/import_wizard_view.dart';
+import 'package:money/views/shell/app_command_model.dart';
 import 'package:money/views/shell/app_commands_helper.dart';
 import 'package:money/views/shell/app_menu_bar_widget.dart';
 import 'package:money/views/shell/app_title_widget.dart';
@@ -18,7 +16,6 @@ import 'package:money/widgets/components/three_part_label_widget.dart';
 import 'package:money/widgets/pure/glass_group_widget.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
-import 'package:money/widgets/pure/scale_down_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
@@ -101,21 +98,35 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  /// Builds a popup menu item for the app bar menus; [key] goes on the label so tests can tap it.
-  PopupMenuItem<int> _buildMenuItem(
-    int value,
-    String caption,
-    IconData iconData, {
-    Key? key,
-    String? shortcut,
+  /// Builds the toolbar menu of [commands] (those offered on this platform) behind an [icon] button.
+  Widget _buildCommandsMenu({
+    required Key key,
+    required IconData icon,
+    required String tooltip,
+    required List<AppCommand> commands,
   }) {
-    return PopupMenuItem<int>(
-      value: value,
+    return myPopupMenuIconButton<AppCommand>(
+      key: key,
+      icon: icon,
+      tooltip: tooltip,
+      list: <PopupMenuItem<AppCommand>>[
+        for (final AppCommand command in commands)
+          if (command.isAvailable) _buildMenuItem(command),
+      ],
+      onSelected: (AppCommand command) => command.run(),
+    );
+  }
+
+  /// Builds the popup menu item of [command], with its icon and shortcut; its key goes on the label so tests can
+  /// tap it.
+  PopupMenuItem<AppCommand> _buildMenuItem(AppCommand command) {
+    return PopupMenuItem<AppCommand>(
+      value: command,
       child: ThreePartLabel(
-        key: key,
-        icon: Icon(iconData),
-        text1: caption,
-        text2: shortcut ?? '',
+        key: command.key,
+        icon: Icon(command.icon),
+        text1: command.label,
+        text2: command.shortcutCaption,
         small: true,
       ),
     );
@@ -123,101 +134,37 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Builds the main file/actions popup menu for the app bar.
   Widget _buildPopupMenu() {
-    final List<PopupMenuItem<int>> menuItems = <PopupMenuItem<int>>[
-      _buildMenuItem(
-        Constants.commandFileNew,
-        AppL10n.tr(AppTranslationKeys.newMenuItem),
-        CupertinoIcons.doc,
-        shortcut: AppL10n.tr(AppTranslationKeys.shortcutNewFile),
-      ),
-      _buildMenuItem(
-        Constants.commandFileOpen,
-        AppL10n.tr(AppTranslationKeys.openMenuItem),
-        CupertinoIcons.folder,
-        shortcut: AppL10n.tr(AppTranslationKeys.shortcutOpenFile),
-      ),
-      _buildMenuItem(
-        Constants.commandAddTransactions,
-        AppL10n.tr(AppTranslationKeys.addTransactionsMenuItem),
-        CupertinoIcons.doc_on_clipboard,
-        shortcut: AppL10n.tr(AppTranslationKeys.shortcutAddTransactions),
-      ),
-      _buildMenuItem(
-        Constants.commandRebalance,
-        AppL10n.tr(AppTranslationKeys.rebalanceMenuItem),
-        CupertinoIcons.arrow_clockwise,
-        shortcut: AppL10n.tr(AppTranslationKeys.shortcutRebalance),
-      ),
-      if (!kIsWeb && !isPlatformMobile())
-        _buildMenuItem(
-          Constants.commandFileLocation,
-          AppL10n.tr(AppTranslationKeys.fileLocationMenuItem),
-          CupertinoIcons.folder_open,
-        ),
-      _buildMenuItem(
-        Constants.commandFileSave,
-        saveCaption(downloads: DataFileController.to.savesByDownload),
-        CupertinoIcons.floppy_disk,
-      ),
-      _buildMenuItem(
-        Constants.commandFileSaveAsSqlite,
-        saveAsSqliteCaption(),
-        CupertinoIcons.floppy_disk,
-      ),
-      _buildMenuItem(
-        Constants.commandFileSaveAsCsvZip,
-        saveAsCsvZipCaption(),
-        CupertinoIcons.floppy_disk,
-      ),
-      _buildMenuItem(Constants.commandFileClose, AppL10n.tr(AppTranslationKeys.closeFile), CupertinoIcons.xmark),
-    ];
-
-    return myPopupMenuIconButton(
+    return _buildCommandsMenu(
       key: const Key('key_menu_button'),
       icon: CupertinoIcons.line_horizontal_3,
       tooltip: AppL10n.tr(AppTranslationKeys.fileMenuTooltip),
-      list: menuItems,
-      onSelected: runAppCommand,
+      commands: const <AppCommand>[
+        appCommandFileNew,
+        appCommandFileOpen,
+        appCommandAddTransactions,
+        appCommandRebalance,
+        appCommandFileLocation,
+        appCommandFileSave,
+        appCommandFileSaveAsSqlite,
+        appCommandFileSaveAsCsvZip,
+        appCommandFileClose,
+      ],
     );
   }
 
   /// Builds the settings popup menu: the Settings page and app-level actions (install, updates, about).
   /// Preferences such as theme color and zoom live on the Settings page, not here.
   Widget _buildSettingsMenu() {
-    final List<PopupMenuItem<int>> actionList = <PopupMenuItem<int>>[
-      _buildMenuItem(
-        Constants.commandSettings,
-        AppL10n.tr(AppTranslationKeys.settingsMenuItem),
-        CupertinoIcons.gear,
-        key: const Key('key_settings'),
-      ),
-      _buildMenuItem(
-        Constants.commandInstallPlatforms,
-        AppL10n.tr(AppTranslationKeys.installAppMenuItem),
-        CupertinoIcons.desktopcomputer,
-        key: Constants.keyPlatformsButton,
-      ),
-      if (!kIsWeb && !isPlatformMobile())
-        _buildMenuItem(
-          Constants.commandCheckForUpdates,
-          AppL10n.tr(AppTranslationKeys.checkForUpdatesMenuItem),
-          CupertinoIcons.arrow_down_circle,
-          key: const Key('key_check_for_updates'),
-        ),
-      _buildMenuItem(
-        Constants.commandAbout,
-        AppL10n.tr(AppTranslationKeys.aboutMenuItem),
-        CupertinoIcons.info,
-        key: const Key('key_about'),
-      ),
-    ];
-
-    return myPopupMenuIconButton(
+    return _buildCommandsMenu(
       key: Constants.keySettingsButton,
       icon: CupertinoIcons.gear,
       tooltip: AppL10n.tr(AppTranslationKeys.settings),
-      list: actionList,
-      onSelected: runAppCommand,
+      commands: const <AppCommand>[
+        appCommandSettings,
+        appCommandInstallPlatforms,
+        appCommandCheckForUpdates,
+        appCommandAbout,
+      ],
     );
   }
 

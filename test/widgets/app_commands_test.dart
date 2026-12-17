@@ -14,7 +14,8 @@ import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/shell/app_bar_widget.dart';
-import 'package:money/widgets/components/wizard_choice_widget.dart';
+import 'package:money/views/shell/app_commands_helper.dart';
+import 'package:money/widgets/components/grouped_row_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -131,19 +132,34 @@ void main() {
     await tester.pumpWidget(
       AppScope(
         services: services,
-        child: MaterialApp(
-          navigatorKey: AppRouter.navigatorKey,
-          navigatorObservers: <NavigatorObserver>[AppRouter.routeObserver],
-          scaffoldMessengerKey: SnackBarService.scaffoldKey,
-          theme: services.themeController.themeData,
-          home: const Scaffold(appBar: MyAppBar(), body: SizedBox()),
-          onGenerateRoute: (RouteSettings settings) => MaterialPageRoute<void>(
-            settings: settings,
-            builder: (BuildContext _) => Scaffold(body: Text(settings.name ?? '')),
+        // the app's keyboard shortcuts, as main.dart binds them
+        child: CallbackShortcuts(
+          bindings: appCommandShortcuts(),
+          child: Focus(
+            autofocus: true,
+            child: MaterialApp(
+              navigatorKey: AppRouter.navigatorKey,
+              navigatorObservers: <NavigatorObserver>[AppRouter.routeObserver],
+              scaffoldMessengerKey: SnackBarService.scaffoldKey,
+              theme: services.themeController.themeData,
+              home: const Scaffold(appBar: MyAppBar(), body: SizedBox()),
+              onGenerateRoute: (RouteSettings settings) => MaterialPageRoute<void>(
+                settings: settings,
+                builder: (BuildContext _) => Scaffold(body: Text(settings.name ?? '')),
+              ),
+            ),
           ),
         ),
       ),
     );
+    await tester.pumpAndSettle();
+  }
+
+  /// Presses [key] while holding [modifier] (Ctrl or Cmd), then lets the app settle.
+  Future<void> pressShortcut(WidgetTester tester, LogicalKeyboardKey modifier, LogicalKeyboardKey key) async {
+    await tester.sendKeyDownEvent(modifier);
+    await tester.sendKeyEvent(key);
+    await tester.sendKeyUpEvent(modifier);
     await tester.pumpAndSettle();
   }
 
@@ -225,7 +241,7 @@ void main() {
 
     await choose(tester, find.byKey(_fileMenuKey), AppTranslationKeys.addTransactionsMenuItem);
 
-    expect(find.byType(WizardChoice), findsWidgets);
+    expect(find.byType(GroupedRow), findsWidgets);
   });
 
   testWidgets('Rebalance recomputes the account balances', (WidgetTester tester) async {
@@ -239,6 +255,43 @@ void main() {
     await choose(tester, find.byKey(_fileMenuKey), AppTranslationKeys.rebalanceMenuItem);
 
     expect(checking.balance, -40);
+  });
+
+  testWidgets('the file menu shows the shortcuts of its commands as this platform writes them', (
+    WidgetTester tester,
+  ) async {
+    await pumpToolbar(tester);
+
+    await tester.tap(find.byKey(_fileMenuKey));
+    await tester.pumpAndSettle();
+
+    for (final String shortcut in <String>['Ctrl+N', 'Ctrl+O', 'Ctrl+R']) {
+      expect(find.text(shortcut), findsOneWidget, reason: shortcut);
+    }
+    // Save's shortcut is the macOS menu bar's alone
+    expect(find.text('Ctrl+S'), findsNothing);
+  });
+
+  testWidgets('keyboard shortcuts zoom and add transactions as text, with Ctrl or Cmd', (WidgetTester tester) async {
+    // the text input adds to an account
+    createTestAccount();
+    await pumpToolbar(tester);
+    final double initialScale = services.preferenceController.textScale;
+
+    await pressShortcut(tester, LogicalKeyboardKey.controlLeft, LogicalKeyboardKey.equal);
+    expect(services.preferenceController.textScale, greaterThan(initialScale));
+    await pressShortcut(tester, LogicalKeyboardKey.metaLeft, LogicalKeyboardKey.minus);
+    expect(services.preferenceController.textScale, initialScale);
+    await pressShortcut(tester, LogicalKeyboardKey.metaLeft, LogicalKeyboardKey.minus);
+    await pressShortcut(tester, LogicalKeyboardKey.controlLeft, LogicalKeyboardKey.digit0);
+    expect(services.preferenceController.textScale, 1);
+
+    // no Ctrl+S outside the macOS menu bar: nothing is saved
+    await pressShortcut(tester, LogicalKeyboardKey.controlLeft, LogicalKeyboardKey.keyS);
+    expect(picker.suggestedNames, isEmpty);
+
+    await pressShortcut(tester, LogicalKeyboardKey.metaLeft, LogicalKeyboardKey.keyT);
+    expect(find.text(AppL10n.tr(AppTranslationKeys.importWord)), findsOneWidget);
   });
 
   testWidgets('Save and both Save As commands write the data where the user picks', (WidgetTester tester) async {

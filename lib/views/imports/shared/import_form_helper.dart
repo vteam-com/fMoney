@@ -5,9 +5,9 @@ import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
+import 'package:money/shared/presentation/entity_widgets/account_widgets_helper.dart';
+import 'package:money/shared/presentation/entity_widgets/category_widgets_helper.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
-import 'package:money/widgets/pickers/account_picker_widget.dart';
-import 'package:money/widgets/pickers/category_picker_widget.dart';
 import 'package:money/widgets/pickers/edit_box_date_picker_widget.dart';
 import 'package:money/widgets/pure/form_field_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
@@ -58,11 +58,10 @@ Widget buildImportCategoryField({
 }) {
   return myFormField(
     title: AppL10n.tr(AppTranslationKeys.category),
-    child: pickerCategory(
-      categoryNames: data.getCategoriesAsStrings(),
-      selectedName: category?.fieldName.value,
-      onSelected: (String? name) {
-        final Category? newSelection = name != null ? data.getCategoryByName(name) : null;
+    child: pickerCategoryOf(
+      data: data,
+      selected: category,
+      onSelected: (Category? newSelection) {
         if (newSelection != null) {
           onChanged(newSelection);
         }
@@ -81,11 +80,10 @@ Widget buildImportAccountField({
 }) {
   return myFormField(
     title: title,
-    child: pickerAccount(
-      accountNames: data.getAccountNamesSorted(),
-      selectedName: account.fieldName.value,
-      onSelected: (String? name) {
-        final Account? newSelection = name != null ? data.getAccountByName(name) : null;
+    child: pickerAccountOf(
+      data: data,
+      selected: account,
+      onSelected: (Account? newSelection) {
         if (newSelection != null) {
           onChanged(newSelection);
         }

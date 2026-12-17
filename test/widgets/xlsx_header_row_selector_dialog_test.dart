@@ -1,9 +1,15 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:money/widgets/components/grouped_row_widget.dart';
 import 'package:money/widgets/dialogs/xlsx_header_row_selector_dialog.dart';
 
-/// Returns the row index currently selected in the shown header row selector dialog.
-int? selectedRowIndex(WidgetTester tester) => tester.widget<RadioGroup<int>>(find.byType(RadioGroup<int>)).groupValue;
+/// Returns the title of the row currently picked (checkmarked) in the shown header row selector dialog.
+String selectedRowTitle(WidgetTester tester) => tester
+    .widget<GroupedRow>(
+      find.ancestor(of: find.byIcon(CupertinoIcons.checkmark_alt), matching: find.byType(GroupedRow)),
+    )
+    .title;
 
 void main() {
   group('XlsxHeaderRowSelectorDialog', () {
@@ -94,16 +100,7 @@ void main() {
       // The dialog should auto-select row 2 (index 1 in the filtered list, but row 2 in original)
       // We can check that "Row 2" is selected, meaning the radio button for row 2 is checked
 
-      // Find the RadioListTile for "Row 2" and verify it's selected
-      final RadioListTile<int> radioForRow2 = tester.widget<RadioListTile<int>>(
-        find.ancestor(
-          of: find.text('Row 2'),
-          matching: find.byType(RadioListTile<int>),
-        ),
-      );
-
-      // The radio button should have value 1 (original index 1 = Row 2)
-      expect(radioForRow2.value, 1);
+      expect(selectedRowTitle(tester), 'Row 2');
     });
 
     testWidgets('auto-selects reasonable headers when perfect match not available', (WidgetTester tester) async {
@@ -127,13 +124,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should auto-select row 2 (Date + Amount is a good financial combination)
-      final RadioListTile<int> radioForRow2 = tester.widget<RadioListTile<int>>(
-        find.ancestor(
-          of: find.text('Row 2'),
-          matching: find.byType(RadioListTile<int>),
-        ),
-      );
-      expect(radioForRow2.value, 1);
+      expect(selectedRowTitle(tester), 'Row 2');
     });
 
     testWidgets('falls back to first eligible row when no good matches found', (WidgetTester tester) async {
@@ -156,14 +147,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should auto-select first eligible row (row 1)
-      final RadioListTile<int> radioForRow1 = tester.widget<RadioListTile<int>>(
-        find.ancestor(
-          of: find.text('Row 1'),
-          matching: find.byType(RadioListTile<int>),
-        ),
-      );
-      expect(radioForRow1.value, 0);
-      expect(selectedRowIndex(tester), 0);
+      expect(selectedRowTitle(tester), 'Row 1');
     });
 
     testWidgets('does not count a balance column as an amount, like the column mapper', (WidgetTester tester) async {
@@ -176,7 +160,7 @@ void main() {
       showXlsxHeaderRowSelectorDialog(context: tester.element(find.byType(Scaffold)), rows: testRows);
       await tester.pumpAndSettle();
 
-      expect(selectedRowIndex(tester), 1);
+      expect(selectedRowTitle(tester), 'Row 2');
     });
 
     testWidgets('selects a Portuguese header row', (WidgetTester tester) async {
@@ -190,7 +174,7 @@ void main() {
       showXlsxHeaderRowSelectorDialog(context: tester.element(find.byType(Scaffold)), rows: testRows);
       await tester.pumpAndSettle();
 
-      expect(selectedRowIndex(tester), 1);
+      expect(selectedRowTitle(tester), 'Row 2');
     });
 
     testWidgets('prioritizes rows with 3-5 columns for financial data', (WidgetTester tester) async {
@@ -213,13 +197,43 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should prioritize row 2 (4 columns is preferred for financial data)
-      final RadioListTile<int> radioForRow2 = tester.widget<RadioListTile<int>>(
-        find.ancestor(
-          of: find.text('Row 2'),
-          matching: find.byType(RadioListTile<int>),
-        ),
-      );
-      expect(radioForRow2.value, 1);
+      expect(selectedRowTitle(tester), 'Row 2');
     });
+
+    for (final Size size in <Size>[const Size(360, 800), const Size(1200, 800)]) {
+      testWidgets('returns the picked row on confirm and null on cancel, ${size.width.toInt()} wide', (
+        WidgetTester tester,
+      ) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final List<List<String>> testRows = <List<String>>[
+          <String>['Date', 'Description', 'Amount'],
+          <String>['2024-01-15', 'Coffee', '-5.00'],
+        ];
+        await tester.pumpWidget(const MaterialApp(home: Scaffold()));
+
+        final Future<int?> picked = showXlsxHeaderRowSelectorDialog(
+          context: tester.element(find.byType(Scaffold)),
+          rows: testRows,
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.text('Row 2'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Confirm'));
+        await tester.pumpAndSettle();
+        expect(await picked, 1);
+
+        final Future<int?> cancelled = showXlsxHeaderRowSelectorDialog(
+          context: tester.element(find.byType(Scaffold)),
+          rows: testRows,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(await cancelled, isNull);
+      });
+    }
   });
 }
