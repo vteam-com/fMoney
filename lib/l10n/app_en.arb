@@ -92,26 +92,10 @@
   },
   "aiConfirmChangePendingNote": "Nothing is saved: the change stays pending until you save, and you can still discard it.",
   "aiConfirmChangeTitle": "Apply the AI's change?",
-  "aiLearnedAboutAccountsAndTransactions": "AI has learned about {count} accounts and their transactions.",
-  "@aiLearnedAboutAccountsAndTransactions": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "aiListCaption": "AI: {label}",
   "@aiListCaption": {
     "placeholders": {
       "label": {
-        "type": "String"
-      }
-    }
-  },
-  "aiMatchedAccount": "Matched account: {account}",
-  "@aiMatchedAccount": {
-    "placeholders": {
-      "account": {
         "type": "String"
       }
     }
@@ -362,6 +346,22 @@
   "@assistantAttachToParent": {
     "description": "Bookkeeping suggestions"
   },
+  "assistantCardBalanceTransferExplanation": "This card still owes a balance after its last transaction, and the first payment of the card that replaced it pays that card's own charges plus exactly this balance: the balance moved to the new card, but no transfer records it. Recording the transfer pays off the old card and completes the new card's first statement.",
+  "@assistantCardBalanceTransferExplanation": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantCardBalanceTransferSummary": "Balance left on a replaced card",
+  "@assistantCardBalanceTransferSummary": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantCardPaymentExplanation": "Each of these payments equals this card's balance shortly before it, as an automatic payment of the statement does, but it was recorded as a regular transaction. The card never shows it as paid, so its balance keeps growing. Recorded as transfers to the card, each statement is paid off again.",
+  "@assistantCardPaymentExplanation": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantCardPaymentSummary": "Card payments recorded as regular transactions",
+  "@assistantCardPaymentSummary": {
+    "description": "Bookkeeping suggestions"
+  },
   "assistantCategoriesTab": "Categories ({count})",
   "@assistantCategoriesTab": {
     "description": "Bookkeeping suggestions",
@@ -400,9 +400,63 @@
   "@assistantDanglingTransferSummary": {
     "description": "Bookkeeping suggestions"
   },
+  "assistantDeleteCopies": "Delete the copies",
+  "@assistantDeleteCopies": {
+    "description": "Bookkeeping suggestions"
+  },
   "assistantDismiss": "Dismiss",
   "@assistantDismiss": {
     "description": "Bookkeeping suggestions"
+  },
+  "assistantDuplicateImportExplanation": "Each of these transactions has the same bank id and amount as one imported a few days earlier in the same account: the same download was imported twice. The copies throw the balance off, so the statements no longer match the payments. Deleting the copies keeps the originals.",
+  "@assistantDuplicateImportExplanation": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantDuplicateImportSummary": "Transactions imported twice",
+  "@assistantDuplicateImportSummary": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantGapNotPaidOff": "Card balance not paid off",
+  "@assistantGapNotPaidOff": {
+    "description": "Statement gaps in the Assistant"
+  },
+  "assistantGapNoTransactions": "No transactions downloaded",
+  "@assistantGapNoTransactions": {
+    "description": "Statement gaps in the Assistant"
+  },
+  "assistantGapNotReconciled": "Not reconciled",
+  "@assistantGapNotReconciled": {
+    "description": "Statement gaps in the Assistant"
+  },
+  "assistantGapPeriod": "From {from} to {to}",
+  "@assistantGapPeriod": {
+    "description": "Statement gaps in the Assistant",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantGapStatements": "Missing statements: {count}",
+  "@assistantGapStatements": {
+    "description": "Statement gaps in the Assistant",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantGapUnpaidStatements": "Statements not paid off: {count}",
+  "@assistantGapUnpaidStatements": {
+    "description": "Statement gaps in the Assistant",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "assistantInstallOnPlatform": "Install on {platform}",
   "@assistantInstallOnPlatform": {
@@ -476,6 +530,10 @@
   "@assistantNewAccountName": {
     "description": "Bookkeeping suggestions"
   },
+  "assistantNoStatementGaps": "No missing statements: every account's statements are up to date.",
+  "@assistantNoStatementGaps": {
+    "description": "Statement gaps in the Assistant"
+  },
   "assistantNoSuggestions": "No suggestions: your bookkeeping looks tidy.",
   "@assistantNoSuggestions": {
     "description": "Bookkeeping suggestions"
@@ -488,6 +546,18 @@
   "@assistantParentlessCategorySummary": {
     "description": "Bookkeeping suggestions"
   },
+  "assistantRecordBalanceTransfer": "Record the transfer",
+  "@assistantRecordBalanceTransfer": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantRecordCardPaymentOne": "Record",
+  "@assistantRecordCardPaymentOne": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantRecordCardPayments": "Record as card payments",
+  "@assistantRecordCardPayments": {
+    "description": "Bookkeeping suggestions"
+  },
   "assistantSetTypeOne": "Set type",
   "@assistantSetTypeOne": {
     "description": "Bookkeeping suggestions: gives one category its suggested type"
@@ -495,6 +565,23 @@
   "assistantSetTypes": "Set the suggested types",
   "@assistantSetTypes": {
     "description": "Bookkeeping suggestions"
+  },
+  "assistantShowInAccount": "Show in account",
+  "@assistantShowInAccount": {
+    "description": "Statement gaps in the Assistant"
+  },
+  "assistantStatementsIntro": "What keeps your accounts from balancing with their statements. First the errors the Assistant can fix, such as transactions imported twice; then the stretches no bank statement covers, where a statement was never downloaded or reconciled: download the missing ones, then reconcile.",
+  "@assistantStatementsIntro": {
+    "description": "Statement gaps in the Assistant"
+  },
+  "assistantStatementsTab": "Statements ({count})",
+  "@assistantStatementsTab": {
+    "description": "Statement gaps in the Assistant",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "assistantSuggestionsIntro": "The Assistant checks your bookkeeping for things that distort your reports. Fixes are pending changes: nothing is saved until you save.",
   "@assistantSuggestionsIntro": {
@@ -531,6 +618,14 @@
   },
   "assistantUntypedCategorySummary": "Categories that are neither income nor expense",
   "@assistantUntypedCategorySummary": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantUsualTransferExplanation": "These transactions have no category, but the same payee or memo was recorded before as a transfer to this account. Recorded as transfers, they keep the balances of both accounts right. When it went to more than one account, pick the right one for each transaction.",
+  "@assistantUsualTransferExplanation": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantUsualTransferSummary": "Uncategorized transactions that were transfers before",
+  "@assistantUsualTransferSummary": {
     "description": "Bookkeeping suggestions"
   },
   "assistantWealthMovementExplanation": "Buying or selling a house, a car or investments, or borrowing and repaying a loan, moves wealth between what you own and what you owe; it is not income or spending. Recorded in income and expense categories it inflates both and hides your real cash flow. Record these as transfers to an asset or loan account.",
@@ -612,6 +707,75 @@
   "buySellDividend": "Record a trade or a dividend in an investment account.",
   "cancel": "Cancel",
   "cannotMoveCategoryUnderItself": "Cannot move a category under itself or one of its subcategories.",
+  "cardStatementMismatchSummary": "Statement from {from} to {to}: charges {charges}, balance {balance}. The payment of {paid} on {date} is off by {difference}: transactions are missing or extra.",
+  "@cardStatementMismatchSummary": {
+    "description": "Credit card statement in the account info panel",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "charges": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "difference": {
+        "type": "String"
+      }
+    }
+  },
+  "cardStatementPaidSummary": "Statement from {from} to {to}: charges {charges}, balance {balance}. Paid {paid} on {date}.",
+  "@cardStatementPaidSummary": {
+    "description": "Credit card statement in the account info panel",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "charges": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cardStatementUnpaidSummary": "Not paid since {from}: charges {charges}, {balance} owed on {to}.",
+  "@cardStatementUnpaidSummary": {
+    "description": "Credit card statement in the account info panel",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "charges": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
   "cash": "Cash",
   "cashFlow": "Cash flow",
   "categories": "Categories",
@@ -923,10 +1087,6 @@
   },
   "fieldActivityAmount": "Activity Amount",
   "@fieldActivityAmount": {
-    "description": "Column header and detail-panel label of a data field."
-  },
-  "fieldActivityDividend": "Activity Dividend",
-  "@fieldActivityDividend": {
     "description": "Column header and detail-panel label of a data field."
   },
   "fieldActivityProfit": "Activity Profit",

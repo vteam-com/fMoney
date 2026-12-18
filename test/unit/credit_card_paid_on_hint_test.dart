@@ -1,6 +1,10 @@
+import 'dart:ui' show Color;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/shared/domain/account_entity.dart';
+import 'package:money/shared/domain/card_statement_model.dart';
+import 'package:money/shared/domain/card_statement_outcome_model.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 
@@ -40,5 +44,128 @@ void main() {
     Data().accounts.onAllDataLoaded();
 
     expect(statementClose.fieldPaidOn.value, payment.dateTimeAsString);
+  });
+
+  group('first unbalanced transaction', () {
+    /// Returns a new credit card named Visa.
+    Account newCard() => createTestAccount('Visa')..fieldType.value = AccountType.credit;
+
+    test('is none when every payment pays a statement balance and nothing old is left to pay', () {
+      final Account card = newCard();
+      _addTransaction(card, 1, -100);
+      _addTransaction(card, 10, 100, isTransfer: true);
+
+      Data().accounts.onAllDataLoaded();
+
+      expect(card.firstUnbalancedTransactionId, -1);
+    });
+
+    test('is the statement row of the first payment that pays no statement balance', () {
+      final Account card = newCard();
+      final Transaction firstMiss = _addTransaction(card, 1, -100);
+      _addTransaction(card, 10, 90, isTransfer: true);
+      final Transaction secondMiss = _addTransaction(card, 12, -50);
+      _addTransaction(card, 20, 40, isTransfer: true);
+
+      Data().accounts.onAllDataLoaded();
+
+      expect(secondMiss.fieldPaidOn.value, startsWith('⚠'));
+      expect(card.firstUnbalancedTransactionId, firstMiss.uniqueId);
+    });
+
+    test('skips a difference made up since, by a statement paid in full', () {
+      final Account card = newCard();
+      _addTransaction(card, 1, -100);
+      _addTransaction(card, 10, 90, isTransfer: true); // 10 short
+      _addTransaction(card, 12, -50);
+      _addTransaction(card, 20, 60, isTransfer: true); // pays the -60 balance in full
+      final Transaction stillOff = _addTransaction(card, 22, -30);
+      _addTransaction(card, 30, 20, isTransfer: true);
+
+      Data().accounts.onAllDataLoaded();
+
+      expect(card.firstUnbalancedTransactionId, stillOff.uniqueId);
+    });
+
+    test('is the first charge after the last payment when it was left unpaid for more than a cycle', () {
+      final Account card = newCard();
+      _addTransaction(card, 1, -100);
+      _addTransaction(card, 10, 100, isTransfer: true);
+      final Transaction unpaid = _addTransaction(card, 12, -30);
+      _addTransaction(card, 15, -20);
+
+      Data().accounts.onAllDataLoaded();
+
+      expect(card.firstUnbalancedTransactionId, unpaid.uniqueId);
+    });
+
+    test('is none for charges still within their statement cycle', () {
+      final Account card = newCard();
+      createTestTransaction(card, 'Shop')
+        ..fieldDateTime.value = DateTime.now().subtract(const Duration(days: 3))
+        ..fieldAmount.value.setAmount(-30);
+
+      Data().accounts.onAllDataLoaded();
+
+      expect(card.firstUnbalancedTransactionId, -1);
+    });
+  });
+
+  group('statements', () {
+    /// Returns a new credit card named Visa.
+    Account newCard() => createTestAccount('Visa')..fieldType.value = AccountType.credit;
+
+    test('a paid statement ends at its statement-close row, which its payment points back to', () {
+      final Account card = newCard();
+      final Transaction first = _addTransaction(card, 1, -60);
+      final Transaction close = _addTransaction(card, 2, -40);
+      final Transaction nextCharge = _addTransaction(card, 5, -5);
+      final Transaction payment = _addTransaction(card, 10, 100, isTransfer: true);
+
+      Data().accounts.onAllDataLoaded();
+
+      final CardStatement statement = Data().accounts.cardStatementOf(close)!;
+      expect(statement.outcome, CardStatementOutcome.paid);
+      expect((statement.first, statement.last, statement.payment), (first, close, payment));
+      expect((statement.charges, statement.balance, statement.difference), (-100, -100, 0));
+      expect(Data().accounts.cardStatementOf(payment), same(statement));
+      expect(payment.fieldPaidOn.value, '↑ ${close.dateTimeAsString}');
+      expect((first.pairHighlightTopCap, close.pairHighlightBottomCap), (true, true));
+      expect(close.pairHighlightColor, const Color(0xFF43A047));
+      // The charge after the statement close starts the next statement, here left unpaid
+      expect(nextCharge.pairHighlightTopCap, isTrue);
+      expect(Data().accounts.cardStatementOf(nextCharge)?.outcome, CardStatementOutcome.unpaid);
+    });
+
+    test('a payment off the statement balance ends it in another color than a paid one', () {
+      final Account card = newCard();
+      final Transaction close = _addTransaction(card, 1, -100);
+      _addTransaction(card, 10, 90, isTransfer: true);
+
+      Data().accounts.onAllDataLoaded();
+
+      final CardStatement statement = Data().accounts.cardStatementOf(close)!;
+      expect(statement.outcome, CardStatementOutcome.mismatched);
+      expect(statement.difference, -10);
+      expect(close.pairHighlightColor, isNot(const Color(0xFF43A047)));
+    });
+
+    test('charges left unpaid since the last statement are framed red, summed on their first charge', () {
+      final Account card = newCard();
+      _addTransaction(card, 1, -100);
+      final Transaction payment = _addTransaction(card, 10, 100, isTransfer: true);
+      final Transaction unpaid = _addTransaction(card, 12, -30);
+      final Transaction last = _addTransaction(card, 15, -20);
+
+      Data().accounts.onAllDataLoaded();
+
+      final CardStatement statement = Data().accounts.cardStatementOf(unpaid)!;
+      expect(statement.outcome, CardStatementOutcome.unpaid);
+      expect((statement.first, statement.last, statement.payment), (payment, last, null));
+      expect((statement.charges, statement.balance), (-50, -50));
+      expect(unpaid.fieldPaidOn.value, r'✗ -$50.00');
+      expect(payment.pairHighlightTopCap, isTrue);
+      expect(last.pairHighlightColor, unpaid.pairHighlightColor);
+    });
   });
 }

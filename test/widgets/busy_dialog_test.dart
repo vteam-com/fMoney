@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/widgets/dialogs/busy_dialog.dart';
+import 'package:money/widgets/pure/liquid_glass_widget.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
 
 import '../helpers/test_fixtures_helper.dart';
@@ -36,4 +37,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(WorkingIndicator), findsNothing);
   });
+
+  for (final Size size in <Size>[const Size(1200, 900), const Size(390, 844)]) {
+    testWidgets('fits its content, not the window, at ${size.width.toInt()} wide', (WidgetTester tester) async {
+      final Completer<void> work = Completer<void>();
+      await pumpDialogOpener(
+        tester,
+        (BuildContext context) {
+          unawaited(runWithBusyDialog<void>(context, 'Reading', () => work.future, detail: 'june.pdf'));
+        },
+        size: size,
+        settle: false,
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Reading'), findsOneWidget);
+      expect(find.text('june.pdf'), findsOneWidget);
+      // A spinner and two lines of text: far shorter than the window.
+      expect(tester.getSize(find.byType(LiquidGlass)).height, lessThan(size.height / 2));
+
+      work.complete();
+      await tester.pumpAndSettle();
+    });
+  }
 }

@@ -300,4 +300,46 @@ void main() {
 
     expect(result['total_findings'], 0);
   });
+
+  test('lists payments that were usually transfers, with the accounts they went to', () async {
+    resetTestData();
+    final Account bank = openAccount('Checking', AccountType.checking);
+    final Account card = openAccount('Card', AccountType.credit);
+    for (int month = 1; month <= 3; month++) {
+      final Transaction bill = createTestTransaction(bank, null, amount: -100, date: DateTime(2023, month, 5))
+        ..fieldMemo.value = 'VISA CLASSIC BILL';
+      Data().makeTransferLinkage(transactionSource: bill, destinationAccount: card);
+    }
+    final Transaction missed = createTestTransaction(
+      bank,
+      'VISA CLASSIC BILL',
+      amount: -100,
+      date: DateTime(2024, 7, 5),
+    );
+
+    final Map<String, dynamic> result = await audit(<String, dynamic>{'kind': 'missed_transfer'});
+    expect(kindsOf(result), <String>['missed_transfer']);
+    final Map<String, dynamic> finding = (result['findings'] as List<dynamic>).single as Map<String, dynamic>;
+    expect(finding['accounts'], <String>['Card']);
+    expect(idsOf(result, 'missed_transfer'), <List<int>>[
+      <int>[missed.uniqueId],
+    ]);
+    expect(result['what_each_kind_means']['missed_transfer'], contains('make_transfer'));
+  });
+
+  test('lists card autopays recorded as spending as likely errors, with their card', () async {
+    resetTestData();
+    final Account bank = openAccount('Checking', AccountType.checking);
+    final Account card = openAccount('Card', AccountType.credit);
+    createTestTransaction(card, 'Shop', amount: -111.08, date: DateTime(2019, 7, 30));
+    final Transaction autopay = createTestTransaction(bank, 'AUTOPAY', amount: -111.08, date: DateTime(2019, 8, 2));
+
+    final Map<String, dynamic> result = await audit(<String, dynamic>{'kind': 'missed_card_payment'});
+    final Map<String, dynamic> finding = (result['findings'] as List<dynamic>).single as Map<String, dynamic>;
+    expect(finding['severity'], 'likely_error');
+    expect(finding['accounts'], <String>['Card']);
+    expect(idsOf(result, 'missed_card_payment'), <List<int>>[
+      <int>[autopay.uniqueId],
+    ]);
+  });
 }

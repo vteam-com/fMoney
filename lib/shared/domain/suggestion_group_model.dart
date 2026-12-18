@@ -8,4 +8,8 @@ enum SuggestionGroup {
 
   /// Missing categories, and categories with a wrong place or no type.
   categories,
+
+  /// What keeps statements from balancing: transactions imported twice, a balance left on a replaced card. The
+  /// Assistant lists them with the statement gaps.
+  statements,
 }

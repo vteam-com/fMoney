@@ -32,6 +32,11 @@ class Account extends IdEntity<Account> {
   /// Balance
   double balance = 0.00;
 
+  /// For a credit card, the id of the first transaction where it stops balancing for good: the statement row of the
+  /// first payment since the last statement paid in full that pays no statement balance, else the first charge left
+  /// unpaid since the last payment; -1 when the card balances or is not a credit card. Set with the balances.
+  int firstUnbalancedTransactionId = -1;
+
   // Account ID
   // 1|AccountId|nchar(20)|0||0
   FieldString<Account> fieldAccountId = FieldString<Account>(

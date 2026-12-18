@@ -114,18 +114,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiConfirmChangeTitle => 'Apply the AI\'s change?';
 
   @override
-  String aiLearnedAboutAccountsAndTransactions(String count) {
-    return 'AI has learned about $count accounts and their transactions.';
-  }
-
-  @override
   String aiListCaption(String label) {
     return 'AI: $label';
-  }
-
-  @override
-  String aiMatchedAccount(String account) {
-    return 'Matched account: $account';
   }
 
   @override
@@ -382,6 +372,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantAttachToParent => 'Attach to parent';
 
   @override
+  String get assistantCardBalanceTransferExplanation =>
+      'This card still owes a balance after its last transaction, and the first payment of the card that replaced it pays that card\'s own charges plus exactly this balance: the balance moved to the new card, but no transfer records it. Recording the transfer pays off the old card and completes the new card\'s first statement.';
+
+  @override
+  String get assistantCardBalanceTransferSummary => 'Balance left on a replaced card';
+
+  @override
+  String get assistantCardPaymentExplanation =>
+      'Each of these payments equals this card\'s balance shortly before it, as an automatic payment of the statement does, but it was recorded as a regular transaction. The card never shows it as paid, so its balance keeps growing. Recorded as transfers to the card, each statement is paid off again.';
+
+  @override
+  String get assistantCardPaymentSummary => 'Card payments recorded as regular transactions';
+
+  @override
   String assistantCategoriesTab(String count) {
     return 'Categories ($count)';
   }
@@ -409,7 +413,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantDanglingTransferSummary => 'Transfers missing their other half';
 
   @override
+  String get assistantDeleteCopies => 'Delete the copies';
+
+  @override
   String get assistantDismiss => 'Dismiss';
+
+  @override
+  String get assistantDuplicateImportExplanation =>
+      'Each of these transactions has the same bank id and amount as one imported a few days earlier in the same account: the same download was imported twice. The copies throw the balance off, so the statements no longer match the payments. Deleting the copies keeps the originals.';
+
+  @override
+  String get assistantDuplicateImportSummary => 'Transactions imported twice';
+
+  @override
+  String get assistantGapNotPaidOff => 'Card balance not paid off';
+
+  @override
+  String get assistantGapNoTransactions => 'No transactions downloaded';
+
+  @override
+  String get assistantGapNotReconciled => 'Not reconciled';
+
+  @override
+  String assistantGapPeriod(String from, String to) {
+    return 'From $from to $to';
+  }
+
+  @override
+  String assistantGapStatements(String count) {
+    return 'Missing statements: $count';
+  }
+
+  @override
+  String assistantGapUnpaidStatements(String count) {
+    return 'Statements not paid off: $count';
+  }
 
   @override
   String assistantInstallOnPlatform(String platform) {
@@ -460,6 +498,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantNewAccountName => 'Account name';
 
   @override
+  String get assistantNoStatementGaps => 'No missing statements: every account\'s statements are up to date.';
+
+  @override
   String get assistantNoSuggestions => 'No suggestions: your bookkeeping looks tidy.';
 
   @override
@@ -470,10 +511,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantParentlessCategorySummary => 'Categories not attached to their parent';
 
   @override
+  String get assistantRecordBalanceTransfer => 'Record the transfer';
+
+  @override
+  String get assistantRecordCardPaymentOne => 'Record';
+
+  @override
+  String get assistantRecordCardPayments => 'Record as card payments';
+
+  @override
   String get assistantSetTypeOne => 'Set type';
 
   @override
   String get assistantSetTypes => 'Set the suggested types';
+
+  @override
+  String get assistantShowInAccount => 'Show in account';
+
+  @override
+  String get assistantStatementsIntro =>
+      'What keeps your accounts from balancing with their statements. First the errors the Assistant can fix, such as transactions imported twice; then the stretches no bank statement covers, where a statement was never downloaded or reconciled: download the missing ones, then reconcile.';
+
+  @override
+  String assistantStatementsTab(String count) {
+    return 'Statements ($count)';
+  }
 
   @override
   String get assistantSuggestionsIntro =>
@@ -504,6 +566,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantUntypedCategorySummary => 'Categories that are neither income nor expense';
+
+  @override
+  String get assistantUsualTransferExplanation =>
+      'These transactions have no category, but the same payee or memo was recorded before as a transfer to this account. Recorded as transfers, they keep the balances of both accounts right. When it went to more than one account, pick the right one for each transaction.';
+
+  @override
+  String get assistantUsualTransferSummary => 'Uncategorized transactions that were transfers before';
 
   @override
   String get assistantWealthMovementExplanation =>
@@ -584,6 +653,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cannotMoveCategoryUnderItself => 'Cannot move a category under itself or one of its subcategories.';
+
+  @override
+  String cardStatementMismatchSummary(
+    String from,
+    String to,
+    String charges,
+    String balance,
+    String paid,
+    String date,
+    String difference,
+  ) {
+    return 'Statement from $from to $to: charges $charges, balance $balance. The payment of $paid on $date is off by $difference: transactions are missing or extra.';
+  }
+
+  @override
+  String cardStatementPaidSummary(String from, String to, String charges, String balance, String paid, String date) {
+    return 'Statement from $from to $to: charges $charges, balance $balance. Paid $paid on $date.';
+  }
+
+  @override
+  String cardStatementUnpaidSummary(String from, String to, String charges, String balance) {
+    return 'Not paid since $from: charges $charges, $balance owed on $to.';
+  }
 
   @override
   String get cash => 'Cash';
@@ -1022,9 +1114,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldActivityAmount => 'Activity Amount';
-
-  @override
-  String get fieldActivityDividend => 'Activity Dividend';
 
   @override
   String get fieldActivityProfit => 'Activity Profit';

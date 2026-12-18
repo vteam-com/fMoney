@@ -109,7 +109,9 @@ List<AiTool> aiAnalysisTools(Data data, [AiFoundTransactions? found]) => <AiTool
     description:
         'Finds missing bank statements: months without any transaction in accounts that have some nearly every '
         'month (a statement never downloaded, often why an account no longer balances), and stretches without a '
-        'reconciled statement for longer than the account is usually reconciled, up to today.',
+        'reconciled statement for longer than the account is usually reconciled, up to today. For a credit card, '
+        'instead of reconcile gaps: from the first transaction where its payments stop clearing its balance '
+        '(transaction_id) to its last one.',
     parameters: <String, Map<String, Object>>{
       aiArgAccountIds: aiIntListParam('Only these account ids (from list_accounts). Omit to check every account.'),
     },
@@ -221,10 +223,15 @@ Map<String, Object> _findStatementGaps(Map<String, dynamic> args, Data data) {
           (StatementGap gap) => <String, Object>{
             'account': gap.account.fieldName.value,
             'account_id': gap.account.uniqueId,
-            'missing': gap.kind == StatementGapKind.noTransactions ? 'no transactions downloaded' : 'not reconciled',
+            'missing': switch (gap.kind) {
+              StatementGapKind.noTransactions => 'no transactions downloaded',
+              StatementGapKind.notReconciled => 'not reconciled',
+              StatementGapKind.notPaidOff => 'card balance not paid off',
+            },
             'from': dateToString(gap.from),
             'to': dateToString(gap.to),
             'missing_statements': gap.missingStatements,
+            'transaction_id': gap.transaction.uniqueId,
           },
         )
         .toList(),

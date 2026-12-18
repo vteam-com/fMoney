@@ -10,12 +10,15 @@ import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
+import 'package:money/shared/domain/card_statement_model.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
+import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/potential_transfer_match_service.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
+import 'package:money/shared/presentation/entity_widgets/card_statement_widgets_helper.dart';
 import 'package:money/shared/presentation/entity_widgets/category_widgets_helper.dart';
 import 'package:money/shared/presentation/entity_widgets/entity_widget_providers_model.dart';
 import 'package:money/shared/presentation/entity_widgets/potential_transfer_sheet_helper.dart';
@@ -49,6 +52,10 @@ Widget? buildTransactionFieldDisplayWidget(Transaction transaction, AnyField fie
   }
   if (field.isSameDefinition(transaction.fieldStatus)) {
     return transactionBuildStatusButtonToggle(transaction);
+  }
+  if (field.isSameDefinition(transaction.fieldPaidOn)) {
+    final CardStatement? statement = Data().accounts.cardStatementOf(transaction);
+    return statement == null ? null : buildPaidOnCellWidget(transaction, field, statement);
   }
   return null;
 }

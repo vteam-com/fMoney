@@ -1,3 +1,5 @@
 input:
   exclude:
     - "lib/l10n/app_localizations.dart"
+    # Generated from app_en.arb, one constant per message: it grows with the app's text, past the class size limit
+    - "lib/helpers/app_translation_keys.dart"

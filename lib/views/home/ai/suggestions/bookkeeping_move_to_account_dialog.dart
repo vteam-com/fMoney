@@ -24,18 +24,20 @@ const List<AccountType> _newAccountTypes = <AccountType>[AccountType.asset, Acco
 
 /// Asks which account [count] transactions of [suggestion] go to, suggesting the matching asset or loan account or a
 /// new one named after the category (added as a pending edit when chosen); returns the account, or null when the
-/// user cancels. Accounts are listed from, and added to, [data]. The caller moves the transactions.
+/// user cancels. A suggestion naming its own [BookkeepingSuggestion.accounts] offers those, most used first, instead
+/// of the asset and loan accounts. Accounts are listed from, and added to, [data]. The caller moves the transactions.
 Future<Account?> showMoveToAccountDialog(
   BuildContext context,
   BookkeepingSuggestion suggestion,
   int count,
   DataAbstract data,
 ) async {
-  final List<Account> accounts = data
-      .getAccounts()
-      .where((Account a) => _newAccountTypes.contains(a.fieldType.value))
-      .toList();
-  final ValueNotifier<int> accountId = ValueNotifier<int>(suggestion.suggestedAccount?.uniqueId ?? _newAccountId);
+  final List<Account> accounts = suggestion.accounts.isNotEmpty
+      ? suggestion.accounts
+      : data.getAccounts().where((Account a) => _newAccountTypes.contains(a.fieldType.value)).toList();
+  final ValueNotifier<int> accountId = ValueNotifier<int>(
+    (suggestion.suggestedAccount ?? suggestion.accounts.firstOrNull)?.uniqueId ?? _newAccountId,
+  );
   final ValueNotifier<AccountType> newType = ValueNotifier<AccountType>(suggestion.suggestedAccountType);
   final TextEditingController newName = TextEditingController(text: suggestion.subject);
 

@@ -494,7 +494,7 @@
 </g>
 <g>
   <path d="M 352.0 1814.0 H 241.0 Q 235.0 1814.0 235.0 1820.0 V 4874.0 Q 235.0 4880.0 241.0 4880.0 H 532.0" class="edgeVertical"/>
-  <title>path_provider -> path_provider_android v2.3.1</title>
+  <title>path_provider -> path_provider_android v2.3.2</title>
 </g>
 <g>
   <path d="M 352.0 670.0 H 238.0 Q 232.0 670.0 232.0 676.0 V 3786.0 Q 232.0 3792.0 238.0 3792.0 H 532.0" class="edgeVertical"/>
@@ -502,7 +502,7 @@
 </g>
 <g>
   <path d="M 352.0 1814.0 H 235.0 Q 229.0 1814.0 229.0 1820.0 V 4938.0 Q 229.0 4944.0 235.0 4944.0 H 532.0" class="edgeVertical"/>
-  <title>path_provider -> path_provider_foundation v2.6.0</title>
+  <title>path_provider -> path_provider_foundation v2.6.1</title>
 </g>
 <g>
   <path d="M 352.0 670.0 H 232.0 Q 226.0 670.0 226.0 676.0 V 3850.0 Q 226.0 3856.0 232.0 3856.0 H 532.0" class="edgeVertical"/>
@@ -510,7 +510,7 @@
 </g>
 <g>
   <path d="M 352.0 1814.0 H 229.0 Q 223.0 1814.0 223.0 1820.0 V 5002.0 Q 223.0 5008.0 229.0 5008.0 H 532.0" class="edgeVertical"/>
-  <title>path_provider -> path_provider_linux v2.2.2</title>
+  <title>path_provider -> path_provider_linux v2.2.3</title>
 </g>
 <g>
   <path d="M 352.0 670.0 H 226.0 Q 220.0 670.0 220.0 676.0 V 3914.0 Q 220.0 3920.0 226.0 3920.0 H 532.0" class="edgeVertical"/>
@@ -530,7 +530,7 @@
 </g>
 <g>
   <path d="M 352.0 1814.0 H 214.0 Q 208.0 1814.0 208.0 1820.0 V 5130.0 Q 208.0 5136.0 214.0 5136.0 H 532.0" class="edgeVertical"/>
-  <title>path_provider -> path_provider_windows v2.3.0</title>
+  <title>path_provider -> path_provider_windows v2.3.1</title>
 </g>
 <g>
   <path d="M 352.0 1286.0 H 211.0 Q 205.0 1286.0 205.0 1292.0 V 4618.0 Q 205.0 4624.0 211.0 4624.0 H 532.0" class="edgeVertical"/>
@@ -1824,10 +1824,10 @@
   <path d="M 538.0,4816.0 L 526.0,4809.0 Q 523.0,4809.0 523.0,4812.0 L 523.0,4820.0 Q 523.0,4823.0 526.0,4823.0 Z" fill="#3b82f6"/>
   <text x="527.68" y="4817.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. window_manager</title></g><g class="packageNode">
 <rect x="532.0" y="4854.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Flutter &gt;=3.35.0</title><rect x="633.2" y="4893.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="672.0" y="4898" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.35.0</text></g>
+<g class="packageMetadataPill"><title>Flutter &gt;=3.47.0</title><rect x="633.2" y="4893.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="672.0" y="4898" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.47.0</text></g>
 <g class="platformBadge platformBadge--android"><title>Android</title><rect x="665.5" y="4877.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#16a34a" stroke="#15803d" stroke-width="0.6"/><text x="672.0" y="4884.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">A</text></g>
 <text x="540.0" y="4872.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">path_provider_android</text>
-<text x="804.0" y="4872.0" class="packageLabelDerivedVersion" text-anchor="end">^2.3.1</text>
+<text x="804.0" y="4872.0" class="packageLabelDerivedVersion" text-anchor="end">^2.3.2</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 538.0,4880.0 L 526.0,4873.0 Q 523.0,4873.0 523.0,4876.0 L 523.0,4884.0 Q 523.0,4887.0 526.0,4887.0 Z" fill="#3b82f6"/>
@@ -1836,11 +1836,11 @@
   <text x="807.68" y="4881.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. jni
 2. jni_flutter</title></g><g class="packageNode">
 <rect x="532.0" y="4918.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Flutter &gt;=3.38.4</title><rect x="633.2" y="4957.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="672.0" y="4962" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.38.4</text></g>
+<g class="packageMetadataPill"><title>Flutter &gt;=3.47.0</title><rect x="633.2" y="4957.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="672.0" y="4962" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.47.0</text></g>
 <g class="platformBadge platformBadge--ios"><title>iOS</title><rect x="657.0" y="4941.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#111827" stroke="#0f172a" stroke-width="0.6"/><text x="663.5" y="4948.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">I</text></g>
 <g class="platformBadge platformBadge--macos"><title>macOS</title><rect x="674.0" y="4941.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#475569" stroke="#334155" stroke-width="0.6"/><text x="680.5" y="4948.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">M</text></g>
 <text x="540.0" y="4936.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">path_provider_foundation</text>
-<text x="804.0" y="4936.0" class="packageLabelDerivedVersion" text-anchor="end">^2.6.0</text>
+<text x="804.0" y="4936.0" class="packageLabelDerivedVersion" text-anchor="end">^2.6.1</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 538.0,4944.0 L 526.0,4937.0 Q 523.0,4937.0 523.0,4940.0 L 523.0,4948.0 Q 523.0,4951.0 526.0,4951.0 Z" fill="#3b82f6"/>
@@ -1848,10 +1848,10 @@
   <path d="M 818.0,4944.0 L 806.0,4937.0 Q 803.0,4937.0 803.0,4940.0 L 803.0,4948.0 Q 803.0,4951.0 806.0,4951.0 Z" fill="#10b981"/>
   <text x="807.68" y="4945.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. objective_c</title></g><g class="packageNode">
 <rect x="532.0" y="4982.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Flutter &gt;=3.38.0</title><rect x="633.2" y="5021.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="672.0" y="5026" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.38.0</text></g>
+<g class="packageMetadataPill"><title>Flutter &gt;=3.47.0</title><rect x="633.2" y="5021.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="672.0" y="5026" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.47.0</text></g>
 <g class="platformBadge platformBadge--linux"><title>Linux</title><rect x="665.5" y="5005.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#7c3aed" stroke="#6d28d9" stroke-width="0.6"/><text x="672.0" y="5012.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">L</text></g>
 <text x="540.0" y="5000.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">path_provider_linux</text>
-<text x="804.0" y="5000.0" class="packageLabelDerivedVersion" text-anchor="end">^2.2.2</text>
+<text x="804.0" y="5000.0" class="packageLabelDerivedVersion" text-anchor="end">^2.2.3</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 538.0,5008.0 L 526.0,5001.0 Q 523.0,5001.0 523.0,5004.0 L 523.0,5012.0 Q 523.0,5015.0 526.0,5015.0 Z" fill="#3b82f6"/>
@@ -1870,10 +1870,10 @@
   <text x="807.68" y="5073.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. platform
 2. plugin_platform_interface</title></g><g class="packageNode">
 <rect x="532.0" y="5110.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-<g class="packageMetadataPill"><title>Flutter &gt;=3.16.0</title><rect x="633.2" y="5149.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="672.0" y="5154" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.16.0</text></g>
+<g class="packageMetadataPill"><title>Flutter &gt;=3.47.0</title><rect x="633.2" y="5149.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="672.0" y="5154" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.47.0</text></g>
 <g class="platformBadge platformBadge--windows"><title>Windows</title><rect x="665.5" y="5133.0" width="13.0" height="13.0" rx="6.5" ry="6.5" fill="#2563eb" stroke="#1d4ed8" stroke-width="0.6"/><text x="672.0" y="5140.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">W</text></g>
 <text x="540.0" y="5128.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">path_provider_windows</text>
-<text x="804.0" y="5128.0" class="packageLabelDerivedVersion" text-anchor="end">^2.3.0</text>
+<text x="804.0" y="5128.0" class="packageLabelDerivedVersion" text-anchor="end">^2.3.1</text>
 </g>
 <g class="badge incomingBadge">
   <path d="M 538.0,5136.0 L 526.0,5129.0 Q 523.0,5129.0 523.0,5132.0 L 523.0,5140.0 Q 523.0,5143.0 526.0,5143.0 Z" fill="#3b82f6"/>

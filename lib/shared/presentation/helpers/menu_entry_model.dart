@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
@@ -11,6 +13,7 @@ import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/payee_entity.dart';
+import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/dialogs/mutate_money_object_dialog.dart';
 import 'package:money/widgets/components/popup_menu_icon_button.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
@@ -72,6 +75,28 @@ class MenuEntry {
             }
           }
         }
+      },
+    );
+  }
+
+  /// Jumps to the Accounts view on the account of [transaction], its side panel open on its transactions with
+  /// [transaction] selected, which the list scrolls into view.
+  factory MenuEntry.toAccountTransaction({required Transaction transaction}) {
+    final MenuEntry toAccount = MenuEntry.toAccounts(accountId: transaction.fieldAccountId.value);
+    return MenuEntry(
+      icon: toAccount.icon,
+      title: toAccount.title,
+      onPressed: () {
+        final PreferenceController preferences = PreferenceController.to;
+        unawaited(
+          preferences.setInt(
+            ViewId.viewAccounts.getViewPreferenceId(settingKeySidePanel + settingKeySelectedListItemId),
+            transaction.uniqueId,
+          ),
+        );
+        preferences.selectedSidePanelTabId = SidePanelSubViewEnum.transactions;
+        preferences.isSidePanelExpanded = true;
+        toAccount.onPressed();
       },
     );
   }

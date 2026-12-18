@@ -770,5 +770,23 @@ void main() {
       expect(clearChatButton, findsOneWidget);
       expect(PreferenceController.to.getInt(modeKey), SuggestionGroup.values.length);
     });
+
+    testWidgets('the Statements segment lists the statement gaps and reopens next time', (WidgetTester tester) async {
+      final Finder statementsSegment = find.text(
+        AppL10n.tr(AppTranslationKeys.assistantStatementsTab, params: <String, String>{'count': '0'}),
+      );
+      await startOn(_plainModel);
+      await pumpView(tester);
+
+      await tester.tap(statementsSegment);
+      await _settle(tester);
+      expect(find.text(AppL10n.tr(AppTranslationKeys.assistantNoStatementGaps)), findsOneWidget);
+      expect(clearChatButton, findsNothing);
+      expect(PreferenceController.to.getInt(modeKey), SuggestionGroup.statements.index);
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpView(tester);
+      expect(find.text(AppL10n.tr(AppTranslationKeys.assistantNoStatementGaps)), findsOneWidget);
+    });
   });
 }

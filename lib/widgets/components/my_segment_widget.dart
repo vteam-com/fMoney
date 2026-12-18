@@ -14,7 +14,8 @@ const int _minimumSlidingSegments = 2;
 /// bold, so every selection in the app looks the same.
 ///
 /// [isCompact] marks a secondary choice nested under a page's main one, as Apple does with a small control: each
-/// segment is as wide as its own label, in smaller type.
+/// segment is as wide as its own label, in smaller type. [isProportional] sizes each segment to its own label too,
+/// in the usual type, for many segments whose labels differ much in length.
 Widget mySegmentSelector({
   required BuildContext context,
   required List<ButtonSegment<int>> segments,
@@ -23,6 +24,7 @@ Widget mySegmentSelector({
   /// returns the new selected segment ID
   required void Function(int) onSelectionChanged,
   bool isCompact = false,
+  bool isProportional = false,
 }) {
   if (segments.length < _minimumSlidingSegments) {
     // Nothing to choose between: a sliding control needs two segments, so show the only one as is. It still
@@ -39,7 +41,7 @@ Widget mySegmentSelector({
   }
   return MySegmentedControl(
     groupValue: selectedId,
-    proportionalWidth: isCompact,
+    proportionalWidth: isCompact || isProportional,
     // the accent tint of the app's selected buttons, so every selection looks alike
     thumbColor: Theme.of(context).colorScheme.primary.withValues(alpha: accentGlassTintAlpha),
     onValueChanged: onSelectionChanged,

@@ -5,4 +5,7 @@ enum StatementGapKind {
 
   /// Transactions but no reconciled statement, for longer than the account is usually reconciled.
   notReconciled,
+
+  /// A credit card whose balance a payment no longer clears, from its first unbalanced transaction on.
+  notPaidOff,
 }

@@ -42,7 +42,7 @@ class BookkeepingSuggestionsPanel extends StatelessWidget {
             gapNormal(),
             for (final BookkeepingSuggestion suggestion in suggestions)
               BookkeepingSuggestionCard(
-                key: ValueKey<String>(_cardKey(suggestion)),
+                key: ValueKey<String>(suggestionCardKey(suggestion)),
                 suggestion: suggestion,
                 data: data,
               ),
@@ -56,12 +56,14 @@ class BookkeepingSuggestionsPanel extends StatelessWidget {
 /// Returns the widget key of the card of [suggestion]: its kind and what it groups by, which stay the same as its
 /// items are fixed one by one, so the card stays open (the suggestion's own key changes with its items). Ids, not
 /// names, as two accounts may share a name.
-String _cardKey(BookkeepingSuggestion suggestion) {
+String suggestionCardKey(BookkeepingSuggestion suggestion) {
   final Transfer? pair = suggestion.pairs.firstOrNull;
   final String group = switch (suggestion.kind) {
     SuggestionKind.unlinkedTransfer when pair != null =>
       '${pair.source!.fieldAccountId.value}>${pair.relatedTransaction!.fieldAccountId.value}',
     SuggestionKind.uncategorized => '${suggestion.suggestedCategory?.uniqueId}',
+    SuggestionKind.cardPayment => '${suggestion.suggestedAccount?.uniqueId}',
+    SuggestionKind.cardBalanceTransfer || SuggestionKind.duplicateImport => '${suggestion.accounts.first.uniqueId}',
     // A category branch, unique among its kind; the other kinds have one suggestion each
     _ => suggestion.subject,
   };

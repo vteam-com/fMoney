@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
+import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
@@ -242,5 +243,298 @@ void main() {
     expect(broken.isTransfer, isFalse);
     expect(broken.fieldAmount.value.asDouble(), -75);
     expect(findBookkeepingSuggestions(Data()), isEmpty);
+  });
+
+  group('usual transfers', () {
+    /// Records [count] monthly payments of [amount] from [from] as transfers to [to], with [memo] as their memo, from
+    /// January 2023; the transfers clear their payee, as fMoney's own transfers do.
+    void addTransfers(Account from, Account to, String memo, int count, {double amount = -100}) {
+      for (int month = 1; month <= count; month++) {
+        final Transaction payment = add(from, null, amount, DateTime(2023, month, 5))..fieldMemo.value = memo;
+        Data().makeTransferLinkage(transactionSource: payment, destinationAccount: to);
+      }
+    }
+
+    /// Adds an uncategorized payment of [amount] from [from] on [date], paid to [payee].
+    Transaction addPayment(Account from, String payee, DateTime date, {double amount = -100}) =>
+        createTestTransaction(from, payee, amount: amount, date: date);
+
+    test('flags the uncategorized payments of a payee whose payments were transfers to one account', () {
+      final Account checking = account('Checking');
+      final Account card = account('Card', AccountType.credit);
+      addTransfers(checking, card, 'VISA  Classic Bill', 3);
+      final Transaction july = addPayment(checking, 'VISA CLASSIC BILL', DateTime(2024, 7, 5));
+      final Transaction june = addPayment(checking, 'VISA CLASSIC BILL', DateTime(2024, 6, 5), amount: -80);
+
+      final BookkeepingSuggestion suggestion = findBookkeepingSuggestions(Data()).single;
+      expect(suggestion.kind, SuggestionKind.usualTransfer);
+      expect(suggestion.severity, SuggestionSeverity.suggestion);
+      expect(suggestion.subject, 'VISA CLASSIC BILL → Card');
+      expect(suggestion.transactions, <Transaction>[june, july]);
+      expect(suggestion.amount, 180);
+      expect(suggestion.accounts, <Account>[card]);
+      expect(suggestion.suggestedAccount, card);
+
+      expect(moveTransactionsToAccount(suggestion.transactions, card, Data()), 2);
+      expect(july.isTransfer, isTrue);
+      expect(july.relatedAccount, card);
+      expect(findBookkeepingSuggestions(Data()), isEmpty);
+    });
+
+    test('lists every account the transfers went to, most used first, and suggests none of them', () {
+      final Account checking = account('Checking');
+      final Account first = account('First card', AccountType.credit);
+      final Account second = account('Second card', AccountType.credit);
+      addTransfers(checking, second, 'Card bill', 2);
+      addTransfers(checking, first, 'Card bill', 3);
+      addPayment(checking, 'Card bill', DateTime(2024, 8, 5));
+
+      final BookkeepingSuggestion suggestion = findUsualTransfers(Data().getTransactions().toList()).single;
+      expect(suggestion.accounts, <Account>[first, second]);
+      expect(suggestion.suggestedAccount, isNull);
+      expect(suggestion.subject, 'Card bill → First card, Second card');
+    });
+
+    test('is reported once, as a transfer, even when the payee also has a usual category', () {
+      final Account checking = account('Checking');
+      final Account card = account('Card', AccountType.credit);
+      addTransfers(checking, card, 'Card bill', 3);
+      final Transaction payment = addPayment(checking, 'Card bill', DateTime(2024, 8, 5))
+        ..possibleMatchingCategoryId = category('Bills', CategoryType.expense).uniqueId;
+
+      final List<BookkeepingSuggestion> found = findBookkeepingSuggestions(Data());
+      expect(found.map((BookkeepingSuggestion s) => s.kind), <SuggestionKind>[SuggestionKind.usualTransfer]);
+      expect(found.single.transactions, <Transaction>[payment]);
+    });
+
+    test('skips payees with too few transfers, mostly categorized, or with transfers in another currency only', () {
+      final Account checking = account('Checking');
+      final Account card = account('Card', AccountType.credit);
+      final Account euroCard = account('Euro card', AccountType.credit)..fieldCurrency.value = 'EUR';
+      final Category groceries = category('Groceries', CategoryType.expense);
+      // Too few transfers
+      addTransfers(checking, card, 'Rare', 2);
+      addPayment(checking, 'Rare', DateTime(2024, 8, 5));
+      // As often categorized as transferred
+      addTransfers(checking, card, 'Market', 3);
+      for (int day = 1; day <= 3; day++) {
+        createTestTransaction(checking, 'Market', category: groceries, amount: -20, date: DateTime(2024, 2, day));
+      }
+      addPayment(checking, 'Market', DateTime(2024, 8, 5));
+      // Only ever transferred to an account in another currency
+      addTransfers(checking, euroCard, 'Euro bill', 3);
+      addPayment(checking, 'Euro bill', DateTime(2024, 8, 5));
+
+      expect(findUsualTransfers(Data().getTransactions().toList()), isEmpty);
+    });
+  });
+
+  group('missed card payments', () {
+    /// Adds charges of [amounts] to [card] on the 3rd, 10th, ... of [month] 2024.
+    void addCharges(Account card, int month, List<double> amounts) {
+      for (int i = 0; i < amounts.length; i++) {
+        add(card, null, amounts[i], DateTime(2024, month, 3 + i * 7));
+      }
+    }
+
+    /// Adds an uncategorized payment of [amount] from [from] on [date], paid to [payee].
+    Transaction pay(Account from, double amount, DateTime date, {String payee = 'AUTOPAY'}) =>
+        createTestTransaction(from, payee, amount: amount, date: date);
+
+    test('finds the autopays of a card recorded as spending, month after month, and records them on the card', () {
+      final Account checking = account('Checking');
+      final Account card = account('Card', AccountType.credit);
+      addCharges(card, 1, <double>[-200, -300]);
+      final Transaction january = pay(checking, -500, DateTime(2024, 2, 1));
+      addCharges(card, 2, <double>[-100, -50]);
+      // Only matches once January's payment counts: the card reads -650 without it
+      final Transaction february = pay(checking, -150, DateTime(2024, 3, 1));
+      pay(checking, -42, DateTime(2024, 3, 2)); // pays nothing
+
+      final BookkeepingSuggestion suggestion = findBookkeepingSuggestions(Data()).single;
+      expect(suggestion.kind, SuggestionKind.cardPayment);
+      expect(suggestion.severity, SuggestionSeverity.warning);
+      expect(suggestion.subject, 'Card');
+      expect(suggestion.transactions, <Transaction>[january, february]);
+      expect(suggestion.suggestedAccount, card);
+      expect(suggestion.amount, 650);
+
+      expect(moveTransactionsToAccount(suggestion.transactions, card, Data()), 2);
+      Data().recalculateBalances();
+      expect(card.balance, moreOrLessEquals(0));
+      // The statement rows now show when they were paid, as the info panel marks them
+      final Transaction januaryClose = Data().getTransactions().firstWhere(
+        (Transaction t) => t.fieldAccountId.value == card.uniqueId && t.fieldDateTime.value == DateTime(2024, 1, 10),
+      );
+      expect(januaryClose.fieldPaidOn.value, january.dateTimeAsString);
+      expect(findBookkeepingSuggestions(Data()), isEmpty);
+    });
+
+    test('tells two cards paid by the same bill apart by their balances', () {
+      final Account checking = account('Checking');
+      final Account nancy = account('Card Nancy', AccountType.credit);
+      final Account jp = account('Card JP', AccountType.credit);
+      addCharges(nancy, 1, <double>[-120]);
+      addCharges(jp, 1, <double>[-80, -5]);
+      final Transaction forJp = pay(checking, -85, DateTime(2024, 2, 1), payee: 'VISA CLASSIC BILL');
+      final Transaction forNancy = pay(checking, -120, DateTime(2024, 2, 1), payee: 'VISA CLASSIC BILL');
+
+      final List<BookkeepingSuggestion> found = findMissedCardPayments(Data().getTransactions().toList(), Data());
+      expect(
+        <Account?, List<Transaction>>{for (final BookkeepingSuggestion s in found) s.suggestedAccount: s.transactions},
+        <Account, List<Transaction>>{
+          nancy: <Transaction>[forNancy],
+          jp: <Transaction>[forJp],
+        },
+      );
+    });
+
+    test('skips categorized, ambiguous, already paid and late payments', () {
+      final Account checking = account('Checking');
+      final Account savings = account('Savings');
+      final Account first = account('First card', AccountType.credit);
+      final Account second = account('Second card', AccountType.credit);
+      final Account third = account('Third card', AccountType.credit);
+      // Categorized: chosen on purpose
+      addCharges(first, 1, <double>[-70]);
+      createTestTransaction(
+        checking,
+        'Shop',
+        amount: -70,
+        date: DateTime(2024, 2, 1),
+        category: category('Shopping', CategoryType.expense),
+      );
+      // Two cards with the same balance: cannot tell which
+      addCharges(second, 1, <double>[-33]);
+      addCharges(third, 1, <double>[-33]);
+      pay(checking, -33, DateTime(2024, 2, 1));
+      // Already paid from savings: the debit in checking is a duplicate
+      addCharges(first, 3, <double>[-90]);
+      final Transaction paid = add(savings, null, -160, DateTime(2024, 4, 1));
+      Data().makeTransferLinkage(transactionSource: paid, destinationAccount: first);
+      pay(checking, -160, DateTime(2024, 4, 2));
+      // More than the lookback after the statement
+      addCharges(second, 6, <double>[-44]);
+      pay(checking, -77, DateTime(2024, 9, 1));
+
+      expect(findMissedCardPayments(Data().getTransactions().toList(), Data()), isEmpty);
+    });
+
+    test('is reported once, for its card, even when its payee was usually a transfer', () {
+      final Account checking = account('Checking');
+      final Account card = account('Card', AccountType.credit);
+      for (int month = 1; month <= 3; month++) {
+        final Transaction bill = add(checking, null, -10, DateTime(2023, month, 5))..fieldMemo.value = 'VISA BILL';
+        Data().makeTransferLinkage(transactionSource: bill, destinationAccount: card);
+        add(card, null, -10, DateTime(2023, month, 1));
+      }
+      addCharges(card, 1, <double>[-60]);
+      pay(checking, -60, DateTime(2024, 2, 1), payee: 'VISA BILL');
+
+      expect(findBookkeepingSuggestions(Data()).map((BookkeepingSuggestion s) => s.kind), <SuggestionKind>[
+        SuggestionKind.cardPayment,
+      ]);
+    });
+  });
+
+  group('duplicate imports', () {
+    /// Adds a charge of [amount] to [to] on [date] with the bank id [bankId].
+    Transaction charge(Account to, double amount, DateTime date, String bankId, {bool isTransfer = false}) =>
+        createTestTransaction(to, 'Shop', amount: amount, date: date, isTransfer: isTransfer)
+          ..fieldFitid.value = bankId;
+
+    test('flags the later of two imports with one bank id and amount, and deletes it as a pending edit', () {
+      final Account card = account('Card', AccountType.credit);
+      final Transaction original = charge(card, -20, DateTime(2024, 6, 1), 'A1');
+      final Transaction copy = charge(card, -20, DateTime(2024, 6, 2), 'A1');
+      // Two real charges of one amount on one day: the bank gave them two ids
+      charge(card, -9, DateTime(2024, 6, 3), 'B1');
+      charge(card, -9, DateTime(2024, 6, 3), 'B2');
+
+      final BookkeepingSuggestion suggestion = findBookkeepingSuggestions(Data()).single;
+      expect(suggestion.kind, SuggestionKind.duplicateImport);
+      expect(suggestion.severity, SuggestionSeverity.warning);
+      expect(suggestion.subject, 'Card');
+      expect(suggestion.accounts, <Account>[card]);
+      expect(suggestion.transactions, <Transaction>[copy]);
+      expect(suggestion.amount, 20);
+
+      deleteTransactions(suggestion.transactions, Data());
+      expect(copy.isDeleted, isTrue);
+      expect(original.isDeleted, isFalse);
+      expect(findBookkeepingSuggestions(Data()), isEmpty);
+    });
+
+    test('skips reconciled imports, other amounts, imports far apart, transfers and imports without a bank id', () {
+      final Account card = account('Card', AccountType.credit);
+      charge(card, -20, DateTime(2024, 6, 1), 'R').fieldStatus.value = TransactionStatus.reconciled;
+      charge(card, -20, DateTime(2024, 6, 2), 'R');
+      charge(card, -20, DateTime(2024, 6, 1), 'M');
+      charge(card, -21, DateTime(2024, 6, 2), 'M');
+      charge(card, -20, DateTime(2024, 6, 1), 'F');
+      charge(card, -20, DateTime(2024, 6, 1).add(const Duration(days: duplicateImportMaxDays + 1)), 'F');
+      charge(card, -20, DateTime(2024, 6, 1), 'T');
+      charge(card, -20, DateTime(2024, 6, 2), 'T', isTransfer: true);
+      charge(card, -20, DateTime(2024, 6, 1), '');
+      charge(card, -20, DateTime(2024, 6, 2), '');
+
+      expect(findDuplicateImports(Data().getTransactions().toList()), isEmpty);
+    });
+  });
+
+  group('card balance transfers', () {
+    /// Adds a regular transaction of [amount] to [card] on [date].
+    Transaction use(Account card, double amount, DateTime date) => add(card, null, amount, date);
+
+    test('finds the balance a replaced card was left with, paid by the first payment of its successor', () {
+      final Account old = account('Old card', AccountType.credit);
+      final Account next = account('New card', AccountType.credit);
+      use(old, -100, DateTime(2024, 1, 5));
+      use(old, -50.5, DateTime(2024, 1, 20));
+      use(next, -30, DateTime(2024, 2, 3));
+      final Transaction payment = use(next, 180.5, DateTime(2024, 3, 1));
+
+      final BookkeepingSuggestion suggestion = findCardBalanceTransfers(
+        Data().getTransactions().toList(),
+        Data(),
+      ).single;
+      expect(suggestion.kind, SuggestionKind.cardBalanceTransfer);
+      expect(suggestion.severity, SuggestionSeverity.warning);
+      expect(suggestion.subject, 'Old card → New card');
+      expect(suggestion.transactions, <Transaction>[payment]);
+      expect(suggestion.accounts, <Account>[old, next]);
+      expect(suggestion.suggestedAccount, next);
+      expect(suggestion.amount, 150.5);
+      expect(suggestion.transfer, (date: DateTime(2024, 2, 3), amount: 150.5));
+
+      final Transaction transfer = addTransfer(
+        account: old,
+        from: next,
+        amount: suggestion.transfer!.amount,
+        date: suggestion.transfer!.date,
+        data: Data(),
+      );
+      expect(transfer.relatedAccount, next);
+      Data().recalculateBalances();
+      expect(old.balance, moreOrLessEquals(0));
+      expect(next.balance, moreOrLessEquals(0));
+      expect(findCardBalanceTransfers(Data().getTransactions().toList(), Data()), isEmpty);
+    });
+
+    test('skips payments that pay another amount, come too late, or are in another currency', () {
+      final Account old = account('Old card', AccountType.credit);
+      final Account other = account('Other card', AccountType.credit);
+      final Account euro = account('Euro card', AccountType.credit)..fieldCurrency.value = 'EUR';
+      use(old, -100, DateTime(2024, 1, 5));
+      use(other, -30, DateTime(2024, 2, 3));
+      use(other, 120, DateTime(2024, 3, 1));
+      final Account late = account('Late card', AccountType.credit);
+      use(late, -60, DateTime(2024, 1, 5).add(const Duration(days: cardReplacementDays - 10)));
+      use(late, 160, DateTime(2024, 1, 5).add(const Duration(days: cardReplacementDays + 1)));
+      use(euro, -30, DateTime(2024, 2, 3));
+      use(euro, 130, DateTime(2024, 3, 1));
+
+      expect(findCardBalanceTransfers(Data().getTransactions().toList(), Data()), isEmpty);
+    });
   });
 }

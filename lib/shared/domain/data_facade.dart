@@ -177,6 +177,7 @@ class Data implements DataAbstract {
   /// Returns the number of blocking references; when it is not zero nothing is deleted.
   /// Deleting a [Transaction] also deletes its investment row and splits and unlinks its
   /// transfer counterpart (the counterpart itself is kept). Deleted splits leave their parent's list.
+  @override
   int deleteItems(List<DataObject> itemsToDelete) {
     final int blockingReferences = countBlockingReferences(itemsToDelete);
     if (blockingReferences > 0) {

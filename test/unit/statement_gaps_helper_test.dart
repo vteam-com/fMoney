@@ -38,7 +38,7 @@ void main() {
   );
 
   test('months without transactions in an account active every month are missing statements', () {
-    addMonthly(2024, <int>[1, 2, 3, 6, 7, 8, 9, 10, 11, 12]);
+    final List<Transaction> transactions = addMonthly(2024, <int>[1, 2, 3, 6, 7, 8, 9, 10, 11, 12]);
 
     final List<StatementGap> gaps = gapsAsOf(DateTime(2025, 1, 10));
 
@@ -47,6 +47,8 @@ void main() {
     expect(gaps.single.from, DateTime(2024, 4));
     expect(gaps.single.to, DateTime(2024, 5, 31));
     expect(gaps.single.missingStatements, 2);
+    // Shown in the account at the first transaction after the gap
+    expect(gaps.single.transaction, transactions[3]);
   });
 
   test('an open account reminds of the full months since its last transaction, not of this month', () {
@@ -86,6 +88,8 @@ void main() {
       (DateTime(2024, 6, 28), DateTime(2024, 10, 28)),
     ]);
     expect(gaps.last.missingStatements, 3);
+    // Shown in the account at the first transaction the skipped statement should have reconciled
+    expect(gaps.first.transaction, transactions[3]);
   });
 
   test('an account reconciled long ago is overdue after its own reconcile warning months', () {
@@ -107,5 +111,34 @@ void main() {
     ).singleWhere((StatementGap g) => g.kind == StatementGapKind.notReconciled);
     expect(overdue.from, DateTime(2024, 3, 28));
     expect(overdue.to, DateTime(2024, 12, 2));
+  });
+
+  group('a credit card', () {
+    late List<Transaction> charges;
+
+    setUp(() {
+      bank.fieldType.value = AccountType.credit;
+      // Reconciled only for the first three months: a bank account would be overdue
+      charges = addMonthly(2024, <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+      for (final Transaction t in charges.take(3)) {
+        t.fieldStatus.value = TransactionStatus.reconciled;
+        t.fieldReconciledDate.value = DateTime(2024, t.fieldDateTime.value!.month, 28);
+      }
+    });
+
+    test('that balances has no gap, as it balances by its payments rather than by reconciling', () {
+      expect(gapsAsOf(DateTime(2024, 12, 2)), isEmpty);
+    });
+
+    test('is not paid off from its first unbalanced transaction to its last one', () {
+      bank.firstUnbalancedTransactionId = charges[6].uniqueId;
+
+      final StatementGap gap = gapsAsOf(DateTime(2024, 12, 2)).single;
+
+      expect(gap.kind, StatementGapKind.notPaidOff);
+      expect(gap.transaction, charges[6]);
+      expect((gap.from, gap.to), (DateTime(2024, 7, 15), DateTime(2024, 11, 15)));
+      expect(gap.missingStatements, 5);
+    });
   });
 }

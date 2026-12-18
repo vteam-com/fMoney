@@ -7,6 +7,50 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 2; returns [key] when unknown.
 String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.events:
+      return l10n.events;
+    case AppTranslationKeys.eventTolerances:
+      return l10n.eventTolerances;
+    case AppTranslationKeys.expenseLabel:
+      return l10n.expenseLabel;
+    case AppTranslationKeys.expensePredictions:
+      return l10n.expensePredictions;
+    case AppTranslationKeys.expenses:
+      return l10n.expenses;
+    case AppTranslationKeys.failedToExtractTextFromImage:
+      return l10n.failedToExtractTextFromImage;
+    case AppTranslationKeys.fieldAccount:
+      return l10n.fieldAccount;
+    case AppTranslationKeys.fieldAccountId:
+      return l10n.fieldAccountId;
+    case AppTranslationKeys.fieldAccountIdentifier:
+      return l10n.fieldAccountIdentifier;
+    case AppTranslationKeys.fieldAccountIsOpen:
+      return l10n.fieldAccountIsOpen;
+    case AppTranslationKeys.fieldActivity:
+      return l10n.fieldActivity;
+    case AppTranslationKeys.fieldActivityAmount:
+      return l10n.fieldActivityAmount;
+    case AppTranslationKeys.fieldActivityProfit:
+      return l10n.fieldActivityProfit;
+    case AppTranslationKeys.fieldAddress:
+      return l10n.fieldAddress;
+    case AppTranslationKeys.fieldAmount:
+      return l10n.fieldAmount;
+    case AppTranslationKeys.fieldAmountNormalized:
+      return l10n.fieldAmountNormalized;
+    case AppTranslationKeys.fieldBalance:
+      return l10n.fieldBalance;
+    case AppTranslationKeys.fieldBalanceNative:
+      return l10n.fieldBalanceNative;
+    case AppTranslationKeys.fieldBalanceNormalized:
+      return l10n.fieldBalanceNormalized;
+    case AppTranslationKeys.fieldBegins:
+      return l10n.fieldBegins;
+    case AppTranslationKeys.fieldBudget:
+      return l10n.fieldBudget;
+    case AppTranslationKeys.fieldBudgetBalance:
+      return l10n.fieldBudgetBalance;
     case AppTranslationKeys.fieldBudgetBalanceDate:
       return l10n.fieldBudgetBalanceDate;
     case AppTranslationKeys.fieldBudgetedDate:
@@ -563,50 +607,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.ollamaIsRequiredToUseTheAiAssistantClickBelowToInstallIt;
     case AppTranslationKeys.openFile:
       return l10n.openFile;
-    case AppTranslationKeys.openMenuItem:
-      return l10n.openMenuItem;
-    case AppTranslationKeys.optional:
-      return l10n.optional;
-    case AppTranslationKeys.orChangeToCategory:
-      return l10n.orChangeToCategory;
-    case AppTranslationKeys.packageNameLabel:
-      return l10n.packageNameLabel;
-    case AppTranslationKeys.payee:
-      return l10n.payee;
-    case AppTranslationKeys.payeeAliasesDescription:
-      return l10n.payeeAliasesDescription;
-    case AppTranslationKeys.payeeMatch:
-      return l10n.payeeMatch;
-    case AppTranslationKeys.payees:
-      return l10n.payees;
-    case AppTranslationKeys.payeesSimilarTo:
-      return l10n.payeesSimilarTo(p['payee'] ?? '');
-    case AppTranslationKeys.pendingChanges:
-      return l10n.pendingChanges;
-    case AppTranslationKeys.pickAccountToImportTo:
-      return l10n.pickAccountToImportTo;
-    case AppTranslationKeys.pickDifferentCategoryThan:
-      return l10n.pickDifferentCategoryThan(p['category'] ?? '');
-    case AppTranslationKeys.platformAndroid:
-      return l10n.platformAndroid;
-    case AppTranslationKeys.platformDesktop64bitSoftware:
-      return l10n.platformDesktop64bitSoftware;
-    case AppTranslationKeys.platformDesktopIntelSiliconSoftware:
-      return l10n.platformDesktopIntelSiliconSoftware;
-    case AppTranslationKeys.platformDesktopSoftware:
-      return l10n.platformDesktopSoftware;
-    case AppTranslationKeys.platformIos:
-      return l10n.platformIos;
-    case AppTranslationKeys.platformLinux:
-      return l10n.platformLinux;
-    case AppTranslationKeys.platformMacos:
-      return l10n.platformMacos;
-    case AppTranslationKeys.platformMobileComingSoon:
-      return l10n.platformMobileComingSoon;
-    case AppTranslationKeys.platformRunOnAnyOsWithMostBrowsers:
-      return l10n.platformRunOnAnyOsWithMostBrowsers;
-    case AppTranslationKeys.platformWebBrowser:
-      return l10n.platformWebBrowser;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }

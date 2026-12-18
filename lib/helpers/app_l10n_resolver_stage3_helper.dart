@@ -6,6 +6,50 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 3; returns [key] when unknown.
 String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.openMenuItem:
+      return l10n.openMenuItem;
+    case AppTranslationKeys.optional:
+      return l10n.optional;
+    case AppTranslationKeys.orChangeToCategory:
+      return l10n.orChangeToCategory;
+    case AppTranslationKeys.packageNameLabel:
+      return l10n.packageNameLabel;
+    case AppTranslationKeys.payee:
+      return l10n.payee;
+    case AppTranslationKeys.payeeAliasesDescription:
+      return l10n.payeeAliasesDescription;
+    case AppTranslationKeys.payeeMatch:
+      return l10n.payeeMatch;
+    case AppTranslationKeys.payees:
+      return l10n.payees;
+    case AppTranslationKeys.payeesSimilarTo:
+      return l10n.payeesSimilarTo(p['payee'] ?? '');
+    case AppTranslationKeys.pendingChanges:
+      return l10n.pendingChanges;
+    case AppTranslationKeys.pickAccountToImportTo:
+      return l10n.pickAccountToImportTo;
+    case AppTranslationKeys.pickDifferentCategoryThan:
+      return l10n.pickDifferentCategoryThan(p['category'] ?? '');
+    case AppTranslationKeys.platformAndroid:
+      return l10n.platformAndroid;
+    case AppTranslationKeys.platformDesktop64bitSoftware:
+      return l10n.platformDesktop64bitSoftware;
+    case AppTranslationKeys.platformDesktopIntelSiliconSoftware:
+      return l10n.platformDesktopIntelSiliconSoftware;
+    case AppTranslationKeys.platformDesktopSoftware:
+      return l10n.platformDesktopSoftware;
+    case AppTranslationKeys.platformIos:
+      return l10n.platformIos;
+    case AppTranslationKeys.platformLinux:
+      return l10n.platformLinux;
+    case AppTranslationKeys.platformMacos:
+      return l10n.platformMacos;
+    case AppTranslationKeys.platformMobileComingSoon:
+      return l10n.platformMobileComingSoon;
+    case AppTranslationKeys.platformRunOnAnyOsWithMostBrowsers:
+      return l10n.platformRunOnAnyOsWithMostBrowsers;
+    case AppTranslationKeys.platformWebBrowser:
+      return l10n.platformWebBrowser;
     case AppTranslationKeys.platformWindows:
       return l10n.platformWindows;
     case AppTranslationKeys.pleaseMapAllFieldsDateDescriptionAmount:

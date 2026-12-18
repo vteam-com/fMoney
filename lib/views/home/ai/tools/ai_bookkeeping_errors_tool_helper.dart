@@ -99,6 +99,10 @@ const Map<SuggestionKind, String> _assistantKinds = <SuggestionKind, String>{
   SuggestionKind.parentlessCategory: 'category_without_parent',
   SuggestionKind.untypedCategory: 'category_without_type',
   SuggestionKind.danglingTransfer: 'broken_transfer',
+  SuggestionKind.usualTransfer: 'missed_transfer',
+  SuggestionKind.cardPayment: 'missed_card_payment',
+  SuggestionKind.cardBalanceTransfer: 'card_balance_not_moved',
+  SuggestionKind.duplicateImport: 'imported_twice',
 };
 
 /// What each kind of finding means, why it matters and how to fix it.
@@ -137,6 +141,20 @@ final Map<String, String> _problems = <String, String>{
   _assistantKinds[SuggestionKind.untypedCategory]!:
       'Categories typed neither income nor expense: income and expense reports skip them.',
   _assistantKinds[SuggestionKind.danglingTransfer]!: 'Transfers whose other side is missing or points elsewhere.',
+  _assistantKinds[SuggestionKind.usualTransfer]!:
+      'Uncategorized transactions whose payee or memo was usually recorded as a transfer to another account '
+      '(accounts, most used first): the money is missing from that account. Fix: make_transfer each to its account; '
+      'when there are several accounts, pick per transaction or ask the user.',
+  _assistantKinds[SuggestionKind.cardPayment]!:
+      'Uncategorized payments that each equal a credit card\'s balance shortly before, as an automatic payment of '
+      'its statement does: the card never shows them as paid and its balance keeps growing. Fix: make_transfer '
+      'each to that card (accounts).',
+  _assistantKinds[SuggestionKind.cardBalanceTransfer]!:
+      'A credit card left owing a balance that the first payment of the card replacing it also pays: the balance '
+      'moved to the new card without a transfer. The Assistant can record the transfer between the two cards.',
+  _assistantKinds[SuggestionKind.duplicateImport]!:
+      'Transactions imported twice: same bank id and amount as an earlier import of the account, a few days apart. '
+      'The copies throw the balance and the statements off. The Assistant can delete the copies.',
 };
 
 /// Account types whose balance cannot be below zero.
@@ -178,7 +196,8 @@ AiTool aiBookkeepingErrorsTool(Data data, [AiFoundTransactions? found]) => AiToo
       'made only to force a balance (???, fix balance), the same amount entered twice in one account, the same '
       'amount coming in (or going out) of two accounts (one side of a transfer with the wrong sign), bank, cash or '
       'asset accounts below zero, closed accounts still holding money, transfers between two currencies not '
-      'linked, large amounts with no category, unlinked or broken transfers, uncategorized transactions whose '
+      'linked, large amounts with no category, unlinked or broken transfers, payments usually recorded as '
+      'transfers, uncategorized transactions whose '
       'payee has a usual category, purchases or sales recorded as income or expense, category setup, and missing '
       'or unreconciled statements. what_each_kind_means explains each kind found and its fix. Each finding has '
       'its impact (money involved, in the default currency) and its largest transactions. show_transactions with '
@@ -452,13 +471,15 @@ _Finding _assistantFinding(BookkeepingSuggestion suggestion, Set<int> reported) 
   final Category? category = suggestion.suggestedCategory;
   return _Finding(
     kind: _assistantKinds[suggestion.kind]!,
-    isLikelyError: suggestion.kind == SuggestionKind.danglingTransfer,
+    isLikelyError: suggestion.kind == SuggestionKind.danglingTransfer || suggestion.kind == SuggestionKind.cardPayment,
     impact: transactions.isEmpty ? 0 : _impactOf(transactions.first),
     details: <String, Object>{
       if (suggestion.subject.isNotEmpty) 'subject': suggestion.subject,
       if (category != null) 'usual_category': category.fieldName.value,
       if (suggestion.categories.isNotEmpty)
         'categories': suggestion.categories.map((Category c) => c.fieldName.value).toList(),
+      if (suggestion.accounts.isNotEmpty)
+        'accounts': suggestion.accounts.map((Account a) => a.fieldName.value).toList(),
     },
     transactions: transactions,
   );

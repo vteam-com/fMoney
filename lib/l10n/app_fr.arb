@@ -28,23 +28,7 @@
   "aiChangeUpdateEvent": "Modifier l'événement « {name} » :",
   "aiConfirmChangePendingNote": "Rien n'est enregistré : le changement reste en attente jusqu'à ce que vous enregistriez, et vous pouvez encore l'annuler.",
   "aiConfirmChangeTitle": "Appliquer le changement de l'IA ?",
-  "aiLearnedAboutAccountsAndTransactions": "L'IA a appris {count} comptes et leurs transactions.",
-  "@aiLearnedAboutAccountsAndTransactions": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "aiListCaption": "IA : {label}",
-  "aiMatchedAccount": "Compte correspondant : {account}",
-  "@aiMatchedAccount": {
-    "placeholders": {
-      "account": {
-        "type": "String"
-      }
-    }
-  },
   "aiNoMatchingAccountFound": "Aucun compte correspondant trouvé. Sélectionnez un compte pour continuer.",
   "aiNoOpenAccountsAvailableForImport": "Aucun compte ouvert n'est disponible pour l'importation.",
   "aiPdfNotBankStatement": "Aucune transaction de relevé bancaire n'a été détectée dans ce PDF.",
@@ -248,6 +232,10 @@
   "assistantAssetsAndLoansTab": "Actifs et prêts ({count})",
   "assistantAttachOne": "Rattacher",
   "assistantAttachToParent": "Rattacher au parent",
+  "assistantCardBalanceTransferExplanation": "Cette carte doit encore un solde après sa dernière transaction, et le premier paiement de la carte qui l'a remplacée paie ses propres achats plus exactement ce solde : le solde est passé sur la nouvelle carte, mais aucun transfert ne l'enregistre. Enregistrer le transfert solde l'ancienne carte et complète le premier relevé de la nouvelle.",
+  "assistantCardBalanceTransferSummary": "Solde resté sur une carte remplacée",
+  "assistantCardPaymentExplanation": "Chacun de ces paiements est égal au solde de cette carte peu avant, comme le fait un paiement automatique du relevé, mais il a été enregistré comme une transaction ordinaire. La carte ne le montre jamais comme payé, donc son solde ne cesse de grandir. Enregistrés comme transferts vers la carte, chaque relevé est de nouveau soldé.",
+  "assistantCardPaymentSummary": "Paiements de carte enregistrés comme transactions ordinaires",
   "assistantCategoriesTab": "Catégories ({count})",
   "assistantCategoryTransactionCount": "{count} opérations",
   "assistantChatDesktopOnlyMessage": "Posez des questions sur vos finances à une IA qui fonctionne sur votre propre ordinateur : vos données ne le quittent jamais. La discussion est disponible dans l'application fMoney pour macOS et Windows.",
@@ -255,7 +243,16 @@
   "assistantChatTab": "Discussion",
   "assistantDanglingTransferExplanation": "Chacun pointe vers un transfert qui n'existe plus, ou qui pointe ailleurs, donc les deux comptes ne concordent plus. En faire des transactions ordinaires conserve leurs montants ; vous pourrez ensuite les catégoriser ou les relier à nouveau.",
   "assistantDanglingTransferSummary": "Transferts sans leur contrepartie",
+  "assistantDeleteCopies": "Supprimer les copies",
   "assistantDismiss": "Ignorer",
+  "assistantDuplicateImportExplanation": "Chacune de ces transactions a le même identifiant bancaire et le même montant qu'une autre importée quelques jours plus tôt dans le même compte : le même téléchargement a été importé deux fois. Les copies faussent le solde, et les relevés ne correspondent plus aux paiements. Supprimer les copies garde les originaux.",
+  "assistantDuplicateImportSummary": "Transactions importées deux fois",
+  "assistantGapNotPaidOff": "Solde de carte non remboursé",
+  "assistantGapNoTransactions": "Aucune transaction téléchargée",
+  "assistantGapNotReconciled": "Non rapproché",
+  "assistantGapPeriod": "Du {from} au {to}",
+  "assistantGapStatements": "Relevés manquants : {count}",
+  "assistantGapUnpaidStatements": "Relevés non remboursés : {count}",
   "assistantInstallOnPlatform": "Installer sur {platform}",
   "assistantLinkAsTransfers": "Tout lier en transferts",
   "assistantLinkAsTransfersQuestion": "Lier ces {count} paires en transferts ? Les modifications restent en attente jusqu'à l'enregistrement.",
@@ -269,11 +266,18 @@
   "assistantMoveToAccountQuestion": "Transformer ces {count} transactions en transferts vers ce compte. Les modifications restent en attente jusqu'à l'enregistrement.",
   "assistantNewAccount": "Nouveau compte",
   "assistantNewAccountName": "Nom du compte",
+  "assistantNoStatementGaps": "Aucun relevé manquant : les relevés de chaque compte sont à jour.",
   "assistantNoSuggestions": "Aucune suggestion : votre comptabilité semble en ordre.",
   "assistantParentlessCategoryExplanation": "Leur nom indique où elles vont, par exemple Maison:Factures, mais elles n'ont pas de parent ; les rapports les comptent donc comme des catégories principales distinctes. Les rattacher crée tout parent manquant.",
   "assistantParentlessCategorySummary": "Catégories non rattachées à leur parent",
+  "assistantRecordBalanceTransfer": "Enregistrer le transfert",
+  "assistantRecordCardPaymentOne": "Enregistrer",
+  "assistantRecordCardPayments": "Enregistrer comme paiements de carte",
   "assistantSetTypeOne": "Définir le type",
   "assistantSetTypes": "Appliquer les types proposés",
+  "assistantShowInAccount": "Afficher dans le compte",
+  "assistantStatementsIntro": "Ce qui empêche vos comptes de balancer avec leurs relevés. D'abord les erreurs que l'Assistant peut corriger, comme des transactions importées deux fois ; puis les périodes qu'aucun relevé bancaire ne couvre, où un relevé n'a jamais été téléchargé ou rapproché : téléchargez ceux qui manquent, puis rapprochez-les.",
+  "assistantStatementsTab": "Relevés ({count})",
   "assistantSuggestionsIntro": "L'Assistant vérifie votre comptabilité pour repérer ce qui fausse vos rapports. Les corrections sont des modifications en attente : rien n'est enregistré avant que vous n'enregistriez.",
   "assistantTransfersTab": "Transferts ({count})",
   "assistantUncategorizedExplanation": "Ces transactions n'ont pas de catégorie, mais leur bénéficiaire a habituellement celle-ci. L'argent non catégorisé manque dans vos rapports par catégorie et dans votre budget.",
@@ -282,6 +286,8 @@
   "assistantUnlinkedTransferSummary": "Paires qui ressemblent à un transfert enregistré deux fois",
   "assistantUntypedCategoryExplanation": "Les transactions de ces catégories sont exclues des totaux de revenus et de dépenses et des budgets. Le type proposé vient de la catégorie parente, ou sinon du fait que l'argent entre ou sort surtout.",
   "assistantUntypedCategorySummary": "Catégories qui ne sont ni revenu ni dépense",
+  "assistantUsualTransferExplanation": "Ces transactions n'ont pas de catégorie, mais le même bénéficiaire ou mémo était auparavant enregistré comme transfert vers ce compte. Enregistrées comme transferts, elles gardent justes les soldes des deux comptes. S'il allait vers plus d'un compte, choisissez le bon pour chaque transaction.",
+  "assistantUsualTransferSummary": "Transactions non catégorisées qui étaient des transferts auparavant",
   "assistantWealthMovementExplanation": "Acheter ou vendre une maison, une voiture ou des placements, ou emprunter et rembourser un prêt, déplace votre patrimoine entre ce que vous possédez et ce que vous devez ; ce n'est ni un revenu ni une dépense. Classé en revenus et dépenses, cela gonfle les deux et cache vos vrais flux de trésorerie. Enregistrez-les comme transferts vers un compte d'actif ou de prêt.",
   "assistantWealthMovementSummary": "Montants importants qui ressemblent à un achat, une vente ou un emprunt",
   "availableOn": "Disponible sur",
@@ -334,6 +340,9 @@
   "buySellDividend": "Enregistrer une opération ou un dividende dans un compte de placement.",
   "cancel": "Annuler",
   "cannotMoveCategoryUnderItself": "Impossible de déplacer une catégorie sous elle-même ou sous une de ses sous-catégories.",
+  "cardStatementMismatchSummary": "Relevé du {from} au {to} : dépenses {charges}, solde {balance}. Le paiement de {paid} le {date} diffère de {difference} : des transactions manquent ou sont en trop.",
+  "cardStatementPaidSummary": "Relevé du {from} au {to} : dépenses {charges}, solde {balance}. Payé {paid} le {date}.",
+  "cardStatementUnpaidSummary": "Non payé depuis le {from} : dépenses {charges}, {balance} dû au {to}.",
   "cash": "Liquidités",
   "cashFlow": "Flux de trésorerie",
   "categories": "Catégories financières",
@@ -571,7 +580,6 @@
   "fieldAccountIsOpen": "Compte ouvert",
   "fieldActivity": "Activité",
   "fieldActivityAmount": "Montant de l'activité",
-  "fieldActivityDividend": "Dividende de l'activité",
   "fieldActivityProfit": "Profit de l'activité",
   "fieldAddress": "Adresse",
   "fieldAmount": "Montant",

@@ -90,6 +90,20 @@ void main() {
     expect(preferences.getInt(ViewId.viewPayees.getViewPreferenceId(settingKeySelectedListItemId)), grocer.uniqueId);
   });
 
+  test('the jump to a transaction in its account opens the account side panel on it', () async {
+    MenuEntry.toAccountTransaction(transaction: rent).onPressed();
+    await pumpEventQueue();
+
+    expect(NavigationController.to.currentView, ViewId.viewAccounts);
+    expect(preferences.getInt(ViewId.viewAccounts.getViewPreferenceId(settingKeySelectedListItemId)), savings.uniqueId);
+    expect(
+      preferences.getInt(ViewId.viewAccounts.getViewPreferenceId(settingKeySidePanel + settingKeySelectedListItemId)),
+      rent.uniqueId,
+    );
+    expect(preferences.selectedSidePanelTabId, SidePanelSubViewEnum.transactions);
+    expect(preferences.isSidePanelExpanded, isTrue);
+  });
+
   test('a jump with a caption keeps it for the destination view subtitle', () async {
     await NavigationController.to.jumpToView(
       viewId: ViewId.viewTransactions,

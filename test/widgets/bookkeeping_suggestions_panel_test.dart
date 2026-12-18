@@ -519,4 +519,152 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Uncategorized transactions whose payee usually has this category'), findsOneWidget);
   });
+
+  /// Records three monthly card bills from a checking account as transfers to [cards] (the first gets all three; a
+  /// second, when given, two more), then adds this month's bill as an uncategorized payment, which it returns.
+  Transaction addCardBills(List<Account> cards, Account checking) {
+    for (int index = 0; index < cards.length; index++) {
+      for (int month = 1; month <= 3 - index; month++) {
+        final Transaction bill = createTestTransaction(checking, null, amount: -100, date: DateTime(2023, month, 5))
+          ..fieldMemo.value = 'VISA CLASSIC BILL';
+        Data().makeTransferLinkage(transactionSource: bill, destinationAccount: cards[index]);
+      }
+    }
+    return createTestTransaction(checking, 'VISA CLASSIC BILL', amount: -100, date: DateTime(2024, 7, 5));
+  }
+
+  testWidgets('a payment that was always a transfer to one card moves there in one click', (
+    WidgetTester tester,
+  ) async {
+    final Account checking = createTestAccount();
+    final Account card = createTestAccount('Card')..fieldType.value = AccountType.credit;
+    final Transaction payment = addCardBills(<Account>[card], checking);
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()));
+
+    expect(find.text('Uncategorized transactions that were transfers before'), findsOneWidget);
+    await tester.tap(find.text('VISA CLASSIC BILL → Card'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MyButton, 'Move…'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MyDropdown<int>), findsNothing);
+    expect(payment.isTransfer, isTrue);
+    expect(payment.relatedAccount, card);
+  });
+
+  testWidgets('a payment that went to two cards asks which one, offering only those cards', (
+    WidgetTester tester,
+  ) async {
+    final Account checking = createTestAccount();
+    final Account first = createTestAccount('First card')..fieldType.value = AccountType.credit;
+    final Account second = createTestAccount('Second card')..fieldType.value = AccountType.credit;
+    createTestAccount('House').fieldType.value = AccountType.asset;
+    final Transaction payment = addCardBills(<Account>[first, second], checking);
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()));
+
+    await tester.tap(find.text('VISA CLASSIC BILL → First card, Second card'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MyButton, 'Move…'));
+    await tester.pumpAndSettle();
+    // The most used card comes first and is picked
+    expect(tester.widget<MyDropdown<int>>(find.byType(MyDropdown<int>)).value, first.uniqueId);
+    await tester.tap(find.byType(MyDropdown<int>));
+    await tester.pumpAndSettle();
+    expect(find.text('House'), findsNothing);
+    await tester.tap(find.text('Second card').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MyButton, 'Apply').last);
+    await tester.pumpAndSettle();
+
+    expect(payment.relatedAccount, second);
+  });
+
+  testWidgets('on a narrow card a usual transfer shows its fix as an icon button, without overflow', (
+    WidgetTester tester,
+  ) async {
+    final Account checking = createTestAccount();
+    final Account first = createTestAccount('A card with a rather long name')..fieldType.value = AccountType.credit;
+    final Account second = createTestAccount('Another card with a long name')..fieldType.value = AccountType.credit;
+    addCardBills(<Account>[first, second], checking);
+    await pumpTestApp(
+      tester,
+      services,
+      Center(
+        child: SizedBox(
+          width: 500,
+          child: BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()),
+        ),
+      ),
+    );
+
+    await tester.tap(find.textContaining('VISA CLASSIC BILL →'));
+    await tester.pumpAndSettle();
+
+    expect(find.byWidgetPredicate((Widget w) => w is MyIconButton && w.tooltip == 'Move…'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  /// Adds a card statement of 111.08 closed on July 30, a charge after it, and its autopay of August 2 recorded in
+  /// checking as a regular transaction, which it returns.
+  Transaction addMissedAutopay(Account card) {
+    final Account checking = createTestAccount();
+    createTestTransaction(card, 'Shop', amount: -100, date: DateTime(2019, 7, 28));
+    createTestTransaction(card, 'Perfumery', amount: -11.08, date: DateTime(2019, 7, 30));
+    createTestTransaction(card, 'Cafe', amount: -4.28, date: DateTime(2019, 7, 31));
+    return createTestTransaction(checking, 'VISA CLASSIC BILL', amount: -111.08, date: DateTime(2019, 8, 2));
+  }
+
+  testWidgets('a missed card autopay is recorded on its card in one click', (WidgetTester tester) async {
+    final Account card = createTestAccount('Bankinter card')..fieldType.value = AccountType.credit;
+    final Transaction payment = addMissedAutopay(card);
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()));
+
+    expect(find.text('Card payments recorded as regular transactions'), findsOneWidget);
+    await tester.tap(find.text('Bankinter card'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MyButton, 'Record'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MyDropdown<int>), findsNothing);
+    expect(payment.relatedAccount, card);
+  });
+
+  testWidgets('recording all the payments of a card asks first', (WidgetTester tester) async {
+    final Account card = createTestAccount('Bankinter card')..fieldType.value = AccountType.credit;
+    final Transaction payment = addMissedAutopay(card);
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()));
+
+    await tester.tap(find.text('Bankinter card'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MyButton, 'Record as card payments'));
+    await tester.pumpAndSettle();
+    expect(payment.isTransfer, isFalse);
+    await tester.tap(find.widgetWithText(MyButton, 'Record as card payments').last);
+    await tester.pumpAndSettle();
+
+    expect(payment.relatedAccount, card);
+  });
+
+  testWidgets('on a narrow card a missed card payment shows its fix as an icon button, without overflow', (
+    WidgetTester tester,
+  ) async {
+    final Account card = createTestAccount('A card with a rather long name')..fieldType.value = AccountType.credit;
+    addMissedAutopay(card);
+    await pumpTestApp(
+      tester,
+      services,
+      Center(
+        child: SizedBox(
+          width: 500,
+          child: BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('A card with a rather long name'));
+    await tester.pumpAndSettle();
+
+    expect(find.byWidgetPredicate((Widget w) => w is MyIconButton && w.tooltip == 'Record'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

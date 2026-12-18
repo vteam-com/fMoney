@@ -13,6 +13,8 @@ import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
+import 'package:money/shared/domain/card_statement_model.dart';
+import 'package:money/shared/domain/card_statement_outcome_model.dart';
 import 'package:money/shared/domain/investment_entity.dart';
 import 'package:money/shared/domain/investments_collection.dart';
 import 'package:money/shared/domain/loan_payment_entity.dart';
@@ -25,15 +27,23 @@ import 'package:money/shared/domain/transactions_collection.dart';
 /// Statement segment gradient start color (accrual start).
 const Color _segmentGradientStart = Color.fromARGB(255, 249, 175, 4); // red
 
-/// Statement segment gradient end color (payment row).
+/// Statement segment gradient end color (statement-close row of a paid statement).
 const Color _segmentGradientEnd = Color(0xFF43A047); // green
+
+/// Statement segment gradient end color of a statement whose payment does not match its balance.
+const Color _segmentMismatchEnd = Color(0xFFF4511E); // orange red
+
+/// Frame color of the charges left unpaid.
+const Color _segmentUnpaid = Color(0xFFD32F2F); // red
 
 const int _zeroInt = 0;
 const int _oneInt = 1;
 const double _zeroDouble = 0.0;
 const double _negativeMultiplier = -1.0;
 const int _intBitCount = 32;
-const int _creditCardLookbackDays = 60;
+
+/// How far back from a card payment its statement balance is looked for: a statement is paid within this many days.
+const int creditCardLookbackDays = 60;
 
 /// Represents accounts.
 class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
@@ -306,83 +316,146 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
     );
   }
 
-  /// Updates the `paidOn` markers for credit card transactions based on matching statement payments.
-  void _updateCreditCardPaidOn(Account account) {
-    final List<Transaction> transactionForAccountSortedByDateAscending = getTransactions(account).toList();
-    Transactions.applyRunningBalance(transactionForAccountSortedByDateAscending);
+  /// The statements of the credit cards, by the id of the transaction that shows each: its statement-close row (the
+  /// last of an unpaid one), its first charge when unpaid, and its payment. Found with the balances.
+  final Map<int, CardStatement> _cardStatements = <int, CardStatement>{};
 
-    for (final Transaction t in transactionForAccountSortedByDateAscending) {
+  /// Returns the credit card statement [transaction] closes, starts unpaid or pays, or null.
+  CardStatement? cardStatementOf(Transaction transaction) => _cardStatements[transaction.uniqueId];
+
+  /// Splits the transactions of the credit card [account] into statements, each ending at the statement-close row a
+  /// payment matches: sets their Paid On markers, frames them in the info panel, paid ones green, mismatched ones
+  /// orange and the charges left unpaid red, and sets [Account.firstUnbalancedTransactionId].
+  void _updateCreditCardPaidOn(Account account) {
+    final List<Transaction> rows = getTransactions(account).toList();
+    Transactions.applyRunningBalance(rows);
+    for (final Transaction t in rows) {
       t.fieldPaidOn.value = '';
       t.pairHighlightColor = null;
       t.pairHighlightTopCap = false;
       t.pairHighlightBottomCap = false;
+      _cardStatements.remove(t.uniqueId);
     }
 
-    final int length = transactionForAccountSortedByDateAscending.length - _oneInt;
-
-    // Pass 2: walk backward, match payments to statement balances and assign
-    // fieldPaidOn text.  Color is stored on the payment row only — Pass 3 fills
-    // the full region.
-    for (int i = length; i >= _zeroInt; i--) {
-      final Transaction t = transactionForAccountSortedByDateAscending[i];
-      if (t.fieldAmount.value.asDouble() > _zeroDouble && t.isTransfer) {
-        // a credit card payment (transfer from another account)
-
-        final DateTime maxDateToLookAt = t.fieldDateTime.value!.subtract(
-          const Duration(days: _creditCardLookbackDays),
-        );
-        final ({Transaction? match, Transaction? closest}) found = _findBalanceInWindow(
-          transactionForAccountSortedByDateAscending,
-          i - _oneInt,
-          maxDateToLookAt,
-          t.fieldAmount.value.asDouble() * _negativeMultiplier,
-        );
-        final Transaction? transactionWithMatchingBalance = found.match;
-
-        if (transactionWithMatchingBalance == null) {
-          // No exact match — the closest balance hints at the discrepancy.
-          final Transaction? closest = found.closest;
-          if (closest != null) {
-            final double target = t.fieldAmount.value.asDouble() * _negativeMultiplier;
-            final double delta = closest.balance - target;
-            final String sign = delta >= _zeroDouble ? '+' : '-';
-            final String deltaStr =
-                sign + getAmountAsStringUsingCurrency(delta.abs(), iso4217code: account.getAccountCurrencyAsText());
-            // Payment row is a transfer — it IS the payment, not "paid on" anything.
-            t.fieldPaidOn.value = '';
-            // Statement-close row: show approximate payment date + discrepancy.
-            closest.fieldPaidOn.value = '⚠ ${t.dateTimeAsString} $deltaStr';
-          }
-        } else {
-          // Statement-close row: show the date the balance was paid.
-          transactionWithMatchingBalance.fieldPaidOn.value = t.dateTimeAsString;
-          // Payment row is the transfer itself — clear its Paid On.
-          t.fieldPaidOn.value = '';
-        }
+    // Walk the payments back, matching each to the statement-close row whose balance it pays, else to the closest.
+    final Map<int, ({Transaction payment, bool isPaid})> closes = <int, ({Transaction payment, bool isPaid})>{};
+    for (int i = rows.length - _oneInt; i >= _zeroInt; i--) {
+      final Transaction t = rows[i];
+      if (!_isCardPayment(t)) {
+        continue;
+      }
+      final ({Transaction? match, Transaction? closest}) found = _findBalanceInWindow(
+        rows,
+        i - _oneInt,
+        t.fieldDateTime.value!.subtract(const Duration(days: creditCardLookbackDays)),
+        t.fieldAmount.value.asDouble() * _negativeMultiplier,
+      );
+      final Transaction? close = found.match ?? found.closest;
+      if (close != null) {
+        // A row two payments point to keeps the earlier payment, the one walked last
+        closes[rows.indexOf(close)] = (payment: t, isPaid: found.match != null);
       }
     }
 
-    // Pass 3: forward sweep — every transaction belongs to the statement period
-    // that ends at the next payment. Paint the full region with a linear
-    // gradient from accrual-start red to payment-row green.
-    int segmentStart = _zeroInt;
-    for (int i = _zeroInt; i <= length; i++) {
-      final Transaction t = transactionForAccountSortedByDateAscending[i];
-      if (t.fieldAmount.value.asDouble() > _zeroDouble && t.isTransfer) {
-        final int segmentLength = i - segmentStart;
-        for (int j = segmentStart; j <= i; j++) {
-          final double ratio = segmentLength == _zeroInt ? _oneInt.toDouble() : (j - segmentStart) / segmentLength;
-          final Transaction segmentRow = transactionForAccountSortedByDateAscending[j];
-          segmentRow.pairHighlightColor =
-              Color.lerp(_segmentGradientStart, _segmentGradientEnd, ratio) ?? _segmentGradientEnd;
-          segmentRow.pairHighlightTopCap = false;
-          segmentRow.pairHighlightBottomCap = false;
-        }
-        transactionForAccountSortedByDateAscending[segmentStart].pairHighlightTopCap = true;
-        transactionForAccountSortedByDateAscending[i].pairHighlightBottomCap = true;
-        segmentStart = i + _oneInt;
+    int start = _zeroInt;
+    for (final int closeIndex in closes.keys.toList()..sort()) {
+      final ({Transaction payment, bool isPaid}) close = closes[closeIndex]!;
+      final CardStatement statement = _statementOf(
+        rows,
+        start,
+        closeIndex,
+        close.isPaid ? CardStatementOutcome.paid : CardStatementOutcome.mismatched,
+        payment: close.payment,
+      );
+      final Transaction last = rows[closeIndex];
+      last.fieldPaidOn.value = close.isPaid
+          ? close.payment.dateTimeAsString
+          : '⚠ ${close.payment.dateTimeAsString} ${_signedAmount(statement.difference, account)}';
+      close.payment.fieldPaidOn.value = '↑ ${last.dateTimeAsString}';
+      _cardStatements[last.uniqueId] = statement;
+      _cardStatements[close.payment.uniqueId] = statement;
+      _frame(rows, start, closeIndex, close.isPaid ? _segmentGradientEnd : _segmentMismatchEnd);
+      start = closeIndex + _oneInt;
+    }
+
+    final int? unpaidCharge = _firstUnpaidChargeIndex(rows, start);
+    if (unpaidCharge != null) {
+      final CardStatement statement = _statementOf(
+        rows,
+        start,
+        rows.length - _oneInt,
+        CardStatementOutcome.unpaid,
+      );
+      rows[unpaidCharge].fieldPaidOn.value = '✗ ${_signedAmount(statement.balance, account)}';
+      _cardStatements[rows[unpaidCharge].uniqueId] = statement;
+      _frame(rows, start, rows.length - _oneInt, _segmentUnpaid, from: _segmentUnpaid);
+    }
+
+    // Only the statements after the last one paid in full are still off: a difference before it was made up since
+    final List<int> closeIndexes = closes.keys.toList()..sort();
+    final int lastPaid = closeIndexes.lastWhere((int index) => closes[index]!.isPaid, orElse: () => -_oneInt);
+    final int? firstMismatch = closeIndexes.firstWhereOrNull((int index) => index > lastPaid);
+    final int? firstUnbalanced = firstMismatch ?? unpaidCharge;
+    account.firstUnbalancedTransactionId = firstUnbalanced == null ? -_oneInt : rows[firstUnbalanced].uniqueId;
+  }
+
+  /// Whether [t] is a payment of its card: money transferred in from another account.
+  static bool _isCardPayment(Transaction t) => t.fieldAmount.value.asDouble() > _zeroDouble && t.isTransfer;
+
+  /// Returns [amount] with its sign, in the currency of [account].
+  static String _signedAmount(double amount, Account account) =>
+      (amount >= _zeroDouble ? '+' : '-') +
+      getAmountAsStringUsingCurrency(amount.abs(), iso4217code: account.getAccountCurrencyAsText());
+
+  /// Returns the statement of [rows] from [first] to [last] (indexes), ending as [outcome], paid by [payment].
+  static CardStatement _statementOf(
+    List<Transaction> rows,
+    int first,
+    int last,
+    CardStatementOutcome outcome, {
+    Transaction? payment,
+  }) {
+    double charges = _zeroDouble;
+    for (int i = first; i <= last; i++) {
+      if (!_isCardPayment(rows[i])) {
+        charges += rows[i].fieldAmount.value.asDouble();
       }
     }
+    return CardStatement(
+      first: rows[first],
+      last: rows[last],
+      charges: charges,
+      balance: rows[last].balance,
+      outcome: outcome,
+      payment: payment,
+    );
+  }
+
+  /// Frames [rows] from [first] to [last] (indexes) in the info panel, shading from [from] to [to].
+  static void _frame(List<Transaction> rows, int first, int last, Color to, {Color from = _segmentGradientStart}) {
+    final int length = last - first;
+    for (int j = first; j <= last; j++) {
+      final double ratio = length == _zeroInt ? _oneInt.toDouble() : (j - first) / length;
+      rows[j].pairHighlightColor = Color.lerp(from, to, ratio) ?? to;
+    }
+    rows[first].pairHighlightTopCap = true;
+    rows[last].pairHighlightBottomCap = true;
+  }
+
+  /// Returns the index in [rows] (oldest first, with running balances) of the first charge from [unpaidStart], the
+  /// row after the last statement, when the card still owes money and that charge is older than a statement cycle;
+  /// else null.
+  static int? _firstUnpaidChargeIndex(List<Transaction> rows, int unpaidStart) {
+    if (rows.isEmpty || isConsideredZero(rows.last.balance)) {
+      return null;
+    }
+    final DateTime cycleAgo = DateTime.now().subtract(const Duration(days: creditCardLookbackDays));
+    for (int i = unpaidStart; i < rows.length; i++) {
+      if (!_isCardPayment(rows[i])) {
+        return rows[i].fieldDateTime.value!.isBefore(cycleAgo) ? i : null;
+      }
+    }
+    return null;
   }
 
   /// True if [account] is open, or closed accounts are included by the user's choice.

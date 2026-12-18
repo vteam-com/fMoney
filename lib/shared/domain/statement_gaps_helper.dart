@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:money/data/helpers/transaction_type_helper.dart';
+import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
@@ -31,7 +32,9 @@ const double _daysPerMonth = 30.44;
 /// * months without any of the [transactions] in an account that has some nearly every month (a statement that was
 ///   never downloaded), including the full months since its last transaction when it is open;
 /// * intervals between reconciled statements much longer than the account's usual one (statements never
-///   reconciled), including the time since its last statement, or since more than its reconcile warning months.
+///   reconciled), including the time since its last statement, or since more than its reconcile warning months;
+/// * for a credit card, which balances by its payments rather than by reconciling, the time from its first unbalanced
+///   transaction ([Account.firstUnbalancedTransactionId]) to its last one, instead of its reconcile gaps.
 ///
 /// Accounts that are never reconciled, or quiet most months, have no usual rhythm to break and are skipped.
 /// Returns the gaps account by account, oldest first.
@@ -44,15 +47,47 @@ List<StatementGap> findStatementGaps({
     transactions.where((Transaction t) => t.fieldDateTime.value != null),
     (Transaction t) => t.fieldAccountId.value,
   );
+  for (final List<Transaction> list in byAccount.values) {
+    list.sort(Transaction.compareOldestFirst);
+  }
   return <StatementGap>[
     for (final Account account in accounts) ...<StatementGap>[
       ..._downloadGaps(account, byAccount[account.uniqueId] ?? <Transaction>[], today),
-      ..._reconcileGaps(account, byAccount[account.uniqueId] ?? <Transaction>[], today),
+      if (account.fieldType.value == AccountType.credit)
+        ?_unpaidGap(account, byAccount[account.uniqueId] ?? <Transaction>[])
+      else
+        ..._reconcileGaps(account, byAccount[account.uniqueId] ?? <Transaction>[], today),
     ],
   ];
 }
 
-/// Returns the months without transactions in [account], whose [transactions] are given, as of [today].
+/// Returns the gap of a credit [account], whose [transactions] are given oldest first, from its first unbalanced
+/// transaction to its last one, or null when it balances.
+StatementGap? _unpaidGap(Account account, List<Transaction> transactions) {
+  final Transaction? first = transactions.firstWhereOrNull(
+    (Transaction t) => t.uniqueId == account.firstUnbalancedTransactionId,
+  );
+  if (first == null) {
+    return null;
+  }
+  final DateTime from = first.fieldDateTime.value!;
+  final DateTime to = transactions.last.fieldDateTime.value!;
+  return StatementGap(
+    account: account,
+    kind: StatementGapKind.notPaidOff,
+    from: from,
+    to: to,
+    missingStatements: math.max(1, monthIndexOf(to) - monthIndexOf(from) + 1),
+    transaction: first,
+  );
+}
+
+/// Returns the transaction of [transactions] (oldest first, not empty) to show for a gap ending on [gapEnd]: the
+/// first after it, else the last.
+Transaction _transactionAfter(List<Transaction> transactions, DateTime gapEnd) =>
+    transactions.firstWhereOrNull((Transaction t) => t.fieldDateTime.value!.isAfter(gapEnd)) ?? transactions.last;
+
+/// Returns the months without transactions in [account], whose [transactions] are given oldest first, as of [today].
 List<StatementGap> _downloadGaps(Account account, List<Transaction> transactions, DateTime today) {
   if (transactions.isEmpty) {
     return <StatementGap>[];
@@ -72,13 +107,15 @@ List<StatementGap> _downloadGaps(Account account, List<Transaction> transactions
     if (isEmpty) {
       emptySince ??= month;
     } else if (emptySince != null) {
+      final DateTime to = firstDayOfMonthIndex(month).subtract(const Duration(days: 1));
       gaps.add(
         StatementGap(
           account: account,
           kind: StatementGapKind.noTransactions,
           from: firstDayOfMonthIndex(emptySince),
-          to: firstDayOfMonthIndex(month).subtract(const Duration(days: 1)),
+          to: to,
           missingStatements: month - emptySince,
+          transaction: _transactionAfter(transactions, to),
         ),
       );
       emptySince = null;
@@ -87,7 +124,7 @@ List<StatementGap> _downloadGaps(Account account, List<Transaction> transactions
   return gaps;
 }
 
-/// Returns the intervals of [account], whose [transactions] are given, that went without a reconciled statement for
+/// Returns the intervals of [account], whose [transactions] are given oldest first, that went without a reconciled statement for
 /// longer than usual, as of [today].
 List<StatementGap> _reconcileGaps(Account account, List<Transaction> transactions, DateTime today) {
   if (!ReconcileService.supportsAccount(account)) {
@@ -113,6 +150,8 @@ List<StatementGap> _reconcileGaps(Account account, List<Transaction> transaction
     from: from,
     to: to,
     missingStatements: math.max(1, (to.difference(from).inDays / usualDays).round() - 1),
+    // The first transaction the missing statements should have reconciled
+    transaction: _transactionAfter(transactions, from),
   );
 
   final List<StatementGap> gaps = <StatementGap>[

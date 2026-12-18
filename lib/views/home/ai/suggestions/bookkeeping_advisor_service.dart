@@ -6,6 +6,8 @@ import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/statement_gap_model.dart';
+import 'package:money/shared/domain/statement_gaps_helper.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
 /// Preference holding the keys of the suggestions the user dismissed.
@@ -24,6 +26,7 @@ class BookkeepingAdvisor extends ChangeNotifier {
   final Data _data;
 
   List<BookkeepingSuggestion> _all = <BookkeepingSuggestion>[];
+  List<StatementGap> _gaps = <StatementGap>[];
   final Set<String> _dismissed = <String>{};
   bool _isDismissedLoadStarted = false;
   DateTime? _stamp;
@@ -32,14 +35,30 @@ class BookkeepingAdvisor extends ChangeNotifier {
   /// Suggestions for the current data that the user has not dismissed, warnings first.
   List<BookkeepingSuggestion> get suggestions {
     _loadDismissed();
+    _refresh();
+    return _all.where((BookkeepingSuggestion s) => !_dismissed.contains(s.key)).toList();
+  }
+
+  /// Stretches of the accounts that no bank statement covers, account by account, oldest first.
+  List<StatementGap> get statementGaps {
+    _refresh();
+    return _gaps;
+  }
+
+  /// Finds the suggestions and statement gaps again when the data changed since they were last found.
+  void _refresh() {
     final DateTime stamp = DataAccess.trackMutations.lastDateTimeChanged;
     final int count = _data.transactions.length;
     if (stamp != _stamp || count != _stampCount) {
       _all = findBookkeepingSuggestions(_data);
+      _gaps = findStatementGaps(
+        accounts: _data.accounts.iterableList(),
+        transactions: _data.transactions.iterableList(),
+        today: DateTime.now(),
+      );
       _stamp = stamp;
       _stampCount = count;
     }
-    return _all.where((BookkeepingSuggestion s) => !_dismissed.contains(s.key)).toList();
   }
 
   /// Hides [suggestion] until the transactions it covers change, and remembers that across sessions.
@@ -49,10 +68,11 @@ class BookkeepingAdvisor extends ChangeNotifier {
     await PreferenceController.to.setStringList(_dismissedPreferenceKey, _dismissed.toList());
   }
 
-  /// Forgets the cached suggestions and the dismissed keys, so each test starts afresh.
+  /// Forgets the cached suggestions, statement gaps and the dismissed keys, so each test starts afresh.
   @visibleForTesting
   void reset() {
     _all = <BookkeepingSuggestion>[];
+    _gaps = <StatementGap>[];
     _dismissed.clear();
     _isDismissedLoadStarted = false;
     _stamp = null;

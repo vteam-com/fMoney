@@ -172,9 +172,10 @@ void main() {
     expect(none['note'], isNotNull);
 
     final Account old = createTestAccount('Old checking')..isOpen = false;
-    for (final int month in <int>[1, 2, 3, 6, 7, 8]) {
-      createAiTestTransaction(old, payee: 'Fees', amount: -10, date: DateTime(2013, month, 15));
-    }
+    final List<Transaction> fees = <Transaction>[
+      for (final int month in <int>[1, 2, 3, 6, 7, 8])
+        createAiTestTransaction(old, payee: 'Fees', amount: -10, date: DateTime(2013, month, 15)),
+    ];
     final Map<String, dynamic> found = await runAiTool(tools, 'find_statement_gaps', <String, dynamic>{
       'account_ids': <int>[old.uniqueId],
     });
@@ -187,6 +188,32 @@ void main() {
         'from': '2013-04-01',
         'to': '2013-05-31',
         'missing_statements': 2,
+        'transaction_id': fees[3].uniqueId,
+      },
+    ]);
+  });
+
+  test('find_statement_gaps tells from when a credit card is not paid off', () async {
+    final Account card = createTestAccount('Old card')
+      ..fieldType.value = AccountType.credit
+      ..isOpen = false;
+    final Transaction unpaid = createAiTestTransaction(card, payee: 'Shop', amount: -10, date: DateTime(2013, 2, 1));
+    createAiTestTransaction(card, payee: 'Shop', amount: -10, date: DateTime(2013, 3, 1));
+    Data().accounts.onAllDataLoaded();
+
+    final Map<String, dynamic> found = await runAiTool(tools, 'find_statement_gaps', <String, dynamic>{
+      'account_ids': <int>[card.uniqueId],
+    });
+
+    expect(found['gaps'], <Map<String, Object>>[
+      <String, Object>{
+        'account': 'Old card',
+        'account_id': card.uniqueId,
+        'missing': 'card balance not paid off',
+        'from': '2013-02-01',
+        'to': '2013-03-01',
+        'missing_statements': 2,
+        'transaction_id': unpaid.uniqueId,
       },
     ]);
   });

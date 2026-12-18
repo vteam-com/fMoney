@@ -234,7 +234,7 @@ int _amountBucket(Transaction transaction) => (transaction.amount.abs() * _cents
 int _dayNumber(DateTime date) => calendarDayUtc(date).millisecondsSinceEpoch ~/ _millisecondsPerDay;
 
 /// Returns true when [account] is a credit card or a credit line.
-bool _isCreditAccount(Account account) =>
+bool isCreditAccount(Account account) =>
     account.fieldType.value == AccountType.credit || account.fieldType.value == AccountType.creditLine;
 
 /// Returns true when the money of [a] and [b] leaves a credit account: a charge, not a transfer out. Paired with a
@@ -242,7 +242,7 @@ bool _isCreditAccount(Account account) =>
 /// payment goes the other way: bank (-) to credit (+).
 bool _isCreditCharge(Transaction a, Transaction b) {
   final Account? senderAccount = _senderAndReceiver(a, b).$1.instanceOfAccount;
-  return senderAccount != null && _isCreditAccount(senderAccount);
+  return senderAccount != null && isCreditAccount(senderAccount);
 }
 
 /// Returns true when [a] and [b] are non-zero and cancel each other out within the amount tolerance.

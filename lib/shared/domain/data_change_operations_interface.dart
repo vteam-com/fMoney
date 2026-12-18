@@ -10,6 +10,10 @@ abstract class DataChangeOperations {
     bool recalculateBalances = true,
   });
 
+  /// Deletes [itemsToDelete] as pending edits unless rows outside the batch still reference some of them; returns
+  /// the number of those references, 0 when the items were deleted.
+  int deleteItems(List<DataObject> itemsToDelete);
+
   /// Updates all data/collections after changes.
   void updateAll();
 }

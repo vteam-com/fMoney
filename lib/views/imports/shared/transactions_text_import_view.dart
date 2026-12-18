@@ -26,6 +26,7 @@ import 'package:money/widgets/dialogs/message_box_dialog.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
+import 'package:path/path.dart' as p;
 
 /// Shows a loading dialog, parses [pdfFilePath] with AI, and opens the regular transaction import panel pre-filled
 /// to import into [data].
@@ -43,8 +44,9 @@ Future<void> showImportTransactionsFromPdfUsingAi({
   try {
     statement = await runWithBusyDialog(
       context,
-      '${AppL10n.tr(AppTranslationKeys.checkingOllamaStatus)}\n${AppL10n.tr(AppTranslationKeys.aiReadingPdfStatement)}',
+      AppL10n.tr(AppTranslationKeys.aiReadingPdfStatement),
       () => aiPdfImportService.parsePdfStatement(filePath: pdfFilePath),
+      detail: p.basename(pdfFilePath),
     );
   } catch (e, stackTrace) {
     AppLogger.error(

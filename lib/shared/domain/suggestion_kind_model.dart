@@ -18,7 +18,21 @@ enum SuggestionKind {
   untypedCategory(SuggestionGroup.categories),
 
   /// Transfers whose other side is missing or points elsewhere.
-  danglingTransfer(SuggestionGroup.transfers);
+  danglingTransfer(SuggestionGroup.transfers),
+
+  /// Uncategorized regular transactions whose payee or memo was usually recorded as a transfer to another account.
+  usualTransfer(SuggestionGroup.transfers),
+
+  /// Uncategorized payments that each pay off a credit card's balance, as an automatic payment of its statement does,
+  /// recorded as regular transactions instead of transfers to the card.
+  cardPayment(SuggestionGroup.transfers),
+
+  /// A credit card left owing a balance that the first payment of another card in the same currency also pays: the
+  /// balance moved to the card that replaced it, without a transfer recording it.
+  cardBalanceTransfer(SuggestionGroup.statements),
+
+  /// Transactions imported twice: each has the same bank id and amount as an earlier one of its account.
+  duplicateImport(SuggestionGroup.statements);
 
   const SuggestionKind(this.group);
 

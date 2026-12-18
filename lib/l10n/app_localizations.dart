@@ -266,23 +266,11 @@ abstract class AppLocalizations {
   /// **'Apply the AI\'s change?'**
   String get aiConfirmChangeTitle;
 
-  /// No description provided for @aiLearnedAboutAccountsAndTransactions.
-  ///
-  /// In en, this message translates to:
-  /// **'AI has learned about {count} accounts and their transactions.'**
-  String aiLearnedAboutAccountsAndTransactions(String count);
-
   /// No description provided for @aiListCaption.
   ///
   /// In en, this message translates to:
   /// **'AI: {label}'**
   String aiListCaption(String label);
-
-  /// No description provided for @aiMatchedAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Matched account: {account}'**
-  String aiMatchedAccount(String account);
 
   /// No description provided for @aiNoMatchingAccountFound.
   ///
@@ -707,6 +695,30 @@ abstract class AppLocalizations {
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
+  /// **'This card still owes a balance after its last transaction, and the first payment of the card that replaced it pays that card\'s own charges plus exactly this balance: the balance moved to the new card, but no transfer records it. Recording the transfer pays off the old card and completes the new card\'s first statement.'**
+  String get assistantCardBalanceTransferExplanation;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Balance left on a replaced card'**
+  String get assistantCardBalanceTransferSummary;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Each of these payments equals this card\'s balance shortly before it, as an automatic payment of the statement does, but it was recorded as a regular transaction. The card never shows it as paid, so its balance keeps growing. Recorded as transfers to the card, each statement is paid off again.'**
+  String get assistantCardPaymentExplanation;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Card payments recorded as regular transactions'**
+  String get assistantCardPaymentSummary;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
   /// **'Categories ({count})'**
   String assistantCategoriesTab(String count);
 
@@ -749,8 +761,62 @@ abstract class AppLocalizations {
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
+  /// **'Delete the copies'**
+  String get assistantDeleteCopies;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
   /// **'Dismiss'**
   String get assistantDismiss;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Each of these transactions has the same bank id and amount as one imported a few days earlier in the same account: the same download was imported twice. The copies throw the balance off, so the statements no longer match the payments. Deleting the copies keeps the originals.'**
+  String get assistantDuplicateImportExplanation;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions imported twice'**
+  String get assistantDuplicateImportSummary;
+
+  /// Statement gaps in the Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Card balance not paid off'**
+  String get assistantGapNotPaidOff;
+
+  /// Statement gaps in the Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions downloaded'**
+  String get assistantGapNoTransactions;
+
+  /// Statement gaps in the Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Not reconciled'**
+  String get assistantGapNotReconciled;
+
+  /// Statement gaps in the Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'From {from} to {to}'**
+  String assistantGapPeriod(String from, String to);
+
+  /// Statement gaps in the Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Missing statements: {count}'**
+  String assistantGapStatements(String count);
+
+  /// Statement gaps in the Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Statements not paid off: {count}'**
+  String assistantGapUnpaidStatements(String count);
 
   /// Bookkeeping suggestions
   ///
@@ -830,6 +896,12 @@ abstract class AppLocalizations {
   /// **'Account name'**
   String get assistantNewAccountName;
 
+  /// Statement gaps in the Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'No missing statements: every account\'s statements are up to date.'**
+  String get assistantNoStatementGaps;
+
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
@@ -848,6 +920,24 @@ abstract class AppLocalizations {
   /// **'Categories not attached to their parent'**
   String get assistantParentlessCategorySummary;
 
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Record the transfer'**
+  String get assistantRecordBalanceTransfer;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get assistantRecordCardPaymentOne;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Record as card payments'**
+  String get assistantRecordCardPayments;
+
   /// Bookkeeping suggestions: gives one category its suggested type
   ///
   /// In en, this message translates to:
@@ -859,6 +949,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set the suggested types'**
   String get assistantSetTypes;
+
+  /// Statement gaps in the Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Show in account'**
+  String get assistantShowInAccount;
+
+  /// Statement gaps in the Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'What keeps your accounts from balancing with their statements. First the errors the Assistant can fix, such as transactions imported twice; then the stretches no bank statement covers, where a statement was never downloaded or reconciled: download the missing ones, then reconcile.'**
+  String get assistantStatementsIntro;
+
+  /// Statement gaps in the Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Statements ({count})'**
+  String assistantStatementsTab(String count);
 
   /// Bookkeeping suggestions
   ///
@@ -907,6 +1015,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Categories that are neither income nor expense'**
   String get assistantUntypedCategorySummary;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'These transactions have no category, but the same payee or memo was recorded before as a transfer to this account. Recorded as transfers, they keep the balances of both accounts right. When it went to more than one account, pick the right one for each transaction.'**
+  String get assistantUsualTransferExplanation;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Uncategorized transactions that were transfers before'**
+  String get assistantUsualTransferSummary;
 
   /// Bookkeeping suggestions
   ///
@@ -1045,6 +1165,32 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cannot move a category under itself or one of its subcategories.'**
   String get cannotMoveCategoryUnderItself;
+
+  /// Credit card statement in the account info panel
+  ///
+  /// In en, this message translates to:
+  /// **'Statement from {from} to {to}: charges {charges}, balance {balance}. The payment of {paid} on {date} is off by {difference}: transactions are missing or extra.'**
+  String cardStatementMismatchSummary(
+    String from,
+    String to,
+    String charges,
+    String balance,
+    String paid,
+    String date,
+    String difference,
+  );
+
+  /// Credit card statement in the account info panel
+  ///
+  /// In en, this message translates to:
+  /// **'Statement from {from} to {to}: charges {charges}, balance {balance}. Paid {paid} on {date}.'**
+  String cardStatementPaidSummary(String from, String to, String charges, String balance, String paid, String date);
+
+  /// Credit card statement in the account info panel
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid since {from}: charges {charges}, {balance} owed on {to}.'**
+  String cardStatementUnpaidSummary(String from, String to, String charges, String balance);
 
   /// No description provided for @cash.
   ///
@@ -1825,12 +1971,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Activity Amount'**
   String get fieldActivityAmount;
-
-  /// Column header and detail-panel label of a data field.
-  ///
-  /// In en, this message translates to:
-  /// **'Activity Dividend'**
-  String get fieldActivityDividend;
 
   /// Column header and detail-panel label of a data field.
   ///

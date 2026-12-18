@@ -114,18 +114,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get aiConfirmChangeTitle => '¿Aplicar el cambio de la IA?';
 
   @override
-  String aiLearnedAboutAccountsAndTransactions(String count) {
-    return 'La IA ha aprendido sobre $count cuentas y sus transacciones.';
-  }
-
-  @override
   String aiListCaption(String label) {
     return 'IA: $label';
-  }
-
-  @override
-  String aiMatchedAccount(String account) {
-    return 'Cuenta coincidente: $account';
   }
 
   @override
@@ -382,6 +372,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assistantAttachToParent => 'Adjuntar al padre';
 
   @override
+  String get assistantCardBalanceTransferExplanation =>
+      'Esta tarjeta aún debe un saldo después de su última transacción, y el primer pago de la tarjeta que la reemplazó paga sus propias compras más exactamente este saldo: el saldo pasó a la nueva tarjeta, pero ninguna transferencia lo registra. Registrar la transferencia salda la tarjeta antigua y completa el primer extracto de la nueva.';
+
+  @override
+  String get assistantCardBalanceTransferSummary => 'Saldo pendiente en una tarjeta reemplazada';
+
+  @override
+  String get assistantCardPaymentExplanation =>
+      'Cada uno de estos pagos es igual al saldo de esta tarjeta poco antes, como lo hace un pago automático del extracto, pero se registró como una transacción normal. La tarjeta nunca lo muestra como pagado, así que su saldo no deja de crecer. Registrados como transferencias a la tarjeta, cada extracto vuelve a quedar saldado.';
+
+  @override
+  String get assistantCardPaymentSummary => 'Pagos de tarjeta registrados como transacciones normales';
+
+  @override
   String assistantCategoriesTab(String count) {
     return 'Categorías ($count)';
   }
@@ -409,7 +413,41 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assistantDanglingTransferSummary => 'Transferencias a las que les falta su otra mitad';
 
   @override
+  String get assistantDeleteCopies => 'Eliminar las copias';
+
+  @override
   String get assistantDismiss => 'Descartar';
+
+  @override
+  String get assistantDuplicateImportExplanation =>
+      'Cada una de estas transacciones tiene el mismo identificador bancario y el mismo importe que otra importada unos días antes en la misma cuenta: la misma descarga se importó dos veces. Las copias descuadran el saldo, y los extractos ya no coinciden con los pagos. Eliminar las copias conserva los originales.';
+
+  @override
+  String get assistantDuplicateImportSummary => 'Transacciones importadas dos veces';
+
+  @override
+  String get assistantGapNotPaidOff => 'Saldo de tarjeta sin pagar';
+
+  @override
+  String get assistantGapNoTransactions => 'Ninguna transacción descargada';
+
+  @override
+  String get assistantGapNotReconciled => 'Sin conciliar';
+
+  @override
+  String assistantGapPeriod(String from, String to) {
+    return 'Del $from al $to';
+  }
+
+  @override
+  String assistantGapStatements(String count) {
+    return 'Extractos que faltan: $count';
+  }
+
+  @override
+  String assistantGapUnpaidStatements(String count) {
+    return 'Extractos sin pagar: $count';
+  }
 
   @override
   String assistantInstallOnPlatform(String platform) {
@@ -460,6 +498,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assistantNewAccountName => 'Nombre de la cuenta';
 
   @override
+  String get assistantNoStatementGaps => 'No faltan extractos: los extractos de cada cuenta están al día.';
+
+  @override
   String get assistantNoSuggestions => 'Sin sugerencias: su contabilidad se ve ordenada.';
 
   @override
@@ -470,10 +511,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assistantParentlessCategorySummary => 'Categorías no adjuntas a su padre';
 
   @override
+  String get assistantRecordBalanceTransfer => 'Registrar la transferencia';
+
+  @override
+  String get assistantRecordCardPaymentOne => 'Registrar';
+
+  @override
+  String get assistantRecordCardPayments => 'Registrar como pagos de tarjeta';
+
+  @override
   String get assistantSetTypeOne => 'Definir tipo';
 
   @override
   String get assistantSetTypes => 'Aplicar los tipos sugeridos';
+
+  @override
+  String get assistantShowInAccount => 'Mostrar en la cuenta';
+
+  @override
+  String get assistantStatementsIntro =>
+      'Lo que impide que sus cuentas cuadren con sus extractos. Primero los errores que el Asistente puede corregir, como transacciones importadas dos veces; luego los periodos que ningún extracto bancario cubre, donde un extracto nunca se descargó ni se concilió: descargue los que faltan y luego concílielos.';
+
+  @override
+  String assistantStatementsTab(String count) {
+    return 'Extractos ($count)';
+  }
 
   @override
   String get assistantSuggestionsIntro =>
@@ -505,6 +567,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get assistantUntypedCategorySummary => 'Categorías que no son ni ingreso ni gasto';
+
+  @override
+  String get assistantUsualTransferExplanation =>
+      'Estas transacciones no tienen categoría, pero el mismo beneficiario o nota se registraba antes como una transferencia a esta cuenta. Registradas como transferencias, mantienen correctos los saldos de ambas cuentas. Si iba a más de una cuenta, elija la correcta para cada transacción.';
+
+  @override
+  String get assistantUsualTransferSummary => 'Transacciones sin categoría que antes eran transferencias';
 
   @override
   String get assistantWealthMovementExplanation =>
@@ -587,6 +656,29 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cannotMoveCategoryUnderItself =>
       'No se puede mover una categoría debajo de sí misma o de una de sus subcategorías.';
+
+  @override
+  String cardStatementMismatchSummary(
+    String from,
+    String to,
+    String charges,
+    String balance,
+    String paid,
+    String date,
+    String difference,
+  ) {
+    return 'Extracto del $from al $to: cargos $charges, saldo $balance. El pago de $paid del $date difiere en $difference: faltan transacciones o sobran.';
+  }
+
+  @override
+  String cardStatementPaidSummary(String from, String to, String charges, String balance, String paid, String date) {
+    return 'Extracto del $from al $to: cargos $charges, saldo $balance. Pagado $paid el $date.';
+  }
+
+  @override
+  String cardStatementUnpaidSummary(String from, String to, String charges, String balance) {
+    return 'Sin pagar desde el $from: cargos $charges, $balance adeudado al $to.';
+  }
 
   @override
   String get cash => 'Efectivo';
@@ -1027,9 +1119,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fieldActivityAmount => 'Importe de la actividad';
-
-  @override
-  String get fieldActivityDividend => 'Dividendo de la actividad';
 
   @override
   String get fieldActivityProfit => 'Ganancia de la actividad';

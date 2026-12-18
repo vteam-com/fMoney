@@ -21,6 +21,11 @@ void main() {
       expect(messages.firstWhere((L10nMessage m) => m.name == 'appName').parameters, isEmpty);
     });
 
+    test('parses a long getter wrapped after its type', () {
+      final List<L10nMessage> wrapped = parseMessages('  String\n  get aVeryLongKey;\n  String get short;\n');
+      expect(wrapped.map((L10nMessage m) => m.name), <String>['aVeryLongKey', 'short']);
+    });
+
     test('generated files are up to date with app_en.arb', () {
       final Map<String, String> expected = buildGeneratedSources(messages);
       for (final MapEntry<String, String> entry in expected.entries) {

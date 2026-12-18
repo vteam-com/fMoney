@@ -23,7 +23,14 @@ class BookkeepingSuggestion {
     this.suggestedTypes = const <int, CategoryType>{},
     this.suggestedAccount,
     this.suggestedAccountType = AccountType.asset,
+    this.accounts = const <Account>[],
+    this.transfer,
   });
+
+  /// For [SuggestionKind.usualTransfer]: the accounts the transfers of the same payee or memo went to, most used
+  /// first; the transactions belong to one of them. For [SuggestionKind.cardBalanceTransfer]: the card left owing,
+  /// then the card that replaced it. For [SuggestionKind.duplicateImport]: the account of the copies.
+  final List<Account> accounts;
 
   /// Total money involved, as a positive amount.
   final double amount;
@@ -52,11 +59,18 @@ class BookkeepingSuggestion {
   /// For [SuggestionKind.untypedCategory]: the type to give each category, by category id.
   final Map<int, CategoryType> suggestedTypes;
 
-  /// For [SuggestionKind.wealthMovement]: an existing account the transactions likely belong to.
+  /// For [SuggestionKind.wealthMovement]: an existing account the transactions likely belong to. For
+  /// [SuggestionKind.usualTransfer]: the only account of [accounts], or null when there are several to pick from. For
+  /// [SuggestionKind.cardPayment]: the card the payments pay. For [SuggestionKind.cardBalanceTransfer]: the card that
+  /// replaced the one left owing.
   final Account? suggestedAccount;
 
   /// For [SuggestionKind.wealthMovement]: the type of account to create when none exists.
   final AccountType suggestedAccountType;
+
+  /// For [SuggestionKind.cardBalanceTransfer]: the transfer to record in the card left owing, from the card that
+  /// replaced it: its day, the first the new card was used, and its amount, which pays off the balance left.
+  final ({DateTime date, double amount})? transfer;
 
   /// Transactions involved, oldest first.
   final List<Transaction> transactions;

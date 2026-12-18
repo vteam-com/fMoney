@@ -27,6 +27,7 @@ import 'package:money/views/home/ai/ai_header_widget.dart';
 import 'package:money/views/home/ai/ai_instructions_widget.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_advisor_service.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_suggestions_panel.dart';
+import 'package:money/views/home/ai/suggestions/statement_gaps_panel.dart';
 import 'package:money/views/home/ai/tools/ai_analysis_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_data_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_found_transactions_model.dart';
@@ -66,7 +67,11 @@ final String _aiSelectedModePreferenceKey = ViewId.viewAI.getViewPreferenceId('a
 /// Segment of the mode selector showing the chat; the suggestion groups use their index.
 final int _chatMode = SuggestionGroup.values.length;
 
-/// Translation key of the segment caption of each suggestion group.
+/// Segment of the mode selector showing the statements: the suggestions of their group, then the statement gaps.
+final int _statementsMode = SuggestionGroup.statements.index;
+
+/// Translation key of the segment caption of each suggestion group with a segment of its own; the statements group
+/// shares the Statements segment with the statement gaps.
 const Map<SuggestionGroup, String> _groupCaptionKeys = <SuggestionGroup, String>{
   SuggestionGroup.assetsAndLoans: AppTranslationKeys.assistantAssetsAndLoansTab,
   SuggestionGroup.transfers: AppTranslationKeys.assistantTransfersTab,
@@ -112,26 +117,24 @@ class ViewAI extends ViewWidget {
 /// This class manages complex async operations while maintaining UI responsiveness.
 /// All financial data interactions prioritize user privacy through anonymization.
 class _ViewAIState extends ViewWidgetState<ViewAI> {
-  /// Suggestion group shown, or null for the chat; reopens on the segment last shown, see [_restoreGroup].
-  late SuggestionGroup? _group = _restoreGroup();
+  /// Segment shown: a suggestion group's index, [_statementsMode] being that of the statements, or [_chatMode];
+  /// reopens on the segment last shown, see [_restoreMode].
+  late int _mode = _restoreMode();
 
-  /// Returns the group of the segment last shown (null for the chat); when none was saved,
-  /// the group of the most important suggestion waiting, else the chat where it can run, else the first group.
-  SuggestionGroup? _restoreGroup() {
+  /// Returns the segment last shown; when none was saved, the group of the most important suggestion waiting, else
+  /// the chat where it can run, else the first group.
+  int _restoreMode() {
     final int mode = PreferenceController.to.getInt(_aiSelectedModePreferenceKey, -1);
-    if (mode == _chatMode) {
-      return null;
+    if (mode >= 0 && mode <= _chatMode) {
+      return mode;
     }
-    if (mode >= 0 && mode < SuggestionGroup.values.length) {
-      return SuggestionGroup.values[mode];
-    }
-    return BookkeepingAdvisor.instance.suggestions.firstOrNull?.kind.group ??
-        (OllamaService.isAvailableOnThisPlatform ? null : SuggestionGroup.values.first);
+    return BookkeepingAdvisor.instance.suggestions.firstOrNull?.kind.group.index ??
+        (OllamaService.isAvailableOnThisPlatform ? _chatMode : 0);
   }
 
   /// Shows the segment [mode] of the mode selector and remembers it for the next visit.
   void _selectMode(int mode) {
-    setState(() => _group = mode == _chatMode ? null : SuggestionGroup.values[mode]);
+    setState(() => _mode = mode);
     unawaited(PreferenceController.to.setInt(_aiSelectedModePreferenceKey, mode));
   }
 
@@ -311,7 +314,7 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
     final int questionCount = _chatHistory.where((ChatMessage message) => message.type == ChatFrom.user).length;
 
     return ViewAiHeader(
-      showChatControls: _group == null && OllamaService.isAvailableOnThisPlatform,
+      showChatControls: _mode == _chatMode && OllamaService.isAvailableOnThisPlatform,
       availableModels: OllamaService.availableModels,
       selectedModel: OllamaService.selectedModel,
       onModelSelected: (String selectedModel) async {
@@ -347,14 +350,15 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
           child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: _buildModeSelector()),
         ),
         Expanded(
-          child: switch (_group) {
-            final SuggestionGroup group => BookkeepingSuggestionsPanel(
-              key: ValueKey<SuggestionGroup>(group),
-              group: group,
-              data: widget.data,
-            ),
-            null => _buildChatContent(),
-          },
+          child: _mode == _chatMode
+              ? _buildChatContent()
+              : _mode == _statementsMode
+              ? StatementGapsPanel(data: widget.data)
+              : BookkeepingSuggestionsPanel(
+                  key: ValueKey<int>(_mode),
+                  group: SuggestionGroup.values[_mode],
+                  data: widget.data,
+                ),
         ),
       ],
     );
@@ -369,7 +373,7 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
         return mySegmentSelector(
           context: context,
           segments: <ButtonSegment<int>>[
-            for (final SuggestionGroup group in SuggestionGroup.values)
+            for (final SuggestionGroup group in _groupCaptionKeys.keys)
               ButtonSegment<int>(
                 value: group.index,
                 label: Text(
@@ -381,10 +385,24 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
                   ),
                 ),
               ),
+            ButtonSegment<int>(
+              value: _statementsMode,
+              label: Text(
+                AppL10n.tr(
+                  AppTranslationKeys.assistantStatementsTab,
+                  params: <String, String>{
+                    'count':
+                        '${suggestions.where((BookkeepingSuggestion s) => s.kind.group == SuggestionGroup.statements).length + BookkeepingAdvisor.instance.statementGaps.length}',
+                  },
+                ),
+              ),
+            ),
             ButtonSegment<int>(value: _chatMode, label: Text(AppL10n.tr(AppTranslationKeys.assistantChatTab))),
           ],
-          selectedId: _group?.index ?? _chatMode,
+          selectedId: _mode,
           onSelectionChanged: _selectMode,
+          // Five captions of very different lengths: each as wide as its own, so they fit a desktop window.
+          isProportional: true,
         );
       },
     );

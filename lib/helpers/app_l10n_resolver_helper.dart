@@ -65,12 +65,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.aiConfirmChangePendingNote;
     case AppTranslationKeys.aiConfirmChangeTitle:
       return l10n.aiConfirmChangeTitle;
-    case AppTranslationKeys.aiLearnedAboutAccountsAndTransactions:
-      return l10n.aiLearnedAboutAccountsAndTransactions(p['count'] ?? '');
     case AppTranslationKeys.aiListCaption:
       return l10n.aiListCaption(p['label'] ?? '');
-    case AppTranslationKeys.aiMatchedAccount:
-      return l10n.aiMatchedAccount(p['account'] ?? '');
     case AppTranslationKeys.aiNoMatchingAccountFound:
       return l10n.aiNoMatchingAccountFound;
     case AppTranslationKeys.aiNoOpenAccountsAvailableForImport:
@@ -211,6 +207,14 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.assistantAttachOne;
     case AppTranslationKeys.assistantAttachToParent:
       return l10n.assistantAttachToParent;
+    case AppTranslationKeys.assistantCardBalanceTransferExplanation:
+      return l10n.assistantCardBalanceTransferExplanation;
+    case AppTranslationKeys.assistantCardBalanceTransferSummary:
+      return l10n.assistantCardBalanceTransferSummary;
+    case AppTranslationKeys.assistantCardPaymentExplanation:
+      return l10n.assistantCardPaymentExplanation;
+    case AppTranslationKeys.assistantCardPaymentSummary:
+      return l10n.assistantCardPaymentSummary;
     case AppTranslationKeys.assistantCategoriesTab:
       return l10n.assistantCategoriesTab(p['count'] ?? '');
     case AppTranslationKeys.assistantCategoryTransactionCount:
@@ -225,8 +229,26 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.assistantDanglingTransferExplanation;
     case AppTranslationKeys.assistantDanglingTransferSummary:
       return l10n.assistantDanglingTransferSummary;
+    case AppTranslationKeys.assistantDeleteCopies:
+      return l10n.assistantDeleteCopies;
     case AppTranslationKeys.assistantDismiss:
       return l10n.assistantDismiss;
+    case AppTranslationKeys.assistantDuplicateImportExplanation:
+      return l10n.assistantDuplicateImportExplanation;
+    case AppTranslationKeys.assistantDuplicateImportSummary:
+      return l10n.assistantDuplicateImportSummary;
+    case AppTranslationKeys.assistantGapNotPaidOff:
+      return l10n.assistantGapNotPaidOff;
+    case AppTranslationKeys.assistantGapNoTransactions:
+      return l10n.assistantGapNoTransactions;
+    case AppTranslationKeys.assistantGapNotReconciled:
+      return l10n.assistantGapNotReconciled;
+    case AppTranslationKeys.assistantGapPeriod:
+      return l10n.assistantGapPeriod(p['from'] ?? '', p['to'] ?? '');
+    case AppTranslationKeys.assistantGapStatements:
+      return l10n.assistantGapStatements(p['count'] ?? '');
+    case AppTranslationKeys.assistantGapUnpaidStatements:
+      return l10n.assistantGapUnpaidStatements(p['count'] ?? '');
     case AppTranslationKeys.assistantInstallOnPlatform:
       return l10n.assistantInstallOnPlatform(p['platform'] ?? '');
     case AppTranslationKeys.assistantLinkAsTransfers:
@@ -253,16 +275,30 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.assistantNewAccount;
     case AppTranslationKeys.assistantNewAccountName:
       return l10n.assistantNewAccountName;
+    case AppTranslationKeys.assistantNoStatementGaps:
+      return l10n.assistantNoStatementGaps;
     case AppTranslationKeys.assistantNoSuggestions:
       return l10n.assistantNoSuggestions;
     case AppTranslationKeys.assistantParentlessCategoryExplanation:
       return l10n.assistantParentlessCategoryExplanation;
     case AppTranslationKeys.assistantParentlessCategorySummary:
       return l10n.assistantParentlessCategorySummary;
+    case AppTranslationKeys.assistantRecordBalanceTransfer:
+      return l10n.assistantRecordBalanceTransfer;
+    case AppTranslationKeys.assistantRecordCardPaymentOne:
+      return l10n.assistantRecordCardPaymentOne;
+    case AppTranslationKeys.assistantRecordCardPayments:
+      return l10n.assistantRecordCardPayments;
     case AppTranslationKeys.assistantSetTypeOne:
       return l10n.assistantSetTypeOne;
     case AppTranslationKeys.assistantSetTypes:
       return l10n.assistantSetTypes;
+    case AppTranslationKeys.assistantShowInAccount:
+      return l10n.assistantShowInAccount;
+    case AppTranslationKeys.assistantStatementsIntro:
+      return l10n.assistantStatementsIntro;
+    case AppTranslationKeys.assistantStatementsTab:
+      return l10n.assistantStatementsTab(p['count'] ?? '');
     case AppTranslationKeys.assistantSuggestionsIntro:
       return l10n.assistantSuggestionsIntro;
     case AppTranslationKeys.assistantTransfersTab:
@@ -279,6 +315,10 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.assistantUntypedCategoryExplanation;
     case AppTranslationKeys.assistantUntypedCategorySummary:
       return l10n.assistantUntypedCategorySummary;
+    case AppTranslationKeys.assistantUsualTransferExplanation:
+      return l10n.assistantUsualTransferExplanation;
+    case AppTranslationKeys.assistantUsualTransferSummary:
+      return l10n.assistantUsualTransferSummary;
     case AppTranslationKeys.assistantWealthMovementExplanation:
       return l10n.assistantWealthMovementExplanation;
     case AppTranslationKeys.assistantWealthMovementSummary:
@@ -325,6 +365,27 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.cancel;
     case AppTranslationKeys.cannotMoveCategoryUnderItself:
       return l10n.cannotMoveCategoryUnderItself;
+    case AppTranslationKeys.cardStatementMismatchSummary:
+      return l10n.cardStatementMismatchSummary(
+        p['from'] ?? '',
+        p['to'] ?? '',
+        p['charges'] ?? '',
+        p['balance'] ?? '',
+        p['paid'] ?? '',
+        p['date'] ?? '',
+        p['difference'] ?? '',
+      );
+    case AppTranslationKeys.cardStatementPaidSummary:
+      return l10n.cardStatementPaidSummary(
+        p['from'] ?? '',
+        p['to'] ?? '',
+        p['charges'] ?? '',
+        p['balance'] ?? '',
+        p['paid'] ?? '',
+        p['date'] ?? '',
+      );
+    case AppTranslationKeys.cardStatementUnpaidSummary:
+      return l10n.cardStatementUnpaidSummary(p['from'] ?? '', p['to'] ?? '', p['charges'] ?? '', p['balance'] ?? '');
     case AppTranslationKeys.cash:
       return l10n.cash;
     case AppTranslationKeys.cashFlow:
@@ -561,52 +622,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.errorWithReason(p['reason'] ?? '');
     case AppTranslationKeys.event:
       return l10n.event;
-    case AppTranslationKeys.events:
-      return l10n.events;
-    case AppTranslationKeys.eventTolerances:
-      return l10n.eventTolerances;
-    case AppTranslationKeys.expenseLabel:
-      return l10n.expenseLabel;
-    case AppTranslationKeys.expensePredictions:
-      return l10n.expensePredictions;
-    case AppTranslationKeys.expenses:
-      return l10n.expenses;
-    case AppTranslationKeys.failedToExtractTextFromImage:
-      return l10n.failedToExtractTextFromImage;
-    case AppTranslationKeys.fieldAccount:
-      return l10n.fieldAccount;
-    case AppTranslationKeys.fieldAccountId:
-      return l10n.fieldAccountId;
-    case AppTranslationKeys.fieldAccountIdentifier:
-      return l10n.fieldAccountIdentifier;
-    case AppTranslationKeys.fieldAccountIsOpen:
-      return l10n.fieldAccountIsOpen;
-    case AppTranslationKeys.fieldActivity:
-      return l10n.fieldActivity;
-    case AppTranslationKeys.fieldActivityAmount:
-      return l10n.fieldActivityAmount;
-    case AppTranslationKeys.fieldActivityDividend:
-      return l10n.fieldActivityDividend;
-    case AppTranslationKeys.fieldActivityProfit:
-      return l10n.fieldActivityProfit;
-    case AppTranslationKeys.fieldAddress:
-      return l10n.fieldAddress;
-    case AppTranslationKeys.fieldAmount:
-      return l10n.fieldAmount;
-    case AppTranslationKeys.fieldAmountNormalized:
-      return l10n.fieldAmountNormalized;
-    case AppTranslationKeys.fieldBalance:
-      return l10n.fieldBalance;
-    case AppTranslationKeys.fieldBalanceNative:
-      return l10n.fieldBalanceNative;
-    case AppTranslationKeys.fieldBalanceNormalized:
-      return l10n.fieldBalanceNormalized;
-    case AppTranslationKeys.fieldBegins:
-      return l10n.fieldBegins;
-    case AppTranslationKeys.fieldBudget:
-      return l10n.fieldBudget;
-    case AppTranslationKeys.fieldBudgetBalance:
-      return l10n.fieldBudgetBalance;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }
