@@ -27,8 +27,8 @@ class BookkeepingSuggestion {
     this.transfer,
   });
 
-  /// For [SuggestionKind.usualTransfer]: the accounts the transfers of the same payee or memo went to, most used
-  /// first; the transactions belong to one of them. For [SuggestionKind.cardBalanceTransfer]: the card left owing,
+  /// For [SuggestionKind.usualTransfer]: the accounts the transfers of the same payee or memo went to, the suggested
+  /// one first, then the most used; the transactions belong to one of them. For [SuggestionKind.cardBalanceTransfer]: the card left owing,
   /// then the card that replaced it. For [SuggestionKind.duplicateImport]: the account of the copies.
   final List<Account> accounts;
 
@@ -60,7 +60,7 @@ class BookkeepingSuggestion {
   final Map<int, CategoryType> suggestedTypes;
 
   /// For [SuggestionKind.wealthMovement]: an existing account the transactions likely belong to. For
-  /// [SuggestionKind.usualTransfer]: the only account of [accounts], or null when there are several to pick from. For
+  /// [SuggestionKind.usualTransfer]: the account the transactions go to, or null when it cannot be told and the user picks. For
   /// [SuggestionKind.cardPayment]: the card the payments pay. For [SuggestionKind.cardBalanceTransfer]: the card that
   /// replaced the one left owing.
   final Account? suggestedAccount;

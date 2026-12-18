@@ -247,10 +247,10 @@ void main() {
 
   group('usual transfers', () {
     /// Records [count] monthly payments of [amount] from [from] as transfers to [to], with [memo] as their memo, from
-    /// January 2023; the transfers clear their payee, as fMoney's own transfers do.
-    void addTransfers(Account from, Account to, String memo, int count, {double amount = -100}) {
+    /// January of [year]; the transfers clear their payee, as fMoney's own transfers do.
+    void addTransfers(Account from, Account to, String memo, int count, {double amount = -100, int year = 2023}) {
       for (int month = 1; month <= count; month++) {
-        final Transaction payment = add(from, null, amount, DateTime(2023, month, 5))..fieldMemo.value = memo;
+        final Transaction payment = add(from, null, amount, DateTime(year, month, 5))..fieldMemo.value = memo;
         Data().makeTransferLinkage(transactionSource: payment, destinationAccount: to);
       }
     }
@@ -293,6 +293,53 @@ void main() {
       expect(suggestion.accounts, <Account>[first, second]);
       expect(suggestion.suggestedAccount, isNull);
       expect(suggestion.subject, 'Card bill → First card, Second card');
+    });
+
+    test('sends each payment to the card whose transfers surround it, and leaves the rest to pick', () {
+      final Account checking = account('Checking');
+      final Account oldCard = account('Old card', AccountType.credit);
+      final Account newCard = account('New card', AccountType.credit);
+      addTransfers(checking, oldCard, 'Card bill', 3);
+      addTransfers(checking, newCard, 'Card bill', 3, year: 2024);
+      // Between two transfers to the old card
+      final Transaction early = addPayment(checking, 'Card bill', DateTime(2023, 2, 20));
+      // Between the last transfer to the old card and the first to the new one
+      final Transaction between = addPayment(checking, 'Card bill', DateTime(2023, 6, 5));
+      // Between two transfers to the new card, and after the last three, all to it
+      final Transaction recent = addPayment(checking, 'Card bill', DateTime(2024, 2, 20));
+      final Transaction latest = addPayment(checking, 'Card bill', DateTime(2024, 8, 5));
+
+      final List<BookkeepingSuggestion> found = findUsualTransfers(Data().getTransactions().toList());
+      expect(found.map((BookkeepingSuggestion s) => s.subject), <String>[
+        'Card bill → Old card',
+        'Card bill → Old card, New card',
+        'Card bill → New card',
+      ]);
+      expect(found[0].transactions, <Transaction>[early]);
+      expect(found[0].suggestedAccount, oldCard);
+      expect(found[0].accounts, <Account>[oldCard, newCard]);
+      expect(found[1].transactions, <Transaction>[between]);
+      expect(found[1].suggestedAccount, isNull);
+      expect(found[2].transactions, <Transaction>[recent, latest]);
+      expect(found[2].suggestedAccount, newCard);
+      expect(found[2].accounts, <Account>[newCard, oldCard]);
+    });
+
+    test('sends a payment to the only card that received its amount within days', () {
+      final Account checking = account('Checking');
+      final Account first = account('First card', AccountType.credit);
+      final Account second = account('Second card', AccountType.credit);
+      addTransfers(checking, first, 'Card bill', 3);
+      addTransfers(checking, second, 'Card bill', 3);
+      final Transaction payment = addPayment(checking, 'Card bill', DateTime(2024, 8, 5), amount: -250);
+      createTestTransaction(second, 'Payment received', amount: 250, date: DateTime(2024, 8, 8));
+      // The same amount received weeks later is another payment
+      createTestTransaction(first, 'Payment received', amount: 250, date: DateTime(2024, 9, 20));
+
+      final BookkeepingSuggestion suggestion = findUsualTransfers(Data().getTransactions().toList()).single;
+      expect(suggestion.transactions, <Transaction>[payment]);
+      expect(suggestion.suggestedAccount, second);
+      expect(suggestion.subject, 'Card bill → Second card');
     });
 
     test('is reported once, as a transfer, even when the payee also has a usual category', () {

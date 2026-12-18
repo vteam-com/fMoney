@@ -143,8 +143,9 @@ final Map<String, String> _problems = <String, String>{
   _assistantKinds[SuggestionKind.danglingTransfer]!: 'Transfers whose other side is missing or points elsewhere.',
   _assistantKinds[SuggestionKind.usualTransfer]!:
       'Uncategorized transactions whose payee or memo was usually recorded as a transfer to another account '
-      '(accounts, most used first): the money is missing from that account. Fix: make_transfer each to its account; '
-      'when there are several accounts, pick per transaction or ask the user.',
+      '(accounts): the money is missing from that account. A subject naming one account is the one they go to, '
+      'told by matching amounts and the dates of earlier transfers; one naming several could not be told. Fix: '
+      'make_transfer each to its account; when it could not be told, pick per transaction or ask the user.',
   _assistantKinds[SuggestionKind.cardPayment]!:
       'Uncategorized payments that each equal a credit card\'s balance shortly before, as an automatic payment of '
       'its statement does: the card never shows them as paid and its balance keeps growing. Fix: make_transfer '

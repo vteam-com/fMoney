@@ -384,75 +384,141 @@ List<BookkeepingSuggestion> findDuplicateImports(List<Transaction> live) {
 }
 
 /// Finds the uncategorized regular transactions of [live] whose payee or memo was usually recorded as a transfer: at
-/// least [usualTransferMinCount] times, and more often than in a category. Each finding groups the transactions of
-/// one payee or memo, with the accounts its transfers went to that share their currency, most used first; those
-/// with no such account are skipped, and so are transactions in [excludedIds].
+/// least [usualTransferMinCount] times, and more often than in a category. Only transfers to another account in the
+/// same currency count; transactions with no such account are skipped, and so are those in [excludedIds].
+///
+/// When the transfers went to several accounts, each transaction goes to the one [_usualTransferAccountOf] tells.
+/// Each finding groups the transactions of one payee or memo going to one account, which it suggests, listed first
+/// among the accounts the transfers went to; those whose account cannot be told are grouped apart, with the accounts
+/// most used first and none suggested.
 List<BookkeepingSuggestion> findUsualTransfers(List<Transaction> live, {Set<int> excludedIds = const <int>{}}) {
-  final Map<String, Map<Account, int>> transfersByText = <String, Map<Account, int>>{};
+  final Map<String, List<Transaction>> transfersByText = <String, List<Transaction>>{};
   final Map<String, int> categorizedByText = <String, int>{};
   for (final Transaction t in live) {
-    final Account? to = t.isTransfer ? t.relatedAccount : null;
+    final bool isTransferToAccount = t.isTransfer && t.relatedAccount != null;
     for (final String text in _textsOf(t)) {
-      if (to != null) {
-        final Map<Account, int> counts = transfersByText[text] ??= <Account, int>{};
-        counts[to] = (counts[to] ?? 0) + 1;
+      if (isTransferToAccount) {
+        (transfersByText[text] ??= <Transaction>[]).add(t);
       } else if (!t.isTransfer && t.fieldCategoryId.value != unsetId) {
         categorizedByText[text] = (categorizedByText[text] ?? 0) + 1;
       }
     }
   }
+  final Map<int, List<Transaction>> regularByAccount = groupBy(
+    live.where((Transaction t) => !t.isTransfer && t.fieldDateTime.value != null),
+    (Transaction t) => t.fieldAccountId.value,
+  );
 
-  /// Returns the accounts the transfers of [t]'s payee or memo usually went to, most used first; empty when none.
-  List<Account> destinationsOf(Transaction t) {
+  /// Returns the transfers of [t]'s payee or memo to another account in its currency, when they are usual; empty
+  /// otherwise. The other side of each transfer, which points back to the paying account, is left out so no
+  /// transfer counts twice.
+  List<Transaction> usualTransfersOf(Transaction t) {
     for (final String text in _textsOf(t)) {
-      // Only transfers to another account in the same currency count; the other side of each transfer, which
-      // points back to the paying account, is left out so no transfer counts twice
-      final List<MapEntry<Account, int>> ranked =
-          (transfersByText[text] ?? const <Account, int>{}).entries
-              .where(
-                (MapEntry<Account, int> e) =>
-                    e.key.uniqueId != t.fieldAccountId.value && e.key.fieldCurrency.value == t.currency,
-              )
-              .toList()
-            ..sort((MapEntry<Account, int> a, MapEntry<Account, int> b) => b.value.compareTo(a.value));
-      final int total = ranked.fold(0, (int sum, MapEntry<Account, int> e) => sum + e.value);
-      if (total >= usualTransferMinCount && total > (categorizedByText[text] ?? 0)) {
-        return <Account>[for (final MapEntry<Account, int> e in ranked) e.key];
+      final List<Transaction> transfers = (transfersByText[text] ?? const <Transaction>[])
+          .where(
+            (Transaction x) =>
+                x.relatedAccount!.uniqueId != t.fieldAccountId.value &&
+                x.relatedAccount!.fieldCurrency.value == t.currency,
+          )
+          .toList();
+      if (transfers.length >= usualTransferMinCount && transfers.length > (categorizedByText[text] ?? 0)) {
+        return transfers;
       }
     }
-    return <Account>[];
+    return <Transaction>[];
   }
 
-  final Map<String, ({String text, List<Account> accounts, List<Transaction> transactions})> groups =
-      <String, ({String text, List<Account> accounts, List<Transaction> transactions})>{};
+  final Map<String, ({String text, List<Account> accounts, Account? account, List<Transaction> transactions})> groups =
+      <String, ({String text, List<Account> accounts, Account? account, List<Transaction> transactions})>{};
   for (final Transaction t in live) {
     if (t.isTransfer || t.isSplit || excludedIds.contains(t.uniqueId) || t.fieldCategoryId.value != unsetId) {
       continue;
     }
-    final List<Account> accounts = destinationsOf(t);
-    if (accounts.isEmpty) {
+    final List<Transaction> transfers = usualTransfersOf(t);
+    if (transfers.isEmpty) {
       continue;
     }
-    final String groupKey = '${_textsOf(t).first}$_keySeparator${accounts.map((Account a) => a.uniqueId).join()}';
+    final Map<Account, int> counts = <Account, int>{};
+    for (final Transaction x in transfers) {
+      counts[x.relatedAccount!] = (counts[x.relatedAccount!] ?? 0) + 1;
+    }
+    final List<Account> ranked = counts.keys.toList()..sort((Account a, Account b) => counts[b]!.compareTo(counts[a]!));
+    final Account? account = _usualTransferAccountOf(t, ranked, transfers, regularByAccount);
+    final String groupKey =
+        '${_textsOf(t).first}$_keySeparator'
+        '${account?.uniqueId ?? ranked.map((Account a) => a.uniqueId).join(_accountsSeparator)}';
     final String text = t.payeeName.trim().isEmpty ? t.fieldMemo.value.trim() : t.payeeName.trim();
-    groups.putIfAbsent(groupKey, () => (text: text, accounts: accounts, transactions: <Transaction>[]));
+    groups.putIfAbsent(
+      groupKey,
+      () => (
+        text: text,
+        accounts: account == null ? ranked : <Account>[account, ...ranked.where((Account a) => a != account)],
+        account: account,
+        transactions: <Transaction>[],
+      ),
+    );
     groups[groupKey]!.transactions.add(t);
   }
   return <BookkeepingSuggestion>[
-    for (final ({String text, List<Account> accounts, List<Transaction> transactions}) group in groups.values)
+    for (final ({String text, List<Account> accounts, Account? account, List<Transaction> transactions}) group
+        in groups.values)
       BookkeepingSuggestion(
         kind: SuggestionKind.usualTransfer,
         severity: SuggestionSeverity.suggestion,
         key: _keyOf(SuggestionKind.usualTransfer, group.transactions),
         subject:
             '${group.text}$_transferArrow'
-            '${group.accounts.map((Account a) => a.fieldName.value).join(_accountsSeparator)}',
+            '${group.account?.fieldName.value ?? group.accounts.map((Account a) => a.fieldName.value).join(_accountsSeparator)}',
         transactions: _byDate(group.transactions),
         amount: _sumAbs(group.transactions),
         accounts: group.accounts,
-        suggestedAccount: group.accounts.length == 1 ? group.accounts.single : null,
+        suggestedAccount: group.account,
       ),
   ];
+}
+
+/// Returns which of [accounts], those the [transfers] of the same payee or memo went to, [t] goes to, or null when
+/// it cannot be told. The only account is it. Otherwise, by amount: the only one of them holding a regular
+/// transaction of [regularByAccount] (by account id) of the opposite amount within [_paymentSettleDays] of [t]. Then
+/// by date: the account of the transfers just before and just after [t] when they agree, or, before the first
+/// transfer or after the last, the account of the [usualTransferMinCount] nearest when they all went to it.
+Account? _usualTransferAccountOf(
+  Transaction t,
+  List<Account> accounts,
+  List<Transaction> transfers,
+  Map<int, List<Transaction>> regularByAccount,
+) {
+  final DateTime? date = t.fieldDateTime.value;
+  if (accounts.length == 1 || date == null) {
+    return accounts.length == 1 ? accounts.single : null;
+  }
+  final List<Account> received = accounts
+      .where(
+        (Account a) => (regularByAccount[a.uniqueId] ?? const <Transaction>[]).any(
+          (Transaction o) =>
+              isConsideredZero(o.amount + t.amount) &&
+              o.fieldDateTime.value!.difference(date).inDays.abs() <= _paymentSettleDays,
+        ),
+      )
+      .toList();
+  if (received.length == 1) {
+    return received.single;
+  }
+  final List<Transaction> dated = _byDate(
+    transfers.where((Transaction x) => x.fieldDateTime.value != null).toList(),
+  );
+  final List<Transaction> before = dated
+      .where((Transaction x) => !x.fieldDateTime.value!.isAfter(date))
+      .toList()
+      .reversed
+      .toList();
+  final List<Transaction> after = dated.where((Transaction x) => x.fieldDateTime.value!.isAfter(date)).toList();
+  final Set<Account> nearest = before.isNotEmpty && after.isNotEmpty
+      ? <Account>{before.first.relatedAccount!, after.first.relatedAccount!}
+      : <Account>{
+          for (final Transaction x in <Transaction>[...before, ...after].take(usualTransferMinCount)) x.relatedAccount!,
+        };
+  return nearest.length == 1 ? nearest.single : null;
 }
 
 /// Finds the uncategorized [live] transactions whose payee usually has a category, grouped by that category of
