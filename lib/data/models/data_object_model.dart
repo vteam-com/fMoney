@@ -124,9 +124,17 @@ abstract class DataObject extends DataInterface {
 
   /// Records [change] as a pending edit of this object: stashes the values before it, runs it, then reports
   /// the change, recalculating balances when [rebalance] is true.
+  ///
+  /// A change that leaves every stored value of an unedited object as it was records nothing, so the object is
+  /// not listed as modified with no field to show.
   void recordEdit(void Function() change, {bool rebalance = false}) {
+    final bool wasUnedited = mutation == MutationType.none && valueBeforeEdit == null;
     stashValueBeforeEditing();
     change();
+    if (wasUnedited && getMutatedDiff().isEmpty) {
+      valueBeforeEdit = null;
+      return;
+    }
     onMutationChanged?.call(mutation: MutationType.changed, moneyObject: this, recalculateBalances: rebalance);
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
+import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
@@ -11,6 +12,7 @@ import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/suggestion_severity_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transfer_destination_rules_helper.dart';
+import 'package:money/shared/presentation/services/money_data_io_service.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -537,8 +539,12 @@ void main() {
       expect(suggestion.amount, 2854.25);
       expect(suggestion.suggestedAccount, nancy);
 
+      MoneyDataIO().markAllSaved(Data());
       redirectTransfers(suggestion.transactions, nancy, Data());
       expect(stray.relatedAccount, nancy);
+      // only the side that moved is a pending change: the payment keeps every value it had
+      expect(stray.mutation, MutationType.none);
+      expect(stray.instanceOfTransfer!.relatedTransaction!.mutation, MutationType.changed);
       expect(findMisdirectedTransfers(Data().getTransactions().toList()), isEmpty);
     });
   });
