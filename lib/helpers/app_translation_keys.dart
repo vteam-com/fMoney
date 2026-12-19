@@ -113,6 +113,8 @@ abstract class AppTranslationKeys {
   static const String assistantCardPaymentSummary = 'assistantCardPaymentSummary';
   static const String assistantCategoriesTab = 'assistantCategoriesTab';
   static const String assistantCategoryTransactionCount = 'assistantCategoryTransactionCount';
+  static const String assistantChangeTransferAccountOne = 'assistantChangeTransferAccountOne';
+  static const String assistantChangeTransferAccounts = 'assistantChangeTransferAccounts';
   static const String assistantChatDesktopOnlyMessage = 'assistantChatDesktopOnlyMessage';
   static const String assistantChatDesktopOnlyTitle = 'assistantChatDesktopOnlyTitle';
   static const String assistantChatTab = 'assistantChatTab';
@@ -134,11 +136,14 @@ abstract class AppTranslationKeys {
   static const String assistantLinkPair = 'assistantLinkPair';
   static const String assistantMakeRegular = 'assistantMakeRegular';
   static const String assistantMakeRegularOne = 'assistantMakeRegularOne';
+  static const String assistantMisdirectedTransferExplanation = 'assistantMisdirectedTransferExplanation';
+  static const String assistantMisdirectedTransferSummary = 'assistantMisdirectedTransferSummary';
   static const String assistantMoreRows = 'assistantMoreRows';
   static const String assistantMoveOne = 'assistantMoveOne';
   static const String assistantMoveOneQuestion = 'assistantMoveOneQuestion';
   static const String assistantMoveToAccount = 'assistantMoveToAccount';
   static const String assistantMoveToAccountQuestion = 'assistantMoveToAccountQuestion';
+  static const String assistantMoveToAccountTitle = 'assistantMoveToAccountTitle';
   static const String assistantNewAccount = 'assistantNewAccount';
   static const String assistantNewAccountName = 'assistantNewAccountName';
   static const String assistantNoStatementGaps = 'assistantNoStatementGaps';

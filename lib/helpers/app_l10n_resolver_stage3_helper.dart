@@ -6,6 +6,16 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 3; returns [key] when unknown.
 String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.noValidEntriesFoundInXlsxToImport:
+      return l10n.noValidEntriesFoundInXlsxToImport;
+    case AppTranslationKeys.ocr:
+      return l10n.ocr;
+    case AppTranslationKeys.ollamaAiAssistant:
+      return l10n.ollamaAiAssistant;
+    case AppTranslationKeys.ollamaIsRequiredToUseTheAiAssistantClickBelowToInstallIt:
+      return l10n.ollamaIsRequiredToUseTheAiAssistantClickBelowToInstallIt;
+    case AppTranslationKeys.openFile:
+      return l10n.openFile;
     case AppTranslationKeys.openMenuItem:
       return l10n.openMenuItem;
     case AppTranslationKeys.optional:

@@ -380,6 +380,14 @@
       }
     }
   },
+  "assistantChangeTransferAccountOne": "Change account",
+  "@assistantChangeTransferAccountOne": {
+    "description": "Bookkeeping suggestions: changes the account of one transfer recorded to the wrong account"
+  },
+  "assistantChangeTransferAccounts": "Change to the right account",
+  "@assistantChangeTransferAccounts": {
+    "description": "Bookkeeping suggestions: changes the account of all the transfers recorded to the wrong account"
+  },
   "assistantChatDesktopOnlyMessage": "Ask questions about your finances to an AI that runs on your own computer, so your data never leaves it. The chat is available in the fMoney desktop app for macOS and Windows.",
   "@assistantChatDesktopOnlyMessage": {
     "description": "Bookkeeping suggestions"
@@ -492,6 +500,14 @@
   "@assistantMakeRegularOne": {
     "description": "Bookkeeping suggestions: makes one broken transfer a regular transaction"
   },
+  "assistantMisdirectedTransferExplanation": "On each of these days, this payee was paid twice, one bill for each account, but both payments went to the same account. The other payment does not match that account's statement, so it belongs to the account that received nothing that day. Changed to that account, both balances come out right.",
+  "@assistantMisdirectedTransferExplanation": {
+    "description": "Bookkeeping suggestions"
+  },
+  "assistantMisdirectedTransferSummary": "Transfers recorded to the wrong account",
+  "@assistantMisdirectedTransferSummary": {
+    "description": "Bookkeeping suggestions"
+  },
   "assistantMoreRows": "And {count} more",
   "@assistantMoreRows": {
     "description": "Bookkeeping suggestions",
@@ -501,19 +517,19 @@
       }
     }
   },
-  "assistantMoveOne": "Move…",
+  "assistantMoveOne": "Convert to transfer…",
   "@assistantMoveOne": {
     "description": "Bookkeeping suggestions: moves one transaction to an account of the user's choice"
   },
-  "assistantMoveOneQuestion": "Turn this transaction into a transfer to this account. The changes stay pending until you save.",
+  "assistantMoveOneQuestion": "Convert this transaction into a transfer to this account. The changes stay pending until you save.",
   "@assistantMoveOneQuestion": {
     "description": "Bookkeeping suggestions: question of the dialog moving one transaction"
   },
-  "assistantMoveToAccount": "Move to an account…",
+  "assistantMoveToAccount": "Convert to transfers…",
   "@assistantMoveToAccount": {
     "description": "Bookkeeping suggestions"
   },
-  "assistantMoveToAccountQuestion": "Turn these {count} transactions into transfers to this account. The changes stay pending until you save.",
+  "assistantMoveToAccountQuestion": "Convert these {count} transactions into transfers to this account. The changes stay pending until you save.",
   "@assistantMoveToAccountQuestion": {
     "description": "Bookkeeping suggestions",
     "placeholders": {
@@ -521,6 +537,10 @@
         "type": "String"
       }
     }
+  },
+  "assistantMoveToAccountTitle": "Convert to transfers",
+  "@assistantMoveToAccountTitle": {
+    "description": "Bookkeeping suggestions: title of the dialog converting transactions into transfers to an account"
   },
   "assistantNewAccount": "New account",
   "@assistantNewAccount": {

@@ -375,6 +375,7 @@ class Data implements DataAbstract {
   );
 
   /// Ensures transfer linkage exists or updates it for the given transaction.
+  @override
   void verifyApplyTransfer({
     required Transaction transaction,
     required Account? relatedAccount,

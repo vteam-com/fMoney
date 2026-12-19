@@ -219,6 +219,10 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.assistantCategoriesTab(p['count'] ?? '');
     case AppTranslationKeys.assistantCategoryTransactionCount:
       return l10n.assistantCategoryTransactionCount(p['count'] ?? '');
+    case AppTranslationKeys.assistantChangeTransferAccountOne:
+      return l10n.assistantChangeTransferAccountOne;
+    case AppTranslationKeys.assistantChangeTransferAccounts:
+      return l10n.assistantChangeTransferAccounts;
     case AppTranslationKeys.assistantChatDesktopOnlyMessage:
       return l10n.assistantChatDesktopOnlyMessage;
     case AppTranslationKeys.assistantChatDesktopOnlyTitle:
@@ -261,6 +265,10 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.assistantMakeRegular;
     case AppTranslationKeys.assistantMakeRegularOne:
       return l10n.assistantMakeRegularOne;
+    case AppTranslationKeys.assistantMisdirectedTransferExplanation:
+      return l10n.assistantMisdirectedTransferExplanation;
+    case AppTranslationKeys.assistantMisdirectedTransferSummary:
+      return l10n.assistantMisdirectedTransferSummary;
     case AppTranslationKeys.assistantMoreRows:
       return l10n.assistantMoreRows(p['count'] ?? '');
     case AppTranslationKeys.assistantMoveOne:
@@ -271,6 +279,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.assistantMoveToAccount;
     case AppTranslationKeys.assistantMoveToAccountQuestion:
       return l10n.assistantMoveToAccountQuestion(p['count'] ?? '');
+    case AppTranslationKeys.assistantMoveToAccountTitle:
+      return l10n.assistantMoveToAccountTitle;
     case AppTranslationKeys.assistantNewAccount:
       return l10n.assistantNewAccount;
     case AppTranslationKeys.assistantNewAccountName:
@@ -612,16 +622,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.entriesCount(p['count'] ?? '');
     case AppTranslationKeys.error:
       return l10n.error;
-    case AppTranslationKeys.errorImportingCsvError:
-      return l10n.errorImportingCsvError(p['error'] ?? '');
-    case AppTranslationKeys.errorImportingXlsxError:
-      return l10n.errorImportingXlsxError(p['error'] ?? '');
-    case AppTranslationKeys.errorInvalidResponseFromOllama:
-      return l10n.errorInvalidResponseFromOllama;
-    case AppTranslationKeys.errorWithReason:
-      return l10n.errorWithReason(p['reason'] ?? '');
-    case AppTranslationKeys.event:
-      return l10n.event;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

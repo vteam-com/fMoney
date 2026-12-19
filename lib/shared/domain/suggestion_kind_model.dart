@@ -23,6 +23,9 @@ enum SuggestionKind {
   /// Uncategorized regular transactions whose payee or memo was usually recorded as a transfer to another account.
   usualTransfer(SuggestionGroup.transfers),
 
+  /// Transfers of a payee or memo paid to two accounts the same day, recorded both to one: one belongs to the other.
+  misdirectedTransfer(SuggestionGroup.transfers),
+
   /// Uncategorized payments that each pay off a credit card's balance, as an automatic payment of its statement does,
   /// recorded as regular transactions instead of transfers to the card.
   cardPayment(SuggestionGroup.transfers),

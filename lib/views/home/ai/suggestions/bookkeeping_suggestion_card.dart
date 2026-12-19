@@ -17,6 +17,7 @@ import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/suggestion_severity_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/shared/domain/transfer_destination_rules_helper.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
 import 'package:money/shared/presentation/entity_widgets/category_widgets_helper.dart';
 import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
@@ -96,6 +97,13 @@ _textKeys = <SuggestionKind, ({String summary, String explanation, String fix, S
     explanation: AppTranslationKeys.assistantUsualTransferExplanation,
     fix: AppTranslationKeys.assistantMoveToAccount,
     fixOne: AppTranslationKeys.assistantMoveOne,
+    fixOneIcon: CupertinoIcons.arrow_right_arrow_left,
+  ),
+  SuggestionKind.misdirectedTransfer: (
+    summary: AppTranslationKeys.assistantMisdirectedTransferSummary,
+    explanation: AppTranslationKeys.assistantMisdirectedTransferExplanation,
+    fix: AppTranslationKeys.assistantChangeTransferAccounts,
+    fixOne: AppTranslationKeys.assistantChangeTransferAccountOne,
     fixOneIcon: CupertinoIcons.arrow_right_arrow_left,
   ),
   SuggestionKind.cardPayment: (
@@ -281,6 +289,8 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
         applyCategoryTypes(suggestion.categories, suggestion.suggestedTypes, widget.data);
       case SuggestionKind.danglingTransfer:
         makeRegularTransactions(suggestion.transactions, widget.data);
+      case SuggestionKind.misdirectedTransfer:
+        redirectTransfers(suggestion.transactions, suggestion.suggestedAccount!, widget.data);
       case SuggestionKind.cardPayment:
         moveTransactionsToAccount(suggestion.transactions, suggestion.suggestedAccount!, widget.data);
       case SuggestionKind.cardBalanceTransfer:
@@ -413,6 +423,9 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
         return category == null ? null : _edit(() => applyCategory(transactions, category, widget.data));
       case SuggestionKind.danglingTransfer:
         return _edit(() => makeRegularTransactions(transactions, widget.data));
+      case SuggestionKind.misdirectedTransfer:
+        // The statements tell which account each transfer belongs to, so there is nothing to choose
+        return _edit(() => redirectTransfers(transactions, suggestion.suggestedAccount!, widget.data));
       case SuggestionKind.cardPayment:
         // The card's balance tells which card each payment pays, so there is nothing to choose
         return () => moveTransactionsToAccount(transactions, suggestion.suggestedAccount!, widget.data) > 0;

@@ -10,6 +10,7 @@ import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/dialogs/pick_category_dialog.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_advisor_service.dart';
+import 'package:money/views/home/ai/suggestions/bookkeeping_suggestion_card.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_suggestions_panel.dart';
 import 'package:money/views/home/ai/suggestions/suggestion_item_tile_widget.dart';
 import 'package:money/views/home/ai/suggestions/suggestions_badge_widget.dart';
@@ -70,7 +71,7 @@ void main() {
     await tester.tap(title);
     await tester.pumpAndSettle();
     expect(find.text('Notary'), findsOneWidget);
-    expect(find.text('Move to an account…'), findsOneWidget);
+    expect(find.text('Convert to transfers…'), findsOneWidget);
 
     // The total, in the currency, ends where the amounts of the rows end
     final double totalRight = tester.getTopRight(find.text(r'$650,000.00')).dx;
@@ -78,7 +79,7 @@ void main() {
     expect(tester.getTopRight(find.text(r'$350,000.00')).dx, moreOrLessEquals(totalRight));
     // The fix buttons line up in their own column, whatever the width of the amounts
     final List<double> buttonsLeft = tester
-        .widgetList<MyButton>(find.widgetWithText(MyButton, 'Move…'))
+        .widgetList<MyButton>(find.widgetWithText(MyButton, 'Convert to transfer…'))
         .map((MyButton button) => tester.getTopLeft(find.byWidget(button)).dx)
         .toList();
     expect(buttonsLeft, hasLength(2));
@@ -348,10 +349,10 @@ void main() {
 
     await tester.tap(find.text('House'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(MyButton, 'Move…').first);
+    await tester.tap(find.widgetWithText(MyButton, 'Convert to transfer…').first);
     await tester.pumpAndSettle();
     expect(
-      find.text('Turn this transaction into a transfer to this account. The changes stay pending until you save.'),
+      find.text('Convert this transaction into a transfer to this account. The changes stay pending until you save.'),
       findsOneWidget,
     );
 
@@ -410,7 +411,7 @@ void main() {
 
     await tester.tap(find.text('House'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(MyButton, 'Move…'));
+    await tester.tap(find.widgetWithText(MyButton, 'Convert to transfer…'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(MyDropdown<int>));
     await tester.pumpAndSettle();
@@ -421,7 +422,7 @@ void main() {
 
     expect(purchase.isTransfer, isFalse);
     expect(tester.getSize(find.byType(SuggestionItemTile)).height, greaterThan(0));
-    expect(tester.widget<MyButton>(find.widgetWithText(MyButton, 'Move…')).onPressed, isNotNull);
+    expect(tester.widget<MyButton>(find.widgetWithText(MyButton, 'Convert to transfer…')).onPressed, isNotNull);
   });
 
   testWidgets('two accounts of the same name each get their own transfer card', (WidgetTester tester) async {
@@ -483,8 +484,10 @@ void main() {
 
     await tester.tap(find.text('House'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(MyButton, 'Move…'), findsNothing);
-    final Finder moveIcons = find.byWidgetPredicate((Widget w) => w is MyIconButton && w.tooltip == 'Move…');
+    expect(find.widgetWithText(MyButton, 'Convert to transfer…'), findsNothing);
+    final Finder moveIcons = find.byWidgetPredicate(
+      (Widget w) => w is MyIconButton && w.tooltip == 'Convert to transfer…',
+    );
     expect(moveIcons, findsNWidgets(2));
     expect(find.textContaining(RegExp(r'^\d{4}-\d{2}-\d{2} · ')), findsNWidgets(2));
     // The columns still line up: the total over the amounts, the icon buttons one under the other
@@ -544,7 +547,7 @@ void main() {
     expect(find.text('Uncategorized transactions that were transfers before'), findsOneWidget);
     await tester.tap(find.text('VISA CLASSIC BILL → Card'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(MyButton, 'Move…'));
+    await tester.tap(find.widgetWithText(MyButton, 'Convert to transfer…'));
     await tester.pumpAndSettle();
 
     expect(find.byType(MyDropdown<int>), findsNothing);
@@ -564,7 +567,7 @@ void main() {
 
     await tester.tap(find.text('VISA CLASSIC BILL → First card, Second card'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(MyButton, 'Move…'));
+    await tester.tap(find.widgetWithText(MyButton, 'Convert to transfer…'));
     await tester.pumpAndSettle();
     // The most used card comes first and is picked
     expect(tester.widget<MyDropdown<int>>(find.byType(MyDropdown<int>)).value, first.uniqueId);
@@ -600,7 +603,10 @@ void main() {
     await tester.tap(find.textContaining('VISA CLASSIC BILL →'));
     await tester.pumpAndSettle();
 
-    expect(find.byWidgetPredicate((Widget w) => w is MyIconButton && w.tooltip == 'Move…'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((Widget w) => w is MyIconButton && w.tooltip == 'Convert to transfer…'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -666,5 +672,117 @@ void main() {
 
     expect(find.byWidgetPredicate((Widget w) => w is MyIconButton && w.tooltip == 'Record'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  /// Adds a bill paid to each of two cards every month of early 2024, then the two bills of October recorded both to
+  /// JP's card, of which the one that does not pay its statement is returned.
+  Transaction addMisdirectedBill(Account nancy, Account jp) {
+    final Account checking = createTestAccount();
+
+    /// Records a bill of [amount] paid to [card] on [date] as a transfer.
+    Transaction bill(Account card, double amount, DateTime date) {
+      final Transaction payment = createTestTransaction(checking, '', amount: amount, date: date)
+        ..fieldMemo.value = 'VISA CLASSIC BILL';
+      Data().makeTransferLinkage(transactionSource: payment, destinationAccount: card);
+      return payment;
+    }
+
+    for (int month = 1; month <= 3; month++) {
+      bill(nancy, -100, DateTime(2024, month, 5));
+      bill(jp, -200, DateTime(2024, month, 5));
+    }
+    createTestTransaction(jp, 'Shop', amount: -723.26, date: DateTime(2024, 9, 10));
+    bill(jp, -723.26, DateTime(2024, 10, 31));
+    final Transaction stray = bill(jp, -2854.25, DateTime(2024, 10, 31));
+    Data().updateAll();
+    return stray;
+  }
+
+  testWidgets('a bill recorded to the wrong card goes to the other card in one click, wide and narrow', (
+    WidgetTester tester,
+  ) async {
+    final Account nancy = createTestAccount('Nancy card')..fieldType.value = AccountType.credit;
+    final Account jp = createTestAccount('JP card')..fieldType.value = AccountType.credit;
+    final Transaction stray = addMisdirectedBill(nancy, jp);
+    await pumpTestApp(
+      tester,
+      services,
+      Center(
+        child: SizedBox(
+          width: 500,
+          child: BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()),
+        ),
+      ),
+    );
+
+    expect(find.text('Transfers recorded to the wrong account'), findsOneWidget);
+    await tester.tap(find.text('VISA CLASSIC BILL: JP card → Nancy card'));
+    await tester.pumpAndSettle();
+    expect(find.byWidgetPredicate((Widget w) => w is MyIconButton && w.tooltip == 'Change account'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()));
+    await tester.tap(find.text('VISA CLASSIC BILL: JP card → Nancy card'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MyButton, 'Change account'));
+    await tester.pumpAndSettle();
+
+    expect(stray.relatedAccount, nancy);
+    expect(find.text('Transfers recorded to the wrong account'), findsNothing);
+  });
+
+  testWidgets('changing all the misdirected bills to the right card asks first', (WidgetTester tester) async {
+    final Account nancy = createTestAccount('Nancy card')..fieldType.value = AccountType.credit;
+    final Account jp = createTestAccount('JP card')..fieldType.value = AccountType.credit;
+    final Transaction stray = addMisdirectedBill(nancy, jp);
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()));
+
+    await tester.tap(find.text('VISA CLASSIC BILL: JP card → Nancy card'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MyButton, 'Change to the right account'));
+    await tester.pumpAndSettle();
+    expect(stray.relatedAccount, jp);
+    await tester.tap(find.widgetWithText(MyButton, 'Change to the right account').last);
+    await tester.pumpAndSettle();
+
+    expect(stray.relatedAccount, nancy);
+  });
+
+  testWidgets('two accounts each paying a bill to the wrong card get a card each', (WidgetTester tester) async {
+    final Account nancy = createTestAccount('Nancy card')..fieldType.value = AccountType.credit;
+    final Account jp = createTestAccount('JP card')..fieldType.value = AccountType.credit;
+    createTestTransaction(jp, 'Shop', amount: -723.26, date: DateTime(2024, 9, 10));
+    createTestTransaction(jp, 'Cafe', amount: -100, date: DateTime(2024, 9, 12));
+    // Each account pays one of JP's statements, then a second bill that pays none, the same day
+    for (final (String name, double paid, double stray) payer in <(String, double, double)>[
+      ('Checking', -723.26, -2854.25),
+      ('Savings', -823.26, -999),
+    ]) {
+      final Account from = createTestAccount(payer.$1);
+
+      /// Records a bill of [amount] paid from [from] to [card] on [date] as a transfer.
+      void bill(Account card, double amount, DateTime date) {
+        final Transaction payment = createTestTransaction(from, '', amount: amount, date: date)
+          ..fieldMemo.value = 'VISA CLASSIC BILL';
+        Data().makeTransferLinkage(transactionSource: payment, destinationAccount: card);
+      }
+
+      for (int month = 1; month <= 3; month++) {
+        bill(nancy, -100, DateTime(2024, month, 5));
+        bill(jp, -200, DateTime(2024, month, 5));
+      }
+      bill(jp, payer.$2, DateTime(2024, 10, 31));
+      bill(jp, payer.$3, DateTime(2024, 10, 31));
+    }
+    Data().updateAll();
+    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()));
+
+    expect(find.text('VISA CLASSIC BILL: JP card → Nancy card'), findsNWidgets(2));
+    // Cards of one title keep their own state, so each has its own key
+    final Set<Key?> keys = tester
+        .widgetList<BookkeepingSuggestionCard>(find.byType(BookkeepingSuggestionCard))
+        .map((BookkeepingSuggestionCard card) => card.key)
+        .toSet();
+    expect(keys, hasLength(2));
   });
 }

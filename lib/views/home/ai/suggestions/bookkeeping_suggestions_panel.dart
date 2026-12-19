@@ -7,6 +7,7 @@ import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/suggestion_group_model.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
+import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_advisor_service.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_suggestion_card.dart';
@@ -58,11 +59,16 @@ class BookkeepingSuggestionsPanel extends StatelessWidget {
 /// names, as two accounts may share a name.
 String suggestionCardKey(BookkeepingSuggestion suggestion) {
   final Transfer? pair = suggestion.pairs.firstOrNull;
+  final Transaction? stray = suggestion.transactions.firstOrNull;
   final String group = switch (suggestion.kind) {
     SuggestionKind.unlinkedTransfer when pair != null =>
       '${pair.source!.fieldAccountId.value}>${pair.relatedTransaction!.fieldAccountId.value}',
     SuggestionKind.uncategorized => '${suggestion.suggestedCategory?.uniqueId}',
     SuggestionKind.cardPayment => '${suggestion.suggestedAccount?.uniqueId}',
+    // One per paying account, payee and pair of accounts; names alone may repeat
+    SuggestionKind.misdirectedTransfer when stray != null =>
+      '${stray.fieldAccountId.value}>${stray.relatedAccount?.uniqueId}>${suggestion.suggestedAccount?.uniqueId}'
+          '|${suggestion.subject}',
     SuggestionKind.cardBalanceTransfer || SuggestionKind.duplicateImport => '${suggestion.accounts.first.uniqueId}',
     // A category branch, unique among its kind; the other kinds have one suggestion each
     _ => suggestion.subject,

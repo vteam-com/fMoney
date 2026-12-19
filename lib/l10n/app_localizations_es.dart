@@ -396,6 +396,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get assistantChangeTransferAccountOne => 'Cambiar de cuenta';
+
+  @override
+  String get assistantChangeTransferAccounts => 'Cambiar a la cuenta correcta';
+
+  @override
   String get assistantChatDesktopOnlyMessage =>
       'Haz preguntas sobre tus finanzas a una IA que funciona en tu propia computadora, así tus datos nunca salen de ella. El chat está disponible en la aplicación de escritorio fMoney para macOS y Windows.';
 
@@ -472,24 +478,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assistantMakeRegularOne => 'Hacer normal';
 
   @override
+  String get assistantMisdirectedTransferExplanation =>
+      'Cada uno de estos días, a este beneficiario se le pagó dos veces, una factura por cuenta, pero ambos pagos fueron a la misma cuenta. El otro pago no coincide con el extracto de esa cuenta, así que pertenece a la cuenta que no recibió nada ese día. Cambiados a esa cuenta, ambos saldos quedan correctos.';
+
+  @override
+  String get assistantMisdirectedTransferSummary => 'Transferencias registradas en la cuenta equivocada';
+
+  @override
   String assistantMoreRows(String count) {
     return 'Y $count más';
   }
 
   @override
-  String get assistantMoveOne => 'Mover…';
+  String get assistantMoveOne => 'Convertir en transferencia…';
 
   @override
   String get assistantMoveOneQuestion =>
       'Convertir esta transacción en una transferencia a esta cuenta. Los cambios quedan pendientes hasta que guarde.';
 
   @override
-  String get assistantMoveToAccount => 'Mover a una cuenta…';
+  String get assistantMoveToAccount => 'Convertir en transferencias…';
 
   @override
   String assistantMoveToAccountQuestion(String count) {
     return 'Convertir estas $count transacciones en transferencias a esta cuenta. Los cambios quedan pendientes hasta que guarde.';
   }
+
+  @override
+  String get assistantMoveToAccountTitle => 'Convertir en transferencias';
 
   @override
   String get assistantNewAccount => 'Cuenta nueva';

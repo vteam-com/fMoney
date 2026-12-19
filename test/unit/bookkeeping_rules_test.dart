@@ -10,6 +10,7 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/suggestion_severity_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/shared/domain/transfer_destination_rules_helper.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -342,6 +343,131 @@ void main() {
       expect(suggestion.subject, 'Card bill → Second card');
     });
 
+    test('sends each of two same-day bills to the card whose statement it pays in full', () {
+      final Account checking = account('Checking');
+      final Account nancy = account('Nancy card', AccountType.credit);
+      final Account jp = account('JP card', AccountType.credit);
+      addTransfers(checking, nancy, 'Card bill', 3);
+      addTransfers(checking, jp, 'Card bill', 3);
+      // Each card's charges of September, plus one of October left for the next statement
+      for (final (Account card, double amount, DateTime date) charge in <(Account, double, DateTime)>[
+        (nancy, -500, DateTime(2024, 9, 10)),
+        (nancy, -862.02, DateTime(2024, 9, 25)),
+        (nancy, -40, DateTime(2024, 10, 5)),
+        (jp, -2000, DateTime(2024, 9, 12)),
+        (jp, -369.73, DateTime(2024, 9, 28)),
+      ]) {
+        createTestTransaction(charge.$1, 'Shop', amount: charge.$2, date: charge.$3);
+      }
+      final Transaction nancyBill = addPayment(checking, 'Card bill', DateTime(2024, 10, 31), amount: -1362.02);
+      final Transaction jpBill = addPayment(checking, 'Card bill', DateTime(2024, 10, 31), amount: -2369.73);
+      // Pays neither card's statement, and the dates cannot tell
+      final Transaction other = addPayment(checking, 'Card bill', DateTime(2024, 10, 31), amount: -123.45);
+
+      final List<BookkeepingSuggestion> found = findUsualTransfers(Data().getTransactions().toList());
+      expect(found.map((BookkeepingSuggestion s) => s.suggestedAccount), <Account?>[nancy, jp, null]);
+      expect(found.map((BookkeepingSuggestion s) => s.transactions.single), <Transaction>[nancyBill, jpBill, other]);
+    });
+
+    test('sends the other of two same-day bills to the card the first one did not pay', () {
+      final Account checking = account('Checking');
+      final Account nancy = account('Nancy card', AccountType.credit);
+      final Account jp = account('JP card', AccountType.credit);
+      addTransfers(checking, nancy, 'Card bill', 3);
+      addTransfers(checking, jp, 'Card bill', 3);
+      // Recent transfers all went to JP's card, so the dates would send both bills there
+      addTransfers(checking, jp, 'Card bill', 3, year: 2024);
+      createTestTransaction(jp, 'Shop', amount: -723.26, date: DateTime(2024, 9, 10));
+      // Nancy's card holds no charges to match: her bill is the one JP's statement leaves
+      final Transaction jpBill = addPayment(checking, 'Card bill', DateTime(2024, 10, 31), amount: -723.26);
+      final Transaction nancyBill = addPayment(checking, 'Card bill', DateTime(2024, 10, 31), amount: -2854.25);
+
+      final List<BookkeepingSuggestion> found = findUsualTransfers(Data().getTransactions().toList());
+      expect(found.map((BookkeepingSuggestion s) => s.suggestedAccount), <Account?>[jp, nancy]);
+      expect(found.map((BookkeepingSuggestion s) => s.transactions.single), <Transaction>[jpBill, nancyBill]);
+    });
+
+    test('leaves two same-day bills that nothing tells apart to pick', () {
+      final Account checking = account('Checking');
+      final Account nancy = account('Nancy card', AccountType.credit);
+      final Account jp = account('JP card', AccountType.credit);
+      addTransfers(checking, nancy, 'Card bill', 3);
+      addTransfers(checking, jp, 'Card bill', 3, year: 2024);
+      addPayment(checking, 'Card bill', DateTime(2024, 10, 31), amount: -10);
+      addPayment(checking, 'Card bill', DateTime(2024, 10, 31), amount: -20);
+
+      final BookkeepingSuggestion suggestion = findUsualTransfers(Data().getTransactions().toList()).single;
+      expect(suggestion.suggestedAccount, isNull);
+      expect(suggestion.transactions, hasLength(2));
+    });
+
+    /// Records a payment of [amount] from [from] to [to] on [date], with [memo] as its memo, as a transfer.
+    Transaction addTransferOn(Account from, Account to, String memo, double amount, DateTime date) {
+      final Transaction payment = add(from, null, amount, date)..fieldMemo.value = memo;
+      Data().makeTransferLinkage(transactionSource: payment, destinationAccount: to);
+      return payment;
+    }
+
+    test('does not send two unexplained bills of one day to the one card left', () {
+      final Account checking = account('Checking');
+      final Account nancy = account('Nancy card', AccountType.credit);
+      final Account jp = account('JP card', AccountType.credit);
+      addTransfers(checking, nancy, 'Card bill', 3);
+      addTransfers(checking, jp, 'Card bill', 3);
+      addTransferOn(checking, jp, 'Card bill', -50, DateTime(2024, 10, 31));
+      addPayment(checking, 'Card bill', DateTime(2024, 10, 31), amount: -10);
+      addPayment(checking, 'Card bill', DateTime(2024, 10, 31), amount: -20);
+
+      final BookkeepingSuggestion suggestion = findUsualTransfers(Data().getTransactions().toList()).single;
+      expect(suggestion.suggestedAccount, isNull);
+      expect(suggestion.transactions, hasLength(2));
+    });
+
+    test('a bill of the amount already transferred that day may be a copy, so it is not placed', () {
+      final Account checking = account('Checking');
+      final Account nancy = account('Nancy card', AccountType.credit);
+      final Account jp = account('JP card', AccountType.credit);
+      addTransfers(checking, nancy, 'Card bill', 3);
+      addTransfers(checking, jp, 'Card bill', 3);
+      addTransferOn(checking, jp, 'Card bill', -250, DateTime(2024, 10, 31));
+      addPayment(checking, 'Card bill', DateTime(2024, 10, 31), amount: -250);
+
+      expect(findUsualTransfers(Data().getTransactions().toList()).single.suggestedAccount, isNull);
+    });
+
+    test('among the cards a day left, the dates still tell', () {
+      final Account checking = account('Checking');
+      final Account usual = account('Usual card', AccountType.credit);
+      final Account old = account('Old card', AccountType.credit);
+      final Account other = account('Other card', AccountType.credit);
+      addTransfers(checking, usual, 'Card bill', 3);
+      addTransfers(checking, usual, 'Card bill', 3, year: 2024);
+      addTransfers(checking, old, 'Card bill', 3, year: 2020);
+      // The other card was paid that day, which leaves the usual and the old card; the dates around tell the usual one
+      addTransferOn(checking, other, 'Card bill', -50, DateTime(2023, 6, 5));
+      final Transaction payment = addPayment(checking, 'Card bill', DateTime(2023, 6, 5), amount: -75);
+
+      final BookkeepingSuggestion suggestion = findUsualTransfers(Data().getTransactions().toList()).single;
+      expect(suggestion.transactions, <Transaction>[payment]);
+      expect(suggestion.suggestedAccount, usual);
+    });
+
+    test('payees sharing the memo their transfers had are listed apart, each under its own name', () {
+      final Account checking = account('Checking');
+      final Account card = account('Card', AccountType.credit);
+      addTransfers(checking, card, 'autopay', 3);
+      addPayment(checking, 'Visa Online', DateTime(2024, 8, 5)).fieldMemo.value = 'autopay';
+      addPayment(checking, 'Amex Pay', DateTime(2024, 9, 5)).fieldMemo.value = 'autopay';
+
+      expect(
+        findUsualTransfers(Data().getTransactions().toList()).map((BookkeepingSuggestion s) => s.subject),
+        <String>[
+          'Visa Online → Card',
+          'Amex Pay → Card',
+        ],
+      );
+    });
+
     test('is reported once, as a transfer, even when the payee also has a usual category', () {
       final Account checking = account('Checking');
       final Account card = account('Card', AccountType.credit);
@@ -373,6 +499,101 @@ void main() {
       addPayment(checking, 'Euro bill', DateTime(2024, 8, 5));
 
       expect(findUsualTransfers(Data().getTransactions().toList()), isEmpty);
+    });
+  });
+
+  group('misdirected transfers', () {
+    /// Records a payment of [amount] from [from] to [to] on [date], with [memo] as its memo, as a transfer.
+    Transaction addTransfer(Account from, Account to, String memo, double amount, DateTime date) {
+      final Transaction payment = add(from, null, amount, date)..fieldMemo.value = memo;
+      Data().makeTransferLinkage(transactionSource: payment, destinationAccount: to);
+      return payment;
+    }
+
+    test('finds the bill recorded to the card whose statement it does not pay, and moves it to the other card', () {
+      final Account checking = account('Checking');
+      final Account nancy = account('Nancy card', AccountType.credit);
+      final Account jp = account('JP card', AccountType.credit);
+      // One bill to each card, every month
+      for (int month = 1; month <= 3; month++) {
+        addTransfer(checking, nancy, 'Card bill', -100, DateTime(2024, month, 5));
+        addTransfer(checking, jp, 'Card bill', -200, DateTime(2024, month, 5));
+      }
+      createTestTransaction(jp, 'Shop', amount: -723.26, date: DateTime(2024, 9, 10));
+      // Both bills of October went to JP's card; only one pays its statement
+      addTransfer(checking, jp, 'Card bill', -723.26, DateTime(2024, 10, 31));
+      final Transaction stray = addTransfer(checking, jp, 'Card bill', -2854.25, DateTime(2024, 10, 31));
+      // Both of November went to JP's card too, but neither pays its statement: nothing tells which is Nancy's
+      addTransfer(checking, jp, 'Card bill', -10, DateTime(2024, 11, 30));
+      addTransfer(checking, jp, 'Card bill', -20, DateTime(2024, 11, 30));
+      Data().updateAll();
+
+      final BookkeepingSuggestion suggestion = findBookkeepingSuggestions(
+        Data(),
+      ).singleWhere((BookkeepingSuggestion s) => s.kind == SuggestionKind.misdirectedTransfer);
+      expect(suggestion.severity, SuggestionSeverity.warning);
+      expect(suggestion.subject, 'Card bill: JP card → Nancy card');
+      expect(suggestion.transactions, <Transaction>[stray]);
+      expect(suggestion.amount, 2854.25);
+      expect(suggestion.suggestedAccount, nancy);
+
+      redirectTransfers(suggestion.transactions, nancy, Data());
+      expect(stray.relatedAccount, nancy);
+      expect(findMisdirectedTransfers(Data().getTransactions().toList()), isEmpty);
+    });
+  });
+
+  group('misdirected transfers, left alone', () {
+    /// Records a payment of [amount] from [from] to [to] on [date] as a transfer with the memo "Card bill".
+    Transaction bill(Account from, Account to, double amount, DateTime date) {
+      final Transaction payment = add(from, null, amount, date)..fieldMemo.value = 'Card bill';
+      Data().makeTransferLinkage(transactionSource: payment, destinationAccount: to);
+      return payment;
+    }
+
+    /// Adds a bill to each of [nancy] and [jp] every month of early 2024 from [checking], a JP statement of 723.26,
+    /// and its bill of October with a second one of [amount] to [jp] the same day, which it returns.
+    Transaction addSecondBill(Account checking, Account nancy, Account jp, double amount) {
+      for (int month = 1; month <= 3; month++) {
+        bill(checking, nancy, -100, DateTime(2024, month, 5));
+        bill(checking, jp, -200, DateTime(2024, month, 5));
+      }
+      createTestTransaction(jp, 'Shop', amount: -723.26, date: DateTime(2024, 9, 10));
+      bill(checking, jp, -723.26, DateTime(2024, 10, 31));
+      final Transaction second = bill(checking, jp, amount, DateTime(2024, 10, 31));
+      Data().updateAll();
+      return second;
+    }
+
+    test('flags a second bill that pays the other card\'s statement', () {
+      final Account checking = account('Checking');
+      final Account nancy = account('Nancy card', AccountType.credit);
+      final Account jp = account('JP card', AccountType.credit);
+      createTestTransaction(nancy, 'Shop', amount: -2854.25, date: DateTime(2024, 9, 20));
+      final Transaction stray = addSecondBill(checking, nancy, jp, -2854.25);
+
+      expect(findMisdirectedTransfers(Data().getTransactions().toList()).single.transactions, <Transaction>[stray]);
+    });
+
+    test('leaves an extra payment the other card\'s statement does not explain', () {
+      final Account checking = account('Checking');
+      final Account nancy = account('Nancy card', AccountType.credit);
+      final Account jp = account('JP card', AccountType.credit);
+      // Nancy's card has charges of its own, which the extra payment does not pay
+      createTestTransaction(nancy, 'Shop', amount: -300, date: DateTime(2024, 9, 20));
+      addSecondBill(checking, nancy, jp, -500);
+
+      expect(findMisdirectedTransfers(Data().getTransactions().toList()), isEmpty);
+    });
+
+    test('leaves a transfer whose other side is reconciled', () {
+      final Account checking = account('Checking');
+      final Account nancy = account('Nancy card', AccountType.credit);
+      final Account jp = account('JP card', AccountType.credit);
+      final Transaction stray = addSecondBill(checking, nancy, jp, -2854.25);
+      stray.instanceOfTransfer!.relatedTransaction!.fieldStatus.value = TransactionStatus.reconciled;
+
+      expect(findMisdirectedTransfers(Data().getTransactions().toList()), isEmpty);
     });
   });
 

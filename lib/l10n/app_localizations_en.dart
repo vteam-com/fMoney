@@ -396,6 +396,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get assistantChangeTransferAccountOne => 'Change account';
+
+  @override
+  String get assistantChangeTransferAccounts => 'Change to the right account';
+
+  @override
   String get assistantChatDesktopOnlyMessage =>
       'Ask questions about your finances to an AI that runs on your own computer, so your data never leaves it. The chat is available in the fMoney desktop app for macOS and Windows.';
 
@@ -472,24 +478,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantMakeRegularOne => 'Make regular';
 
   @override
+  String get assistantMisdirectedTransferExplanation =>
+      'On each of these days, this payee was paid twice, one bill for each account, but both payments went to the same account. The other payment does not match that account\'s statement, so it belongs to the account that received nothing that day. Changed to that account, both balances come out right.';
+
+  @override
+  String get assistantMisdirectedTransferSummary => 'Transfers recorded to the wrong account';
+
+  @override
   String assistantMoreRows(String count) {
     return 'And $count more';
   }
 
   @override
-  String get assistantMoveOne => 'Move…';
+  String get assistantMoveOne => 'Convert to transfer…';
 
   @override
   String get assistantMoveOneQuestion =>
-      'Turn this transaction into a transfer to this account. The changes stay pending until you save.';
+      'Convert this transaction into a transfer to this account. The changes stay pending until you save.';
 
   @override
-  String get assistantMoveToAccount => 'Move to an account…';
+  String get assistantMoveToAccount => 'Convert to transfers…';
 
   @override
   String assistantMoveToAccountQuestion(String count) {
-    return 'Turn these $count transactions into transfers to this account. The changes stay pending until you save.';
+    return 'Convert these $count transactions into transfers to this account. The changes stay pending until you save.';
   }
+
+  @override
+  String get assistantMoveToAccountTitle => 'Convert to transfers';
 
   @override
   String get assistantNewAccount => 'New account';

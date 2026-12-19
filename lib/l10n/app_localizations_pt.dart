@@ -397,6 +397,12 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get assistantChangeTransferAccountOne => 'Alterar conta';
+
+  @override
+  String get assistantChangeTransferAccounts => 'Alterar para a conta certa';
+
+  @override
   String get assistantChatDesktopOnlyMessage =>
       'Faça perguntas sobre suas finanças a uma IA que roda no seu próprio computador, assim seus dados nunca saem dele. O chat está disponível no aplicativo fMoney para desktop no macOS e Windows.';
 
@@ -473,24 +479,34 @@ class AppLocalizationsPt extends AppLocalizations {
   String get assistantMakeRegularOne => 'Tornar regular';
 
   @override
+  String get assistantMisdirectedTransferExplanation =>
+      'Em cada um destes dias, este beneficiário foi pago duas vezes, uma fatura por conta, mas os dois pagamentos foram para a mesma conta. O outro pagamento não corresponde ao extrato dessa conta, então pertence à conta que não recebeu nada naquele dia. Alterados para essa conta, os dois saldos ficam corretos.';
+
+  @override
+  String get assistantMisdirectedTransferSummary => 'Transferências registradas na conta errada';
+
+  @override
   String assistantMoreRows(String count) {
     return 'E mais $count';
   }
 
   @override
-  String get assistantMoveOne => 'Mover…';
+  String get assistantMoveOne => 'Converter em transferência…';
 
   @override
   String get assistantMoveOneQuestion =>
-      'Transformar esta transação em uma transferência para esta conta. As alterações ficam pendentes até você salvar.';
+      'Converter esta transação em uma transferência para esta conta. As alterações ficam pendentes até você salvar.';
 
   @override
-  String get assistantMoveToAccount => 'Mover para uma conta…';
+  String get assistantMoveToAccount => 'Converter em transferências…';
 
   @override
   String assistantMoveToAccountQuestion(String count) {
-    return 'Transformar estas $count transações em transferências para esta conta. As alterações ficam pendentes até você salvar.';
+    return 'Converter estas $count transações em transferências para esta conta. As alterações ficam pendentes até você salvar.';
   }
+
+  @override
+  String get assistantMoveToAccountTitle => 'Converter em transferências';
 
   @override
   String get assistantNewAccount => 'Nova conta';

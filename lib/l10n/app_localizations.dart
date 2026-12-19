@@ -728,6 +728,18 @@ abstract class AppLocalizations {
   /// **'{count} transactions'**
   String assistantCategoryTransactionCount(String count);
 
+  /// Bookkeeping suggestions: changes the account of one transfer recorded to the wrong account
+  ///
+  /// In en, this message translates to:
+  /// **'Change account'**
+  String get assistantChangeTransferAccountOne;
+
+  /// Bookkeeping suggestions: changes the account of all the transfers recorded to the wrong account
+  ///
+  /// In en, this message translates to:
+  /// **'Change to the right account'**
+  String get assistantChangeTransferAccounts;
+
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
@@ -857,32 +869,50 @@ abstract class AppLocalizations {
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
+  /// **'On each of these days, this payee was paid twice, one bill for each account, but both payments went to the same account. The other payment does not match that account\'s statement, so it belongs to the account that received nothing that day. Changed to that account, both balances come out right.'**
+  String get assistantMisdirectedTransferExplanation;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers recorded to the wrong account'**
+  String get assistantMisdirectedTransferSummary;
+
+  /// Bookkeeping suggestions
+  ///
+  /// In en, this message translates to:
   /// **'And {count} more'**
   String assistantMoreRows(String count);
 
   /// Bookkeeping suggestions: moves one transaction to an account of the user's choice
   ///
   /// In en, this message translates to:
-  /// **'Move…'**
+  /// **'Convert to transfer…'**
   String get assistantMoveOne;
 
   /// Bookkeeping suggestions: question of the dialog moving one transaction
   ///
   /// In en, this message translates to:
-  /// **'Turn this transaction into a transfer to this account. The changes stay pending until you save.'**
+  /// **'Convert this transaction into a transfer to this account. The changes stay pending until you save.'**
   String get assistantMoveOneQuestion;
 
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
-  /// **'Move to an account…'**
+  /// **'Convert to transfers…'**
   String get assistantMoveToAccount;
 
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
-  /// **'Turn these {count} transactions into transfers to this account. The changes stay pending until you save.'**
+  /// **'Convert these {count} transactions into transfers to this account. The changes stay pending until you save.'**
   String assistantMoveToAccountQuestion(String count);
+
+  /// Bookkeeping suggestions: title of the dialog converting transactions into transfers to an account
+  ///
+  /// In en, this message translates to:
+  /// **'Convert to transfers'**
+  String get assistantMoveToAccountTitle;
 
   /// Bookkeeping suggestions
   ///

@@ -33,4 +33,8 @@ abstract class EntityDataOperations<
   /// Turns [transactionSource] into a transfer to [destinationAccount], creating the other side, and returns that
   /// other side.
   T makeTransferLinkage({required T transactionSource, required A destinationAccount});
+
+  /// Makes the transfer of [transaction] go to [relatedAccount], moving its other side there, or, without
+  /// [relatedAccount], unlinks the former other side of a [transaction] that is no longer a transfer.
+  void verifyApplyTransfer({required T transaction, required A? relatedAccount});
 }

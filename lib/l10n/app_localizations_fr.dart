@@ -396,6 +396,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get assistantChangeTransferAccountOne => 'Changer de compte';
+
+  @override
+  String get assistantChangeTransferAccounts => 'Changer vers le bon compte';
+
+  @override
   String get assistantChatDesktopOnlyMessage =>
       'Posez des questions sur vos finances à une IA qui fonctionne sur votre propre ordinateur : vos données ne le quittent jamais. La discussion est disponible dans l\'application fMoney pour macOS et Windows.';
 
@@ -472,24 +478,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String get assistantMakeRegularOne => 'Rendre ordinaire';
 
   @override
+  String get assistantMisdirectedTransferExplanation =>
+      'Chacun de ces jours, ce bénéficiaire a été payé deux fois, une facture par compte, mais les deux paiements sont allés au même compte. L\'autre paiement ne correspond pas au relevé de ce compte : il appartient au compte qui n\'a rien reçu ce jour-là. Changés vers ce compte, les deux soldes redeviennent justes.';
+
+  @override
+  String get assistantMisdirectedTransferSummary => 'Transferts enregistrés vers le mauvais compte';
+
+  @override
   String assistantMoreRows(String count) {
     return 'Et $count de plus';
   }
 
   @override
-  String get assistantMoveOne => 'Déplacer…';
+  String get assistantMoveOne => 'Convertir en transfert…';
 
   @override
   String get assistantMoveOneQuestion =>
-      'Transformer cette transaction en transfert vers ce compte. Les modifications restent en attente jusqu\'à l\'enregistrement.';
+      'Convertir cette transaction en transfert vers ce compte. Les modifications restent en attente jusqu\'à l\'enregistrement.';
 
   @override
-  String get assistantMoveToAccount => 'Déplacer vers un compte…';
+  String get assistantMoveToAccount => 'Convertir en transferts…';
 
   @override
   String assistantMoveToAccountQuestion(String count) {
-    return 'Transformer ces $count transactions en transferts vers ce compte. Les modifications restent en attente jusqu\'à l\'enregistrement.';
+    return 'Convertir ces $count transactions en transferts vers ce compte. Les modifications restent en attente jusqu\'à l\'enregistrement.';
   }
+
+  @override
+  String get assistantMoveToAccountTitle => 'Convertir en transferts';
 
   @override
   String get assistantNewAccount => 'Nouveau compte';

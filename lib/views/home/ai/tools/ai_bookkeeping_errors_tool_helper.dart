@@ -101,6 +101,7 @@ const Map<SuggestionKind, String> _assistantKinds = <SuggestionKind, String>{
   SuggestionKind.danglingTransfer: 'broken_transfer',
   SuggestionKind.usualTransfer: 'missed_transfer',
   SuggestionKind.cardPayment: 'missed_card_payment',
+  SuggestionKind.misdirectedTransfer: 'transfer_to_wrong_account',
   SuggestionKind.cardBalanceTransfer: 'card_balance_not_moved',
   SuggestionKind.duplicateImport: 'imported_twice',
 };
@@ -144,8 +145,13 @@ final Map<String, String> _problems = <String, String>{
   _assistantKinds[SuggestionKind.usualTransfer]!:
       'Uncategorized transactions whose payee or memo was usually recorded as a transfer to another account '
       '(accounts): the money is missing from that account. A subject naming one account is the one they go to, '
-      'told by matching amounts and the dates of earlier transfers; one naming several could not be told. Fix: '
+      'told by matching amounts, card statements and the dates of earlier transfers; one naming several could not be '
+      'told. Fix: '
       'make_transfer each to its account; when it could not be told, pick per transaction or ask the user.',
+  _assistantKinds[SuggestionKind.misdirectedTransfer]!:
+      'Transfers of a payee paid to two accounts the same day, one bill each, both recorded to one account: the one '
+      'that does not match that account\'s statement belongs to the account that received nothing that day '
+      '(accounts). Fix: change each transfer\'s account to it in the transaction editor; the Assistant can do it.',
   _assistantKinds[SuggestionKind.cardPayment]!:
       'Uncategorized payments that each equal a credit card\'s balance shortly before, as an automatic payment of '
       'its statement does: the card never shows them as paid and its balance keeps growing. Fix: make_transfer '

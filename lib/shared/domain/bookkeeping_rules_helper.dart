@@ -9,6 +9,7 @@ import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/statistics_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/accounts_collection.dart';
+import 'package:money/shared/domain/bookkeeping_shared_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
@@ -16,11 +17,10 @@ import 'package:money/shared/domain/potential_transfer_match_service.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/suggestion_severity_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/shared/domain/transfer_destination_rules_helper.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
 
 const String _pathSeparator = ':';
-const String _keySeparator = ':';
-const String _transferArrow = ' → ';
 const double _zero = 0.0;
 const double _half = 0.5;
 
@@ -31,12 +31,6 @@ const double largeAmountInMonthsOfIncome = 4;
 /// a yearly bonus, an annual premium), not a one-time purchase, sale or loan.
 const int recurringPayeeYears = 3;
 
-/// Fewest transfers recorded with one payee or memo before its uncategorized transactions look like missed transfers.
-const int usualTransferMinCount = 3;
-
-/// Days a payment takes to reach the card it pays; one of the same amount on the card by then is the same payment.
-const int _paymentSettleDays = 10;
-
 /// Most days apart a transaction and its copy are dated: a later download may date a charge by when it posted.
 const int duplicateImportMaxDays = 7;
 
@@ -45,14 +39,6 @@ const int cardReplacementDays = 120;
 
 /// Cents in a currency unit: a sum of many amounts is rounded to them.
 const double _centsPerUnit = 100;
-
-const String _accountsSeparator = ', ';
-const String _whitespace = r'\s+';
-const String _singleSpace = ' ';
-
-const int _hashSeed = 17;
-const int _hashMultiplier = 31;
-const int _hashMask = 0x7fffffff;
 
 /// Runs every bookkeeping rule over the live transactions of [data]; warnings first, then the largest amounts.
 List<BookkeepingSuggestion> findBookkeepingSuggestions(DataAbstract data) {
@@ -80,6 +66,7 @@ List<BookkeepingSuggestion> findBookkeepingSuggestions(DataAbstract data) {
     ...cardPayments,
     ...findCardBalanceTransfers(live, data),
     ...usualTransfers,
+    ...findMisdirectedTransfers(live),
     // A missed transfer is reported once, as a transfer
     ...findUncategorizedWithKnownCategory(
       live,
@@ -128,7 +115,7 @@ List<BookkeepingSuggestion> findWealthMovements(
 
   return <BookkeepingSuggestion>[
     for (final MapEntry<String, List<Transaction>> branch in byBranch.entries)
-      _wealthMovement(branch.key, _byDate(branch.value), data),
+      _wealthMovement(branch.key, sortOldestFirst(branch.value), data),
   ];
 }
 
@@ -143,7 +130,7 @@ List<BookkeepingSuggestion> findUnlinkedTransfers(List<Transaction> live) {
   final Map<String, List<Transfer>> byAccounts = groupBy(
     pairs,
     (Transfer pair) =>
-        '${pair.source!.fieldAccountId.value}$_keySeparator${pair.relatedTransaction!.fieldAccountId.value}',
+        '${pair.source!.fieldAccountId.value}$suggestionKeySeparator${pair.relatedTransaction!.fieldAccountId.value}',
   );
 
   return <BookkeepingSuggestion>[
@@ -162,7 +149,7 @@ List<BookkeepingSuggestion> findMissedCardPayments(
   DataAbstract data, {
   Set<int> excludedIds = const <int>{},
 }) {
-  final List<Transaction> candidates = _byDate(
+  final List<Transaction> candidates = sortOldestFirst(
     live
         .where(
           (Transaction t) =>
@@ -199,10 +186,10 @@ List<BookkeepingSuggestion> findMissedCardPayments(
         BookkeepingSuggestion(
           kind: SuggestionKind.cardPayment,
           severity: SuggestionSeverity.warning,
-          key: _keyOf(SuggestionKind.cardPayment, payments),
+          key: suggestionKeyOf(SuggestionKind.cardPayment, payments),
           subject: entry.key.fieldName.value,
           transactions: payments,
-          amount: _sumAbs(payments),
+          amount: sumOfAbsoluteAmounts(payments),
           accounts: <Account>[entry.key],
           suggestedAccount: entry.key,
         ),
@@ -212,12 +199,12 @@ List<BookkeepingSuggestion> findMissedCardPayments(
 /// Returns the [candidates] (oldest first) that each pay off the balance of the card whose transactions are
 /// [charges]: a candidate equals the balance on a day of the [creditCardLookbackDays] before it, counting the
 /// candidates already found, and no payment of that amount reached the card between that day and
-/// [_paymentSettleDays] after the candidate.
+/// [paymentSettleDays] after the candidate.
 List<Transaction> _paymentsOf(List<Transaction> charges, List<Transaction> candidates) {
   if (charges.isEmpty || candidates.isEmpty) {
     return <Transaction>[];
   }
-  _byDate(charges);
+  sortOldestFirst(charges);
   // The card's balance after each of its transactions, as its running balance shows it
   final List<double> balances = <double>[];
   double running = _zero;
@@ -243,7 +230,7 @@ List<Transaction> _paymentsOf(List<Transaction> charges, List<Transaction> candi
           .fold(_zero, (double sum, Transaction f) => sum - f.amount);
       if (isConsideredZero(balances[i] + paidSoFar - payment.amount)) {
         // A payment of that amount already on the card, by the time this one is made: this one is a duplicate
-        final DateTime latest = paidOn.add(const Duration(days: _paymentSettleDays));
+        final DateTime latest = paidOn.add(const Duration(days: paymentSettleDays));
         final bool isAlreadyPaid = charges
             .skip(i + 1)
             .any(
@@ -271,7 +258,7 @@ List<BookkeepingSuggestion> findCardBalanceTransfers(List<Transaction> live, Dat
   final List<Account> cards = data.getAccounts().where(isCreditAccount).toList();
   final List<BookkeepingSuggestion> found = <BookkeepingSuggestion>[];
   for (final Account card in cards) {
-    final List<Transaction> rows = _byDate(byAccount[card.uniqueId] ?? <Transaction>[]);
+    final List<Transaction> rows = sortOldestFirst(byAccount[card.uniqueId] ?? <Transaction>[]);
     final double leftover = rows.fold(_zero, (double sum, Transaction t) => sum + t.amount);
     if (rows.isEmpty || isConsideredZero(leftover)) {
       continue;
@@ -281,7 +268,7 @@ List<BookkeepingSuggestion> findCardBalanceTransfers(List<Transaction> live, Dat
         continue;
       }
       final ({Transaction payment, DateTime date})? match = _replacementPayment(
-        _byDate(byAccount[next.uniqueId] ?? <Transaction>[]),
+        sortOldestFirst(byAccount[next.uniqueId] ?? <Transaction>[]),
         rows.last.fieldDateTime.value!,
         leftover,
       );
@@ -290,8 +277,8 @@ List<BookkeepingSuggestion> findCardBalanceTransfers(List<Transaction> live, Dat
           BookkeepingSuggestion(
             kind: SuggestionKind.cardBalanceTransfer,
             severity: SuggestionSeverity.warning,
-            key: _keyOfIds(SuggestionKind.cardBalanceTransfer, <int>[card.uniqueId, match.payment.uniqueId]),
-            subject: '${card.fieldName.value}$_transferArrow${next.fieldName.value}',
+            key: suggestionKeyOfIds(SuggestionKind.cardBalanceTransfer, <int>[card.uniqueId, match.payment.uniqueId]),
+            subject: '${card.fieldName.value}$suggestionTransferArrow${next.fieldName.value}',
             transactions: <Transaction>[match.payment],
             amount: leftover.abs(),
             accounts: <Account>[card, next],
@@ -353,7 +340,7 @@ List<BookkeepingSuggestion> findDuplicateImports(List<Transaction> live) {
           t.fieldDateTime.value != null &&
           t.fieldStatus.value != TransactionStatus.reconciled,
     ),
-    (Transaction t) => '${t.fieldAccountId.value}$_keySeparator${t.fieldFitid.value.trim()}',
+    (Transaction t) => '${t.fieldAccountId.value}$suggestionKeySeparator${t.fieldFitid.value.trim()}',
   );
   final Map<Account, List<Transaction>> copiesByAccount = <Account, List<Transaction>>{};
   for (final List<Transaction> imports in byBankId.values) {
@@ -374,151 +361,13 @@ List<BookkeepingSuggestion> findDuplicateImports(List<Transaction> live) {
       BookkeepingSuggestion(
         kind: SuggestionKind.duplicateImport,
         severity: SuggestionSeverity.warning,
-        key: _keyOf(SuggestionKind.duplicateImport, entry.value),
+        key: suggestionKeyOf(SuggestionKind.duplicateImport, entry.value),
         subject: entry.key.fieldName.value,
-        transactions: _byDate(entry.value),
-        amount: _sumAbs(entry.value),
+        transactions: sortOldestFirst(entry.value),
+        amount: sumOfAbsoluteAmounts(entry.value),
         accounts: <Account>[entry.key],
       ),
   ];
-}
-
-/// Finds the uncategorized regular transactions of [live] whose payee or memo was usually recorded as a transfer: at
-/// least [usualTransferMinCount] times, and more often than in a category. Only transfers to another account in the
-/// same currency count; transactions with no such account are skipped, and so are those in [excludedIds].
-///
-/// When the transfers went to several accounts, each transaction goes to the one [_usualTransferAccountOf] tells.
-/// Each finding groups the transactions of one payee or memo going to one account, which it suggests, listed first
-/// among the accounts the transfers went to; those whose account cannot be told are grouped apart, with the accounts
-/// most used first and none suggested.
-List<BookkeepingSuggestion> findUsualTransfers(List<Transaction> live, {Set<int> excludedIds = const <int>{}}) {
-  final Map<String, List<Transaction>> transfersByText = <String, List<Transaction>>{};
-  final Map<String, int> categorizedByText = <String, int>{};
-  for (final Transaction t in live) {
-    final bool isTransferToAccount = t.isTransfer && t.relatedAccount != null;
-    for (final String text in _textsOf(t)) {
-      if (isTransferToAccount) {
-        (transfersByText[text] ??= <Transaction>[]).add(t);
-      } else if (!t.isTransfer && t.fieldCategoryId.value != unsetId) {
-        categorizedByText[text] = (categorizedByText[text] ?? 0) + 1;
-      }
-    }
-  }
-  final Map<int, List<Transaction>> regularByAccount = groupBy(
-    live.where((Transaction t) => !t.isTransfer && t.fieldDateTime.value != null),
-    (Transaction t) => t.fieldAccountId.value,
-  );
-
-  /// Returns the transfers of [t]'s payee or memo to another account in its currency, when they are usual; empty
-  /// otherwise. The other side of each transfer, which points back to the paying account, is left out so no
-  /// transfer counts twice.
-  List<Transaction> usualTransfersOf(Transaction t) {
-    for (final String text in _textsOf(t)) {
-      final List<Transaction> transfers = (transfersByText[text] ?? const <Transaction>[])
-          .where(
-            (Transaction x) =>
-                x.relatedAccount!.uniqueId != t.fieldAccountId.value &&
-                x.relatedAccount!.fieldCurrency.value == t.currency,
-          )
-          .toList();
-      if (transfers.length >= usualTransferMinCount && transfers.length > (categorizedByText[text] ?? 0)) {
-        return transfers;
-      }
-    }
-    return <Transaction>[];
-  }
-
-  final Map<String, ({String text, List<Account> accounts, Account? account, List<Transaction> transactions})> groups =
-      <String, ({String text, List<Account> accounts, Account? account, List<Transaction> transactions})>{};
-  for (final Transaction t in live) {
-    if (t.isTransfer || t.isSplit || excludedIds.contains(t.uniqueId) || t.fieldCategoryId.value != unsetId) {
-      continue;
-    }
-    final List<Transaction> transfers = usualTransfersOf(t);
-    if (transfers.isEmpty) {
-      continue;
-    }
-    final Map<Account, int> counts = <Account, int>{};
-    for (final Transaction x in transfers) {
-      counts[x.relatedAccount!] = (counts[x.relatedAccount!] ?? 0) + 1;
-    }
-    final List<Account> ranked = counts.keys.toList()..sort((Account a, Account b) => counts[b]!.compareTo(counts[a]!));
-    final Account? account = _usualTransferAccountOf(t, ranked, transfers, regularByAccount);
-    final String groupKey =
-        '${_textsOf(t).first}$_keySeparator'
-        '${account?.uniqueId ?? ranked.map((Account a) => a.uniqueId).join(_accountsSeparator)}';
-    final String text = t.payeeName.trim().isEmpty ? t.fieldMemo.value.trim() : t.payeeName.trim();
-    groups.putIfAbsent(
-      groupKey,
-      () => (
-        text: text,
-        accounts: account == null ? ranked : <Account>[account, ...ranked.where((Account a) => a != account)],
-        account: account,
-        transactions: <Transaction>[],
-      ),
-    );
-    groups[groupKey]!.transactions.add(t);
-  }
-  return <BookkeepingSuggestion>[
-    for (final ({String text, List<Account> accounts, Account? account, List<Transaction> transactions}) group
-        in groups.values)
-      BookkeepingSuggestion(
-        kind: SuggestionKind.usualTransfer,
-        severity: SuggestionSeverity.suggestion,
-        key: _keyOf(SuggestionKind.usualTransfer, group.transactions),
-        subject:
-            '${group.text}$_transferArrow'
-            '${group.account?.fieldName.value ?? group.accounts.map((Account a) => a.fieldName.value).join(_accountsSeparator)}',
-        transactions: _byDate(group.transactions),
-        amount: _sumAbs(group.transactions),
-        accounts: group.accounts,
-        suggestedAccount: group.account,
-      ),
-  ];
-}
-
-/// Returns which of [accounts], those the [transfers] of the same payee or memo went to, [t] goes to, or null when
-/// it cannot be told. The only account is it. Otherwise, by amount: the only one of them holding a regular
-/// transaction of [regularByAccount] (by account id) of the opposite amount within [_paymentSettleDays] of [t]. Then
-/// by date: the account of the transfers just before and just after [t] when they agree, or, before the first
-/// transfer or after the last, the account of the [usualTransferMinCount] nearest when they all went to it.
-Account? _usualTransferAccountOf(
-  Transaction t,
-  List<Account> accounts,
-  List<Transaction> transfers,
-  Map<int, List<Transaction>> regularByAccount,
-) {
-  final DateTime? date = t.fieldDateTime.value;
-  if (accounts.length == 1 || date == null) {
-    return accounts.length == 1 ? accounts.single : null;
-  }
-  final List<Account> received = accounts
-      .where(
-        (Account a) => (regularByAccount[a.uniqueId] ?? const <Transaction>[]).any(
-          (Transaction o) =>
-              isConsideredZero(o.amount + t.amount) &&
-              o.fieldDateTime.value!.difference(date).inDays.abs() <= _paymentSettleDays,
-        ),
-      )
-      .toList();
-  if (received.length == 1) {
-    return received.single;
-  }
-  final List<Transaction> dated = _byDate(
-    transfers.where((Transaction x) => x.fieldDateTime.value != null).toList(),
-  );
-  final List<Transaction> before = dated
-      .where((Transaction x) => !x.fieldDateTime.value!.isAfter(date))
-      .toList()
-      .reversed
-      .toList();
-  final List<Transaction> after = dated.where((Transaction x) => x.fieldDateTime.value!.isAfter(date)).toList();
-  final Set<Account> nearest = before.isNotEmpty && after.isNotEmpty
-      ? <Account>{before.first.relatedAccount!, after.first.relatedAccount!}
-      : <Account>{
-          for (final Transaction x in <Transaction>[...before, ...after].take(usualTransferMinCount)) x.relatedAccount!,
-        };
-  return nearest.length == 1 ? nearest.single : null;
 }
 
 /// Finds the uncategorized [live] transactions whose payee usually has a category, grouped by that category of
@@ -545,10 +394,10 @@ List<BookkeepingSuggestion> findUncategorizedWithKnownCategory(
         BookkeepingSuggestion(
           kind: SuggestionKind.uncategorized,
           severity: SuggestionSeverity.suggestion,
-          key: _keyOf(SuggestionKind.uncategorized, group.value),
+          key: suggestionKeyOf(SuggestionKind.uncategorized, group.value),
           subject: category.fieldName.value,
-          transactions: _byDate(group.value),
-          amount: _sumAbs(group.value),
+          transactions: sortOldestFirst(group.value),
+          amount: sumOfAbsoluteAmounts(group.value),
           suggestedCategory: category,
         ),
   ];
@@ -595,7 +444,7 @@ List<BookkeepingSuggestion> findUntypedCategories(List<Transaction> live, DataAb
 
 /// Finds the transfers of [data] whose other side is missing or points elsewhere.
 List<BookkeepingSuggestion> findDanglingTransfers(DataAbstract data) {
-  final List<Transaction> dangling = _byDate(data.getDanglingTransfers().toList());
+  final List<Transaction> dangling = sortOldestFirst(data.getDanglingTransfers().toList());
   if (dangling.isEmpty) {
     return <BookkeepingSuggestion>[];
   }
@@ -603,10 +452,10 @@ List<BookkeepingSuggestion> findDanglingTransfers(DataAbstract data) {
     BookkeepingSuggestion(
       kind: SuggestionKind.danglingTransfer,
       severity: SuggestionSeverity.warning,
-      key: _keyOf(SuggestionKind.danglingTransfer, dangling),
+      key: suggestionKeyOf(SuggestionKind.danglingTransfer, dangling),
       subject: '',
       transactions: dangling,
-      amount: _sumAbs(dangling),
+      amount: sumOfAbsoluteAmounts(dangling),
     ),
   ];
 }
@@ -729,7 +578,7 @@ List<BookkeepingSuggestion> _categoriesFinding(
     return <BookkeepingSuggestion>[];
   }
   final Set<int> ids = categories.map((Category c) => c.uniqueId).toSet();
-  final List<Transaction> transactions = _byDate(
+  final List<Transaction> transactions = sortOldestFirst(
     live.where((Transaction t) => ids.contains(t.fieldCategoryId.value)).toList(),
   );
   return <BookkeepingSuggestion>[
@@ -737,10 +586,10 @@ List<BookkeepingSuggestion> _categoriesFinding(
       kind: kind,
       severity: severity,
       // The key follows the categories, which stay the same while their transactions come and go
-      key: _keyOfIds(kind, ids),
+      key: suggestionKeyOfIds(kind, ids),
       subject: '',
       transactions: transactions,
-      amount: _sumAbs(transactions),
+      amount: sumOfAbsoluteAmounts(transactions),
       categories: categories..sort((Category a, Category b) => a.fieldName.value.compareTo(b.fieldName.value)),
       suggestedTypes: types,
     ),
@@ -756,10 +605,10 @@ BookkeepingSuggestion _wealthMovement(String branch, List<Transaction> transacti
     kind: SuggestionKind.wealthMovement,
     // Money both in and out of one category is the clearest sign: bought then sold, or borrowed then repaid
     severity: hasMoneyIn && hasMoneyOut ? SuggestionSeverity.warning : SuggestionSeverity.suggestion,
-    key: _keyOf(SuggestionKind.wealthMovement, transactions),
+    key: suggestionKeyOf(SuggestionKind.wealthMovement, transactions),
     subject: branch,
     transactions: transactions,
-    amount: _sumAbs(transactions),
+    amount: sumOfAbsoluteAmounts(transactions),
     suggestedAccount: _matchingAccount(branch, data),
     // Starting with money in means it was borrowed
     suggestedAccountType: transactions.first.amount > _zero ? AccountType.loan : AccountType.asset,
@@ -770,7 +619,7 @@ BookkeepingSuggestion _wealthMovement(String branch, List<Transaction> transacti
 /// sorted oldest first.
 BookkeepingSuggestion _unlinkedTransfers(List<Transfer> pairs) {
   pairs.sort((Transfer a, Transfer b) => _pairDate(a).compareTo(_pairDate(b)));
-  final List<Transaction> transactions = _byDate(<Transaction>[
+  final List<Transaction> transactions = sortOldestFirst(<Transaction>[
     for (final Transfer pair in pairs) ...<Transaction>[
       pair.source!,
       pair.relatedTransaction!,
@@ -781,10 +630,10 @@ BookkeepingSuggestion _unlinkedTransfers(List<Transfer> pairs) {
   return BookkeepingSuggestion(
     kind: SuggestionKind.unlinkedTransfer,
     severity: SuggestionSeverity.suggestion,
-    key: _keyOf(SuggestionKind.unlinkedTransfer, transactions),
-    subject: '${sender.accountName}$_transferArrow${receiver.accountName}',
+    key: suggestionKeyOf(SuggestionKind.unlinkedTransfer, transactions),
+    subject: '${sender.accountName}$suggestionTransferArrow${receiver.accountName}',
     transactions: transactions,
-    amount: _sumAbs(transactions) * _half,
+    amount: sumOfAbsoluteAmounts(transactions) * _half,
     pairs: pairs,
   );
 }
@@ -808,7 +657,8 @@ String? _payeeKeyOf(Transaction t) {
   if (t.fieldPayee.value == unsetId || t.fieldCategoryId.value == unsetId) {
     return null;
   }
-  return '${t.fieldPayee.value}$_keySeparator${t.fieldCategoryId.value}$_keySeparator${t.amount > _zero}';
+  return '${t.fieldPayee.value}$suggestionKeySeparator${t.fieldCategoryId.value}'
+      '$suggestionKeySeparator${t.amount > _zero}';
 }
 
 /// Returns the amount from which a single transaction counts as large; 0 when there is nothing to compare with.
@@ -859,31 +709,6 @@ Set<int> _idsOf(List<BookkeepingSuggestion> suggestions) => <int>{
     for (final Transaction t in s.transactions) t.uniqueId,
 };
 
-/// Returns the payee name and the memo of [t] that tell what it is, in lower case with single spaces, payee first;
-/// a transfer's payee is cleared, so its memo is what still names it.
-List<String> _textsOf(Transaction t) => <String>{
-  for (final String text in <String>[t.payeeName, t.fieldMemo.value])
-    if (text.trim().isNotEmpty) text.trim().toLowerCase().replaceAll(RegExp(_whitespace), _singleSpace),
-}.toList();
-
-/// Returns a key that stays the same as long as the rule [kind] finds the same [transactions].
-String _keyOf(SuggestionKind kind, List<Transaction> transactions) =>
-    _keyOfIds(kind, transactions.map((Transaction t) => t.uniqueId));
-
-/// Returns a key that stays the same as long as the rule [kind] finds the same [ids], in any order.
-String _keyOfIds(SuggestionKind kind, Iterable<int> ids) {
-  final List<int> sortedIds = ids.toList()..sort();
-  final int hash = sortedIds.fold(_hashSeed, (int h, int id) => (h * _hashMultiplier + id) & _hashMask);
-  return '${kind.name}$_keySeparator${sortedIds.length}$_keySeparator$hash';
-}
-
-/// Returns [transactions] oldest first.
-List<Transaction> _byDate(List<Transaction> transactions) => transactions..sort(Transaction.compareOldestFirst);
-
 /// Returns the date of the earlier side of [pair].
 DateTime _pairDate(Transfer pair) =>
-    _byDate(<Transaction>[pair.source!, pair.relatedTransaction!]).first.fieldDateTime.value ?? DateTime(0);
-
-/// Sums the absolute amounts of [transactions].
-double _sumAbs(List<Transaction> transactions) =>
-    transactions.fold(_zero, (double total, Transaction t) => total + t.amount.abs());
+    sortOldestFirst(<Transaction>[pair.source!, pair.relatedTransaction!]).first.fieldDateTime.value ?? DateTime(0);

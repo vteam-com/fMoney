@@ -44,7 +44,7 @@ Future<Account?> showMoveToAccountDialog(
   Account? chosen;
   await adaptiveScreenSizeDialog(
     context: context,
-    title: AppL10n.tr(AppTranslationKeys.assistantMoveToAccount),
+    title: AppL10n.tr(AppTranslationKeys.assistantMoveToAccountTitle),
     captionForClose: AppL10n.tr(AppTranslationKeys.cancel),
     child: MoveToAccountChooser(
       question: count == 1

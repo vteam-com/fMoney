@@ -28,8 +28,9 @@ class BookkeepingSuggestion {
   });
 
   /// For [SuggestionKind.usualTransfer]: the accounts the transfers of the same payee or memo went to, the suggested
-  /// one first, then the most used; the transactions belong to one of them. For [SuggestionKind.cardBalanceTransfer]: the card left owing,
-  /// then the card that replaced it. For [SuggestionKind.duplicateImport]: the account of the copies.
+  /// one first, then the most used; the transactions belong to one of them. For [SuggestionKind.cardBalanceTransfer]:
+  /// the card left owing, then the card that replaced it. For [SuggestionKind.duplicateImport]: the account of the
+  /// copies. For [SuggestionKind.misdirectedTransfer]: the account the transfers belong to.
   final List<Account> accounts;
 
   /// Total money involved, as a positive amount.
@@ -60,9 +61,10 @@ class BookkeepingSuggestion {
   final Map<int, CategoryType> suggestedTypes;
 
   /// For [SuggestionKind.wealthMovement]: an existing account the transactions likely belong to. For
-  /// [SuggestionKind.usualTransfer]: the account the transactions go to, or null when it cannot be told and the user picks. For
-  /// [SuggestionKind.cardPayment]: the card the payments pay. For [SuggestionKind.cardBalanceTransfer]: the card that
-  /// replaced the one left owing.
+  /// [SuggestionKind.usualTransfer]: the account the transactions go to, or null when it cannot be told and the user
+  /// picks. For [SuggestionKind.cardPayment]: the card the payments pay. For [SuggestionKind.misdirectedTransfer]: the
+  /// account the transfers belong to. For [SuggestionKind.cardBalanceTransfer]: the card that replaced the one left
+  /// owing.
   final Account? suggestedAccount;
 
   /// For [SuggestionKind.wealthMovement]: the type of account to create when none exists.

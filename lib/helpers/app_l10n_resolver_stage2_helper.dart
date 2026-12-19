@@ -7,6 +7,16 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 2; returns [key] when unknown.
 String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.errorImportingCsvError:
+      return l10n.errorImportingCsvError(p['error'] ?? '');
+    case AppTranslationKeys.errorImportingXlsxError:
+      return l10n.errorImportingXlsxError(p['error'] ?? '');
+    case AppTranslationKeys.errorInvalidResponseFromOllama:
+      return l10n.errorInvalidResponseFromOllama;
+    case AppTranslationKeys.errorWithReason:
+      return l10n.errorWithReason(p['reason'] ?? '');
+    case AppTranslationKeys.event:
+      return l10n.event;
     case AppTranslationKeys.events:
       return l10n.events;
     case AppTranslationKeys.eventTolerances:
@@ -597,16 +607,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.noTransactions;
     case AppTranslationKeys.noValidEntriesFoundInCsvToImport:
       return l10n.noValidEntriesFoundInCsvToImport;
-    case AppTranslationKeys.noValidEntriesFoundInXlsxToImport:
-      return l10n.noValidEntriesFoundInXlsxToImport;
-    case AppTranslationKeys.ocr:
-      return l10n.ocr;
-    case AppTranslationKeys.ollamaAiAssistant:
-      return l10n.ollamaAiAssistant;
-    case AppTranslationKeys.ollamaIsRequiredToUseTheAiAssistantClickBelowToInstallIt:
-      return l10n.ollamaIsRequiredToUseTheAiAssistantClickBelowToInstallIt;
-    case AppTranslationKeys.openFile:
-      return l10n.openFile;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }
