@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/components/my_segmented_control_widget.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
@@ -107,5 +108,57 @@ void main() {
 
     // the dialog's glass and the control's own
     expect(find.byType(LiquidGlass), findsNWidgets(2));
+  });
+
+  testWidgets('a wrapping control flows onto more lines, rounds as a card, and picks by tap only', (
+    WidgetTester tester,
+  ) async {
+    final List<int> picks = <int>[];
+
+    /// Pumps a wrapping control of four segments in a room [width] wide.
+    Future<void> pumpWrapping(double width) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: width,
+                child: MySegmentedControl(
+                  groupValue: 0,
+                  wraps: true,
+                  thumbColor: Colors.teal,
+                  onValueChanged: picks.add,
+                  children: const <int, Widget>{
+                    0: Text('Accounts'),
+                    1: Text('Categories'),
+                    2: Text('Payees'),
+                    3: Text('Transactions'),
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pumpWrapping(1000);
+    expect(tester.getTopLeft(find.text('Transactions')).dy, tester.getTopLeft(find.text('Accounts')).dy);
+    expect(tester.widget<LiquidGlass>(find.byType(LiquidGlass)).radius, SizeForRadius.capsule);
+
+    await pumpWrapping(200);
+    expect(tester.takeException(), isNull);
+    expect(tester.getTopLeft(find.text('Transactions')).dy, greaterThan(tester.getTopLeft(find.text('Accounts')).dy));
+    expect(tester.widget<LiquidGlass>(find.byType(LiquidGlass)).radius, SizeForRadius.card);
+
+    // a segment on the second line is picked by a tap
+    await tester.tap(find.text('Transactions'));
+    expect(picks, <int>[3]);
+
+    // a drag along a line does not slide the thumb across lines
+    await tester.drag(find.text('Accounts'), const Offset(80, 0));
+    await tester.pumpAndSettle();
+    expect(picks, <int>[3]);
   });
 }

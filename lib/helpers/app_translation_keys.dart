@@ -697,6 +697,7 @@ abstract class AppTranslationKeys {
   static const String saveAs = 'saveAs';
   static const String saveAsCsvZip = 'saveAsCsvZip';
   static const String saveAsSqlite = 'saveAsSqlite';
+  static const String savingFile = 'savingFile';
   static const String savingLabel = 'savingLabel';
   static const String searchForPayee = 'searchForPayee';
   static const String securitySymbolInvalid = 'securitySymbolInvalid';

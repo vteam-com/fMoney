@@ -1,10 +1,17 @@
-import 'package:flutter/widgets.dart';
+import 'package:money/data/models/data_object_model.dart';
+import 'package:money/shared/domain/money_objects_collection_base.dart';
 
-/// Represents a group of mutations that have occurred on a money object.
-/// The `title` field provides a description of the group of mutations,
-/// and the `whatWasMutated` field contains a list of widgets that
-/// visually represent the specific mutations that occurred.
+/// The objects of one table that have the same kind of pending change, such as the transactions added.
 class MutationGroup {
-  String title = '';
-  List<Widget> whatWasMutated = <Widget>[];
+  /// Creates the group of [objects] from [collection], shown under [title].
+  const MutationGroup({required this.title, required this.objects, required this.collection});
+
+  /// The collection [objects] belong to, which rebuilds an object as it was before its changes.
+  final MoneyObjects<DataObject> collection;
+
+  /// The changed objects.
+  final List<DataObject> objects;
+
+  /// The translated name of the table, such as "Transactions".
+  final String title;
 }

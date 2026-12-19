@@ -163,12 +163,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Opens the menu behind [menuButton] and picks the item captioned by the translation of [captionKey].
-  Future<void> choose(WidgetTester tester, Finder menuButton, String captionKey) async {
+  /// Opens the menu behind [menuButton] and picks the item captioned by the translation of [captionKey], then lets
+  /// the app settle; without [settle], only one frame passes, for a command whose spinner turns until real I/O ends.
+  Future<void> choose(WidgetTester tester, Finder menuButton, String captionKey, {bool settle = true}) async {
     await tester.tap(menuButton);
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppL10n.tr(captionKey)).last);
-    await tester.pumpAndSettle();
+    await (settle ? tester.pumpAndSettle() : tester.pump());
   }
 
   /// Lets real I/O and the app run until [isDone] holds.
@@ -307,7 +308,8 @@ void main() {
     ]) {
       final File file = File('${folder.path}/$fileName');
       picker.saveTo = Uri.file(file.path);
-      await choose(tester, find.byKey(_fileMenuKey), captionKey);
+      // the save shows its progress until the file is written
+      await choose(tester, find.byKey(_fileMenuKey), captionKey, settle: false);
       await waitFor(tester, () => DataFileController.to.currentLoadedFileName.value == file.path);
       expect(file.existsSync(), isTrue, reason: captionKey);
     }

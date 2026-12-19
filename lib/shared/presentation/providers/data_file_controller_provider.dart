@@ -35,6 +35,7 @@ import 'package:money/shared/presentation/services/money_file_format_model.dart'
 import 'package:money/shared/presentation/services/money_file_formats_helper.dart';
 import 'package:money/shared/presentation/widgets/transfer_sender_receiver_card.dart';
 import 'package:money/shared/simulation/data_simulator_service.dart';
+import 'package:money/widgets/dialogs/busy_dialog.dart';
 import 'package:money/widgets/dialogs/unsaved_changes_dialog.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/state/navigation_controller.dart';
@@ -415,7 +416,25 @@ class DataFileController extends ChangeNotifier {
   /// cannot be written back (mobile, web) go through [onSaveAs], in the open file's format (SQLite for a new
   /// file); on the web that downloads the file.
   /// Refuses (and suggests Save As) when the file vanished or another app changed it since it was opened.
+  /// A second save asked for while one runs (e.g. ⌘S pressed again) is ignored and returns false, so the same
+  /// pending rows are never written twice.
   Future<bool> onSave() async {
+    if (_isSaving) {
+      return false;
+    }
+    _isSaving = true;
+    try {
+      return await _save();
+    } finally {
+      _isSaving = false;
+    }
+  }
+
+  /// True while [onSave] runs.
+  bool _isSaving = false;
+
+  /// Does the work of [onSave].
+  Future<bool> _save() async {
     final BrowserFile? browserFile = browserFiles?.file;
     if (browserFile != null) {
       return _saveToBrowserFile(browserFile);
@@ -433,7 +452,10 @@ class DataFileController extends ChangeNotifier {
     }
 
     // _canSaveInPlace found its format
-    final String? errorMessage = await moneyFileFormatOf(fileNameAndPath)!.saveInPlace(Data(), fileNameAndPath);
+    final String? errorMessage = await _whileSaving(
+      fileNameAndPath,
+      () => moneyFileFormatOf(fileNameAndPath)!.saveInPlace(Data(), fileNameAndPath),
+    );
     if (errorMessage != null) {
       SnackBarService.displayError(autoDismiss: false, message: errorMessage);
       return false;
@@ -495,11 +517,21 @@ class DataFileController extends ChangeNotifier {
 
   /// Returns all the data as the content of a file of [format]; null, once the user is told why, when it fails.
   Future<Uint8List?> _allDataAsBytes(MoneyFileFormat format) async {
-    final MoneyFileBytes file = await format.toBytes(Data());
+    final MoneyFileBytes file = await _whileSaving(currentLoadedFileName.value, () => format.toBytes(Data()));
     if (file.bytes == null) {
       SnackBarService.displayError(autoDismiss: false, message: file.error ?? '');
     }
     return file.bytes;
+  }
+
+  /// Runs [write] under a "Saving…" panel naming [filePath], so a slow disk or synced folder never looks frozen;
+  /// without a screen to show it on, just runs [write].
+  Future<T> _whileSaving<T>(String filePath, Future<T> Function() write) {
+    final BuildContext? context = AppRouter.context;
+    if (context == null) {
+      return write();
+    }
+    return runWithBusyDialog(context, AppL10n.tr(AppTranslationKeys.savingFile), write, detail: p.basename(filePath));
   }
 
   /// Marks the data as matching the file just written: nothing is pending anymore.

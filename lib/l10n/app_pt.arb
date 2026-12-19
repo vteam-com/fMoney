@@ -722,6 +722,7 @@
   "saveAs": "Salvar Como...",
   "saveAsCsvZip": "Salvar Como CSV-ZIP...",
   "saveAsSqlite": "Salvar Como SQLite...",
+  "savingFile": "Salvando…",
   "savingLabel": "Economizando",
   "searchForPayee": "Buscar Pagador",
   "securitySymbolInvalid": "O ativo \"{symbol}\" não é válido",

@@ -1230,6 +1230,7 @@
   "saveAs": "Guardar como...",
   "saveAsCsvZip": "Guardar como CSV-ZIP...",
   "saveAsSqlite": "Guardar como SQLite...",
+  "savingFile": "Guardando…",
   "savingLabel": "Ahorro",
   "searchForPayee": "Buscar beneficiario",
   "securitySymbolInvalid": "El símbolo \"{symbol}\" no es válido",

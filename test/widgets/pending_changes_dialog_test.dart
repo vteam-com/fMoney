@@ -1,0 +1,160 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/shared/domain/account_entity.dart';
+import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/shared/presentation/services/app_scope_service.dart';
+import 'package:money/shared/presentation/services/money_data_io_service.dart';
+import 'package:money/views/panels/dialogs/pending_change_card.dart';
+import 'package:money/views/panels/dialogs/pending_changes_dialog.dart';
+import 'package:money/widgets/components/my_segmented_control_widget.dart';
+
+import '../helpers/test_fixtures_helper.dart';
+
+/// A window too narrow to set field names beside their values.
+const Size _narrowWindow = Size(360, 800);
+
+/// A window wide enough for the dialog at its full width.
+const Size _wideWindow = Size(1100, 1000);
+
+void main() {
+  late AppServices services;
+
+  setUp(() {
+    resetTestData();
+    services = createTestServices();
+  });
+
+  tearDown(() => disposeTestServices(services));
+
+  /// Saves a checking account with a groceries and a rent transaction, then leaves one change of each kind
+  /// pending: a new transaction to "Bakery" (with its new payee), the groceries memo edited and the rent deleted.
+  void makeOneChangeOfEachKind() {
+    final Account checking = createTestAccount();
+    final Transaction groceries = createTestTransaction(checking, 'Grocer', amount: -12.5);
+    groceries.fieldMemo.value = 'old memo';
+    final Transaction rent = createTestTransaction(checking, 'Landlord', amount: -900);
+    MoneyDataIO().markAllSaved(Data());
+
+    createTestTransaction(checking, 'Bakery', amount: -4.25, date: DateTime(2026, 12, 18));
+    groceries.recordEdit(() => groceries.fieldMemo.value = 'new memo');
+    Data().transactions.deleteItem(rent);
+  }
+
+  /// Opens the dialog in a window of [size].
+  Future<void> openDialog(WidgetTester tester, Size size) async {
+    await pumpTestApp(tester, services, const SizedBox(), size: size);
+    PendingChangesDialog.show(AppRouterContext.of(tester));
+    await tester.pumpAndSettle();
+  }
+
+  /// Picks the segment reading [label], or, in a narrow window, the one with [label] as its tooltip.
+  Future<void> pick(WidgetTester tester, String label) async {
+    final Finder caption = find.text(label);
+    await tester.tap(caption.evaluate().isEmpty ? find.byTooltip(label) : caption);
+    await tester.pumpAndSettle();
+  }
+
+  for (final Size size in <Size>[_wideWindow, _narrowWindow]) {
+    testWidgets('each change reads as field names and values, ${size.width} wide', (WidgetTester tester) async {
+      makeOneChangeOfEachKind();
+      await openDialog(tester, size);
+      expect(tester.takeException(), isNull);
+
+      // starts on the first kind with changes: the transaction and the payee added, one table at a time
+      final String added = '2 ${AppL10n.tr(AppTranslationKeys.mutationAdded)}';
+      expect(size == _narrowWindow ? find.text('+2') : find.text(added), findsOneWidget);
+      if (size == _narrowWindow) {
+        expect(find.byTooltip(added), findsOneWidget);
+      }
+      expect(find.text(Data().payees.displayName), findsOneWidget);
+      await pick(tester, Data().transactions.displayName);
+      expect(find.text('2026-12-18'), findsOneWidget);
+      expect(find.text('Bakery'), findsOneWidget);
+      expect(find.text('-\$4.25'), findsOneWidget);
+      // the id is the card's detail, not one of its fields
+      expect(find.text('Id'), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      // a modified field shows its old value, an arrow and its new value
+      await pick(tester, '1 ${AppL10n.tr(AppTranslationKeys.mutationModified)}');
+      expect(find.text('Memo'), findsOneWidget);
+      expect(find.text('old memo'), findsOneWidget);
+      expect(find.text('new memo'), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.arrow_right), findsOneWidget);
+      expect(tester.widget<Text>(find.text('old memo')).style?.decoration, TextDecoration.lineThrough);
+
+      // a deleted object lists the values it had, struck through
+      await pick(tester, '1 ${AppL10n.tr(AppTranslationKeys.mutationDeleted)}');
+      expect(tester.widget<Text>(find.text('-\$900.00')).style?.decoration, TextDecoration.lineThrough);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('field names sit beside their values when wide', (WidgetTester tester) async {
+    makeOneChangeOfEachKind();
+    await openDialog(tester, _wideWindow);
+    await pick(tester, '1 ${AppL10n.tr(AppTranslationKeys.mutationModified)}');
+    expect(tester.widget<PendingChangeCard>(find.byType(PendingChangeCard)).isNarrow, isFalse);
+    expect(tester.getTopLeft(find.text('Memo')).dy, closeTo(tester.getTopLeft(find.text('old memo')).dy, 4));
+  });
+
+  testWidgets('field names sit above their values when narrow', (WidgetTester tester) async {
+    makeOneChangeOfEachKind();
+    await openDialog(tester, _narrowWindow);
+    await pick(tester, '1 ${AppL10n.tr(AppTranslationKeys.mutationModified)}');
+    expect(tester.widget<PendingChangeCard>(find.byType(PendingChangeCard)).isNarrow, isTrue);
+    expect(tester.getTopLeft(find.text('old memo')).dy, greaterThan(tester.getBottomLeft(find.text('Memo')).dy));
+  });
+
+  testWidgets('the tables flow onto more lines when they do not fit on one', (WidgetTester tester) async {
+    // one change in each of many tables
+    final Account checking = createTestAccount();
+    createTestTransaction(checking, 'Grocer', category: createTestCategory('Food'));
+    createTestSecurity('ACME');
+    await openDialog(tester, _narrowWindow);
+
+    final MySegmentedControl tables = tester.widget<MySegmentedControl>(find.byType(MySegmentedControl).last);
+    expect(tables.wraps, isTrue);
+    final Set<double> lineTops = <String>[
+      Data().accounts.displayName,
+      Data().categories.displayName,
+      Data().payees.displayName,
+      Data().securities.displayName,
+      Data().transactions.displayName,
+    ].map((String table) => tester.getTopLeft(find.text(table)).dy).toSet();
+    expect(lineTops.length, greaterThan(1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('each changed object of the table picked has its own card', (WidgetTester tester) async {
+    createTestAccount('Checking');
+    createTestAccount('Savings');
+    await openDialog(tester, _wideWindow);
+
+    expect(find.byType(PendingChangeCard), findsNWidgets(2));
+  });
+
+  testWidgets('with nothing pending each kind says there is none', (WidgetTester tester) async {
+    await openDialog(tester, _wideWindow);
+    expect(find.byType(PendingChangeCard), findsNothing);
+    expect(
+      find.text(
+        AppL10n.tr(
+          AppTranslationKeys.noItemsWereTitle,
+          params: <String, String>{'title': AppL10n.tr(AppTranslationKeys.mutationAdded)},
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
+}
+
+/// Finds a context under the app's navigator, to open dialogs with.
+extension AppRouterContext on BuildContext {
+  /// Returns the context of the page [tester] shows.
+  static BuildContext of(WidgetTester tester) => tester.element(find.byType(Scaffold).first);
+}

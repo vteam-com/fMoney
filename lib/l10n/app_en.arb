@@ -2210,6 +2210,7 @@
   "saveAs": "Save As...",
   "saveAsCsvZip": "Save As CSV-ZIP...",
   "saveAsSqlite": "Save As SQLite...",
+  "savingFile": "Saving…",
   "savingLabel": "Saving",
   "searchForPayee": "Search for Payee",
   "securitySymbolInvalid": "Security \"{symbol}\" is not valid",

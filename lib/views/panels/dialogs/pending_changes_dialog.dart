@@ -9,19 +9,20 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/presentation/helpers/mutation_group_model.dart';
 import 'package:money/shared/presentation/helpers/mutation_groups_helper.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
+import 'package:money/views/panels/dialogs/pending_change_card.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/dialogs/mutation_type_display_helper.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
-import 'package:money/widgets/pure/count_badge_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
-import 'package:money/widgets/pure/working_indicator_widget.dart';
 
 const double _dialogWidth = 600.0;
 const double _dialogHeight = 900.0;
 const int _zeroIndex = 0;
-const double _segmentLabelWidth = 120.0;
+
+/// Below this width the list sets each field's name above its values, and the kinds of change read as counts.
+const double _narrowWidth = 480.0;
 
 /// Displays a dialog showing pending changes (added, modified, deleted items).
 ///
@@ -52,8 +53,9 @@ class PendingChangesDialog extends StatefulWidget {
         MyButton(
           text: saveCaption(downloads: DataFileController.to.savesByDownload),
           onPressed: () {
-            DataFileController.to.onSave();
+            // close the review first: the save shows its own progress panel
             Navigator.of(context).pop(true);
+            DataFileController.to.onSave();
           },
         ),
       ],
@@ -62,145 +64,113 @@ class PendingChangesDialog extends StatefulWidget {
 }
 
 class _PendingChangesDialogState extends State<PendingChangesDialog> {
-  /// List of mutation types to display.
+  /// The pending changes of each kind, in display order.
   final List<Mutations> _data = <Mutations>[
     for (final MutationType type in pendingMutationTypes) Mutations(typeOfMutation: type),
   ];
 
-  /// Currently selected mutation type index.
+  /// Index in [_data] of the kind of change shown.
   int _displayMutationType = _zeroIndex;
-
-  /// Indicates whether data is being loaded.
-  bool _isLoading = true;
-
   @override
   void initState() {
     super.initState();
-    _load();
+    for (final Mutations m in _data) {
+      m.initMutationList();
+    }
+    // start on the first kind that has changes
+    final int firstWithChanges = _data.indexWhere((Mutations m) => m.count > 0);
+    _displayMutationType = firstWithChanges < _zeroIndex ? _zeroIndex : firstWithChanges;
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const WorkingIndicator();
-    }
     final Mutations selectedMutationType = _data[_displayMutationType];
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        _buildColumnSelection(),
-        gapHuge(),
-        _buildSubSegmentsButtons(selectedMutationType),
-        gapHuge(),
-        Expanded(
-          child: _buildListOfDetailsOfSelectedGroup(selectedMutationType),
-        ),
-      ],
+    // one decision for the whole list, from the room the dialog gives it
+    return LayoutBuilder(
+      builder: (BuildContext _, BoxConstraints constraints) {
+        final bool isNarrow = constraints.maxWidth < _narrowWidth;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Center(child: _buildKindSelector(isNarrow)),
+            gapHuge(),
+            _buildTableSelector(selectedMutationType),
+            gapHuge(),
+            Expanded(child: _buildChangesOfSelectedTable(selectedMutationType, isNarrow)),
+          ],
+        );
+      },
     );
   }
 
-  /// Builds the segment selection for mutation types (added, modified, deleted).
-  Widget _buildColumnSelection() {
-    return Center(
-      child: mySegmentSelector(
-        context: context,
-        segments: <ButtonSegment<int>>[
-          for (int i = _zeroIndex; i < _data.length; i++) _buildSegment(i, _data[i]),
-        ],
-        selectedId: _displayMutationType,
-        onSelectionChanged: (int newSelection) {
-          setState(() {
-            _displayMutationType = newSelection;
-          });
-        },
-      ),
-    );
-  }
-
-  /// Builds the list of details for the selected mutation group.
-  Widget _buildListOfDetailsOfSelectedGroup(Mutations mutations) {
+  /// Builds the list of the changes of the table picked in [mutations], one card per object, built as they scroll
+  /// into view; says there are none when the kind has no changes.
+  Widget _buildChangesOfSelectedTable(Mutations mutations, bool isNarrow) {
     if (mutations.selectedGroup >= mutations.mutationGroups.length) {
       return CenterMessage(
         message: AppL10n.tr(AppTranslationKeys.noItemsWereTitle, params: <String, String>{'title': mutations.title}),
       );
     }
-
-    final MutationGroup g = mutations.mutationGroups[mutations.selectedGroup];
-
+    final MutationGroup group = mutations.mutationGroups[mutations.selectedGroup];
     return ListView.separated(
-      itemCount: g.whatWasMutated.length,
-      itemBuilder: (BuildContext _, int index) {
-        return g.whatWasMutated[index];
-      },
-      separatorBuilder: (BuildContext _, int _) {
-        return const Divider();
-      },
+      itemCount: group.objects.length,
+      itemBuilder: (BuildContext _, int index) =>
+          PendingChangeCard(object: group.objects[index], collection: group.collection, isNarrow: isNarrow),
+      separatorBuilder: (BuildContext _, int _) => gapLarge(),
     );
   }
 
-  /// Builds a segment button for a specific mutation type.
-  ButtonSegment<int> _buildSegment(int id, Mutations mutations) {
-    return ButtonSegment<int>(
-      value: id,
-      label: SizedBox(
-        width: _segmentLabelWidth,
-        child: Text(
-          mutations.fullTitle,
-          textAlign: TextAlign.center,
-          // the selected segment sits on the accent color, so it takes the selector's onPrimary text color
-          style: id == _displayMutationType ? null : TextStyle(color: mutations.typeOfMutation.getColor(context)),
-        ),
+  /// Builds the choice of the kind of change shown: added, modified or deleted, each with its count; when
+  /// [isNarrow] each reads as the toolbar badge does, such as "+2", its caption in its tooltip.
+  Widget _buildKindSelector(bool isNarrow) {
+    return mySegmentSelector(
+      context: context,
+      segments: <ButtonSegment<int>>[
+        for (int i = _zeroIndex; i < _data.length; i++)
+          ButtonSegment<int>(
+            value: i,
+            tooltip: isNarrow ? _data[i].fullTitle : null,
+            label: Text(
+              isNarrow ? '${_data[i].typeOfMutation.prefix}${getIntAsText(_data[i].count)}' : _data[i].fullTitle,
+              // the selected segment sits on the accent tint, so it keeps the selector's own text color
+              style: i == _displayMutationType ? null : TextStyle(color: _data[i].typeOfMutation.getColor(context)),
+            ),
+          ),
+      ],
+      selectedId: _displayMutationType,
+      onSelectionChanged: (int newSelection) => setState(() => _displayMutationType = newSelection),
+    );
+  }
+
+  /// Builds the choice of the table whose changes are listed, each with its count in the color of the kind of
+  /// change, on as many lines as the tables need.
+  Widget _buildTableSelector(Mutations mutations) {
+    final Color countColor = mutations.typeOfMutation.getColor(context);
+    return Center(
+      child: mySegmentSelector(
+        context: context,
+        wraps: true,
+        segments: <ButtonSegment<int>>[
+          for (int i = _zeroIndex; i < mutations.mutationGroups.length; i++)
+            ButtonSegment<int>(
+              value: i,
+              label: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: SizeForPadding.small,
+                children: <Widget>[
+                  Text(mutations.mutationGroups[i].title),
+                  Text(
+                    getIntAsText(mutations.mutationGroups[i].objects.length),
+                    style: TextStyle(color: countColor),
+                  ),
+                ],
+              ),
+            ),
+        ],
+        selectedId: mutations.selectedGroup,
+        onSelectionChanged: (int newSelection) => setState(() => mutations.selectedGroup = newSelection),
       ),
     );
-  }
-
-  /// Builds the sub-segment buttons for selecting specific data groups within a mutation type.
-  Widget _buildSubSegmentsButtons(Mutations mutations) {
-    final List<Widget> groupSelectors = <Widget>[];
-
-    for (int i = _zeroIndex; i < mutations.mutationGroups.length; i++) {
-      final MutationGroup group = mutations.mutationGroups[i];
-      final Container w = Container(
-        padding: const EdgeInsets.only(bottom: SizeForPadding.medium),
-        child: CountBadge(
-          color: mutations.typeOfMutation.getColor(context),
-          count: group.whatWasMutated.length,
-          child: MyButton(
-            text: group.title,
-            isSmall: true,
-            isSelected: i == mutations.selectedGroup,
-            onPressed: () {
-              setState(() {
-                mutations.selectedGroup = i;
-              });
-            },
-          ),
-        ),
-      );
-
-      groupSelectors.add(w);
-    }
-
-    return Wrap(spacing: SizeForPadding.normal, runSpacing: SizeForPadding.normal, children: groupSelectors);
-  }
-
-  /// Loads the mutation data.
-  void _load() {
-    for (final Mutations m in _data) {
-      m.initMutationList();
-    }
-    setState(() {
-      _isLoading = false;
-
-      // default to the first segment that has a count
-      for (int i = _zeroIndex; i < _data.length; i++) {
-        if (_data[i].count > 0) {
-          _displayMutationType = i;
-          break;
-        }
-      }
-    });
   }
 }
 
@@ -244,7 +214,7 @@ class Mutations {
     mutationGroups = getMutationGroups(Data(), typeOfMutation);
 
     for (final MutationGroup m in mutationGroups) {
-      count += m.whatWasMutated.length;
+      count += m.objects.length;
     }
   }
 }

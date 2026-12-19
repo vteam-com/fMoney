@@ -23,6 +23,7 @@ const Duration _slide = Duration(milliseconds: DurationInMs.glassControl);
 /// turns to clear glass and follows the finger, then settles on the segment it is let go over.
 ///
 /// The segments are as wide as the widest one, or each as wide as its own label when [proportionalWidth].
+/// With [wraps], each is as wide as its own label and they flow onto as many lines as the room needs, picked by a tap.
 class MySegmentedControl extends StatefulWidget {
   const MySegmentedControl({
     super.key,
@@ -31,6 +32,7 @@ class MySegmentedControl extends StatefulWidget {
     required this.onValueChanged,
     required this.thumbColor,
     this.proportionalWidth = false,
+    this.wraps = false,
   });
 
   /// The segments' contents, by value, in order.
@@ -47,6 +49,9 @@ class MySegmentedControl extends StatefulWidget {
 
   /// Color of the thumb under the picked segment.
   final Color thumbColor;
+
+  /// Whether the segments flow onto more lines when they do not fit on one, for many segments such as one per table.
+  final bool wraps;
 
   @override
   State<MySegmentedControl> createState() => _MySegmentedControlState();
@@ -69,21 +74,29 @@ class _MySegmentedControlState extends State<MySegmentedControl> {
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((Duration _) => _measure());
     final List<int> values = widget.children.keys.toList();
-    final Widget row = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        for (final int value in values)
-          widget.proportionalWidth ? _buildSegment(value) : Expanded(child: _buildSegment(value)),
-      ],
-    );
+    final bool wraps = widget.wraps;
+    final Widget row = wraps
+        ? Wrap(children: <Widget>[for (final int value in values) _buildSegment(value)])
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              for (final int value in values)
+                widget.proportionalWidth ? _buildSegment(value) : Expanded(child: _buildSegment(value)),
+            ],
+          );
     final Rect? thumb = _thumbRect();
     final Widget track = Padding(
       padding: const EdgeInsets.all(_trackInset),
+      // a drag slides along one line, so segments on several lines are only tapped
       child: GestureDetector(
-        onHorizontalDragStart: (DragStartDetails details) => setState(() => _dragX = details.localPosition.dx),
-        onHorizontalDragUpdate: (DragUpdateDetails details) => setState(() => _dragX = details.localPosition.dx),
-        onHorizontalDragEnd: (DragEndDetails _) => _endDrag(),
-        onHorizontalDragCancel: () => setState(() => _dragX = null),
+        onHorizontalDragStart: wraps
+            ? null
+            : (DragStartDetails details) => setState(() => _dragX = details.localPosition.dx),
+        onHorizontalDragUpdate: wraps
+            ? null
+            : (DragUpdateDetails details) => setState(() => _dragX = details.localPosition.dx),
+        onHorizontalDragEnd: wraps ? null : (DragEndDetails _) => _endDrag(),
+        onHorizontalDragCancel: wraps ? null : () => setState(() => _dragX = null),
         child: Stack(
           key: _areaKey,
           clipBehavior: Clip.none,
@@ -96,27 +109,28 @@ class _MySegmentedControlState extends State<MySegmentedControl> {
                 child: GlassKnob(isGlass: _dragX != null, color: widget.thumbColor),
               ),
             // A regular control: every segment as wide as the widest.
-            if (widget.proportionalWidth) row else IntrinsicWidth(child: row),
+            if (widget.proportionalWidth || wraps) row else IntrinsicWidth(child: row),
           ],
         ),
       ),
     );
-    // Its own glass everywhere, a glass dialog included, like the buttons beside it.
-    return LiquidGlass(radius: SizeForRadius.capsule, child: track);
+    // Its own glass everywhere, a glass dialog included, like the buttons beside it; a capsule around one line,
+    // a card around several, which a capsule would round away.
+    return LiquidGlass(radius: _isOnSeveralLines ? SizeForRadius.card : SizeForRadius.capsule, child: track);
   }
 
   /// Builds the segment of [value]: its label, in bold when it is the picked one.
   Widget _buildSegment(int value) {
     final bool isPicked = value == widget.groupValue;
+    final Widget text = DefaultTextStyle.merge(
+      style: TextStyle(fontWeight: isPicked ? FontWeight.w600 : FontWeight.w500),
+      textAlign: TextAlign.center,
+      child: widget.children[value]!,
+    );
     final Widget label = Padding(
       padding: const EdgeInsets.symmetric(horizontal: _segmentHorizontalPadding, vertical: _segmentVerticalPadding),
-      child: Center(
-        child: DefaultTextStyle.merge(
-          style: TextStyle(fontWeight: isPicked ? FontWeight.w600 : FontWeight.w500),
-          textAlign: TextAlign.center,
-          child: widget.children[value]!,
-        ),
-      ),
+      // centered in a segment widened to the widest; a wrapped segment is as wide as its label, as a line needs
+      child: widget.wraps ? text : Center(child: text),
     );
     return Semantics(
       button: true,
@@ -143,6 +157,9 @@ class _MySegmentedControlState extends State<MySegmentedControl> {
       }
     }
   }
+
+  /// True once the segments are measured on more than one line.
+  bool get _isOnSeveralLines => _segmentRects.values.map((Rect rect) => rect.top).toSet().length > 1;
 
   /// Measures where each segment sits, for the thumb, and rebuilds when that changed.
   void _measure() {

@@ -152,6 +152,9 @@ class Field<O extends DataInterface, T> {
   /// Returns text a person can read for [instance]: the reading callback when set, else the serialized value.
   String getReadableValue(O instance) => (_getValueForReading ?? _getValueForSerialization)(instance).toString();
 
+  /// True when the field has its own text for people to read, see [getReadableValue].
+  bool get hasValueForReading => _getValueForReading != null;
+
   /// True when the field accepts edits through [setValue].
   bool get canSetValue => _setValue != null;
 

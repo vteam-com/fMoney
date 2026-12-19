@@ -2,38 +2,32 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/theme_custom_model.dart';
 
-const double _diffBackgroundAlpha = 0.3;
+const double _diffBackgroundAlpha = 0.25;
 
-/// Wraps text in the theme's error tint to indicate an old value.
+/// Shows [text] as a value being replaced or removed: struck through on the theme's error tint.
 Widget diffTextOldValue(String text) {
   return Builder(
-    builder: (BuildContext context) {
-      final Color color = context.colorTheme.error;
-      return diffText(text, color.withValues(alpha: _diffBackgroundAlpha), color, true);
-    },
+    builder: (BuildContext context) =>
+        diffText(text, context.colorTheme.error.withValues(alpha: _diffBackgroundAlpha), lineThrough: true),
   );
 }
 
-/// Wraps text in the theme's success tint to indicate a new value.
+/// Shows [text] as a new value, on the theme's success tint.
 Widget diffTextNewValue(String text) {
   return Builder(
-    builder: (BuildContext context) {
-      final Color color = context.colorTheme.success;
-      return diffText(text, color.withValues(alpha: _diffBackgroundAlpha), color, false);
-    },
+    builder: (BuildContext context) =>
+        diffText(text, context.colorTheme.success.withValues(alpha: _diffBackgroundAlpha)),
   );
 }
 
-/// Wraps text in a colored background for diff display.
-Widget diffText(
-  String text,
-  Color backgroundColor,
-  Color _, // textColor,
-  bool _, // lineTrough,
-) {
+/// Shows [text] on a rounded [backgroundColor] chip, struck through when [lineThrough].
+Widget diffText(String text, Color backgroundColor, {bool lineThrough = false}) {
   return Container(
-    padding: const EdgeInsets.all(SizeForPadding.nano),
-    color: backgroundColor,
-    child: Text(text, style: const TextStyle(fontSize: SizeForText.tiny)),
+    padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.small, vertical: SizeForPadding.nano),
+    decoration: BoxDecoration(
+      color: backgroundColor,
+      borderRadius: BorderRadius.circular(SizeForRadius.small),
+    ),
+    child: Text(text, style: TextStyle(decoration: lineThrough ? TextDecoration.lineThrough : null)),
   );
 }

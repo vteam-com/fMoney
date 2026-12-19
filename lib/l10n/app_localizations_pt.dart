@@ -2307,6 +2307,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get saveAsSqlite => 'Salvar Como SQLite...';
 
   @override
+  String get savingFile => 'Salvando…';
+
+  @override
   String get savingLabel => 'Economizando';
 
   @override

@@ -21,10 +21,12 @@ import 'package:money/shared/presentation/services/browser_file_reopen_failure_e
 import 'package:money/shared/presentation/services/browser_file_session_service.dart';
 import 'package:money/shared/presentation/services/money_data_io_service.dart';
 import 'package:money/shared/presentation/services/money_file_formats_helper.dart';
+import 'package:money/views/panels/dialogs/pending_changes_dialog.dart';
 import 'package:money/widgets/pure/snack_bar_service.dart';
 import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 /// The channel url_launcher uses when no platform implementation is registered, as in tests.
 const MethodChannel _urlLauncherChannel = MethodChannel('plugins.flutter.io/url_launcher');
@@ -645,6 +647,71 @@ void main() {
         isTrue,
       );
       expect(reloaded.accounts.getByName('Added by test'), isNotNull);
+    });
+
+    testWidgets('saving shows its progress and ignores a second save while one runs', (WidgetTester tester) async {
+      await pumpApp(tester);
+      await loadSample(tester);
+      addAccount();
+      final Finder progress = find.text(AppL10n.tr(AppTranslationKeys.savingFile));
+      // another app holds the file for now, as a sync client may: the save waits for it, showing its progress
+      final Database otherApp = sqlite3.open(samplePath)..execute('BEGIN EXCLUSIVE');
+
+      final Future<bool> saving = controller.onSave();
+      // pressed again while the first save runs: the same rows are not written twice
+      expect(await controller.onSave(), isFalse);
+      for (int attempt = 0; attempt < 200 && progress.evaluate().isEmpty; attempt++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await tester.pump();
+      }
+      expect(progress, findsOneWidget);
+      expect(find.text('sample.mmdb'), findsOneWidget);
+
+      otherApp
+        ..execute('COMMIT')
+        ..close();
+      expect(await finish(tester, saving), isTrue);
+      expect(progress, findsNothing);
+      expect(controller.trackMutations.isMutated(), isFalse);
+    });
+
+    testWidgets('saving without a window still writes the file, with no progress to show', (
+      WidgetTester tester,
+    ) async {
+      await loadSample(tester);
+      addAccount();
+      expect(AppRouter.context, isNull);
+
+      expect(await run(tester, controller.onSave), isTrue);
+
+      expect(controller.trackMutations.isMutated(), isFalse);
+    });
+
+    testWidgets('Save in the review of the changes closes it, then saves', (WidgetTester tester) async {
+      // a desktop window, tall enough for the review and its buttons
+      tester.view
+        ..physicalSize = const Size(1100, 1000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester);
+      await loadSample(tester);
+      addAccount();
+      PendingChangesDialog.show(tester.element(find.byKey(const Key('home'))));
+      await tester.pumpAndSettle();
+      expect(find.byType(PendingChangesDialog), findsOneWidget);
+
+      await tester.tap(find.text(AppL10n.tr(AppTranslationKeys.save)));
+      // past its closing animation; the save's progress keeps turning, so the app never settles meanwhile
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(PendingChangesDialog), findsNothing);
+
+      for (int attempt = 0; attempt < 200 && controller.trackMutations.isMutated(); attempt++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+      expect(controller.trackMutations.isMutated(), isFalse);
     });
 
     testWidgets('saving refuses when the file is gone', (WidgetTester tester) async {

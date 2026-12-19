@@ -184,6 +184,8 @@ String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, St
       return l10n.saveAsCsvZip;
     case AppTranslationKeys.saveAsSqlite:
       return l10n.saveAsSqlite;
+    case AppTranslationKeys.savingFile:
+      return l10n.savingFile;
     case AppTranslationKeys.savingLabel:
       return l10n.savingLabel;
     case AppTranslationKeys.searchForPayee:

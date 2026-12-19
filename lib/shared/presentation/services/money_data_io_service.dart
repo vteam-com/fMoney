@@ -6,6 +6,7 @@ import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/database_interface.dart';
+import 'package:money/data/models/sql_row_write_model.dart';
 import 'package:money/data/storages/database_storage.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/screen_paint_helper.dart'
@@ -79,13 +80,17 @@ class MoneyDataIO {
   ///
   /// The previous file is kept as `<file>.bak`, and all changes are written in one transaction:
   /// on any error nothing is written and every pending change stays pending.
-  Future<String?> saveToSql(Data data, {required String filePath}) {
-    return _saveInTransaction(
-      data,
+  /// The file is written on a background isolate, so the screen keeps painting while it is.
+  Future<String?> saveToSql(Data data, {required String filePath}) async {
+    final MoneyFileBytes written = await _writeSqlFile(
       filePath: filePath,
-      writeTable: (DatabaseInterface db, String tableName, MoneyObjects<DataObject> collection) =>
-          collection.saveSql(db, tableName),
+      tables: _sqlWrites(data, (MoneyObjects<DataObject> collection) => collection.pendingSqlWrites()),
+      readBytesBack: false,
     );
+    if (written.error == null) {
+      markAllSaved(data);
+    }
+    return written.error;
   }
 
   /// Writes every live object into a brand-new SQLite file at [filePath] and returns its bytes (used by Save As).
@@ -99,16 +104,11 @@ class MoneyDataIO {
         file.deleteSync();
       }
     }
-    Uint8List? bytes;
-    final String? errorMessage = await _saveInTransaction(
-      data,
+    return _writeSqlFile(
       filePath: filePath,
-      commitState: false,
-      writeTable: (DatabaseInterface db, String tableName, MoneyObjects<DataObject> collection) =>
-          collection.saveAllSql(db, tableName),
-      onCommitted: (DatabaseInterface db) => bytes = db.toBytes(),
+      tables: _sqlWrites(data, (MoneyObjects<DataObject> collection) => collection.allSqlWrites()),
+      readBytesBack: true,
     );
-    return (bytes: bytes, error: errorMessage);
   }
 
   /// Marks every collection as matching the saved file (see [MoneyObjects.onSaveCommitted]).
@@ -118,56 +118,30 @@ class MoneyDataIO {
     }
   }
 
-  /// Runs [writeTable] for every table inside one SQL transaction, then [onCommitted] with the database still open,
-  /// then (if [commitState]) marks the data as saved; returns null on success, else the error message.
-  Future<String?> _saveInTransaction(
-    Data data, {
-    required String filePath,
-    required void Function(DatabaseInterface db, String tableName, MoneyObjects<DataObject> collection) writeTable,
-    bool commitState = true,
-    void Function(DatabaseInterface db)? onCommitted,
-  }) async {
-    // the web has no file system: its database is always a new one in the page
-    final bool isExistingFile = !kIsWeb && File(filePath).existsSync();
-    final DatabaseInterface db = _openDatabase();
-    try {
-      await db.load(filePath, Uint8List(0));
-      if (isExistingFile) {
-        _keepBackupOf(filePath);
-      }
-      db.execute(SharedSqlStrings.sqlBeginTransaction);
-      try {
-        if (!await db.tableExists(SharedStrings.tableEvents)) {
-          // Create the Events table if it doesn't exist
-          db.execute(SharedSqlStrings.sqlCreateEventsTable);
-        }
-        for (final _Table table in _tables(data)) {
-          writeTable(db, table.tableName, table.collection);
-        }
-        db.execute(SharedSqlStrings.sqlCommitTransaction);
-      } catch (_) {
-        db.execute(SharedSqlStrings.sqlRollbackTransaction);
-        rethrow;
-      }
-      onCommitted?.call(db);
-    } catch (e) {
-      return e.toString();
-    } finally {
-      db.dispose();
-    }
-
-    if (commitState) {
-      markAllSaved(data);
-    }
-    return null;
+  /// Returns, for every table of [data] in save order, the rows [rowsOf] its collection gives.
+  List<SqlTableWrites> _sqlWrites(Data data, List<SqlRowWrite> Function(MoneyObjects<DataObject>) rowsOf) {
+    return <SqlTableWrites>[
+      for (final _Table table in _tables(data)) (tableName: table.tableName, rows: rowsOf(table.collection)),
+    ];
   }
 
-  /// Copies [filePath] to `<file>.bak` (replacing an older backup) before it gets overwritten.
-  void _keepBackupOf(String filePath) {
-    final File file = File(filePath);
-    if (file.existsSync()) {
-      file.copySync('$filePath$_backupFileSuffix');
-    }
+  /// Writes [tables] into the SQLite file at [filePath] on a background isolate (inline on the web, which has
+  /// none); returns the file's bytes when [readBytesBack], and the error message when the write failed.
+  Future<MoneyFileBytes> _writeSqlFile({
+    required String filePath,
+    required List<SqlTableWrites> tables,
+    required bool readBytesBack,
+  }) {
+    final DatabaseInterface Function() openDatabase = _openDatabase;
+    return compute(
+      (List<SqlTableWrites> rows) => _writeTablesToSqlFile(
+        openDatabase: openDatabase,
+        filePath: filePath,
+        tables: rows,
+        readBytesBack: readBytesBack,
+      ),
+      tables,
+    );
   }
 
   // --- CSV Extension Methods ---
@@ -281,4 +255,59 @@ List<_Table> _tables(Data data) {
 /// Returns every row of the table [tableName] of [db].
 Future<List<Map<String, dynamic>>> _selectAll(DatabaseInterface db, String tableName) async {
   return await db.select('${SharedSqlStrings.sqlSelectAllPrefix}$tableName');
+}
+
+/// Writes [tables] into the SQLite file at [filePath], made with [openDatabase], in one transaction; returns the
+/// file's bytes when [readBytesBack], and the error message when the write failed.
+///
+/// A file that already exists is first copied to `<file>.bak`. Runs on a background isolate, so it reads nothing
+/// but its arguments.
+Future<MoneyFileBytes> _writeTablesToSqlFile({
+  required DatabaseInterface Function() openDatabase,
+  required String filePath,
+  required List<SqlTableWrites> tables,
+  required bool readBytesBack,
+}) async {
+  // the web has no file system: its database is always a new one in the page
+  final bool isExistingFile = !kIsWeb && File(filePath).existsSync();
+  final DatabaseInterface db = openDatabase();
+  Uint8List? bytes;
+  try {
+    await db.load(filePath, Uint8List(0));
+    if (isExistingFile) {
+      _keepBackupOf(filePath);
+    }
+    db.execute(SharedSqlStrings.sqlBeginTransaction);
+    try {
+      if (!await db.tableExists(SharedStrings.tableEvents)) {
+        // Create the Events table if it doesn't exist
+        db.execute(SharedSqlStrings.sqlCreateEventsTable);
+      }
+      for (final SqlTableWrites table in tables) {
+        for (final SqlRowWrite row in table.rows) {
+          row.applyTo(db, table.tableName);
+        }
+      }
+      db.execute(SharedSqlStrings.sqlCommitTransaction);
+    } catch (_) {
+      db.execute(SharedSqlStrings.sqlRollbackTransaction);
+      rethrow;
+    }
+    if (readBytesBack) {
+      bytes = db.toBytes();
+    }
+  } catch (e) {
+    return (bytes: null, error: e.toString());
+  } finally {
+    db.dispose();
+  }
+  return (bytes: bytes, error: null);
+}
+
+/// Copies [filePath] to `<file>.bak` (replacing an older backup) before it gets overwritten.
+void _keepBackupOf(String filePath) {
+  final File file = File(filePath);
+  if (file.existsSync()) {
+    file.copySync('$filePath${MoneyDataIO._backupFileSuffix}');
+  }
 }

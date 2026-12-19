@@ -2313,6 +2313,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saveAsSqlite => 'Enregistrer sous SQLite...';
 
   @override
+  String get savingFile => 'Enregistrement…';
+
+  @override
   String get savingLabel => 'Épargne';
 
   @override

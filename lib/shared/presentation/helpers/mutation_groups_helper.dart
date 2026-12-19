@@ -1,123 +1,96 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_object_model.dart';
+import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
-import 'package:money/helpers/constants_helper.dart';
+import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
+import 'package:money/shared/presentation/helpers/field_change_model.dart';
 import 'package:money/shared/presentation/helpers/mutation_group_model.dart';
-import 'package:money/widgets/pure/diff_widget.dart';
-import 'package:money/widgets/pure/gaps_helper.dart';
-
-const double _diffIdOpacity = 0.5;
 
 /// Groups the objects of [data] with the given [typeOfMutation] by table, for the pending changes UI.
 List<MutationGroup> getMutationGroups(Data data, MutationType typeOfMutation) {
-  final List<MutationGroup> allMutationGroups = <MutationGroup>[];
-
-  for (final MoneyObjects<DataObject> moneyObjects in data.tables) {
-    final List<DataObject> mutatedInstances = moneyObjects.getMutatedObjects(
-      typeOfMutation,
-    );
-    if (mutatedInstances.isNotEmpty) {
-      final MutationGroup mutationGroup = MutationGroup();
-      mutationGroup.title = moneyObjects.displayName;
-      mutationGroup.whatWasMutated = buildWhatWasMutatedWidgets(
-        mutatedInstances,
-      );
-      allMutationGroups.add(mutationGroup);
-    }
-  }
-  return allMutationGroups;
+  return <MutationGroup>[
+    for (final MoneyObjects<DataObject> collection in data.tables)
+      if (collection.getMutatedObjects(typeOfMutation) case final List<DataObject> objects when objects.isNotEmpty)
+        MutationGroup(title: collection.displayName, objects: objects, collection: collection),
+  ];
 }
 
-/// Builds UI widgets describing what fields changed for the given objects.
-List<Widget> buildWhatWasMutatedWidgets(List<DataObject> objects) {
-  final List<Widget> widgets = <Widget>[];
-  for (final DataObject moneyObject in objects) {
-    final MyJson jsonDelta = moneyObject.getMutatedDiff();
-
-    final List<Widget> diffWidgets = <Widget>[];
-
-    jsonDelta.forEach((String key, dynamic value) {
-      // Field Name
-      final Widget instanceName = Text(
-        key,
-        style: const TextStyle(fontSize: SizeForText.nano),
-      );
-
-      switch (moneyObject.mutation) {
-        case MutationType.inserted:
-          final String valueToAddAsString = value['after'].toString();
-          if (valueToAddAsString.isNotEmpty) {
-            diffWidgets.add(
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  instanceName,
-                  diffTextNewValue(valueToAddAsString),
-                ],
-              ),
-            );
-          }
-
-        case MutationType.deleted:
-          diffWidgets.add(
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                instanceName,
-                diffTextOldValue(value['after'].toString()),
-              ],
-            ),
-          );
-        case MutationType.changed:
-        default:
-          diffWidgets.add(
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                instanceName,
-                diffTextOldValue(value['before'].toString()),
-                diffTextNewValue(value['after'].toString()),
-              ],
-            ),
-          );
+/// Returns the fields of [object], from [collection], that its pending change sets, as a person reads them.
+///
+/// An added object lists the values it gets, and a deleted object the values it had, skipping those a blank new
+/// object has too; a changed object lists each field that differs from the file, before and after.
+List<FieldChange> describeFieldChanges(DataObject object, MoneyObjects<DataObject> collection) {
+  switch (object.mutation) {
+    case MutationType.inserted:
+      return <FieldChange>[
+        for (final (AnyField field, String text) in _valuesSet(object, collection))
+          FieldChange(label: field.label, before: '', after: text),
+      ];
+    case MutationType.deleted:
+      // as it is in the file, even when it was edited before being deleted
+      final MyJson? saved = object.valueBeforeEdit;
+      return <FieldChange>[
+        for (final (AnyField field, String text) in _valuesSet(
+          saved == null ? object : collection.instanceFromJson(saved),
+          collection,
+        ))
+          FieldChange(label: field.label, before: text, after: ''),
+      ];
+    default:
+      final MyJson? saved = object.valueBeforeEdit;
+      if (saved == null) {
+        return <FieldChange>[];
       }
-    });
-
-    widgets.add(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text(
-                moneyObject.getRepresentation(),
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              Opacity(
-                opacity: _diffIdOpacity,
-                child: SelectableText(
-                  moneyObject.uniqueId.toString(),
-                  style: const TextStyle(fontSize: SizeForText.nano),
-                ),
-              ),
-            ],
-          ),
-          gapMedium(),
-          Padding(
-            padding: const EdgeInsets.only(left: SizeForPadding.normal),
-            child: Wrap(
-              spacing: SizeForPadding.large,
-              runSpacing: SizeForPadding.large,
-              children: diffWidgets,
-            ),
-          ),
-        ],
-      ),
-    );
+      final DataObject before = collection.instanceFromJson(saved);
+      final Set<String> changedNames = object.getMutatedDiff().keys.toSet();
+      return <FieldChange>[
+        for (final AnyField field in _describedFields(object))
+          if (changedNames.contains(field.serializeName)) _changeOf(field, before, object),
+      ];
   }
-  return widgets;
+}
+
+/// Returns the change of [field] from [before] to [after]; when both read the same (e.g. the time of a date
+/// changed), the stored values tell them apart.
+FieldChange _changeOf(AnyField field, DataObject before, DataObject after) {
+  final String beforeText = readableFieldText(before, field);
+  final String afterText = readableFieldText(after, field);
+  return beforeText == afterText
+      ? FieldChange(
+          label: field.label,
+          before: '${field.getValueForSerialization(before) ?? ''}',
+          after: '${field.getValueForSerialization(after) ?? ''}',
+        )
+      : FieldChange(label: field.label, before: beforeText, after: afterText);
+}
+
+/// Returns each field of [object], from [collection], whose text differs from a blank new object's, with that text.
+Iterable<(AnyField, String)> _valuesSet(DataObject object, MoneyObjects<DataObject> collection) sync* {
+  final DataObject blank = collection.instanceFromJson(<String, dynamic>{});
+  for (final AnyField field in _describedFields(object)) {
+    final String text = readableFieldText(object, field);
+    if (text != readableFieldText(blank, field)) {
+      yield (field, text);
+    }
+  }
+}
+
+/// Returns the stored fields of [object] worth showing a person: all but its id, which the row shows already.
+Iterable<AnyField> _describedFields(DataObject object) =>
+    object.fieldDefinitions.where((AnyField field) => field.serializeName.isNotEmpty && field is! FieldId);
+
+/// Returns the text a person reads for [field] of [object]: its own reading text when it has one, a date as a
+/// date, and nothing for no value.
+String readableFieldText(DataObject object, AnyField field) {
+  if (field.hasValueForReading) {
+    return field.getReadableValue(object);
+  }
+  final dynamic value = field.getValueForDisplay(object);
+  return switch (value) {
+    null => '',
+    final DateTime date => dateToString(date),
+    _ => value.toString(),
+  };
 }

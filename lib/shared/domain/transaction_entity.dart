@@ -390,6 +390,10 @@ class Transaction extends IdEntity<Transaction> {
     readValue: (MyJson row, String key) => row.getInt(key, unsetId),
     useAsDetailPanels: defaultCallbackValueFalse,
     getValueForDisplay: (Transaction instance) => instance.fieldTransfer.value,
+    // the account of the linked transaction, as people know a transfer; nothing when there is none
+    getValueForReading: (Transaction instance) => instance.fieldTransfer.value == unsetId
+        ? ''
+        : instance.data.getTransaction(instance.fieldTransfer.value)?.accountName ?? '',
   );
 
   /// Transfer Split
@@ -399,6 +403,9 @@ class Transaction extends IdEntity<Transaction> {
     serializeName: SharedDomainStrings.domainString145,
     valueWhenMissing: unsetId,
     useAsDetailPanels: defaultCallbackValueFalse,
+    // nothing when there is no split, rather than its unset id
+    getValueForReading: (Transaction instance) =>
+        instance.fieldTransferSplit.value == unsetId ? '' : instance.fieldTransferSplit.value.toString(),
   );
 
   /// cache instances of related MoneyObjects
@@ -417,10 +424,9 @@ class Transaction extends IdEntity<Transaction> {
   @override
   FieldDefinitions get fieldDefinitions => fields.definitions;
 
+  /// Its date, account, payee and amount, so a person tells it from the other transactions of the account.
   @override
-  String getRepresentation() {
-    return accountName;
-  }
+  String getRepresentation() => toString();
 
   @override
   DataObject rollup(List<DataObject> moneyObjectInstances) {

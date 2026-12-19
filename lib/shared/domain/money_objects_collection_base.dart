@@ -2,9 +2,9 @@ import 'dart:math';
 
 import 'package:money/data/models/data_interface.dart';
 import 'package:money/data/models/data_object_model.dart';
-import 'package:money/data/models/database_interface.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
+import 'package:money/data/models/sql_row_write_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/json_helper.dart';
@@ -229,45 +229,37 @@ abstract class MoneyObjects<T extends DataObject> {
     // implement in the override derived classes
   }
 
-  /// Saves mutated objects to SQL via the provided database interface.
+  /// Returns the rows a save writes for the pending changes of this collection.
   ///
   /// Mutation flags are left as-is; call [onSaveCommitted] once the whole save succeeded,
   /// so a failed save keeps every pending change.
-  bool saveSql(DatabaseInterface db, String tableName) {
+  List<SqlRowWrite> pendingSqlWrites() {
+    final List<SqlRowWrite> writes = <SqlRowWrite>[];
     for (final DataObject item in _iterableListOfMoneyObject(true)) {
       switch (item.mutation) {
         case MutationType.none:
           break;
         case MutationType.inserted:
-          db.itemInsert(tableName, item.getPersistableJSon());
-
+          writes.add(SqlRowWrite.insert(item.getPersistableJSon()));
         case MutationType.changed:
-          db.itemUpdate(
-            tableName,
-            item.getPersistableJSon(),
-            item.getWhereClause(),
-          );
-
+          writes.add(SqlRowWrite.update(item.getPersistableJSon(), item.getWhereClause()));
         case MutationType.deleted:
-          db.itemDelete(tableName, item.getWhereClause());
-
+          writes.add(SqlRowWrite.delete(item.getWhereClause()));
         default:
           AppLogger.warning(
             module: 'money_objects_collection_base',
-            operation: 'saveSql',
+            operation: 'pendingSqlWrites',
             message: 'Unhandled change ${item.mutation}',
           );
       }
     }
-    return true;
+    return writes;
   }
 
-  /// Inserts every live (not deleted) object, ignoring mutation flags; used to write a new file.
-  void saveAllSql(DatabaseInterface db, String tableName) {
-    for (final DataObject item in _iterableListOfMoneyObject()) {
-      db.itemInsert(tableName, item.getPersistableJSon());
-    }
-  }
+  /// Returns every live (not deleted) object as a row to insert, ignoring mutation flags; used to write a new file.
+  List<SqlRowWrite> allSqlWrites() => <SqlRowWrite>[
+    for (final DataObject item in _iterableListOfMoneyObject()) SqlRowWrite.insert(item.getPersistableJSon()),
+  ];
 
   /// Marks the collection as matching the file after a successful save:
   /// deleted objects are dropped from memory, other objects become unchanged with a fresh baseline.

@@ -1257,6 +1257,7 @@
   "saveAs": "Enregistrer sous...",
   "saveAsCsvZip": "Enregistrer sous CSV-ZIP...",
   "saveAsSqlite": "Enregistrer sous SQLite...",
+  "savingFile": "Enregistrement…",
   "savingLabel": "Épargne",
   "searchForPayee": "Rechercher un bénéficiaire",
   "securitySymbolInvalid": "Le titre \"{symbol}\" n'est pas valide",

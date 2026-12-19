@@ -4234,6 +4234,12 @@ abstract class AppLocalizations {
   /// **'Save As SQLite...'**
   String get saveAsSqlite;
 
+  /// No description provided for @savingFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get savingFile;
+
   /// No description provided for @savingLabel.
   ///
   /// In en, this message translates to:
