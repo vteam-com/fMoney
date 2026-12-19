@@ -30,6 +30,7 @@
 - Decide from the room the widget actually gets (`LayoutBuilder` constraints), not the screen size, since panels and cards are narrower than the window; one parent decides and passes it down, so a header and its rows always agree.
 - On narrow widths, give the primary content (names, amounts) the room: shrink fixed columns, fold secondary details into a subtitle, and turn captioned buttons into icon buttons whose tooltip is the caption.
 - Columns that must line up (amounts, actions) keep fixed widths in both layouts.
+- Buttons in a row stay balanced: every caption fits its button on one line and buttons side by side share one height. When a caption would wrap, stack the buttons full width (as `MyAlertDialog`'s compact alert does) or shorten the caption; never ship a lopsided pair of a one-line and a two-line button.
 - Add a widget test at a narrow width alongside the wide one, asserting no overflow (`tester.takeException()` is null).
 
 ## Git

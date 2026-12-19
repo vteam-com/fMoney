@@ -8,7 +8,13 @@ import '../helpers/test_fixtures_helper.dart';
 
 void main() {
   /// Pumps a [MyAlertDialog] with two actions in a window [width] wide.
-  Future<void> pumpDialog(WidgetTester tester, double width, {bool isCompact = false, int buttonCount = 2}) async {
+  Future<void> pumpDialog(
+    WidgetTester tester,
+    double width, {
+    bool isCompact = false,
+    int buttonCount = 2,
+    String lastCaption = '',
+  }) async {
     setTestWindowSize(tester, Size(width, 800));
     await tester.pumpWidget(
       MaterialApp(
@@ -17,7 +23,11 @@ void main() {
             title: 'Title',
             isCompact: isCompact,
             actions: <Widget>[
-              for (int i = 1; i <= buttonCount; i++) TextButton(onPressed: () {}, child: Text('Button $i')),
+              for (int i = 1; i <= buttonCount; i++)
+                TextButton(
+                  onPressed: () {},
+                  child: Text(i == buttonCount && lastCaption.isNotEmpty ? lastCaption : 'Button $i'),
+                ),
             ],
             child: const SizedBox(width: double.infinity, child: Text('Body')),
           ),
@@ -90,4 +100,20 @@ void main() {
       tester.getRect(find.widgetWithText(TextButton, 'Button 1')).width,
     );
   });
+
+  for (final double width in <double>[1100, 400]) {
+    testWidgets('at $width wide a compact alert stacks two buttons when a caption would wrap', (
+      WidgetTester tester,
+    ) async {
+      const String longCaption = 'Change every one of these transactions to the right account';
+      await pumpDialog(tester, width, isCompact: true, lastCaption: longCaption);
+
+      final Rect cancel = tester.getRect(find.widgetWithText(TextButton, 'Button 1'));
+      final Rect action = tester.getRect(find.widgetWithText(TextButton, longCaption));
+      expect(action.bottom, lessThan(cancel.top));
+      expect(action.width, cancel.width);
+      expect(action.left, cancel.left);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

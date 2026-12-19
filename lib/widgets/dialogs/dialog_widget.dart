@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
@@ -161,19 +162,69 @@ class MyAlertDialog extends StatelessWidget {
 }
 
 /// Lays out a compact alert's [buttons] as Apple's alerts do: side by side in equal widths when there are at most
-/// [_maxSideBySideAlertButtons], otherwise stacked full width with the default (last) button on top.
-Widget _alertButtons(List<Widget> buttons) {
-  if (buttons.length <= _maxSideBySideAlertButtons) {
-    return Row(
-      spacing: SizeForPadding.normal,
-      children: <Widget>[for (final Widget button in buttons) Expanded(child: button)],
-    );
+/// [_maxSideBySideAlertButtons] and every caption fits its half on one line, otherwise stacked full width with the
+/// default (last) button on top, so a long caption never wraps into a lopsided pair.
+Widget _alertButtons(List<Widget> buttons) => _AlertButtons(children: buttons);
+
+/// The compact alert's button group; see [_alertButtons].
+class _AlertButtons extends MultiChildRenderObjectWidget {
+  const _AlertButtons({required super.children});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderAlertButtons();
+}
+
+/// Parent data of one button in [_RenderAlertButtons].
+class _AlertButtonParentData extends ContainerBoxParentData<RenderBox> {}
+
+/// Measures each button's one-line width to choose between the side-by-side row and the stack.
+class _RenderAlertButtons extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _AlertButtonParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _AlertButtonParentData> {
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _AlertButtonParentData) {
+      child.parentData = _AlertButtonParentData();
+    }
   }
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: SizeForPadding.normal,
-    children: buttons.reversed.toList(),
-  );
+
+  @override
+  void performLayout() {
+    final double width = constraints.maxWidth;
+    final List<RenderBox> buttons = getChildrenAsList();
+    final double slotWidth = (width - SizeForPadding.normal * (buttons.length - 1)) / buttons.length;
+    final bool sideBySide =
+        buttons.length <= _maxSideBySideAlertButtons &&
+        buttons.every((RenderBox button) => button.getMaxIntrinsicWidth(double.infinity) <= slotWidth);
+    double height = 0;
+    if (sideBySide) {
+      double left = 0;
+      for (final RenderBox button in buttons) {
+        button.layout(BoxConstraints.tightFor(width: slotWidth), parentUsesSize: true);
+        (button.parentData! as _AlertButtonParentData).offset = Offset(left, 0);
+        left += slotWidth + SizeForPadding.normal;
+        height = height < button.size.height ? button.size.height : height;
+      }
+    } else {
+      for (final RenderBox button in buttons.reversed) {
+        if (height > 0) {
+          height += SizeForPadding.normal;
+        }
+        button.layout(BoxConstraints.tightFor(width: width), parentUsesSize: true);
+        (button.parentData! as _AlertButtonParentData).offset = Offset(0, height);
+        height += button.size.height;
+      }
+    }
+    size = constraints.constrain(Size(width, height));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }
 
 /// Shows a responsive dialog with adaptive sizing and optional actions; completes when it closes.
