@@ -9,6 +9,8 @@ import 'package:money/shared/presentation/widgets/zoom_widget.dart';
 import 'package:money/views/home/ai/claude_desktop_setup_service.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
 import 'package:money/widgets/components/grouped_row_widget.dart';
+import 'package:money/widgets/components/my_segment_widget.dart';
+import 'package:money/widgets/pure/circle_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
@@ -70,7 +72,7 @@ class SettingsPage extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.all(SizeForPadding.large),
             children: <Widget>[
-              _buildAppearanceSection(themeController),
+              _buildAppearanceSection(context, themeController),
               gapHuge(),
               _buildGeneralSection(preferenceController),
               if (isPlatformDesktop()) ...<Widget>[
@@ -85,7 +87,7 @@ class SettingsPage extends StatelessWidget {
   }
 
   /// Builds the Appearance section: dark mode, theme color and text zoom.
-  Widget _buildAppearanceSection(ThemeController themeController) {
+  Widget _buildAppearanceSection(BuildContext context, ThemeController themeController) {
     return SectionCard(
       title: AppL10n.tr(AppTranslationKeys.appearance),
       separated: true,
@@ -99,7 +101,7 @@ class SettingsPage extends StatelessWidget {
         GroupedRow(
           leading: const Icon(CupertinoIcons.paintbrush),
           title: AppL10n.tr(AppTranslationKeys.themeColor),
-          subtitle: _buildThemeColorSwatches(themeController),
+          subtitle: _buildThemeColorSelector(context, themeController),
         ),
         GroupedRow(
           leading: const Icon(CupertinoIcons.textformat),
@@ -192,27 +194,27 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  /// Builds one swatch per theme color; the selected one is filled and announced as selected.
-  Widget _buildThemeColorSwatches(ThemeController themeController) {
+  /// Builds a segmented control with one segment per theme color: a solid circle of the color beside its name,
+  /// so the colors can be told apart without seeing them; the segments wrap onto more lines where the row is narrow.
+  Widget _buildThemeColorSelector(BuildContext context, ThemeController themeController) {
     final List<String> names = themeController.themeColorNames;
     final List<Color> colors = themeController.themeColors;
-    return Wrap(
-      children: <Widget>[
+    return mySegmentSelector(
+      context: context,
+      wraps: true,
+      segments: <ButtonSegment<int>>[
         for (int index = 0; index < colors.length; index++)
-          Semantics(
-            selected: index == themeController.colorSelected,
-            child: MyIconButton(
-              key: Key('key_theme_${names[index]}'),
-              icon: index == themeController.colorSelected ? CupertinoIcons.paintbrush_fill : CupertinoIcons.paintbrush,
-              color: colors[index],
-              tooltip: names[index],
-              onPressed: () {
-                themeController.setThemeColor(index);
-                DataFileController.to.update();
-              },
-            ),
+          ButtonSegment<int>(
+            value: index,
+            icon: MyCircle(colorFill: colors[index], size: SizeForIcon.small),
+            label: Text(names[index], key: Key('key_theme_${names[index]}')),
           ),
       ],
+      selectedId: themeController.colorSelected,
+      onSelectionChanged: (int index) {
+        themeController.setThemeColor(index);
+        DataFileController.to.update();
+      },
     );
   }
 

@@ -8,6 +8,8 @@ import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/ai/claude_desktop_setup_service.dart';
 import 'package:money/views/screens/settings_screen.dart';
 import 'package:money/widgets/components/app_scaffold_widget.dart';
+import 'package:money/widgets/components/my_segmented_control_widget.dart';
+import 'package:money/widgets/pure/circle_widget.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -44,16 +46,37 @@ void main() {
     expect(find.byKey(Constants.keyZoomIncrease), findsOneWidget);
   });
 
-  testWidgets('tapping a color swatch selects that theme color', (WidgetTester tester) async {
+  testWidgets('names each theme color beside a solid circle of it, and tapping one selects it', (
+    WidgetTester tester,
+  ) async {
     await pumpTestApp(tester, services, const SettingsPage());
 
-    final int tealIndex = services.themeController.themeColorNames.indexOf(
-      AppL10n.tr(AppTranslationKeys.themeColorTeal),
-    );
+    final List<String> names = services.themeController.themeColorNames;
+    final List<Color> colors = services.themeController.themeColors;
+    final Finder selector = find.byType(MySegmentedControl);
+    expect(selector, findsOneWidget);
+    for (int index = 0; index < names.length; index++) {
+      expect(
+        find.descendant(of: selector, matching: find.text(names[index])),
+        findsOneWidget,
+        reason: names[index],
+      );
+      expect(
+        find.descendant(
+          of: selector,
+          matching: find.byWidgetPredicate((Widget widget) => widget is MyCircle && widget.colorFill == colors[index]),
+        ),
+        findsOneWidget,
+        reason: names[index],
+      );
+    }
+
+    final int tealIndex = names.indexOf(AppL10n.tr(AppTranslationKeys.themeColorTeal));
     await tester.tap(find.byKey(Key('key_theme_${AppL10n.tr(AppTranslationKeys.themeColorTeal)}')));
     await tester.pumpAndSettle();
 
     expect(services.themeController.colorSelected, tealIndex);
+    expect(tester.widget<MySegmentedControl>(selector).groupValue, tealIndex);
   });
 
   testWidgets('tapping the closed-accounts row flips the preference', (WidgetTester tester) async {
@@ -94,6 +117,11 @@ void main() {
   testWidgets('lays out without overflow on a narrow window', (WidgetTester tester) async {
     await pumpTestApp(tester, services, const SettingsPage(), size: _narrowWindowSize);
 
+    // the theme colors wrap onto more lines, each still named
+    for (final String name in services.themeController.themeColorNames) {
+      expect(find.text(name), findsOneWidget, reason: name);
+    }
+    await tester.scrollUntilVisible(find.text(AppL10n.tr(AppTranslationKeys.allowClaudeDesktopDetails)), 100);
     expect(find.text(AppL10n.tr(AppTranslationKeys.allowClaudeDesktopDetails)), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -143,7 +171,7 @@ void main() {
 
       expect(find.widgetWithText(MyButton, AppL10n.tr(AppTranslationKeys.connectClaudeDesktop)), findsNothing);
       final Finder connect = find.byTooltip(AppL10n.tr(AppTranslationKeys.connectClaudeDesktop));
-      await tester.ensureVisible(connect);
+      await tester.scrollUntilVisible(connect, 100);
       await tester.pumpAndSettle();
       await tester.tap(connect);
       await tester.pumpAndSettle();

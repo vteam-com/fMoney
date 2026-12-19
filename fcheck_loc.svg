@@ -13552,12 +13552,12 @@ File: lib/views/screens/settings_screen.dart</title>
   <rect x="868.5988608321251" y="1778.8656346964888" width="36.03843393523168" height="17.974700924866866" fill="url(#codeSizeInnerTileDiagonalGradient)"/>
   <rect x="868.5988608321251" y="1778.8656346964888" width="36.03843393523168" height="17.974700924866866" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
   <rect x="868.5988608321251" y="1778.8656346964888" width="36.03843393523168" height="17.974700924866866" fill="transparent" pointer-events="all">
-    <title>23 LOC in Method: SettingsPage._buildThemeColorSwatches()
+    <title>23 LOC in Method: SettingsPage._buildThemeColorSelector()
 
 File: lib/views/screens/settings_screen.dart</title>
   </rect>
   <text x="886.618077799741" y="1787.8529851589221" text-anchor="middle" dominant-baseline="middle" fill="#000" font-weight="700">
-    <tspan x="886.618077799741" dy="-6.0" font-size="3.00">_buildThemeColorSwatches</tspan>
+    <tspan x="886.618077799741" dy="-6.0" font-size="3.00">_buildThemeColorSelector</tspan>
     <tspan x="886.618077799741" dy="14.0" font-size="3.00">23</tspan>
   </text>
 </g>
