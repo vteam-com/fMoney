@@ -33,6 +33,10 @@ const double _sliceGap = 2;
 const double _percentWidth = 44;
 const double _legendMaxWidth = 320;
 
+/// Widest the donut gets, however much room it has: past this it only grows emptier, so the room left over goes
+/// around it, as Apple's charts do.
+const double _maxDiameter = 800;
+
 /// Narrower than this, the legend goes under the donut instead of beside it.
 const double _sideBySideMinWidth = 440;
 
@@ -162,7 +166,7 @@ class _DonutChartState extends State<DonutChart> {
               // Beside its legend, the donut is as tall as the room, leaving the legend its widest; the pair is
               // centered so the room left over splits evenly on both sides
               final double side = min(
-                constraints.maxHeight,
+                min(constraints.maxHeight, _maxDiameter),
                 constraints.maxWidth - _legendMaxWidth - SizeForPadding.huge,
               );
               return Row(
@@ -198,7 +202,7 @@ class _DonutChartState extends State<DonutChart> {
     ];
   }
 
-  /// Builds the ring, sized to fit its box: [onRing] in [ringColors], the slices of [entries] or, when there are
+  /// Builds the ring, sized to fit its box up to [_maxDiameter] and centered in it: [onRing] in [ringColors], the slices of [entries] or, when there are
   /// [parts], those parts, each with its badge when its arc has room for it. A part grows when it or its slice is
   /// hovered.
   Widget _buildDonut(
@@ -212,7 +216,7 @@ class _DonutChartState extends State<DonutChart> {
     ];
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints constraints) {
-        final double side = min(constraints.maxWidth, constraints.maxHeight);
+        final double side = min(min(constraints.maxWidth, constraints.maxHeight), _maxDiameter);
         final double outer = side / 2 - _hoverGrowth;
         if (outer <= 0) {
           return const SizedBox.shrink();
@@ -221,30 +225,32 @@ class _DonutChartState extends State<DonutChart> {
         // The largest square inside the hole holds the center content
         final double centerSide = (outer - ring) * sqrt2;
         // Sized to the ring, else the stack would take the center's size and miss touches on the ring around it
-        return SizedBox.square(
-          dimension: side,
-          child: Stack(
-            alignment: Alignment.center,
-            children: <Widget>[
-              Positioned.fill(
-                child: _buildPie(
-                  onRing,
-                  ringColors,
-                  badges: _arcBadges(onRing, _ringBadges(entries, parts), outer: outer, ring: ring),
-                  isHovered: parts.isEmpty
-                      ? (int index) => index == _hovered
-                      : (int index) => index == _hoveredPart || sliceOf[index] == _hovered,
-                  hole: outer - ring,
-                  ring: ring,
-                  onTouch: parts.isEmpty ? _hover : (int index) => _hover(-1, part: index),
+        return Center(
+          child: SizedBox.square(
+            dimension: side,
+            child: Stack(
+              alignment: Alignment.center,
+              children: <Widget>[
+                Positioned.fill(
+                  child: _buildPie(
+                    onRing,
+                    ringColors,
+                    badges: _arcBadges(onRing, _ringBadges(entries, parts), outer: outer, ring: ring),
+                    isHovered: parts.isEmpty
+                        ? (int index) => index == _hovered
+                        : (int index) => index == _hoveredPart || sliceOf[index] == _hovered,
+                    hole: outer - ring,
+                    ring: ring,
+                    onTouch: parts.isEmpty ? _hover : (int index) => _hover(-1, part: index),
+                  ),
                 ),
-              ),
-              if (widget.center != null)
-                SizedBox.square(
-                  dimension: centerSide,
-                  child: FittedBox(fit: BoxFit.scaleDown, child: widget.center),
-                ),
-            ],
+                if (widget.center != null)
+                  SizedBox.square(
+                    dimension: centerSide,
+                    child: FittedBox(fit: BoxFit.scaleDown, child: widget.center),
+                  ),
+              ],
+            ),
           ),
         );
       },

@@ -37,8 +37,8 @@ dependencies:
   material_ui: 1.14.0
   pasteboard: 0.6.2
   path: 1.9.1
-  path_provider: 2.1.6
-  pdfrx: 3.7.0
+  path_provider: 2.1.7
+  pdfrx: 3.7.1
   shared_preferences: 2.5.6
   sqlite3: 3.9.3
   textify: 0.5.4 # path: "../textify"

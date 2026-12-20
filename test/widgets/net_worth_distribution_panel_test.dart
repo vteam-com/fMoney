@@ -184,6 +184,28 @@ void main() {
     }
   });
 
+  testWidgets('in a large window the donut keeps a comfortable size, centered with its legend', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(2000, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    seedHousehold();
+    await pumpTestApp(tester, services, const NetWorthDistributionPanel(groupBy: DistributionGroupBy.type));
+
+    final Rect panel = tester.getRect(find.byType(DonutChart));
+    final Rect ring = tester.getRect(find.byType(PieChart));
+    final Rect legend = tester.getRect(
+      find.byWidgetPredicate((Widget w) => w is ConstrainedBox && w.constraints.maxWidth == 320),
+    );
+    expect(ring.width, 684);
+    expect(ring.height, 684);
+    // The room left over goes around the pair: as much above the ring as below, and left of it as right of the legend
+    expect(ring.top - panel.top, moreOrLessEquals(panel.bottom - ring.bottom, epsilon: 1));
+    expect(ring.left - panel.left, moreOrLessEquals(panel.right - legend.right, epsilon: 1));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('pointing at a slice or a legend row highlights the slice, or all of a kind\'s', (
     WidgetTester tester,
   ) async {
