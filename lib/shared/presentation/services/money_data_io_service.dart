@@ -14,6 +14,7 @@ import 'package:money/helpers/screen_paint_helper.dart'
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
+import 'package:money/shared/domain/pending_changes_model.dart';
 import 'package:money/shared/presentation/services/money_file_format_model.dart';
 import 'package:path/path.dart' as p;
 
@@ -76,58 +77,49 @@ class MoneyDataIO {
     return !kIsWeb && File(filePath).existsSync() ? filePath : null;
   }
 
-  /// Saves the pending changes into the SQLite file at [filePath]; returns null on success, else the error message.
+  /// Captures the pending changes of every table of [data], in save order; see [PendingChanges.markSaved].
+  PendingChanges capturePendingChanges(Data data) =>
+      PendingChanges.capture(_tables(data).map((_Table table) => table.collection));
+
+  /// Saves the pending changes into the SQLite file at [filePath]; returns the changes written, else the error.
   ///
   /// The previous file is kept as `<file>.bak`, and all changes are written in one transaction:
-  /// on any error nothing is written and every pending change stays pending.
+  /// on any error nothing is written. Every change stays pending until the caller marks the result saved.
   /// The file is written on a background isolate, so the screen keeps painting while it is.
-  Future<String?> saveToSql(Data data, {required String filePath}) async {
-    final MoneyFileBytes written = await _writeSqlFile(
-      filePath: filePath,
-      tables: _sqlWrites(data, (MoneyObjects<DataObject> collection) => collection.pendingSqlWrites()),
-      readBytesBack: false,
+  Future<MoneyFileWritten> saveToSql(Data data, {required String filePath}) async {
+    final PendingChanges changes = capturePendingChanges(data);
+    return _withChanges(
+      changes,
+      await _writeSqlFile(filePath: filePath, tables: changes.sqlWrites, readBytesBack: false),
     );
-    if (written.error == null) {
-      markAllSaved(data);
-    }
-    return written.error;
   }
 
   /// Writes every live object into a brand-new SQLite file at [filePath] and returns its bytes (used by Save As).
   ///
-  /// On the web the database is made in the page instead, and [filePath] is not used.
-  /// Pending changes stay pending: call [markAllSaved] once the file reached its destination.
-  Future<MoneyFileBytes> writeAllToNewSqlFile(Data data, {required String filePath}) async {
+  /// On the web the database is made in the page instead, and [filePath] is not used. Throws when an older file
+  /// at [filePath] cannot be removed.
+  /// Pending changes stay pending until the caller marks the result saved, once the file reached its destination.
+  Future<MoneyFileWritten> writeAllToNewSqlFile(Data data, {required String filePath}) async {
+    final PendingChanges changes = capturePendingChanges(data);
+    final List<SqlTableWrites> tables = <SqlTableWrites>[
+      for (final _Table table in _tables(data)) (tableName: table.tableName, rows: table.collection.allSqlWrites()),
+    ];
     if (!kIsWeb) {
       final File file = File(filePath);
       if (file.existsSync()) {
         file.deleteSync();
       }
     }
-    return _writeSqlFile(
-      filePath: filePath,
-      tables: _sqlWrites(data, (MoneyObjects<DataObject> collection) => collection.allSqlWrites()),
-      readBytesBack: true,
-    );
+    return _withChanges(changes, await _writeSqlFile(filePath: filePath, tables: tables, readBytesBack: true));
   }
 
-  /// Marks every collection as matching the saved file (see [MoneyObjects.onSaveCommitted]).
-  void markAllSaved(Data data) {
-    for (final _Table table in _tables(data)) {
-      table.collection.onSaveCommitted();
-    }
-  }
-
-  /// Returns, for every table of [data] in save order, the rows [rowsOf] its collection gives.
-  List<SqlTableWrites> _sqlWrites(Data data, List<SqlRowWrite> Function(MoneyObjects<DataObject>) rowsOf) {
-    return <SqlTableWrites>[
-      for (final _Table table in _tables(data)) (tableName: table.tableName, rows: rowsOf(table.collection)),
-    ];
-  }
+  /// Returns [written], naming [changes] as what it wrote when it succeeded.
+  MoneyFileWritten _withChanges(PendingChanges changes, MoneyFileWritten written) =>
+      (changes: written.error == null ? changes : null, bytes: written.bytes, error: written.error);
 
   /// Writes [tables] into the SQLite file at [filePath] on a background isolate (inline on the web, which has
   /// none); returns the file's bytes when [readBytesBack], and the error message when the write failed.
-  Future<MoneyFileBytes> _writeSqlFile({
+  Future<MoneyFileWritten> _writeSqlFile({
     required String filePath,
     required List<SqlTableWrites> tables,
     required bool readBytesBack,
@@ -190,39 +182,66 @@ class MoneyDataIO {
     return utf8.decode(fileBytes, allowMalformed: true);
   }
 
-  /// Writes all the data as a CSV-ZIP archive at [filePath], replacing the file there.
+  /// Writes all the data as a CSV-ZIP archive at [filePath], replacing the file there; returns the pending changes
+  /// it holds, else the error.
   ///
   /// The previous file is kept as `<file>.bak`, and the archive is written to a temporary file first,
   /// then moved over [filePath]: on any error the original file is untouched.
-  /// Pending changes stay pending: call [markAllSaved] once this succeeded.
-  /// Returns null on success, else the error message.
-  Future<String?> saveToZippedCsvFile(Data data, {required String filePath}) async {
-    final File temporaryFile = File('$filePath$_temporaryFileSuffix');
-    try {
-      await temporaryFile.writeAsBytes(getCsvZipAchieveListOfInt(data), flush: true);
-      _keepBackupOf(filePath);
-      await temporaryFile.rename(filePath);
-      return null;
-    } catch (e) {
-      if (temporaryFile.existsSync()) {
-        temporaryFile.deleteSync();
-      }
-      return e.toString();
-    }
+  /// The tables are turned into CSV text here, then zipped and written on a background isolate, so the screen keeps
+  /// painting meanwhile. Every change stays pending until the caller marks the result saved.
+  Future<MoneyFileWritten> saveToZippedCsvFile(Data data, {required String filePath}) async {
+    final PendingChanges changes = capturePendingChanges(data);
+    final String? error = await _writeZippedCsvFileInBackground(filePath, _csvFiles(data));
+    return (changes: error == null ? changes : null, bytes: null, error: error);
   }
 
-  /// Creates and returns CSV zip archive as list of integers.
-  List<int> getCsvZipAchieveListOfInt(Data data) {
-    // Create the ZIP archive
-    final Archive archive = Archive();
+  /// Returns all the data as the bytes of a CSV-ZIP archive, with the pending changes it holds.
+  ///
+  /// The archive is zipped on a background isolate (inline on the web, which has none).
+  Future<MoneyFileWritten> csvZipBytes(Data data) async {
+    final PendingChanges changes = capturePendingChanges(data);
+    return (changes: changes, bytes: await compute(_zipCsvFiles, _csvFiles(data)), error: null);
+  }
 
-    // One CSV file per table
-    for (final _Table table in _tables(data)) {
-      final List<int> bytes = utf8.encode(table.collection.toCSV());
-      archive.addFile(ArchiveFile(table.csvFileName, bytes.length, bytes));
+  /// Returns every table of [data] as the CSV file the archive holds for it.
+  List<_CsvFile> _csvFiles(Data data) => <_CsvFile>[
+    for (final _Table table in _tables(data)) (name: table.csvFileName, text: table.collection.toCSV()),
+  ];
+}
+
+/// One file of a CSV-ZIP archive: its [name] and its CSV [text].
+typedef _CsvFile = ({String name, String text});
+
+/// Returns [files] zipped into one archive.
+Uint8List _zipCsvFiles(List<_CsvFile> files) {
+  final Archive archive = Archive();
+  for (final _CsvFile file in files) {
+    final List<int> bytes = utf8.encode(file.text);
+    archive.addFile(ArchiveFile(file.name, bytes.length, bytes));
+  }
+  return Uint8List.fromList(ZipEncoder().encode(archive));
+}
+
+/// Runs [_writeZippedCsvFile] on a background isolate (inline on the web); top level, so that only [filePath] and
+/// [files] are sent to it.
+Future<String?> _writeZippedCsvFileInBackground(String filePath, List<_CsvFile> files) =>
+    compute((List<_CsvFile> csvFiles) => _writeZippedCsvFile(filePath, csvFiles), files);
+
+/// Writes [files] zipped at [filePath] through a temporary file, keeping the previous file as `<file>.bak`;
+/// returns null on success, else the error message. Runs on a background isolate, so it reads nothing but its
+/// arguments.
+Future<String?> _writeZippedCsvFile(String filePath, List<_CsvFile> files) async {
+  final File temporaryFile = File('$filePath${MoneyDataIO._temporaryFileSuffix}');
+  try {
+    await temporaryFile.writeAsBytes(_zipCsvFiles(files), flush: true);
+    _keepBackupOf(filePath);
+    await temporaryFile.rename(filePath);
+    return null;
+  } catch (e) {
+    if (temporaryFile.existsSync()) {
+      temporaryFile.deleteSync();
     }
-    // Encode the archive to a byte array
-    return ZipEncoder().encode(archive);
+    return e.toString();
   }
 }
 
@@ -262,7 +281,7 @@ Future<List<Map<String, dynamic>>> _selectAll(DatabaseInterface db, String table
 ///
 /// A file that already exists is first copied to `<file>.bak`. Runs on a background isolate, so it reads nothing
 /// but its arguments.
-Future<MoneyFileBytes> _writeTablesToSqlFile({
+Future<MoneyFileWritten> _writeTablesToSqlFile({
   required DatabaseInterface Function() openDatabase,
   required String filePath,
   required List<SqlTableWrites> tables,
@@ -297,11 +316,11 @@ Future<MoneyFileBytes> _writeTablesToSqlFile({
       bytes = db.toBytes();
     }
   } catch (e) {
-    return (bytes: null, error: e.toString());
+    return (changes: null, bytes: null, error: e.toString());
   } finally {
     db.dispose();
   }
-  return (bytes: bytes, error: null);
+  return (changes: null, bytes: bytes, error: null);
 }
 
 /// Copies [filePath] to `<file>.bak` (replacing an older backup) before it gets overwritten.

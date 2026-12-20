@@ -8,6 +8,7 @@ import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/statement_gap_model.dart';
 import 'package:money/shared/domain/statement_gaps_helper.dart';
+import 'package:money/shared/domain/suggestion_group_model.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 
 /// Preference holding the keys of the suggestions the user dismissed.
@@ -39,6 +40,15 @@ class BookkeepingAdvisor extends ChangeNotifier {
     return _all.where((BookkeepingSuggestion s) => !_dismissed.contains(s.key)).toList();
   }
 
+  /// Suggestions of [group] for the current data that the user has not dismissed, warnings first.
+  List<BookkeepingSuggestion> suggestionsOf(SuggestionGroup group) =>
+      suggestions.where((BookkeepingSuggestion s) => s.kind.group == group).toList();
+
+  /// How many findings wait in [group]: its suggestions and, for [SuggestionGroup.statements], the statement gaps
+  /// listed with them.
+  int countOf(SuggestionGroup group) =>
+      suggestionsOf(group).length + (group == SuggestionGroup.statements ? statementGaps.length : 0);
+
   /// Stretches of the accounts that no bank statement covers, account by account, oldest first.
   List<StatementGap> get statementGaps {
     _refresh();
@@ -51,11 +61,7 @@ class BookkeepingAdvisor extends ChangeNotifier {
     final int count = _data.transactions.length;
     if (stamp != _stamp || count != _stampCount) {
       _all = findBookkeepingSuggestions(_data);
-      _gaps = findStatementGaps(
-        accounts: _data.accounts.iterableList(),
-        transactions: _data.transactions.iterableList(),
-        today: DateTime.now(),
-      );
+      _gaps = findStatementGapsOf(_data, today: DateTime.now());
       _stamp = stamp;
       _stampCount = count;
     }

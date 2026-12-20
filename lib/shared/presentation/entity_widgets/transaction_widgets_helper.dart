@@ -1,10 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
-import 'package:money/data/models/data_access_model.dart';
 import 'package:money/data/models/data_interface.dart';
-import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
-import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
@@ -124,16 +121,7 @@ Widget transactionBuildStatusButtonToggle(Transaction transaction) {
         final MyJson? valueBeforeEdit = transaction.valueBeforeEdit;
         if (valueBeforeEdit != null) {
           final int oldValue = (valueBeforeEdit[transaction.fieldStatus.name] ?? _transactionZeroInt) as int;
-          transaction.fieldStatus.value = TransactionStatus.values[oldValue];
-
-          if (transaction.mutation == MutationType.changed && DataObject.isDataModified(transaction) == false) {
-            transaction.mutation = MutationType.none;
-            DataAccess.trackMutations.increaseNumber(
-              increaseChanged: unsetId,
-            );
-          } else {
-            DataAccess.trackMutations.setLastEditToNow();
-          }
+          transaction.mutateField(transaction.fieldStatus.name, TransactionStatus.values[oldValue], false);
         }
       } else {
         transaction.mutateField(transaction.fieldStatus.name, TransactionStatus.cleared, false);

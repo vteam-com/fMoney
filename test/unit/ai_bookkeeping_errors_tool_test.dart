@@ -240,6 +240,21 @@ void main() {
     );
   });
 
+  test('lists since when a credit card is not paid off, from which transaction', () async {
+    final Account card = openAccount('Old card', AccountType.credit)..isOpen = false;
+    final Transaction unpaid = createAiTestTransaction(card, payee: 'Shop', amount: -10, date: DateTime(2013, 2, 1));
+    createAiTestTransaction(card, payee: 'Shop', amount: -10, date: DateTime(2013, 3, 1));
+    Data().accounts.onAllDataLoaded();
+
+    final Map<String, dynamic> result = await audit(<String, dynamic>{'kind': 'statement_gap'});
+    final Map<String, dynamic> row = (result['statement_gaps']['rows'] as List<dynamic>).firstWhere(
+      (dynamic r) => r['account_id'] == card.uniqueId,
+    ) as Map<String, dynamic>;
+
+    expect(row['not_paid_off_since'], '2013-02-01');
+    expect(row['first_unpaid_transaction_id'], unpaid.uniqueId);
+  });
+
   test('treats a ??? category as no category, not as a balance fix', () async {
     final Transaction sold = createAiTestTransaction(
       fidelity,

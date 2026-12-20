@@ -1,3 +1,4 @@
+import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/database_interface.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/json_helper.dart';
@@ -14,6 +15,15 @@ class SqlRowWrite {
 
   /// Deletes the row matching [where].
   const SqlRowWrite.delete(this.where) : kind = MutationType.deleted, row = const <String, dynamic>{};
+
+  /// Returns the row a save writes for the pending change of [item]: an insert, an update or a delete;
+  /// null when [item] has no pending change.
+  static SqlRowWrite? pendingOf(DataObject item) => switch (item.mutation) {
+    MutationType.inserted => SqlRowWrite.insert(item.getPersistableJSon()),
+    MutationType.changed => SqlRowWrite.update(item.getPersistableJSon(), item.getWhereClause()),
+    MutationType.deleted => SqlRowWrite.delete(item.getWhereClause()),
+    _ => null,
+  };
 
   /// What is done to the row: [MutationType.inserted], [MutationType.changed] or [MutationType.deleted].
   final MutationType kind;
@@ -36,6 +46,9 @@ class SqlRowWrite {
     }
   }
 }
+
+/// A pending change a save captured: the [object] changed and the [write] that stores its change.
+typedef PendingWrite<T extends DataObject> = ({T object, SqlRowWrite write});
 
 /// The rows a save writes into the table [tableName].
 typedef SqlTableWrites = ({String tableName, List<SqlRowWrite> rows});

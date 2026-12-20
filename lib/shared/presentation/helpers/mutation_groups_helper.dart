@@ -30,26 +30,28 @@ List<FieldChange> describeFieldChanges(DataObject object, MoneyObjects<DataObjec
       ];
     case MutationType.deleted:
       // as it is in the file, even when it was edited before being deleted
-      final MyJson? saved = object.valueBeforeEdit;
       return <FieldChange>[
-        for (final (AnyField field, String text) in _valuesSet(
-          saved == null ? object : collection.instanceFromJson(saved),
-          collection,
-        ))
+        for (final (AnyField field, String text) in _valuesSet(_asInFile(object, collection), collection))
           FieldChange(label: field.label, before: text, after: ''),
       ];
     default:
-      final MyJson? saved = object.valueBeforeEdit;
-      if (saved == null) {
+      if (object.valueBeforeEdit == null) {
         return <FieldChange>[];
       }
-      final DataObject before = collection.instanceFromJson(saved);
+      final DataObject before = _asInFile(object, collection);
       final Set<String> changedNames = object.getMutatedDiff().keys.toSet();
       return <FieldChange>[
         for (final AnyField field in _describedFields(object))
           if (changedNames.contains(field.serializeName)) _changeOf(field, before, object),
       ];
   }
+}
+
+/// Returns [object], from [collection], as it is in the file: rebuilt from the values it had before its edits,
+/// or [object] itself when it is not edited.
+DataObject _asInFile(DataObject object, MoneyObjects<DataObject> collection) {
+  final MyJson? saved = object.valueBeforeEdit;
+  return saved == null ? object : collection.instanceFromJson(saved);
 }
 
 /// Returns the change of [field] from [before] to [after]; when both read the same (e.g. the time of a date
@@ -66,9 +68,12 @@ FieldChange _changeOf(AnyField field, DataObject before, DataObject after) {
       : FieldChange(label: field.label, before: beforeText, after: afterText);
 }
 
+/// The blank new object of each collection, built once: [_valuesSet] compares every pending object with it.
+final Expando<DataObject> _blankObjects = Expando<DataObject>();
+
 /// Returns each field of [object], from [collection], whose text differs from a blank new object's, with that text.
 Iterable<(AnyField, String)> _valuesSet(DataObject object, MoneyObjects<DataObject> collection) sync* {
-  final DataObject blank = collection.instanceFromJson(<String, dynamic>{});
+  final DataObject blank = _blankObjects[collection] ??= collection.instanceFromJson(<String, dynamic>{});
   for (final AnyField field in _describedFields(object)) {
     final String text = readableFieldText(object, field);
     if (text != readableFieldText(blank, field)) {
@@ -79,7 +84,7 @@ Iterable<(AnyField, String)> _valuesSet(DataObject object, MoneyObjects<DataObje
 
 /// Returns the stored fields of [object] worth showing a person: all but its id, which the row shows already.
 Iterable<AnyField> _describedFields(DataObject object) =>
-    object.fieldDefinitions.where((AnyField field) => field.serializeName.isNotEmpty && field is! FieldId);
+    object.fieldDefinitions.where((AnyField field) => field.isPersisted && field is! FieldId);
 
 /// Returns the text a person reads for [field] of [object]: its own reading text when it has one, a date as a
 /// date, and nothing for no value.

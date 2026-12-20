@@ -1,7 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
+import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
 import 'package:money/shared/presentation/helpers/field_change_model.dart';
@@ -45,7 +45,7 @@ class PendingChangeCard extends StatelessWidget {
   Widget _buildField(BuildContext context, FieldChange change) {
     final Widget label = Text(
       change.label,
-      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      style: TextStyle(color: getColorTheme(context).onSurfaceVariant),
     );
     final Widget values = _buildValues(change);
     return Padding(

@@ -7,7 +7,7 @@ void main() {
   group('DataFromCsv', () {
     group('saveToCsv', () {
       test('saves data to zipped CSV file', () async {
-        final List<int> bytes = MoneyDataIO().getCsvZipAchieveListOfInt(Data());
+        final List<int> bytes = (await MoneyDataIO().csvZipBytes(Data())).bytes!;
 
         expect(bytes.isNotEmpty, true);
 

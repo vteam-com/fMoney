@@ -53,6 +53,80 @@ const Interval _collapseInterval = Interval(0.6, 1, curve: Curves.easeInCubic);
 /// Strength of the accent tint behind a row being fixed.
 const double _fixedTintAlpha = 0.14;
 
+/// Builds the button of a row's action, captioned [label] with [icon] and running [onPressed]: only its icon on a
+/// compact card ([isCompact]), its caption as tooltip; otherwise the captioned button, which shrinks rather than
+/// overflow the column when the caption is long (some languages).
+Widget buildSuggestionActionButton({
+  required IconData icon,
+  required String label,
+  required VoidCallback? onPressed,
+  required bool isCompact,
+}) => isCompact
+    ? MyIconButton(icon: icon, tooltip: label, onPressed: onPressed)
+    : scaleDown(MyButton(text: label, icon: icon, onPressed: onPressed), Alignment.centerRight);
+
+/// The frame of one row of the Assistant's findings, the same in every group card: a rounded outline around the
+/// [child], an optional [trailing] in the column of amounts and the [action] in the column of buttons, so they line
+/// up with the card's total and arrow. As the row is fixed ([worked] going from 0 to 1) the frame glows.
+class SuggestionItemFrame extends StatelessWidget {
+  /// Creates the frame of a row showing [child], with [action] at its end; [isCompact] narrows its columns.
+  const SuggestionItemFrame({
+    super.key,
+    required this.action,
+    required this.child,
+    required this.isCompact,
+    this.trailing,
+    this.worked = 0,
+  });
+
+  /// The row's button, in the column of buttons.
+  final Widget action;
+
+  /// The row's content, taking the room left by the columns.
+  final Widget child;
+
+  /// Whether the card is narrow: the columns are then narrower.
+  final bool isCompact;
+
+  /// Shown before [action] in the column of amounts; none when null.
+  final Widget? trailing;
+
+  /// How far the row shows it is being fixed, from 0 (not at all) to 1: the frame thickens and takes the accent.
+  final double worked;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = getColorTheme(context);
+    final Widget? trailing = this.trailing;
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: SizeForPadding.large, vertical: SizeForPadding.small),
+      padding: const EdgeInsets.only(right: SizeForPadding.normal),
+      decoration: BoxDecoration(
+        color: colors.primary.withValues(alpha: _fixedTintAlpha * worked),
+        border: Border.all(
+          color: Color.lerp(colors.outlineVariant, colors.primary, worked)!,
+          width: suggestionItemBorderWidth + worked,
+        ),
+        borderRadius: BorderRadius.circular(SizeForRadius.card),
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(child: child),
+          if (trailing != null)
+            SizedBox(
+              width: suggestionAmountColumnWidth(isCompact: isCompact),
+              child: trailing,
+            ),
+          SizedBox(
+            width: suggestionActionColumnWidth(isCompact: isCompact),
+            child: Align(alignment: Alignment.centerRight, child: action),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Makes a suggestion's change as pending edits, once its animation has played; returns whether it was made.
 typedef SuggestionEdit = bool Function();
 
@@ -141,7 +215,6 @@ class _SuggestionItemTileState extends State<SuggestionItemTile> with SingleTick
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = getColorTheme(context);
-    final Widget? trailing = widget.trailing;
     return SizeTransition(
       sizeFactor: _collapse,
       child: FadeTransition(
@@ -150,31 +223,12 @@ class _SuggestionItemTileState extends State<SuggestionItemTile> with SingleTick
           listenable: Listenable.merge(<Listenable>[_controller, widget.applyAll]),
           builder: (BuildContext context, Widget? _) {
             final double worked = _progress.value.clamp(0, 1);
-            return Container(
-              margin: const EdgeInsets.symmetric(horizontal: SizeForPadding.large, vertical: SizeForPadding.small),
-              padding: const EdgeInsets.only(right: SizeForPadding.normal),
-              decoration: BoxDecoration(
-                color: colors.primary.withValues(alpha: _fixedTintAlpha * worked),
-                border: Border.all(
-                  color: Color.lerp(colors.outlineVariant, colors.primary, worked)!,
-                  width: suggestionItemBorderWidth + worked,
-                ),
-                borderRadius: BorderRadius.circular(SizeForRadius.card),
-              ),
-              child: Row(
-                children: <Widget>[
-                  Expanded(child: widget.builder(context, _progress)),
-                  if (trailing != null)
-                    SizedBox(
-                      width: suggestionAmountColumnWidth(isCompact: widget.isCompact),
-                      child: trailing,
-                    ),
-                  SizedBox(
-                    width: suggestionActionColumnWidth(isCompact: widget.isCompact),
-                    child: Align(alignment: Alignment.centerRight, child: _buildAction(colors.primary)),
-                  ),
-                ],
-              ),
+            return SuggestionItemFrame(
+              isCompact: widget.isCompact,
+              worked: worked,
+              trailing: widget.trailing,
+              action: _buildAction(colors.primary),
+              child: widget.builder(context, _progress),
             );
           },
         ),
@@ -200,13 +254,12 @@ class _SuggestionItemTileState extends State<SuggestionItemTile> with SingleTick
           maintainSize: true,
           maintainAnimation: true,
           maintainState: true,
-          child: widget.isCompact
-              ? MyIconButton(icon: widget.actionIcon, tooltip: widget.actionLabel, onPressed: onPressed)
-              // A longer caption (some languages) shrinks rather than overflow the column
-              : scaleDown(
-                  MyButton(text: widget.actionLabel, icon: widget.actionIcon, onPressed: onPressed),
-                  Alignment.centerRight,
-                ),
+          child: buildSuggestionActionButton(
+            icon: widget.actionIcon,
+            label: widget.actionLabel,
+            onPressed: onPressed,
+            isCompact: widget.isCompact,
+          ),
         ),
         if (isFixing)
           AnimatedSwitcher(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/widgets/dialogs/busy_dialog.dart';
+import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
 import 'package:money/widgets/pure/working_indicator_widget.dart';
 
@@ -18,6 +19,10 @@ void main() {
 
     expect(find.byType(WorkingIndicator), findsOneWidget);
     expect(find.text('Working'), findsOneWidget);
+    // The message is the alert's own title, styled as every alert's, under the spinner
+    final MyAlertDialog alert = tester.widget<MyAlertDialog>(find.byType(MyAlertDialog));
+    expect(alert.title, 'Working');
+    expect(alert.header, isA<WorkingIndicator>());
 
     work.complete(7);
     await tester.pumpAndSettle();

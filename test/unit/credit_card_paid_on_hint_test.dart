@@ -46,6 +46,17 @@ void main() {
     expect(statementClose.fieldPaidOn.value, payment.dateTimeAsString);
   });
 
+  test('a credit line is split into statements like a card', () {
+    final Account line = createTestAccount('Line of credit')..fieldType.value = AccountType.creditLine;
+    final Transaction statementClose = _addTransaction(line, 2, -40);
+    final Transaction payment = _addTransaction(line, 10, 40, isTransfer: true);
+
+    Data().accounts.onAllDataLoaded();
+
+    expect(statementClose.fieldPaidOn.value, payment.dateTimeAsString);
+    expect(Data().accounts.cardStatementOf(payment)?.outcome, CardStatementOutcome.paid);
+  });
+
   group('first unbalanced transaction', () {
     /// Returns a new credit card named Visa.
     Account newCard() => createTestAccount('Visa')..fieldType.value = AccountType.credit;

@@ -1,10 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:money/data/helpers/transaction_type_helper.dart';
-import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
+import 'package:money/shared/domain/bookkeeping_shared_helper.dart';
+import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/reconcile_service.dart';
 import 'package:money/shared/domain/statement_gap_kind_model.dart';
 import 'package:money/shared/domain/statement_gap_model.dart';
@@ -43,23 +44,27 @@ List<StatementGap> findStatementGaps({
   required Iterable<Transaction> transactions,
   required DateTime today,
 }) {
-  final Map<int, List<Transaction>> byAccount = groupBy(
-    transactions.where((Transaction t) => t.fieldDateTime.value != null),
-    (Transaction t) => t.fieldAccountId.value,
-  );
-  for (final List<Transaction> list in byAccount.values) {
-    list.sort(Transaction.compareOldestFirst);
-  }
+  final Map<int, List<Transaction>> byAccount = datedByAccount(transactions);
   return <StatementGap>[
     for (final Account account in accounts) ...<StatementGap>[
       ..._downloadGaps(account, byAccount[account.uniqueId] ?? <Transaction>[], today),
-      if (account.fieldType.value == AccountType.credit)
+      if (account.isCreditAccount)
         ?_unpaidGap(account, byAccount[account.uniqueId] ?? <Transaction>[])
       else
         ..._reconcileGaps(account, byAccount[account.uniqueId] ?? <Transaction>[], today),
     ],
   ];
 }
+
+/// Finds the statement gaps of [accounts], every account of [data] when null, as of [today] ([findStatementGaps]),
+/// among the transactions of [data] that count: not deleted nor voided. Every caller uses it, so the Assistant and the
+/// AI tools report the same gaps.
+List<StatementGap> findStatementGapsOf(DataAbstract data, {required DateTime today, Iterable<Account>? accounts}) =>
+    findStatementGaps(
+      accounts: accounts ?? data.getAccounts(),
+      transactions: data.getTransactions().where((Transaction t) => t.fieldStatus.value != TransactionStatus.voided),
+      today: today,
+    );
 
 /// Returns the gap of a credit [account], whose [transactions] are given oldest first, from its first unbalanced
 /// transaction to its last one, or null when it balances.

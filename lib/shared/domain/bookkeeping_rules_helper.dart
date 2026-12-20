@@ -8,15 +8,15 @@ import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/statistics_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
-import 'package:money/shared/domain/accounts_collection.dart';
 import 'package:money/shared/domain/bookkeeping_shared_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
+import 'package:money/shared/domain/card_statement_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/potential_transfer_match_service.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/suggestion_severity_model.dart';
-import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/shared/domain/transactions_collection.dart';
 import 'package:money/shared/domain/transfer_destination_rules_helper.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
 
@@ -160,87 +160,66 @@ List<BookkeepingSuggestion> findMissedCardPayments(
               t.amount < _zero &&
               t.fieldDateTime.value != null &&
               t.instanceOfAccount != null &&
-              !isCreditAccount(t.instanceOfAccount!),
+              !t.instanceOfAccount!.isCreditAccount,
         )
         .toList(),
   );
+  final Map<int, List<Transaction>> byAccount = datedByAccount(live);
   final Map<Account, List<Transaction>> paymentsByCard = <Account, List<Transaction>>{
-    for (final Account card in data.getAccounts().where(isCreditAccount))
+    for (final Account card in data.getAccounts().where((Account a) => a.isCreditAccount))
       card: _paymentsOf(
-        live
-            .where((Transaction t) => t.fieldAccountId.value == card.uniqueId && t.fieldDateTime.value != null)
-            .toList(),
+        byAccount[card.uniqueId] ?? const <Transaction>[],
         candidates.where((Transaction t) => t.currency == card.getAccountCurrencyAsText()).toList(),
       ),
   };
-  final Map<int, int> cardsPerPayment = <int, int>{};
-  for (final List<Transaction> payments in paymentsByCard.values) {
-    for (final Transaction t in payments) {
-      cardsPerPayment[t.uniqueId] = (cardsPerPayment[t.uniqueId] ?? 0) + 1;
-    }
-  }
+  final Map<int, int> cardsPerPayment = countBy(
+    paymentsByCard.values.expand((List<Transaction> payments) => payments),
+    (Transaction t) => t.uniqueId,
+  );
   return <BookkeepingSuggestion>[
     for (final MapEntry<Account, List<Transaction>> entry in paymentsByCard.entries)
       if (entry.value.where((Transaction t) => cardsPerPayment[t.uniqueId] == 1).toList()
           case final List<Transaction> payments when payments.isNotEmpty)
-        BookkeepingSuggestion(
+        BookkeepingSuggestion.forTransactions(
           kind: SuggestionKind.cardPayment,
           severity: SuggestionSeverity.warning,
-          key: suggestionKeyOf(SuggestionKind.cardPayment, payments),
           subject: entry.key.fieldName.value,
           transactions: payments,
-          amount: sumOfAbsoluteAmounts(payments),
           accounts: <Account>[entry.key],
           suggestedAccount: entry.key,
         ),
   ];
 }
 
-/// Returns the [candidates] (oldest first) that each pay off the balance of the card whose transactions are
-/// [charges]: a candidate equals the balance on a day of the [creditCardLookbackDays] before it, counting the
-/// candidates already found, and no payment of that amount reached the card between that day and
-/// [paymentSettleDays] after the candidate.
+/// Returns the [candidates] (oldest first) that each pay off the balance of the card whose dated transactions,
+/// oldest first, are [charges]: a candidate equals the balance on a row of its statement window
+/// ([statementWindowOf]), counting the candidates already found, and no payment of that amount reached the card
+/// between that row and [paymentSettleDays] after the candidate.
 List<Transaction> _paymentsOf(List<Transaction> charges, List<Transaction> candidates) {
   if (charges.isEmpty || candidates.isEmpty) {
     return <Transaction>[];
   }
-  sortOldestFirst(charges);
   // The card's balance after each of its transactions, as its running balance shows it
-  final List<double> balances = <double>[];
-  double running = _zero;
-  for (final Transaction t in charges) {
-    running += t.amount;
-    balances.add(running);
-  }
+  final List<double> balances = runningBalancesOf(charges);
   final List<Transaction> found = <Transaction>[];
   for (final Transaction payment in candidates) {
-    final DateTime paidOn = payment.fieldDateTime.value!;
-    final DateTime from = paidOn.subtract(const Duration(days: creditCardLookbackDays));
-    for (int i = charges.length - 1; i >= 0; i--) {
+    final int close = indexOfBalanceInWindow(charges, payment, (int i) {
       final DateTime day = charges[i].fieldDateTime.value!;
-      if (day.isAfter(paidOn)) {
-        continue;
-      }
-      if (day.isBefore(from)) {
-        break;
-      }
       // The balance as it would be with the payments found so far recorded on the card
       final double paidSoFar = found
           .where((Transaction f) => !f.fieldDateTime.value!.isAfter(day))
           .fold(_zero, (double sum, Transaction f) => sum - f.amount);
-      if (isConsideredZero(balances[i] + paidSoFar - payment.amount)) {
-        // A payment of that amount already on the card, by the time this one is made: this one is a duplicate
-        final DateTime latest = paidOn.add(const Duration(days: paymentSettleDays));
-        final bool isAlreadyPaid = charges
-            .skip(i + 1)
-            .any(
-              (Transaction t) => !t.fieldDateTime.value!.isAfter(latest) && isConsideredZero(t.amount + payment.amount),
-            );
-        if (!isAlreadyPaid) {
-          found.add(payment);
-        }
-        break;
-      }
+      return isConsideredZero(balances[i] + paidSoFar - payment.amount);
+    });
+    // A payment of that amount already on the card, by the time this one is made: this one is a duplicate
+    if (close != -1 &&
+        !hasReceivedAmount(
+          charges.skip(close + 1),
+          -payment.amount,
+          from: charges[close].fieldDateTime.value!,
+          to: calendarDayUtc(payment.fieldDateTime.value!).add(const Duration(days: paymentSettleDays)),
+        )) {
+      found.add(payment);
     }
   }
   return found;
@@ -251,14 +230,11 @@ List<Transaction> _paymentsOf(List<Transaction> charges, List<Transaction> candi
 /// transaction of the first, a payment that pays its own balance plus the one left owing. The transfer is to be
 /// recorded on the first day the new card was used after the old one.
 List<BookkeepingSuggestion> findCardBalanceTransfers(List<Transaction> live, DataAbstract data) {
-  final Map<int, List<Transaction>> byAccount = groupBy(
-    live.where((Transaction t) => t.fieldDateTime.value != null),
-    (Transaction t) => t.fieldAccountId.value,
-  );
-  final List<Account> cards = data.getAccounts().where(isCreditAccount).toList();
+  final Map<int, List<Transaction>> byAccount = datedByAccount(live);
+  final List<Account> cards = data.getAccounts().where((Account a) => a.isCreditAccount).toList();
   final List<BookkeepingSuggestion> found = <BookkeepingSuggestion>[];
   for (final Account card in cards) {
-    final List<Transaction> rows = sortOldestFirst(byAccount[card.uniqueId] ?? <Transaction>[]);
+    final List<Transaction> rows = byAccount[card.uniqueId] ?? const <Transaction>[];
     final double leftover = rows.fold(_zero, (double sum, Transaction t) => sum + t.amount);
     if (rows.isEmpty || isConsideredZero(leftover)) {
       continue;
@@ -268,7 +244,7 @@ List<BookkeepingSuggestion> findCardBalanceTransfers(List<Transaction> live, Dat
         continue;
       }
       final ({Transaction payment, DateTime date})? match = _replacementPayment(
-        sortOldestFirst(byAccount[next.uniqueId] ?? <Transaction>[]),
+        byAccount[next.uniqueId] ?? const <Transaction>[],
         rows.last.fieldDateTime.value!,
         leftover,
       );
@@ -296,7 +272,9 @@ List<BookkeepingSuggestion> findCardBalanceTransfers(List<Transaction> live, Dat
 /// Returns the payment among [rows] (oldest first, the transactions of a card) that pays the card's balance plus
 /// [leftover], the balance another card was left with after its last transaction on [lastUsed], with the first day
 /// the card was used after that; null when none does. The payment is made within [cardReplacementDays] after
-/// [lastUsed] and matches the balance on a day since then of the [creditCardLookbackDays] before it.
+/// [lastUsed] and matches the balance on a row since then of its statement window ([statementWindowOf]). Any money
+/// in counts as a payment, not only a transfer ([isCardPayment]): the new card's payments are often downloaded
+/// without the bank side they came from.
 ({Transaction payment, DateTime date})? _replacementPayment(
   List<Transaction> rows,
   DateTime lastUsed,
@@ -307,40 +285,37 @@ List<BookkeepingSuggestion> findCardBalanceTransfers(List<Transaction> live, Dat
     return null;
   }
   final DateTime latest = lastUsed.add(const Duration(days: cardReplacementDays));
-  final List<double> balances = <double>[];
-  double running = _zero;
-  for (final Transaction t in rows) {
-    running += t.amount;
-    balances.add(running);
-  }
+  final List<double> balances = runningBalancesOf(rows);
   for (int j = firstNew; j < rows.length && !rows[j].fieldDateTime.value!.isAfter(latest); j++) {
     final Transaction payment = rows[j];
-    if (payment.amount <= _zero) {
-      continue;
-    }
-    final DateTime from = payment.fieldDateTime.value!.subtract(const Duration(days: creditCardLookbackDays));
-    for (int i = j - 1; i >= firstNew && !rows[i].fieldDateTime.value!.isBefore(from); i--) {
-      if (isConsideredZero(balances[i] + leftover + payment.amount)) {
-        return (payment: payment, date: rows[firstNew].fieldDateTime.value!);
-      }
+    if (payment.amount > _zero &&
+        indexOfBalanceInWindow(
+              rows,
+              payment,
+              (int i) => isConsideredZero(balances[i] + leftover + payment.amount),
+              first: firstNew,
+            ) !=
+            -1) {
+      return (payment: payment, date: rows[firstNew].fieldDateTime.value!);
     }
   }
   return null;
 }
 
-/// Finds the transactions of [live] imported twice, grouped by account: each copy has the bank id (FITID) and the
-/// amount of an earlier import of its account, dated at most [duplicateImportMaxDays] apart. Reconciled
+/// Finds the transactions of [live] imported twice, grouped by account: each copy has the bank id (FITID, not one the
+/// importers made up: [bankFitidOf]) and the amount of an earlier import of its account, dated at most
+/// [duplicateImportMaxDays] apart. Reconciled
 /// transactions, which a statement agreed with, are never copies or originals; nor are transfers and splits copies.
 /// The first imported of each is the original, the others its copies.
 List<BookkeepingSuggestion> findDuplicateImports(List<Transaction> live) {
   final Map<String, List<Transaction>> byBankId = groupBy(
     live.where(
       (Transaction t) =>
-          t.fieldFitid.value.trim().isNotEmpty &&
+          bankFitidOf(t.fieldFitid.value).isNotEmpty &&
           t.fieldDateTime.value != null &&
           t.fieldStatus.value != TransactionStatus.reconciled,
     ),
-    (Transaction t) => '${t.fieldAccountId.value}$suggestionKeySeparator${t.fieldFitid.value.trim()}',
+    (Transaction t) => '${t.fieldAccountId.value}$suggestionKeySeparator${bankFitidOf(t.fieldFitid.value)}',
   );
   final Map<Account, List<Transaction>> copiesByAccount = <Account, List<Transaction>>{};
   for (final List<Transaction> imports in byBankId.values) {
@@ -351,20 +326,18 @@ List<BookkeepingSuggestion> findDuplicateImports(List<Transaction> live) {
           !t.isSplit &&
           t.instanceOfAccount != null &&
           isConsideredZero(t.amount - original.amount) &&
-          t.fieldDateTime.value!.difference(original.fieldDateTime.value!).inDays.abs() <= duplicateImportMaxDays) {
+          calendarDaysBetween(t.fieldDateTime.value!, original.fieldDateTime.value!) <= duplicateImportMaxDays) {
         (copiesByAccount[t.instanceOfAccount!] ??= <Transaction>[]).add(t);
       }
     }
   }
   return <BookkeepingSuggestion>[
     for (final MapEntry<Account, List<Transaction>> entry in copiesByAccount.entries)
-      BookkeepingSuggestion(
+      BookkeepingSuggestion.forTransactions(
         kind: SuggestionKind.duplicateImport,
         severity: SuggestionSeverity.warning,
-        key: suggestionKeyOf(SuggestionKind.duplicateImport, entry.value),
         subject: entry.key.fieldName.value,
-        transactions: sortOldestFirst(entry.value),
-        amount: sumOfAbsoluteAmounts(entry.value),
+        transactions: entry.value,
         accounts: <Account>[entry.key],
       ),
   ];
@@ -391,13 +364,11 @@ List<BookkeepingSuggestion> findUncategorizedWithKnownCategory(
   return <BookkeepingSuggestion>[
     for (final MapEntry<int, List<Transaction>> group in byCategory.entries)
       if (data.getCategory(group.key) case final Category category)
-        BookkeepingSuggestion(
+        BookkeepingSuggestion.forTransactions(
           kind: SuggestionKind.uncategorized,
           severity: SuggestionSeverity.suggestion,
-          key: suggestionKeyOf(SuggestionKind.uncategorized, group.value),
           subject: category.fieldName.value,
-          transactions: sortOldestFirst(group.value),
-          amount: sumOfAbsoluteAmounts(group.value),
+          transactions: group.value,
           suggestedCategory: category,
         ),
   ];
@@ -444,18 +415,16 @@ List<BookkeepingSuggestion> findUntypedCategories(List<Transaction> live, DataAb
 
 /// Finds the transfers of [data] whose other side is missing or points elsewhere.
 List<BookkeepingSuggestion> findDanglingTransfers(DataAbstract data) {
-  final List<Transaction> dangling = sortOldestFirst(data.getDanglingTransfers().toList());
+  final List<Transaction> dangling = data.getDanglingTransfers().toList();
   if (dangling.isEmpty) {
     return <BookkeepingSuggestion>[];
   }
   return <BookkeepingSuggestion>[
-    BookkeepingSuggestion(
+    BookkeepingSuggestion.forTransactions(
       kind: SuggestionKind.danglingTransfer,
       severity: SuggestionSeverity.warning,
-      key: suggestionKeyOf(SuggestionKind.danglingTransfer, dangling),
       subject: '',
       transactions: dangling,
-      amount: sumOfAbsoluteAmounts(dangling),
     ),
   ];
 }
@@ -601,14 +570,12 @@ List<BookkeepingSuggestion> _categoriesFinding(
 BookkeepingSuggestion _wealthMovement(String branch, List<Transaction> transactions, DataAbstract data) {
   final bool hasMoneyIn = transactions.any((Transaction t) => t.amount > _zero);
   final bool hasMoneyOut = transactions.any((Transaction t) => t.amount < _zero);
-  return BookkeepingSuggestion(
+  return BookkeepingSuggestion.forTransactions(
     kind: SuggestionKind.wealthMovement,
     // Money both in and out of one category is the clearest sign: bought then sold, or borrowed then repaid
     severity: hasMoneyIn && hasMoneyOut ? SuggestionSeverity.warning : SuggestionSeverity.suggestion,
-    key: suggestionKeyOf(SuggestionKind.wealthMovement, transactions),
     subject: branch,
     transactions: transactions,
-    amount: sumOfAbsoluteAmounts(transactions),
     suggestedAccount: _matchingAccount(branch, data),
     // Starting with money in means it was borrowed
     suggestedAccountType: transactions.first.amount > _zero ? AccountType.loan : AccountType.asset,

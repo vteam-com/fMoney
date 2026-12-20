@@ -6,8 +6,10 @@ import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/data_interface.dart';
 import 'package:money/helpers/date_helper.dart';
+import 'package:money/helpers/list_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
+import 'package:money/shared/domain/bookkeeping_shared_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -308,7 +310,7 @@ Map<String, Object> _findBookkeepingErrors(Map<String, dynamic> args, Data data,
     byKind[f.kind] = (byKind[f.kind] ?? 0) + 1;
   }
   final List<Map<String, Object>> gaps = kind.isEmpty || kind == _kindStatementGap
-      ? _statementGapRows(live, data)
+      ? _statementGapRows(data)
       : <Map<String, Object>>[];
   final List<Map<String, Object>> rows = all.take(limit).map((_Finding f) => f.toJson()).toList();
   // Long memos can make the rows too large for the model: the lowest-ranked findings give way.
@@ -414,7 +416,7 @@ List<_Finding> _balanceFindings(Data data) {
 /// Returns a finding for each money out of [large] that about the same value, after conversion, enters an account
 /// in another currency within days, neither side a transfer: one transfer recorded as two unrelated entries.
 List<_Finding> _crossCurrencyTransfers(List<Transaction> large) {
-  final List<Transaction> pool = _byDate(
+  final List<Transaction> pool = sortOldestFirst(
     large.where((Transaction t) => isTransferMatchEligible(t, includeClosedAccounts: true)).toList(),
   );
   final Set<int> used = <int>{};
@@ -493,16 +495,13 @@ _Finding _assistantFinding(BookkeepingSuggestion suggestion, Set<int> reported) 
 }
 
 /// Returns the statement gaps as one row per account, the most recent gaps first: since when it is not reconciled,
-/// and the newest stretches with no transactions downloaded, among the accounts of [data].
-List<Map<String, Object>> _statementGapRows(List<Transaction> live, Data data) {
-  final Map<Account, List<StatementGap>> byAccount = <Account, List<StatementGap>>{};
-  for (final StatementGap gap in findStatementGaps(
-    accounts: data.accounts.iterableList(),
-    transactions: live,
-    today: DateTime.now(),
-  )) {
-    (byAccount[gap.account] ??= <StatementGap>[]).add(gap);
-  }
+/// since when a card is not paid off (from which transaction), and the newest stretches with no transactions
+/// downloaded, among the accounts of [data].
+List<Map<String, Object>> _statementGapRows(Data data) {
+  final Map<Account, List<StatementGap>> byAccount = groupBy(
+    findStatementGapsOf(data, today: DateTime.now()),
+    (StatementGap gap) => gap.account,
+  );
   DateTime latestOf(List<StatementGap> gaps) =>
       gaps.map((StatementGap gap) => gap.to).reduce((DateTime a, DateTime b) => a.isAfter(b) ? a : b);
   final List<MapEntry<Account, List<StatementGap>>> accounts = byAccount.entries.toList()
@@ -516,7 +515,15 @@ List<Map<String, Object>> _statementGapRows(List<Transaction> live, Data data) {
         'account': entry.key.fieldName.value,
         'account_id': entry.key.uniqueId,
         for (final StatementGap gap in entry.value)
-          if (gap.kind == StatementGapKind.notReconciled) 'not_reconciled_since': dateToString(gap.from),
+          ...switch (gap.kind) {
+            StatementGapKind.notReconciled => <String, Object>{'not_reconciled_since': dateToString(gap.from)},
+            StatementGapKind.notPaidOff => <String, Object>{
+              'not_paid_off_since': dateToString(gap.from),
+              'first_unpaid_transaction_id': gap.transaction.uniqueId,
+            },
+            // Listed together below, newest first
+            StatementGapKind.noTransactions => const <String, Object>{},
+          },
         if (_stretches(entry.value) case final List<String> stretches when stretches.isNotEmpty)
           'no_transactions_downloaded': stretches,
       },
@@ -583,7 +590,7 @@ List<(Transaction, Transaction)> _sameAmountPairs(
   final Set<int> used = <int>{};
   final List<(Transaction, Transaction)> pairs = <(Transaction, Transaction)>[];
   for (final List<Transaction> group in byCents.values) {
-    _byDate(group);
+    sortOldestFirst(group);
     for (int i = 0; i < group.length; i++) {
       if (used.contains(group[i].uniqueId)) {
         continue;
@@ -624,6 +631,3 @@ bool _isReconciled(Transaction t) => t.fieldStatus.value == TransactionStatus.re
 
 /// Returns the number of calendar days between [a] and [b].
 int _daysApart(Transaction a, Transaction b) => calendarDaysBetween(a.fieldDateTime.value!, b.fieldDateTime.value!);
-
-/// Returns [transactions] sorted oldest first.
-List<Transaction> _byDate(List<Transaction> transactions) => transactions..sort(Transaction.compareOldestFirst);

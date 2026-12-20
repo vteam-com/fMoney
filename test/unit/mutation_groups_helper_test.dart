@@ -30,7 +30,7 @@ void main() {
   /// Creates a transaction on checking and marks everything saved, so its next edit is a pending change.
   Transaction savedTransaction({double amount = -10}) {
     final Transaction transaction = createTestTransaction(checking, 'Grocer', amount: amount);
-    MoneyDataIO().markAllSaved(Data());
+    MoneyDataIO().capturePendingChanges(Data()).markSaved();
     return transaction;
   }
 

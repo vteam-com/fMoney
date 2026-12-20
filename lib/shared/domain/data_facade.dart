@@ -2,6 +2,7 @@ import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/data_access_model.dart';
 import 'package:money/data/models/data_interface.dart';
+import 'package:money/data/models/data_mutations_model.dart';
 import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
@@ -410,13 +411,23 @@ class Data implements DataAbstract {
         } else {
           DataAccess.trackMutations.setLastEditToNow();
         }
-      case MutationType.deleted:
-        if (moneyObject.mutation == MutationType.inserted) {
-          // in case the delete item was a recently added item, we need to deduct it from the sum
-          DataAccess.trackMutations.increaseNumber(increaseAdded: -1);
+      case MutationType.none:
+        // an edit brought every stored value back to the file's: a changed object is no longer changed
+        if (moneyObject.mutation == MutationType.changed) {
+          moneyObject.mutation = MutationType.none;
+          DataAccess.trackMutations.increaseNumber(increaseChanged: -1);
+        } else {
+          DataAccess.trackMutations.setLastEditToNow();
         }
+      case MutationType.deleted:
+        // the object leaves the count of the change it had, so the counts match the tables
+        final MutationType before = moneyObject.mutation;
         moneyObject.mutation = MutationType.deleted;
-        DataAccess.trackMutations.increaseNumber(increaseDeleted: 1);
+        DataAccess.trackMutations.increaseNumber(
+          increaseAdded: before == MutationType.inserted ? -1 : 0,
+          increaseChanged: before == MutationType.changed ? -1 : 0,
+          increaseDeleted: before == MutationType.deleted ? 0 : 1,
+        );
       default:
         break;
     }
@@ -424,6 +435,19 @@ class Data implements DataAbstract {
     if (recalculateBalances) {
       updateAll();
     }
+  }
+
+  /// Counts the objects of every table that are added, changed and deleted since the last save.
+  MutationCounts countMutations() {
+    int count(MutationType typeOfMutation) => tables.fold(
+      0,
+      (int sum, MoneyObjects<DataObject> table) => sum + table.countMutated(typeOfMutation),
+    );
+    return (
+      added: count(MutationType.inserted),
+      changed: count(MutationType.changed),
+      deleted: count(MutationType.deleted),
+    );
   }
 
   /// Recalculates every table, then reports dangling transfers; used after loading and on Rebalance.

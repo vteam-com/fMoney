@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:money/data/models/data_source_model.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
@@ -22,15 +20,9 @@ class CsvZipFileFormat extends MoneyFileFormat {
   }
 
   @override
-  Future<String?> saveInPlace(Data data, String filePath) async {
-    final String? errorMessage = await MoneyDataIO().saveToZippedCsvFile(data, filePath: filePath);
-    if (errorMessage == null) {
-      MoneyDataIO().markAllSaved(data);
-    }
-    return errorMessage;
-  }
+  Future<MoneyFileWritten> saveInPlace(Data data, String filePath) =>
+      MoneyDataIO().saveToZippedCsvFile(data, filePath: filePath);
 
   @override
-  Future<MoneyFileBytes> toBytes(Data data) async =>
-      (bytes: Uint8List.fromList(MoneyDataIO().getCsvZipAchieveListOfInt(data)), error: null);
+  Future<MoneyFileWritten> toBytes(Data data) => MoneyDataIO().csvZipBytes(data);
 }

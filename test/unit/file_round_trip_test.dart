@@ -134,8 +134,12 @@ void _markAll(MutationType mutation) {
   }
 }
 
-/// Saves pending changes to [path] and returns the error message ('' on success).
-Future<String> _save(String path) async => await MoneyDataIO().saveToSql(Data(), filePath: path) ?? '';
+/// Saves pending changes to [path], marking them saved once written, and returns the error message ('' on success).
+Future<String> _save(String path) async {
+  final MoneyFileWritten written = await MoneyDataIO().saveToSql(Data(), filePath: path);
+  written.changes?.markSaved();
+  return written.error ?? '';
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -169,7 +173,7 @@ void main() {
   test('writing every row into a new file keeps every value', () async {
     await _load(original);
     final String file = '${folder.path}/new.mmdb';
-    final MoneyFileBytes written = await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: file);
+    final MoneyFileWritten written = await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: file);
     expect(written.error, isNull);
     expect(written.bytes, File(file).readAsBytesSync());
     expect(_differences(original, file), isEmpty);
@@ -179,7 +183,7 @@ void main() {
     await _load(original);
     final String file = '${folder.path}/no_such_folder/new.mmdb';
 
-    final MoneyFileBytes written = await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: file);
+    final MoneyFileWritten written = await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: file);
 
     expect(written.error, isNotEmpty);
     expect(written.bytes, isNull);
@@ -188,9 +192,9 @@ void main() {
 
   test('a CSV backup restores every value', () async {
     await _load(original);
-    final List<int> archive = MoneyDataIO().getCsvZipAchieveListOfInt(Data());
+    final Uint8List archive = (await MoneyDataIO().csvZipBytes(Data())).bytes!;
     Data().clearExistingData();
-    await MoneyDataIO().loadFromZippedCsv(Data(), '', Uint8List.fromList(archive));
+    await MoneyDataIO().loadFromZippedCsv(Data(), '', archive);
     Data().recalculateBalances();
     final String file = '${folder.path}/from_csv.mmdb';
     expect((await MoneyDataIO().writeAllToNewSqlFile(Data(), filePath: file)).error, isNull);
@@ -200,7 +204,7 @@ void main() {
   test('a CSV-ZIP file saved and reopened keeps every value', () async {
     await _load(original);
     final String archive = '${folder.path}/saved.mmcsv';
-    expect(await MoneyDataIO().saveToZippedCsvFile(Data(), filePath: archive), isNull);
+    expect((await MoneyDataIO().saveToZippedCsvFile(Data(), filePath: archive)).error, isNull);
     Data().clearExistingData();
     await MoneyDataIO().loadFromZippedCsv(Data(), archive, Uint8List(0));
     Data().recalculateBalances();
@@ -213,7 +217,8 @@ void main() {
     await _load(original);
     final String archive = '${folder.path}/no_such_folder/saved.mmcsv';
 
-    final String? error = await MoneyDataIO().saveToZippedCsvFile(Data(), filePath: archive);
+    final MoneyFileWritten written = await MoneyDataIO().saveToZippedCsvFile(Data(), filePath: archive);
+    final String? error = written.error;
 
     expect(error, isNotNull);
     expect(error, isNotEmpty);
@@ -223,7 +228,7 @@ void main() {
 
   test('a damaged CSV-ZIP archive fails to load instead of opening with an empty table', () async {
     await _load(original);
-    final Uint8List archive = Uint8List.fromList(MoneyDataIO().getCsvZipAchieveListOfInt(Data()));
+    final Uint8List archive = (await MoneyDataIO().csvZipBytes(Data())).bytes!;
     // overwrite part of the compressed transactions table, past its file header
     final int header = latin1.decode(archive).indexOf('transactions.csv');
     archive.fillRange(header + 60, header + 260, 0xFF);
@@ -247,6 +252,62 @@ void main() {
     final Database db = sqlite3.open(file);
     expect(db.select('SELECT COUNT(*) AS c FROM Payees').first['c'], live - 1);
     db.close();
+  });
+
+  test('only what a save wrote is marked saved: what changed while it was written stays pending', () async {
+    final String file = copyOfOriginal('in_flight.mmdb');
+    await _load(file);
+    final List<Account> accounts = Data().accounts.iterableList().take(2).toList();
+    final Account editedAgain = accounts.first;
+    final Account untouched = accounts.last;
+    editedAgain.recordEdit(() => editedAgain.fieldName.value = 'First name');
+    untouched.recordEdit(() => untouched.fieldName.value = 'Saved name');
+    final Payee deletedWhileSaving = Data().payees.appendNewMoneyObject(Payee()..fieldName.value = 'Gone soon');
+    final Payee discardedWhileSaving = Data().payees.appendNewMoneyObject(Payee()..fieldName.value = 'Draft');
+    final Payee deletedBefore = Data().payees.appendNewMoneyObject(Payee()..fieldName.value = 'Never saved');
+    Data().deleteItems(<DataObject>[deletedBefore]);
+
+    // the save took its rows when it started; these edits happen while the file is being written
+    final Future<MoneyFileWritten> saving = MoneyDataIO().saveToSql(Data(), filePath: file);
+    editedAgain.recordEdit(() => editedAgain.fieldName.value = 'Second name');
+    Data().deleteItems(<DataObject>[deletedWhileSaving]);
+    Data().discardNewItem(discardedWhileSaving);
+    final MoneyFileWritten written = await saving;
+    written.changes!.markSaved();
+
+    expect(untouched.mutation, MutationType.none);
+    expect(untouched.valueBeforeEdit, isNull);
+    expect(editedAgain.mutation, MutationType.changed);
+    expect(editedAgain.valueBeforeEdit!['Name'], 'First name', reason: 'the file holds the first name now');
+    expect(deletedWhileSaving.isDeleted, isTrue);
+    expect(Data().payees.get(discardedWhileSaving.uniqueId), same(discardedWhileSaving));
+    expect(discardedWhileSaving.isDeleted, isTrue, reason: 'its row is in the file, so the next save removes it');
+    expect(Data().payees.get(deletedBefore.uniqueId), isNull);
+    expect(Data().countMutations(), (added: 0, changed: 1, deleted: 2));
+
+    expect(await _save(file), isEmpty);
+
+    expect(Data().countMutations(), (added: 0, changed: 0, deleted: 0));
+    final Database db = sqlite3.open(file);
+    expect(db.select('SELECT Name FROM Accounts WHERE Id = ${editedAgain.uniqueId}').single['Name'], 'Second name');
+    for (final Payee payee in <Payee>[deletedWhileSaving, discardedWhileSaving, deletedBefore]) {
+      expect(db.select('SELECT Id FROM Payees WHERE Id = ${payee.uniqueId}'), isEmpty);
+    }
+    db.close();
+  });
+
+  test('an edit made while a CSV-ZIP file is written stays pending', () async {
+    await _load(original);
+    final Account account = Data().accounts.iterableList().first;
+    account.recordEdit(() => account.fieldName.value = 'Saved name');
+    final String archive = '${folder.path}/in_flight.mmcsv';
+
+    final Future<MoneyFileWritten> saving = MoneyDataIO().saveToZippedCsvFile(Data(), filePath: archive);
+    account.recordEdit(() => account.fieldName.value = 'Later name');
+    (await saving).changes!.markSaved();
+
+    expect(account.mutation, MutationType.changed);
+    expect(account.valueBeforeEdit!['Name'], 'Saved name');
   });
 
   test('a failing save writes nothing and keeps every change pending', () async {

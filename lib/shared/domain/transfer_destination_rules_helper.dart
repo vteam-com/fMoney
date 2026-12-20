@@ -2,12 +2,13 @@ import 'dart:collection';
 
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/data_interface.dart';
+import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/shared/domain/account_entity.dart';
-import 'package:money/shared/domain/accounts_collection.dart';
 import 'package:money/shared/domain/bookkeeping_shared_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
+import 'package:money/shared/domain/card_statement_helper.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/suggestion_severity_model.dart';
@@ -46,18 +47,16 @@ typedef _FlaggedPayment = ({
 /// account cannot be told are grouped apart, with the accounts most used first and none suggested.
 List<BookkeepingSuggestion> findUsualTransfers(List<Transaction> live, {Set<int> excludedIds = const <int>{}}) {
   final Map<String, List<Transaction>> transfersByText = <String, List<Transaction>>{};
-  final Map<String, int> categorizedByText = <String, int>{};
-  for (final Transaction t in live) {
-    final bool isTransferToAccount = t.isTransfer && t.relatedAccount != null;
+  for (final Transaction t in live.where((Transaction t) => t.isTransfer && t.relatedAccount != null)) {
     for (final String text in bookkeepingTextsOf(t)) {
-      if (isTransferToAccount) {
-        (transfersByText[text] ??= <Transaction>[]).add(t);
-      } else if (!t.isTransfer && t.fieldCategoryId.value != unsetId) {
-        categorizedByText[text] = (categorizedByText[text] ?? 0) + 1;
-      }
+      (transfersByText[text] ??= <Transaction>[]).add(t);
     }
   }
-  final Map<int, List<Transaction>> regularByAccount = _regularByAccount(live);
+  final Map<String, int> categorizedByText = countBy(
+    live.where((Transaction t) => !t.isTransfer && t.fieldCategoryId.value != unsetId).expand(bookkeepingTextsOf),
+    (String text) => text,
+  );
+  final Map<int, List<Transaction>> regularByAccount = datedByAccount(live, regularOnly: true);
 
   /// Returns the payee or memo of [t] usually recorded as a transfer, with its transfers to another account in [t]'s
   /// currency, or null when there is none. The other side of each transfer, which points back to the paying account,
@@ -88,10 +87,7 @@ List<BookkeepingSuggestion> findUsualTransfers(List<Transaction> live, {Set<int>
     if (usual == null) {
       continue;
     }
-    final Map<Account, int> counts = <Account, int>{};
-    for (final Transaction x in usual.transfers) {
-      counts[x.relatedAccount!] = (counts[x.relatedAccount!] ?? 0) + 1;
-    }
+    final Map<Account, int> counts = countBy(usual.transfers, (Transaction x) => x.relatedAccount!);
     final List<Account> ranked = counts.keys.toList()..sort((Account a, Account b) => counts[b]!.compareTo(counts[a]!));
     flagged.add((
       t: t,
@@ -150,11 +146,10 @@ List<BookkeepingSuggestion> findUsualTransfers(List<Transaction> live, {Set<int>
     final String groupKey =
         '${bookkeepingTextsOf(t).first}$suggestionKeySeparator'
         '${account?.uniqueId ?? f.ranked.map((Account a) => a.uniqueId).join(suggestionAccountsSeparator)}';
-    final String text = t.payeeName.trim().isEmpty ? t.fieldMemo.value.trim() : t.payeeName.trim();
     groups.putIfAbsent(
       groupKey,
       () => (
-        text: text,
+        text: suggestionTextOf(t),
         accounts: account == null ? f.ranked : <Account>[account, ...f.ranked.where((Account a) => a != account)],
         account: account,
         transactions: <Transaction>[],
@@ -165,17 +160,15 @@ List<BookkeepingSuggestion> findUsualTransfers(List<Transaction> live, {Set<int>
   return <BookkeepingSuggestion>[
     for (final ({String text, List<Account> accounts, Account? account, List<Transaction> transactions}) group
         in groups.values)
-      BookkeepingSuggestion(
+      BookkeepingSuggestion.forTransactions(
         kind: SuggestionKind.usualTransfer,
         severity: SuggestionSeverity.suggestion,
-        key: suggestionKeyOf(SuggestionKind.usualTransfer, group.transactions),
         subject:
             '${group.text}$suggestionTransferArrow'
             '${group.account?.fieldName.value ?? group.accounts.map((Account a) => a.fieldName.value).join(
                   suggestionAccountsSeparator,
                 )}',
-        transactions: sortOldestFirst(group.transactions),
-        amount: sumOfAbsoluteAmounts(group.transactions),
+        transactions: group.transactions,
         accounts: group.accounts,
         suggestedAccount: group.account,
       ),
@@ -185,18 +178,22 @@ List<BookkeepingSuggestion> findUsualTransfers(List<Transaction> live, {Set<int>
 /// Returns which of [accounts], those the transfers of the same payee or memo went to, [t] goes to by evidence, or
 /// null when it cannot be told so. The only account is it. Otherwise, by amount: the only one of them holding a
 /// regular transaction of [regularByAccount] (by account id) of the opposite amount within [paymentSettleDays] of
-/// [t]. Then by statement: the only one whose charges [t] pays in full, as [_paysStatementOf] tells.
+/// [t] ([hasReceivedAmount]); only regular ones, as a transfer received is one of the usual transfers, already
+/// recorded, not [t] downloaded unlinked. Then by statement: the only one whose charges [t] pays in full, as
+/// [_paysStatementOf] tells.
 Account? _evidenceAccountOf(Transaction t, List<Account> accounts, Map<int, List<Transaction>> regularByAccount) {
   final DateTime? date = t.fieldDateTime.value;
   if (accounts.length == 1 || date == null) {
     return accounts.length == 1 ? accounts.single : null;
   }
+  final DateTime day = calendarDayUtc(date);
   final List<Account> received = accounts
       .where(
-        (Account a) => (regularByAccount[a.uniqueId] ?? const <Transaction>[]).any(
-          (Transaction o) =>
-              isConsideredZero(o.amount + t.amount) &&
-              o.fieldDateTime.value!.difference(date).inDays.abs() <= paymentSettleDays,
+        (Account a) => hasReceivedAmount(
+          regularByAccount[a.uniqueId] ?? const <Transaction>[],
+          -t.amount,
+          from: day.subtract(const Duration(days: paymentSettleDays)),
+          to: day.add(const Duration(days: paymentSettleDays)),
         ),
       )
       .toList();
@@ -246,14 +243,11 @@ List<BookkeepingSuggestion> findMisdirectedTransfers(List<Transaction> live) {
     ),
     (Transaction t) => '${t.fieldAccountId.value}$suggestionKeySeparator${bookkeepingTextsOf(t).first}',
   );
-  final Map<int, List<Transaction>> regularByAccount = _regularByAccount(live);
+  final Map<int, List<Transaction>> regularByAccount = datedByAccount(live, regularOnly: true);
   final Map<String, ({String text, Account from, Account to, List<Transaction> transactions})> groups =
       <String, ({String text, Account from, Account to, List<Transaction> transactions})>{};
   for (final List<Transaction> transfers in byPayee.values) {
-    final Map<Account, int> counts = <Account, int>{};
-    for (final Transaction x in transfers) {
-      counts[x.relatedAccount!] = (counts[x.relatedAccount!] ?? 0) + 1;
-    }
+    final Map<Account, int> counts = countBy(transfers, (Transaction x) => x.relatedAccount!);
     final List<Account> usual = <Account>[
       for (final MapEntry<Account, int> e in counts.entries)
         if (e.value >= usualTransferMinCount && e.key.fieldCurrency.value == transfers.first.currency) e.key,
@@ -261,7 +255,10 @@ List<BookkeepingSuggestion> findMisdirectedTransfers(List<Transaction> live) {
     if (usual.length < _billsOfOneDay) {
       continue;
     }
-    for (final List<Transaction> day in groupBy(transfers, (Transaction x) => _dayOf(x.fieldDateTime.value!)).values) {
+    for (final List<Transaction> day in groupBy(
+      transfers,
+      (Transaction x) => calendarDayUtc(x.fieldDateTime.value!),
+    ).values) {
       final Map<Account, List<Transaction>> byAccount = groupBy(day, (Transaction x) => x.relatedAccount!);
       final List<Account> unpaid = usual.where((Account a) => !byAccount.containsKey(a)).toList();
       if (unpaid.length != 1) {
@@ -284,7 +281,7 @@ List<BookkeepingSuggestion> findMisdirectedTransfers(List<Transaction> live) {
             stray.instanceOfTransfer?.relatedTransaction?.fieldStatus.value == TransactionStatus.reconciled) {
           continue;
         }
-        final String text = stray.payeeName.trim().isEmpty ? stray.fieldMemo.value.trim() : stray.payeeName.trim();
+        final String text = suggestionTextOf(stray);
         groups
             .putIfAbsent(
               '${stray.fieldAccountId.value}$suggestionKeySeparator$text$suggestionKeySeparator'
@@ -298,13 +295,11 @@ List<BookkeepingSuggestion> findMisdirectedTransfers(List<Transaction> live) {
   }
   return <BookkeepingSuggestion>[
     for (final ({String text, Account from, Account to, List<Transaction> transactions}) group in groups.values)
-      BookkeepingSuggestion(
+      BookkeepingSuggestion.forTransactions(
         kind: SuggestionKind.misdirectedTransfer,
         severity: SuggestionSeverity.warning,
-        key: suggestionKeyOf(SuggestionKind.misdirectedTransfer, group.transactions),
         subject: '${group.text}: ${group.from.fieldName.value}$suggestionTransferArrow${group.to.fieldName.value}',
-        transactions: sortOldestFirst(group.transactions),
-        amount: sumOfAbsoluteAmounts(group.transactions),
+        transactions: group.transactions,
         accounts: <Account>[group.to],
         suggestedAccount: group.to,
       ),
@@ -316,12 +311,12 @@ List<BookkeepingSuggestion> findMisdirectedTransfers(List<Transaction> live) {
 /// at most [_statementMaxDays]. Only the charges count, not the account's balance, which payments recorded elsewhere
 /// throw off.
 bool _paysStatementOf(Transaction payment, List<Transaction> charges) {
-  final DateTime paidOn = _dayOf(payment.fieldDateTime.value!);
+  final DateTime paidOn = calendarDayUtc(payment.fieldDateTime.value!);
   final DateTime lastEnd = paidOn.subtract(const Duration(days: creditCardLookbackDays));
   // The total of each day of charges that a statement paid by [payment] could hold, oldest first
   final Map<DateTime, double> byDay = SplayTreeMap<DateTime, double>();
   for (final Transaction c in _chargesForStatementOf(payment, charges)) {
-    final DateTime day = _dayOf(c.fieldDateTime.value!);
+    final DateTime day = calendarDayUtc(c.fieldDateTime.value!);
     byDay[day] = (byDay[day] ?? _zero) + c.amount;
   }
   final List<DateTime> days = byDay.keys.toList();
@@ -340,10 +335,10 @@ bool _paysStatementOf(Transaction payment, List<Transaction> charges) {
 /// Returns the [charges] a statement paid by [payment] could hold: from [_statementMaxDays] before the earliest day it
 /// may close ([creditCardLookbackDays] before the payment) to the payment's day.
 Iterable<Transaction> _chargesForStatementOf(Transaction payment, List<Transaction> charges) {
-  final DateTime paidOn = _dayOf(payment.fieldDateTime.value!);
+  final DateTime paidOn = calendarDayUtc(payment.fieldDateTime.value!);
   final DateTime firstStart = paidOn.subtract(const Duration(days: creditCardLookbackDays + _statementMaxDays));
   return charges.where((Transaction c) {
-    final DateTime day = _dayOf(c.fieldDateTime.value!);
+    final DateTime day = calendarDayUtc(c.fieldDateTime.value!);
     return !day.isBefore(firstStart) && !day.isAfter(paidOn);
   });
 }
@@ -353,18 +348,9 @@ Iterable<Transaction> _chargesForStatementOf(Transaction payment, List<Transacti
 bool _hasChargesForStatementOf(Transaction payment, List<Transaction> charges) =>
     _chargesForStatementOf(payment, charges).isNotEmpty;
 
-/// Returns the regular (not transfer) dated transactions of [live] by account id.
-Map<int, List<Transaction>> _regularByAccount(List<Transaction> live) => groupBy(
-  live.where((Transaction t) => !t.isTransfer && t.fieldDateTime.value != null),
-  (Transaction t) => t.fieldAccountId.value,
-);
-
 /// Returns the key of the payments of [text] made from the account of the dated [t] on its day.
 String _dayKeyOf(Transaction t, String text) =>
-    '${t.fieldAccountId.value}$suggestionKeySeparator$text$suggestionKeySeparator${_dayOf(t.fieldDateTime.value!)}';
-
-/// Returns the day of [dateTime], without its time.
-DateTime _dayOf(DateTime dateTime) => DateTime(dateTime.year, dateTime.month, dateTime.day);
+    '${t.fieldAccountId.value}$suggestionKeySeparator$text$suggestionKeySeparator${calendarDayUtc(t.fieldDateTime.value!)}';
 
 /// Points each of [transfers] at [account] instead of the account it went to: the other side of each moves there, as
 /// the transaction editor does when a transfer's account changes; as pending edits recorded in [data]. Nothing is

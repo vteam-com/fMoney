@@ -24,13 +24,13 @@ import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/window_manager_service.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/pending_changes_model.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
 import 'package:money/shared/presentation/entity_widgets/entity_widget_providers_model.dart';
 import 'package:money/shared/presentation/providers/merge_payee_provider.dart';
 import 'package:money/shared/presentation/providers/suggestion_approval_provider.dart';
 import 'package:money/shared/presentation/services/browser_file_model.dart';
 import 'package:money/shared/presentation/services/browser_file_session_service.dart';
-import 'package:money/shared/presentation/services/money_data_io_service.dart';
 import 'package:money/shared/presentation/services/money_file_format_model.dart';
 import 'package:money/shared/presentation/services/money_file_formats_helper.dart';
 import 'package:money/shared/presentation/widgets/transfer_sender_receiver_card.dart';
@@ -413,25 +413,41 @@ class DataFileController extends ChangeNotifier {
   /// Saves the pending changes into the open file, in that file's own format (.mmdb or .mmcsv).
   ///
   /// A file opened in the browser through [browserFiles] is rewritten whole. Other new files and copies that
-  /// cannot be written back (mobile, web) go through [onSaveAs], in the open file's format (SQLite for a new
+  /// cannot be written back (mobile, web) go through Save As, in the open file's format (SQLite for a new
   /// file); on the web that downloads the file.
   /// Refuses (and suggests Save As) when the file vanished or another app changed it since it was opened.
-  /// A second save asked for while one runs (e.g. ⌘S pressed again) is ignored and returns false, so the same
-  /// pending rows are never written twice.
-  Future<bool> onSave() async {
-    if (_isSaving) {
-      return false;
+  /// A save asked for while another runs (e.g. ⌘S pressed again) waits for it, then saves what is still pending.
+  Future<bool> onSave() => _runSave(_save);
+
+  /// Writes all the data as a new file of [format] at a location the user picks, which becomes the open file.
+  Future<bool> onSaveAs(MoneyFileFormat format) => _runSave(() => _saveAs(format));
+
+  /// The save running now, if any; another one waits for it (see [_runSave]).
+  Future<bool>? _runningSave;
+
+  /// Runs [save] once no other save runs, so the same pending rows are never written twice, and returns its result;
+  /// false, once the user is told why, when it fails.
+  Future<bool> _runSave(Future<bool> Function() save) async {
+    for (Future<bool>? other = _runningSave; other != null; other = _runningSave) {
+      await other;
     }
-    _isSaving = true;
+    final Future<bool> running = () async {
+      try {
+        return await save();
+      } catch (e) {
+        SnackBarService.displayError(autoDismiss: false, message: e.toString());
+        return false;
+      }
+    }();
+    _runningSave = running;
     try {
-      return await _save();
+      return await running;
     } finally {
-      _isSaving = false;
+      if (identical(_runningSave, running)) {
+        _runningSave = null;
+      }
     }
   }
-
-  /// True while [onSave] runs.
-  bool _isSaving = false;
 
   /// Does the work of [onSave].
   Future<bool> _save() async {
@@ -441,7 +457,7 @@ class DataFileController extends ChangeNotifier {
     }
     final String fileNameAndPath = currentLoadedFileName.value;
     if (!_canSaveInPlace(fileNameAndPath)) {
-      return onSaveAs(moneyFileFormatOf(fileNameAndPath) ?? sqliteFileFormat);
+      return _saveAs(moneyFileFormatOf(fileNameAndPath) ?? sqliteFileFormat);
     }
 
     final DateTime? modifiedOnDisk = File(fileNameAndPath).existsSync()
@@ -452,45 +468,89 @@ class DataFileController extends ChangeNotifier {
     }
 
     // _canSaveInPlace found its format
-    final String? errorMessage = await _whileSaving(
-      fileNameAndPath,
-      () => moneyFileFormatOf(fileNameAndPath)!.saveInPlace(Data(), fileNameAndPath),
+    final PendingChanges? changes = _changesWritten(
+      await _whileSaving(
+        fileNameAndPath,
+        () => moneyFileFormatOf(fileNameAndPath)!.saveInPlace(Data(), fileNameAndPath),
+      ),
     );
-    if (errorMessage != null) {
-      SnackBarService.displayError(autoDismiss: false, message: errorMessage);
+    if (changes == null) {
       return false;
     }
-    trackMutations.reset();
-    currentLoadedFileDateTime.value = await getFileModifiedTime(fileNameAndPath);
-    notifyListeners();
+    _onWritten(changes, await getFileModifiedTime(fileNameAndPath));
     return true;
   }
 
   /// Writes all the data back into [browserFile], the open file, in its own format.
   Future<bool> _saveToBrowserFile(BrowserFile browserFile) async {
-    try {
-      // first, while the user's click still lets the browser ask
-      if (!await browserFile.requestWriteAccess()) {
-        _reportNotSaved(AppTranslationKeys.browserWriteDenied, browserFile.name);
-        return false;
-      }
-      if (!_isUnchangedSinceLoaded(await browserFile.modifiedTime())) {
-        return false;
-      }
-      // the file opened, so its format is known
-      final Uint8List? bytes = await _allDataAsBytes(moneyFileFormatOf(browserFile.name)!);
-      if (bytes == null) {
-        return false;
-      }
-      await browserFile.write(bytes);
-      _markEverythingSaved();
-      currentLoadedFileDateTime.value = await browserFile.modifiedTime();
-    } catch (e) {
-      SnackBarService.displayError(autoDismiss: false, message: e.toString());
+    // first, while the user's click still lets the browser ask
+    if (!await browserFile.requestWriteAccess()) {
+      _reportNotSaved(AppTranslationKeys.browserWriteDenied, browserFile.name);
       return false;
     }
-    notifyListeners();
+    if (!_isUnchangedSinceLoaded(await browserFile.modifiedTime())) {
+      return false;
+    }
+    final PendingChanges? changes = _changesWritten(
+      await _whileSaving(currentLoadedFileName.value, () async {
+        // the file opened, so its format is known
+        final MoneyFileWritten written = await moneyFileFormatOf(browserFile.name)!.toBytes(Data());
+        final Uint8List? bytes = written.bytes;
+        if (bytes != null) {
+          await browserFile.write(bytes);
+        }
+        return written;
+      }),
+    );
+    if (changes == null) {
+      return false;
+    }
+    _onWritten(changes, await browserFile.modifiedTime());
     return true;
+  }
+
+  /// Does the work of [onSaveAs].
+  Future<bool> _saveAs(MoneyFileFormat format) async {
+    final MoneyFileWritten written = await _whileSaving(currentLoadedFileName.value, () => format.toBytes(Data()));
+    final PendingChanges? changes = _changesWritten(written);
+    final Uint8List? bytes = written.bytes;
+    if (changes == null || bytes == null) {
+      return false;
+    }
+
+    final String? savedPath = await _saveBytesWithDialog(bytes: bytes, extension: format.extension);
+    if (savedPath == null) {
+      // cancelled: nothing was saved, every change is still pending
+      return false;
+    }
+    // the copy just written is the file now, so a file opened in the browser is no longer saved into
+    browserFiles?.close();
+    if (savedPath.isEmpty) {
+      _onWritten(changes, currentLoadedFileDateTime.value);
+    } else {
+      setCurrentFileName(savedPath);
+      _onWritten(changes, await getFileModifiedTime(savedPath));
+    }
+    return true;
+  }
+
+  /// Returns the pending changes [written] holds; null, once the user is told why, when writing them failed.
+  PendingChanges? _changesWritten(MoneyFileWritten written) {
+    final String? error = written.error;
+    if (error != null) {
+      SnackBarService.displayError(autoDismiss: false, message: error);
+    }
+    return written.changes;
+  }
+
+  /// Marks [changes], now in the open file last changed at [modified], saved; every save path ends here.
+  ///
+  /// Edits made while the file was written stay pending, and the counts of the changes are taken from the data.
+  void _onWritten(PendingChanges changes, DateTime? modified) {
+    changes.markSaved();
+    trackMutations.setCounts(Data().countMutations());
+    currentLoadedFileDateTime.value = modified;
+    notifyListeners();
   }
 
   /// True when the open file, last changed at [modifiedOnDisk] (null when it no longer exists), is unchanged since
@@ -515,15 +575,6 @@ class DataFileController extends ChangeNotifier {
     );
   }
 
-  /// Returns all the data as the content of a file of [format]; null, once the user is told why, when it fails.
-  Future<Uint8List?> _allDataAsBytes(MoneyFileFormat format) async {
-    final MoneyFileBytes file = await _whileSaving(currentLoadedFileName.value, () => format.toBytes(Data()));
-    if (file.bytes == null) {
-      SnackBarService.displayError(autoDismiss: false, message: file.error ?? '');
-    }
-    return file.bytes;
-  }
-
   /// Runs [write] under a "Saving…" panel naming [filePath], so a slow disk or synced folder never looks frozen;
   /// without a screen to show it on, just runs [write].
   Future<T> _whileSaving<T>(String filePath, Future<T> Function() write) {
@@ -532,34 +583,6 @@ class DataFileController extends ChangeNotifier {
       return write();
     }
     return runWithBusyDialog(context, AppL10n.tr(AppTranslationKeys.savingFile), write, detail: p.basename(filePath));
-  }
-
-  /// Marks the data as matching the file just written: nothing is pending anymore.
-  void _markEverythingSaved() {
-    MoneyDataIO().markAllSaved(Data());
-    trackMutations.reset();
-  }
-
-  /// Writes all the data as a new file of [format] at a location the user picks, which becomes the open file.
-  Future<bool> onSaveAs(MoneyFileFormat format) async {
-    final Uint8List? bytes = await _allDataAsBytes(format);
-    if (bytes == null) {
-      return false;
-    }
-
-    final String? savedPath = await _saveBytesWithDialog(bytes: bytes, extension: format.extension);
-    if (savedPath == null) {
-      // cancelled: nothing was saved, every change is still pending
-      return false;
-    }
-    _markEverythingSaved();
-    // the copy just written is the file now, so a file opened in the browser is no longer saved into
-    browserFiles?.close();
-    if (savedPath.isNotEmpty) {
-      setCurrentFileName(savedPath);
-      currentLoadedFileDateTime.value = await getFileModifiedTime(savedPath);
-    }
-    return true;
   }
 
   /// True when [filePath] is a money file (see [moneyFileFormats]) on this computer that can be updated in place.
@@ -571,28 +594,24 @@ class DataFileController extends ChangeNotifier {
   }
 
   /// Lets the user pick where to save [bytes]; returns the saved file path, '' when the platform
-  /// saved it somewhere without a file path (e.g. a mobile document provider, a web download), or null if cancelled.
+  /// saved it somewhere without a file path (e.g. a mobile document provider, a web download), or null if cancelled;
+  /// throws when the dialog fails.
   /// [extension] includes the leading dot.
   Future<String?> _saveBytesWithDialog({required Uint8List bytes, required String extension}) async {
     final String suggestedName = hasRealFilePath
         ? '${p.basenameWithoutExtension(currentLoadedFileName.value)}$extension'
         : 'mymoney$extension';
-    try {
-      final Uri? savedUri = await FilePicker.saveFile(
-        fileName: suggestedName,
-        bytes: bytes,
-        dialogTitle: AppL10n.tr(AppTranslationKeys.saveAs),
-        initialDirectory: hasRealFilePath ? p.dirname(currentLoadedFileName.value) : null,
-      );
-      if (savedUri == null) {
-        // the web downloads the file, which cannot be cancelled, and reports no location
-        return kIsWeb ? '' : null;
-      }
-      return savedUri.isScheme(SharedStrings.uriSchemeFile) ? savedUri.toFilePath() : '';
-    } catch (e) {
-      SnackBarService.displayError(autoDismiss: false, message: e.toString());
-      return null;
+    final Uri? savedUri = await FilePicker.saveFile(
+      fileName: suggestedName,
+      bytes: bytes,
+      dialogTitle: AppL10n.tr(AppTranslationKeys.saveAs),
+      initialDirectory: hasRealFilePath ? p.dirname(currentLoadedFileName.value) : null,
+    );
+    if (savedUri == null) {
+      // the web downloads the file, which cannot be cancelled, and reports no location
+      return kIsWeb ? '' : null;
     }
+    return savedUri.isScheme(SharedStrings.uriSchemeFile) ? savedUri.toFilePath() : '';
   }
 
   /// Shows the current file location in system file manager.

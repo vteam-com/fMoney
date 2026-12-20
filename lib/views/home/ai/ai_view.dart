@@ -16,7 +16,6 @@ import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/scroll_end_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
-import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/suggestion_group_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
@@ -27,7 +26,6 @@ import 'package:money/views/home/ai/ai_header_widget.dart';
 import 'package:money/views/home/ai/ai_instructions_widget.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_advisor_service.dart';
 import 'package:money/views/home/ai/suggestions/bookkeeping_suggestions_panel.dart';
-import 'package:money/views/home/ai/suggestions/statement_gaps_panel.dart';
 import 'package:money/views/home/ai/tools/ai_analysis_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_data_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_found_transactions_model.dart';
@@ -67,15 +65,13 @@ final String _aiSelectedModePreferenceKey = ViewId.viewAI.getViewPreferenceId('a
 /// Segment of the mode selector showing the chat; the suggestion groups use their index.
 final int _chatMode = SuggestionGroup.values.length;
 
-/// Segment of the mode selector showing the statements: the suggestions of their group, then the statement gaps.
-final int _statementsMode = SuggestionGroup.statements.index;
-
-/// Translation key of the segment caption of each suggestion group with a segment of its own; the statements group
-/// shares the Statements segment with the statement gaps.
+/// Translation key of the segment caption of each suggestion group; the Statements segment also lists the statement
+/// gaps.
 const Map<SuggestionGroup, String> _groupCaptionKeys = <SuggestionGroup, String>{
   SuggestionGroup.assetsAndLoans: AppTranslationKeys.assistantAssetsAndLoansTab,
   SuggestionGroup.transfers: AppTranslationKeys.assistantTransfersTab,
   SuggestionGroup.categories: AppTranslationKeys.assistantCategoriesTab,
+  SuggestionGroup.statements: AppTranslationKeys.assistantStatementsTab,
 };
 
 /// ViewAI - AI-Powered Financial Assistant
@@ -117,7 +113,7 @@ class ViewAI extends ViewWidget {
 /// This class manages complex async operations while maintaining UI responsiveness.
 /// All financial data interactions prioritize user privacy through anonymization.
 class _ViewAIState extends ViewWidgetState<ViewAI> {
-  /// Segment shown: a suggestion group's index, [_statementsMode] being that of the statements, or [_chatMode];
+  /// Segment shown: a suggestion group's index, or [_chatMode];
   /// reopens on the segment last shown, see [_restoreMode].
   late int _mode = _restoreMode();
 
@@ -352,8 +348,6 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
         Expanded(
           child: _mode == _chatMode
               ? _buildChatContent()
-              : _mode == _statementsMode
-              ? StatementGapsPanel(data: widget.data)
               : BookkeepingSuggestionsPanel(
                   key: ValueKey<int>(_mode),
                   group: SuggestionGroup.values[_mode],
@@ -369,34 +363,19 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
     return ListenableBuilder(
       listenable: Listenable.merge(<Listenable>[DataAccess.trackMutations, BookkeepingAdvisor.instance]),
       builder: (BuildContext context, Widget? _) {
-        final List<BookkeepingSuggestion> suggestions = BookkeepingAdvisor.instance.suggestions;
         return mySegmentSelector(
           context: context,
           segments: <ButtonSegment<int>>[
-            for (final SuggestionGroup group in _groupCaptionKeys.keys)
+            for (final SuggestionGroup group in SuggestionGroup.values)
               ButtonSegment<int>(
                 value: group.index,
                 label: Text(
                   AppL10n.tr(
                     _groupCaptionKeys[group]!,
-                    params: <String, String>{
-                      'count': '${suggestions.where((BookkeepingSuggestion s) => s.kind.group == group).length}',
-                    },
+                    params: <String, String>{'count': '${BookkeepingAdvisor.instance.countOf(group)}'},
                   ),
                 ),
               ),
-            ButtonSegment<int>(
-              value: _statementsMode,
-              label: Text(
-                AppL10n.tr(
-                  AppTranslationKeys.assistantStatementsTab,
-                  params: <String, String>{
-                    'count':
-                        '${suggestions.where((BookkeepingSuggestion s) => s.kind.group == SuggestionGroup.statements).length + BookkeepingAdvisor.instance.statementGaps.length}',
-                  },
-                ),
-              ),
-            ),
             ButtonSegment<int>(value: _chatMode, label: Text(AppL10n.tr(AppTranslationKeys.assistantChatTab))),
           ],
           selectedId: _mode,

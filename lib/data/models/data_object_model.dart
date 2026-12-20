@@ -69,7 +69,7 @@ abstract class DataObject extends DataInterface {
     final MyJson json = <String, dynamic>{};
 
     for (final AnyField field in fieldDefinitions) {
-      if (field.serializeName != '') {
+      if (field.isPersisted) {
         json[field.serializeName] = field.getValueForSerialization(this);
       }
     }
@@ -101,41 +101,40 @@ abstract class DataObject extends DataInterface {
   /// True if this object is marked as deleted.
   bool get isDeleted => mutation == MutationType.deleted;
 
-  /// Mutates a field by name and optionally triggers balance recalculation.
+  /// Mutates a field by name and optionally triggers balance recalculation; recorded like [recordEdit].
   void mutateField(
     String fieldName,
     dynamic newValue,
     bool rebalance,
   ) {
-    stashValueBeforeEditing();
     final AnyField? field = getFieldDefinitionByName(
       fieldDefinitions,
       fieldName,
     );
     if (field != null && field.canSetValue) {
-      field.setValue(this, newValue);
-      onMutationChanged?.call(
-        mutation: MutationType.changed,
-        moneyObject: this,
-        recalculateBalances: rebalance,
-      );
+      recordEdit(() => field.setValue(this, newValue), rebalance: rebalance);
     }
   }
 
   /// Records [change] as a pending edit of this object: stashes the values before it, runs it, then reports
   /// the change, recalculating balances when [rebalance] is true.
   ///
-  /// A change that leaves every stored value of an unedited object as it was records nothing, so the object is
-  /// not listed as modified with no field to show.
+  /// A change that leaves every stored value as it is in the file records no edit: the object is not listed as
+  /// modified with no field to show, and an object it brings back to the file's values is no longer changed.
+  /// Either way the change is still reported, so what shows it refreshes.
   void recordEdit(void Function() change, {bool rebalance = false}) {
-    final bool wasUnedited = mutation == MutationType.none && valueBeforeEdit == null;
     stashValueBeforeEditing();
     change();
-    if (wasUnedited && getMutatedDiff().isEmpty) {
+    // a change while a stored value differs from the file, else none, which takes back a changed mark
+    final bool isModified = isDataModified(this);
+    if (!isModified) {
       valueBeforeEdit = null;
-      return;
     }
-    onMutationChanged?.call(mutation: MutationType.changed, moneyObject: this, recalculateBalances: rebalance);
+    onMutationChanged?.call(
+      mutation: isModified ? MutationType.changed : MutationType.none,
+      moneyObject: this,
+      recalculateBalances: rebalance,
+    );
   }
 
   /// Returns a rollup object with fields common across [moneyObjectInstances].

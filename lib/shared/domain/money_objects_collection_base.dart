@@ -6,7 +6,6 @@ import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/data/models/sql_row_write_model.dart';
 import 'package:money/helpers/app_l10n_service.dart';
-import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/json_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
@@ -199,7 +198,7 @@ abstract class MoneyObjects<T extends DataObject> {
     AnyField field,
     bool forSerialization,
   ) {
-    return !forSerialization || field.serializeName.isNotEmpty;
+    return !forSerialization || field.isPersisted;
   }
 
   /// Returns true if the collection is not empty.
@@ -229,51 +228,57 @@ abstract class MoneyObjects<T extends DataObject> {
     // implement in the override derived classes
   }
 
-  /// Returns the rows a save writes for the pending changes of this collection.
+  /// Returns each object of this collection with a pending change, with the row a save writes for it.
   ///
-  /// Mutation flags are left as-is; call [onSaveCommitted] once the whole save succeeded,
+  /// Mutation flags are left as-is; call [commitWritten] with the result once the save succeeded,
   /// so a failed save keeps every pending change.
-  List<SqlRowWrite> pendingSqlWrites() {
-    final List<SqlRowWrite> writes = <SqlRowWrite>[];
-    for (final DataObject item in _iterableListOfMoneyObject(true)) {
-      switch (item.mutation) {
-        case MutationType.none:
-          break;
-        case MutationType.inserted:
-          writes.add(SqlRowWrite.insert(item.getPersistableJSon()));
-        case MutationType.changed:
-          writes.add(SqlRowWrite.update(item.getPersistableJSon(), item.getWhereClause()));
-        case MutationType.deleted:
-          writes.add(SqlRowWrite.delete(item.getWhereClause()));
-        default:
-          AppLogger.warning(
-            module: 'money_objects_collection_base',
-            operation: 'pendingSqlWrites',
-            message: 'Unhandled change ${item.mutation}',
-          );
-      }
-    }
-    return writes;
-  }
+  List<PendingWrite<T>> pendingWrites() => <PendingWrite<T>>[
+    for (final T item in _list)
+      if (SqlRowWrite.pendingOf(item) case final SqlRowWrite write) (object: item, write: write),
+  ];
 
   /// Returns every live (not deleted) object as a row to insert, ignoring mutation flags; used to write a new file.
   List<SqlRowWrite> allSqlWrites() => <SqlRowWrite>[
     for (final DataObject item in _iterableListOfMoneyObject()) SqlRowWrite.insert(item.getPersistableJSon()),
   ];
 
-  /// Marks the collection as matching the file after a successful save:
-  /// deleted objects are dropped from memory, other objects become unchanged with a fresh baseline.
-  void onSaveCommitted() {
-    _lowestNextId = getNextId();
-    for (final DataObject item in _list.where((DataObject item) => item.isDeleted).toList()) {
-      _list.remove(item);
-      _map.remove(item.uniqueId);
-    }
-    for (final DataObject item in _list) {
-      item.mutation = MutationType.none;
-      item.valueBeforeEdit = null;
+  /// Marks [written], the changes from [pendingWrites] a successful save wrote, as matching the file.
+  ///
+  /// Only what the file now holds is marked: a deleted object still deleted leaves memory, and an object whose
+  /// stored values are still those written becomes unchanged. An object edited since its row was captured stays
+  /// changed, now against the values written, and one deleted since stays deleted so the next save removes its row.
+  void commitWritten(List<PendingWrite<T>> written) {
+    _lowestNextId = max(_lowestNextId, getNextId());
+    for (final PendingWrite<T> pending in written) {
+      final T item = pending.object;
+      final bool isInCollection = identical(_map[item.uniqueId], item);
+      if (pending.write.kind == MutationType.deleted) {
+        if (isInCollection && item.isDeleted) {
+          _list.remove(item);
+          _map.remove(item.uniqueId);
+        }
+        continue;
+      }
+      if (!isInCollection) {
+        // dropped as never saved while its row was written: put it back as deleted, so that row goes too
+        appendMoneyObject(item);
+        item.mutation = MutationType.deleted;
+      }
+      if (item.isDeleted) {
+        item.valueBeforeEdit = pending.write.row;
+      } else if (myJsonDiff(before: pending.write.row, after: item.getPersistableJSon()).isEmpty) {
+        item.mutation = MutationType.none;
+        item.valueBeforeEdit = null;
+      } else {
+        item.mutation = MutationType.changed;
+        item.valueBeforeEdit = pending.write.row;
+      }
     }
   }
+
+  /// Returns how many objects of this collection have the pending change [typeOfMutation].
+  int countMutated(MutationType typeOfMutation) =>
+      _list.where((T element) => element.mutation == typeOfMutation).length;
 
   /// If the field is found and has a sort function then use it, else default to sortByString
   static List<E> sortList<E extends DataObject>(

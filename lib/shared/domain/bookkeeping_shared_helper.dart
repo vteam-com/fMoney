@@ -1,3 +1,6 @@
+import 'package:money/helpers/date_helper.dart';
+import 'package:money/helpers/list_helper.dart';
+import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 
@@ -27,6 +30,33 @@ List<String> bookkeepingTextsOf(Transaction t) => <String>{
   for (final String text in <String>[t.payeeName, t.fieldMemo.value])
     if (text.trim().isNotEmpty) text.trim().toLowerCase().replaceAll(RegExp(_whitespace), _singleSpace),
 }.toList();
+
+/// Returns the payee name of [t], or its memo when it has no payee (a transfer), trimmed: what a suggestion's subject
+/// calls it.
+String suggestionTextOf(Transaction t) => t.payeeName.trim().isEmpty ? t.fieldMemo.value.trim() : t.payeeName.trim();
+
+/// Returns the dated transactions of [live] by account id, each list oldest first; only the regular ones (not
+/// transfers) when [regularOnly].
+Map<int, List<Transaction>> datedByAccount(Iterable<Transaction> live, {bool regularOnly = false}) {
+  final Map<int, List<Transaction>> byAccount = groupBy(
+    live.where((Transaction t) => t.fieldDateTime.value != null && !(regularOnly && t.isTransfer)),
+    (Transaction t) => t.fieldAccountId.value,
+  );
+  byAccount.values.forEach(sortOldestFirst);
+  return byAccount;
+}
+
+/// Whether any of the dated [rows] of an account received [amount], to the cent, on a calendar day from [from] to
+/// [to]: the account already holds that payment. Every row counts, transfers too; a caller wanting only payments
+/// downloaded unlinked passes only the regular rows.
+bool hasReceivedAmount(Iterable<Transaction> rows, double amount, {required DateTime from, required DateTime to}) {
+  final DateTime first = calendarDayUtc(from);
+  final DateTime last = calendarDayUtc(to);
+  return rows.any((Transaction o) {
+    final DateTime day = calendarDayUtc(o.fieldDateTime.value!);
+    return isConsideredZero(o.amount - amount) && !day.isBefore(first) && !day.isAfter(last);
+  });
+}
 
 /// Returns a key that stays the same as long as the rule [kind] finds the same [transactions].
 String suggestionKeyOf(SuggestionKind kind, List<Transaction> transactions) =>

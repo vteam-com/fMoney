@@ -527,7 +527,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
       showAsNativeCurrency ? columnIdAmount : columnIdAmountNormalized,
       showAsNativeCurrency ? columnIdBalance : columnIdBalanceNormalized,
       // Credit Card account has a PaidOn column to help with balancing Statements
-      if (account.fieldType.value == AccountType.credit) columnIdPaidOn,
+      if (account.isCreditAccount) columnIdPaidOn,
     ];
 
     final Widget transactionsList = ListenableBuilder(
@@ -539,7 +539,7 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
             'transaction_list_currency_${showAsNativeCurrency}_changedOn${DataFileController.to.lastUpdateAsString}',
           ),
           columnNames: columnsToDisplay,
-          showRightAdornment: account.fieldType.value == AccountType.credit,
+          showRightAdornment: account.isCreditAccount,
         );
       },
     );

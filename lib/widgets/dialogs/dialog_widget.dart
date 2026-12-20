@@ -45,6 +45,7 @@ class MyAlertDialog extends StatelessWidget {
     required this.title,
     required this.child,
     this.icon,
+    this.header,
     this.actions,
     this.leadingAction,
     this.isCompact = false,
@@ -57,7 +58,10 @@ class MyAlertDialog extends StatelessWidget {
   /// The content.
   final Widget child;
 
-  /// An optional symbol shown above the title.
+  /// An optional widget shown above the title, such as a spinner; takes the place of [icon].
+  final Widget? header;
+
+  /// An optional symbol shown above the title, when there is no [header].
   final IconData? icon;
 
   /// Whether this is a narrow alert rather than a sheet.
@@ -74,6 +78,8 @@ class MyAlertDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final IconData? icon = this.icon;
+    final Widget? header = this.header ?? (icon == null ? null : Icon(icon));
     return EscapeToClose(
       onReturn: onReturn,
       child: Dialog(
@@ -95,7 +101,7 @@ class MyAlertDialog extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                if (title.isNotEmpty || icon != null)
+                if (title.isNotEmpty || header != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       SizeForPadding.huge,
@@ -105,8 +111,8 @@ class MyAlertDialog extends StatelessWidget {
                     ),
                     child: Column(
                       children: <Widget>[
-                        if (icon != null) Icon(icon),
-                        if (icon != null && title.isNotEmpty) gapNormal(),
+                        ?header,
+                        if (header != null && title.isNotEmpty) gapNormal(),
                         if (title.isNotEmpty)
                           Text(
                             title,

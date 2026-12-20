@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+/// How many objects are added, changed and deleted since the last save.
+typedef MutationCounts = ({int added, int changed, int deleted});
+
 /// Tracking changes of data
 class DataMutations extends ChangeNotifier {
   /// Creates a mutable tracker for add/change/delete counters.
@@ -39,6 +42,14 @@ class DataMutations extends ChangeNotifier {
     added = 0;
     changed = 0;
     deleted = 0;
+    notifyListeners();
+  }
+
+  /// Sets the counters to [counts], e.g. the pending changes counted in the data after a save, and notifies.
+  void setCounts(MutationCounts counts) {
+    added = counts.added;
+    changed = counts.changed;
+    deleted = counts.deleted;
     notifyListeners();
   }
 

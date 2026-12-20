@@ -22,12 +22,12 @@ class SqliteFileFormat extends MoneyFileFormat {
       MoneyDataIO().loadFromSql(data, filePath: source.filePath, fileBytes: source.fileBytes);
 
   @override
-  Future<String?> saveInPlace(Data data, String filePath) => MoneyDataIO().saveToSql(data, filePath: filePath);
+  Future<MoneyFileWritten> saveInPlace(Data data, String filePath) => MoneyDataIO().saveToSql(data, filePath: filePath);
 
   /// Writes all of [data] into a new SQLite file in the temporary folder (in the page on the web) and returns its
   /// bytes.
   @override
-  Future<MoneyFileBytes> toBytes(Data data) async {
+  Future<MoneyFileWritten> toBytes(Data data) async {
     if (kIsWeb) {
       return MoneyDataIO().writeAllToNewSqlFile(data, filePath: '');
     }

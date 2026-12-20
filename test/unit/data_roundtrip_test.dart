@@ -17,7 +17,7 @@ void main() {
       final Data originalData = Data();
 
       // Test that we can create ZIP CSV data
-      final List<int> csvZipBytes = MoneyDataIO().getCsvZipAchieveListOfInt(originalData);
+      final List<int> csvZipBytes = (await MoneyDataIO().csvZipBytes(originalData)).bytes!;
       expect(csvZipBytes.isNotEmpty, isTrue);
 
       // Test that we can load from the ZIP CSV data
@@ -35,7 +35,7 @@ void main() {
 
     test('CSV archive contains expected structure', () async {
       final Data data = Data();
-      final List<int> csvZipBytes = MoneyDataIO().getCsvZipAchieveListOfInt(data);
+      final List<int> csvZipBytes = (await MoneyDataIO().csvZipBytes(data)).bytes!;
 
       // Decode the archive
       final Archive archive = ZipDecoder().decodeBytes(csvZipBytes);
@@ -55,7 +55,7 @@ void main() {
       originalData.clearExistingData();
 
       // Export to CSV
-      final List<int> csvZipBytes = MoneyDataIO().getCsvZipAchieveListOfInt(originalData);
+      final List<int> csvZipBytes = (await MoneyDataIO().csvZipBytes(originalData)).bytes!;
 
       // Import from CSV
       final Data loadedData = Data();
@@ -75,7 +75,7 @@ void main() {
       final Data data = Data();
       data.clearExistingData();
 
-      final List<int> csvZipBytes = MoneyDataIO().getCsvZipAchieveListOfInt(data);
+      final List<int> csvZipBytes = (await MoneyDataIO().csvZipBytes(data)).bytes!;
       final Archive archive = ZipDecoder().decodeBytes(csvZipBytes);
 
       expect(csvZipBytes.isNotEmpty, isTrue); // ZIP data should not be empty
@@ -131,7 +131,7 @@ void main() {
       );
       expect(transaction.splits.length, 1);
 
-      final List<int> csvZipBytes = MoneyDataIO().getCsvZipAchieveListOfInt(data);
+      final List<int> csvZipBytes = (await MoneyDataIO().csvZipBytes(data)).bytes!;
       data.clearExistingData();
       await MoneyDataIO().loadFromZippedCsv(data, '', Uint8List.fromList(csvZipBytes));
 
@@ -145,15 +145,15 @@ void main() {
       originalData.clearExistingData();
 
       // Multiple CSV conversions
-      final List<int> csvBytes1 = MoneyDataIO().getCsvZipAchieveListOfInt(originalData);
+      final List<int> csvBytes1 = (await MoneyDataIO().csvZipBytes(originalData)).bytes!;
       final Data data1 = Data();
       await MoneyDataIO().loadFromZippedCsv(data1, '', Uint8List.fromList(csvBytes1));
 
-      final List<int> csvBytes2 = MoneyDataIO().getCsvZipAchieveListOfInt(data1);
+      final List<int> csvBytes2 = (await MoneyDataIO().csvZipBytes(data1)).bytes!;
       final Data data2 = Data();
       await MoneyDataIO().loadFromZippedCsv(data2, '', Uint8List.fromList(csvBytes2));
 
-      final List<int> csvBytes3 = MoneyDataIO().getCsvZipAchieveListOfInt(data2);
+      final List<int> csvBytes3 = (await MoneyDataIO().csvZipBytes(data2)).bytes!;
       final Data data3 = Data();
       await MoneyDataIO().loadFromZippedCsv(data3, '', Uint8List.fromList(csvBytes3));
 

@@ -22,6 +22,10 @@ class NavigationController extends ChangeNotifier {
   /// Returns the live app navigation, creating it over [PreferenceController.to] when there is none yet.
   static NavigationController get to => instance ??= NavigationController(preferences: PreferenceController.to);
 
+  /// Returns the preference key of the row last selected in the side panel lists of [viewId].
+  static String sidePanelSelectionKey(ViewId viewId) =>
+      viewId.getViewPreferenceId(settingKeySidePanel + settingKeySelectedListItemId);
+
   /// Shows [view].
   void setView(ViewId view) {
     currentView = view;

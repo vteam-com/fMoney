@@ -12,6 +12,7 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/money_objects_collection_base.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/money_data_io_service.dart';
+import 'package:money/shared/presentation/services/money_file_format_model.dart';
 import 'package:money/views/imports/formats/qfx_import_view.dart';
 import 'package:money/views/panels/layout/side_panel_header_widget.dart';
 import 'package:money/views/shell/app_commands_helper.dart';
@@ -977,8 +978,9 @@ Future<void> testPendingChanges(WidgetTester tester) async {
 
   // Save SQL
   // Save SQL
-  final String? saveError = await MoneyDataIO().saveToSql(Data(), filePath: testFilename);
-  expect(saveError, isNull, reason: saveError);
+  final MoneyFileWritten saved = await MoneyDataIO().saveToSql(Data(), filePath: testFilename);
+  expect(saved.error, isNull, reason: saved.error);
+  saved.changes?.markSaved();
   DataFileController.to.trackMutations.reset();
 
   // Load from SQL

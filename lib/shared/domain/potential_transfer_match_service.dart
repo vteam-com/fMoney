@@ -1,4 +1,3 @@
-import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/data_interface.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/list_helper.dart';
@@ -233,16 +232,12 @@ int _amountBucket(Transaction transaction) => (transaction.amount.abs() * _cents
 /// Returns the calendar day of [date] as a day count, unaffected by time of day or daylight saving.
 int _dayNumber(DateTime date) => calendarDayUtc(date).millisecondsSinceEpoch ~/ _millisecondsPerDay;
 
-/// Returns true when [account] is a credit card or a credit line.
-bool isCreditAccount(Account account) =>
-    account.fieldType.value == AccountType.credit || account.fieldType.value == AccountType.creditLine;
-
 /// Returns true when the money of [a] and [b] leaves a credit account: a charge, not a transfer out. Paired with a
 /// deposit it is a purchase; paired with another card's credit it is a purchase and a refund on two cards. A card
 /// payment goes the other way: bank (-) to credit (+).
 bool _isCreditCharge(Transaction a, Transaction b) {
   final Account? senderAccount = _senderAndReceiver(a, b).$1.instanceOfAccount;
-  return senderAccount != null && isCreditAccount(senderAccount);
+  return senderAccount != null && senderAccount.isCreditAccount;
 }
 
 /// Returns true when [a] and [b] are non-zero and cancel each other out within the amount tolerance.

@@ -15,7 +15,6 @@ import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
-import 'package:money/shared/domain/suggestion_severity_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transfer_destination_rules_helper.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
@@ -139,11 +138,14 @@ const Set<SuggestionKind> _kindsFixedByChoice = <SuggestionKind>{
 /// One bookkeeping suggestion: what looks wrong and why, the transactions or categories involved, a fix and a way
 /// to dismiss it.
 class BookkeepingSuggestionCard extends StatefulWidget {
-  /// Creates the card for [suggestion], whose fixes are made in [data].
-  const BookkeepingSuggestionCard({super.key, required this.suggestion, required this.data});
+  /// Creates the card for [suggestion], whose fixes are made in [data]; [isCompact] lays it out for a narrow room.
+  const BookkeepingSuggestionCard({super.key, required this.suggestion, required this.data, required this.isCompact});
 
   /// The data the fixes are made in.
   final DataAbstract data;
+
+  /// Whether the card is narrow: its columns shrink and its row buttons are icon buttons.
+  final bool isCompact;
 
   /// What the card shows.
   final BookkeepingSuggestion suggestion;
@@ -181,8 +183,9 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme colors = getColorTheme(context);
-    final bool isWarning = suggestion.severity == SuggestionSeverity.warning;
+    final ({IconData icon, Color color}) severity = severityIcon(suggestion.severity, getColorTheme(context));
+    final bool isCompact = widget.isCompact;
+    final ({Widget title, String? subtitle}) header = _header(context);
     final bool showsCategories = suggestion.categories.isNotEmpty;
     final bool showsPairs = suggestion.pairs.isNotEmpty;
     final int hiddenRows =
@@ -197,75 +200,69 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
       sizeFactor: _shown,
       child: FadeTransition(
         opacity: _shown,
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            final bool isCompact = constraints.maxWidth < suggestionCompactCardWidth;
-            final ({Widget title, String? subtitle}) header = _header(context);
-            return AssistantGroupCard(
-              icon: isWarning ? CupertinoIcons.exclamationmark_triangle : CupertinoIcons.lightbulb,
-              iconColor: isWarning ? colors.error : colors.primary,
-              count: _count,
-              title: header.title,
-              subtitle: header.subtitle,
-              isCompact: isCompact,
-              // The total adds up amounts in and out, so it is not colored as money in or out
-              amount: Text(
-                _formatAmount(suggestion.amount, _currency),
-                style: suggestionAmountStyle(context)?.copyWith(fontFeatures: tabularFigures),
-              ),
-              children: <Widget>[
-                _padded(Text(_explanation())),
-                gapNormal(),
-                if (showsCategories)
-                  for (final Category category in suggestion.categories.take(_maxRows))
-                    _buildCategoryRow(category, isCompact: isCompact)
-                else if (showsPairs)
-                  for (final Transfer pair in suggestion.pairs.take(_maxRows))
-                    TransferPairTile(
-                      key: ValueKey<int>(pair.source!.uniqueId),
-                      pair: pair,
-                      data: widget.data,
-                      applyAll: _applyAll,
-                      isCompact: isCompact,
-                    )
-                else
-                  for (final Transaction t in suggestion.transactions.take(_maxRows))
-                    _buildTransactionRow(t, isCompact: isCompact),
-                if (hiddenRows > 0)
-                  _padded(
-                    Text(
-                      AppL10n.tr(
-                        AppTranslationKeys.assistantMoreRows,
-                        params: <String, String>{'count': '$hiddenRows'},
-                      ),
-                    ),
-                  ),
-                _padded(
-                  ListenableBuilder(
-                    listenable: Listenable.merge(<Listenable>[_applyAll, _dismissal]),
-                    builder: (BuildContext _, Widget? _) {
-                      final bool isBusy = _applyAll.isBusy || _dismissal.isAnimating;
-                      return OverflowBar(
-                        alignment: MainAxisAlignment.end,
-                        spacing: SizeForPadding.normal,
-                        children: <Widget>[
-                          MyButton(
-                            text: AppL10n.tr(AppTranslationKeys.assistantDismiss),
-                            onPressed: isBusy ? null : () => unawaited(_dismiss()),
-                          ),
-                          MyButton(
-                            text: _fixLabel(),
-                            onPressed: isBusy ? null : () => unawaited(_fixAll()),
-                            isPrimary: true,
-                          ),
-                        ],
-                      );
-                    },
+        child: AssistantGroupCard(
+          icon: severity.icon,
+          iconColor: severity.color,
+          count: _count,
+          title: header.title,
+          subtitle: header.subtitle,
+          isCompact: isCompact,
+          // The total adds up amounts in and out, so it is not colored as money in or out
+          amount: Text(
+            _formatAmount(suggestion.amount, _currency),
+            style: suggestionAmountStyle(context)?.copyWith(fontFeatures: tabularFigures),
+          ),
+          children: <Widget>[
+            _padded(Text(_explanation())),
+            gapNormal(),
+            if (showsCategories)
+              for (final Category category in suggestion.categories.take(_maxRows))
+                _buildCategoryRow(category, isCompact: isCompact)
+            else if (showsPairs)
+              for (final Transfer pair in suggestion.pairs.take(_maxRows))
+                TransferPairTile(
+                  key: ValueKey<int>(pair.source!.uniqueId),
+                  pair: pair,
+                  data: widget.data,
+                  applyAll: _applyAll,
+                  isCompact: isCompact,
+                )
+            else
+              for (final Transaction t in suggestion.transactions.take(_maxRows))
+                _buildTransactionRow(t, isCompact: isCompact),
+            if (hiddenRows > 0)
+              _padded(
+                Text(
+                  AppL10n.tr(
+                    AppTranslationKeys.assistantMoreRows,
+                    params: <String, String>{'count': '$hiddenRows'},
                   ),
                 ),
-              ],
-            );
-          },
+              ),
+            _padded(
+              ListenableBuilder(
+                listenable: Listenable.merge(<Listenable>[_applyAll, _dismissal]),
+                builder: (BuildContext _, Widget? _) {
+                  final bool isBusy = _applyAll.isBusy || _dismissal.isAnimating;
+                  return OverflowBar(
+                    alignment: MainAxisAlignment.end,
+                    spacing: SizeForPadding.normal,
+                    children: <Widget>[
+                      MyButton(
+                        text: AppL10n.tr(AppTranslationKeys.assistantDismiss),
+                        onPressed: isBusy ? null : () => unawaited(_dismiss()),
+                      ),
+                      MyButton(
+                        text: _fixLabel(),
+                        onPressed: isBusy ? null : () => unawaited(_fixAll()),
+                        isPrimary: true,
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );

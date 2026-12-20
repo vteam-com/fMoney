@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
+import 'package:money/data/models/data_access_model.dart';
 import 'package:money/data/models/field_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
@@ -79,9 +80,13 @@ void main() {
         expect(transaction.fieldStatus.value, TransactionStatus.cleared);
         expect(transaction.mutation, MutationType.changed);
 
+        expect(DataAccess.trackMutations.changed, 1);
+
         await tapStatus(tester);
         expect(transaction.fieldStatus.value, TransactionStatus.none);
         expect(transaction.mutation, MutationType.none, reason: 'nothing is left to save');
+        expect(DataAccess.trackMutations.changed, 0);
+        expect(transaction.valueBeforeEdit, isNull, reason: 'a later edit compares with the file again');
         expect(tester.takeException(), isNull);
       });
     }

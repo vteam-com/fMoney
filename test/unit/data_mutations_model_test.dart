@@ -30,6 +30,13 @@ void main() {
       expect(notifications, 1);
     });
 
+    test('setCounts sets the counters and notifies once', () {
+      mutations.setCounts((added: 1, changed: 2, deleted: 3));
+
+      expect((mutations.added, mutations.changed, mutations.deleted), (1, 2, 3));
+      expect(notifications, 1);
+    });
+
     test('setLastEditToNow notifies once', () {
       mutations.setLastEditToNow();
 

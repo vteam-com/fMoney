@@ -1,6 +1,7 @@
 import 'package:money/data/helpers/category_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/shared/domain/account_entity.dart';
+import 'package:money/shared/domain/bookkeeping_shared_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/suggestion_severity_model.dart';
@@ -26,6 +27,26 @@ class BookkeepingSuggestion {
     this.accounts = const <Account>[],
     this.transfer,
   });
+
+  /// Creates a finding of [kind] about [subject] covering [transactions], sorted oldest first, keyed by them
+  /// ([suggestionKeyOf]) and involving the sum of their absolute amounts. Findings keyed or summed otherwise use the
+  /// default constructor.
+  BookkeepingSuggestion.forTransactions({
+    required this.kind,
+    required this.severity,
+    required this.subject,
+    required List<Transaction> transactions,
+    this.suggestedCategory,
+    this.suggestedAccount,
+    this.suggestedAccountType = AccountType.asset,
+    this.accounts = const <Account>[],
+  }) : key = suggestionKeyOf(kind, transactions),
+       transactions = sortOldestFirst(transactions),
+       amount = sumOfAbsoluteAmounts(transactions),
+       categories = const <Category>[],
+       pairs = const <Transfer>[],
+       suggestedTypes = const <int, CategoryType>{},
+       transfer = null;
 
   /// For [SuggestionKind.usualTransfer]: the accounts the transfers of the same payee or memo went to, the suggested
   /// one first, then the most used; the transactions belong to one of them. For [SuggestionKind.cardBalanceTransfer]:

@@ -212,32 +212,31 @@ Map<String, Object> _reconciledBalance(Map<String, dynamic> args, Data data) {
 /// Returns the statement gaps of the accounts [args] names, or of every account.
 Map<String, Object> _findStatementGaps(Map<String, dynamic> args, Data data) {
   final Set<int> ids = args.intListArg(aiArgAccountIds).toSet();
-  final List<StatementGap> gaps = findStatementGaps(
+  final List<StatementGap> gaps = findStatementGapsOf(
+    data,
     accounts: data.accounts.iterableList().where((Account a) => ids.isEmpty || ids.contains(a.uniqueId)),
-    transactions: data.transactions.iterableList(),
     today: DateTime.now(),
   );
   return <String, Object>{
-    'gaps': gaps
-        .map(
-          (StatementGap gap) => <String, Object>{
-            'account': gap.account.fieldName.value,
-            'account_id': gap.account.uniqueId,
-            'missing': switch (gap.kind) {
-              StatementGapKind.noTransactions => 'no transactions downloaded',
-              StatementGapKind.notReconciled => 'not reconciled',
-              StatementGapKind.notPaidOff => 'card balance not paid off',
-            },
-            'from': dateToString(gap.from),
-            'to': dateToString(gap.to),
-            'missing_statements': gap.missingStatements,
-            'transaction_id': gap.transaction.uniqueId,
-          },
-        )
-        .toList(),
+    'gaps': gaps.map(_statementGapRow).toList(),
     if (gaps.isEmpty) 'note': 'No account misses a statement.',
   };
 }
+
+/// Returns [gap] as a row of find_statement_gaps: its account, what is missing, when, and the transaction to show.
+Map<String, Object> _statementGapRow(StatementGap gap) => <String, Object>{
+  'account': gap.account.fieldName.value,
+  'account_id': gap.account.uniqueId,
+  'missing': switch (gap.kind) {
+    StatementGapKind.noTransactions => 'no transactions downloaded',
+    StatementGapKind.notReconciled => 'not reconciled',
+    StatementGapKind.notPaidOff => 'card balance not paid off',
+  },
+  'from': dateToString(gap.from),
+  'to': dateToString(gap.to),
+  'missing_statements': gap.missingStatements,
+  'transaction_id': gap.transaction.uniqueId,
+};
 
 /// Returns the yearly profit and loss of the buildings and year [args] asks for.
 Map<String, Object> _rentalPnl(Map<String, dynamic> args, Data data) {

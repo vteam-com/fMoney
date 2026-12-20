@@ -131,7 +131,7 @@ class Field<O extends DataInterface, T> {
   Field<O, dynamic> Function(O row)? _fieldOfRow;
 
   /// True when [loadFromRow] reads this field: it is stored under a name and knows how to read it back.
-  bool get isLoadedFromRow => serializeName.isNotEmpty && _readsRows;
+  bool get isLoadedFromRow => isPersisted && _readsRows;
 
   /// True when this field knows how to read its value from a stored row.
   bool get _readsRows => _readValue != null;
@@ -211,6 +211,10 @@ class Field<O extends DataInterface, T> {
   String get label => labelKey == null ? name : AppL10n.tr(labelKey!);
 
   String serializeName;
+
+  /// True when this field is stored in the file: it has a [serializeName].
+  bool get isPersisted => serializeName.isNotEmpty;
+
   FieldType type;
 
   /// Returns whether the field shows in the detail panel of an instance.
@@ -251,7 +255,7 @@ class Field<O extends DataInterface, T> {
 
   /// Returns the best name to use for this field in headers and CSV output.
   String getBestFieldDescribingName() {
-    if (serializeName.isNotEmpty) {
+    if (isPersisted) {
       return serializeName;
     }
     if (name.isNotEmpty) {

@@ -13,6 +13,7 @@ import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
+import 'package:money/shared/domain/card_statement_helper.dart';
 import 'package:money/shared/domain/card_statement_model.dart';
 import 'package:money/shared/domain/card_statement_outcome_model.dart';
 import 'package:money/shared/domain/investment_entity.dart';
@@ -41,9 +42,6 @@ const int _oneInt = 1;
 const double _zeroDouble = 0.0;
 const double _negativeMultiplier = -1.0;
 const int _intBitCount = 32;
-
-/// How far back from a card payment its statement balance is looked for: a statement is paid within this many days.
-const int creditCardLookbackDays = 60;
 
 /// Represents accounts.
 class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
@@ -153,9 +151,7 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
 
     // Credit Card "Paid On" date
     // attempt to match Statement balance to a payment
-    for (final Account account in iterableList().where(
-      (Account a) => a.fieldType.value == AccountType.credit,
-    )) {
+    for (final Account account in iterableList().where((Account a) => a.isCreditAccount)) {
       _updateCreditCardPaidOn(account);
     }
   }
@@ -187,32 +183,31 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
     return account;
   }
 
-  /// Walks [transactions] back in time from [indexStartingFrom] down to [validDateInThePast], looking for a
-  /// running balance equal to [amountToMatch].
+  /// Looks among the [rows] (oldest first, with running balances) the statement [payment] pays may close on
+  /// ([statementWindowOf]) for a running balance equal to [amountToMatch].
   ///
-  /// Returns the first transaction met whose balance matches as [match]; when none does, [closest] is the one whose
-  /// balance comes nearest, a diagnostic hint revealing missing or extra transactions. Both are null for an empty
-  /// window.
+  /// Returns the newest row whose balance matches as [match]; when none does, [closest] is the one whose balance
+  /// comes nearest, a diagnostic hint revealing missing or extra transactions. Both are null for an empty window.
   static ({Transaction? match, Transaction? closest}) _findBalanceInWindow(
-    List<Transaction> transactions,
-    int indexStartingFrom,
-    DateTime validDateInThePast,
+    List<Transaction> rows,
+    Transaction payment,
     double amountToMatch,
   ) {
+    final int match = indexOfBalanceInWindow(
+      rows,
+      payment,
+      (int i) => isConsideredZero(rows[i].balance - amountToMatch),
+    );
+    if (match != -_oneInt) {
+      return (match: rows[match], closest: null);
+    }
     Transaction? closest;
     double smallestDelta = double.infinity;
-    for (int i = indexStartingFrom; i >= _zeroInt; i--) {
-      final Transaction t = transactions[i];
-      if (t.fieldDateTime.value!.isBefore(validDateInThePast)) {
-        break;
-      }
-      final double delta = t.balance - amountToMatch;
-      if (isConsideredZero(delta)) {
-        return (match: t, closest: null);
-      }
-      if (delta.abs() < smallestDelta) {
-        smallestDelta = delta.abs();
-        closest = t;
+    for (final int i in statementWindowOf(rows, payment)) {
+      final double delta = (rows[i].balance - amountToMatch).abs();
+      if (delta < smallestDelta) {
+        smallestDelta = delta;
+        closest = rows[i];
       }
     }
     return (match: null, closest: closest);
@@ -341,13 +336,12 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
     final Map<int, ({Transaction payment, bool isPaid})> closes = <int, ({Transaction payment, bool isPaid})>{};
     for (int i = rows.length - _oneInt; i >= _zeroInt; i--) {
       final Transaction t = rows[i];
-      if (!_isCardPayment(t)) {
+      if (!isCardPayment(t)) {
         continue;
       }
       final ({Transaction? match, Transaction? closest}) found = _findBalanceInWindow(
         rows,
-        i - _oneInt,
-        t.fieldDateTime.value!.subtract(const Duration(days: creditCardLookbackDays)),
+        t,
         t.fieldAmount.value.asDouble() * _negativeMultiplier,
       );
       final Transaction? close = found.match ?? found.closest;
@@ -399,9 +393,6 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
     account.firstUnbalancedTransactionId = firstUnbalanced == null ? -_oneInt : rows[firstUnbalanced].uniqueId;
   }
 
-  /// Whether [t] is a payment of its card: money transferred in from another account.
-  static bool _isCardPayment(Transaction t) => t.fieldAmount.value.asDouble() > _zeroDouble && t.isTransfer;
-
   /// Returns [amount] with its sign, in the currency of [account].
   static String _signedAmount(double amount, Account account) =>
       (amount >= _zeroDouble ? '+' : '-') +
@@ -417,7 +408,7 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
   }) {
     double charges = _zeroDouble;
     for (int i = first; i <= last; i++) {
-      if (!_isCardPayment(rows[i])) {
+      if (!isCardPayment(rows[i])) {
         charges += rows[i].fieldAmount.value.asDouble();
       }
     }
@@ -451,7 +442,7 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
     }
     final DateTime cycleAgo = DateTime.now().subtract(const Duration(days: creditCardLookbackDays));
     for (int i = unpaidStart; i < rows.length; i++) {
-      if (!_isCardPayment(rows[i])) {
+      if (!isCardPayment(rows[i])) {
         return rows[i].fieldDateTime.value!.isBefore(cycleAgo) ? i : null;
       }
     }

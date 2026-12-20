@@ -37,7 +37,7 @@ void main() {
     final Transaction groceries = createTestTransaction(checking, 'Grocer', amount: -12.5);
     groceries.fieldMemo.value = 'old memo';
     final Transaction rent = createTestTransaction(checking, 'Landlord', amount: -900);
-    MoneyDataIO().markAllSaved(Data());
+    MoneyDataIO().capturePendingChanges(Data()).markSaved();
 
     createTestTransaction(checking, 'Bakery', amount: -4.25, date: DateTime(2026, 12, 18));
     groceries.recordEdit(() => groceries.fieldMemo.value = 'new memo');

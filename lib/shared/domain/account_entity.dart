@@ -350,6 +350,9 @@ class Account extends IdEntity<Account> {
     return fieldType.value == AccountType.asset;
   }
 
+  /// True for a credit card or a credit line: an account that balances by its payments, framed in statements.
+  bool get isCreditAccount => fieldType.value == AccountType.credit || fieldType.value == AccountType.creditLine;
+
   /// Returns true if [bitIndex] is set in [value].
   bool isBitOn(int value, int bitIndex) {
     return (value & bitIndex) == bitIndex;

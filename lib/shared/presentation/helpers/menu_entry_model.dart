@@ -89,10 +89,7 @@ class MenuEntry {
       onPressed: () {
         final PreferenceController preferences = PreferenceController.to;
         unawaited(
-          preferences.setInt(
-            ViewId.viewAccounts.getViewPreferenceId(settingKeySidePanel + settingKeySelectedListItemId),
-            transaction.uniqueId,
-          ),
+          preferences.setInt(NavigationController.sidePanelSelectionKey(ViewId.viewAccounts), transaction.uniqueId),
         );
         preferences.selectedSidePanelTabId = SidePanelSubViewEnum.transactions;
         preferences.isSidePanelExpanded = true;

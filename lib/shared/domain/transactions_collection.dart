@@ -21,6 +21,19 @@ export 'package:money/shared/domain/transaction_entity.dart';
 const int _zeroInt = 0;
 const double _zeroDouble = 0.0;
 
+/// Prefixes of the ids the CSV/XLSX importers make up for rows without one; 'xlsx_row_' is no longer generated but
+/// may still be stored in older files.
+const List<String> _generatedFitidPrefixes = <String>[
+  SharedStrings.fitidPrefixCsvRow,
+  'xlsx_row_',
+  '${SharedStrings.importTypeInvestmentCsv}_',
+];
+
+/// Returns [fitid], trimmed, when it is a bank-issued id (FITID); an empty string for none or for an id the
+/// importers made up (a row number, which two imports of different files share).
+String bankFitidOf(String fitid) =>
+    _generatedFitidPrefixes.any((String prefix) => fitid.startsWith(prefix)) ? '' : fitid.trim();
+
 /// Represents transactions.
 class Transactions extends MoneyObjects<Transaction> {
   /// Creates the collection of the Transactions table.
@@ -197,18 +210,7 @@ class Transactions extends MoneyObjects<Transaction> {
     String fitid = '',
     Set<Object> excluded = const <Object>{},
   }) {
-    // 'xlsx_row_' is no longer generated but may still be stored in older files.
-    const List<String> generatedFitidPrefixes = <String>[
-      SharedStrings.fitidPrefixCsvRow,
-      'xlsx_row_',
-      '${SharedStrings.importTypeInvestmentCsv}_',
-    ];
-
-    /// Returns [value] when it is a bank-issued FITID, otherwise an empty string.
-    String bankFitid(String value) =>
-        generatedFitidPrefixes.any((String prefix) => value.startsWith(prefix)) ? '' : value.trim();
-
-    final String importedFitid = bankFitid(fitid);
+    final String importedFitid = bankFitidOf(fitid);
     final Iterable<Transaction> candidates = iterableList(includeDeleted: includeDeleted).where(
       (Transaction transaction) =>
           !excluded.contains(transaction) && (accountId == unsetId || transaction.fieldAccountId.value == accountId),
@@ -216,7 +218,7 @@ class Transactions extends MoneyObjects<Transaction> {
 
     if (importedFitid.isNotEmpty) {
       final Transaction? sameFitid = candidates.firstWhereOrNull(
-        (Transaction transaction) => bankFitid(transaction.fieldFitid.value) == importedFitid,
+        (Transaction transaction) => bankFitidOf(transaction.fieldFitid.value) == importedFitid,
       );
       if (sameFitid != null) {
         return sameFitid;
@@ -228,7 +230,7 @@ class Transactions extends MoneyObjects<Transaction> {
           !dateRange.isBetweenEqual(transaction.fieldDateTime.value)) {
         return false;
       }
-      final String existingFitid = bankFitid(transaction.fieldFitid.value);
+      final String existingFitid = bankFitidOf(transaction.fieldFitid.value);
       return importedFitid.isEmpty || existingFitid.isEmpty || existingFitid == importedFitid;
     });
   }

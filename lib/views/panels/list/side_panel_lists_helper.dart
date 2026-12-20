@@ -10,6 +10,7 @@ import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/shared/presentation/widgets/sortable_list_view_widget.dart';
 import 'package:money/views/panels/list/money_objects_view.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
+import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/selection_controller.dart';
 
 /// Side panel lists shared by the money object views: each view remembers the row the user last
@@ -101,5 +102,5 @@ extension SidePanelListsExtension<V extends DataObject> on ViewForMoneyObjectsSt
   }
 
   /// Preference key of the row last selected in this view's side panel lists.
-  String get _sidePanelSelectionKey => getPreferenceKey(settingKeySidePanel + settingKeySelectedListItemId);
+  String get _sidePanelSelectionKey => NavigationController.sidePanelSelectionKey(viewId);
 }

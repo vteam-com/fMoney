@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_access_model.dart';
 import 'package:money/data/models/data_source_model.dart';
+import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_router_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -649,17 +650,19 @@ void main() {
       expect(reloaded.accounts.getByName('Added by test'), isNotNull);
     });
 
-    testWidgets('saving shows its progress and ignores a second save while one runs', (WidgetTester tester) async {
+    testWidgets('saving shows its progress, and a second save waits for the one running', (
+      WidgetTester tester,
+    ) async {
       await pumpApp(tester);
       await loadSample(tester);
-      addAccount();
+      final Account added = addAccount();
       final Finder progress = find.text(AppL10n.tr(AppTranslationKeys.savingFile));
       // another app holds the file for now, as a sync client may: the save waits for it, showing its progress
       final Database otherApp = sqlite3.open(samplePath)..execute('BEGIN EXCLUSIVE');
 
       final Future<bool> saving = controller.onSave();
-      // pressed again while the first save runs: the same rows are not written twice
-      expect(await controller.onSave(), isFalse);
+      // pressed again while the first save runs: it waits, so the same rows are not written twice
+      final Future<bool> savingAgain = controller.onSave();
       for (int attempt = 0; attempt < 200 && progress.evaluate().isEmpty; attempt++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
         await tester.pump();
@@ -667,12 +670,24 @@ void main() {
       expect(progress, findsOneWidget);
       expect(find.text('sample.mmdb'), findsOneWidget);
 
+      // an edit made while the file is written is not in it, so it stays pending
+      added.recordEdit(() => added.fieldName.value = 'Renamed while saving');
       otherApp
         ..execute('COMMIT')
         ..close();
       expect(await finish(tester, saving), isTrue);
+      expect(added.mutation, MutationType.changed);
+      expect(controller.trackMutations.changed, 1);
+
+      expect(await finish(tester, savingAgain), isTrue);
       expect(progress, findsNothing);
       expect(controller.trackMutations.isMutated(), isFalse);
+      final Database saved = sqlite3.open(samplePath);
+      expect(
+        saved.select('SELECT Name FROM Accounts WHERE Id = ${added.uniqueId}').single['Name'],
+        'Renamed while saving',
+      );
+      saved.close();
     });
 
     testWidgets('saving without a window still writes the file, with no progress to show', (
@@ -905,7 +920,7 @@ void main() {
       await loadSample(tester);
       final _FakeBrowserDisk disk = _FakeBrowserDisk(
         name,
-        bytes ?? Uint8List.fromList(MoneyDataIO().getCsvZipAchieveListOfInt(Data())),
+        bytes ?? (await tester.runAsync(() => MoneyDataIO().csvZipBytes(Data())))!.bytes!,
       );
       browser.toPick = disk;
       expect(await run(tester, controller.onFileOpen), opened);

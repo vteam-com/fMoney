@@ -140,5 +140,22 @@ void main() {
       expect((gap.from, gap.to), (DateTime(2024, 7, 15), DateTime(2024, 11, 15)));
       expect(gap.missingStatements, 5);
     });
+
+    test('a credit line too is not paid off, rather than not reconciled', () {
+      bank.fieldType.value = AccountType.creditLine;
+      bank.firstUnbalancedTransactionId = charges[6].uniqueId;
+
+      expect(gapsAsOf(DateTime(2024, 12, 2)).single.kind, StatementGapKind.notPaidOff);
+    });
+  });
+
+  test('the gaps of the data leave out voided transactions, which no statement holds', () {
+    final List<Transaction> transactions = addMonthly(2024, <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    transactions[4].fieldStatus.value = TransactionStatus.voided;
+
+    expect(gapsAsOf(DateTime(2025, 1, 10)), isEmpty);
+    final StatementGap gap = findStatementGapsOf(Data(), today: DateTime(2025, 1, 10)).single;
+    expect((gap.kind, gap.from), (StatementGapKind.noTransactions, DateTime(2024, 5)));
+    expect(findStatementGapsOf(Data(), today: DateTime(2025, 1, 10), accounts: <Account>[]), isEmpty);
   });
 }

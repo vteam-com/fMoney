@@ -539,7 +539,7 @@ void main() {
       expect(suggestion.amount, 2854.25);
       expect(suggestion.suggestedAccount, nancy);
 
-      MoneyDataIO().markAllSaved(Data());
+      MoneyDataIO().capturePendingChanges(Data()).markSaved();
       redirectTransfers(suggestion.transactions, nancy, Data());
       expect(stray.relatedAccount, nancy);
       // only the side that moved is a pending change: the payment keeps every value it had
@@ -694,6 +694,24 @@ void main() {
       expect(findMissedCardPayments(Data().getTransactions().toList(), Data()), isEmpty);
     });
 
+    test('leaves out the card rows of the payment day entered after it, which its statement cannot hold', () {
+      final Account checking = account('Checking');
+      final Account card = account('Card', AccountType.creditLine);
+      addCharges(card, 1, <double>[-100]);
+      final Transaction payment = pay(checking, -150, DateTime(2024, 2, 1));
+      // A charge of the payment's day, sorted after it: with it, the card's balance would read 150
+      add(card, null, -50, DateTime(2024, 2, 1));
+
+      expect(findMissedCardPayments(Data().getTransactions().toList(), Data()), isEmpty);
+
+      // Entered before the payment, the same charge belongs to the statement it pays
+      Data().deleteItems(<Transaction>[payment]);
+      final Transaction later = pay(checking, -150, DateTime(2024, 2, 1));
+      expect(findMissedCardPayments(Data().getTransactions().toList(), Data()).single.transactions, <Transaction>[
+        later,
+      ]);
+    });
+
     test('is reported once, for its card, even when its payee was usually a transfer', () {
       final Account checking = account('Checking');
       final Account card = account('Card', AccountType.credit);
@@ -751,6 +769,16 @@ void main() {
       charge(card, -20, DateTime(2024, 6, 2), 'T', isTransfer: true);
       charge(card, -20, DateTime(2024, 6, 1), '');
       charge(card, -20, DateTime(2024, 6, 2), '');
+
+      expect(findDuplicateImports(Data().getTransactions().toList()), isEmpty);
+    });
+
+    test('skips the ids the importers make up, which two imports of different files share', () {
+      final Account card = account('Card', AccountType.credit);
+      charge(card, -20, DateTime(2024, 6, 1), 'csv_row_3');
+      charge(card, -20, DateTime(2024, 6, 2), 'csv_row_3');
+      charge(card, -20, DateTime(2024, 6, 1), 'investment_csv_3');
+      charge(card, -20, DateTime(2024, 6, 2), 'investment_csv_3');
 
       expect(findDuplicateImports(Data().getTransactions().toList()), isEmpty);
     });
