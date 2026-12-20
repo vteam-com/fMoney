@@ -1,5 +1,31 @@
 # Change Log
 
+## [version 1.24.6] 2026-12-20
+
+- Don't list a transfer as modified when only its other side moved
+- Stack alert buttons when a caption would wrap
+- Settings: pick the theme color from a segmented control
+- Save in the background and show unsaved changes as people read them
+- Assistant: find bills recorded to the wrong card
+- Assistant: pick each usual transfer's account from its amount and date
+- Assistant: fix duplicate imports and balances left on replaced cards
+- dart_jsonwebtoken: 3.4.2
+- DRY: one transfer preview and one count badge
+- DRY review: shared helpers, one Apple look, 97% coverage floor
+- Merge categories and rental P&L: drop impossible branches, test real ones
+- Cover untested list paths; remove dead loading screen and row-tap dialog
+- Side panel: Apple bottom-sheet grabber inside the panel
+- DRY/SOLID review fixes: one glass rule, shared pop-up face, MyButton selection
+- Liquid Glass buttons everywhere, except inline
+- Web: show a spinner while a file loads; primary button as tinted glass
+- Web: share file-save error reporting and File System Access helpers
+- Web: reopen recent files after a reload on Chromium browsers
+- Web: save back into the opened file on Chromium browsers
+- Web: call the save commands "Download"
+- Web: save both file formats by downloading them
+- Rename "AI Assistant" to "Assistant" and show it on every platform
+- Rename "AI Assistant" to "Assistant" and show it on every platform
+
 ## [version 1.24.5] 2026-12-15
 
 - Distribution: center the donut and its legend in the panel

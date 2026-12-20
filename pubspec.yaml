@@ -6,7 +6,7 @@ description: Free money and budgeting app for Windows, macOS, Linux, iOS,
 publish_to: none
 
 # build-name; override with `flutter build --build-name/--build-number`.
-version: 1.24.5
+version: 1.24.6
 
 environment:
   # This is the dart constraint
