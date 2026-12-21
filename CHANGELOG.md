@@ -1,5 +1,13 @@
 # Change Log
 
+## [version 1.24.7] 2026-12-21
+
+- update packages
+- DRY review: one details separator, one secondary color
+- Open recent files as Apple's Open Recent menu
+- DRY review: one save rule, one statement helper, one Assistant panel
+- Keep the donut a comfortable size, centered with its legend
+
 ## [version 1.24.6] 2026-12-20
 
 - Don't list a transfer as modified when only its other side moved
