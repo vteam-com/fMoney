@@ -1274,7 +1274,7 @@
 <rect x="352.0" y="1868.0" width="200.0" height="68.0" rx="8.0" ry="8.0" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
 <g class="packageMetadataPill"><title>Flutter &gt;=3.50.0</title><rect x="413.2" y="1923.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="452.0" y="1928" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.50.0</text></g>
 <text x="452.0" y="1888.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">pdfrx</text>
-<text x="452.0" y="1901.0" class="packageLabelNodeVersion" text-anchor="middle">v3.7.1</text>
+<text x="452.0" y="1901.0" class="packageLabelNodeVersion" text-anchor="middle">v3.8.1</text>
 </g>
 <g class="badge outgoingBadge">
   <path d="M 346.0,1902.0 L 358.0,1895.0 Q 361.0,1895.0 361.0,1898.0 L 361.0,1906.0 Q 361.0,1909.0 358.0,1909.0 Z" fill="#10b981"/>
@@ -1330,7 +1330,7 @@
 <rect x="352.0" y="2132.0" width="200.0" height="68.0" rx="8.0" ry="8.0" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
 <g class="packageMetadataPill"><title>Flutter &gt;=3.38.5</title><rect x="413.2" y="2187.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="452.0" y="2192" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.38.5</text></g>
 <text x="452.0" y="2152.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">textify</text>
-<text x="452.0" y="2165.0" class="packageLabelNodeVersion" text-anchor="middle">v0.5.4</text>
+<text x="452.0" y="2165.0" class="packageLabelNodeVersion" text-anchor="middle">v0.5.5</text>
 </g>
 <g class="packageNode">
 <rect x="352.0" y="2220.0" width="200.0" height="68.0" rx="8.0" ry="8.0" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>

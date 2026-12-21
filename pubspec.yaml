@@ -38,10 +38,10 @@ dependencies:
   pasteboard: 0.6.2
   path: 1.9.1
   path_provider: 2.1.7
-  pdfrx: 3.7.1
+  pdfrx: 3.8.1
   shared_preferences: 2.5.6
   sqlite3: 3.9.3
-  textify: 0.5.4 # path: "../textify"
+  textify: 0.5.5 # path: "../textify"
   url_launcher: 6.3.3
   uuid: 4.7.0
   window_manager: 0.7.2
