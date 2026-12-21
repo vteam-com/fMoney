@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/data/models/data_source_model.dart';
@@ -338,7 +339,9 @@ Future<void> testWelcomeScreen(WidgetTester tester) async {
   //------------------------------------------------------------------------
   // Welcome screen - MRU
   await tapOnKey(tester, Constants.keyMruButton);
-  await tapOnText(tester, 'Close');
+  // the recent files menu (when there are any) closes on Escape
+  await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+  await tester.pumpAndSettle();
 
   //------------------------------------------------------------------------
   // Tap the "New File"

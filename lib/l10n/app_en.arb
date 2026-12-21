@@ -2075,7 +2075,6 @@
   "readMore": "Read More",
   "rebalanceMenuItem": "Recalculate balances",
   "receiver": "Receiver",
-  "recentFiles": "Recent files",
   "reconciledBalance": "Reconciled balance",
   "reconciledStatusLocked": "Reconciled transactions cannot change status.",
   "reconciledTransactionsCount": "{count} transactions reconciled",

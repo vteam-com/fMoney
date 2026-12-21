@@ -98,8 +98,6 @@ String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, St
       return l10n.rebalanceMenuItem;
     case AppTranslationKeys.receiver:
       return l10n.receiver;
-    case AppTranslationKeys.recentFiles:
-      return l10n.recentFiles;
     case AppTranslationKeys.reconciledBalance:
       return l10n.reconciledBalance;
     case AppTranslationKeys.reconciledStatusLocked:

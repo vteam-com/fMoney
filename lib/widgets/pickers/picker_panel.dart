@@ -17,6 +17,12 @@ const double _itemDividerAlpha = 0.2;
 const double _itemDividerWidth = 1;
 const int _scrollOffsetItems = 2;
 
+/// How the options' path-like parts are spaced around their separators.
+const TokenTextStyle _tokenTextStyle = TokenTextStyle(
+  separatorPaddingLeft: SizeForPadding.nano,
+  separatorPaddingRight: SizeForPadding.nano,
+);
+
 /// Shows a popup selection dialog with optional letter picker; completes when it closes, picked or not.
 Future<void> showPopupSelection({
   required BuildContext context,
@@ -25,11 +31,6 @@ Future<void> showPopupSelection({
   required String selectedItem,
   required void Function(String _ /* text */) onSelected,
   bool showLetterPicker = true,
-  TokenTextStyle tokenTextStyle = const TokenTextStyle(
-    separatorPaddingLeft: SizeForPadding.nano,
-    separatorPaddingRight: SizeForPadding.nano,
-  ),
-  bool rightAligned = false,
   double? width = _defaultPickerWidth,
 }) {
   return adaptiveScreenSizeDialog(
@@ -38,8 +39,6 @@ Future<void> showPopupSelection({
     child: PickerPanel(
       width: width,
       showLetterPicker: showLetterPicker,
-      tokenTextStyle: tokenTextStyle,
-      rightAligned: rightAligned,
       options: items,
       selectedItem: selectedItem,
       onSelected: onSelected,
@@ -58,17 +57,13 @@ class PickerPanel extends StatefulWidget {
     this.width = _defaultPickerWidth,
     this.itemHeight = _defaultItemHeight,
     this.showLetterPicker = true,
-    this.tokenTextStyle = const TokenTextStyle(),
-    this.rightAligned = false,
   });
 
   final double itemHeight;
   final void Function(String selectedValue) onSelected;
   final List<String> options;
-  final bool rightAligned;
   final String selectedItem;
   final bool showLetterPicker;
-  final TokenTextStyle tokenTextStyle;
   final double? width;
 
   @override
@@ -218,9 +213,8 @@ class _PickerPanelState extends State<PickerPanel> {
                 ),
         ),
         child: SingleChildScrollView(
-          reverse: widget.rightAligned,
           scrollDirection: Axis.horizontal,
-          child: TokenText(label, style: widget.tokenTextStyle),
+          child: TokenText(label, style: _tokenTextStyle),
         ),
       ),
     );

@@ -50,7 +50,7 @@ class AppTitle extends StatelessWidget {
                 buildPendingChangesBadge(dataController),
               ],
             ),
-            const MruDropdown(),
+            const MruDropdown(twoLines: false),
           ],
         );
       },

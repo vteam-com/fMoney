@@ -654,7 +654,6 @@ abstract class AppTranslationKeys {
   static const String readMore = 'readMore';
   static const String rebalanceMenuItem = 'rebalanceMenuItem';
   static const String receiver = 'receiver';
-  static const String recentFiles = 'recentFiles';
   static const String reconciledBalance = 'reconciledBalance';
   static const String reconciledStatusLocked = 'reconciledStatusLocked';
   static const String reconciledTransactionsCount = 'reconciledTransactionsCount';

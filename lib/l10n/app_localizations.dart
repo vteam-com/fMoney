@@ -3976,12 +3976,6 @@ abstract class AppLocalizations {
   /// **'Receiver'**
   String get receiver;
 
-  /// No description provided for @recentFiles.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent files'**
-  String get recentFiles;
-
   /// No description provided for @reconciledBalance.
   ///
   /// In en, this message translates to:

@@ -2173,9 +2173,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get receiver => 'Destinataire';
 
   @override
-  String get recentFiles => 'Fichiers récents';
-
-  @override
   String get reconciledBalance => 'Solde rapproché';
 
   @override

@@ -2167,9 +2167,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get receiver => 'Beneficiário';
 
   @override
-  String get recentFiles => 'Arquivos recentes';
-
-  @override
   String get reconciledBalance => 'Saldo conciliado';
 
   @override

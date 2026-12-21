@@ -1167,7 +1167,6 @@
   "readMore": "Leer más",
   "rebalanceMenuItem": "Recalcular saldos",
   "receiver": "Receptor",
-  "recentFiles": "Archivos recientes",
   "reconciledBalance": "Saldo conciliado",
   "reconciledStatusLocked": "El estado de una transacción conciliada no se puede cambiar.",
   "reconciledTransactionsCount": "{count} transacciones conciliadas",

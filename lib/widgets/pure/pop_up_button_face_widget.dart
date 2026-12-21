@@ -8,7 +8,7 @@ const double _chevronRoom = SizeForIcon.small + SizeForPadding.normal;
 
 /// The face of an Apple pop-up button on a Liquid Glass capsule: the current [text] (or [hint] while there is none)
 /// and the up-down chevron, under an optional caption [label] ([myFormField], as every form control). Every pop-up
-/// menu shows it as its button ([MyDropdown], the Assistant's accounts menu, the recent files), so they all look alike.
+/// menu shows it as its button ([MyDropdown], the Assistant's accounts menu), so they all look alike.
 class PopUpButtonFace extends StatelessWidget {
   /// Creates a face showing [text], or [hint] while [text] is null.
   const PopUpButtonFace({
@@ -17,11 +17,7 @@ class PopUpButtonFace extends StatelessWidget {
     this.label,
     this.hint,
     this.expand = false,
-    this.content,
   });
-
-  /// Shown in place of [text], for a caption richer than plain text, such as a file path's styled parts.
-  final Widget? content;
 
   /// Whether the face fills the available width (in a form) instead of fitting its content (in a toolbar).
   ///
@@ -40,11 +36,9 @@ class PopUpButtonFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String? text = this.text;
-    final Widget caption =
-        content ??
-        (text == null
-            ? Text(hint ?? '', overflow: TextOverflow.ellipsis, style: _hintStyle(context))
-            : Text(text, overflow: TextOverflow.ellipsis));
+    final Widget caption = text == null
+        ? Text(hint ?? '', overflow: TextOverflow.ellipsis, style: _hintStyle(context))
+        : Text(text, overflow: TextOverflow.ellipsis);
     final Widget face = LiquidGlass(
       radius: SizeForRadius.capsule,
       child: DefaultTextStyle(
