@@ -92,7 +92,7 @@ class MyDropdown<T> extends StatelessWidget {
           caption,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: SizeForText.tiny, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style: _secondaryStyle(context).copyWith(fontSize: SizeForText.tiny),
         ),
         itemText,
       ],
@@ -112,9 +112,12 @@ class MyDropdown<T> extends StatelessWidget {
         ),
         // one line per item, as in an Apple menu: a name too long for the widest menu is cut short
         Expanded(child: _buildItemText(context, itemValue, text)),
-        if (detail != null)
-          Text(detail, maxLines: 1, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        if (detail != null) Text(detail, maxLines: 1, style: _secondaryStyle(context)),
       ],
     );
   }
+
+  /// The dimmed style of an item's caption and detail.
+  static TextStyle _secondaryStyle(BuildContext context) =>
+      TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant);
 }

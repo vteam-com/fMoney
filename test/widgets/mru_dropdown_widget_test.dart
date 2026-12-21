@@ -51,10 +51,10 @@ void main() {
 
     expect(find.text('Budget-2027.MyMoney.mmdb'), findsOneWidget);
     expect(find.textContaining('/Users'), findsNothing);
-    expect(find.text('2027  ·  2 days ago'), findsOneWidget);
+    expect(find.text('2027 · 2 days ago'), findsOneWidget);
     // The subtitle sits under the name
     expect(
-      tester.getTopLeft(find.text('2027  ·  2 days ago')).dy,
+      tester.getTopLeft(find.text('2027 · 2 days ago')).dy,
       greaterThanOrEqualTo(tester.getBottomLeft(find.text('Budget-2027.MyMoney.mmdb')).dy),
     );
     // The full path stays one hover away
@@ -65,7 +65,7 @@ void main() {
     await _pumpTitle(tester, services, _wideWidth, twoLines: false);
 
     expect(
-      tester.getCenter(find.text('2027  ·  2 days ago')).dy,
+      tester.getCenter(find.text('2027 · 2 days ago')).dy,
       moreOrLessEquals(tester.getCenter(find.text('Budget-2027.MyMoney.mmdb')).dy, epsilon: 2),
     );
   });

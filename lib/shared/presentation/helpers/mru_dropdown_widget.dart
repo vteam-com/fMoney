@@ -1,20 +1,19 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:money/data/models/data_source_model.dart';
 import 'package:money/helpers/app_router_service.dart';
+import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
+import 'package:money/widgets/list/list_item_card.dart';
 import 'package:money/widgets/pure/my_dropdown_widget.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
 import 'package:path/path.dart' as p;
 
 /// Share of a one-line title's width the name gets, against one for the subtitle.
 const int _nameFlex = 3;
-
-/// Separates the folder from the age in the subtitle.
-const String _subtitleSeparator = '  ·  ';
 
 /// The open file as a macOS document window titles itself: its name with a small chevron, over a dimmer subtitle of its
 /// folder and how long ago it was saved; the full path and the exact save time are in the tooltip. It opens the recent
@@ -71,7 +70,7 @@ class MruDropdown extends StatelessWidget {
 
   /// Lays out the name with its chevron and the subtitle, under it or after it as [twoLines] says.
   Widget _buildTitle(BuildContext context, String filePath, DateTime? savedAt) {
-    final Color secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final Color secondary = getColorTheme(context).onSurfaceVariant;
     final Widget name = Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -116,9 +115,6 @@ class MruDropdown extends StatelessWidget {
 
   /// The folder holding [filePath] and how long ago it was [savedAt], whichever are known.
   static String _subtitle(String filePath, DateTime? savedAt) {
-    return <String>[
-      _folderOf(filePath),
-      getElapsedTime(savedAt),
-    ].where((String part) => part.isNotEmpty).join(_subtitleSeparator);
+    return joinCardDetails(<String>[_folderOf(filePath), getElapsedTime(savedAt)]);
   }
 }
