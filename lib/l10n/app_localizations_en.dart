@@ -478,11 +478,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantMakeRegularOne => 'Make regular';
 
   @override
-  String get assistantMisdirectedTransferExplanation =>
-      'On each of these days, this payee was paid twice, one bill for each account, but both payments went to the same account. The other payment does not match that account\'s statement, so it belongs to the account that received nothing that day. Changed to that account, both balances come out right.';
+  String assistantMisdirectedTransferExplanation(String from, String payee, String to) {
+    return 'A card\'s statement is paid once, but on each of these days $from received two $payee payments while $to, usually paid the same day, received none. The payment that matches $from\'s charges stays. The other one matches none of them, so it most likely paid $to: change its account and both balances come out right.';
+  }
 
   @override
-  String get assistantMisdirectedTransferSummary => 'Transfers recorded to the wrong account';
+  String assistantMisdirectedTransferKept(String amount) {
+    return '$amount matches its charges: stays';
+  }
+
+  @override
+  String assistantMisdirectedTransferMoved(String amount, String account) {
+    return '$amount matches none of its charges: belongs to $account';
+  }
+
+  @override
+  String get assistantMisdirectedTransferSummary => 'Card paid twice on the same day';
+
+  @override
+  String assistantMisdirectedTransferTwoPayments(String account) {
+    return 'Two payments to $account';
+  }
 
   @override
   String assistantMoreRows(String count) {

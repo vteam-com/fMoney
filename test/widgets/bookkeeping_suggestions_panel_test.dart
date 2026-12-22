@@ -715,11 +715,17 @@ void main() {
       ),
     );
 
-    expect(find.text('Transfers recorded to the wrong account'), findsOneWidget);
+    expect(find.text('Card paid twice on the same day'), findsOneWidget);
     await tester.tap(find.text('VISA CLASSIC BILL: JP card → Nancy card'));
     await tester.pumpAndSettle();
     expect(find.byWidgetPredicate((Widget w) => w is MyIconButton && w.tooltip == 'Change account'), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    // The row shows both payments of the day: the one that stays and the one that moves, and where
+    expect(find.text('Two payments to JP card'), findsOneWidget);
+    expect(find.text(r'-$723.26 matches its charges: stays'), findsOneWidget);
+    expect(find.text(r'-$2,854.25 matches none of its charges: belongs to Nancy card'), findsOneWidget);
+    expect(find.textContaining('JP card received two VISA CLASSIC BILL payments while Nancy card'), findsOneWidget);
 
     await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()));
     await tester.tap(find.text('VISA CLASSIC BILL: JP card → Nancy card'));
@@ -728,7 +734,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(stray.relatedAccount, nancy);
-    expect(find.text('Transfers recorded to the wrong account'), findsNothing);
+    expect(find.text('Card paid twice on the same day'), findsNothing);
   });
 
   testWidgets('changing all the misdirected bills to the right card asks first', (WidgetTester tester) async {

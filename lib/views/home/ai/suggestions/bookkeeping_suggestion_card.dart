@@ -11,6 +11,7 @@ import 'package:money/helpers/currency_helper.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
+import 'package:money/shared/domain/bookkeeping_shared_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
@@ -229,7 +230,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
                 )
             else
               for (final Transaction t in suggestion.transactions.take(_maxRows))
-                _buildTransactionRow(t, isCompact: isCompact),
+                _buildTransactionRow(t, isCompact: isCompact, details: _paymentsOfDayOf(t)),
             if (hiddenRows > 0)
               _padded(
                 Text(
@@ -350,11 +351,24 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
     );
   }
 
+  /// Builds one line of a row's payments: [icon] in [color], then [text].
+  Widget _buildPaymentLine(IconData icon, Color color, String text) => Row(
+    spacing: SizeForPadding.normal,
+    children: <Widget>[
+      Icon(icon, size: SizeForIcon.small, color: color),
+      Expanded(child: Text(text)),
+    ],
+  );
+
   /// Builds the row of [t], with a button that fixes just it, compact on a narrow card ([isCompact]); clicking it
-  /// shows the transaction in the Transactions view.
-  Widget _buildTransactionRow(Transaction t, {required bool isCompact}) {
+  /// shows the transaction in the Transactions view. [details], when given, replace its title and subtitle.
+  Widget _buildTransactionRow(
+    Transaction t, {
+    required bool isCompact,
+    ({String title, List<Widget> lines})? details,
+  }) {
     final String date = dateToString(t.fieldDateTime.value);
-    final String details = joinCardDetails(<String>[t.accountName, t.categoryName]);
+    final String accountAndCategory = joinCardDetails(<String>[t.accountName, t.categoryName]);
     return _buildItemTile(
       key: ValueKey<int>(t.uniqueId),
       isCompact: isCompact,
@@ -364,8 +378,13 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
         // On a narrow card the date joins the details, leaving the payee the width; elsewhere tabular figures give
         // every date the same width, so the payees line up
         leading: isCompact ? null : Text(date, style: const TextStyle(fontFeatures: tabularFigures)),
-        title: Text(t.getPayeeOrTransferCaption()),
-        subtitle: Text(isCompact ? joinCardDetails(<String>[date, details]) : details),
+        title: Text(details?.title ?? t.getPayeeOrTransferCaption()),
+        subtitle: details == null
+            ? Text(isCompact ? joinCardDetails(<String>[date, accountAndCategory]) : accountAndCategory)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[if (isCompact) Text(date), ...details.lines],
+              ),
         contentPadding: const EdgeInsets.symmetric(horizontal: SizeForPadding.large),
         onTap: () => MenuEntry.toTransactions(transactionId: t.uniqueId).onPressed(),
       ),
@@ -487,8 +506,21 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
     return true;
   };
 
-  /// Returns why the suggestion matters and what fixing it means.
-  String _explanation() => AppL10n.tr(_textKeys[suggestion.kind]!.explanation);
+  /// Returns why the suggestion matters and what fixing it means, naming the payee and the cards of a misdirected
+  /// transfer.
+  String _explanation() {
+    final Transaction? first = suggestion.transactions.firstOrNull;
+    return AppL10n.tr(
+      _textKeys[suggestion.kind]!.explanation,
+      params: suggestion.kind == SuggestionKind.misdirectedTransfer && first != null
+          ? <String, String>{
+              'payee': suggestionTextOf(first),
+              'from': first.relatedAccount?.fieldName.value ?? '',
+              'to': suggestion.suggestedAccount?.fieldName.value ?? '',
+            }
+          : null,
+    );
+  }
 
   /// Fixes all the items of the suggestion: asks what the fix needs (a choice or a confirmation), plays the fix
   /// animation of every row, then makes the edit.
@@ -535,6 +567,43 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
     padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.large),
     child: child,
   );
+
+  /// For a misdirected transfer [t], the row showing the two payments of its day to one card: the one that pays its
+  /// statement and stays, then [t], which belongs to the suggested card; null for other kinds.
+  ({String title, List<Widget> lines})? _paymentsOfDayOf(Transaction t) {
+    final Transaction? kept = suggestion.keptPayments[t.uniqueId];
+    if (suggestion.kind != SuggestionKind.misdirectedTransfer || kept == null) {
+      return null;
+    }
+    final ColorScheme colors = getColorTheme(context);
+    return (
+      title: AppL10n.tr(
+        AppTranslationKeys.assistantMisdirectedTransferTwoPayments,
+        params: <String, String>{'account': t.relatedAccount?.fieldName.value ?? ''},
+      ),
+      lines: <Widget>[
+        _buildPaymentLine(
+          CupertinoIcons.checkmark_circle,
+          colors.onSurfaceVariant,
+          AppL10n.tr(
+            AppTranslationKeys.assistantMisdirectedTransferKept,
+            params: <String, String>{'amount': _formatAmount(kept.amount, kept.currency)},
+          ),
+        ),
+        _buildPaymentLine(
+          CupertinoIcons.arrow_right_circle_fill,
+          colors.primary,
+          AppL10n.tr(
+            AppTranslationKeys.assistantMisdirectedTransferMoved,
+            params: <String, String>{
+              'amount': _formatAmount(t.amount, t.currency),
+              'account': suggestion.suggestedAccount?.fieldName.value ?? '',
+            },
+          ),
+        ),
+      ],
+    );
+  }
 
   /// Records the transfer the suggestion gives, which pays off the balance left on the first of its cards with the
   /// one that replaced it.

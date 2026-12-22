@@ -7,6 +7,12 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 2; returns [key] when unknown.
 String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
+    case AppTranslationKeys.enterValueFor:
+      return l10n.enterValueFor(p['name'] ?? '');
+    case AppTranslationKeys.entriesCount:
+      return l10n.entriesCount(p['count'] ?? '');
+    case AppTranslationKeys.error:
+      return l10n.error;
     case AppTranslationKeys.errorImportingCsvError:
       return l10n.errorImportingCsvError(p['error'] ?? '');
     case AppTranslationKeys.errorImportingXlsxError:
@@ -601,12 +607,6 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.noStockSelected;
     case AppTranslationKeys.notFound:
       return l10n.notFound;
-    case AppTranslationKeys.nothingToImport:
-      return l10n.nothingToImport;
-    case AppTranslationKeys.noTransactions:
-      return l10n.noTransactions;
-    case AppTranslationKeys.noValidEntriesFoundInCsvToImport:
-      return l10n.noValidEntriesFoundInCsvToImport;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }

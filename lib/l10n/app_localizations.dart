@@ -869,14 +869,32 @@ abstract class AppLocalizations {
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
-  /// **'On each of these days, this payee was paid twice, one bill for each account, but both payments went to the same account. The other payment does not match that account\'s statement, so it belongs to the account that received nothing that day. Changed to that account, both balances come out right.'**
-  String get assistantMisdirectedTransferExplanation;
+  /// **'A card\'s statement is paid once, but on each of these days {from} received two {payee} payments while {to}, usually paid the same day, received none. The payment that matches {from}\'s charges stays. The other one matches none of them, so it most likely paid {to}: change its account and both balances come out right.'**
+  String assistantMisdirectedTransferExplanation(String from, String payee, String to);
+
+  /// Bookkeeping suggestions: the payment of a day that pays the card's statement and stays
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} matches its charges: stays'**
+  String assistantMisdirectedTransferKept(String amount);
+
+  /// Bookkeeping suggestions: the payment of a day that pays another card, and that card
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} matches none of its charges: belongs to {account}'**
+  String assistantMisdirectedTransferMoved(String amount, String account);
 
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
-  /// **'Transfers recorded to the wrong account'**
+  /// **'Card paid twice on the same day'**
   String get assistantMisdirectedTransferSummary;
+
+  /// Bookkeeping suggestions: a row of two payments to one card on one day
+  ///
+  /// In en, this message translates to:
+  /// **'Two payments to {account}'**
+  String assistantMisdirectedTransferTwoPayments(String account);
 
   /// Bookkeeping suggestions
   ///

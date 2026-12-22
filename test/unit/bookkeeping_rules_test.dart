@@ -523,7 +523,7 @@ void main() {
       }
       createTestTransaction(jp, 'Shop', amount: -723.26, date: DateTime(2024, 9, 10));
       // Both bills of October went to JP's card; only one pays its statement
-      addTransfer(checking, jp, 'Card bill', -723.26, DateTime(2024, 10, 31));
+      final Transaction kept = addTransfer(checking, jp, 'Card bill', -723.26, DateTime(2024, 10, 31));
       final Transaction stray = addTransfer(checking, jp, 'Card bill', -2854.25, DateTime(2024, 10, 31));
       // Both of November went to JP's card too, but neither pays its statement: nothing tells which is Nancy's
       addTransfer(checking, jp, 'Card bill', -10, DateTime(2024, 11, 30));
@@ -538,6 +538,8 @@ void main() {
       expect(suggestion.transactions, <Transaction>[stray]);
       expect(suggestion.amount, 2854.25);
       expect(suggestion.suggestedAccount, nancy);
+      // the payment of the day that pays JP's statement stays, shown beside the one that moves
+      expect(suggestion.keptPayments, <int, Transaction>{stray.uniqueId: kept});
 
       MoneyDataIO().capturePendingChanges(Data()).markSaved();
       redirectTransfers(suggestion.transactions, nancy, Data());

@@ -500,13 +500,54 @@
   "@assistantMakeRegularOne": {
     "description": "Bookkeeping suggestions: makes one broken transfer a regular transaction"
   },
-  "assistantMisdirectedTransferExplanation": "On each of these days, this payee was paid twice, one bill for each account, but both payments went to the same account. The other payment does not match that account's statement, so it belongs to the account that received nothing that day. Changed to that account, both balances come out right.",
+  "assistantMisdirectedTransferExplanation": "A card's statement is paid once, but on each of these days {from} received two {payee} payments while {to}, usually paid the same day, received none. The payment that matches {from}'s charges stays. The other one matches none of them, so it most likely paid {to}: change its account and both balances come out right.",
   "@assistantMisdirectedTransferExplanation": {
-    "description": "Bookkeeping suggestions"
+    "description": "Bookkeeping suggestions",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "payee": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
   },
-  "assistantMisdirectedTransferSummary": "Transfers recorded to the wrong account",
+  "assistantMisdirectedTransferKept": "{amount} matches its charges: stays",
+  "@assistantMisdirectedTransferKept": {
+    "description": "Bookkeeping suggestions: the payment of a day that pays the card's statement and stays",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantMisdirectedTransferMoved": "{amount} matches none of its charges: belongs to {account}",
+  "@assistantMisdirectedTransferMoved": {
+    "description": "Bookkeeping suggestions: the payment of a day that pays another card, and that card",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantMisdirectedTransferSummary": "Card paid twice on the same day",
   "@assistantMisdirectedTransferSummary": {
     "description": "Bookkeeping suggestions"
+  },
+  "assistantMisdirectedTransferTwoPayments": "Two payments to {account}",
+  "@assistantMisdirectedTransferTwoPayments": {
+    "description": "Bookkeeping suggestions: a row of two payments to one card on one day",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
   },
   "assistantMoreRows": "And {count} more",
   "@assistantMoreRows": {

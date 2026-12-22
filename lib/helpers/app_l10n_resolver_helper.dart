@@ -266,9 +266,15 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
     case AppTranslationKeys.assistantMakeRegularOne:
       return l10n.assistantMakeRegularOne;
     case AppTranslationKeys.assistantMisdirectedTransferExplanation:
-      return l10n.assistantMisdirectedTransferExplanation;
+      return l10n.assistantMisdirectedTransferExplanation(p['from'] ?? '', p['payee'] ?? '', p['to'] ?? '');
+    case AppTranslationKeys.assistantMisdirectedTransferKept:
+      return l10n.assistantMisdirectedTransferKept(p['amount'] ?? '');
+    case AppTranslationKeys.assistantMisdirectedTransferMoved:
+      return l10n.assistantMisdirectedTransferMoved(p['amount'] ?? '', p['account'] ?? '');
     case AppTranslationKeys.assistantMisdirectedTransferSummary:
       return l10n.assistantMisdirectedTransferSummary;
+    case AppTranslationKeys.assistantMisdirectedTransferTwoPayments:
+      return l10n.assistantMisdirectedTransferTwoPayments(p['account'] ?? '');
     case AppTranslationKeys.assistantMoreRows:
       return l10n.assistantMoreRows(p['count'] ?? '');
     case AppTranslationKeys.assistantMoveOne:
@@ -616,12 +622,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.enableBankingSettingsHelp;
     case AppTranslationKeys.enableBankingSettingsIncomplete:
       return l10n.enableBankingSettingsIncomplete;
-    case AppTranslationKeys.enterValueFor:
-      return l10n.enterValueFor(p['name'] ?? '');
-    case AppTranslationKeys.entriesCount:
-      return l10n.entriesCount(p['count'] ?? '');
-    case AppTranslationKeys.error:
-      return l10n.error;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

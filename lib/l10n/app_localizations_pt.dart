@@ -479,11 +479,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get assistantMakeRegularOne => 'Tornar regular';
 
   @override
-  String get assistantMisdirectedTransferExplanation =>
-      'Em cada um destes dias, este beneficiário foi pago duas vezes, uma fatura por conta, mas os dois pagamentos foram para a mesma conta. O outro pagamento não corresponde ao extrato dessa conta, então pertence à conta que não recebeu nada naquele dia. Alterados para essa conta, os dois saldos ficam corretos.';
+  String assistantMisdirectedTransferExplanation(String from, String payee, String to) {
+    return 'A fatura de um cartão é paga uma vez, mas em cada um destes dias $from recebeu dois pagamentos $payee e $to, normalmente pago no mesmo dia, nenhum. O pagamento que corresponde às despesas de $from fica. O outro não corresponde a nenhuma, então muito provavelmente pagou $to: altere a conta dele e os dois saldos ficam corretos.';
+  }
 
   @override
-  String get assistantMisdirectedTransferSummary => 'Transferências registradas na conta errada';
+  String assistantMisdirectedTransferKept(String amount) {
+    return '$amount corresponde às despesas dele: fica';
+  }
+
+  @override
+  String assistantMisdirectedTransferMoved(String amount, String account) {
+    return '$amount não corresponde a nenhuma despesa dele: pertence a $account';
+  }
+
+  @override
+  String get assistantMisdirectedTransferSummary => 'Cartão pago duas vezes no mesmo dia';
+
+  @override
+  String assistantMisdirectedTransferTwoPayments(String account) {
+    return 'Dois pagamentos para $account';
+  }
 
   @override
   String assistantMoreRows(String count) {

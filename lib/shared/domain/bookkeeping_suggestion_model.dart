@@ -26,6 +26,7 @@ class BookkeepingSuggestion {
     this.suggestedAccountType = AccountType.asset,
     this.accounts = const <Account>[],
     this.transfer,
+    this.keptPayments = const <int, Transaction>{},
   });
 
   /// Creates a finding of [kind] about [subject] covering [transactions], sorted oldest first, keyed by them
@@ -40,6 +41,7 @@ class BookkeepingSuggestion {
     this.suggestedAccount,
     this.suggestedAccountType = AccountType.asset,
     this.accounts = const <Account>[],
+    this.keptPayments = const <int, Transaction>{},
   }) : key = suggestionKeyOf(kind, transactions),
        transactions = sortOldestFirst(transactions),
        amount = sumOfAbsoluteAmounts(transactions),
@@ -59,6 +61,10 @@ class BookkeepingSuggestion {
 
   /// For the category rules: the categories to fix.
   final List<Category> categories;
+
+  /// For [SuggestionKind.misdirectedTransfer]: by the id of each transaction, the other payment of its day to the same
+  /// account, the one that pays that account's statement and stays.
+  final Map<int, Transaction> keptPayments;
 
   /// Stable identity of this finding, used to remember that the user dismissed it.
   final String key;

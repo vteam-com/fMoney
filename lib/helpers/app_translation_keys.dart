@@ -137,7 +137,10 @@ abstract class AppTranslationKeys {
   static const String assistantMakeRegular = 'assistantMakeRegular';
   static const String assistantMakeRegularOne = 'assistantMakeRegularOne';
   static const String assistantMisdirectedTransferExplanation = 'assistantMisdirectedTransferExplanation';
+  static const String assistantMisdirectedTransferKept = 'assistantMisdirectedTransferKept';
+  static const String assistantMisdirectedTransferMoved = 'assistantMisdirectedTransferMoved';
   static const String assistantMisdirectedTransferSummary = 'assistantMisdirectedTransferSummary';
+  static const String assistantMisdirectedTransferTwoPayments = 'assistantMisdirectedTransferTwoPayments';
   static const String assistantMoreRows = 'assistantMoreRows';
   static const String assistantMoveOne = 'assistantMoveOne';
   static const String assistantMoveOneQuestion = 'assistantMoveOneQuestion';

@@ -228,13 +228,23 @@ Account? _dateAccountOf(Transaction t, List<Transaction> transfers) {
   return nearest.length == 1 ? nearest.single : null;
 }
 
+/// The transfers of one finding of [findMisdirectedTransfers]: those of the payee or memo [text] that went to [from]
+/// but belong to [to], with the payment of each one's day that stays in [from], by the transfer's id ([kept]).
+typedef _MisdirectedGroup = ({
+  String text,
+  Account from,
+  Account to,
+  List<Transaction> transactions,
+  Map<int, Transaction> kept,
+});
+
 /// Finds the transfers of [live] recorded to the wrong one of the accounts a payee or memo pays. On a day an account
 /// paid it twice and both payments went to one account, while another account its payments usually go to (at least
 /// [usualTransferMinCount] times, in the same currency) received none, one bill went to each: when only one of the two
 /// pays the statement of the account they went to ([_paysStatementOf]), and the other pays the statement of the
 /// account that received none, or that account holds no charges to tell by, the other belongs there. Transfers whose
 /// other side is reconciled are left alone. One finding per paying account, payee or memo and pair of accounts,
-/// suggesting the right account.
+/// suggesting the right account and keeping, for each transfer, the payment of its day that stays.
 List<BookkeepingSuggestion> findMisdirectedTransfers(List<Transaction> live) {
   final Map<String, List<Transaction>> byPayee = groupBy(
     live.where(
@@ -244,8 +254,7 @@ List<BookkeepingSuggestion> findMisdirectedTransfers(List<Transaction> live) {
     (Transaction t) => '${t.fieldAccountId.value}$suggestionKeySeparator${bookkeepingTextsOf(t).first}',
   );
   final Map<int, List<Transaction>> regularByAccount = datedByAccount(live, regularOnly: true);
-  final Map<String, ({String text, Account from, Account to, List<Transaction> transactions})> groups =
-      <String, ({String text, Account from, Account to, List<Transaction> transactions})>{};
+  final Map<String, _MisdirectedGroup> groups = <String, _MisdirectedGroup>{};
   for (final List<Transaction> transfers in byPayee.values) {
     final Map<Account, int> counts = countBy(transfers, (Transaction x) => x.relatedAccount!);
     final List<Account> usual = <Account>[
@@ -282,19 +291,24 @@ List<BookkeepingSuggestion> findMisdirectedTransfers(List<Transaction> live) {
           continue;
         }
         final String text = suggestionTextOf(stray);
-        groups
-            .putIfAbsent(
-              '${stray.fieldAccountId.value}$suggestionKeySeparator$text$suggestionKeySeparator'
-              '${entry.key.uniqueId}$suggestionKeySeparator${unpaid.single.uniqueId}',
-              () => (text: text, from: entry.key, to: unpaid.single, transactions: <Transaction>[]),
-            )
-            .transactions
-            .add(stray);
+        final _MisdirectedGroup group = groups.putIfAbsent(
+          '${stray.fieldAccountId.value}$suggestionKeySeparator$text$suggestionKeySeparator'
+          '${entry.key.uniqueId}$suggestionKeySeparator${unpaid.single.uniqueId}',
+          () => (
+            text: text,
+            from: entry.key,
+            to: unpaid.single,
+            transactions: <Transaction>[],
+            kept: <int, Transaction>{},
+          ),
+        );
+        group.transactions.add(stray);
+        group.kept[stray.uniqueId] = entry.value.firstWhere((Transaction x) => x != stray);
       }
     }
   }
   return <BookkeepingSuggestion>[
-    for (final ({String text, Account from, Account to, List<Transaction> transactions}) group in groups.values)
+    for (final _MisdirectedGroup group in groups.values)
       BookkeepingSuggestion.forTransactions(
         kind: SuggestionKind.misdirectedTransfer,
         severity: SuggestionSeverity.warning,
@@ -302,6 +316,7 @@ List<BookkeepingSuggestion> findMisdirectedTransfers(List<Transaction> live) {
         transactions: group.transactions,
         accounts: <Account>[group.to],
         suggestedAccount: group.to,
+        keptPayments: group.kept,
       ),
   ];
 }
