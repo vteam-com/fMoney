@@ -84,6 +84,16 @@ void main() {
         .toList();
     expect(buttonsLeft, hasLength(2));
     expect(buttonsLeft.first, moreOrLessEquals(buttonsLeft.last));
+    // with the standard gap between each amount and its button
+    expect(buttonsLeft.first - tester.getTopRight(find.text(r'-$300,000.00')).dx, greaterThanOrEqualTo(8));
+    // The dates lead the rows as large as the amounts, as they are what the user looks for
+    expect(
+      (tester.widget<ListTile>(find.ancestor(of: find.text('Notary'), matching: find.byType(ListTile))).leading!
+              as Text)
+          .style
+          ?.fontSize,
+      tester.widget<Text>(find.text(r'-$300,000.00')).style?.fontSize,
+    );
     // The amounts are the standard ones: red going out, green coming in
     final BuildContext context = tester.element(find.text('Notary'));
     expect(

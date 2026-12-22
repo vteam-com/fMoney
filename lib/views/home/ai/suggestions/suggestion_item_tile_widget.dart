@@ -17,11 +17,15 @@ const double _amountColumnWidth = 150;
 /// Width of the column of amounts on a narrow card.
 const double _compactAmountColumnWidth = 120;
 
-/// Width of the column of fix buttons, at the end of every row; the card's header keeps its arrow there.
-const double _actionColumnWidth = 150;
+/// Standard gap at the start of the column of fix buttons, keeping each button off the amount before it.
+const double _actionGap = SizeForPadding.normal;
 
-/// Width of the column of fix buttons on a narrow card, where each is an icon button.
-const double _compactActionColumnWidth = 44;
+/// Width of the column of fix buttons, at the end of every row, its gap included; the card's header keeps its arrow
+/// there.
+const double _actionColumnWidth = 150 + _actionGap;
+
+/// Width of the column of fix buttons on a narrow card, where each is an icon button, its gap included.
+const double _compactActionColumnWidth = 44 + _actionGap;
 
 /// Narrowest card that lays its rows out in full; below it, rows are compact.
 const double suggestionCompactCardWidth = 720;
@@ -40,6 +44,11 @@ const double suggestionItemEndInset = SizeForPadding.normal + suggestionItemBord
 /// Style of every amount of the suggestions: one size, bold, as amounts are what the user decides on.
 TextStyle? suggestionAmountStyle(BuildContext context) =>
     getTextTheme(context).titleMedium?.copyWith(fontWeight: FontWeight.bold);
+
+/// Style of the date that leads a row: as large as the amounts, as the day is what the user looks for first, in
+/// tabular figures so every date has the same width and the payees line up.
+TextStyle? suggestionDateStyle(BuildContext context) =>
+    getTextTheme(context).titleMedium?.copyWith(fontFeatures: tabularFigures);
 
 /// Length of the whole fix animation: working, done, a short hold, then collapsing.
 const Duration _fixDuration = Duration(milliseconds: 1100);
@@ -119,7 +128,10 @@ class SuggestionItemFrame extends StatelessWidget {
             ),
           SizedBox(
             width: suggestionActionColumnWidth(isCompact: isCompact),
-            child: Align(alignment: Alignment.centerRight, child: action),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: _actionGap),
+              child: Align(alignment: Alignment.centerRight, child: action),
+            ),
           ),
         ],
       ),

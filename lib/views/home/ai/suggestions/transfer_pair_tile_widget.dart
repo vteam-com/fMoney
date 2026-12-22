@@ -88,7 +88,7 @@ class TransferPairTile extends StatelessWidget {
     final String category = t.categoryName;
     return ListTile(
       dense: true,
-      leading: Text(dateToString(t.fieldDateTime.value), style: const TextStyle(fontFeatures: tabularFigures)),
+      leading: Text(dateToString(t.fieldDateTime.value), style: suggestionDateStyle(context)),
       title: Text.rich(
         TextSpan(
           text: t.accountName,

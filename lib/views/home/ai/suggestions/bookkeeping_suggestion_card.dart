@@ -375,9 +375,8 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
       fix: () => _chooseFixOf(<Transaction>[t]),
       content: ListTile(
         dense: true,
-        // On a narrow card the date joins the details, leaving the payee the width; elsewhere tabular figures give
-        // every date the same width, so the payees line up
-        leading: isCompact ? null : Text(date, style: const TextStyle(fontFeatures: tabularFigures)),
+        // On a narrow card the date joins the details, leaving the payee the width; elsewhere it leads the row
+        leading: isCompact ? null : Text(date, style: suggestionDateStyle(context)),
         title: Text(details?.title ?? t.getPayeeOrTransferCaption()),
         subtitle: details == null
             ? Text(isCompact ? joinCardDetails(<String>[date, accountAndCategory]) : accountAndCategory)
