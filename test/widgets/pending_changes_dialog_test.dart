@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/constants_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
@@ -99,7 +100,13 @@ void main() {
       final List<String> copied = recordClipboard(tester);
       makeOneChangeOfEachKind();
       await openDialog(tester, size);
-      await tester.tap(find.byTooltip(AppL10n.tr(AppTranslationKeys.copyChangesToClipboard)));
+      // at the bottom, on one line with Close and Save, before them
+      final Finder copy = find.byTooltip(AppL10n.tr(AppTranslationKeys.copyChangesToClipboard));
+      final Offset close = tester.getCenter(find.byKey(Constants.keyButtonCancel));
+      expect(tester.getCenter(copy).dy, closeTo(close.dy, 1));
+      expect(tester.getCenter(copy).dx, lessThan(close.dx));
+      expect(tester.getCenter(find.text(AppL10n.tr(AppTranslationKeys.save))).dy, closeTo(close.dy, 1));
+      await tester.tap(copy);
       await tester.pump();
 
       final String text = copied.single;
@@ -115,6 +122,17 @@ void main() {
       await dismissSnackBars(tester);
     });
   }
+
+  testWidgets('Close closes the review and keeps the changes pending', (WidgetTester tester) async {
+    makeOneChangeOfEachKind();
+    await openDialog(tester, _wideWindow);
+    await tester.tap(find.byKey(Constants.keyButtonCancel));
+    await tester.pumpAndSettle();
+    expect(find.byType(PendingChangesDialog), findsNothing);
+    // reviewed again, they are all still there
+    await openDialog(tester, _wideWindow);
+    expect(find.text('2 ${AppL10n.tr(AppTranslationKeys.mutationAdded)}'), findsOneWidget);
+  });
 
   testWidgets('field names sit beside their values when wide', (WidgetTester tester) async {
     makeOneChangeOfEachKind();

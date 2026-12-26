@@ -40,8 +40,11 @@ const double _narrowWidth = 480.0;
 /// It presents the changes grouped by type (inserted, changed, deleted) and
 /// further categorized by the type of data affected (e.g., accounts, transactions).
 class PendingChangesDialog extends StatefulWidget {
-  /// Creates a new instance of the [PendingChangesDialog].
-  const PendingChangesDialog({super.key});
+  /// Creates a new instance of the [PendingChangesDialog], listing [changes].
+  const PendingChangesDialog({super.key, required this.changes});
+
+  /// The pending changes of each kind, in display order.
+  final List<Mutations> changes;
 
   @override
   State<PendingChangesDialog> createState() => _PendingChangesDialogState();
@@ -50,16 +53,30 @@ class PendingChangesDialog extends StatefulWidget {
   ///
   /// [context] The build context to use.
   static void show(BuildContext context) {
+    final List<Mutations> changes = <Mutations>[
+      for (final MutationType type in pendingMutationTypes) Mutations(typeOfMutation: type)..initMutationList(),
+    ];
     adaptiveScreenSizeDialog(
       context: context,
       title: AppL10n.tr(AppTranslationKeys.pendingChanges),
-      captionForClose: AppL10n.tr(AppTranslationKeys.close),
-      child: const SizedBox(
+      // its own Close button, to set the copy button before it
+      showCloseButton: false,
+      child: SizedBox(
         width: _dialogWidth,
         height: _dialogHeight,
-        child: PendingChangesDialog(),
+        child: PendingChangesDialog(changes: changes),
       ),
       actionButtons: <Widget>[
+        if (changes.any((Mutations m) => m.count > 0))
+          buildCopyButton(
+            () => _copyAllChanges(context, changes),
+            tooltip: AppL10n.tr(AppTranslationKeys.copyChangesToClipboard),
+          ),
+        MyButton(
+          key: Constants.keyButtonCancel,
+          text: AppL10n.tr(AppTranslationKeys.close),
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
         MyButton(
           text: saveCaption(downloads: DataFileController.to.savesByDownload),
           onPressed: () {
@@ -71,22 +88,26 @@ class PendingChangesDialog extends StatefulWidget {
       ],
     );
   }
+
+  /// Copies the [changes] of every kind and table as plain text, not only those shown.
+  static void _copyAllChanges(BuildContext context, List<Mutations> changes) => copyToClipboardAndInformUser(
+    context,
+    <String>[
+      for (final Mutations m in changes)
+        if (m.count > 0) m.asText(),
+    ].join(SharedStrings.lineFeed),
+  );
 }
 
 class _PendingChangesDialogState extends State<PendingChangesDialog> {
   /// The pending changes of each kind, in display order.
-  final List<Mutations> _data = <Mutations>[
-    for (final MutationType type in pendingMutationTypes) Mutations(typeOfMutation: type),
-  ];
+  late final List<Mutations> _data = widget.changes;
 
   /// Index in [_data] of the kind of change shown.
   int _displayMutationType = _zeroIndex;
   @override
   void initState() {
     super.initState();
-    for (final Mutations m in _data) {
-      m.initMutationList();
-    }
     // start on the first kind that has changes
     final int firstWithChanges = _data.indexWhere((Mutations m) => m.count > 0);
     _displayMutationType = firstWithChanges < _zeroIndex ? _zeroIndex : firstWithChanges;
@@ -102,18 +123,7 @@ class _PendingChangesDialogState extends State<PendingChangesDialog> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: SizeForPadding.normal,
-              children: <Widget>[
-                Flexible(child: _buildKindSelector(isNarrow)),
-                if (_data.any((Mutations m) => m.count > 0))
-                  buildCopyButton(
-                    _copyAllChanges,
-                    tooltip: AppL10n.tr(AppTranslationKeys.copyChangesToClipboard),
-                  ),
-              ],
-            ),
+            Center(child: _buildKindSelector(isNarrow)),
             gapHuge(),
             _buildTableSelector(selectedMutationType),
             gapHuge(),
@@ -193,15 +203,6 @@ class _PendingChangesDialogState extends State<PendingChangesDialog> {
       ),
     );
   }
-
-  /// Copies the changes of every kind and table as plain text, not only those shown.
-  void _copyAllChanges() => copyToClipboardAndInformUser(
-    context,
-    <String>[
-      for (final Mutations m in _data)
-        if (m.count > 0) m.asText(),
-    ].join(SharedStrings.lineFeed),
-  );
 }
 
 /// Represents a group of mutations of a specific type (e.g., added accounts, modified transactions).
