@@ -590,6 +590,21 @@ void main() {
       );
     });
 
+    test('skips a payee usually categorized, though its memo is one the bank gives transfers too', () {
+      const String bankMemo = 'PREAUTHORIZED DEBIT;Electronic Funds Transfer';
+      final Account checking = account('Checking');
+      final Account card = account('Card', AccountType.credit);
+      final Category insurance = category('Insurance', CategoryType.expense);
+      addTransfers(checking, card, bankMemo, 3);
+      createTestTransaction(checking, 'Insurer', category: insurance, amount: -505, date: DateTime(2023, 11));
+      addPayment(checking, 'Insurer', DateTime(2024, 11, 2), amount: -558.08).fieldMemo.value = bankMemo;
+      // A payee never categorized is still told by its memo
+      final Transaction unknown = addPayment(checking, 'Visa Online', DateTime(2024, 11, 5))
+        ..fieldMemo.value = bankMemo;
+
+      expect(findUsualTransfers(Data().getTransactions().toList()).single.transactions, <Transaction>[unknown]);
+    });
+
     test('is reported once, as a transfer, even when the payee also has a usual category', () {
       final Account checking = account('Checking');
       final Account card = account('Card', AccountType.credit);

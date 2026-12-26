@@ -41,7 +41,8 @@ typedef _FlaggedPayment = ({
 });
 
 /// Finds the uncategorized regular transactions of [live] whose payee or memo was usually recorded as a transfer: at
-/// least [usualTransferMinCount] times, and more often than in a category. Only transfers to another account in the
+/// least [usualTransferMinCount] times, and more often than in a category. The payee tells first: when it was mostly
+/// categorized, the memo is not looked at, as a bank gives many payees the same one. Only transfers to another account in the
 /// same currency count; transactions with no such account are skipped, and so are those in [excludedIds].
 ///
 /// The records of the accounts must leave room for the transfer ([TransferConflicts]): a transaction that copies a
@@ -80,8 +81,12 @@ List<BookkeepingSuggestion> findUsualTransfers(List<Transaction> live, {Set<int>
                 x.relatedAccount!.fieldCurrency.value == t.currency,
           )
           .toList();
-      if (transfers.length >= usualTransferMinCount && transfers.length > (categorizedByText[text] ?? 0)) {
+      final int categorizedCount = categorizedByText[text] ?? 0;
+      if (transfers.length >= usualTransferMinCount && transfers.length > categorizedCount) {
         return (text: text, transfers: transfers);
+      }
+      if (categorizedCount > 0 && categorizedCount >= transfers.length) {
+        return null;
       }
     }
     return null;
