@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/constants_helper.dart';
@@ -12,6 +13,7 @@ import 'package:money/shared/presentation/services/money_data_io_service.dart';
 import 'package:money/views/panels/dialogs/pending_change_card.dart';
 import 'package:money/views/panels/dialogs/pending_changes_dialog.dart';
 import 'package:money/widgets/components/my_segmented_control_widget.dart';
+import 'package:money/widgets/dialogs/mutation_type_display_helper.dart';
 
 import '../helpers/test_fixtures_helper.dart';
 
@@ -59,6 +61,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Returns the color of the chip behind the value reading [text].
+  Color tintBehind(WidgetTester tester, String text) {
+    final Finder chip = find.ancestor(of: find.text(text), matching: find.byType(Container)).first;
+    return (tester.widget<Container>(chip).decoration! as BoxDecoration).color!;
+  }
+
   for (final Size size in <Size>[_wideWindow, _narrowWindow]) {
     testWidgets('each change reads as field names and values, ${size.width} wide', (WidgetTester tester) async {
       makeOneChangeOfEachKind();
@@ -76,21 +84,33 @@ void main() {
       expect(find.text('2026-12-18'), findsOneWidget);
       expect(find.text('Bakery'), findsOneWidget);
       expect(find.text('-\$4.25'), findsOneWidget);
-      // the id is the card's detail, not one of its fields
+      final Color addedTint = tintBehind(tester, '-\$4.25');
+      // the id titles the card, not one of its fields, and the rows are not repeated above them
+      final Transaction bakery = Data().transactions.iterableList().last;
       expect(find.text('Id'), findsNothing);
+      expect(find.text('#${bakery.uniqueId}'), findsOneWidget);
+      expect(find.text(bakery.getRepresentation()), findsNothing);
       expect(tester.takeException(), isNull);
 
       // a modified field shows its old value, an arrow and its new value
       await pick(tester, '1 ${AppL10n.tr(AppTranslationKeys.mutationModified)}');
+      // under a title telling which transaction it is
+      final Transaction groceries = Data().transactions.iterableList().first;
+      expect(find.text(groceries.getRepresentation()), findsOneWidget);
+      expect(find.text('#${groceries.uniqueId}'), findsOneWidget);
       expect(find.text('Memo'), findsOneWidget);
       expect(find.text('old memo'), findsOneWidget);
       expect(find.text('new memo'), findsOneWidget);
       expect(find.byIcon(CupertinoIcons.arrow_right), findsOneWidget);
+      // an added value has the tint of a modified field's new value
+      expect(addedTint, tintBehind(tester, 'new memo'));
+      expect(addedTint, isNot(tintBehind(tester, 'old memo')));
       expect(tester.widget<Text>(find.text('old memo')).style?.decoration, TextDecoration.lineThrough);
 
       // a deleted object lists the values it had, struck through
       await pick(tester, '1 ${AppL10n.tr(AppTranslationKeys.mutationDeleted)}');
       expect(tester.widget<Text>(find.text('-\$900.00')).style?.decoration, TextDecoration.lineThrough);
+      expect(find.textContaining(' | '), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
@@ -176,6 +196,28 @@ void main() {
     await openDialog(tester, _wideWindow);
 
     expect(find.byType(PendingChangeCard), findsNWidgets(2));
+  });
+
+  testWidgets('each kind keeps its color, whichever is selected', (WidgetTester tester) async {
+    makeOneChangeOfEachKind();
+    await openDialog(tester, _wideWindow);
+    final BuildContext context = tester.element(find.byType(PendingChangesDialog));
+
+    final Map<String, MutationType> kinds = <String, MutationType>{
+      '2 ${AppL10n.tr(AppTranslationKeys.mutationAdded)}': MutationType.inserted,
+      '1 ${AppL10n.tr(AppTranslationKeys.mutationModified)}': MutationType.changed,
+      '1 ${AppL10n.tr(AppTranslationKeys.mutationDeleted)}': MutationType.deleted,
+    };
+    for (final String selected in kinds.keys) {
+      await pick(tester, selected);
+      kinds.forEach((String label, MutationType kind) {
+        expect(
+          tester.widget<Text>(find.text(label)).style?.color,
+          kind.getColor(context),
+          reason: '$label, on $selected',
+        );
+      });
+    }
   });
 
   testWidgets('with nothing pending each kind says there is none', (WidgetTester tester) async {

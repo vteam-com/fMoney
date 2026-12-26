@@ -163,8 +163,7 @@ class _PendingChangesDialogState extends State<PendingChangesDialog> {
             tooltip: isNarrow ? _data[i].fullTitle : null,
             label: Text(
               isNarrow ? '${_data[i].typeOfMutation.prefix}${getIntAsText(_data[i].count)}' : _data[i].fullTitle,
-              // the selected segment sits on the accent tint, so it keeps the selector's own text color
-              style: i == _displayMutationType ? null : TextStyle(color: _data[i].typeOfMutation.getColor(context)),
+              style: TextStyle(color: _data[i].typeOfMutation.getColor(context)),
             ),
           ),
       ],

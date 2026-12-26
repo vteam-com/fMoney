@@ -445,9 +445,11 @@ class Transaction extends IdEntity<Transaction> {
     return Transaction.fromJSon(commonJson, _zeroDouble);
   }
 
+  /// Its date, account, payee and amount; a transfer's caption already names the account, so it is not repeated.
   @override
   String toString() {
-    return '$dateTimeAsString | $accountName | $oneLinePayeeAndDescription | $amountAsString';
+    final String account = isTransfer ? '' : '$accountName | ';
+    return '$dateTimeAsString | $account$oneLinePayeeAndDescription | $amountAsString';
   }
 
   static final FieldDefinitionCache<Transaction> _fieldDefinitionCache = FieldDefinitionCache<Transaction>(

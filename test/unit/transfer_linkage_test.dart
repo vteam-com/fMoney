@@ -52,6 +52,14 @@ void main() {
       expect(source.getPayeeOrTransferCaption(), allOf(contains(' -> '), endsWith(savings.fieldName.value)));
     });
 
+    test('the summary of a transfer names its own account once', () {
+      final Transaction source = createTestTransaction(checking, null, amount: -100, date: DateTime(2024, 1, 10));
+      final Transaction related = Data().makeTransferLinkage(transactionSource: source, destinationAccount: savings);
+
+      expect(source.toString(), '2024-01-10 | ${source.getPayeeOrTransferCaption(showAccount: true)} | -\$100.00');
+      expect(related.toString(), '2024-01-10 | ${related.getPayeeOrTransferCaption(showAccount: true)} | \$100.00');
+    });
+
     test('money leaving an investment account points to the receiving account', () {
       final Transaction source = createTestTransaction(checking, null, amount: -100, date: DateTime(2024, 1, 10));
       final Transaction related = Data().makeTransferLinkage(transactionSource: source, destinationAccount: savings);

@@ -12,8 +12,11 @@ import 'package:money/widgets/pure/section_card_widget.dart';
 /// Width of the field names in front of their values, when the card is wide enough for both side by side.
 const double _labelColumnWidth = 160;
 
-/// The pending change of one object, as a person reads it: a card titled with the object, then one row per field
-/// it changes, the field's name and its value (struck through when removed, old then new when changed).
+/// The pending change of one object, as a person reads it: one row per field it changes, the field's name and its
+/// value (struck through when removed, old then new when changed).
+///
+/// A modified object's card is titled with the object, as its rows list only what changed; an added or deleted
+/// one's rows already describe it whole, so its id alone is the title.
 ///
 /// When [isNarrow] each field's name sits above its values, so long values keep the room.
 class PendingChangeCard extends StatelessWidget {
@@ -31,9 +34,11 @@ class PendingChangeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String id = '#${object.uniqueId}';
+    final bool rowsDescribeObject = object.mutation == MutationType.inserted || object.mutation == MutationType.deleted;
     return SectionCard(
-      title: object.getRepresentation(),
-      detail: '#${object.uniqueId}',
+      title: rowsDescribeObject ? id : object.getRepresentation(),
+      detail: rowsDescribeObject ? null : id,
       separated: true,
       children: <Widget>[
         for (final FieldChange change in describeFieldChanges(object, collection)) _buildField(context, change),
@@ -74,14 +79,10 @@ class PendingChangeCard extends StatelessWidget {
       runSpacing: SizeForPadding.nano,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
-        if (object.mutation == MutationType.inserted)
-          Text(change.after)
-        else ...<Widget>[
-          if (change.before.isNotEmpty) diffTextOldValue(change.before),
-          if (change.before.isNotEmpty && change.after.isNotEmpty)
-            const Icon(CupertinoIcons.arrow_right, size: SizeForIcon.small),
-          if (change.after.isNotEmpty) diffTextNewValue(change.after),
-        ],
+        if (change.before.isNotEmpty) diffTextOldValue(change.before),
+        if (change.before.isNotEmpty && change.after.isNotEmpty)
+          const Icon(CupertinoIcons.arrow_right, size: SizeForIcon.small),
+        if (change.after.isNotEmpty) diffTextNewValue(change.after),
       ],
     );
   }
