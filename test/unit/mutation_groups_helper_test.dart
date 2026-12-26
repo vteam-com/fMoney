@@ -108,4 +108,18 @@ void main() {
     expect(transaction.getRepresentation(), transaction.toString());
     expect(transaction.getRepresentation(), allOf(contains('2024-05-01'), contains('Checking'), contains('Grocer')));
   });
+
+  test('a transaction reads with its amount in the currency of its account, as its amount field does', () {
+    for (final (String currency, String amount) in <(String, String)>[
+      ('USD', r'-$2,120.29'),
+      ('CAD', r'-$2,120.29'),
+      ('EUR', '-€2.120,29'),
+    ]) {
+      final Account account = createTestAccount('Account $currency')..fieldCurrency.value = currency;
+      final Transaction transaction = createTestTransaction(account, 'Grocer', amount: -2120.29);
+
+      expect(transaction.getRepresentation(), endsWith(' | $amount'));
+      expect(readableFieldText(transaction, transaction.fieldAmount), amount);
+    }
+  });
 }

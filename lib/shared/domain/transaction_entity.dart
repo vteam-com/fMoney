@@ -514,8 +514,8 @@ class Transaction extends IdEntity<Transaction> {
   static double sumOfAmounts(Iterable<Transaction> transactions) =>
       transactions.fold(0.0, (double total, Transaction t) => total + t.amount);
 
-  /// Returns the transaction amount formatted using account currency rules.
-  String get amountAsString => fieldAmount.value.toString();
+  /// Returns the amount as text in the currency of its account, such as "€2.120,29".
+  String get amountAsString => fieldAmount.getValueForDisplay(this).toString();
 
   /// Returns the resolved category object for this transaction, if any.
   Category? get category => data.getCategory(this.fieldCategoryId.value);
