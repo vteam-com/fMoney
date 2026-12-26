@@ -648,6 +648,18 @@
   "@assistantSuggestionsIntro": {
     "description": "Bookkeeping suggestions"
   },
+  "assistantTransferSideAdded": "No matching transaction in {account}: {amount} will be added there",
+  "@assistantTransferSideAdded": {
+    "description": "Bookkeeping suggestions: the other side of a missed transfer is not in the other account, so converting adds it",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "assistantTransfersTab": "Transfers ({count})",
   "@assistantTransfersTab": {
     "description": "Bookkeeping suggestions",

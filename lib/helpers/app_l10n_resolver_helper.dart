@@ -317,6 +317,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.assistantStatementsTab(p['count'] ?? '');
     case AppTranslationKeys.assistantSuggestionsIntro:
       return l10n.assistantSuggestionsIntro;
+    case AppTranslationKeys.assistantTransferSideAdded:
+      return l10n.assistantTransferSideAdded(p['account'] ?? '', p['amount'] ?? '');
     case AppTranslationKeys.assistantTransfersTab:
       return l10n.assistantTransfersTab(p['count'] ?? '');
     case AppTranslationKeys.assistantUncategorizedExplanation:
@@ -620,8 +622,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.enableBankingSettings;
     case AppTranslationKeys.enableBankingSettingsHelp:
       return l10n.enableBankingSettingsHelp;
-    case AppTranslationKeys.enableBankingSettingsIncomplete:
-      return l10n.enableBankingSettingsIncomplete;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

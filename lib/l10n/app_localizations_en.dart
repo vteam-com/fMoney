@@ -574,6 +574,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The Assistant checks your bookkeeping for things that distort your reports. Fixes are pending changes: nothing is saved until you save.';
 
   @override
+  String assistantTransferSideAdded(String account, String amount) {
+    return 'No matching transaction in $account: $amount will be added there';
+  }
+
+  @override
   String assistantTransfersTab(String count) {
     return 'Transfers ($count)';
   }

@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/helpers/category_type_helper.dart';
+import 'package:money/data/helpers/investment_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/investment_entity.dart';
 import 'package:money/shared/domain/potential_transfer_match_service.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transaction_split_entity.dart';
@@ -119,6 +121,27 @@ void main() {
         Data().findPotentialTransferMatches(transaction: otherAccountIn),
         isEmpty,
       );
+    });
+
+    test('matches a payment funded by redeeming a money market fund of its own account', () {
+      final DateTime day = DateTime(2026, 4, 15);
+      final Transaction payment = _createTransaction(accountId: 1, amount: -118.51, date: day);
+      final Transaction redemption = _createTransaction(accountId: 1, amount: 118.51, date: day);
+      Data().investments.appendMoneyObject(
+        Investment(
+          id: redemption.uniqueId,
+          security: 1,
+          unitPrice: 1,
+          units: 118.51,
+          investmentType: InvestmentType.sell.index,
+          tradeType: 0,
+        ),
+      );
+      final Transaction received = _createTransaction(accountId: 2, amount: 118.51, date: day);
+
+      expect(Data().findPotentialTransferMatches(transaction: payment), <Transaction>[received]);
+      expect(Data().findPotentialTransferMatches(transaction: received), <Transaction>[payment]);
+      expect(Data().hasPotentialTransferMatch(redemption), isFalse);
     });
 
     test('returns false for transactions already linked as transfers', () {

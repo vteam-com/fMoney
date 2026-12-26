@@ -574,6 +574,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'El Asistente revisa su contabilidad en busca de lo que distorsiona sus informes. Las correcciones son cambios pendientes: nada se guarda hasta que usted guarde.';
 
   @override
+  String assistantTransferSideAdded(String account, String amount) {
+    return 'Ninguna transacción coincidente en $account: se añadirá $amount allí';
+  }
+
+  @override
   String assistantTransfersTab(String count) {
     return 'Transferencias ($count)';
   }

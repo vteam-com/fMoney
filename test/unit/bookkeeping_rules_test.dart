@@ -20,9 +20,10 @@ void main() {
   setUp(resetTestData);
   tearDown(() => Data().clearExistingData());
 
-  /// Creates an account named [name] of [type].
-  Account account(String name, [AccountType type = AccountType.checking]) =>
-      createTestAccount(name)..fieldType.value = type;
+  /// Creates an open account named [name] of [type].
+  Account account(String name, [AccountType type = AccountType.checking]) => createTestAccount(name)
+    ..fieldType.value = type
+    ..isOpen = true;
 
   /// Creates a top-level category named [name] of [type].
   Category category(String name, CategoryType type) => Data().categories.addNewCategory(name: name, type: type);
@@ -371,6 +372,39 @@ void main() {
       expect(found.map((BookkeepingSuggestion s) => s.transactions.single), <Transaction>[nancyBill, jpBill, other]);
     });
 
+    /// Records past bills to two cards, then charges of [days] of April 2025 on JP's card, the two of the first day
+    /// before and after its statement of March closed, and two bills of April 30: JP's, of 50 plus 10 per later day,
+    /// then Nancy's, of 900. Returns the accounts suggested for them.
+    List<Account?> suggestedForSplitDay(Account jp, Account nancy, List<int> days) {
+      final Account checking = account('Checking');
+      addTransfers(checking, nancy, 'Card bill', 3);
+      addTransfers(checking, jp, 'Card bill', 3);
+      createTestTransaction(jp, 'Shop', amount: -33, date: DateTime(2025, 4, days.first));
+      createTestTransaction(jp, 'Shop', amount: -50, date: DateTime(2025, 4, days.first));
+      for (final int day in days.skip(1)) {
+        createTestTransaction(jp, 'Shop', amount: -10, date: DateTime(2025, 4, day));
+      }
+      addPayment(checking, 'Card bill', DateTime(2025, 4, 30), amount: -50.0 - 10 * (days.length - 1));
+      addPayment(checking, 'Card bill', DateTime(2025, 4, 30), amount: -900);
+      return findUsualTransfers(
+        Data().getTransactions().toList(),
+      ).map((BookkeepingSuggestion s) => s.suggestedAccount).toList();
+    }
+
+    test('tells the card of a statement that opened in the middle of a day, and so the other bill of the day', () {
+      final Account jp = account('JP card', AccountType.credit);
+      final Account nancy = account('Nancy card', AccountType.credit);
+
+      expect(suggestedForSplitDay(jp, nancy, <int>[1, 10, 20]), <Account?>[jp, nancy]);
+    });
+
+    test('does not split a day of a few days of charges, whose sum may fit by chance', () {
+      final Account jp = account('JP card', AccountType.credit);
+      final Account nancy = account('Nancy card', AccountType.credit);
+
+      expect(suggestedForSplitDay(jp, nancy, <int>[1, 2, 3]), <Account?>[null]);
+    });
+
     test('sends the other of two same-day bills to the card the first one did not pay', () {
       final Account checking = account('Checking');
       final Account nancy = account('Nancy card', AccountType.credit);
@@ -425,7 +459,7 @@ void main() {
       expect(suggestion.transactions, hasLength(2));
     });
 
-    test('a bill of the amount already transferred that day may be a copy, so it is not placed', () {
+    test('skips a bill of the amount already transferred that day, a copy', () {
       final Account checking = account('Checking');
       final Account nancy = account('Nancy card', AccountType.credit);
       final Account jp = account('JP card', AccountType.credit);
@@ -434,7 +468,50 @@ void main() {
       addTransferOn(checking, jp, 'Card bill', -250, DateTime(2024, 10, 31));
       addPayment(checking, 'Card bill', DateTime(2024, 10, 31), amount: -250);
 
-      expect(findUsualTransfers(Data().getTransactions().toList()).single.suggestedAccount, isNull);
+      expect(findUsualTransfers(Data().getTransactions().toList()), isEmpty);
+    });
+
+    test('skips the card side of a payment the bank already recorded as a transfer days before', () {
+      final Account checking = account('Checking');
+      final Account card = account('Card', AccountType.credit);
+      addTransfers(card, checking, 'Payment', 3, amount: 100);
+      addTransferOn(checking, card, 'Autopay', -2480.84, DateTime(2024, 2, 15));
+      addPayment(card, 'Payment', DateTime(2024, 2, 23), amount: 2480.84);
+      // The same amount weeks later is another payment
+      final Transaction later = addPayment(card, 'Payment', DateTime(2024, 3, 23), amount: 2480.84);
+
+      expect(findUsualTransfers(Data().getTransactions().toList()).single.transactions, <Transaction>[later]);
+    });
+
+    test('skips payments dated before the account they would go to was last reconciled', () {
+      final Account checking = account('Checking');
+      final Account card = account('Card', AccountType.credit);
+      addTransfers(card, checking, 'Payment', 3, amount: 100);
+      createTestTransaction(checking, 'Interest', amount: 1, date: DateTime(2024, 3, 31)).fieldStatus.value =
+          TransactionStatus.reconciled;
+      addPayment(card, 'Payment', DateTime(2024, 3, 31), amount: 250);
+      final Transaction after = addPayment(card, 'Payment', DateTime(2024, 4), amount: 300);
+
+      expect(findUsualTransfers(Data().getTransactions().toList()).single.transactions, <Transaction>[after]);
+    });
+
+    test('does not offer an account closed at a zero balance', () {
+      final Account checking = account('Checking');
+      final Account closed = account('Closed card', AccountType.credit);
+      final Account card = account('Card', AccountType.credit);
+      addTransfers(checking, closed, 'Card bill', 3);
+      addTransfers(checking, closed, 'Old bill', 3);
+      addTransfers(checking, card, 'Card bill', 1);
+      createTestTransaction(closed, 'Shop', amount: -600, date: DateTime(2023));
+      Data().updateAll();
+      closed.isOpen = false;
+      expect(closed.balance, 0);
+      addPayment(checking, 'Card bill', DateTime(2024, 8, 5));
+      addPayment(checking, 'Old bill', DateTime(2024, 8, 5));
+
+      final BookkeepingSuggestion suggestion = findUsualTransfers(Data().getTransactions().toList()).single;
+      expect(suggestion.accounts, <Account>[card]);
+      expect(suggestion.subject, 'Card bill → Card');
     });
 
     test('among the cards a day left, the dates still tell', () {

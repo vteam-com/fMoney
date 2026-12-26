@@ -1022,6 +1022,12 @@ abstract class AppLocalizations {
   /// **'The Assistant checks your bookkeeping for things that distort your reports. Fixes are pending changes: nothing is saved until you save.'**
   String get assistantSuggestionsIntro;
 
+  /// Bookkeeping suggestions: the other side of a missed transfer is not in the other account, so converting adds it
+  ///
+  /// In en, this message translates to:
+  /// **'No matching transaction in {account}: {amount} will be added there'**
+  String assistantTransferSideAdded(String account, String amount);
+
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:

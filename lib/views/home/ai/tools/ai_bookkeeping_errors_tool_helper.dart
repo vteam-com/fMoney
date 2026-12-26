@@ -130,7 +130,8 @@ final Map<String, String> _problems = <String, String>{
       'unrelated income and expense. Make it a transfer in the app.',
   _kindUncategorized:
       'A large amount with no category (or only a placeholder like ???), not a transfer: reports cannot tell where the money went or came from. '
-      'Fix: set_category, or make it a transfer to the account it went to or came from.',
+      'Fix: set_category, or make it a transfer to the account it went to or came from, only when that account is '
+      'known (find_transfer_matches finds the other side: link_transfer it; or the user names it); otherwise ask.',
   _assistantKinds[SuggestionKind.wealthMovement]!:
       'Large amounts recorded as income or expense that look like buying or selling something owned, or a loan: '
       'they belong in an asset or loan account as transfers. The Assistant can move them.',

@@ -574,6 +574,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'Assistant vérifie votre comptabilité pour repérer ce qui fausse vos rapports. Les corrections sont des modifications en attente : rien n\'est enregistré avant que vous n\'enregistriez.';
 
   @override
+  String assistantTransferSideAdded(String account, String amount) {
+    return 'Aucune transaction correspondante dans $account : $amount y sera ajouté';
+  }
+
+  @override
   String assistantTransfersTab(String count) {
     return 'Transferts ($count)';
   }

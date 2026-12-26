@@ -161,6 +161,7 @@
   "assistantStatementsIntro": "O que impede suas contas de baterem com os extratos. Primeiro os erros que o Assistente pode corrigir, como transações importadas duas vezes; depois os períodos que nenhum extrato bancário cobre, onde um extrato nunca foi baixado nem conciliado: baixe os que faltam e depois concilie-os.",
   "assistantStatementsTab": "Extratos ({count})",
   "assistantSuggestionsIntro": "O Assistente verifica sua contabilidade em busca de coisas que distorcem seus relatórios. Correções são alterações pendentes: nada é salvo até você salvar.",
+  "assistantTransferSideAdded": "Nenhuma transação correspondente em {account}: {amount} será adicionado lá",
   "assistantTransfersTab": "Transferências ({count})",
   "assistantUncategorizedExplanation": "Estas transações não têm categoria, mas o pagador geralmente tem esta. Dinheiro não categorizado está faltando em seus relatórios por categoria e do seu orçamento.",
   "assistantUncategorizedSummary": "Transações não categorizadas cujo pagador geralmente tem esta categoria",

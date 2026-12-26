@@ -287,6 +287,7 @@
   "assistantStatementsIntro": "Ce qui empêche vos comptes de balancer avec leurs relevés. D'abord les erreurs que l'Assistant peut corriger, comme des transactions importées deux fois ; puis les périodes qu'aucun relevé bancaire ne couvre, où un relevé n'a jamais été téléchargé ou rapproché : téléchargez ceux qui manquent, puis rapprochez-les.",
   "assistantStatementsTab": "Relevés ({count})",
   "assistantSuggestionsIntro": "L'Assistant vérifie votre comptabilité pour repérer ce qui fausse vos rapports. Les corrections sont des modifications en attente : rien n'est enregistré avant que vous n'enregistriez.",
+  "assistantTransferSideAdded": "Aucune transaction correspondante dans {account} : {amount} y sera ajouté",
   "assistantTransfersTab": "Transferts ({count})",
   "assistantUncategorizedExplanation": "Ces transactions n'ont pas de catégorie, mais leur bénéficiaire a habituellement celle-ci. L'argent non catégorisé manque dans vos rapports par catégorie et dans votre budget.",
   "assistantUncategorizedSummary": "Transactions non catégorisées dont le bénéficiaire a habituellement cette catégorie",

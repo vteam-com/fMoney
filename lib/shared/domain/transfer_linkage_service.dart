@@ -33,6 +33,24 @@ bool canLinkAsTransfer(Transaction a, Transaction b) {
       isOppositeTransferAmount(a, b);
 }
 
+/// Returns the row of [transactions] in the account [accountId] that becomes the other side when [source] is made a
+/// transfer to it, or null when a new one is added there: same day, the amounts of one transfer
+/// ([isOppositeTransferAmount]), and eligible for matching ([isTransferMatchEligible]), so linking never hijacks a row
+/// that has its own meaning.
+Transaction? findReusableCounterpart(Iterable<Transaction> transactions, Transaction source, int accountId) {
+  final DateTime? date = source.fieldDateTime.value;
+  if (date == null) {
+    return null;
+  }
+  return transactions.firstWhereOrNull(
+    (Transaction candidate) =>
+        candidate.fieldAccountId.value == accountId &&
+        isTransferMatchEligible(candidate, includeClosedAccounts: true) &&
+        isOppositeTransferAmount(source, candidate) &&
+        isSameDateWithoutTime(candidate.fieldDateTime.value, date),
+  );
+}
+
 /// Links transactions as transfers and answers "could this be a transfer?" queries.
 ///
 /// Extracted from `Data` so transfer rules change in one place; `Data` delegates to it.
@@ -78,9 +96,10 @@ class TransferLinkageService {
 
     final double destinationAmount = transactionSource.fieldAmount.value.asDouble() * -1;
 
-    Transaction? relatedTransaction = _findReusableCounterpart(
-      transactionSource: transactionSource,
-      accountId: destinationAccount.uniqueId,
+    Transaction? relatedTransaction = findReusableCounterpart(
+      collections.transactions.iterableList(),
+      transactionSource,
+      destinationAccount.uniqueId,
     );
 
     if (relatedTransaction == null) {
@@ -123,25 +142,6 @@ class TransferLinkageService {
     // }
 
     return relatedTransaction;
-  }
-
-  /// Returns an existing row of account [accountId] that can become the other side of a new
-  /// transfer from [transactionSource]: same day, the amounts of one transfer ([isOppositeTransferAmount]),
-  /// and eligible for matching ([isTransferMatchEligible]), so linking never hijacks a row that has its own meaning.
-  Transaction? _findReusableCounterpart({
-    required Transaction transactionSource,
-    required int accountId,
-  }) {
-    final DateTime? date = transactionSource.fieldDateTime.value;
-    if (date == null) {
-      return null;
-    }
-    return collections.transactions.iterableList().firstWhereOrNull((Transaction candidate) {
-      return candidate.fieldAccountId.value == accountId &&
-          isTransferMatchEligible(candidate, includeClosedAccounts: true) &&
-          isOppositeTransferAmount(transactionSource, candidate) &&
-          isSameDateWithoutTime(candidate.fieldDateTime.value, date);
-    });
   }
 
   /// Returns the other side of [transaction]'s transfer, or null when it has none.

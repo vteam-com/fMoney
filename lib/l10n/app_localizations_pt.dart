@@ -575,6 +575,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'O Assistente verifica sua contabilidade em busca de coisas que distorcem seus relatórios. Correções são alterações pendentes: nada é salvo até você salvar.';
 
   @override
+  String assistantTransferSideAdded(String account, String amount) {
+    return 'Nenhuma transação correspondente em $account: $amount será adicionado lá';
+  }
+
+  @override
   String assistantTransfersTab(String count) {
     return 'Transferências ($count)';
   }

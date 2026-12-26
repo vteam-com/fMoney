@@ -36,7 +36,8 @@ const String _viewInstructions = '''
 
 /// How the model must use the tools that propose changes.
 const String _changeInstructions = '''
-- set_category, link_transfer, make_transfer, add_account, merge_payees, create_alias, add_event and update_event only propose a change: the user confirms each one in a dialog, and every change stays pending until the user saves. Never say anything was saved, and do not retry a change the user declined.''';
+- set_category, link_transfer, make_transfer, add_account, merge_payees, create_alias, add_event and update_event only propose a change: the user confirms each one in a dialog, and every change stays pending until the user saves. Never say anything was saved, and do not retry a change the user declined.
+- make_transfer only to the account the money really came from or went to: the account a finding suggests, the one find_transfer_matches finds, or the one the user names. An account that pays a card or account at other times is not evidence: a payment found on one side only may come from an account whose history is missing, or be a copy of a payment already recorded. When make_transfer is refused, report why and ask the user; never retry with another account.''';
 
 /// How the model must write its answer.
 const String _answerInstructions = '''

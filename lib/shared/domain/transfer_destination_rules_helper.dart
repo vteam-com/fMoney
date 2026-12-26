@@ -13,6 +13,7 @@ import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/suggestion_severity_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/shared/domain/transfer_conflicts_helper.dart';
 
 const double _zero = 0.0;
 
@@ -24,6 +25,10 @@ const int _billsOfOneDay = 2;
 
 /// Most days a card statement spans, from its first charge to its last.
 const int _statementMaxDays = 45;
+
+/// Fewest days from the first charge to the last of a statement told by splitting a day: over a shorter run, a sum that
+/// fits is too likely a coincidence.
+const int _splitStatementMinDays = 14;
 
 /// An uncategorized payment [t] whose payee or memo [text] was usually recorded as one of [transfers], to the
 /// [ranked] accounts (most used first), with the [account] the evidence tells it goes to, if any.
@@ -38,6 +43,10 @@ typedef _FlaggedPayment = ({
 /// Finds the uncategorized regular transactions of [live] whose payee or memo was usually recorded as a transfer: at
 /// least [usualTransferMinCount] times, and more often than in a category. Only transfers to another account in the
 /// same currency count; transactions with no such account are skipped, and so are those in [excludedIds].
+///
+/// The records of the accounts must leave room for the transfer ([TransferConflicts]): a transaction that copies a
+/// transfer already recorded with one of the accounts is skipped, and an account whose records rule the transaction
+/// out is not offered; when none is left, the transaction is skipped.
 ///
 /// When the transfers went to several accounts, each transaction goes to the one the evidence tells
 /// ([_evidenceAccountOf]); failing that, a payment alone unexplained on its day goes to the one account the other
@@ -57,6 +66,7 @@ List<BookkeepingSuggestion> findUsualTransfers(List<Transaction> live, {Set<int>
     (String text) => text,
   );
   final Map<int, List<Transaction>> regularByAccount = datedByAccount(live, regularOnly: true);
+  final TransferConflicts records = TransferConflicts(live);
 
   /// Returns the payee or memo of [t] usually recorded as a transfer, with its transfers to another account in [t]'s
   /// currency, or null when there is none. The other side of each transfer, which points back to the paying account,
@@ -88,7 +98,14 @@ List<BookkeepingSuggestion> findUsualTransfers(List<Transaction> live, {Set<int>
       continue;
     }
     final Map<Account, int> counts = countBy(usual.transfers, (Transaction x) => x.relatedAccount!);
-    final List<Account> ranked = counts.keys.toList()..sort((Account a, Account b) => counts[b]!.compareTo(counts[a]!));
+    if (counts.keys.any((Account a) => records.copiedTransferOf(t, a) != null)) {
+      continue;
+    }
+    final List<Account> ranked = counts.keys.where((Account a) => !records.isRuledOut(t, a)).toList()
+      ..sort((Account a, Account b) => counts[b]!.compareTo(counts[a]!));
+    if (ranked.isEmpty) {
+      continue;
+    }
     flagged.add((
       t: t,
       text: usual.text,
@@ -200,10 +217,19 @@ Account? _evidenceAccountOf(Transaction t, List<Account> accounts, Map<int, List
   if (received.length == 1) {
     return received.single;
   }
-  final List<Account> billed = accounts
-      .where((Account a) => _paysStatementOf(t, regularByAccount[a.uniqueId] ?? const <Transaction>[]))
-      .toList();
-  return billed.length == 1 ? billed.single : null;
+  // Whole days first, the stronger evidence; splitting a day only when they tell nothing
+  for (final bool splitsDay in <bool>[false, true]) {
+    final List<Account> billed = accounts
+        .where(
+          (Account a) =>
+              _paysStatementOf(t, regularByAccount[a.uniqueId] ?? const <Transaction>[], splitsDay: splitsDay),
+        )
+        .toList();
+    if (billed.isNotEmpty) {
+      return billed.length == 1 ? billed.single : null;
+    }
+  }
+  return null;
 }
 
 /// Returns the account the dated [transfers] of the same payee or memo tell [t] goes to, or null when they do not:
@@ -325,21 +351,37 @@ List<BookkeepingSuggestion> findMisdirectedTransfers(List<Transaction> live) {
 /// of a run of whole days add up to it, the run ending within [creditCardLookbackDays] before the payment and lasting
 /// at most [_statementMaxDays]. Only the charges count, not the account's balance, which payments recorded elsewhere
 /// throw off.
-bool _paysStatementOf(Transaction payment, List<Transaction> charges) {
+///
+/// When [splitsDay], the first or the last day of a run of at least [_splitStatementMinDays] may be split instead, its
+/// first or last charges belonging to the statement before or after: a statement can close in the middle of a day.
+bool _paysStatementOf(Transaction payment, List<Transaction> charges, {bool splitsDay = false}) {
   final DateTime paidOn = calendarDayUtc(payment.fieldDateTime.value!);
   final DateTime lastEnd = paidOn.subtract(const Duration(days: creditCardLookbackDays));
-  // The total of each day of charges that a statement paid by [payment] could hold, oldest first
-  final Map<DateTime, double> byDay = SplayTreeMap<DateTime, double>();
+  // The running totals of each day of charges that a statement paid by [payment] could hold, oldest first
+  final Map<DateTime, List<double>> byDay = SplayTreeMap<DateTime, List<double>>();
   for (final Transaction c in _chargesForStatementOf(payment, charges)) {
-    final DateTime day = calendarDayUtc(c.fieldDateTime.value!);
-    byDay[day] = (byDay[day] ?? _zero) + c.amount;
+    final List<double> totals = byDay[calendarDayUtc(c.fieldDateTime.value!)] ??= <double>[];
+    totals.add((totals.lastOrNull ?? _zero) + c.amount);
   }
+
+  /// Whether leaving the first or the last charges of [day] out of a run takes [excess] off its total.
+  bool splitLeavesOut(DateTime day, double excess) {
+    final List<double> totals = byDay[day]!;
+    return totals
+        .take(totals.length - 1)
+        .any((double first) => isConsideredZero(first - excess) || isConsideredZero(totals.last - first - excess));
+  }
+
   final List<DateTime> days = byDay.keys.toList();
   for (int end = days.length - 1; end >= 0 && !days[end].isBefore(lastEnd); end--) {
     double sum = _zero;
     for (int start = end; start >= 0 && days[end].difference(days[start]).inDays <= _statementMaxDays; start--) {
-      sum += byDay[days[start]]!;
-      if (isConsideredZero(sum - payment.amount)) {
+      sum += byDay[days[start]]!.last;
+      final double excess = sum - payment.amount;
+      if (splitsDay
+          ? days[end].difference(days[start]).inDays >= _splitStatementMinDays &&
+                (splitLeavesOut(days[start], excess) || splitLeavesOut(days[end], excess))
+          : isConsideredZero(excess)) {
         return true;
       }
     }

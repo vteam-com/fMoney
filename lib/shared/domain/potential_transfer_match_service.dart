@@ -29,7 +29,8 @@ const int _previewTransferId = 0;
 ///
 /// Transactions are grouped by amount sign, calendar day and cents bucket so each lookup only visits
 /// opposite-sign entries in nearby days and buckets. Transactions that have an opposite entry in their own
-/// account (a refund or a correction) are set aside: they never match and are never matched.
+/// account (a refund or a correction) are set aside: they never match and are never matched. A trade of that account
+/// (a money market fund redeemed to fund a payment) is set aside so too, but not the payment it funds.
 class _TransferMatchIndex {
   /// Indexes [pool] for matches dated at most [maxDays] days apart.
   _TransferMatchIndex(List<Transaction> pool, this.maxDays) : _neutralCategoryIds = _transferAndSplitCategoryIds(pool) {
@@ -45,15 +46,14 @@ class _TransferMatchIndex {
           .add(transaction);
     }
     for (final Transaction transaction in pool) {
-      final Transaction? sameAccountOpposite = _nearbyOpposites(transaction).firstWhereOrNull(
+      final bool isTrade = _isTrade(transaction);
+      if (_nearbyOpposites(transaction).any(
         (Transaction other) =>
             other.fieldAccountId.value == transaction.fieldAccountId.value &&
-            _isOppositeNonZeroAmount(transaction, other),
-      );
-      if (sameAccountOpposite != null) {
-        _sameAccountMatchedIds
-          ..add(transaction.uniqueId)
-          ..add(sameAccountOpposite.uniqueId);
+            _isOppositeNonZeroAmount(transaction, other) &&
+            (isTrade || !_isTrade(other)),
+      )) {
+        _sameAccountMatchedIds.add(transaction.uniqueId);
       }
     }
   }
@@ -249,6 +249,9 @@ bool _isOppositeNonZeroAmount(Transaction a, Transaction b) {
 
 /// Returns the legs [a] and [b] of a transfer as (sender, receiver): the negative leg sends.
 (Transaction, Transaction) _senderAndReceiver(Transaction a, Transaction b) => a.amount < 0 ? (a, b) : (b, a);
+
+/// Returns true when [transaction] is an investment trade, such as buying or redeeming a money market fund.
+bool _isTrade(Transaction transaction) => transaction.data.getInvestment(transaction.uniqueId) != null;
 
 /// Returns true when [transaction]'s amount is zero or more.
 bool _isPositive(Transaction transaction) => !transaction.amount.isNegative;

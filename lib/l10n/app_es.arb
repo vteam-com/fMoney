@@ -287,6 +287,7 @@
   "assistantStatementsIntro": "Lo que impide que sus cuentas cuadren con sus extractos. Primero los errores que el Asistente puede corregir, como transacciones importadas dos veces; luego los periodos que ningún extracto bancario cubre, donde un extracto nunca se descargó ni se concilió: descargue los que faltan y luego concílielos.",
   "assistantStatementsTab": "Extractos ({count})",
   "assistantSuggestionsIntro": "El Asistente revisa su contabilidad en busca de lo que distorsiona sus informes. Las correcciones son cambios pendientes: nada se guarda hasta que usted guarde.",
+  "assistantTransferSideAdded": "Ninguna transacción coincidente en {account}: se añadirá {amount} allí",
   "assistantTransfersTab": "Transferencias ({count})",
   "assistantUncategorizedExplanation": "Estas transacciones no tienen categoría, pero su beneficiario suele tener esta. El dinero sin categoría falta en sus informes por categoría y en su presupuesto.",
   "assistantUncategorizedSummary": "Transacciones sin categoría cuyo beneficiario suele tener esta categoría",

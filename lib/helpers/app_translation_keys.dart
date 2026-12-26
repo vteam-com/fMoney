@@ -162,6 +162,7 @@ abstract class AppTranslationKeys {
   static const String assistantStatementsIntro = 'assistantStatementsIntro';
   static const String assistantStatementsTab = 'assistantStatementsTab';
   static const String assistantSuggestionsIntro = 'assistantSuggestionsIntro';
+  static const String assistantTransferSideAdded = 'assistantTransferSideAdded';
   static const String assistantTransfersTab = 'assistantTransfersTab';
   static const String assistantUncategorizedExplanation = 'assistantUncategorizedExplanation';
   static const String assistantUncategorizedSummary = 'assistantUncategorizedSummary';

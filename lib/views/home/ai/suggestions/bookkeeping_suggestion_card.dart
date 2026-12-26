@@ -19,6 +19,7 @@ import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transfer_destination_rules_helper.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
+import 'package:money/shared/domain/transfer_linkage_service.dart';
 import 'package:money/shared/presentation/entity_widgets/category_widgets_helper.dart';
 import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
 import 'package:money/views/home/ai/suggestions/assistant_group_card_widget.dart';
@@ -230,7 +231,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
                 )
             else
               for (final Transaction t in suggestion.transactions.take(_maxRows))
-                _buildTransactionRow(t, isCompact: isCompact, details: _paymentsOfDayOf(t)),
+                _buildTransactionRow(t, isCompact: isCompact, details: _paymentsOfDayOf(t) ?? _otherSideOf(t)),
             if (hiddenRows > 0)
               _padded(
                 Text(
@@ -559,6 +560,46 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
         ? Text(suggestion.subject)
         : null;
     return subject == null ? (title: Text(summary), subtitle: null) : (title: subject, subtitle: summary);
+  }
+
+  /// For a missed transfer [t] whose account is told, the row showing both sides of the transfer to make: [t], then
+  /// the transaction of the other account it will be linked to, or that one will be added there; null otherwise.
+  ({String title, List<Widget> lines})? _otherSideOf(Transaction t) {
+    final Account? account = suggestion.suggestedAccount;
+    if (suggestion.kind != SuggestionKind.usualTransfer || account == null) {
+      return null;
+    }
+    final Transaction? other = findReusableCounterpart(widget.data.getTransactions(), t, account.uniqueId);
+    final Color color = getColorTheme(context).primary;
+    return (
+      title: t.getPayeeOrTransferCaption(),
+      lines: <Widget>[
+        Text(t.accountName),
+        if (other == null)
+          _buildPaymentLine(
+            CupertinoIcons.plus_circle,
+            color,
+            AppL10n.tr(
+              AppTranslationKeys.assistantTransferSideAdded,
+              params: <String, String>{
+                'amount': _formatAmount(-t.amount, t.currency),
+                'account': account.fieldName.value,
+              },
+            ),
+          )
+        else
+          _buildPaymentLine(
+            CupertinoIcons.link,
+            color,
+            joinCardDetails(<String>[
+              account.fieldName.value,
+              dateToString(other.fieldDateTime.value),
+              _formatAmount(other.amount, other.currency),
+              other.getPayeeOrTransferCaption(),
+            ]),
+          ),
+      ],
+    );
   }
 
   /// Indents [child] like the rows, so the text lines up with them.

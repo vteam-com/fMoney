@@ -536,6 +536,10 @@ void main() {
   /// Records three monthly card bills from a checking account as transfers to [cards] (the first gets all three; a
   /// second, when given, two more), then adds this month's bill as an uncategorized payment, which it returns.
   Transaction addCardBills(List<Account> cards, Account checking) {
+    // Open, as the app makes new accounts: a closed one is not offered
+    for (final Account account in <Account>[checking, ...cards]) {
+      account.isOpen = true;
+    }
     for (int index = 0; index < cards.length; index++) {
       for (int month = 1; month <= 3 - index; month++) {
         final Transaction bill = createTestTransaction(checking, null, amount: -100, date: DateTime(2023, month, 5))
@@ -557,6 +561,7 @@ void main() {
     expect(find.text('Uncategorized transactions that were transfers before'), findsOneWidget);
     await tester.tap(find.text('VISA CLASSIC BILL → Card'));
     await tester.pumpAndSettle();
+    expect(find.textContaining('No matching transaction in Card'), findsOneWidget);
     await tester.tap(find.widgetWithText(MyButton, 'Convert to transfer…'));
     await tester.pumpAndSettle();
 
@@ -564,6 +569,50 @@ void main() {
     expect(payment.isTransfer, isTrue);
     expect(payment.relatedAccount, card);
   });
+
+  for (final double width in <double>[500, 1000]) {
+    testWidgets('a missed transfer shows the transaction it will be linked to, $width wide', (
+      WidgetTester tester,
+    ) async {
+      final Account checking = createTestAccount();
+      final Account card = createTestAccount('Card')..fieldType.value = AccountType.credit;
+      final Transaction payment = addCardBills(<Account>[card], checking);
+      // Refunded the same day, so the payment and the card's row are not paired as an unlinked transfer
+      createTestTransaction(checking, 'Refund', amount: 100, date: DateTime(2024, 7, 5));
+      final Transaction received = createTestTransaction(
+        card,
+        'PAYMENT RECEIVED THANK YOU',
+        amount: 100,
+        date: DateTime(2024, 7, 5),
+      );
+      final int count = Data().transactions.iterableList().length;
+      await pumpTestApp(
+        tester,
+        services,
+        Center(
+          child: SizedBox(
+            width: width,
+            child: BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('VISA CLASSIC BILL → Card'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('PAYMENT RECEIVED THANK YOU'), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.link), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(
+        width < 720
+            ? find.byWidgetPredicate((Widget w) => w is MyIconButton && w.tooltip == 'Convert to transfer…')
+            : find.widgetWithText(MyButton, 'Convert to transfer…'),
+      );
+      await tester.pumpAndSettle();
+      expect(payment.fieldTransfer.value, received.uniqueId);
+      expect(Data().transactions.iterableList(), hasLength(count));
+    });
+  }
 
   testWidgets('a payment that went to two cards asks which one, offering only those cards', (
     WidgetTester tester,

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/data_access_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
@@ -32,8 +33,9 @@ void main() {
 
   setUp(() {
     resetTestData();
-    bank = createTestAccount('Bank');
-    savings = createTestAccount('Savings');
+    // Open, as the app makes new accounts
+    bank = createTestAccount('Bank')..isOpen = true;
+    savings = createTestAccount('Savings')..isOpen = true;
     condoFees = createTestCategory('House:Condo Fees');
     summaries = <String>[];
   });
@@ -160,6 +162,70 @@ void main() {
         );
       }
       expect(summaries, isEmpty);
+    });
+
+    /// Expects make_transfer of [t] to [to] to be refused, without asking, with an error containing [reason].
+    Future<void> expectRefused(Transaction t, Account to, String reason) async {
+      await expectLater(
+        () => runAiTool(tools(apply: true), 'make_transfer', <String, dynamic>{
+          'transaction_ids': <int>[t.uniqueId],
+          'account_id': to.uniqueId,
+        }),
+        throwsA(
+          isA<ArgumentError>().having(
+            (ArgumentError e) => e.message,
+            'message',
+            allOf(contains(reason), contains('Do not guess another account')),
+          ),
+        ),
+      );
+      expect(t.isTransfer, isFalse);
+      expect(summaries, isEmpty);
+    }
+
+    test('refuses an account reconciled on or after the day, whose statements agree without it', () async {
+      createAiTestTransaction(
+        savings,
+        payee: 'Interest',
+        amount: 1,
+        date: DateTime(2025, 3, 31),
+      ).fieldStatus.value = TransactionStatus.reconciled;
+      final Transaction before = createAiTestTransaction(bank, payee: 'Wire', amount: -30, date: DateTime(2025, 3));
+      final Transaction after = createAiTestTransaction(bank, payee: 'Wire', amount: -40, date: DateTime(2025, 4));
+
+      await expectRefused(before, savings, 'Savings is reconciled through 2025-03-31');
+
+      final Map<String, dynamic> result = await runAiTool(tools(apply: true), 'make_transfer', <String, dynamic>{
+        'transaction_ids': <int>[after.uniqueId],
+        'account_id': savings.uniqueId,
+      });
+      expect(result['changed'], 1);
+    });
+
+    test('refuses an account closed at a zero balance', () async {
+      final Account closed = createTestAccount('Old bank')..isOpen = false;
+      final Transaction payment = createAiTestTransaction(bank, payee: 'Wire', amount: -30, date: DateTime(2025));
+
+      await expectRefused(payment, closed, 'Old bank is closed at a zero balance');
+    });
+
+    test('refuses a copy of a payment already transferred with that account', () async {
+      final Account card = createTestAccount('Card')..isOpen = true;
+      final Transaction paid = createAiTestTransaction(
+        bank,
+        payee: 'Autopay',
+        amount: -2480.84,
+        date: DateTime(2017, 2, 15),
+      );
+      Data().makeTransferLinkage(transactionSource: paid, destinationAccount: card);
+      final Transaction statementLine = createAiTestTransaction(
+        card,
+        payee: 'Payment',
+        amount: 2480.84,
+        date: DateTime(2017, 2, 23),
+      );
+
+      await expectRefused(statementLine, bank, 'the same payment recorded twice');
     });
   });
 

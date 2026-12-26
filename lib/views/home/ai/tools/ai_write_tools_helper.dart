@@ -16,6 +16,7 @@ import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/event_entity.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/shared/domain/transfer_conflicts_helper.dart';
 import 'package:money/shared/domain/transfer_linkage_service.dart';
 import 'package:money/views/home/ai/tools/ai_data_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_tool_args_helper.dart';
@@ -146,8 +147,9 @@ List<AiTool> aiWriteTools(Data data, AiConfirmChange confirm) => <AiTool>[
         'Proposes turning transactions into transfers to another account in the same currency, as the '
         'transaction editor does: the other side is added to that account, or an unlinked matching transaction '
         'there is reused. Use it when the other side was never recorded (money that left one account but never '
-        'arrived, a purchase that should become an asset); use link_transfer when both sides exist. The user '
-        'confirms; the change stays pending until saved.',
+        'arrived, a purchase that should become an asset); use link_transfer when both sides exist. Refused when '
+        'the other account shows the money never went there: closed at a zero balance, reconciled on or after the '
+        'day, or the same amount already transferred with it. The user confirms; the change stays pending until saved.',
     parameters: <String, Map<String, Object>>{
       _argTransactionIds: aiIntListParam('Ids of the transactions to turn into transfers.'),
       _argAccountId: aiIntParam('Id of the account on the other side (see list_accounts).'),
@@ -458,7 +460,8 @@ Future<Map<String, Object>> _linkTransfer(Map<String, dynamic> args, Data data, 
 }
 
 /// Proposes, then makes, the transfers [args] describes; throws when a transaction is already a transfer, or is in
-/// the destination account or in another currency (the other side would get the same amount).
+/// the destination account or in another currency (the other side would get the same amount), or when the other
+/// side it would add contradicts the records of either account ([_transferConflictsOf]).
 Future<Map<String, Object>> _makeTransfer(Map<String, dynamic> args, Data data, AiConfirmChange confirm) async {
   final List<Transaction> transactions = _transactionsFromArgs(args, _argTransactionIds, data);
   final Account to = aiItemById(args.intArg(_argAccountId), data.accounts, 'list_accounts');
@@ -474,6 +477,14 @@ Future<Map<String, Object>> _makeTransfer(Map<String, dynamic> args, Data data, 
       );
     }
   }
+  final List<String> conflicts = _transferConflictsOf(transactions, to, data);
+  if (conflicts.isNotEmpty) {
+    throw ArgumentError(
+      '${conflicts.join(' ')} Do not guess another account: if find_transfer_matches finds the other side in '
+      '${to.fieldName.value}, link_transfer it; otherwise tell the user what you found and ask which account the '
+      'money came from or went to.',
+    );
+  }
   return _confirmThenApply(
     confirm,
     summary: AppL10n.tr(
@@ -483,6 +494,36 @@ Future<Map<String, Object>> _makeTransfer(Map<String, dynamic> args, Data data, 
     details: _detailLines(transactions),
     apply: () => _outcome(true, moveTransactionsToAccount(transactions, to, data)),
   );
+}
+
+/// Returns why turning [transactions] into transfers to [to] would record money the books show never moved that way
+/// ([TransferConflicts]), one sentence per problem; empty when none.
+List<String> _transferConflictsOf(List<Transaction> transactions, Account to, Data data) {
+  final String toName = to.fieldName.value;
+  final TransferConflicts records = TransferConflicts(data.transactions.iterableList());
+  final List<String> conflicts = <String>[
+    if (TransferConflicts.isClosedAtZero(to))
+      '$toName is closed at a zero balance: a new transaction there would leave it off zero.',
+  ];
+  for (final Transaction t in transactions) {
+    final String row = 'Transaction ${t.uniqueId} (${dateToString(t.fieldDateTime.value)}, ${t.amount})';
+    final DateTime? reconciledThrough = records.reconciledThroughOf(t, to);
+    if (reconciledThrough != null) {
+      conflicts.add(
+        '$row: $toName is reconciled through ${dateToString(reconciledThrough)}, so its bank statements already '
+        'agree without this money: it did not come from or go to $toName.',
+      );
+    }
+    final Transaction? copy = records.copiedTransferOf(t, to);
+    if (copy != null) {
+      conflicts.add(
+        '$row: ${t.accountName} already holds transfer ${copy.uniqueId} of the same amount with $toName on '
+        '${dateToString(copy.fieldDateTime.value)}: it is the same payment recorded twice, not a missing transfer; '
+        'the user should delete one of them in the app.',
+      );
+    }
+  }
+  return conflicts;
 }
 
 /// Proposes, then adds, the account [args] describes; throws when its name, type or currency is missing or wrong.
