@@ -496,6 +496,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.continueLabel;
     case AppTranslationKeys.copiedToClipboard:
       return l10n.copiedToClipboard;
+    case AppTranslationKeys.copyChangesToClipboard:
+      return l10n.copyChangesToClipboard;
     case AppTranslationKeys.copyConversation:
       return l10n.copyConversation;
     case AppTranslationKeys.copyListToClipboard:
@@ -620,8 +622,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.enableBankingRedirectUrl;
     case AppTranslationKeys.enableBankingSettings:
       return l10n.enableBankingSettings;
-    case AppTranslationKeys.enableBankingSettingsHelp:
-      return l10n.enableBankingSettingsHelp;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

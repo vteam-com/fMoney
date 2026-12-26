@@ -412,6 +412,7 @@
   "contentGoesHere": "Le contenu apparaît ici",
   "continueLabel": "Continuer",
   "copiedToClipboard": "Copié dans le presse-papiers",
+  "copyChangesToClipboard": "Copier la liste des modifications dans le presse-papiers en texte",
   "copyConversation": "Copier toute la conversation en texte brut",
   "copyListToClipboard": "Copier la liste dans le presse-papiers",
   "copyToClipboard": "Copier dans le presse-papiers",

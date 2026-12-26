@@ -244,6 +244,7 @@ abstract class AppTranslationKeys {
   static const String contentGoesHere = 'contentGoesHere';
   static const String continueLabel = 'continueLabel';
   static const String copiedToClipboard = 'copiedToClipboard';
+  static const String copyChangesToClipboard = 'copyChangesToClipboard';
   static const String copyConversation = 'copyConversation';
   static const String copyListToClipboard = 'copyListToClipboard';
   static const String copyToClipboard = 'copyToClipboard';

@@ -1,3 +1,4 @@
+import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
@@ -6,6 +7,7 @@ import 'package:money/helpers/file_save_captions_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/presentation/helpers/field_change_model.dart';
 import 'package:money/shared/presentation/helpers/mutation_group_model.dart';
 import 'package:money/shared/presentation/helpers/mutation_groups_helper.dart';
 import 'package:money/shared/presentation/providers/data_file_controller_provider.dart';
@@ -15,11 +17,19 @@ import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/dialogs/mutation_type_display_helper.dart';
 import 'package:money/widgets/pure/center_message_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
+import 'package:money/widgets/pure/snack_bar_service.dart';
 
 const double _dialogWidth = 600.0;
 const double _dialogHeight = 900.0;
 const int _zeroIndex = 0;
+
+/// Between the old and the new value of a field in the changes copied as text.
+const String _changeArrow = ' → ';
+
+/// Indents the fields of an object in the changes copied as text.
+const String _fieldIndent = '  ';
 
 /// Below this width the list sets each field's name above its values, and the kinds of change read as counts.
 const double _narrowWidth = 480.0;
@@ -92,7 +102,18 @@ class _PendingChangesDialogState extends State<PendingChangesDialog> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Center(child: _buildKindSelector(isNarrow)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: SizeForPadding.normal,
+              children: <Widget>[
+                Flexible(child: _buildKindSelector(isNarrow)),
+                if (_data.any((Mutations m) => m.count > 0))
+                  buildCopyButton(
+                    _copyAllChanges,
+                    tooltip: AppL10n.tr(AppTranslationKeys.copyChangesToClipboard),
+                  ),
+              ],
+            ),
             gapHuge(),
             _buildTableSelector(selectedMutationType),
             gapHuge(),
@@ -172,6 +193,15 @@ class _PendingChangesDialogState extends State<PendingChangesDialog> {
       ),
     );
   }
+
+  /// Copies the changes of every kind and table as plain text, not only those shown.
+  void _copyAllChanges() => copyToClipboardAndInformUser(
+    context,
+    <String>[
+      for (final Mutations m in _data)
+        if (m.count > 0) m.asText(),
+    ].join(SharedStrings.lineFeed),
+  );
 }
 
 /// Represents a group of mutations of a specific type (e.g., added accounts, modified transactions).
@@ -206,6 +236,29 @@ class Mutations {
       );
     }
     return '${getIntAsText(count)}${SharedStrings.space}$title';
+  }
+
+  /// Returns every change of this kind as plain text: the kind and its count, then, table by table, each object with
+  /// its id and the fields it changes, the old value before the new one.
+  String asText() {
+    final StringBuffer text = StringBuffer()..writeln(fullTitle);
+    for (final MutationGroup group in mutationGroups) {
+      text
+        ..writeln()
+        ..writeln('${group.title}${SharedStrings.space}${getIntAsText(group.objects.length)}');
+      for (final DataObject object in group.objects) {
+        text.writeln('#${object.uniqueId}${SharedStrings.space}${object.getRepresentation()}');
+        for (final FieldChange change in describeFieldChanges(object, group.collection)) {
+          final String values = switch (typeOfMutation) {
+            MutationType.inserted => change.after,
+            MutationType.deleted => change.before,
+            _ => '${change.before}$_changeArrow${change.after}',
+          };
+          text.writeln('$_fieldIndent${change.label}: $values');
+        }
+      }
+    }
+    return text.toString();
   }
 
   /// Initializes the list of mutations.

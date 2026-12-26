@@ -412,6 +412,7 @@
   "contentGoesHere": "El contenido va aquí",
   "continueLabel": "Continuar",
   "copiedToClipboard": "Copiado al portapapeles",
+  "copyChangesToClipboard": "Copiar la lista de cambios al portapapeles como texto",
   "copyConversation": "Copiar toda la conversación como texto sin formato",
   "copyListToClipboard": "Copiar lista al portapapeles",
   "copyToClipboard": "Copiar al portapapeles",

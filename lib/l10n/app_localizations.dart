@@ -1522,6 +1522,12 @@ abstract class AppLocalizations {
   /// **'Copied to clipboard'**
   String get copiedToClipboard;
 
+  /// No description provided for @copyChangesToClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy list of changes to clipboard as text'**
+  String get copyChangesToClipboard;
+
   /// No description provided for @copyConversation.
   ///
   /// In en, this message translates to:

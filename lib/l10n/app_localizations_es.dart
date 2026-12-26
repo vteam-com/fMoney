@@ -864,6 +864,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get copiedToClipboard => 'Copiado al portapapeles';
 
   @override
+  String get copyChangesToClipboard => 'Copiar la lista de cambios al portapapeles como texto';
+
+  @override
   String get copyConversation => 'Copiar toda la conversación como texto sin formato';
 
   @override

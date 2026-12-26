@@ -94,6 +94,28 @@ void main() {
     });
   }
 
+  for (final Size size in <Size>[_wideWindow, _narrowWindow]) {
+    testWidgets('copies the changes of every kind and table as text, ${size.width} wide', (WidgetTester tester) async {
+      final List<String> copied = recordClipboard(tester);
+      makeOneChangeOfEachKind();
+      await openDialog(tester, size);
+      await tester.tap(find.byTooltip(AppL10n.tr(AppTranslationKeys.copyChangesToClipboard)));
+      await tester.pump();
+
+      final String text = copied.single;
+      final Transaction added = Data().transactions.iterableList().last;
+      expect(text, startsWith('2 ${AppL10n.tr(AppTranslationKeys.mutationAdded)}\n'));
+      expect(text, contains('${Data().payees.displayName} 1\n'));
+      expect(text, contains('#${added.uniqueId} ${added.getRepresentation()}\n  Date: 2026-12-18\n'));
+      expect(text, contains('1 ${AppL10n.tr(AppTranslationKeys.mutationModified)}\n'));
+      expect(text, contains('  Memo: old memo → new memo\n'));
+      expect(text, contains('1 ${AppL10n.tr(AppTranslationKeys.mutationDeleted)}\n'));
+      expect(text, contains('  Amount: -\$900.00\n'));
+      expect(tester.takeException(), isNull);
+      await dismissSnackBars(tester);
+    });
+  }
+
   testWidgets('field names sit beside their values when wide', (WidgetTester tester) async {
     makeOneChangeOfEachKind();
     await openDialog(tester, _wideWindow);
@@ -141,6 +163,7 @@ void main() {
   testWidgets('with nothing pending each kind says there is none', (WidgetTester tester) async {
     await openDialog(tester, _wideWindow);
     expect(find.byType(PendingChangeCard), findsNothing);
+    expect(find.byTooltip(AppL10n.tr(AppTranslationKeys.copyChangesToClipboard)), findsNothing);
     expect(
       find.text(
         AppL10n.tr(

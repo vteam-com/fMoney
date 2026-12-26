@@ -925,6 +925,7 @@
   "contentGoesHere": "Content goes here",
   "continueLabel": "Continue",
   "copiedToClipboard": "Copied to clipboard",
+  "copyChangesToClipboard": "Copy list of changes to clipboard as text",
   "copyConversation": "Copy the whole conversation as plain text",
   "copyListToClipboard": "Copy list to clipboard",
   "copyToClipboard": "Copy to clipboard",
