@@ -66,13 +66,11 @@ String transactionGetPayeeOrTransferCaption(
   bool isFrom = false;
   String displayName = '';
   if (transaction.isTransfer) {
-    if (investment != null) {
-      if (investment.fieldInvestmentType.value == InvestmentType.add.index) {
-        isFrom = true;
-      }
-    } else if (amount > _transactionZeroDouble) {
-      isFrom = true;
-    }
+    // money tells the direction; only shares moved without money need the investment's type, as every transaction of
+    // an investment account has an investment, "Add" by default
+    isFrom = amount == _transactionZeroDouble
+        ? investment?.fieldInvestmentType.value == InvestmentType.add.index
+        : amount > _transactionZeroDouble;
 
     return transactionGetTransferCaption(
       transaction,

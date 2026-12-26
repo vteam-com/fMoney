@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money/data/helpers/investment_type_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/payee_entity.dart';
@@ -49,6 +50,27 @@ void main() {
       expect(related.getPayeeOrTransferCaption(), allOf(contains(' <- '), endsWith(checking.fieldName.value)));
       expect(source.relatedAccount, savings);
       expect(source.getPayeeOrTransferCaption(), allOf(contains(' -> '), endsWith(savings.fieldName.value)));
+    });
+
+    test('money leaving an investment account points to the receiving account', () {
+      final Transaction source = createTestTransaction(checking, null, amount: -100, date: DateTime(2024, 1, 10));
+      final Transaction related = Data().makeTransferLinkage(transactionSource: source, destinationAccount: savings);
+      // each transaction of an investment account gets a blank investment, of type Add
+      source.getOrCreateInvestment();
+      related.getOrCreateInvestment();
+
+      expect(source.getPayeeOrTransferCaption(), contains(' -> '));
+      expect(related.getPayeeOrTransferCaption(), contains(' <- '));
+    });
+
+    test('shares moved without money point the way their investment says', () {
+      final Transaction source = createTestTransaction(checking, null, amount: 0, date: DateTime(2024, 1, 10));
+      final Transaction related = Data().makeTransferLinkage(transactionSource: source, destinationAccount: savings);
+      source.getOrCreateInvestment().fieldInvestmentType.value = InvestmentType.remove.index;
+      related.getOrCreateInvestment().fieldInvestmentType.value = InvestmentType.add.index;
+
+      expect(source.getPayeeOrTransferCaption(), contains(' -> '));
+      expect(related.getPayeeOrTransferCaption(), contains(' <- '));
     });
 
     test('reuses an existing opposite transaction on the same day', () {
