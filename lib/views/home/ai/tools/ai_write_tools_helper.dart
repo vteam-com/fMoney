@@ -11,6 +11,7 @@ import 'package:money/helpers/list_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/alias_entity.dart';
 import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
+import 'package:money/shared/domain/bookkeeping_shared_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/event_entity.dart';
@@ -144,9 +145,9 @@ List<AiTool> aiWriteTools(Data data, AiConfirmChange confirm) => <AiTool>[
   AiTool(
     name: 'make_transfer',
     description:
-        'Proposes turning transactions into transfers to another account in the same currency, as the '
-        'transaction editor does: the other side is added to that account, or an unlinked matching transaction '
-        'there is reused. Use it when the other side was never recorded (money that left one account but never '
+        'Proposes turning transactions into transfers to another account in the same currency: '
+        'an unlinked transaction of the opposite amount already there, dated within $paymentSettleDays days, becomes '
+        'the other side; otherwise the other side is added to that account. Use it when the other side was never recorded (money that left one account but never '
         'arrived, a purchase that should become an asset); use link_transfer when both sides exist. Refused when '
         'the other account shows the money never went there: closed at a zero balance, reconciled on or after the '
         'day, or the same amount already transferred with it. The user confirms; the change stays pending until saved.',

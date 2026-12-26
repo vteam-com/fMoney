@@ -19,7 +19,6 @@ import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transfer_destination_rules_helper.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
-import 'package:money/shared/domain/transfer_linkage_service.dart';
 import 'package:money/shared/presentation/entity_widgets/category_widgets_helper.dart';
 import 'package:money/shared/presentation/helpers/menu_entry_model.dart';
 import 'package:money/views/home/ai/suggestions/assistant_group_card_widget.dart';
@@ -569,7 +568,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
     if (suggestion.kind != SuggestionKind.usualTransfer || account == null) {
       return null;
     }
-    final Transaction? other = findReusableCounterpart(widget.data.getTransactions(), t, account.uniqueId);
+    final Transaction? other = findOtherSideOf(t, account, widget.data);
     final Color color = getColorTheme(context).primary;
     return (
       title: t.getPayeeOrTransferCaption(),

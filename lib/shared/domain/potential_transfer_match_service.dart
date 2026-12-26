@@ -46,12 +46,12 @@ class _TransferMatchIndex {
           .add(transaction);
     }
     for (final Transaction transaction in pool) {
-      final bool isTrade = _isTrade(transaction);
+      final bool isTrade = isInvestmentTrade(transaction);
       if (_nearbyOpposites(transaction).any(
         (Transaction other) =>
             other.fieldAccountId.value == transaction.fieldAccountId.value &&
             _isOppositeNonZeroAmount(transaction, other) &&
-            (isTrade || !_isTrade(other)),
+            (isTrade || !isInvestmentTrade(other)),
       )) {
         _sameAccountMatchedIds.add(transaction.uniqueId);
       }
@@ -251,7 +251,7 @@ bool _isOppositeNonZeroAmount(Transaction a, Transaction b) {
 (Transaction, Transaction) _senderAndReceiver(Transaction a, Transaction b) => a.amount < 0 ? (a, b) : (b, a);
 
 /// Returns true when [transaction] is an investment trade, such as buying or redeeming a money market fund.
-bool _isTrade(Transaction transaction) => transaction.data.getInvestment(transaction.uniqueId) != null;
+bool isInvestmentTrade(Transaction transaction) => transaction.data.getInvestment(transaction.uniqueId) != null;
 
 /// Returns true when [transaction]'s amount is zero or more.
 bool _isPositive(Transaction transaction) => !transaction.amount.isNegative;

@@ -4,7 +4,6 @@ import 'package:money/data/models/data_object_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/app_logger_helper.dart';
 import 'package:money/helpers/date_helper.dart';
-import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_collections_registry_model.dart';
@@ -34,21 +33,38 @@ bool canLinkAsTransfer(Transaction a, Transaction b) {
 }
 
 /// Returns the row of [transactions] in the account [accountId] that becomes the other side when [source] is made a
-/// transfer to it, or null when a new one is added there: same day, the amounts of one transfer
-/// ([isOppositeTransferAmount]), and eligible for matching ([isTransferMatchEligible]), so linking never hijacks a row
-/// that has its own meaning.
-Transaction? findReusableCounterpart(Iterable<Transaction> transactions, Transaction source, int accountId) {
+/// transfer to it, or null when a new one is added there: the closest dated at most [maxDays] days apart (the same day
+/// by default), with the amounts of one transfer ([isOppositeTransferAmount]), eligible for matching
+/// ([isTransferMatchEligible]) and not an investment trade ([isInvestmentTrade]), so linking never hijacks a row that
+/// has its own meaning.
+Transaction? findReusableCounterpart(
+  Iterable<Transaction> transactions,
+  Transaction source,
+  int accountId, {
+  int maxDays = 0,
+}) {
   final DateTime? date = source.fieldDateTime.value;
   if (date == null) {
     return null;
   }
-  return transactions.firstWhereOrNull(
-    (Transaction candidate) =>
-        candidate.fieldAccountId.value == accountId &&
-        isTransferMatchEligible(candidate, includeClosedAccounts: true) &&
-        isOppositeTransferAmount(source, candidate) &&
-        isSameDateWithoutTime(candidate.fieldDateTime.value, date),
-  );
+  Transaction? closest;
+  int closestDays = maxDays + 1;
+  for (final Transaction candidate in transactions) {
+    final DateTime? candidateDate = candidate.fieldDateTime.value;
+    if (candidate.fieldAccountId.value != accountId ||
+        candidateDate == null ||
+        !isTransferMatchEligible(candidate, includeClosedAccounts: true) ||
+        !isOppositeTransferAmount(source, candidate) ||
+        isInvestmentTrade(candidate)) {
+      continue;
+    }
+    final int days = calendarDaysBetween(candidateDate, date);
+    if (days < closestDays) {
+      closest = candidate;
+      closestDays = days;
+    }
+  }
+  return closest;
 }
 
 /// Links transactions as transfers and answers "could this be a transfer?" queries.

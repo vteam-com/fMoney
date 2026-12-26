@@ -8,6 +8,7 @@ import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/investment_entity.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/suggestion_severity_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
@@ -283,6 +284,48 @@ void main() {
       expect(july.isTransfer, isTrue);
       expect(july.relatedAccount, card);
       expect(findBookkeepingSuggestions(Data()), isEmpty);
+    });
+
+    test('links a payment to the closest one the card recorded days apart, rather than add another', () {
+      final Account checking = account('Checking');
+      final Account card = account('Card', AccountType.credit);
+      addTransfers(checking, card, 'Autopay', 3);
+      final Transaction payment = addPayment(checking, 'Autopay', DateTime(2024, 1, 16), amount: -160.43);
+      final Transaction farther = addPayment(card, 'Payment', DateTime(2024, 1, 8), amount: 160.43);
+      final Transaction received = addPayment(card, 'Payment', DateTime(2024, 1, 12), amount: 160.43);
+      final int count = Data().getTransactions().length;
+
+      expect(findOtherSideOf(payment, card, Data()), received);
+      expect(moveTransactionsToAccount(<Transaction>[payment], card, Data()), 1);
+      expect(payment.fieldTransfer.value, received.uniqueId);
+      expect(received.fieldTransfer.value, payment.uniqueId);
+      expect(received.fieldDateTime.value, DateTime(2024, 1, 12));
+      expect(farther.isTransfer, isFalse);
+      expect(Data().getTransactions(), hasLength(count));
+    });
+
+    test('adds the other side when the same amount is too far apart to be the same payment', () {
+      final Account checking = account('Checking');
+      final Account card = account('Card', AccountType.credit);
+      final Transaction payment = addPayment(checking, 'Autopay', DateTime(2024, 1, 16));
+      final Transaction other = addPayment(card, 'Payment', DateTime(2024, 1, 5), amount: 100);
+
+      expect(findOtherSideOf(payment, card, Data()), isNull);
+      expect(moveTransactionsToAccount(<Transaction>[payment], card, Data()), 1);
+      expect(payment.relatedAccount, card);
+      expect(other.isTransfer, isFalse);
+    });
+
+    test('does not take an investment trade of the account for the other side', () {
+      final Account checking = account('Checking');
+      final Account broker = account('Broker', AccountType.investment);
+      final Transaction received = addPayment(checking, 'Autopay', DateTime(2024, 1, 16), amount: 100);
+      final Transaction trade = addPayment(broker, 'Money market', DateTime(2024, 1, 16));
+      Data().investments.appendMoneyObject(
+        Investment(id: trade.uniqueId, security: 1, unitPrice: 1, units: 100, investmentType: 0, tradeType: 0),
+      );
+
+      expect(findOtherSideOf(received, broker, Data()), isNull);
     });
 
     test('lists every account the transfers went to, most used first, and suggests none of them', () {

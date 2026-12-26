@@ -19,6 +19,7 @@ import 'package:money/shared/domain/suggestion_severity_model.dart';
 import 'package:money/shared/domain/transactions_collection.dart';
 import 'package:money/shared/domain/transfer_destination_rules_helper.dart';
 import 'package:money/shared/domain/transfer_entity.dart';
+import 'package:money/shared/domain/transfer_linkage_service.dart';
 
 const String _pathSeparator = ':';
 const double _zero = 0.0;
@@ -473,15 +474,24 @@ void makeRegularTransactions(List<Transaction> transactions, DataAbstract data) 
   data.updateAll();
 }
 
-/// Turns each of [transactions] into a transfer to [account], as pending edits recorded in [data]; returns how many
-/// were moved (those already transfers or already in [account] are skipped). Nothing is saved.
+/// Returns the transaction of [account] in [data] that is already the other side of [t], recorded within
+/// [paymentSettleDays] of it but not linked, or null when [account] holds none.
+Transaction? findOtherSideOf(Transaction t, Account account, DataAbstract data) =>
+    findReusableCounterpart(data.getTransactions(), t, account.uniqueId, maxDays: paymentSettleDays);
+
+/// Turns each of [transactions] into a transfer to [account], as pending edits recorded in [data]: linked to the
+/// other side [account] already holds ([findOtherSideOf]), else to one added there. Returns how many were moved (those
+/// already transfers or already in [account] are skipped). Nothing is saved.
 int moveTransactionsToAccount(List<Transaction> transactions, Account account, DataAbstract data) {
   int moved = 0;
   for (final Transaction t in transactions) {
     if (t.isTransfer || t.fieldAccountId.value == account.uniqueId) {
       continue;
     }
-    t.recordEdit(() => data.makeTransferLinkage(transactionSource: t, destinationAccount: account));
+    final Transaction? other = findOtherSideOf(t, account, data);
+    if (other == null || !data.convertDisconnectedTransactionsToTransfer(transaction: t, relatedTransaction: other)) {
+      t.recordEdit(() => data.makeTransferLinkage(transactionSource: t, destinationAccount: account));
+    }
     moved++;
   }
   data.updateAll();
