@@ -1,3 +1,4 @@
+import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 
 /// How far back from a card payment its statement balance is looked for: a statement is paid within this many days.
@@ -53,4 +54,27 @@ int _lastIndexBefore(List<Transaction> rows, Transaction payment) {
     }
   }
   return low - 1;
+}
+
+/// True when the payment at [paymentIndex] of [rows] (oldest first, with running balances) pays more than is owed and
+/// the charges after it use up exactly the extra, bringing the balance to zero within [creditCardLookbackDays] and
+/// before another payment: a payoff that includes the last interest, posted after it.
+bool isOverpaymentUsedUp(List<Transaction> rows, int paymentIndex) {
+  final Transaction payment = rows[paymentIndex];
+  final DateTime until = payment.fieldDateTime.value!.add(const Duration(days: creditCardLookbackDays));
+  if (payment.balance <= _zero || isConsideredZero(payment.balance)) {
+    return false;
+  }
+  for (final Transaction t in rows.skip(paymentIndex + 1)) {
+    if (isCardPayment(t) || t.fieldDateTime.value!.isAfter(until)) {
+      return false;
+    }
+    if (isConsideredZero(t.balance)) {
+      return true;
+    }
+    if (t.balance < _zero) {
+      return false;
+    }
+  }
+  return false;
 }

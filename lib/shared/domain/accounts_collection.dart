@@ -332,7 +332,8 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
       _cardStatements.remove(t.uniqueId);
     }
 
-    // Walk the payments back, matching each to the statement-close row whose balance it pays, else to the closest.
+    // Walk the payments back, matching each to the statement-close row whose balance it pays, else to the closest,
+    // which it still pays when the next charges use up exactly what it paid too much.
     final Map<int, ({Transaction payment, bool isPaid})> closes = <int, ({Transaction payment, bool isPaid})>{};
     for (int i = rows.length - _oneInt; i >= _zeroInt; i--) {
       final Transaction t = rows[i];
@@ -347,7 +348,7 @@ class Accounts extends MoneyObjects<Account> with NamedMoneyObjects<Account> {
       final Transaction? close = found.match ?? found.closest;
       if (close != null) {
         // A row two payments point to keeps the earlier payment, the one walked last
-        closes[rows.indexOf(close)] = (payment: t, isPaid: found.match != null);
+        closes[rows.indexOf(close)] = (payment: t, isPaid: found.match != null || isOverpaymentUsedUp(rows, i));
       }
     }
 

@@ -108,26 +108,26 @@ String resolveAppL10nKeyStage3(AppLocalizations l10n, String key, Map<String, St
       return l10n.rebalanceMenuItem;
     case AppTranslationKeys.receiver:
       return l10n.receiver;
-    case AppTranslationKeys.reconciledBalance:
-      return l10n.reconciledBalance;
-    case AppTranslationKeys.reconciledStatusLocked:
-      return l10n.reconciledStatusLocked;
-    case AppTranslationKeys.reconciledTransactionsCount:
-      return l10n.reconciledTransactionsCount(p['count'] ?? '');
     case AppTranslationKeys.reconcileAllMatches:
       return l10n.reconcileAllMatches;
     case AppTranslationKeys.reconcileAllToDate:
       return l10n.reconcileAllToDate;
     case AppTranslationKeys.reconcileClearAll:
       return l10n.reconcileClearAll;
+    case AppTranslationKeys.reconciledBalance:
+      return l10n.reconciledBalance;
+    case AppTranslationKeys.reconciledStatusLocked:
+      return l10n.reconciledStatusLocked;
+    case AppTranslationKeys.reconciledTransactionsCount:
+      return l10n.reconciledTransactionsCount(p['count'] ?? '');
     case AppTranslationKeys.reconcileFinishAndNext:
       return l10n.reconcileFinishAndNext;
+    case AppTranslationKeys.reconcileInstructions:
+      return l10n.reconcileInstructions;
     case AppTranslationKeys.reconcileNextStatement:
       return l10n.reconcileNextStatement;
     case AppTranslationKeys.reconcileUndoClearAll:
       return l10n.reconcileUndoClearAll;
-    case AppTranslationKeys.reconcileInstructions:
-      return l10n.reconcileInstructions;
     case AppTranslationKeys.reconcileWithStatement:
       return l10n.reconcileWithStatement;
     case AppTranslationKeys.recordATransferBetweenTwoAccounts:

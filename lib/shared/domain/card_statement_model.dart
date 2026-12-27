@@ -33,6 +33,7 @@ class CardStatement {
   /// The payment that paid, or tried to pay, the statement; null when unpaid.
   final Transaction? payment;
 
-  /// What the payment leaves unpaid (negative) or overpaid (positive): zero for a paid statement.
+  /// What the payment leaves unpaid (negative) or overpaid (positive): zero for a paid statement, unless
+  /// the next charges used up what was overpaid.
   double get difference => balance + (payment?.fieldAmount.value.asDouble() ?? 0);
 }

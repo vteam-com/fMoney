@@ -6,6 +6,7 @@ import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/card_statement_model.dart';
 import 'package:money/shared/domain/card_statement_outcome_model.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/statement_gaps_helper.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 
 import '../helpers/test_fixtures_helper.dart';
@@ -96,6 +97,54 @@ void main() {
       Data().accounts.onAllDataLoaded();
 
       expect(card.firstUnbalancedTransactionId, stillOff.uniqueId);
+    });
+
+    test('is none when a payoff includes the last interest, posted after it', () {
+      final Account card = newCard();
+      final Transaction close = _addTransaction(card, 1, -3347.50);
+      final Transaction payoff = _addTransaction(card, 23, 3361.62, isTransfer: true);
+      _addTransaction(card, 30, -14.12);
+
+      Data().accounts.onAllDataLoaded();
+
+      expect(card.firstUnbalancedTransactionId, -1);
+      expect(close.fieldPaidOn.value, payoff.dateTimeAsString);
+      expect(Data().accounts.cardStatementOf(close)?.outcome, CardStatementOutcome.paid);
+      expect(findStatementGapsOf(Data(), today: DateTime(2024, 12, 2)), isEmpty);
+    });
+
+    /// Expects a payment of 110 for a balance of 100 to stay off, with what [addRest] adds to the card after it.
+    void expectStillOff(void Function(Account card) addRest) {
+      final Account card = newCard();
+      final Transaction close = _addTransaction(card, 1, -100);
+      _addTransaction(card, 10, 110, isTransfer: true);
+      addRest(card);
+
+      Data().accounts.onAllDataLoaded();
+
+      expect(close.fieldPaidOn.value, startsWith('⚠'));
+    }
+
+    test('stays on an overpayment no charge uses up', () => expectStillOff((_) {}));
+
+    test('stays on an overpayment the next charges do not use up exactly', () {
+      expectStillOff((Account card) {
+        _addTransaction(card, 12, -4);
+        _addTransaction(card, 13, -7);
+      });
+    });
+
+    test('stays on an overpayment used up only after another payment', () {
+      expectStillOff((Account card) {
+        _addTransaction(card, 12, 5, isTransfer: true);
+        _addTransaction(card, 13, -15);
+      });
+    });
+
+    test('stays on an overpayment used up more than a statement cycle later', () {
+      expectStillOff((Account card) {
+        _addTransaction(card, 12, -10).fieldDateTime.value = DateTime(2024, 9, 1);
+      });
     });
 
     test('is the first charge after the last payment when it was left unpaid for more than a cycle', () {
