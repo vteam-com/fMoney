@@ -198,7 +198,7 @@ void main() {
     expect(find.byType(PendingChangeCard), findsNWidgets(2));
   });
 
-  testWidgets('each kind keeps its color, whichever is selected', (WidgetTester tester) async {
+  testWidgets('each kind keeps its color, but the selected one takes the selection\'s', (WidgetTester tester) async {
     makeOneChangeOfEachKind();
     await openDialog(tester, _wideWindow);
     final BuildContext context = tester.element(find.byType(PendingChangesDialog));
@@ -213,7 +213,7 @@ void main() {
       kinds.forEach((String label, MutationType kind) {
         expect(
           tester.widget<Text>(find.text(label)).style?.color,
-          kind.getColor(context),
+          label == selected ? isNull : kind.getColor(context),
           reason: '$label, on $selected',
         );
       });

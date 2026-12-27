@@ -72,7 +72,7 @@ class SettingsPage extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.all(SizeForPadding.large),
             children: <Widget>[
-              _buildAppearanceSection(context, themeController),
+              _buildAppearanceSection(themeController),
               gapHuge(),
               _buildGeneralSection(preferenceController),
               if (isPlatformDesktop()) ...<Widget>[
@@ -87,7 +87,7 @@ class SettingsPage extends StatelessWidget {
   }
 
   /// Builds the Appearance section: dark mode, theme color and text zoom.
-  Widget _buildAppearanceSection(BuildContext context, ThemeController themeController) {
+  Widget _buildAppearanceSection(ThemeController themeController) {
     return SectionCard(
       title: AppL10n.tr(AppTranslationKeys.appearance),
       separated: true,
@@ -101,7 +101,7 @@ class SettingsPage extends StatelessWidget {
         GroupedRow(
           leading: const Icon(CupertinoIcons.paintbrush),
           title: AppL10n.tr(AppTranslationKeys.themeColor),
-          subtitle: _buildThemeColorSelector(context, themeController),
+          subtitle: _buildThemeColorSelector(themeController),
         ),
         GroupedRow(
           leading: const Icon(CupertinoIcons.textformat),
@@ -196,11 +196,10 @@ class SettingsPage extends StatelessWidget {
 
   /// Builds a segmented control with one segment per theme color: a solid circle of the color beside its name,
   /// so the colors can be told apart without seeing them; the segments wrap onto more lines where the row is narrow.
-  Widget _buildThemeColorSelector(BuildContext context, ThemeController themeController) {
+  Widget _buildThemeColorSelector(ThemeController themeController) {
     final List<String> names = themeController.themeColorNames;
     final List<Color> colors = themeController.themeColors;
     return mySegmentSelector(
-      context: context,
       wraps: true,
       segments: <ButtonSegment<int>>[
         for (int index = 0; index < colors.length; index++)

@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/glass_knob_widget.dart';
 import 'package:money/widgets/pure/liquid_glass_widget.dart';
@@ -19,8 +19,8 @@ const double _draggedGrowth = 2;
 const Duration _slide = Duration(milliseconds: DurationInMs.glassControl);
 
 /// Apple's Liquid Glass segmented control: the segments on a capsule of glass, the picked one under a capsule thumb
-/// in [thumbColor] with its label in bold. Tap a segment to pick it, or drag across: the thumb
-/// turns to clear glass and follows the finger, then settles on the segment it is let go over.
+/// in the [selectedItemColors], as the navigation's current row, with its label in bold. Tap a segment to pick it, or
+/// drag across: the thumb turns to clear glass and follows the finger, then settles on the segment it is let go over.
 ///
 /// The segments are as wide as the widest one, or each as wide as its own label when [proportionalWidth].
 /// With [wraps], each is as wide as its own label and they flow onto as many lines as the room needs, picked by a tap.
@@ -30,7 +30,6 @@ class MySegmentedControl extends StatefulWidget {
     required this.children,
     required this.groupValue,
     required this.onValueChanged,
-    required this.thumbColor,
     this.proportionalWidth = false,
     this.wraps = false,
   });
@@ -46,9 +45,6 @@ class MySegmentedControl extends StatefulWidget {
 
   /// Whether each segment is as wide as its own label, instead of all as wide as the widest.
   final bool proportionalWidth;
-
-  /// Color of the thumb under the picked segment.
-  final Color thumbColor;
 
   /// Whether the segments flow onto more lines when they do not fit on one, for many segments such as one per table.
   final bool wraps;
@@ -106,7 +102,7 @@ class _MySegmentedControlState extends State<MySegmentedControl> {
                 duration: _dragX == null ? _slide : Duration.zero,
                 curve: Curves.easeOutCubic,
                 rect: thumb,
-                child: GlassKnob(isGlass: _dragX != null, color: widget.thumbColor),
+                child: GlassKnob(isGlass: _dragX != null, color: selectedItemColors(context).background),
               ),
             // A regular control: every segment as wide as the widest.
             if (widget.proportionalWidth || wraps) row else IntrinsicWidth(child: row),
@@ -125,7 +121,8 @@ class _MySegmentedControlState extends State<MySegmentedControl> {
     final Widget text = DefaultTextStyle.merge(
       style: TextStyle(fontWeight: isPicked ? FontWeight.w600 : FontWeight.w500),
       textAlign: TextAlign.center,
-      child: widget.children[value]!,
+      // The dragged thumb is clear glass, so the labels then all keep the usual color.
+      child: isPicked && _dragX == null ? _OnSelection(child: widget.children[value]!) : widget.children[value]!,
     );
     final Widget label = Padding(
       padding: const EdgeInsets.symmetric(horizontal: _segmentHorizontalPadding, vertical: _segmentVerticalPadding),
@@ -140,7 +137,6 @@ class _MySegmentedControlState extends State<MySegmentedControl> {
         key: _segmentKeys.putIfAbsent(value, GlobalKey.new),
         behavior: HitTestBehavior.opaque,
         onTap: () => widget.onValueChanged(value),
-        // The thumb is a light accent tint (clear glass while dragged), so the labels keep their own color.
         child: label,
       ),
     );
@@ -212,6 +208,34 @@ class _MySegmentedControlState extends State<MySegmentedControl> {
         .fold(0, (double a, double b) => a > b ? a : b);
     final double left = (dragX - under.width / glassControlHalf).clamp(0, right - under.width);
     return Rect.fromLTWH(left, under.top, under.width, under.height).inflate(_draggedGrowth);
+  }
+}
+
+/// Draws [child] in the foreground of the [selectedItemColors]: its icons and its texts, those styled from the text
+/// theme included. Pictures, and texts given a color of their own, keep theirs.
+class _OnSelection extends StatelessWidget {
+  const _OnSelection({required this.child});
+
+  /// The picked segment's content.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color foreground = selectedItemColors(context).foreground;
+    final ThemeData theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        textTheme: theme.textTheme.apply(bodyColor: foreground, displayColor: foreground),
+      ),
+      // Inside the Theme, which brings its own icon theme.
+      child: IconTheme(
+        data: IconTheme.of(context).copyWith(color: foreground),
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: foreground),
+          child: child,
+        ),
+      ),
+    );
   }
 }
 

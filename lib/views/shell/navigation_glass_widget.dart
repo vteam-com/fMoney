@@ -159,7 +159,8 @@ class _NavigationRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = getColorTheme(context);
-    final Color foreground = isSelected ? colors.onPrimary : colors.onSurface;
+    final ({Color background, Color foreground}) selection = selectedItemColors(context);
+    final Color foreground = isSelected ? selection.foreground : colors.onSurface;
     return Tooltip(
       message: item.tooltip,
       child: Semantics(
@@ -171,7 +172,7 @@ class _NavigationRow extends StatelessWidget {
           onPressed: onTap,
           child: Stack(
             children: <Widget>[
-              if (isSelected) Positioned.fill(child: GlassKnob(isGlass: false, color: colors.primary)),
+              if (isSelected) Positioned.fill(child: GlassKnob(isGlass: false, color: selection.background)),
               Padding(
                 // Icons alone are centered, so they need no room on their sides in a narrow slot.
                 padding: EdgeInsets.symmetric(horizontal: showLabel ? SizeForPadding.normal : 0),

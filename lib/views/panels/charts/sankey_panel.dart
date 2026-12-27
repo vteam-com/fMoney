@@ -113,7 +113,6 @@ class _SankeyPanelState extends State<SankeyPanel> {
   /// Builds the Total / Per year / Per month selector.
   Widget _buildAveragingSelector() {
     return myEnumSegmentSelector<SankeyAveraging>(
-      context: context,
       isCompact: true,
       values: SankeyAveraging.values,
       selected: _averaging,

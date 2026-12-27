@@ -1,10 +1,9 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/components/my_segmented_control_widget.dart';
-import 'package:money/widgets/pure/liquid_glass_widget.dart';
+import 'package:money/widgets/pure/glass_knob_widget.dart';
 import 'package:money/widgets/state/theme_controller.dart';
 
 import '../helpers/test_fixtures_helper.dart';
@@ -51,7 +50,6 @@ Future<List<int>> _pumpSelector(
       home: Scaffold(
         body: Builder(
           builder: (BuildContext context) => mySegmentSelector(
-            context: context,
             segments: _segments,
             selectedId: selectedId,
             onSelectionChanged: selections.add,
@@ -100,18 +98,16 @@ void main() {
     expect(selections, <int>[1]);
   });
 
-  testWidgets('horizontal: the selected segment is on the accent tint of the selected buttons, its label bold', (
+  testWidgets('horizontal: the selected segment is in the accent color of the navigation, its label bold', (
     WidgetTester tester,
   ) async {
     await _pumpSelector(tester, selectedId: 1);
 
     final ColorScheme colors = Theme.of(tester.element(find.text('Chart'))).colorScheme;
-    final MySegmentedControl control = tester.widget<MySegmentedControl>(
-      find.byType(MySegmentedControl),
-    );
-    expect(control.thumbColor, colors.primary.withValues(alpha: accentGlassTintAlpha));
-    // on the light tint, the selected segment keeps the label color, so it reads in every theme
-    expect(_textColor(tester, 'Chart'), _textColor(tester, 'EUR'));
+    await tester.pump();
+    expect(tester.widget<GlassKnob>(find.byType(GlassKnob)).color, colors.primary);
+    expect(_textColor(tester, 'Chart'), colors.onPrimary);
+    expect(_textColor(tester, 'EUR'), isNot(colors.onPrimary));
     expect(_iconColor(tester, Icons.list), isNot(colors.onPrimary));
     expect(
       tester
@@ -123,7 +119,18 @@ void main() {
     );
   });
 
-  testWidgets('the selected segment\'s label reads at 4.5:1 on its tinted thumb, with every theme color and '
+  testWidgets('a selected segment draws its icon and a label styled from the text theme in the accent\'s foreground', (
+    WidgetTester tester,
+  ) async {
+    await _pumpSelector(tester);
+
+    final ColorScheme colors = Theme.of(tester.element(find.text('Chart'))).colorScheme;
+    expect(_textColor(tester, 'List'), colors.onPrimary);
+    expect(_iconColor(tester, Icons.list), colors.onPrimary);
+    expect(_iconColor(tester, Icons.table_chart), isNot(colors.onPrimary));
+  });
+
+  testWidgets('the selected segment\'s label reads at 4.5:1 on its thumb, with every theme color and '
       'brightness', (WidgetTester tester) async {
     for (int colorIndex = 0; ; colorIndex++) {
       final ThemeController themes = ThemeController()..colorSelected = colorIndex;
@@ -134,7 +141,6 @@ void main() {
             home: Scaffold(
               body: Builder(
                 builder: (BuildContext context) => mySegmentSelector(
-                  context: context,
                   segments: const <ButtonSegment<int>>[
                     ButtonSegment<int>(value: 0, label: Text('Day')),
                     ButtonSegment<int>(value: 1, label: Text('Year')),
@@ -147,16 +153,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final bool isDark = theme.brightness == Brightness.dark;
-        // the track's clear glass over the shell where it least contrasts with the label (liquid_glass_widget.dart)
-        final Color track = Color.alphaBlend(
-          CupertinoColors.white.withValues(alpha: isDark ? 0.12 : 0.32),
-          theme.appBarTheme.backgroundColor!,
-        );
-        final Color thumb = Color.alphaBlend(
-          tester.widget<MySegmentedControl>(find.byType(MySegmentedControl)).thumbColor,
-          track,
-        );
+        final Color thumb = tester.widget<GlassKnob>(find.byType(GlassKnob)).color;
         expect(
           _contrast(_textColor(tester, 'Day')!, thumb),
           greaterThanOrEqualTo(4.5),
@@ -174,7 +171,6 @@ void main() {
   ) async {
     await _pumpSelector(tester, selectedId: 3);
 
-    expect(_textColor(tester, 'EUR'), _textColor(tester, 'Chart'));
     expect(find.ancestor(of: find.byKey(_flagKey), matching: find.byType(ColorFiltered)), findsNothing);
   });
 
@@ -188,7 +184,6 @@ void main() {
             onTap: () => taps++,
             child: Builder(
               builder: (BuildContext context) => mySegmentSelector(
-                context: context,
                 segments: const <ButtonSegment<int>>[ButtonSegment<int>(value: 7, label: Text('Details'))],
                 selectedId: 7,
                 onSelectionChanged: selections.add,
@@ -239,7 +234,6 @@ void main() {
           home: Scaffold(
             body: Builder(
               builder: (BuildContext context) => myEnumSegmentSelector<Axis>(
-                context: context,
                 values: values,
                 selected: selected,
                 labelOf: (Axis axis) => axis.name,

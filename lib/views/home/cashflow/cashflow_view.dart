@@ -106,7 +106,6 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
   /// Builds the selector of how the Distribution view groups the accounts: by type or by currency.
   Widget _buildDistributionGroupBy() {
     return myEnumSegmentSelector<DistributionGroupBy>(
-      context: context,
       values: DistributionGroupBy.values,
       selected: PreferenceController.to.distributionGroupBy,
       labelOf: (DistributionGroupBy groupBy) => AppL10n.tr(switch (groupBy) {
@@ -198,7 +197,6 @@ class _ViewCashFlowState extends State<ViewCashFlow> {
   /// Builds the segmented selector used to choose the cashflow visualization.
   Widget _buildSelectView() {
     return myEnumSegmentSelector<CashflowViewAs>(
-      context: context,
       // The order shown, which differs from the enum's.
       values: const <CashflowViewAs>[
         CashflowViewAs.sankey,

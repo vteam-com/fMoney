@@ -155,7 +155,6 @@ class _PendingChangesDialogState extends State<PendingChangesDialog> {
   /// [isNarrow] each reads as the toolbar badge does, such as "+2", its caption in its tooltip.
   Widget _buildKindSelector(bool isNarrow) {
     return mySegmentSelector(
-      context: context,
       segments: <ButtonSegment<int>>[
         for (int i = _zeroIndex; i < _data.length; i++)
           ButtonSegment<int>(
@@ -163,7 +162,8 @@ class _PendingChangesDialogState extends State<PendingChangesDialog> {
             tooltip: isNarrow ? _data[i].fullTitle : null,
             label: Text(
               isNarrow ? '${_data[i].typeOfMutation.prefix}${getIntAsText(_data[i].count)}' : _data[i].fullTitle,
-              style: TextStyle(color: _data[i].typeOfMutation.getColor(context)),
+              // selected, it takes the selection's color, which reads on the accent
+              style: i == _displayMutationType ? null : TextStyle(color: _data[i].typeOfMutation.getColor(context)),
             ),
           ),
       ],
@@ -173,12 +173,11 @@ class _PendingChangesDialogState extends State<PendingChangesDialog> {
   }
 
   /// Builds the choice of the table whose changes are listed, each with its count in the color of the kind of
-  /// change, on as many lines as the tables need.
+  /// change (the selection's when selected), on as many lines as the tables need.
   Widget _buildTableSelector(Mutations mutations) {
     final Color countColor = mutations.typeOfMutation.getColor(context);
     return Center(
       child: mySegmentSelector(
-        context: context,
         wraps: true,
         segments: <ButtonSegment<int>>[
           for (int i = _zeroIndex; i < mutations.mutationGroups.length; i++)
@@ -191,7 +190,7 @@ class _PendingChangesDialogState extends State<PendingChangesDialog> {
                   Text(mutations.mutationGroups[i].title),
                   Text(
                     getIntAsText(mutations.mutationGroups[i].objects.length),
-                    style: TextStyle(color: countColor),
+                    style: i == mutations.selectedGroup ? null : TextStyle(color: countColor),
                   ),
                 ],
               ),

@@ -52,7 +52,7 @@ class SidePanelHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
+      builder: (BuildContext _, BoxConstraints constraints) {
         return InkWell(
           onTap: () {
             onExpanded(!isExpanded);
@@ -69,8 +69,8 @@ class SidePanelHeader extends StatelessWidget {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: <Widget>[
-                        _buildViewSelections(context, constraints),
-                        if (showChartViewAs) ...<Widget>[gapHuge(), _buildChartViewAs(context, constraints)],
+                        _buildViewSelections(constraints),
+                        if (showChartViewAs) ...<Widget>[gapHuge(), _buildChartViewAs(constraints)],
                       ],
                     ),
                   ),
@@ -79,7 +79,7 @@ class SidePanelHeader extends StatelessWidget {
                 // One glass group, like the main view header's actions
                 GlassGroup(children: actionButtons(true)),
                 gapNormal(),
-                _buildCurrencySelections(context, constraints),
+                _buildCurrencySelections(constraints),
               ],
             ),
           ),
@@ -89,9 +89,8 @@ class SidePanelHeader extends StatelessWidget {
   }
 
   /// Builds the Bar | Pie | Sankey selector, as icons with tooltips when the header is narrow.
-  Widget _buildChartViewAs(BuildContext context, BoxConstraints constraints) {
+  Widget _buildChartViewAs(BoxConstraints constraints) {
     return myEnumSegmentSelector<ChartViewAs>(
-      context: context,
       values: ChartViewAs.values,
       selected: PreferenceController.to.chartViewAs,
       labelOf: (ChartViewAs viewAs) => AppL10n.tr(_chartViewAsLabelKey(viewAs)),
@@ -102,7 +101,7 @@ class SidePanelHeader extends StatelessWidget {
   }
 
   /// Builds the currency selector used by side panel chart/transaction subviews.
-  Widget _buildCurrencySelections(BuildContext context, BoxConstraints constraints) {
+  Widget _buildCurrencySelections(BoxConstraints constraints) {
     final bool smallDevice = constraints.maxWidth < _smallDeviceMaxWidth;
 
     // this feature is only valid for SubView [Chart|Transaction]
@@ -115,7 +114,6 @@ class SidePanelHeader extends StatelessWidget {
     }
 
     return mySegmentSelector(
-      context: context,
       segments: <ButtonSegment<int>>[
         ButtonSegment<int>(
           value: _currencyIndexPrimary,
@@ -138,13 +136,12 @@ class SidePanelHeader extends StatelessWidget {
   }
 
   /// Builds the segmented selector used to switch between supported side panel subviews.
-  Widget _buildViewSelections(BuildContext context, BoxConstraints constraints) {
+  Widget _buildViewSelections(BoxConstraints constraints) {
     if (sidePanelSupport.supportedSubViews.isEmpty) {
       return const SizedBox.shrink();
     }
 
     return myEnumSegmentSelector<SidePanelSubViewEnum>(
-      context: context,
       values: sidePanelSupport.supportedSubViews,
       selected: subViewSelected,
       labelOf: (SidePanelSubViewEnum subView) => AppL10n.tr(subView.labelKey),

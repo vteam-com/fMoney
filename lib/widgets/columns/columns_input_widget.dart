@@ -86,7 +86,6 @@ class _InputByColumnsOrFreeStyleState extends State<InputByColumnsOrFreeStyle> {
     return Column(
       children: <Widget>[
         mySegmentSelector(
-          context: context,
           segments: <ButtonSegment<int>>[
             const ButtonSegment<int>(
               value: _threeColumnsTabIndex,

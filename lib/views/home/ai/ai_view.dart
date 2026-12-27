@@ -389,7 +389,6 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
   /// Builds the selector of the [groups] with findings and the chat; each group caption counts its findings waiting.
   Widget _buildModeSelector(List<SuggestionGroup> groups) {
     return mySegmentSelector(
-      context: context,
       segments: <ButtonSegment<int>>[
         for (final SuggestionGroup group in groups)
           ButtonSegment<int>(

@@ -265,7 +265,6 @@ abstract class ViewForMoneyObjectsState<T extends DataObject> extends State<View
   }) {
     return buildPivotToggleRow(
       key: key,
-      context: context,
       isSelected: <bool>[for (int index = 0; index < pivots.length; index++) index == selectedPivotIndex],
       padding: const EdgeInsets.only(bottom: SizeForPadding.medium),
       onPressed: selectPivot,

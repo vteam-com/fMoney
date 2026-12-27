@@ -233,7 +233,6 @@ class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
     }
 
     return mySegmentSelector(
-      context: context,
       segments: <ButtonSegment<int>>[
         ButtonSegment<int>(
           value: 0,
@@ -298,7 +297,6 @@ class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
   /// Builds a selector to interpret amounts as debit vs credit.
   Widget _buildChoiceOfDebitVsCredit() {
     return mySegmentSelector(
-      context: context,
       segments: <ButtonSegment<int>>[
         ButtonSegment<int>(value: 0, label: Text(AppL10n.tr(AppTranslationKeys.credit))),
         ButtonSegment<int>(value: 1, label: Text(AppL10n.tr(AppTranslationKeys.debit))),

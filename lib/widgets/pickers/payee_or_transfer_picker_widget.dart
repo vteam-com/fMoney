@@ -72,7 +72,6 @@ class _PickPayeeOrTransferState extends State<PickPayeeOrTransfer> {
   /// Builds the Payee/Transfer segmented choice widget.
   Widget buildChoice() {
     return mySegmentSelector(
-      context: context,
       segments: <ButtonSegment<int>>[
         ButtonSegment<int>(
           value: TransactionFlavor.payee.index,

@@ -245,7 +245,6 @@ class _PanelBudgetState extends State<PanelBudget> {
           child: Text(widget.title, style: getTextTheme(context).titleSmall),
         ),
         myEnumSegmentSelector<BudgetViewAs>(
-          context: context,
           isCompact: true,
           values: BudgetViewAs.values,
           selected: panelType,

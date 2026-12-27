@@ -5,7 +5,6 @@ import 'package:money/widgets/components/my_segment_widget.dart';
 /// child, the one flagged in [isSelected] highlighted; [onPressed] gets the position of the segment the user picks.
 Widget buildPivotToggleRow({
   Key? key,
-  required BuildContext context,
   required List<bool> isSelected,
   required List<Widget> children,
   required ValueChanged<int> onPressed,
@@ -16,7 +15,6 @@ Widget buildPivotToggleRow({
     scrollDirection: Axis.horizontal,
     padding: padding,
     child: mySegmentSelector(
-      context: context,
       segments: <ButtonSegment<int>>[
         for (int index = 0; index < children.length; index++) ButtonSegment<int>(value: index, label: children[index]),
       ],

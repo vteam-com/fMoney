@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/components/my_segmented_control_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
-import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
 /// Fewest segments a sliding control needs: one alone has nothing to slide between.
 const int _minimumSlidingSegments = 2;
@@ -10,15 +9,14 @@ const int _minimumSlidingSegments = 2;
 /// Builds a segmented control: Apple's Liquid Glass [MySegmentedControl]. Each segment shows its icon and label
 /// (either may be absent) and keeps its tooltip.
 ///
-/// The selected segment is drawn on the accent tint of the selected and primary buttons ([MyButton]), its label in
-/// bold, so every selection in the app looks the same.
+/// The selected segment is drawn in the accent color, as the current row of the main navigation, its label in bold.
+/// A label with a color of its own must drop it when selected, or it may not read on the accent.
 ///
 /// [isCompact] marks a secondary choice nested under a page's main one, as Apple does with a small control: each
 /// segment is as wide as its own label, in smaller type. [isProportional] sizes each segment to its own label too,
 /// in the usual type, for many segments whose labels differ much in length. [wraps] sizes them so too and flows them
 /// onto more lines when they do not fit on one, for a list of choices that grows, such as one per table.
 Widget mySegmentSelector({
-  required BuildContext context,
   required List<ButtonSegment<int>> segments,
   required int selectedId,
 
@@ -45,8 +43,6 @@ Widget mySegmentSelector({
     groupValue: selectedId,
     proportionalWidth: isCompact || isProportional,
     wraps: wraps,
-    // the accent tint of the app's selected buttons, so every selection looks alike
-    thumbColor: Theme.of(context).colorScheme.primary.withValues(alpha: accentGlassTintAlpha),
     onValueChanged: onSelectionChanged,
     children: <int, Widget>{
       for (final ButtonSegment<int> segment in segments)
@@ -86,7 +82,6 @@ Widget _segmentContent(ButtonSegment<int> segment) {
 /// Each segment is captioned [labelOf] its value, beside the icon [iconOf] gives when set. [iconsOnly] drops the
 /// captions to fit a narrow room, keeping each as its segment's tooltip; it needs [iconOf].
 Widget myEnumSegmentSelector<E extends Enum>({
-  required BuildContext context,
   required List<E> values,
   required E selected,
   required String Function(E value) labelOf,
@@ -98,7 +93,6 @@ Widget myEnumSegmentSelector<E extends Enum>({
   // Icons only needs icons, or the segments would be empty.
   assert(!iconsOnly || iconOf != null);
   return mySegmentSelector(
-    context: context,
     isCompact: isCompact,
     segments: <ButtonSegment<int>>[
       for (final E value in values)

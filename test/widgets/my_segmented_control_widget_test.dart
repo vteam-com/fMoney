@@ -13,7 +13,6 @@ Future<void> _pump(WidgetTester tester, {required int picked, required List<int>
           child: MySegmentedControl(
             groupValue: picked,
             proportionalWidth: proportional,
-            thumbColor: Colors.teal,
             onValueChanged: picks.add,
             children: const <int, Widget>{0: Text('One'), 1: Text('Two'), 2: Text('Three')},
           ),
@@ -58,12 +57,18 @@ void main() {
     await _pump(tester, picked: 0, picks: picks);
     await tester.pump();
 
+    /// The color inherited by the label reading [text].
+    Color? colorOf(String text) => DefaultTextStyle.of(tester.element(find.text(text))).style.color;
+    expect(colorOf('One'), Theme.of(tester.element(find.text('Two'))).colorScheme.onPrimary);
+
     final TestGesture gesture = await tester.startGesture(tester.getCenter(find.text('One')));
     await gesture.moveTo(tester.getCenter(find.text('Two')));
     await gesture.moveTo(tester.getCenter(find.text('Three')));
     await tester.pump();
     // The track's glass and the dragged thumb's glass.
     expect(find.byType(LiquidGlass), findsNWidgets(2));
+    // On clear glass the picked label keeps the usual color.
+    expect(colorOf('One'), colorOf('Two'));
 
     await gesture.up();
     await tester.pumpAndSettle();
@@ -96,7 +101,6 @@ void main() {
               radius: 20,
               child: MySegmentedControl(
                 groupValue: 0,
-                thumbColor: Colors.teal,
                 onValueChanged: (int _) {},
                 children: const <int, Widget>{0: Text('One'), 1: Text('Two')},
               ),
@@ -126,7 +130,6 @@ void main() {
                 child: MySegmentedControl(
                   groupValue: 0,
                   wraps: true,
-                  thumbColor: Colors.teal,
                   onValueChanged: picks.add,
                   children: const <int, Widget>{
                     0: Text('Accounts'),

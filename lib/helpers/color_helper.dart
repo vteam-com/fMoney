@@ -120,6 +120,13 @@ Color getColorFromString(String hexColor) {
   return Colors.transparent;
 }
 
+/// Returns the colors of the selected item of a navigation or segmented control: the accent and what reads on it, so
+/// every such selection looks alike.
+({Color background, Color foreground}) selectedItemColors(BuildContext context) {
+  final ColorScheme colors = getColorTheme(context);
+  return (background: colors.primary, foreground: colors.onPrimary);
+}
+
 /// Returns the color scheme from the current theme.
 ColorScheme getColorTheme(BuildContext context) {
   return getTheme(context).colorScheme;

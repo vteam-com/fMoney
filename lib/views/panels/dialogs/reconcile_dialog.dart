@@ -160,9 +160,8 @@ class _ReconcileDialogState extends State<ReconcileDialog> {
   Widget _buildPeriodSelector() {
     return ValueListenableBuilder<ReconcileStatement>(
       valueListenable: widget.statement,
-      builder: (BuildContext context, ReconcileStatement value, Widget? _) => Center(
+      builder: (BuildContext _, ReconcileStatement value, Widget? _) => Center(
         child: mySegmentSelector(
-          context: context,
           segments: <ButtonSegment<int>>[
             ButtonSegment<int>(
               value: _nextStatementSegment,

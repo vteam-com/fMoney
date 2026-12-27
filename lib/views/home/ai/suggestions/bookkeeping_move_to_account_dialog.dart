@@ -146,7 +146,6 @@ class _MoveToAccountChooserState extends State<MoveToAccountChooser> {
             MyTextInput(controller: widget.newName, hintText: AppL10n.tr(AppTranslationKeys.assistantNewAccountName)),
             gapHuge(),
             mySegmentSelector(
-              context: context,
               segments: <ButtonSegment<int>>[
                 for (final AccountType type in _newAccountTypes)
                   ButtonSegment<int>(value: type.index, label: Text(getTypeAsText(type))),
