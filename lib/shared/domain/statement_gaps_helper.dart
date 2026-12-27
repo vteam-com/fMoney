@@ -10,6 +10,7 @@ import 'package:money/shared/domain/reconcile_service.dart';
 import 'package:money/shared/domain/statement_gap_kind_model.dart';
 import 'package:money/shared/domain/statement_gap_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
+import 'package:money/shared/domain/transfer_conflicts_helper.dart';
 
 /// Months of history an account needs before its rhythm can tell a gap from a quiet period.
 const int _minHistoryMonths = 6;
@@ -31,9 +32,11 @@ const double _daysPerMonth = 30.44;
 /// Finds the stretches of the [accounts]' histories that a bank statement should cover but does not, as of [today]:
 ///
 /// * months without any of the [transactions] in an account that has some nearly every month (a statement that was
-///   never downloaded), including the full months since its last transaction when it is open;
+///   never downloaded), including the full months since its last transaction when it is open; not in an account closed
+///   at zero, which balances without them;
 /// * intervals between reconciled statements much longer than the account's usual one (statements never
-///   reconciled), including the time since its last statement, or since more than its reconcile warning months;
+///   reconciled), including the time since its last statement, or since more than its reconcile warning months, while
+///   a transaction in them is still to reconcile: reconciling several statements at once closes them;
 /// * for a credit card, which balances by its payments rather than by reconciling, the time from its first unbalanced
 ///   transaction ([Account.firstUnbalancedTransactionId]) to its last one, instead of its reconcile gaps.
 ///
@@ -92,9 +95,10 @@ StatementGap? _unpaidGap(Account account, List<Transaction> transactions) {
 Transaction _transactionAfter(List<Transaction> transactions, DateTime gapEnd) =>
     transactions.firstWhereOrNull((Transaction t) => t.fieldDateTime.value!.isAfter(gapEnd)) ?? transactions.last;
 
-/// Returns the months without transactions in [account], whose [transactions] are given oldest first, as of [today].
+/// Returns the months without transactions in [account], whose [transactions] are given oldest first, as of [today];
+/// none when it was closed at zero: its balance is settled, so no statement is worth looking for.
 List<StatementGap> _downloadGaps(Account account, List<Transaction> transactions, DateTime today) {
-  if (transactions.isEmpty) {
+  if (transactions.isEmpty || TransferConflicts.isClosedAtZero(account)) {
     return <StatementGap>[];
   }
   final Set<int> active = <int>{for (final Transaction t in transactions) monthIndexOf(t.fieldDateTime.value!)};
@@ -130,7 +134,7 @@ List<StatementGap> _downloadGaps(Account account, List<Transaction> transactions
 }
 
 /// Returns the intervals of [account], whose [transactions] are given oldest first, that went without a reconciled statement for
-/// longer than usual, as of [today].
+/// longer than usual and still hold a transaction to reconcile, as of [today].
 List<StatementGap> _reconcileGaps(Account account, List<Transaction> transactions, DateTime today) {
   if (!ReconcileService.supportsAccount(account)) {
     return <StatementGap>[];
@@ -149,25 +153,39 @@ List<StatementGap> _reconcileGaps(Account account, List<Transaction> transaction
   final int usualDays = intervals[intervals.length ~/ 2];
   final double longestUsualDays = usualDays * _skippedStatementFactor;
 
-  StatementGap gap(DateTime from, DateTime to) => StatementGap(
-    account: account,
-    kind: StatementGapKind.notReconciled,
-    from: from,
-    to: to,
-    missingStatements: math.max(1, (to.difference(from).inDays / usualDays).round() - 1),
+  /// The gap between the statements of [from] and [to], or null when all its transactions are reconciled.
+  StatementGap? gap(DateTime from, DateTime to) {
     // The first transaction the missing statements should have reconciled
-    transaction: _transactionAfter(transactions, from),
-  );
+    final Transaction? toReconcile = transactions.firstWhereOrNull(
+      (Transaction t) =>
+          t.fieldStatus.value != TransactionStatus.reconciled &&
+          t.fieldDateTime.value!.isAfter(from.endOfDay) &&
+          !t.fieldDateTime.value!.isAfter(to.endOfDay),
+    );
+    return toReconcile == null
+        ? null
+        : StatementGap(
+            account: account,
+            kind: StatementGapKind.notReconciled,
+            from: from,
+            to: to,
+            missingStatements: math.max(1, (to.difference(from).inDays / usualDays).round() - 1),
+            transaction: toReconcile,
+          );
+  }
 
   final List<StatementGap> gaps = <StatementGap>[
     for (int i = 1; i < statements.length; i++)
-      if (statements[i].difference(statements[i - 1]).inDays > longestUsualDays) gap(statements[i - 1], statements[i]),
+      if (statements[i].difference(statements[i - 1]).inDays > longestUsualDays) ?gap(statements[i - 1], statements[i]),
   ];
   // The account's own reconcile warning, in months, replaces its usual rhythm for the time since the last statement.
   final int warningMonths = account.fieldReconcileWarning.value;
   final double overdueDays = warningMonths > 0 ? warningMonths * _daysPerMonth : longestUsualDays;
   if (account.isOpen && today.difference(statements.last).inDays > overdueDays) {
-    gaps.add(gap(statements.last, today));
+    final StatementGap? overdue = gap(statements.last, today);
+    if (overdue != null) {
+      gaps.add(overdue);
+    }
   }
   return gaps;
 }

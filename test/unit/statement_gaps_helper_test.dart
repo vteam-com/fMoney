@@ -3,6 +3,7 @@ import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
+import 'package:money/shared/domain/reconcile_service.dart';
 import 'package:money/shared/domain/statement_gap_kind_model.dart';
 import 'package:money/shared/domain/statement_gap_model.dart';
 import 'package:money/shared/domain/statement_gaps_helper.dart';
@@ -60,6 +61,19 @@ void main() {
     expect(gaps.single.to, DateTime(2024, 11, 30));
   });
 
+  test('an account closed at zero misses no statement, unlike one closed with money left', () {
+    addMonthly(2024, <int>[1, 2, 3, 6, 7, 8, 9, 10, 11]);
+    final Transaction last = createAiTestTransaction(bank, payee: 'Payout', amount: 90, date: DateTime(2024, 12, 15));
+    bank.isOpen = false;
+    Data().accounts.onAllDataLoaded();
+    expect(bank.balance, 0);
+    expect(gapsAsOf(DateTime(2025, 1, 10)), isEmpty);
+
+    last.fieldAmount.value.setAmount(80);
+    Data().accounts.onAllDataLoaded();
+    expect(gapsAsOf(DateTime(2025, 1, 10)).single.from, DateTime(2024, 4));
+  });
+
   test('an account quiet most months, or a closed one, has no rhythm to break', () {
     addMonthly(2024, <int>[1, 5, 11]);
     final Account closed = createTestAccount('Old')..isOpen = false;
@@ -90,6 +104,27 @@ void main() {
     expect(gaps.last.missingStatements, 3);
     // Shown in the account at the first transaction the skipped statement should have reconciled
     expect(gaps.first.transaction, transactions[3]);
+  });
+
+  test('reconciling everything left in one session closes the reconcile gaps', () {
+    final List<Transaction> transactions = addMonthly(2024, <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    for (final int i in <int>[0, 1, 2, 8]) {
+      transactions[i].fieldStatus.value = TransactionStatus.reconciled;
+      transactions[i].fieldReconciledDate.value = DateTime(2024, i + 1, 28);
+    }
+    final DateTime today = DateTime(2024, 12, 2);
+    // April to August between two statements, then October and November since the last one
+    expect(findStatementGapsOf(Data(), today: today), hasLength(2));
+
+    final ReconcileService session = ReconcileService(
+      account: bank,
+      data: Data(),
+      statementDate: today,
+      statementBalance: bank.fieldOpeningBalance.value.asDouble() - 110,
+    )..clearAll();
+    expect(session.finish(), 7);
+
+    expect(findStatementGapsOf(Data(), today: today), isEmpty);
   });
 
   test('an account reconciled long ago is overdue after its own reconcile warning months', () {

@@ -108,7 +108,8 @@ List<AiTool> aiAnalysisTools(Data data, [AiFoundTransactions? found]) => <AiTool
     name: 'find_statement_gaps',
     description:
         'Finds missing bank statements: months without any transaction in accounts that have some nearly every '
-        'month (a statement never downloaded, often why an account no longer balances), and stretches without a '
+        'month (a statement never downloaded, often why an account no longer balances; accounts closed at zero are '
+        'left out), and stretches without a '
         'reconciled statement for longer than the account is usually reconciled, up to today. For a credit card, '
         'instead of reconcile gaps: from the first transaction where its payments stop clearing its balance '
         '(transaction_id) to its last one.',

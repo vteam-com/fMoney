@@ -35,6 +35,8 @@ void main() {
     for (final int month in <int>[1, 2, 3, 6, 7, 8, 9, 10, 11, 12]) {
       createAiTestTransaction(card, payee: 'Grocer', amount: -10, date: DateTime(2024, month, 15));
     }
+    // Closed owing its charges: closed at zero, it would miss nothing
+    card.balance = -100;
     return card;
   }
 

@@ -176,6 +176,7 @@ void main() {
       for (final int month in <int>[1, 2, 3, 6, 7, 8])
         createAiTestTransaction(old, payee: 'Fees', amount: -10, date: DateTime(2013, month, 15)),
     ];
+    Data().recalculateBalances();
     final Map<String, dynamic> found = await runAiTool(tools, 'find_statement_gaps', <String, dynamic>{
       'account_ids': <int>[old.uniqueId],
     });

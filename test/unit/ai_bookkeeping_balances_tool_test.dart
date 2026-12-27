@@ -83,6 +83,7 @@ void main() {
       createAiTestTransaction(older, payee: 'Fees', amount: -10, date: DateTime(2013, month, 15));
       createAiTestTransaction(newer, payee: 'Fees', amount: -10, date: DateTime(2016, month, 15));
     }
+    Data().recalculateBalances();
 
     final Map<String, dynamic> result = await audit(<String, dynamic>{'kind': 'statement_gap'});
 

@@ -227,6 +227,7 @@ void main() {
     for (final int month in <int>[1, 2, 3, 6, 7, 8]) {
       createAiTestTransaction(old, payee: 'Fees', amount: -10, date: DateTime(2013, month, 15));
     }
+    Data().recalculateBalances();
 
     final Map<String, dynamic> result = await audit(<String, dynamic>{'kind': 'statement_gap'});
     final Map<String, dynamic> row = (result['statement_gaps']['rows'] as List<dynamic>).firstWhere(
