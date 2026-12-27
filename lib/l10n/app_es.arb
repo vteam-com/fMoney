@@ -1172,6 +1172,9 @@
   "readMore": "Leer más",
   "rebalanceMenuItem": "Recalcular saldos",
   "receiver": "Receptor",
+  "reconcileAllMatches": "Todo coincide con el saldo hasta la fecha del extracto: marque todo y finalice.",
+  "reconcileAllToDate": "Todo hasta hoy",
+  "reconcileClearAll": "Marcar todo",
   "reconciledBalance": "Saldo conciliado",
   "reconciledStatusLocked": "El estado de una transacción conciliada no se puede cambiar.",
   "reconciledTransactionsCount": "{count} transacciones conciliadas",
@@ -1182,7 +1185,10 @@
       }
     }
   },
+  "reconcileFinishAndNext": "Finalizar y siguiente",
   "reconcileInstructions": "Marque con C cada transacción del extracto hasta que la diferencia sea cero.",
+  "reconcileNextStatement": "Próximo extracto",
+  "reconcileUndoClearAll": "Deshacer marcar todo",
   "reconcileWithStatement": "Conciliar con un extracto",
   "recordATransferBetweenTwoAccounts": "Convertir como transferencia",
   "recordTransfer": "Mover dinero entre cuentas",

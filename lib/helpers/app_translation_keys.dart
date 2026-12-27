@@ -662,6 +662,12 @@ abstract class AppTranslationKeys {
   static const String reconciledBalance = 'reconciledBalance';
   static const String reconciledStatusLocked = 'reconciledStatusLocked';
   static const String reconciledTransactionsCount = 'reconciledTransactionsCount';
+  static const String reconcileAllMatches = 'reconcileAllMatches';
+  static const String reconcileAllToDate = 'reconcileAllToDate';
+  static const String reconcileClearAll = 'reconcileClearAll';
+  static const String reconcileFinishAndNext = 'reconcileFinishAndNext';
+  static const String reconcileNextStatement = 'reconcileNextStatement';
+  static const String reconcileUndoClearAll = 'reconcileUndoClearAll';
   static const String reconcileInstructions = 'reconcileInstructions';
   static const String reconcileWithStatement = 'reconcileWithStatement';
   static const String recordATransferBetweenTwoAccounts = 'recordATransferBetweenTwoAccounts';

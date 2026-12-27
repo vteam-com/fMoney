@@ -4024,6 +4024,42 @@ abstract class AppLocalizations {
   /// **'{count} transactions reconciled'**
   String reconciledTransactionsCount(String count);
 
+  /// No description provided for @reconcileAllMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything up to the statement date matches its balance: clear all, then finish.'**
+  String get reconcileAllMatches;
+
+  /// No description provided for @reconcileAllToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything to date'**
+  String get reconcileAllToDate;
+
+  /// No description provided for @reconcileClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get reconcileClearAll;
+
+  /// No description provided for @reconcileFinishAndNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish and next'**
+  String get reconcileFinishAndNext;
+
+  /// No description provided for @reconcileNextStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Next statement'**
+  String get reconcileNextStatement;
+
+  /// No description provided for @reconcileUndoClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo clear all'**
+  String get reconcileUndoClearAll;
+
   /// No description provided for @reconcileInstructions.
   ///
   /// In en, this message translates to:

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/helpers/date_helper.dart';
@@ -35,17 +37,54 @@ class ReconcileService {
   /// Closing date printed on the statement, without a time of day.
   final DateTime statementDate;
 
+  /// Status each transaction marked by [clearAll] had before, to put it back in [undoClearAll].
+  final Map<Transaction, TransactionStatus> _statusBeforeClearAll = <Transaction, TransactionStatus>{};
+
+  /// True when clearing every transaction on this statement would match it to the cent.
+  bool get balancesWhenAllCleared =>
+      isConsideredZero(statementBalance - reconciledBalance - Transaction.sumOfAmounts(_pendingOnStatement));
+
+  /// True when some transactions on this statement are not cleared yet.
+  bool get canClearAll => _pendingOnStatement.any(_isNotCleared);
+
+  /// True when every transaction on this statement is cleared, some of them by [clearAll].
+  bool get canUndoClearAll => _statusBeforeClearAll.isNotEmpty && !canClearAll;
+
   /// Balance of the cleared transactions on this statement plus the [reconciledBalance].
   double get clearedBalance => reconciledBalance + Transaction.sumOfAmounts(_clearedOnStatement);
 
   /// Amount still unexplained: [statementBalance] minus [clearedBalance].
   double get difference => statementBalance - clearedBalance;
 
+  /// True when transactions dated after this statement, up to [today], are left for a later one.
+  bool hasNextStatement(DateTime today) => _pendingOf(account, data).any(
+    (Transaction t) => !_isOnStatement(t) && !t.fieldDateTime.value!.isAfter(today.endOfDay),
+  );
+
   /// True when the cleared transactions match the statement to the cent.
   bool get isBalanced => isConsideredZero(difference);
 
   /// Opening balance of the account plus all its reconciled transactions.
   double get reconciledBalance => reconciledBalanceOf(account, data);
+
+  /// Marks every transaction on this statement as cleared; [undoClearAll] takes it back.
+  void clearAll() {
+    for (final Transaction transaction in _pendingOnStatement.where(_isNotCleared).toList()) {
+      _statusBeforeClearAll[transaction] = transaction.fieldStatus.value;
+      transaction.recordEdit(() => transaction.fieldStatus.value = TransactionStatus.cleared);
+    }
+  }
+
+  /// Gives the transactions [clearAll] marked their earlier status; those the user cleared one by one stay cleared.
+  void undoClearAll() {
+    for (final Transaction transaction in _clearedOnStatement.toList()) {
+      final TransactionStatus? before = _statusBeforeClearAll[transaction];
+      if (before != null) {
+        transaction.recordEdit(() => transaction.fieldStatus.value = before);
+      }
+    }
+    _statusBeforeClearAll.clear();
+  }
 
   /// Marks the cleared transactions on this statement as reconciled on [statementDate], records
   /// that date as the account's last reconciled statement, and returns how many were reconciled.
@@ -71,9 +110,34 @@ class ReconcileService {
 
   /// True when [transaction] still needs to be checked against this statement:
   /// it is neither reconciled nor void, and is dated on or before [statementDate].
-  bool isPending(Transaction transaction) {
-    final TransactionStatus status = transaction.fieldStatus.value;
-    return status != TransactionStatus.reconciled && status != TransactionStatus.voided && _isOnStatement(transaction);
+  bool isPending(Transaction transaction) => _isUnreconciled(transaction) && _isOnStatement(transaction);
+
+  /// Returns the likely closing date of the next statement of [account] to reconcile, never after [today].
+  ///
+  /// It keeps the closing day of the last reconciled statement (the month's last day when there is none), and skips
+  /// the months without transactions to reconcile. It is [today] when none are left after the last statement.
+  static DateTime nextStatementDateOf(Account account, DataAbstract data, {required DateTime today}) {
+    final DateTime? last = account.fieldLastBalance.value;
+    final DateTime? oldest = _pendingOf(account, data)
+        .map((Transaction t) => t.fieldDateTime.value!.startOfDay)
+        .where((DateTime date) => last == null || date.isAfter(last.endOfDay))
+        .fold<DateTime?>(null, oldestDate);
+    if (oldest == null) {
+      return today.startOfDay;
+    }
+    final bool closesOnLastDay = last == null || last.day == _lastDayOfMonth(monthIndexOf(last));
+
+    /// The closing date of the statement ending in [month].
+    DateTime closingIn(int month) {
+      final int lastDay = _lastDayOfMonth(month);
+      final int day = closesOnLastDay ? lastDay : math.min(last.day, lastDay);
+      return firstDayOfMonthIndex(month).copyWith(day: day);
+    }
+
+    final int month = monthIndexOf(oldest);
+    final DateTime closing = closingIn(month);
+    final DateTime next = closing.isBefore(oldest) ? closingIn(month + 1) : closing;
+    return next.isAfter(today) ? today.startOfDay : next;
   }
 
   /// Returns the opening balance of [account] plus the amounts of its reconciled transactions in [data].
@@ -93,9 +157,29 @@ class ReconcileService {
   }
 
   /// Cleared transactions of the account dated on or before [statementDate].
-  Iterable<Transaction> get _clearedOnStatement => Accounts.transactionsOf(account, data).where(
-    (Transaction t) => t.fieldStatus.value == TransactionStatus.cleared && _isOnStatement(t),
-  );
+  Iterable<Transaction> get _clearedOnStatement => _pendingOnStatement.where((Transaction t) => !_isNotCleared(t));
+
+  /// Transactions of the account still to check against this statement, cleared or not.
+  Iterable<Transaction> get _pendingOnStatement => Accounts.transactionsOf(account, data).where(isPending);
+
+  /// True when [transaction] is not marked as cleared.
+  static bool _isNotCleared(Transaction transaction) => transaction.fieldStatus.value != TransactionStatus.cleared;
+
+  /// True when [transaction] is neither reconciled nor void.
+  static bool _isUnreconciled(Transaction transaction) {
+    final TransactionStatus status = transaction.fieldStatus.value;
+    return status != TransactionStatus.reconciled && status != TransactionStatus.voided;
+  }
+
+  /// Returns the last day number of the month numbered [monthIndex] ([monthIndexOf]).
+  static int _lastDayOfMonth(int monthIndex) =>
+      firstDayOfMonthIndex(monthIndex + 1).subtract(const Duration(hours: 1)).day;
+
+  /// Returns the dated transactions of [account] in [data] that are neither reconciled nor void.
+  static Iterable<Transaction> _pendingOf(Account account, DataAbstract data) => Accounts.transactionsOf(
+    account,
+    data,
+  ).where((Transaction t) => _isUnreconciled(t) && t.fieldDateTime.value != null);
 
   /// True when [transaction] is dated on or before [statementDate].
   bool _isOnStatement(Transaction transaction) {

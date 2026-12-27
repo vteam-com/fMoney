@@ -120,6 +120,96 @@ void main() {
     expect(ReconcileService.reconciledBalanceOf(checking, Data()), 120);
   });
 
+  test('clearAll clears what is on the statement and undoClearAll gives each its earlier status', () {
+    final Transaction none = _createTransaction(checking, 20, TransactionStatus.none, DateTime(2024, 5, 10));
+    final Transaction electronic = _createTransaction(checking, 5, TransactionStatus.electronic, _statementDate);
+    final Transaction byHand = _createTransaction(checking, 1, TransactionStatus.cleared, DateTime(2024, 5, 3));
+    final Transaction voided = _createTransaction(checking, 9, TransactionStatus.voided, DateTime(2024, 5, 4));
+    final Transaction later = _createTransaction(checking, 7, TransactionStatus.none, DateTime(2024, 6, 2));
+    final List<Transaction> all = <Transaction>[none, electronic, byHand, voided, later];
+    _markLoaded(<DataObject>[...all, checking]);
+    List<TransactionStatus> statuses() => all.map((Transaction t) => t.fieldStatus.value).toList();
+    final List<TransactionStatus> before = statuses();
+
+    final ReconcileService session = reconcile(126);
+    expect(session.balancesWhenAllCleared, isTrue);
+    expect(reconcile(125).balancesWhenAllCleared, isFalse);
+    expect(session.canClearAll, isTrue);
+    expect(session.canUndoClearAll, isFalse);
+
+    session.clearAll();
+    expect(statuses(), <TransactionStatus>[
+      TransactionStatus.cleared,
+      TransactionStatus.cleared,
+      TransactionStatus.cleared,
+      TransactionStatus.voided,
+      TransactionStatus.none,
+    ]);
+    expect(session.isBalanced, isTrue);
+    expect(session.canClearAll, isFalse);
+    expect(session.canUndoClearAll, isTrue);
+    expect(DataFileController.to.trackMutations.changed, 2);
+
+    session.undoClearAll();
+    expect(statuses(), before);
+    expect(session.canUndoClearAll, isFalse);
+    expect(DataFileController.to.trackMutations.numberOfChanges(), 0);
+  });
+
+  test('hasNextStatement looks for transactions left after the statement, up to today', () {
+    final ReconcileService session = reconcile(0);
+    _createTransaction(checking, 1, TransactionStatus.none, _statementDate);
+    _createTransaction(checking, 1, TransactionStatus.reconciled, DateTime(2024, 6, 5));
+    final Transaction later = _createTransaction(checking, 1, TransactionStatus.none, DateTime(2024, 6, 10));
+
+    expect(session.hasNextStatement(DateTime(2024, 6, 9)), isFalse);
+    expect(session.hasNextStatement(DateTime(2024, 6, 10)), isTrue);
+    later.fieldStatus.value = TransactionStatus.reconciled;
+    expect(session.hasNextStatement(DateTime(2024, 6, 10)), isFalse);
+  });
+
+  group('nextStatementDateOf', () {
+    final DateTime today = DateTime(2024, 12, 27, 15);
+
+    /// Returns the next statement date after [last] with one transaction to reconcile on [pending].
+    DateTime next({DateTime? last, DateTime? pending}) {
+      checking.fieldLastBalance.value = last;
+      if (pending != null) {
+        _createTransaction(checking, 1, TransactionStatus.electronic, pending);
+      }
+      return ReconcileService.nextStatementDateOf(checking, Data(), today: today);
+    }
+
+    test('is today when nothing is left to reconcile', () {
+      expect(next(last: DateTime(2024, 5, 31)), DateTime(2024, 12, 27));
+    });
+
+    test('is the end of the month of the oldest transaction when never reconciled', () {
+      expect(next(pending: DateTime(2024, 1, 31, 18)), DateTime(2024, 1, 31));
+    });
+
+    test('stays on the last day of the month', () {
+      expect(next(last: DateTime(2024, 2, 29), pending: DateTime(2024, 3, 4)), DateTime(2024, 3, 31));
+    });
+
+    test('keeps the closing day of the month, over the year end', () {
+      expect(next(last: DateTime(2023, 12, 15), pending: DateTime(2023, 12, 20)), DateTime(2024, 1, 15));
+    });
+
+    test('shortens the closing day to fit the month', () {
+      expect(next(last: DateTime(2024, 1, 30), pending: DateTime(2024, 2, 2)), DateTime(2024, 2, 29));
+    });
+
+    test('skips the months without transactions and ignores older leftovers', () {
+      _createTransaction(checking, 1, TransactionStatus.none, DateTime(2024, 1, 2));
+      expect(next(last: DateTime(2024, 2, 15), pending: DateTime(2024, 9, 15)), DateTime(2024, 9, 15));
+    });
+
+    test('is never after today', () {
+      expect(next(last: DateTime(2024, 11, 30), pending: DateTime(2024, 12, 5)), DateTime(2024, 12, 27));
+    });
+  });
+
   test('investment and loan accounts cannot be reconciled', () {
     expect(ReconcileService.supportsAccount(checking), isTrue);
     expect(ReconcileService.supportsAccount(_createAccount('Card', type: AccountType.credit)), isTrue);

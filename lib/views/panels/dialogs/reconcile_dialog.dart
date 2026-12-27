@@ -7,6 +7,7 @@ import 'package:money/helpers/misc_helpers.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
 import 'package:money/shared/domain/reconcile_service.dart';
+import 'package:money/widgets/components/my_segment_widget.dart';
 import 'package:money/widgets/dialogs/dialog_widget.dart';
 import 'package:money/widgets/pickers/edit_box_date_picker_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
@@ -18,7 +19,16 @@ import 'package:money/widgets/widgets_domain/widget_from_data.dart';
 /// The statement a reconciliation checks against: its date and ending balance, null until the user enters a valid one.
 typedef ReconcileStatement = ({DateTime? date, double? balance});
 
-/// Shows the dialog that starts reconciling [account]; [onStart] receives the new
+/// Segment for the next statement only, to follow the bank's statements one by one.
+const int _nextStatementSegment = 0;
+
+/// Segment for everything up to today, to catch up in one session.
+const int _allToDateSegment = 1;
+
+/// No segment: the user entered another date.
+const int _noSegment = -1;
+
+/// Shows the dialog that starts reconciling [account], on its next statement at first; [onStart] receives the new
 /// reconciliation once the user has entered the statement date and ending balance.
 void showReconcileDialog({
   required BuildContext context,
@@ -27,7 +37,7 @@ void showReconcileDialog({
   required void Function(ReconcileService session) onStart,
 }) {
   final ValueNotifier<ReconcileStatement> statement = ValueNotifier<ReconcileStatement>((
-    date: DateTime.now(),
+    date: ReconcileService.nextStatementDateOf(account, data, today: DateTime.now()),
     balance: null,
   ));
   adaptiveScreenSizeDialog(
@@ -83,8 +93,13 @@ class ReconcileDialog extends StatefulWidget {
   State<ReconcileDialog> createState() => _ReconcileDialogState();
 }
 
-/// State of [ReconcileDialog]: disposes the statement once the dialog has gone.
+/// State of [ReconcileDialog]: offers the usual statement dates, and disposes the statement once the dialog has gone.
 class _ReconcileDialogState extends State<ReconcileDialog> {
+  /// Closing date of the next statement.
+  late final DateTime _nextStatement = ReconcileService.nextStatementDateOf(widget.account, widget.data, today: _today);
+
+  /// Today, the closing date to reconcile everything.
+  final DateTime _today = DateTime.now().startOfDay;
   @override
   void dispose() {
     widget.statement.dispose();
@@ -101,6 +116,8 @@ class _ReconcileDialogState extends State<ReconcileDialog> {
       children: <Widget>[
         Text(widget.account.fieldName.value, style: getTextTheme(context).titleMedium),
         gapHuge(),
+        // With a single statement left, both choices are the same
+        if (_nextStatement != _today) ...<Widget>[_buildPeriodSelector(), gapHuge()],
         NameValueFlow(
           entries: <NameValueEntry>[
             (
@@ -118,10 +135,12 @@ class _ReconcileDialogState extends State<ReconcileDialog> {
             ),
             (
               label: AppL10n.tr(AppTranslationKeys.statementDate),
-              value: PickerEditBoxDate(
-                initialValue: dateToString(statement.value.date),
-                onChanged: (String text) =>
-                    statement.value = (date: attemptToGetDateFromText(text), balance: statement.value.balance),
+              value: ValueListenableBuilder<ReconcileStatement>(
+                valueListenable: statement,
+                builder: (BuildContext _, ReconcileStatement value, Widget? _) => PickerEditBoxDate(
+                  initialValue: dateToString(value.date),
+                  onChanged: (String text) => _setDate(attemptToGetDateFromText(text)),
+                ),
               ),
             ),
             (
@@ -135,5 +154,38 @@ class _ReconcileDialogState extends State<ReconcileDialog> {
         ),
       ],
     );
+  }
+
+  /// Builds the choice between the next statement and everything to date, which sets the statement date.
+  Widget _buildPeriodSelector() {
+    return ValueListenableBuilder<ReconcileStatement>(
+      valueListenable: widget.statement,
+      builder: (BuildContext context, ReconcileStatement value, Widget? _) => Center(
+        child: mySegmentSelector(
+          context: context,
+          segments: <ButtonSegment<int>>[
+            ButtonSegment<int>(
+              value: _nextStatementSegment,
+              label: Text(AppL10n.tr(AppTranslationKeys.reconcileNextStatement)),
+            ),
+            ButtonSegment<int>(
+              value: _allToDateSegment,
+              label: Text(AppL10n.tr(AppTranslationKeys.reconcileAllToDate)),
+            ),
+          ],
+          selectedId: value.date == _nextStatement
+              ? _nextStatementSegment
+              : value.date == _today
+              ? _allToDateSegment
+              : _noSegment,
+          onSelectionChanged: (int segment) => _setDate(segment == _nextStatementSegment ? _nextStatement : _today),
+        ),
+      ),
+    );
+  }
+
+  /// Sets the statement date to [date], keeping the balance entered.
+  void _setDate(DateTime? date) {
+    widget.statement.value = (date: date, balance: widget.statement.value.balance);
   }
 }

@@ -88,6 +88,24 @@ void main() {
     await dismissSnackBars(tester);
   });
 
+  testWidgets('finishing and going on asks for the next statement', (WidgetTester tester) async {
+    createTestTransaction(checking, 'Employer', amount: 5, date: DateTime(2024, 6, 3));
+    await startReconcile(tester);
+    final ReconcileBar bar = reconcileBar(tester)!;
+    bar.session.clearAll();
+
+    bar.onFinishAndNext();
+    await tester.pumpAndSettle();
+
+    expect(deposit.fieldStatus.value, TransactionStatus.reconciled);
+    expect(reconcileBar(tester), isNull);
+    expect(
+      find.descendant(of: find.byType(ReconcileDialog), matching: find.text('2024-06-30')),
+      findsOneWidget,
+    );
+    await dismissSnackBars(tester);
+  });
+
   testWidgets('while reconciling, the side panel lists only the transactions left to reconcile', (
     WidgetTester tester,
   ) async {

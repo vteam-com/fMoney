@@ -551,7 +551,15 @@ class _ViewAccountsState extends ViewForMoneyObjectsState<Account> with AddNewIt
     return Column(
       children: <Widget>[
         Expanded(child: transactionsList),
-        ReconcileBar(session: session, onCancel: _stopReconcile, onFinish: _finishReconcile),
+        ReconcileBar(
+          session: session,
+          onCancel: _stopReconcile,
+          onFinish: _finishReconcile,
+          onFinishAndNext: () {
+            _finishReconcile();
+            _startReconcile(account);
+          },
+        ),
       ],
     );
   }

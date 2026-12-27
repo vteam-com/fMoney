@@ -1199,6 +1199,9 @@
   "readMore": "Lire plus",
   "rebalanceMenuItem": "Recalculer les soldes",
   "receiver": "Destinataire",
+  "reconcileAllMatches": "Tout correspond au solde jusqu'à la date du relevé : pointez tout, puis terminez.",
+  "reconcileAllToDate": "Tout à ce jour",
+  "reconcileClearAll": "Tout pointer",
   "reconciledBalance": "Solde rapproché",
   "reconciledStatusLocked": "Le statut d'une transaction rapprochée ne peut pas être modifié.",
   "reconciledTransactionsCount": "{count} transactions rapprochées",
@@ -1209,7 +1212,10 @@
       }
     }
   },
+  "reconcileFinishAndNext": "Terminer et suivant",
   "reconcileInstructions": "Passez chaque transaction du relevé à C jusqu'à ce que l'écart soit nul.",
+  "reconcileNextStatement": "Relevé suivant",
+  "reconcileUndoClearAll": "Annuler le pointage",
   "reconcileWithStatement": "Rapprocher avec un relevé",
   "recordATransferBetweenTwoAccounts": "Convertir en transfert",
   "recordTransfer": "Virer de l'argent entre comptes",

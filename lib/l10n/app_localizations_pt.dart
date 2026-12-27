@@ -2202,6 +2202,24 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get reconcileAllMatches => 'Tudo corresponde ao saldo até a data do extrato: marque tudo e conclua.';
+
+  @override
+  String get reconcileAllToDate => 'Tudo até hoje';
+
+  @override
+  String get reconcileClearAll => 'Marcar tudo';
+
+  @override
+  String get reconcileFinishAndNext => 'Concluir e próximo';
+
+  @override
+  String get reconcileNextStatement => 'Próximo extrato';
+
+  @override
+  String get reconcileUndoClearAll => 'Desfazer marcar tudo';
+
+  @override
   String get reconcileInstructions => 'Defina cada transação no extrato como C até que a diferença seja zero.';
 
   @override

@@ -2208,6 +2208,25 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get reconcileAllMatches =>
+      'Tout correspond au solde jusqu\'à la date du relevé : pointez tout, puis terminez.';
+
+  @override
+  String get reconcileAllToDate => 'Tout à ce jour';
+
+  @override
+  String get reconcileClearAll => 'Tout pointer';
+
+  @override
+  String get reconcileFinishAndNext => 'Terminer et suivant';
+
+  @override
+  String get reconcileNextStatement => 'Relevé suivant';
+
+  @override
+  String get reconcileUndoClearAll => 'Annuler le pointage';
+
+  @override
   String get reconcileInstructions => 'Passez chaque transaction du relevé à C jusqu\'à ce que l\'écart soit nul.';
 
   @override
