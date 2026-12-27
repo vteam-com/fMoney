@@ -149,7 +149,6 @@ abstract class AppTranslationKeys {
   static const String assistantMoveToAccountTitle = 'assistantMoveToAccountTitle';
   static const String assistantNewAccount = 'assistantNewAccount';
   static const String assistantNewAccountName = 'assistantNewAccountName';
-  static const String assistantNoStatementGaps = 'assistantNoStatementGaps';
   static const String assistantNoSuggestions = 'assistantNoSuggestions';
   static const String assistantParentlessCategoryExplanation = 'assistantParentlessCategoryExplanation';
   static const String assistantParentlessCategorySummary = 'assistantParentlessCategorySummary';

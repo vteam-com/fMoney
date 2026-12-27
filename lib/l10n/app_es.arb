@@ -274,7 +274,6 @@
   "assistantMoveToAccountTitle": "Convertir en transferencias",
   "assistantNewAccount": "Cuenta nueva",
   "assistantNewAccountName": "Nombre de la cuenta",
-  "assistantNoStatementGaps": "No faltan extractos: los extractos de cada cuenta están al día.",
   "assistantNoSuggestions": "Sin sugerencias: su contabilidad se ve ordenada.",
   "assistantParentlessCategoryExplanation": "Sus nombres indican dónde van, por ejemplo Casa:Facturas, pero no tienen padre, así que los informes cuentan cada una como categoría principal aparte. Adjuntarlas crea cualquier padre que falte.",
   "assistantParentlessCategorySummary": "Categorías no adjuntas a su padre",

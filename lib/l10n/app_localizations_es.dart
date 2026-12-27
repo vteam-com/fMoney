@@ -530,9 +530,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assistantNewAccountName => 'Nombre de la cuenta';
 
   @override
-  String get assistantNoStatementGaps => 'No faltan extractos: los extractos de cada cuenta están al día.';
-
-  @override
   String get assistantNoSuggestions => 'Sin sugerencias: su contabilidad se ve ordenada.';
 
   @override

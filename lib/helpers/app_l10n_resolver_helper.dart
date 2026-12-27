@@ -291,8 +291,6 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.assistantNewAccount;
     case AppTranslationKeys.assistantNewAccountName:
       return l10n.assistantNewAccountName;
-    case AppTranslationKeys.assistantNoStatementGaps:
-      return l10n.assistantNoStatementGaps;
     case AppTranslationKeys.assistantNoSuggestions:
       return l10n.assistantNoSuggestions;
     case AppTranslationKeys.assistantParentlessCategoryExplanation:
@@ -622,6 +620,8 @@ String resolveAppL10nKey(AppLocalizations l10n, String key, Map<String, String> 
       return l10n.enableBankingRedirectUrl;
     case AppTranslationKeys.enableBankingSettings:
       return l10n.enableBankingSettings;
+    case AppTranslationKeys.enableBankingSettingsHelp:
+      return l10n.enableBankingSettingsHelp;
     default:
       return resolveAppL10nKeyStage2(l10n, key, p);
   }

@@ -148,7 +148,6 @@
   "assistantMoveToAccountTitle": "Converter em transferências",
   "assistantNewAccount": "Nova conta",
   "assistantNewAccountName": "Nome da conta",
-  "assistantNoStatementGaps": "Nenhum extrato em falta: os extratos de cada conta estão em dia.",
   "assistantNoSuggestions": "Nenhuma sugestão: sua contabilidade está organizada.",
   "assistantParentlessCategoryExplanation": "Seus nomes indicam onde pertencem, por exemplo, Casa:Contas, mas eles não têm pai, então os relatórios contam cada um como uma categoria de nível superior separada. Anexá-los cria qualquer pai ausente.",
   "assistantParentlessCategorySummary": "Categorias não anexadas ao seu pai",

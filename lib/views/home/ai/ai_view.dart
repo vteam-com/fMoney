@@ -122,11 +122,34 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
   int _restoreMode() {
     final int mode = PreferenceController.to.getInt(_aiSelectedModePreferenceKey, -1);
     if (mode >= 0 && mode <= _chatMode) {
-      return mode;
+      return _reachableMode(mode);
     }
-    return BookkeepingAdvisor.instance.suggestions.firstOrNull?.kind.group.index ??
-        (OllamaService.isAvailableOnThisPlatform ? _chatMode : 0);
+    return BookkeepingAdvisor.instance.suggestions.firstOrNull?.kind.group.index ?? _reachableMode(0);
   }
+
+  /// Groups with findings waiting, the only ones the mode selector offers.
+  List<SuggestionGroup> get _groupsWithFindings =>
+      SuggestionGroup.values.where((SuggestionGroup group) => BookkeepingAdvisor.instance.countOf(group) > 0).toList();
+
+  /// Returns [mode] when the mode selector offers it, else the first group with findings. With no findings at all,
+  /// returns the chat where it can run, else the first group, whose panel says the books look tidy.
+  int _reachableMode(int mode) {
+    final List<SuggestionGroup> groups = _groupsWithFindings;
+    if (groups.isEmpty) {
+      return OllamaService.isAvailableOnThisPlatform ? _chatMode : 0;
+    }
+    final bool isOffered = mode == _chatMode || groups.any((SuggestionGroup group) => group.index == mode);
+    return isOffered ? mode : groups.first.index;
+  }
+
+  /// What the findings depend on: the data and the suggestions dismissed.
+  final Listenable _findingsChanges = Listenable.merge(<Listenable>[
+    DataAccess.trackMutations,
+    BookkeepingAdvisor.instance,
+  ]);
+
+  /// Refreshes the mode selector when the findings change, leaving a group whose last finding is gone.
+  void _onFindingsChanged() => setState(() => _mode = _reachableMode(_mode));
 
   /// Shows the segment [mode] of the mode selector and remembers it for the next visit.
   void _selectMode(int mode) {
@@ -251,6 +274,7 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
   @override
   void initState() {
     super.initState();
+    _findingsChanges.addListener(_onFindingsChanged);
     _restorePromptDraft();
     _restorePromptAccountSelection();
     _textController.addListener(_onPromptDraftChanged);
@@ -274,6 +298,7 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
 
   @override
   void dispose() {
+    _findingsChanges.removeListener(_onFindingsChanged);
     _textController.removeListener(_onPromptDraftChanged);
     // Save what is still waiting for a pause in typing.
     _promptDraftDebouncer.cancel();
@@ -337,14 +362,17 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
 
   @override
   Widget buildViewContent(Widget child) {
+    final List<SuggestionGroup> groups = _groupsWithFindings;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.all(SizeForPadding.normal),
-          // Scrolls sideways when the captions are wider than a small screen, so they never wrap.
-          child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: _buildModeSelector()),
-        ),
+        // With no findings there is nothing to choose between.
+        if (groups.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.all(SizeForPadding.normal),
+            // Scrolls sideways when the captions are wider than a small screen, so they never wrap.
+            child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: _buildModeSelector(groups)),
+          ),
         Expanded(
           child: _mode == _chatMode
               ? _buildChatContent()
@@ -358,32 +386,27 @@ class _ViewAIState extends ViewWidgetState<ViewAI> {
     );
   }
 
-  /// Builds the selector of the suggestion groups and the chat; each group caption counts its suggestions waiting.
-  Widget _buildModeSelector() {
-    return ListenableBuilder(
-      listenable: Listenable.merge(<Listenable>[DataAccess.trackMutations, BookkeepingAdvisor.instance]),
-      builder: (BuildContext context, Widget? _) {
-        return mySegmentSelector(
-          context: context,
-          segments: <ButtonSegment<int>>[
-            for (final SuggestionGroup group in SuggestionGroup.values)
-              ButtonSegment<int>(
-                value: group.index,
-                label: Text(
-                  AppL10n.tr(
-                    _groupCaptionKeys[group]!,
-                    params: <String, String>{'count': '${BookkeepingAdvisor.instance.countOf(group)}'},
-                  ),
-                ),
+  /// Builds the selector of the [groups] with findings and the chat; each group caption counts its findings waiting.
+  Widget _buildModeSelector(List<SuggestionGroup> groups) {
+    return mySegmentSelector(
+      context: context,
+      segments: <ButtonSegment<int>>[
+        for (final SuggestionGroup group in groups)
+          ButtonSegment<int>(
+            value: group.index,
+            label: Text(
+              AppL10n.tr(
+                _groupCaptionKeys[group]!,
+                params: <String, String>{'count': '${BookkeepingAdvisor.instance.countOf(group)}'},
               ),
-            ButtonSegment<int>(value: _chatMode, label: Text(AppL10n.tr(AppTranslationKeys.assistantChatTab))),
-          ],
-          selectedId: _mode,
-          onSelectionChanged: _selectMode,
-          // Five captions of very different lengths: each as wide as its own, so they fit a desktop window.
-          isProportional: true,
-        );
-      },
+            ),
+          ),
+        ButtonSegment<int>(value: _chatMode, label: Text(AppL10n.tr(AppTranslationKeys.assistantChatTab))),
+      ],
+      selectedId: _mode,
+      onSelectionChanged: _selectMode,
+      // Captions of very different lengths: each as wide as its own, so they fit a desktop window.
+      isProportional: true,
     );
   }
 

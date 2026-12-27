@@ -39,11 +39,7 @@ class BookkeepingSuggestionsPanel extends StatelessWidget {
         final List<BookkeepingSuggestion> suggestions = BookkeepingAdvisor.instance.suggestionsOf(group);
         final List<StatementGap> gaps = isStatements ? BookkeepingAdvisor.instance.statementGaps : <StatementGap>[];
         if (suggestions.isEmpty && gaps.isEmpty) {
-          return CenterMessage(
-            message: AppL10n.tr(
-              isStatements ? AppTranslationKeys.assistantNoStatementGaps : AppTranslationKeys.assistantNoSuggestions,
-            ),
-          );
+          return CenterMessage(message: AppL10n.tr(AppTranslationKeys.assistantNoSuggestions));
         }
         // One width for every card, so their columns line up
         return LayoutBuilder(

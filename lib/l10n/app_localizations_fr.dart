@@ -530,9 +530,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get assistantNewAccountName => 'Nom du compte';
 
   @override
-  String get assistantNoStatementGaps => 'Aucun relevé manquant : les relevés de chaque compte sont à jour.';
-
-  @override
   String get assistantNoSuggestions => 'Aucune suggestion : votre comptabilité semble en ordre.';
 
   @override

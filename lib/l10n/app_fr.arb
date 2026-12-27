@@ -274,7 +274,6 @@
   "assistantMoveToAccountTitle": "Convertir en transferts",
   "assistantNewAccount": "Nouveau compte",
   "assistantNewAccountName": "Nom du compte",
-  "assistantNoStatementGaps": "Aucun relevé manquant : les relevés de chaque compte sont à jour.",
   "assistantNoSuggestions": "Aucune suggestion : votre comptabilité semble en ordre.",
   "assistantParentlessCategoryExplanation": "Leur nom indique où elles vont, par exemple Maison:Factures, mais elles n'ont pas de parent ; les rapports les comptent donc comme des catégories principales distinctes. Les rattacher crée tout parent manquant.",
   "assistantParentlessCategorySummary": "Catégories non rattachées à leur parent",

@@ -6,6 +6,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money/data/helpers/category_type_helper.dart';
+import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/data/models/ai_chat_model.dart';
 import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/data/services/ollama_service.dart';
@@ -20,6 +22,7 @@ import 'package:money/shared/domain/suggestion_group_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/presentation/services/app_scope_service.dart';
 import 'package:money/views/home/ai/ai_view.dart';
+import 'package:money/views/home/ai/suggestions/bookkeeping_advisor_service.dart';
 import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/state/navigation_controller.dart';
 import 'package:money/widgets/state/preferences_controller.dart';
@@ -174,6 +177,7 @@ void main() {
   setUp(() {
     resetTestData();
     services = createTestServices();
+    BookkeepingAdvisor.instance.reset();
     server = _FakeOllama();
     previousOverrides = HttpOverrides.current;
     HttpOverrides.global = server.server.overrides;
@@ -664,9 +668,35 @@ void main() {
     final String modeKey = ViewId.viewAI.getViewPreferenceId('aiSelectedMode');
     final Finder chatSegment = find.text(AppL10n.tr(AppTranslationKeys.assistantChatTab));
     final Finder clearChatButton = find.byTooltip(AppL10n.tr(AppTranslationKeys.clearConversation));
-    final Finder transfersSegment = find.text(
-      AppL10n.tr(AppTranslationKeys.assistantTransfersTab, params: <String, String>{'count': '0'}),
-    );
+
+    /// Finds the segment captioned [captionKey] counting [count] findings.
+    Finder segment(String captionKey, int count) =>
+        find.text(AppL10n.tr(captionKey, params: <String, String>{'count': '$count'}));
+
+    /// Adds two unlinked sides of one transfer, which the Transfers group flags.
+    void addTransferPair() {
+      final Category misc = Data().categories.addNewCategory(name: 'Misc', type: CategoryType.expense);
+      createTestTransaction(_openAccount('Checking'), 'Bank', category: misc)
+        ..fieldAmount.value.setAmount(-500)
+        ..fieldDateTime.value = DateTime(2024, 6, 3);
+      createTestTransaction(_openAccount('Savings'), 'Bank', category: misc)
+        ..fieldAmount.value.setAmount(500)
+        ..fieldDateTime.value = DateTime(2024, 6, 4);
+    }
+
+    /// Adds a closed card without charges in April and May 2024, which the Statements group flags.
+    void addCardMissingTwoMonths() {
+      final Category food = Data().categories.addNewCategory(name: 'Food', type: CategoryType.expense);
+      final Account card = createTestAccount('Visa')
+        ..fieldType.value = AccountType.credit
+        ..isOpen = false;
+      for (final int month in <int>[1, 2, 3, 6, 7, 8, 9, 10, 11, 12]) {
+        createTestTransaction(card, 'Grocer', category: food)
+          ..fieldAmount.value.setAmount(-10)
+          ..fieldDateTime.value = DateTime(2024, month, 15);
+      }
+      card.balance = -100;
+    }
 
     final List<String> launchedUrls = <String>[];
 
@@ -693,6 +723,7 @@ void main() {
     Future<void> pumpWithoutChat(WidgetTester tester, Size size, TargetPlatform platform) async {
       OllamaService.isAvailableOnThisPlatform = false;
       debugDefaultTargetPlatformOverride = platform;
+      addTransferPair();
       await startOn(_plainModel, <String, Object>{modeKey: SuggestionGroup.values.length});
       await pumpTestApp(tester, services, ViewAI(data: Data()), size: size);
       await _settle(tester);
@@ -740,7 +771,7 @@ void main() {
       });
     }
 
-    testWidgets('where the chat cannot run, the Assistant first opens on its suggestions', (
+    testWidgets('where the chat cannot run and nothing is found, the Assistant says the books look tidy', (
       WidgetTester tester,
     ) async {
       OllamaService.isAvailableOnThisPlatform = false;
@@ -748,45 +779,69 @@ void main() {
       await pumpView(tester);
 
       expect(find.text(AppL10n.tr(AppTranslationKeys.assistantNoSuggestions)), findsOneWidget);
-      await tester.tap(chatSegment);
-      await _settle(tester);
-      expect(find.text(AppL10n.tr(AppTranslationKeys.assistantChatDesktopOnlyTitle)), findsOneWidget);
+      expect(chatSegment, findsNothing);
     });
 
-    testWidgets('the chat controls show only on Chat, and the segment picked is remembered', (
+    testWidgets('with nothing found, the Assistant opens on the chat without a selector', (WidgetTester tester) async {
+      await startOn(_plainModel, <String, Object>{modeKey: SuggestionGroup.transfers.index});
+      await pumpView(tester);
+
+      expect(clearChatButton, findsOneWidget);
+      expect(chatSegment, findsNothing);
+    });
+
+    for (final Size size in <Size>[testWindowSize, const Size(360, 700)]) {
+      testWidgets('only groups with findings are offered at ${size.width}, and the one picked is remembered', (
+        WidgetTester tester,
+      ) async {
+        addTransferPair();
+        addCardMissingTwoMonths();
+        await startOn(_plainModel, <String, Object>{modeKey: SuggestionGroup.statements.index});
+        await pumpTestApp(tester, services, ViewAI(data: Data()), size: size);
+        await _settle(tester);
+
+        expect(tester.takeException(), isNull);
+        expect(segment(AppTranslationKeys.assistantTransfersTab, 1), findsOneWidget);
+        expect(segment(AppTranslationKeys.assistantStatementsTab, 1), findsOneWidget);
+        expect(segment(AppTranslationKeys.assistantAssetsAndLoansTab, 0), findsNothing);
+        expect(segment(AppTranslationKeys.assistantCategoriesTab, 0), findsNothing);
+
+        await tester.ensureVisible(chatSegment);
+        await tester.tap(chatSegment);
+        await _settle(tester);
+        expect(clearChatButton, findsOneWidget);
+        expect(PreferenceController.to.getInt(modeKey), SuggestionGroup.values.length);
+
+        await tester.ensureVisible(segment(AppTranslationKeys.assistantStatementsTab, 1));
+        await tester.tap(segment(AppTranslationKeys.assistantStatementsTab, 1));
+        await _settle(tester);
+        expect(find.text('Visa'), findsOneWidget);
+        expect(clearChatButton, findsNothing);
+        expect(PreferenceController.to.getInt(modeKey), SuggestionGroup.statements.index);
+
+        await tester.pumpWidget(const SizedBox());
+        await pumpView(tester);
+        expect(find.text('Visa'), findsOneWidget);
+      });
+    }
+
+    testWidgets('when its last finding is gone, a group leaves the selector for the next one', (
       WidgetTester tester,
     ) async {
-      await startOn(_plainModel);
+      addTransferPair();
+      addCardMissingTwoMonths();
+      await startOn(_plainModel, <String, Object>{modeKey: SuggestionGroup.transfers.index});
       await pumpView(tester);
-      expect(clearChatButton, findsOneWidget);
+      expect(find.text('Visa'), findsNothing);
 
-      await tester.tap(transfersSegment);
-      await _settle(tester);
-      expect(clearChatButton, findsNothing);
-      expect(PreferenceController.to.getInt(modeKey), SuggestionGroup.transfers.index);
-
-      await tester.tap(chatSegment);
-      await _settle(tester);
-      expect(clearChatButton, findsOneWidget);
-      expect(PreferenceController.to.getInt(modeKey), SuggestionGroup.values.length);
-    });
-
-    testWidgets('the Statements segment lists the statement gaps and reopens next time', (WidgetTester tester) async {
-      final Finder statementsSegment = find.text(
-        AppL10n.tr(AppTranslationKeys.assistantStatementsTab, params: <String, String>{'count': '0'}),
+      await BookkeepingAdvisor.instance.dismiss(
+        BookkeepingAdvisor.instance.suggestionsOf(SuggestionGroup.transfers).single,
       );
-      await startOn(_plainModel);
-      await pumpView(tester);
-
-      await tester.tap(statementsSegment);
       await _settle(tester);
-      expect(find.text(AppL10n.tr(AppTranslationKeys.assistantNoStatementGaps)), findsOneWidget);
-      expect(clearChatButton, findsNothing);
-      expect(PreferenceController.to.getInt(modeKey), SuggestionGroup.statements.index);
 
-      await tester.pumpWidget(const SizedBox());
-      await pumpView(tester);
-      expect(find.text(AppL10n.tr(AppTranslationKeys.assistantNoStatementGaps)), findsOneWidget);
+      expect(segment(AppTranslationKeys.assistantTransfersTab, 0), findsNothing);
+      expect(segment(AppTranslationKeys.assistantStatementsTab, 1), findsOneWidget);
+      expect(find.text('Visa'), findsOneWidget);
     });
   });
 }

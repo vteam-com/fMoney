@@ -944,12 +944,6 @@ abstract class AppLocalizations {
   /// **'Account name'**
   String get assistantNewAccountName;
 
-  /// Statement gaps in the Assistant
-  ///
-  /// In en, this message translates to:
-  /// **'No missing statements: every account\'s statements are up to date.'**
-  String get assistantNoStatementGaps;
-
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:

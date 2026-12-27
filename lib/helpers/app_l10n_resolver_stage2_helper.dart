@@ -7,8 +7,6 @@ import 'package:money/l10n/app_localizations.dart';
 /// Continues [resolveAppL10nKey] for the keys of stage 2; returns [key] when unknown.
 String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, String> p) {
   switch (key) {
-    case AppTranslationKeys.enableBankingSettingsHelp:
-      return l10n.enableBankingSettingsHelp;
     case AppTranslationKeys.enableBankingSettingsIncomplete:
       return l10n.enableBankingSettingsIncomplete;
     case AppTranslationKeys.enterValueFor:
@@ -607,6 +605,8 @@ String resolveAppL10nKeyStage2(AppLocalizations l10n, String key, Map<String, St
       return l10n.noSheetXmlFoundInXlsxFile;
     case AppTranslationKeys.noSimilarPayeesFound:
       return l10n.noSimilarPayeesFound;
+    case AppTranslationKeys.noStockSelected:
+      return l10n.noStockSelected;
     default:
       return resolveAppL10nKeyStage3(l10n, key, p);
   }

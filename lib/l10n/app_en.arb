@@ -591,10 +591,6 @@
   "@assistantNewAccountName": {
     "description": "Bookkeeping suggestions"
   },
-  "assistantNoStatementGaps": "No missing statements: every account's statements are up to date.",
-  "@assistantNoStatementGaps": {
-    "description": "Statement gaps in the Assistant"
-  },
   "assistantNoSuggestions": "No suggestions: your bookkeeping looks tidy.",
   "@assistantNoSuggestions": {
     "description": "Bookkeeping suggestions"

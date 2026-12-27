@@ -46,12 +46,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the panel says every statement is there when nothing is missing', (WidgetTester tester) async {
-    await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.statements, data: Data()));
-
-    expect(find.text("No missing statements: every account's statements are up to date."), findsOneWidget);
-  });
-
   testWidgets('an account is a collapsed group saying what is missing; opened, a gap opens in the account', (
     WidgetTester tester,
   ) async {
