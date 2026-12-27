@@ -136,6 +136,9 @@ const Set<SuggestionKind> _kindsFixedByChoice = <SuggestionKind>{
   SuggestionKind.usualTransfer,
 };
 
+/// One line of a row's details: [text], led by [icon] in [color] when given.
+typedef _DetailLine = ({IconData? icon, Color? color, String text});
+
 /// One bookkeeping suggestion: what looks wrong and why, the transactions or categories involved, a fix and a way
 /// to dismiss it.
 class BookkeepingSuggestionCard extends StatefulWidget {
@@ -213,6 +216,28 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
             _formatAmount(suggestion.amount, _currency),
             style: suggestionAmountStyle(context)?.copyWith(fontFeatures: tabularFigures),
           ),
+          textToCopy: _asPlainText,
+          actions: ListenableBuilder(
+            listenable: Listenable.merge(<Listenable>[_applyAll, _dismissal]),
+            builder: (BuildContext _, Widget? _) {
+              final bool isBusy = _applyAll.isBusy || _dismissal.isAnimating;
+              return OverflowBar(
+                alignment: MainAxisAlignment.end,
+                spacing: SizeForPadding.normal,
+                children: <Widget>[
+                  MyButton(
+                    text: AppL10n.tr(AppTranslationKeys.assistantDismiss),
+                    onPressed: isBusy ? null : () => unawaited(_dismiss()),
+                  ),
+                  MyButton(
+                    text: _fixLabel(),
+                    onPressed: isBusy ? null : () => unawaited(_fixAll()),
+                    isPrimary: true,
+                  ),
+                ],
+              );
+            },
+          ),
           children: <Widget>[
             _padded(Text(_explanation())),
             gapNormal(),
@@ -230,7 +255,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
                 )
             else
               for (final Transaction t in suggestion.transactions.take(_maxRows))
-                _buildTransactionRow(t, isCompact: isCompact, details: _paymentsOfDayOf(t) ?? _otherSideOf(t)),
+                _buildTransactionRow(t, isCompact: isCompact, details: _detailsOf(t)),
             if (hiddenRows > 0)
               _padded(
                 Text(
@@ -240,29 +265,6 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
                   ),
                 ),
               ),
-            _padded(
-              ListenableBuilder(
-                listenable: Listenable.merge(<Listenable>[_applyAll, _dismissal]),
-                builder: (BuildContext _, Widget? _) {
-                  final bool isBusy = _applyAll.isBusy || _dismissal.isAnimating;
-                  return OverflowBar(
-                    alignment: MainAxisAlignment.end,
-                    spacing: SizeForPadding.normal,
-                    children: <Widget>[
-                      MyButton(
-                        text: AppL10n.tr(AppTranslationKeys.assistantDismiss),
-                        onPressed: isBusy ? null : () => unawaited(_dismiss()),
-                      ),
-                      MyButton(
-                        text: _fixLabel(),
-                        onPressed: isBusy ? null : () => unawaited(_fixAll()),
-                        isPrimary: true,
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
           ],
         ),
       ),
@@ -298,13 +300,37 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
     }
   }
 
+  /// Returns the whole suggestion as plain text to share: what the card says and all its items, also those past the
+  /// last row shown.
+  String _asPlainText() {
+    final String summary = AppL10n.tr(_textKeys[suggestion.kind]!.summary);
+    final Transfer? firstPair = suggestion.pairs.firstOrNull;
+    final String subject = firstPair != null
+        ? '${firstPair.source!.accountName}$_typeArrow${firstPair.relatedTransaction!.accountName}'
+        : suggestion.suggestedCategory?.name ?? suggestion.subject;
+    final String total = joinCardDetails(<String>['($_count)', _formatAmount(suggestion.amount, _currency)]);
+    return groupAsPlainText(
+      heading: <String>[
+        '${subject.isEmpty ? summary : subject} $total',
+        if (subject.isNotEmpty) summary,
+        _explanation(),
+      ],
+      items: suggestion.categories.isNotEmpty
+          ? suggestion.categories.map(_categoryAsPlainText).toList()
+          : suggestion.pairs.isNotEmpty
+          ? <String>[
+              for (final Transfer pair in suggestion.pairs)
+                '${_transactionAsPlainText(pair.source!)}$_typeArrow'
+                    '${_transactionAsPlainText(pair.relatedTransaction!)}',
+            ]
+          : suggestion.transactions.map(_transactionAsPlainText).toList(),
+    );
+  }
+
   /// Builds the row of [category], with its suggested type when it has one and a button that fixes just it,
   /// compact on a narrow card ([isCompact]); clicking it shows the category.
   Widget _buildCategoryRow(Category category, {required bool isCompact}) {
     final CategoryType? type = suggestion.suggestedTypes[category.uniqueId];
-    final int count = suggestion.transactions
-        .where((Transaction t) => t.fieldCategoryId.value == category.uniqueId)
-        .length;
     return _buildItemTile(
       key: ValueKey<int>(category.uniqueId),
       isCompact: isCompact,
@@ -322,13 +348,22 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
             if (type != null) Text('$_typeArrow${type.asString()}'),
           ],
         ),
-        subtitle: Text(
-          AppL10n.tr(AppTranslationKeys.assistantCategoryTransactionCount, params: <String, String>{'count': '$count'}),
-        ),
+        subtitle: Text(_transactionCountOf(category)),
         onTap: () => MenuEntry.toCategory(category: category).onPressed(),
       ),
     );
   }
+
+  /// Builds one [line] of a row's details.
+  Widget _buildDetailLine(_DetailLine line) => line.icon == null
+      ? Text(line.text)
+      : Row(
+          spacing: SizeForPadding.normal,
+          children: <Widget>[
+            Icon(line.icon, size: SizeForIcon.small, color: line.color),
+            Expanded(child: Text(line.text)),
+          ],
+        );
 
   /// Builds the row of one item showing [content], with the button that fixes just this item through [fix] and,
   /// when given, [trailing] before it; compact on a narrow card ([isCompact]).
@@ -351,21 +386,12 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
     );
   }
 
-  /// Builds one line of a row's payments: [icon] in [color], then [text].
-  Widget _buildPaymentLine(IconData icon, Color color, String text) => Row(
-    spacing: SizeForPadding.normal,
-    children: <Widget>[
-      Icon(icon, size: SizeForIcon.small, color: color),
-      Expanded(child: Text(text)),
-    ],
-  );
-
   /// Builds the row of [t], with a button that fixes just it, compact on a narrow card ([isCompact]); clicking it
   /// shows the transaction in the Transactions view. [details], when given, replace its title and subtitle.
   Widget _buildTransactionRow(
     Transaction t, {
     required bool isCompact,
-    ({String title, List<Widget> lines})? details,
+    ({String title, List<_DetailLine> lines})? details,
   }) {
     final String date = dateToString(t.fieldDateTime.value);
     final String accountAndCategory = joinCardDetails(<String>[t.accountName, t.categoryName]);
@@ -382,7 +408,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
             ? Text(isCompact ? joinCardDetails(<String>[date, accountAndCategory]) : accountAndCategory)
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[if (isCompact) Text(date), ...details.lines],
+                children: <Widget>[if (isCompact) Text(date), ...details.lines.map(_buildDetailLine)],
               ),
         contentPadding: const EdgeInsets.symmetric(horizontal: SizeForPadding.large),
         onTap: () => MenuEntry.toTransactions(transactionId: t.uniqueId).onPressed(),
@@ -414,6 +440,15 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
         ],
       ),
     );
+  }
+
+  /// Returns [category] as one line of text: its name, its suggested type if any, and its count of transactions.
+  String _categoryAsPlainText(Category category) {
+    final CategoryType? type = suggestion.suggestedTypes[category.uniqueId];
+    return joinCardDetails(<String>[
+      if (type == null) category.name else '${category.name}$_typeArrow${type.asString()}',
+      _transactionCountOf(category),
+    ]);
   }
 
   /// Asks what fixing [transactions] needs (the account to move them to; the category to give them, when [isAll])
@@ -484,6 +519,9 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
 
   /// Currency of the suggestion's amounts: that of its first transaction.
   String get _currency => suggestion.transactions.firstOrNull?.currency ?? Constants.defaultCurrency;
+
+  /// Returns what the row of [t] shows in place of its payee, account and category; null when it shows those.
+  ({String title, List<_DetailLine> lines})? _detailsOf(Transaction t) => _paymentsOfDayOf(t) ?? _otherSideOf(t);
 
   /// Folds the card away, unless the platform asks for reduced motion, then hides the suggestion it showed when
   /// clicked.
@@ -563,7 +601,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
 
   /// For a missed transfer [t] whose account is told, the row showing both sides of the transfer to make: [t], then
   /// the transaction of the other account it will be linked to, or that one will be added there; null otherwise.
-  ({String title, List<Widget> lines})? _otherSideOf(Transaction t) {
+  ({String title, List<_DetailLine> lines})? _otherSideOf(Transaction t) {
     final Account? account = suggestion.suggestedAccount;
     if (suggestion.kind != SuggestionKind.usualTransfer || account == null) {
       return null;
@@ -572,13 +610,13 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
     final Color color = getColorTheme(context).primary;
     return (
       title: t.getPayeeOrTransferCaption(),
-      lines: <Widget>[
-        Text(t.accountName),
+      lines: <_DetailLine>[
+        (icon: null, color: null, text: t.accountName),
         if (other == null)
-          _buildPaymentLine(
-            CupertinoIcons.plus_circle,
-            color,
-            AppL10n.tr(
+          (
+            icon: CupertinoIcons.plus_circle,
+            color: color,
+            text: AppL10n.tr(
               AppTranslationKeys.assistantTransferSideAdded,
               params: <String, String>{
                 'amount': _formatAmount(-t.amount, t.currency),
@@ -587,10 +625,10 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
             ),
           )
         else
-          _buildPaymentLine(
-            CupertinoIcons.link,
-            color,
-            joinCardDetails(<String>[
+          (
+            icon: CupertinoIcons.link,
+            color: color,
+            text: joinCardDetails(<String>[
               account.fieldName.value,
               dateToString(other.fieldDateTime.value),
               _formatAmount(other.amount, other.currency),
@@ -609,7 +647,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
 
   /// For a misdirected transfer [t], the row showing the two payments of its day to one card: the one that pays its
   /// statement and stays, then [t], which belongs to the suggested card; null for other kinds.
-  ({String title, List<Widget> lines})? _paymentsOfDayOf(Transaction t) {
+  ({String title, List<_DetailLine> lines})? _paymentsOfDayOf(Transaction t) {
     final Transaction? kept = suggestion.keptPayments[t.uniqueId];
     if (suggestion.kind != SuggestionKind.misdirectedTransfer || kept == null) {
       return null;
@@ -620,19 +658,19 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
         AppTranslationKeys.assistantMisdirectedTransferTwoPayments,
         params: <String, String>{'account': t.relatedAccount?.fieldName.value ?? ''},
       ),
-      lines: <Widget>[
-        _buildPaymentLine(
-          CupertinoIcons.checkmark_circle,
-          colors.onSurfaceVariant,
-          AppL10n.tr(
+      lines: <_DetailLine>[
+        (
+          icon: CupertinoIcons.checkmark_circle,
+          color: colors.onSurfaceVariant,
+          text: AppL10n.tr(
             AppTranslationKeys.assistantMisdirectedTransferKept,
             params: <String, String>{'amount': _formatAmount(kept.amount, kept.currency)},
           ),
         ),
-        _buildPaymentLine(
-          CupertinoIcons.arrow_right_circle_fill,
-          colors.primary,
-          AppL10n.tr(
+        (
+          icon: CupertinoIcons.arrow_right_circle_fill,
+          color: colors.primary,
+          text: AppL10n.tr(
             AppTranslationKeys.assistantMisdirectedTransferMoved,
             params: <String, String>{
               'amount': _formatAmount(t.amount, t.currency),
@@ -654,6 +692,31 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
       amount: transfer.amount,
       date: transfer.date,
       data: widget.data,
+    );
+  }
+
+  /// Returns [t] as text: its date, payee, account, category and amount, then the details its row shows, if any,
+  /// each on an indented line.
+  String _transactionAsPlainText(Transaction t) => <String>[
+    joinCardDetails(<String>[
+      dateToString(t.fieldDateTime.value),
+      t.getPayeeOrTransferCaption(),
+      t.accountName,
+      t.categoryName,
+      _formatAmount(t.amount, t.currency),
+    ]),
+    for (final _DetailLine line in _detailsOf(t)?.lines ?? const <_DetailLine>[])
+      if (line.icon != null) '  ${line.text}',
+  ].join('\n');
+
+  /// Returns how many of the suggestion's transactions are in [category], as text.
+  String _transactionCountOf(Category category) {
+    final int count = suggestion.transactions
+        .where((Transaction t) => t.fieldCategoryId.value == category.uniqueId)
+        .length;
+    return AppL10n.tr(
+      AppTranslationKeys.assistantCategoryTransactionCount,
+      params: <String, String>{'count': '$count'},
     );
   }
 }

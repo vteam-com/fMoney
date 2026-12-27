@@ -1,11 +1,15 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:money/helpers/app_l10n_service.dart';
+import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/string_helper.dart';
 import 'package:money/shared/domain/suggestion_severity_model.dart';
 import 'package:money/views/home/ai/suggestions/suggestion_item_tile_widget.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
+import 'package:money/widgets/pure/icon_button.dart';
 import 'package:money/widgets/pure/scale_down_widget.dart';
+import 'package:money/widgets/pure/snack_bar_service.dart';
 
 /// Turn of the arrow of an open card: it points up.
 const double _halfTurn = 0.5;
@@ -20,9 +24,18 @@ const double _countChipWidth = 64;
     ? (icon: CupertinoIcons.exclamationmark_triangle, color: colors.error)
     : (icon: CupertinoIcons.lightbulb, color: colors.primary);
 
+/// Returns a group of findings as plain text to share: its [heading] lines (the empty ones left out), a blank line,
+/// then its [items], one bullet each.
+String groupAsPlainText({required List<String> heading, required List<String> items}) => <String>[
+  ...heading.where((String line) => line.isNotEmpty),
+  '',
+  for (final String item in items) '- $item',
+].join('\n');
+
 /// A collapsible group of findings in the Assistant, the same on every tab: an [icon], a chip counting its [count]
 /// items, a [title] over an optional [subtitle], an optional [amount] lined up over the rows' amounts, and the arrow
-/// over the rows' buttons. Opening it shows its [children].
+/// over the rows' buttons. Opening it shows its [children], then a button copying the group as text beside its
+/// [actions].
 class AssistantGroupCard extends StatefulWidget {
   /// Creates the group card; [isCompact] narrows its columns as on a narrow card.
   const AssistantGroupCard({
@@ -33,9 +46,14 @@ class AssistantGroupCard extends StatefulWidget {
     required this.title,
     required this.isCompact,
     required this.children,
+    required this.textToCopy,
     this.subtitle,
     this.amount,
+    this.actions,
   });
+
+  /// Buttons acting on the whole group, at the bottom of the open card; none when null.
+  final Widget? actions;
 
   /// Total of the group, in the column of the rows' amounts; none when null.
   final Widget? amount;
@@ -57,6 +75,9 @@ class AssistantGroupCard extends StatefulWidget {
 
   /// A secondary line under [title]; none when null.
   final String? subtitle;
+
+  /// Returns the whole group as plain text, for the copy button.
+  final String Function() textToCopy;
 
   /// What the group is about.
   final Widget title;
@@ -140,7 +161,21 @@ class _AssistantGroupCardState extends State<AssistantGroupCard> {
         ),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         childrenPadding: const EdgeInsets.symmetric(vertical: SizeForPadding.normal),
-        children: widget.children,
+        children: <Widget>[
+          ...widget.children,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: SizeForPadding.large),
+            child: Row(
+              children: <Widget>[
+                buildCopyButton(
+                  () => copyToClipboardAndInformUser(context, widget.textToCopy()),
+                  tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
+                ),
+                Expanded(child: widget.actions ?? const SizedBox.shrink()),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

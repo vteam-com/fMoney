@@ -786,6 +786,22 @@ void main() {
     expect(find.text(r'-$2,854.25 matches none of its charges: belongs to Nancy card'), findsOneWidget);
     expect(find.textContaining('JP card received two VISA CLASSIC BILL payments while Nancy card'), findsOneWidget);
 
+    // Copied as text, the row keeps both payments
+    final List<String> copied = recordClipboard(tester);
+    await tester.ensureVisible(find.byTooltip('Copy to clipboard'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Copy to clipboard'));
+    await tester.pumpAndSettle();
+    expect(copied.single, startsWith('VISA CLASSIC BILL: JP card → Nancy card (1) · '));
+    expect(
+      copied.single,
+      endsWith(
+        '\n  -\$723.26 matches its charges: stays'
+        '\n  -\$2,854.25 matches none of its charges: belongs to Nancy card',
+      ),
+    );
+    await dismissSnackBars(tester);
+
     await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()));
     await tester.tap(find.text('VISA CLASSIC BILL: JP card → Nancy card'));
     await tester.pumpAndSettle();

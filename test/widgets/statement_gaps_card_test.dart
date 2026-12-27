@@ -78,6 +78,33 @@ void main() {
     expect(services.navigationController.currentView, ViewId.viewAccounts);
   });
 
+  for (final double width in <double>[1000, 360]) {
+    testWidgets('an open account is copied as text with all its gaps, $width wide', (WidgetTester tester) async {
+      final List<String> copied = recordClipboard(tester);
+      addCardMissingTwoMonths();
+      await pumpTestApp(
+        tester,
+        services,
+        BookkeepingSuggestionsPanel(group: SuggestionGroup.statements, data: Data()),
+        size: Size(width, 700),
+      );
+      expect(find.byTooltip('Copy to clipboard'), findsNothing);
+
+      await openGroup(tester, 'Visa');
+      await tester.tap(find.byTooltip('Copy to clipboard'));
+      await tester.pumpAndSettle();
+
+      expect(copied, <String>[
+        'Visa (1)\n'
+            'No transactions downloaded\n'
+            '\n'
+            '- No transactions downloaded · From 2024-04-01 to 2024-05-31 · Missing statements: 2',
+      ]);
+      expect(tester.takeException(), isNull);
+      await dismissSnackBars(tester);
+    });
+  }
+
   testWidgets('a card left unpaid says since when, with how many statements', (WidgetTester tester) async {
     final Account card = addCardMissingTwoMonths();
     card.firstUnbalancedTransactionId = Data().transactions

@@ -75,6 +75,18 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Copies the open card with its button and returns the text.
+  Future<String> copyCard(WidgetTester tester) async {
+    final List<String> copied = recordClipboard(tester);
+    final Finder button = find.byTooltip(AppL10n.tr(AppTranslationKeys.copyToClipboard));
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    await dismissSnackBars(tester);
+    return copied.single;
+  }
+
   testWidgets('a card with more than twenty items lists twenty and says how many more there are', (
     WidgetTester tester,
   ) async {
@@ -90,6 +102,14 @@ void main() {
 
     expect(find.byType(SuggestionItemTile, skipOffstage: false), findsNWidgets(20));
     expect(find.text('And 2 more', skipOffstage: false), findsOneWidget);
+
+    // The copy has them all, under what the card says
+    final List<String> lines = (await copyCard(tester)).split('\n');
+    expect(lines.first, r'Food (22) · $253.00');
+    expect(lines[1], AppL10n.tr(AppTranslationKeys.assistantUncategorizedSummary));
+    expect(lines[2], AppL10n.tr(AppTranslationKeys.assistantUncategorizedExplanation));
+    expect(lines.where((String line) => line.startsWith('- ')), hasLength(22));
+    expect(lines.last, allOf(contains('Grocer'), contains(checking.fieldName.value), contains(r'-$')));
   });
 
   testWidgets('categories named with their full path are attached to their parent, after confirmation', (
@@ -176,6 +196,31 @@ void main() {
 
     expect(find.byType(SuggestionItemTile), findsNWidgets(2));
     expect(find.text(_tidy), findsNothing);
+  });
+
+  testWidgets('a card of categories is copied with the suggested type of each', (WidgetTester tester) async {
+    final Category misc = Data().categories.addNewCategory(name: 'Misc', type: CategoryType.none);
+    createTestTransaction(checking, 'Shop', category: misc).fieldAmount.value.setAmount(-20);
+    await pumpPanel(tester, SuggestionGroup.categories);
+    await openCard(tester, AppTranslationKeys.assistantUntypedCategorySummary);
+
+    expect((await copyCard(tester)).split('\n').last, '- Misc → Expense · 1 transactions');
+  });
+
+  testWidgets('a card of transfer pairs is copied with both sides of each', (WidgetTester tester) async {
+    final Account savings = createTestAccount('Savings');
+    createTestTransaction(checking, 'Bank', amount: -500, date: DateTime(2024, 6, 3));
+    createTestTransaction(savings, 'Bank', amount: 500, date: DateTime(2024, 6, 4));
+    await pumpPanel(tester, SuggestionGroup.transfers);
+    await openCard(tester, AppTranslationKeys.assistantUnlinkedTransferSummary);
+
+    final List<String> lines = (await copyCard(tester)).split('\n');
+    final String from = checking.fieldName.value;
+    expect(lines.first, startsWith('$from → Savings (1) · '));
+    expect(
+      lines.last,
+      '- 2024-06-03 · Bank · $from · -\$500.00 → 2024-06-04 · Bank · Savings · \$500.00',
+    );
   });
 
   testWidgets('the category and transfer cards fit a narrow panel', (WidgetTester tester) async {

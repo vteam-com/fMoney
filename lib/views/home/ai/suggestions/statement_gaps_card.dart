@@ -61,16 +61,24 @@ class StatementGapsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ({IconData icon, Color color}) severity = severityIcon(SuggestionSeverity.warning, getColorTheme(context));
+    // What is missing, each kind once, in the order first met
+    final String kinds = joinCardDetails(<String>[
+      ...<String>{for (final StatementGap gap in gaps) AppL10n.tr(_kindKeys[gap.kind]!.kind)},
+    ]);
     return AssistantGroupCard(
       icon: severity.icon,
       iconColor: severity.color,
       count: gaps.length,
       title: Text(account.fieldName.value),
-      // What is missing, each kind once, in the order first met
-      subtitle: joinCardDetails(<String>[
-        ...<String>{for (final StatementGap gap in gaps) AppL10n.tr(_kindKeys[gap.kind]!.kind)},
-      ]),
+      subtitle: kinds,
       isCompact: isCompact,
+      textToCopy: () => groupAsPlainText(
+        heading: <String>['${account.fieldName.value} (${gaps.length})', kinds],
+        items: <String>[
+          for (final StatementGap gap in gaps)
+            joinCardDetails(<String>[AppL10n.tr(_kindKeys[gap.kind]!.kind), _detailsOf(gap)]),
+        ],
+      ),
       children: <Widget>[for (final StatementGap gap in gaps) _buildGapRow(gap)],
     );
   }
@@ -79,12 +87,6 @@ class StatementGapsCard extends StatelessWidget {
   /// showing it in the account; clicking the row shows it too.
   Widget _buildGapRow(StatementGap gap) {
     final VoidCallback show = MenuEntry.toAccountTransaction(transaction: gap.transaction).onPressed;
-    final ({String kind, String count}) keys = _kindKeys[gap.kind]!;
-    final String period = AppL10n.tr(
-      AppTranslationKeys.assistantGapPeriod,
-      params: <String, String>{'from': dateToString(gap.from), 'to': dateToString(gap.to)},
-    );
-    final String count = AppL10n.tr(keys.count, params: <String, String>{'count': '${gap.missingStatements}'});
     return SuggestionItemFrame(
       isCompact: isCompact,
       action: buildSuggestionActionButton(
@@ -96,10 +98,19 @@ class StatementGapsCard extends StatelessWidget {
       child: ListTile(
         dense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: SizeForPadding.large),
-        title: Text(AppL10n.tr(keys.kind)),
-        subtitle: Text(joinCardDetails(<String>[period, count])),
+        title: Text(AppL10n.tr(_kindKeys[gap.kind]!.kind)),
+        subtitle: Text(_detailsOf(gap)),
         onTap: show,
       ),
     );
   }
+
+  /// Returns from when to when [gap] goes and how many statements it covers.
+  String _detailsOf(StatementGap gap) => joinCardDetails(<String>[
+    AppL10n.tr(
+      AppTranslationKeys.assistantGapPeriod,
+      params: <String, String>{'from': dateToString(gap.from), 'to': dateToString(gap.to)},
+    ),
+    AppL10n.tr(_kindKeys[gap.kind]!.count, params: <String, String>{'count': '${gap.missingStatements}'}),
+  ]);
 }
