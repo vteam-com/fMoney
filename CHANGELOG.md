@@ -1,5 +1,19 @@
 # Change Log
 
+## [version 1.24.8] 2026-12-27
+
+- Replace the iOS app icon and launch image in Assets.xcassets
+- Show a transaction's summary amount in its account's currency
+- Trust a payee's categories over its memo when looking for transfers
+- Make the unsaved changes cards easier to read
+- Point a transfer's arrow the way the money moves in investment accounts
+- Move the copy button of the unsaved changes next to Close and Save
+- Copy the list of unsaved changes to the clipboard as text
+- Link a converted transfer to the other side already recorded days apart
+- Show both sides of a missed transfer before converting it
+- Lead the Assistant's rows with a large date, a gap before each button
+- Say plainly why a card's second bill of the day looks wrong
+
 ## [version 1.24.7] 2026-12-21
 
 - update packages
