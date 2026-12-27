@@ -6,6 +6,7 @@ import 'package:money/data/models/mutation_type_enum.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
+import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/helpers/statistics_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/bookkeeping_shared_helper.dart';
@@ -41,15 +42,13 @@ const int cardReplacementDays = 120;
 /// Cents in a currency unit: a sum of many amounts is rounded to them.
 const double _centsPerUnit = 100;
 
-/// Runs every bookkeeping rule over the live transactions of [data]; warnings first, then the largest amounts.
+/// Runs every bookkeeping rule over the live transactions of [data] ([Transaction.isLive]); warnings first, then the largest amounts.
 List<BookkeepingSuggestion> findBookkeepingSuggestions(DataAbstract data) {
-  final List<BookkeepingSuggestion> duplicates = findDuplicateImports(data.getTransactions().toList());
+  final List<Transaction> all = data.getTransactions().where((Transaction t) => t.isLive).toList();
+  final List<BookkeepingSuggestion> duplicates = findDuplicateImports(all);
   // A copy is reported once, as a copy, and left out of the balances the other rules compute
   final Set<int> copyIds = _idsOf(duplicates);
-  final List<Transaction> live = data
-      .getTransactions()
-      .where((Transaction t) => !copyIds.contains(t.uniqueId))
-      .toList();
+  final List<Transaction> live = all.where((Transaction t) => !copyIds.contains(t.uniqueId)).toList();
   final List<BookkeepingSuggestion> transfers = findUnlinkedTransfers(live);
   // A transfer between two own accounts is reported once, as a transfer
   final Set<int> pairedIds = _idsOf(transfers);
@@ -255,7 +254,7 @@ List<BookkeepingSuggestion> findCardBalanceTransfers(List<Transaction> live, Dat
             kind: SuggestionKind.cardBalanceTransfer,
             severity: SuggestionSeverity.warning,
             key: suggestionKeyOfIds(SuggestionKind.cardBalanceTransfer, <int>[card.uniqueId, match.payment.uniqueId]),
-            subject: '${card.fieldName.value}$suggestionTransferArrow${next.fieldName.value}',
+            subject: '${card.fieldName.value}${SharedStrings.arrow}${next.fieldName.value}',
             transactions: <Transaction>[match.payment],
             amount: leftover.abs(),
             accounts: <Account>[card, next],
@@ -621,7 +620,7 @@ BookkeepingSuggestion _unlinkedTransfers(List<Transfer> pairs) {
     kind: SuggestionKind.unlinkedTransfer,
     severity: SuggestionSeverity.suggestion,
     key: suggestionKeyOf(SuggestionKind.unlinkedTransfer, transactions),
-    subject: '${sender.accountName}$suggestionTransferArrow${receiver.accountName}',
+    subject: '${sender.accountName}${SharedStrings.arrow}${receiver.accountName}',
     transactions: transactions,
     amount: sumOfAbsoluteAmounts(transactions) * _half,
     pairs: pairs,

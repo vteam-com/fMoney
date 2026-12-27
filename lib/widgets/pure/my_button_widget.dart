@@ -1,5 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/gaps_helper.dart';
 import 'package:money/widgets/pure/glass_group_widget.dart';
@@ -16,7 +16,8 @@ const double _disabledPrimaryTintAlpha = 0.12;
 /// accent-tinted glass when [isPrimary] marks the main action, borderless when [isPlain] marks an inline link such as
 /// "Read more". Inside a [GlassGroup] it shares the group's glass: bare like the group's icon buttons, or an
 /// accent-tinted capsule (the same tint and caption color as on its own glass) when primary.
-/// A toggle or a choice among several sets [isSelected], so every selection in the app looks alike.
+/// A toggle or a choice among several sets [isSelected]: on, it takes the [selectedItemColors], as the segmented control
+/// and the navigation do, so every selection in the app looks alike and none passes for the main action.
 /// Only this file builds a button of this kind; tool/a11y_lint_helper.dart fails on a Material [OutlinedButton],
 /// [FilledButton] or [ElevatedButton] anywhere else.
 class MyButton extends StatelessWidget {
@@ -49,8 +50,8 @@ class MyButton extends StatelessWidget {
   /// Whether this button is the main action, tinted with the accent to stand out.
   final bool isPrimary;
 
-  /// Whether this toggle or choice is on, or null when the button is neither: on, it is drawn as [isPrimary] (the
-  /// accent tint); off, the same button bare, so toggling never changes its size; screen readers hear it as selected
+  /// Whether this toggle or choice is on, or null when the button is neither: on, it is a flat capsule in the
+  /// [selectedItemColors]; off, the same button bare, so toggling never changes its size; screen readers hear it as selected
   /// or not.
   final bool? isSelected;
 
@@ -65,17 +66,18 @@ class MyButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool? isSelected = this.isSelected;
     if (isSelected == null) {
-      return _buildButton(context, primary: isPrimary, plain: isPlain, bare: false);
+      return _buildButton(context, primary: isPrimary, plain: isPlain);
     }
-    // A toggle keeps its size: on, the accent tint; off, the same button bare.
+    // A toggle keeps its size: on, the selection's capsule; off, the same button bare.
     return Semantics(
       selected: isSelected,
-      child: _buildButton(context, primary: isSelected, plain: false, bare: !isSelected),
+      child: _buildButton(context, primary: false, plain: false, selected: isSelected),
     );
   }
 
-  /// Builds the button: the main action when [primary], an inline link when [plain], without glass when [bare].
-  Widget _buildButton(BuildContext context, {required bool primary, required bool plain, required bool bare}) {
+  /// Builds the button: the main action when [primary], an inline link when [plain], a toggle that is on or off when
+  /// [selected] is set.
+  Widget _buildButton(BuildContext context, {required bool primary, required bool plain, bool? selected}) {
     final Widget? content = this.content;
     final CupertinoButtonSize size = isSmall ? CupertinoButtonSize.small : CupertinoButtonSize.medium;
     final Widget child = content != null
@@ -122,14 +124,28 @@ class MyButton extends StatelessWidget {
       }
       return LiquidGlass(radius: SizeForRadius.capsule, tint: tint, child: button);
     }
+    final bool isOn = selected ?? false;
+    final ({Color background, Color foreground}) selection = selectedItemColors(context);
     final Widget button = CupertinoButton(
       sizeStyle: size,
-      foregroundColor: destructiveColor,
+      // disabled, the button dims its caption itself
+      foregroundColor: isOn && onPressed != null ? selection.foreground : destructiveColor,
       onPressed: onPressed,
       child: child,
     );
+    if (isOn) {
+      return DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: const StadiumBorder(),
+          color: onPressed == null
+              ? selection.background.withValues(alpha: _disabledPrimaryTintAlpha)
+              : selection.background,
+        ),
+        child: button,
+      );
+    }
     // In a toolbar group, which is the glass, it sits bare like the group's icon buttons, as Apple's toolbar items do.
-    if (isGrouped || bare) {
+    if (isGrouped || selected != null) {
       return button;
     }
     return LiquidGlass(radius: SizeForRadius.capsule, child: button);

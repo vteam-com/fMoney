@@ -9,6 +9,7 @@ import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/helpers/currency_helper.dart';
 import 'package:money/helpers/date_helper.dart';
+import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
 import 'package:money/shared/domain/bookkeeping_shared_helper.dart';
@@ -35,7 +36,6 @@ import 'package:money/widgets/pure/my_button_widget.dart';
 import 'package:money/widgets/widgets_domain/field_widgets_helper.dart';
 
 const int _maxRows = 20;
-const String _typeArrow = ' → ';
 
 /// Length of the animation that folds a dismissed card away.
 const Duration _dismissDuration = Duration(milliseconds: DurationInMs.normal);
@@ -306,7 +306,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
     final String summary = AppL10n.tr(_textKeys[suggestion.kind]!.summary);
     final Transfer? firstPair = suggestion.pairs.firstOrNull;
     final String subject = firstPair != null
-        ? '${firstPair.source!.accountName}$_typeArrow${firstPair.relatedTransaction!.accountName}'
+        ? '${firstPair.source!.accountName}${SharedStrings.arrow}${firstPair.relatedTransaction!.accountName}'
         : suggestion.suggestedCategory?.name ?? suggestion.subject;
     final String total = joinCardDetails(<String>['($_count)', _formatAmount(suggestion.amount, _currency)]);
     return groupAsPlainText(
@@ -320,7 +320,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
           : suggestion.pairs.isNotEmpty
           ? <String>[
               for (final Transfer pair in suggestion.pairs)
-                '${_transactionAsPlainText(pair.source!)}$_typeArrow'
+                '${_transactionAsPlainText(pair.source!)}${SharedStrings.arrow}'
                     '${_transactionAsPlainText(pair.relatedTransaction!)}',
             ]
           : suggestion.transactions.map(_transactionAsPlainText).toList(),
@@ -345,7 +345,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
         title: Row(
           children: <Widget>[
             Expanded(child: buildCategoryColorAndNameWidget(category)),
-            if (type != null) Text('$_typeArrow${type.asString()}'),
+            if (type != null) Text('${SharedStrings.arrow}${type.asString()}'),
           ],
         ),
         subtitle: Text(_transactionCountOf(category)),
@@ -446,7 +446,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
   String _categoryAsPlainText(Category category) {
     final CategoryType? type = suggestion.suggestedTypes[category.uniqueId];
     return joinCardDetails(<String>[
-      if (type == null) category.name else '${category.name}$_typeArrow${type.asString()}',
+      if (type == null) category.name else '${category.name}${SharedStrings.arrow}${type.asString()}',
       _transactionCountOf(category),
     ]);
   }
@@ -608,10 +608,7 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
     }
     final Transaction? other = findOtherSideOf(t, account, widget.data);
     final Color color = getColorTheme(context).primary;
-    final int? categoryId = usualTransferCategoryIdOf(t, account, widget.data.getTransactions());
-    final String category = categoryId == null || categoryId == t.fieldCategoryId.value
-        ? t.categoryName
-        : '${t.categoryName}$_typeArrow${widget.data.getCategoryNameFromId(categoryId)}'.trim();
+    final String category = transferCategoryChangeOf(t, account, widget.data) ?? t.categoryName;
     return (
       title: t.getPayeeOrTransferCaption(),
       lines: <_DetailLine>[

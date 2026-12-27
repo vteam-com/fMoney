@@ -10,6 +10,9 @@ abstract class SharedStrings {
   /// An empty string token.
   static const String empty = '';
 
+  /// Arrow from one value to the next: an old value to its new one, or the account paying to the one paid.
+  static const String arrow = ' → ';
+
   /// A single space token.
   static const String space = ' ';
 

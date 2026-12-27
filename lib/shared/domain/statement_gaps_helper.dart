@@ -60,12 +60,12 @@ List<StatementGap> findStatementGaps({
 }
 
 /// Finds the statement gaps of [accounts], every account of [data] when null, as of [today] ([findStatementGaps]),
-/// among the transactions of [data] that count: not deleted nor voided. Every caller uses it, so the Assistant and the
+/// among the transactions of [data] that count ([Transaction.isLive]). Every caller uses it, so the Assistant and the
 /// AI tools report the same gaps.
 List<StatementGap> findStatementGapsOf(DataAbstract data, {required DateTime today, Iterable<Account>? accounts}) =>
     findStatementGaps(
       accounts: accounts ?? data.getAccounts(),
-      transactions: data.getTransactions().where((Transaction t) => t.fieldStatus.value != TransactionStatus.voided),
+      transactions: data.getTransactions().where((Transaction t) => t.isLive),
       today: today,
     );
 

@@ -1,4 +1,4 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 
 /// Room above and below the text of a medium Apple button (CupertinoButtonSize.medium).
@@ -39,7 +39,7 @@ class _CaptionedControl extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextStyle style = TextStyle(
       fontSize: SizeForText.small,
-      color: CupertinoColors.secondaryLabel.resolveFrom(context),
+      color: getColorTheme(context).onSurfaceVariant,
     );
     final String? detail = this.detail;
     return Column(

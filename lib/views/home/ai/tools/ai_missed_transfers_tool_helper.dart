@@ -1,6 +1,5 @@
 // ignore: fcheck_hardcoded_strings
 // Tool names, descriptions and results are written for the AI model, in English; the user never sees them.
-import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
@@ -42,7 +41,7 @@ Map<String, Object> _findMissedTransfers(Map<String, dynamic> args, Data data, A
   final Account account = aiItemById(args.intArg(_argAccountId), data.accounts, 'list_accounts');
   final List<Transaction> missed = findMissedTransfersWith(
     account,
-    data.getTransactions().where((Transaction t) => t.fieldStatus.value != TransactionStatus.voided).toList(),
+    data.getTransactions().where((Transaction t) => t.isLive).toList(),
     amount: args.doubleArg(_argAmount),
   );
   found?.remember(missed.map((Transaction t) => t.uniqueId));

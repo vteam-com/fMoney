@@ -109,6 +109,26 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     );
   }
 
+  /// Shows a large dialog titled [title] around the scrolling [child], with a button copying [textToCopy].
+  void _showCopyableDialog({required String title, required String textToCopy, required Widget child}) {
+    final Size window = MediaQuery.sizeOf(context);
+    adaptiveScreenSizeDialog(
+      context: context,
+      title: title,
+      actionButtons: <Widget>[
+        buildCopyButton(
+          () => copyToClipboardAndInformUser(context, textToCopy),
+          tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
+        ),
+      ],
+      child: SizedBox(
+        width: window.width * _detailsWidthFactor,
+        height: window.height * _detailsHeightFactor,
+        child: SingleChildScrollView(child: child),
+      ),
+    );
+  }
+
   /// Shows message details, including timestamp and full content.
   void _showMessageDetails() {
     final bool isUser = widget.message.type == ChatFrom.user;
@@ -118,51 +138,39 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       _showPromptPopup(widget.message.payloadSentToOllama);
     } else {
       // Show message details for AI messages
-      adaptiveScreenSizeDialog(
-        context: context,
+      _showCopyableDialog(
         title: AppL10n.tr(AppTranslationKeys.messageDetails),
-        actionButtons: <Widget>[
-          buildCopyButton(
-            () => copyToClipboardAndInformUser(context, widget.message.message),
-            tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
-          ),
-        ],
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width * _detailsWidthFactor,
-          height: MediaQuery.of(context).size.height * _detailsHeightFactor,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  AppL10n.tr(
-                    AppTranslationKeys.timestampTimestamp,
-                    params: <String, String>{
-                      'timestamp': widget.message.timestamp.toString(),
-                    },
-                  ),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                gapNormal(),
-                Text(
-                  AppL10n.tr(
-                    AppTranslationKeys.elapsedElapsed,
-                    params: <String, String>{
-                      'elapsed': getElapsedTime(widget.message.timestamp),
-                    },
-                  ),
-                  style: const TextStyle(fontStyle: FontStyle.italic),
-                ),
-                gapNormal(),
-                Text(
-                  AppL10n.tr(AppTranslationKeys.content),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                gapMedium(),
-                SelectableText(widget.message.message),
-              ],
+        textToCopy: widget.message.message,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              AppL10n.tr(
+                AppTranslationKeys.timestampTimestamp,
+                params: <String, String>{
+                  'timestamp': widget.message.timestamp.toString(),
+                },
+              ),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-          ),
+            gapNormal(),
+            Text(
+              AppL10n.tr(
+                AppTranslationKeys.elapsedElapsed,
+                params: <String, String>{
+                  'elapsed': getElapsedTime(widget.message.timestamp),
+                },
+              ),
+              style: const TextStyle(fontStyle: FontStyle.italic),
+            ),
+            gapNormal(),
+            Text(
+              AppL10n.tr(AppTranslationKeys.content),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            gapMedium(),
+            SelectableText(widget.message.message),
+          ],
         ),
       );
     }
@@ -172,24 +180,12 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
   void _showPromptPopup(Map<String, dynamic> jsonAsTextPayloadSentToOllama) {
     final String jsonAsText = const JsonEncoder.withIndent('  ').convert(jsonAsTextPayloadSentToOllama);
 
-    adaptiveScreenSizeDialog(
-      context: context,
+    _showCopyableDialog(
       title: AppL10n.tr(AppTranslationKeys.fullPromptSentToAi),
-      actionButtons: <Widget>[
-        buildCopyButton(
-          () => copyToClipboardAndInformUser(context, jsonAsText),
-          tooltip: AppL10n.tr(AppTranslationKeys.copyToClipboard),
-        ),
-      ],
-      child: SizedBox(
-        width: MediaQuery.of(context).size.width * _detailsWidthFactor,
-        height: MediaQuery.of(context).size.height * _detailsHeightFactor,
-        child: SingleChildScrollView(
-          child: SelectableText(
-            jsonAsText,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: SizeForText.small),
-          ),
-        ),
+      textToCopy: jsonAsText,
+      child: SelectableText(
+        jsonAsText,
+        style: const TextStyle(fontFamily: 'monospace', fontSize: SizeForText.small),
       ),
     );
   }

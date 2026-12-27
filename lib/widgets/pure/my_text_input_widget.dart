@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
 import 'package:money/widgets/pure/form_field_widget.dart';
 
@@ -127,7 +128,7 @@ class _MyTextInputState extends State<MyTextInput> {
           ? null
           : Padding(
               padding: const EdgeInsets.only(left: SizeForPadding.normal),
-              child: Icon(icon, size: SizeForIcon.medium, color: CupertinoColors.secondaryLabel.resolveFrom(context)),
+              child: Icon(icon, size: SizeForIcon.medium, color: getColorTheme(context).onSurfaceVariant),
             ),
       decoration: widget.border
           ? BoxDecoration(

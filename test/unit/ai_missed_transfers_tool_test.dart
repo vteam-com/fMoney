@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:money/data/helpers/transaction_type_helper.dart';
 import 'package:money/data/models/account_types_enum.dart';
 import 'package:money/shared/domain/account_entity.dart';
+import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
 import 'package:money/shared/domain/category_entity.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
@@ -104,6 +105,45 @@ void main() {
     final Map<String, dynamic> after = await findMissed(25);
     expect(after['rows'], isEmpty);
     expect(after['next_step'], contains('search_transactions'));
+  });
+
+  test('the Assistant leaves out a voided payment, as the tool does', () async {
+    final Transaction payment = createAiTestTransaction(
+      checking,
+      payee: payer,
+      amount: -25,
+      date: DateTime(2024, 4, 15),
+    );
+    expect(findBookkeepingSuggestions(Data()).single.transactions, <Transaction>[payment]);
+    expect(idsOf(await findMissed()), <int>[payment.uniqueId]);
+
+    payment.fieldStatus.value = TransactionStatus.voided;
+    expect(findBookkeepingSuggestions(Data()), isEmpty);
+    expect(idsOf(await findMissed()), isEmpty);
+  });
+
+  test('a voided transfer of the same amount does not stop make_transfer from linking what the tool found', () async {
+    final Transaction voided = createAiTestTransaction(
+      checking,
+      payee: payer,
+      amount: -25,
+      date: DateTime(2024, 6, 14),
+    );
+    moveTransactionsToAccount(<Transaction>[voided], policy, Data());
+    voided.fieldStatus.value = TransactionStatus.voided;
+    final Transaction payment = createAiTestTransaction(
+      checking,
+      payee: payer,
+      amount: -25,
+      date: DateTime(2024, 6, 15),
+    );
+
+    expect(idsOf(await findMissed()), <int>[payment.uniqueId]);
+    await runAiTool(tools, 'make_transfer', <String, dynamic>{
+      'transaction_ids': <int>[payment.uniqueId],
+      'account_id': policy.uniqueId,
+    });
+    expect(payment.relatedAccount, policy);
   });
 
   test('leaves out what does not repeat the earlier transfers', () async {

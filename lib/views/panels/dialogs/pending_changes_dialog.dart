@@ -25,9 +25,6 @@ const double _dialogWidth = 600.0;
 const double _dialogHeight = 900.0;
 const int _zeroIndex = 0;
 
-/// Between the old and the new value of a field in the changes copied as text.
-const String _changeArrow = ' → ';
-
 /// Indents the fields of an object in the changes copied as text.
 const String _fieldIndent = '  ';
 
@@ -251,7 +248,7 @@ class Mutations {
           final String values = switch (typeOfMutation) {
             MutationType.inserted => change.after,
             MutationType.deleted => change.before,
-            _ => '${change.before}$_changeArrow${change.after}',
+            _ => '${change.before}${SharedStrings.arrow}${change.after}',
           };
           text.writeln('$_fieldIndent${change.label}: $values');
         }

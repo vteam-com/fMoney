@@ -430,7 +430,7 @@ List<_Finding> _crossCurrencyTransfers(List<Transaction> large) {
     }
     Transaction? best;
     double bestGap = _crossCurrencyTolerance;
-    for (int j = i + 1; j < pool.length && _daysApart(a, pool[j]) <= _maxCrossCurrencyDays; j++) {
+    for (int j = i + 1; j < pool.length && aiDaysApart(a, pool[j]) <= _maxCrossCurrencyDays; j++) {
       final Transaction b = pool[j];
       final double gap = _conversionGap(a, b);
       if (!used.contains(b.uniqueId) && a.currency != b.currency && gap <= bestGap) {
@@ -597,7 +597,7 @@ List<(Transaction, Transaction)> _sameAmountPairs(
       if (used.contains(group[i].uniqueId)) {
         continue;
       }
-      for (int j = i + 1; j < group.length && _daysApart(group[i], group[j]) <= _maxDaysApart; j++) {
+      for (int j = i + 1; j < group.length && aiDaysApart(group[i], group[j]) <= _maxDaysApart; j++) {
         if (!used.contains(group[j].uniqueId) &&
             !(_isReconciled(group[i]) && _isReconciled(group[j])) &&
             accept(group[i], group[j])) {
@@ -630,6 +630,3 @@ double _impactOf(Transaction t) => t.getNormalizedAmount(t.fieldAmount.value.asD
 
 /// True when [t] matched a bank statement, which then confirms its amount and sign.
 bool _isReconciled(Transaction t) => t.fieldStatus.value == TransactionStatus.reconciled;
-
-/// Returns the number of calendar days between [a] and [b].
-int _daysApart(Transaction a, Transaction b) => calendarDaysBetween(a.fieldDateTime.value!, b.fieldDateTime.value!);

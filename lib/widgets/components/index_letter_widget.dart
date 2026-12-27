@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:money/helpers/color_helper.dart';
 import 'package:money/helpers/constants_helper.dart';
-import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
 /// Width of a letter strip, Apple's section index.
 const double indexLetterWidth = 20;
@@ -9,7 +8,7 @@ const double indexLetterWidth = 20;
 const double _unavailableLetterAlpha = 0.3;
 
 /// One letter of Apple's section index, the A–Z strip beside a list: plain accent text, dimmed when [onTap] is null
-/// as it has nothing to go to, and on the accent tint of the app's selected buttons while [isSelected] (a letter
+/// as it has nothing to go to, and in the app's [selectedItemColors] while [isSelected] (a letter
 /// filtering a list). Every letter strip in the app ([ListJumpBar], [PickerLetters]) is made of these, so they look
 /// alike.
 class IndexLetter extends StatelessWidget {
@@ -28,9 +27,9 @@ class IndexLetter extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
     final VoidCallback? onTap = this.onTap;
+    final ({Color background, Color foreground}) selection = selectedItemColors(context);
     final Color color = isSelected
-        // the label color reads on the light accent tint, as on the selected buttons
-        ? colors.onSurface
+        ? selection.foreground
         : onTap == null
         ? colors.onSurface.withValues(alpha: _unavailableLetterAlpha)
         : colors.primary;
@@ -47,7 +46,7 @@ class IndexLetter extends StatelessWidget {
         ? DecoratedBox(
             decoration: ShapeDecoration(
               shape: const StadiumBorder(),
-              color: colors.primary.withValues(alpha: accentGlassTintAlpha),
+              color: selection.background,
             ),
             child: label,
           )

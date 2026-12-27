@@ -15,24 +15,8 @@ import 'package:money/shared/domain/field_definition_cache_helper.dart';
 
 /// Represents event.
 class Event extends IdEntity<Event> {
-  /// Private constructor for static fields only
-  Event._static({
-    required int id,
-    required String name,
-    int categoryId = -1,
-    required DateTime? dateBegin,
-    required DateTime? dateEnd,
-    required String people,
-    required String memo,
-  }) : data = null {
-    this.fieldId.value = id;
-    this.fieldName.value = name;
-    this.fieldCategoryId.value = categoryId;
-    this.fieldDateBegin.value = dateBegin;
-    this.fieldDateEnd.value = dateEnd;
-    this.fieldPeople.value = people;
-    this.fieldMemo.value = memo;
-  }
+  /// Creates an event whose fields all hold their default value, only to describe the fields.
+  Event._template() : data = null;
 
   Event({
     required int id,
@@ -140,7 +124,7 @@ class Event extends IdEntity<Event> {
   }
 
   static final FieldDefinitionCache<Event> _fieldDefinitionCache = FieldDefinitionCache<Event>(
-    instanceFactory: _createStaticFieldInstance,
+    instanceFactory: Event._template,
     blueprints: <FieldBlueprint<Event>>[
       FieldBlueprint<Event>(selector: (Event tmpInstance) => tmpInstance.fieldId),
       FieldBlueprint<Event>(
@@ -191,18 +175,6 @@ class Event extends IdEntity<Event> {
 
   /// Returns the event name or a generated fallback.
   String get eventName => fieldName.value.isEmpty ? '${SharedDomainStrings.domainString050}$uniqueId' : fieldName.value;
-
-  /// Creates a lightweight static [Event] used only for field definition wiring.
-  static Event _createStaticFieldInstance() {
-    return Event._static(
-      id: -1,
-      name: '',
-      dateBegin: null,
-      dateEnd: null,
-      people: '',
-      memo: '',
-    );
-  }
 
   /// Returns the field definitions for Event entities.
   static Fields<Event> get fields => _fieldDefinitionCache.fields;

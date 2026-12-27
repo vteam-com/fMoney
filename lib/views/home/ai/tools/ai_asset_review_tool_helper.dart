@@ -395,8 +395,8 @@ class _AssetReview {
 
   /// Returns the transactions of other accounts that could be the other side of [t] as a transfer, closest first.
   List<Transaction> _otherSides(Transaction t) =>
-      all.where((Transaction o) => canLinkAsTransfer(t, o) && _daysApart(t, o) <= _maxLinkDays).toList()
-        ..sort((Transaction a, Transaction b) => _daysApart(t, a).compareTo(_daysApart(t, b)));
+      all.where((Transaction o) => canLinkAsTransfer(t, o) && aiDaysApart(t, o) <= _maxLinkDays).toList()
+        ..sort((Transaction a, Transaction b) => aiDaysApart(t, a).compareTo(aiDaysApart(t, b)));
 
   /// Returns the spending in other accounts that looks like the payment of [added]: the same amount within days,
   /// or a close amount within a month that names the asset (the last level of the account's name). Closest amount first.
@@ -410,9 +410,9 @@ class _AssetReview {
               t.fieldAccountId.value != account.uniqueId &&
               !t.isTransfer &&
               t.amount < 0 &&
-              ((gap(t) < _minAmount && _daysApart(added, t) <= _maxLinkDays) ||
+              ((gap(t) < _minAmount && aiDaysApart(added, t) <= _maxLinkDays) ||
                   (gap(t) <= amount * _paymentTolerance &&
-                      _daysApart(added, t) <= _maxPaymentDays &&
+                      aiDaysApart(added, t) <= _maxPaymentDays &&
                       _mentions(t, name))),
         )
         .toList()
@@ -459,9 +459,6 @@ bool _mentions(Transaction t, String name) =>
 
 /// Returns [text] in lowercase with only its letters and digits, so "T-Bird" and "TBIRD" compare equal.
 String _normalized(String text) => alphanumericOnly(text.toLowerCase());
-
-/// Returns the number of calendar days between [a] and [b].
-int _daysApart(Transaction a, Transaction b) => calendarDaysBetween(a.fieldDateTime.value!, b.fieldDateTime.value!);
 
 /// Returns today's date [years] years ago.
 DateTime _yearsAgo(int years) {

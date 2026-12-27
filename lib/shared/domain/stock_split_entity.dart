@@ -20,18 +20,8 @@ import 'package:money/shared/domain/security_operations_interface.dart';
 
 /// Represents stock split.
 class StockSplit extends IdEntity<StockSplit> {
-  /// Private constructor for static fields only
-  StockSplit._static({
-    required DateTime? date,
-    required int security,
-    required int numerator,
-    required int denominator,
-  }) : data = null {
-    this.fieldDate.value = date;
-    this.fieldSecurity.value = security;
-    this.fieldNumerator.value = numerator;
-    this.fieldDenominator.value = denominator;
-  }
+  /// Creates a stock split whose fields all hold their default value, only to describe the fields.
+  StockSplit._template() : data = null;
 
   /// Constructor from a SQLite row
   factory StockSplit.fromJson(MyJson row, SecurityOperations<DataObject> data) {
@@ -90,7 +80,7 @@ class StockSplit extends IdEntity<StockSplit> {
   }
 
   static final FieldDefinitionCache<StockSplit> _fieldDefinitionCache = FieldDefinitionCache<StockSplit>(
-    instanceFactory: () => StockSplit._static(date: null, security: -1, numerator: 1, denominator: 1),
+    instanceFactory: StockSplit._template,
     blueprints: <FieldBlueprint<StockSplit>>[
       FieldBlueprint<StockSplit>(selector: (StockSplit tmp) => tmp.fieldId),
       FieldBlueprint<StockSplit>(selector: (StockSplit tmp) => tmp.fieldDate),

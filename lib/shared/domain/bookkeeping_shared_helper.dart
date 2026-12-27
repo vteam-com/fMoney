@@ -7,9 +7,6 @@ import 'package:money/shared/domain/transaction_entity.dart';
 /// Separator of the parts of a suggestion's key.
 const String suggestionKeySeparator = ':';
 
-/// Arrow between the account paying and the account paid in a transfer suggestion's subject.
-const String suggestionTransferArrow = ' → ';
-
 /// Separator of the accounts listed in a suggestion's subject.
 const String suggestionAccountsSeparator = ', ';
 

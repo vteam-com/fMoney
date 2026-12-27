@@ -8,6 +8,7 @@ import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/list_helper.dart';
+import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/alias_entity.dart';
 import 'package:money/shared/domain/bookkeeping_rules_helper.dart';
@@ -84,9 +85,6 @@ const String _argPeople = 'people';
 
 /// Argument: an event's memo.
 const String _argMemo = 'memo';
-
-/// Shows a field's old value before its new one in a confirmation line.
-const String _changeArrow = ' → ';
 
 /// Most transactions one change may touch.
 const int _maxTransactionsPerChange = 500;
@@ -258,12 +256,10 @@ String _detailLine(Transaction t) =>
     '${dateToString(t.fieldDateTime.value)}   ${t.accountName}   ${t.fieldAmount.value}   ${aiPayeeOrTransferName(t)}';
 
 /// Returns the confirmation-dialog line of [t] becoming a transfer with [to] in [data], with its category before and
-/// after when that changes ([usualTransferCategoryIdOf]).
+/// after when that changes ([transferCategoryChangeOf]).
 String _transferDetailLine(Transaction t, Account to, Data data) {
-  final int? categoryId = usualTransferCategoryIdOf(t, to, data.getTransactions());
-  return categoryId == null || categoryId == t.fieldCategoryId.value
-      ? _detailLine(t)
-      : '${_detailLine(t)}   ${t.categoryName}$_changeArrow${data.getCategoryNameFromId(categoryId)}';
+  final String? categoryChange = transferCategoryChangeOf(t, to, data);
+  return categoryChange == null ? _detailLine(t) : '${_detailLine(t)}   $categoryChange';
 }
 
 /// Returns the first [_maxDetailLines] dialog lines for [transactions].
@@ -443,7 +439,9 @@ List<_EventFieldChange> _eventChanges(Map<String, dynamic> args, Event? event, D
 /// Returns the confirmation-dialog line of [change]: its label, then its old value (when any) and new value.
 String _eventChangeLine(_EventFieldChange change) {
   final String label = AppL10n.tr(change.labelKey);
-  return change.before.isEmpty ? '$label: ${change.after}' : '$label: ${change.before}$_changeArrow${change.after}';
+  return change.before.isEmpty
+      ? '$label: ${change.after}'
+      : '$label: ${change.before}${SharedStrings.arrow}${change.after}';
 }
 
 /// Returns [date] as YYYY-MM-DD, or an empty string when there is none.
@@ -511,7 +509,7 @@ Future<Map<String, Object>> _makeTransfer(Map<String, dynamic> args, Data data, 
 /// ([TransferConflicts]), one sentence per problem; empty when none.
 List<String> _transferConflictsOf(List<Transaction> transactions, Account to, Data data) {
   final String toName = to.fieldName.value;
-  final TransferConflicts records = TransferConflicts(data.transactions.iterableList());
+  final TransferConflicts records = TransferConflicts(data.getTransactions().where((Transaction t) => t.isLive));
   final List<String> conflicts = <String>[
     if (TransferConflicts.isClosedAtZero(to))
       '$toName is closed at a zero balance: a new transaction there would leave it off zero.',

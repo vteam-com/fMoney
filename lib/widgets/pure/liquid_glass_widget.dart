@@ -53,9 +53,8 @@ const double _halfSide = 2;
 /// The shader's own floats come after the size the engine sets (two floats).
 const int _firstShaderFloat = 2;
 
-/// Opacity of the accent tint that marks the main action or the picked item on glass (a primary or selected
-/// [MyButton], the picked index letter): light enough for the glass's sheen and rim to
-/// show, and for a label-colored caption to reach 4.5:1 over it with every theme color.
+/// Opacity of the accent tint that marks the main action on glass (a primary [MyButton]): light enough for the
+/// glass's sheen and rim to show, and for a label-colored caption to reach 4.5:1 over it with every theme color.
 const double accentGlassTintAlpha = 0.3;
 
 /// The blur under the bend, shared by every piece of glass: it never changes.

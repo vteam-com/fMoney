@@ -5,6 +5,7 @@ import 'package:money/data/models/data_interface.dart';
 import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/list_helper.dart';
 import 'package:money/helpers/misc_helpers.dart';
+import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/account_entity.dart';
 import 'package:money/shared/domain/bookkeeping_shared_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
@@ -213,7 +214,7 @@ List<BookkeepingSuggestion> findUsualTransfers(List<Transaction> live, {Set<int>
         kind: SuggestionKind.usualTransfer,
         severity: SuggestionSeverity.suggestion,
         subject:
-            '${group.text}$suggestionTransferArrow'
+            '${group.text}${SharedStrings.arrow}'
             '${group.account?.fieldName.value ?? group.accounts.map((Account a) => a.fieldName.value).join(
                   suggestionAccountsSeparator,
                 )}',
@@ -280,6 +281,15 @@ int? usualTransferCategoryIdOf(Transaction t, Account account, Iterable<Transact
   }
   final Map<int, int> counts = countBy(earlier, (Transaction x) => x.fieldCategoryId.value);
   return counts.keys.reduce((int a, int b) => counts[b]! > counts[a]! ? b : a);
+}
+
+/// Returns the category of [t] in [data] before and after it becomes a transfer with [account], as "old → new", or
+/// null when it keeps its category ([usualTransferCategoryIdOf]).
+String? transferCategoryChangeOf(Transaction t, Account account, DataAbstract data) {
+  final int? categoryId = usualTransferCategoryIdOf(t, account, data.getTransactions());
+  return categoryId == null || categoryId == t.fieldCategoryId.value
+      ? null
+      : '${t.categoryName}${SharedStrings.arrow}${data.getCategoryNameFromId(categoryId)}'.trim();
 }
 
 /// Returns which of [accounts], those the transfers of the same payee or memo went to, [t] goes to by evidence, or
@@ -428,7 +438,7 @@ List<BookkeepingSuggestion> findMisdirectedTransfers(List<Transaction> live) {
       BookkeepingSuggestion.forTransactions(
         kind: SuggestionKind.misdirectedTransfer,
         severity: SuggestionSeverity.warning,
-        subject: '${group.text}: ${group.from.fieldName.value}$suggestionTransferArrow${group.to.fieldName.value}',
+        subject: '${group.text}: ${group.from.fieldName.value}${SharedStrings.arrow}${group.to.fieldName.value}',
         transactions: group.transactions,
         accounts: <Account>[group.to],
         suggestedAccount: group.to,

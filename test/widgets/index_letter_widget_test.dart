@@ -3,13 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money/widgets/components/index_letter_widget.dart';
 import 'package:money/widgets/list/list_jump_bar_widget.dart';
 import 'package:money/widgets/pickers/letter_picker_widget.dart';
-import 'package:money/widgets/pure/liquid_glass_widget.dart';
 
 /// The color the letter [text] is painted in.
 Color? _color(WidgetTester tester, String text) => tester.widget<Text>(find.text(text)).style?.color;
 
 void main() {
-  testWidgets('a letter is plain accent text, dimmed without a target, on the accent tint when selected', (
+  testWidgets('a letter is plain accent text, dimmed without a target, in the selection colors when selected', (
     WidgetTester tester,
   ) async {
     final List<String> taps = <String>[];
@@ -36,11 +35,11 @@ void main() {
 
     expect(_color(tester, 'A'), colors.primary);
     expect(_color(tester, 'B'), colors.onSurface.withValues(alpha: 0.3));
-    expect(_color(tester, 'C'), colors.onSurface);
-    final DecoratedBox tint = tester.widget<DecoratedBox>(
+    expect(_color(tester, 'C'), colors.onPrimary);
+    final DecoratedBox face = tester.widget<DecoratedBox>(
       find.ancestor(of: find.text('C'), matching: find.byType(DecoratedBox)).first,
     );
-    expect((tint.decoration as ShapeDecoration).color, colors.primary.withValues(alpha: accentGlassTintAlpha));
+    expect((face.decoration as ShapeDecoration).color, colors.primary);
     await tester.tap(find.text('A'));
     await tester.tap(find.text('B'), warnIfMissed: false);
     await tester.tap(find.text('C'));

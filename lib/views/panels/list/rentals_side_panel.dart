@@ -51,17 +51,11 @@ class ViewRentalsSidePanel {
         );
       }
 
-      final List<PairXYY> dataPoints = <PairXYY>[];
-
-      if (!rental.dateRangeOfOperation.hasNullDates) {
-        for (int year = rental.dateRangeOfOperation.min!.year; year <= rental.dateRangeOfOperation.max!.year; year++) {
-          RentalPnL? pnl = rental.pnlOverYears[year];
-          pnl ??= RentalPnL(date: DateTime(year, 1, 1));
-          dataPoints.add(PairXYY(year.toString(), pnl.profit, pnl.income));
-        }
-      }
-
-      return Chart(list: dataPoints);
+      return Chart(
+        list: <PairXYY>[
+          for (final RentalPnL pnl in rental.pnlOfEveryYear) PairXYY(pnl.date.year.toString(), pnl.profit, pnl.income),
+        ],
+      );
     }
   }
 
@@ -87,32 +81,22 @@ class ViewRentalsSidePanel {
     }
 
     // Show PnL for the selected rental property, per year
-    final List<Widget> pnlCards = <Widget>[];
-
-    if (!rental.dateRangeOfOperation.hasNullDates) {
-      for (int year = rental.dateRangeOfOperation.min!.year; year <= rental.dateRangeOfOperation.max!.year; year++) {
-        RentalPnL? pnl = rental.pnlOverYears[year];
-        pnl ??= RentalPnL(date: DateTime(year, 1, 1));
-        pnlCards.add(
-          RentalPnLCard(
-            pnl: pnl,
-            onCaptionTap: (RentalCategoryRole role) {
-              final int categoryId = rental.categoryFieldOf(role).value;
-              if (categoryId >= 0) {
-                MenuEntry.toCategoryId(categoryId).onPressed();
-              }
-            },
-          ),
-        );
-      }
-    }
-
-    pnlCards.add(
+    final List<Widget> pnlCards = <Widget>[
+      for (final RentalPnL pnl in rental.pnlOfEveryYear)
+        RentalPnLCard(
+          pnl: pnl,
+          onCaptionTap: (RentalCategoryRole role) {
+            final int categoryId = rental.categoryFieldOf(role).value;
+            if (categoryId >= 0) {
+              MenuEntry.toCategoryId(categoryId).onPressed();
+            }
+          },
+        ),
       RentalPnLCard(
         pnl: rental.lifeTimePnL,
         customTitle: AppL10n.tr(AppTranslationKeys.lifeTimePnl),
       ),
-    );
+    ];
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,

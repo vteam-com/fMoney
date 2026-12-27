@@ -263,16 +263,7 @@ class _ImportTransactionsPanelState extends State<ImportTransactionsPanel> {
 
     final List<String> choiceOfDateFormat = _getValidDateFormats(_values);
 
-    if (choiceOfDateFormat.isEmpty) {
-      return Text(
-        AppL10n.tr(AppTranslationKeys.badDateFormat),
-        style: TextStyle(
-          color: context.colorTheme.getColorForState(ColorState.error),
-        ),
-      );
-    }
-
-    // convertAndNotify keeps the choice valid; never switch it here without parsing again
+    // No format reads every date, or the chosen one no longer does: convertAndNotify keeps the choice valid; never switch it here without parsing again
     if (!choiceOfDateFormat.contains(userChoiceOfDateFormat)) {
       return Text(
         AppL10n.tr(AppTranslationKeys.badDateFormat),

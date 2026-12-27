@@ -213,6 +213,14 @@ class RentBuilding extends IdEntity<RentBuilding> {
   );
 
   Map<int, RentalPnL> pnlOverYears = <int, RentalPnL>{};
+
+  /// The profit and loss of every year of operation, oldest first; an empty one for a year without transactions.
+  List<RentalPnL> get pnlOfEveryYear => <RentalPnL>[
+    if (!dateRangeOfOperation.hasNullDates)
+      for (int year = dateRangeOfOperation.min!.year; year <= dateRangeOfOperation.max!.year; year++)
+        pnlOverYears[year] ?? RentalPnL(date: DateTime(year)),
+  ];
+
   List<RentUnit> units = <RentUnit>[];
 
   Account? account;

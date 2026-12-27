@@ -638,6 +638,10 @@ class Transaction extends IdEntity<Transaction> {
     return transactionIsMatchingAnyOfTheseCategories(this, categoriesToMatch);
   }
 
+  /// Returns true when this transaction counts in the analyses of the books: neither deleted nor voided. The Assistant
+  /// and the AI tools all tell by it, so they find the same transactions.
+  bool get isLive => !isDeleted && fieldStatus.value != TransactionStatus.voided;
+
   /// Returns true when this transaction has one or more splits.
   bool get isSplit => this.splits.isNotEmpty;
 

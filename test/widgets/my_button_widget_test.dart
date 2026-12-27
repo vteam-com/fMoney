@@ -172,14 +172,23 @@ void main() {
     expect(() => MyButton(text: 'x', onPressed: () {}, isPrimary: true, isPlain: true), throwsAssertionError);
   });
 
-  testWidgets('a selection is the accent when on and plain when off, and screen readers hear which', (
+  testWidgets('a selection takes the selection colors when on and is plain when off, and screen readers hear which', (
     WidgetTester tester,
   ) async {
     final SemanticsHandle semantics = tester.ensureSemantics();
     await _pumpButton(tester, MyButton(text: 'On', onPressed: () {}, isSelected: true));
 
-    expect(_glassTint(tester), _accent(tester).withValues(alpha: 0.3));
+    final ColorScheme colors = Theme.of(tester.element(find.text('On'))).colorScheme;
+    expect(find.byType(LiquidGlass), findsNothing);
+    expect(_groupedTint(tester, 'On').color, colors.primary);
+    expect(tester.widget<CupertinoButton>(find.byType(CupertinoButton)).foregroundColor, colors.onPrimary);
     expect(tester.getSemantics(find.text('On')), isSemantics(isSelected: true));
+
+    // disabled, its capsule fades and the button dims its caption itself
+    await _pumpButton(tester, const MyButton(text: 'On', onPressed: null, isSelected: true));
+
+    expect(_groupedTint(tester, 'On').color, colors.primary.withValues(alpha: 0.12));
+    expect(tester.widget<CupertinoButton>(find.byType(CupertinoButton)).foregroundColor, isNull);
 
     await _pumpButton(tester, MyButton(text: 'Off', onPressed: () {}, isSelected: false));
 
@@ -213,8 +222,8 @@ void main() {
     }
   });
 
-  testWidgets('in a glass group, a primary or selected button is the accent tint of a standalone one, a default one '
-      'sits bare like the icon buttons', (WidgetTester tester) async {
+  testWidgets('in a glass group, a primary button is the accent tint of a standalone one, a selected one the selection '
+      'color, a default one sits bare like the icon buttons', (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -231,14 +240,22 @@ void main() {
       ),
     );
 
-    for (final String text in <String>['Save', 'On']) {
-      final ShapeDecoration decoration = _groupedTint(tester, text);
-      final Color accent = CupertinoTheme.of(tester.element(find.text(text))).primaryColor;
-      expect(decoration.color, accent.withValues(alpha: 0.3), reason: text);
+    final BuildContext context = tester.element(find.text('Save'));
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final Map<String, ({Color background, Color foreground})> expected =
+        <String, ({Color background, Color foreground})>{
+          'Save': (
+            background: CupertinoTheme.of(context).primaryColor.withValues(alpha: 0.3),
+            foreground: CupertinoColors.label.resolveFrom(context),
+          ),
+          'On': (background: colors.primary, foreground: colors.onPrimary),
+        };
+    for (final MapEntry<String, ({Color background, Color foreground})> entry in expected.entries) {
+      expect(_groupedTint(tester, entry.key).color, entry.value.background, reason: entry.key);
       final CupertinoButton button = tester.widget<CupertinoButton>(
-        find.ancestor(of: find.text(text), matching: find.byType(CupertinoButton)),
+        find.ancestor(of: find.text(entry.key), matching: find.byType(CupertinoButton)),
       );
-      expect(button.foregroundColor, CupertinoColors.label.resolveFrom(tester.element(find.text(text))), reason: text);
+      expect(button.foregroundColor, entry.value.foreground, reason: entry.key);
     }
     final CupertinoButton bare = tester.widget<CupertinoButton>(
       find.ancestor(of: find.text('Default'), matching: find.byType(CupertinoButton)),

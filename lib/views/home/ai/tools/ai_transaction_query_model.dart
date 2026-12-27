@@ -226,9 +226,11 @@ String aiPayeeOrTransferName(Transaction t) {
   return t.payeeName;
 }
 
-/// True when [t] counts in an analysis: not deleted, dated, and not voided.
-bool aiIsLive(Transaction t) =>
-    !t.isDeleted && t.fieldDateTime.value != null && t.fieldStatus.value != TransactionStatus.voided;
+/// True when [t] counts in an analysis ([Transaction.isLive]) and is dated.
+bool aiIsLive(Transaction t) => t.isLive && t.fieldDateTime.value != null;
+
+/// Returns the number of calendar days between the dated [a] and [b].
+int aiDaysApart(Transaction a, Transaction b) => calendarDaysBetween(a.fieldDateTime.value!, b.fieldDateTime.value!);
 
 /// Returns the signed amount of [t] in cents, so equal amounts compare exactly.
 int aiCentsOf(Transaction t) => (t.fieldAmount.value.asDouble() * _centsPerUnit).round();

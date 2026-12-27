@@ -8,6 +8,7 @@ import 'package:archive/archive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:money/helpers/app_l10n_service.dart';
 import 'package:money/helpers/app_translation_keys.dart';
+import 'package:money/helpers/date_helper.dart';
 import 'package:money/helpers/shared_strings_helper.dart';
 import 'package:money/shared/domain/data_facade.dart';
 import 'package:money/views/imports/formats/csv_import_view.dart';
@@ -21,8 +22,6 @@ const int _oneInt = 1;
 const int _twoInt = 2;
 const int _unsetIndex = -1;
 const int _headerPreviewCount = 10;
-const int _datePadWidth = 2;
-const String _datePadChar = '0';
 const int _excelDateMin = 20000;
 const int _excelDateMax = 60000;
 const int _excelBaseYear = 1899;
@@ -173,7 +172,7 @@ String excelSerialDateToIso(String value) {
   // Excel's day 1 = 1900-01-01 (Excel bug means 1900-02-29 exists)
   final DateTime baseDate = DateTime(_excelBaseYear, _excelBaseMonth, _excelBaseDay);
   final DateTime convertedDate = baseDate.add(Duration(days: excelDate.floor()));
-  return '${convertedDate.year}-${convertedDate.month.toString().padLeft(_datePadWidth, _datePadChar)}-${convertedDate.day.toString().padLeft(_datePadWidth, _datePadChar)}';
+  return dateToString(convertedDate);
 }
 
 /// Returns the text of each `<si>` entry of an XLSX sharedStrings.xml, joining rich-text runs.

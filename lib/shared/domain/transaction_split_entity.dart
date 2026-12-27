@@ -14,9 +14,6 @@ import 'package:money/shared/domain/entity_data_operations_interface.dart';
 import 'package:money/shared/domain/field_definition_cache_helper.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 
-const int _zeroInt = 0;
-const double _zeroDouble = 0.0;
-
 /*
   SQLite table definition
 
@@ -36,28 +33,8 @@ typedef TransactionSplitData = EntityDataOperations<DataObject, Payee, Category,
 
 /// Represents transaction split.
 class TransactionSplit extends IdEntity<TransactionSplit> {
-  /// Private constructor for static fields only
-  TransactionSplit._static({
-    required int id,
-    required int transactionId,
-    required int categoryId,
-    required int payeeId,
-    required double amount,
-    required int transferId,
-    required String memo,
-    required int flags,
-    required DateTime? budgetBalanceDate,
-  }) {
-    this.fieldId.value = id;
-    this.fieldTransactionId.value = transactionId;
-    this.fieldCategoryId.value = categoryId;
-    this.fieldPayeeId.value = payeeId;
-    this.fieldAmount.value.setAmount(amount);
-    this.fieldTransferId.value = transferId;
-    this.fieldMemo.value = memo;
-    this.fieldFlags.value = flags;
-    this.fieldBudgetBalanceDate.value = budgetBalanceDate;
-  }
+  /// Creates a split whose fields all hold their default value, only to describe the fields.
+  TransactionSplit._template();
 
   /// Creates a split of [data] whose fields all hold their default value.
   TransactionSplit._blank(this.data);
@@ -186,17 +163,7 @@ class TransactionSplit extends IdEntity<TransactionSplit> {
   String get categoryName => data.getCategoryNameFromId(fieldCategoryId.value);
 
   static final FieldDefinitionCache<TransactionSplit> _fieldDefinitionCache = FieldDefinitionCache<TransactionSplit>(
-    instanceFactory: () => TransactionSplit._static(
-      id: unsetId,
-      transactionId: unsetId,
-      categoryId: unsetId,
-      payeeId: unsetId,
-      amount: _zeroDouble,
-      transferId: unsetId,
-      memo: '',
-      flags: _zeroInt,
-      budgetBalanceDate: null,
-    ),
+    instanceFactory: TransactionSplit._template,
     blueprints: <FieldBlueprint<TransactionSplit>>[
       FieldBlueprint<TransactionSplit>(selector: (TransactionSplit tmp) => tmp.fieldId),
       FieldBlueprint<TransactionSplit>(selector: (TransactionSplit tmp) => tmp.fieldTransactionId),
