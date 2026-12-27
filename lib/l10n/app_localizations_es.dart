@@ -2196,6 +2196,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get receiver => 'Receptor';
 
   @override
+  String get reconcileAllMatches => 'Todo coincide con el saldo hasta la fecha del extracto: marque todo y finalice.';
+
+  @override
+  String get reconcileAllToDate => 'Todo hasta hoy';
+
+  @override
+  String get reconcileClearAll => 'Marcar todo';
+
+  @override
   String get reconciledBalance => 'Saldo conciliado';
 
   @override
@@ -2207,25 +2216,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get reconcileAllMatches => 'Todo coincide con el saldo hasta la fecha del extracto: marque todo y finalice.';
-
-  @override
-  String get reconcileAllToDate => 'Todo hasta hoy';
-
-  @override
-  String get reconcileClearAll => 'Marcar todo';
-
-  @override
   String get reconcileFinishAndNext => 'Finalizar y siguiente';
+
+  @override
+  String get reconcileInstructions => 'Marque con C cada transacción del extracto hasta que la diferencia sea cero.';
 
   @override
   String get reconcileNextStatement => 'Próximo extracto';
 
   @override
   String get reconcileUndoClearAll => 'Deshacer marcar todo';
-
-  @override
-  String get reconcileInstructions => 'Marque con C cada transacción del extracto hasta que la diferencia sea cero.';
 
   @override
   String get reconcileWithStatement => 'Conciliar con un extracto';

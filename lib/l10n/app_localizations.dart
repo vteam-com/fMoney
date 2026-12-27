@@ -4006,24 +4006,6 @@ abstract class AppLocalizations {
   /// **'Receiver'**
   String get receiver;
 
-  /// No description provided for @reconciledBalance.
-  ///
-  /// In en, this message translates to:
-  /// **'Reconciled balance'**
-  String get reconciledBalance;
-
-  /// No description provided for @reconciledStatusLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Reconciled transactions cannot change status.'**
-  String get reconciledStatusLocked;
-
-  /// No description provided for @reconciledTransactionsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} transactions reconciled'**
-  String reconciledTransactionsCount(String count);
-
   /// No description provided for @reconcileAllMatches.
   ///
   /// In en, this message translates to:
@@ -4042,11 +4024,35 @@ abstract class AppLocalizations {
   /// **'Clear all'**
   String get reconcileClearAll;
 
+  /// No description provided for @reconciledBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconciled balance'**
+  String get reconciledBalance;
+
+  /// No description provided for @reconciledStatusLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconciled transactions cannot change status.'**
+  String get reconciledStatusLocked;
+
+  /// No description provided for @reconciledTransactionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} transactions reconciled'**
+  String reconciledTransactionsCount(String count);
+
   /// No description provided for @reconcileFinishAndNext.
   ///
   /// In en, this message translates to:
   /// **'Finish and next'**
   String get reconcileFinishAndNext;
+
+  /// No description provided for @reconcileInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Set each transaction on the statement to C until the difference is zero.'**
+  String get reconcileInstructions;
 
   /// No description provided for @reconcileNextStatement.
   ///
@@ -4059,12 +4065,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo clear all'**
   String get reconcileUndoClearAll;
-
-  /// No description provided for @reconcileInstructions.
-  ///
-  /// In en, this message translates to:
-  /// **'Set each transaction on the statement to C until the difference is zero.'**
-  String get reconcileInstructions;
 
   /// No description provided for @reconcileWithStatement.
   ///

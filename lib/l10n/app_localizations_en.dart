@@ -2188,6 +2188,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiver => 'Receiver';
 
   @override
+  String get reconcileAllMatches => 'Everything up to the statement date matches its balance: clear all, then finish.';
+
+  @override
+  String get reconcileAllToDate => 'Everything to date';
+
+  @override
+  String get reconcileClearAll => 'Clear all';
+
+  @override
   String get reconciledBalance => 'Reconciled balance';
 
   @override
@@ -2199,25 +2208,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get reconcileAllMatches => 'Everything up to the statement date matches its balance: clear all, then finish.';
-
-  @override
-  String get reconcileAllToDate => 'Everything to date';
-
-  @override
-  String get reconcileClearAll => 'Clear all';
-
-  @override
   String get reconcileFinishAndNext => 'Finish and next';
+
+  @override
+  String get reconcileInstructions => 'Set each transaction on the statement to C until the difference is zero.';
 
   @override
   String get reconcileNextStatement => 'Next statement';
 
   @override
   String get reconcileUndoClearAll => 'Undo clear all';
-
-  @override
-  String get reconcileInstructions => 'Set each transaction on the statement to C until the difference is zero.';
 
   @override
   String get reconcileWithStatement => 'Reconcile with a statement';
