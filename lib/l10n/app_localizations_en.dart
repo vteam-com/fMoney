@@ -606,10 +606,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantUsualTransferExplanation =>
-      'These transactions have no category, but the same payee or memo was recorded before as a transfer to this account. Recorded as transfers, they keep the balances of both accounts right. When it went to more than one account, pick the right one for each transaction.';
+      'The same payee or memo was recorded before as a transfer to this account, but these transactions are not. Those that already have a category also repeat the amount of the earlier transfers. Recorded as transfers, they keep the balances of both accounts right. When it went to more than one account, pick the right one for each transaction.';
 
   @override
-  String get assistantUsualTransferSummary => 'Uncategorized transactions that were transfers before';
+  String get assistantUsualTransferSummary => 'Transactions that were transfers before';
 
   @override
   String get assistantWealthMovementExplanation =>

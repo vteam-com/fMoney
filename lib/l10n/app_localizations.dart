@@ -1073,13 +1073,13 @@ abstract class AppLocalizations {
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
-  /// **'These transactions have no category, but the same payee or memo was recorded before as a transfer to this account. Recorded as transfers, they keep the balances of both accounts right. When it went to more than one account, pick the right one for each transaction.'**
+  /// **'The same payee or memo was recorded before as a transfer to this account, but these transactions are not. Those that already have a category also repeat the amount of the earlier transfers. Recorded as transfers, they keep the balances of both accounts right. When it went to more than one account, pick the right one for each transaction.'**
   String get assistantUsualTransferExplanation;
 
   /// Bookkeeping suggestions
   ///
   /// In en, this message translates to:
-  /// **'Uncategorized transactions that were transfers before'**
+  /// **'Transactions that were transfers before'**
   String get assistantUsualTransferSummary;
 
   /// Bookkeeping suggestions

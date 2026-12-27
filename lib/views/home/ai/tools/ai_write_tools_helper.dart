@@ -18,6 +18,7 @@ import 'package:money/shared/domain/event_entity.dart';
 import 'package:money/shared/domain/payee_entity.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transfer_conflicts_helper.dart';
+import 'package:money/shared/domain/transfer_destination_rules_helper.dart';
 import 'package:money/shared/domain/transfer_linkage_service.dart';
 import 'package:money/views/home/ai/tools/ai_data_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_tool_args_helper.dart';
@@ -256,6 +257,15 @@ Future<Map<String, Object>> _confirmThenApply(
 String _detailLine(Transaction t) =>
     '${dateToString(t.fieldDateTime.value)}   ${t.accountName}   ${t.fieldAmount.value}   ${aiPayeeOrTransferName(t)}';
 
+/// Returns the confirmation-dialog line of [t] becoming a transfer with [to] in [data], with its category before and
+/// after when that changes ([usualTransferCategoryIdOf]).
+String _transferDetailLine(Transaction t, Account to, Data data) {
+  final int? categoryId = usualTransferCategoryIdOf(t, to, data.getTransactions());
+  return categoryId == null || categoryId == t.fieldCategoryId.value
+      ? _detailLine(t)
+      : '${_detailLine(t)}   ${t.categoryName}$_changeArrow${data.getCategoryNameFromId(categoryId)}';
+}
+
 /// Returns the first [_maxDetailLines] dialog lines for [transactions].
 List<String> _detailLines(Iterable<Transaction> transactions) =>
     transactions.take(_maxDetailLines).map(_detailLine).toList();
@@ -492,7 +502,7 @@ Future<Map<String, Object>> _makeTransfer(Map<String, dynamic> args, Data data, 
       AppTranslationKeys.aiChangeMakeTransfer,
       params: <String, String>{'account': to.fieldName.value, 'count': '${transactions.length}'},
     ),
-    details: _detailLines(transactions),
+    details: transactions.take(_maxDetailLines).map((Transaction t) => _transferDetailLine(t, to, data)).toList(),
     apply: () => _outcome(true, moveTransactionsToAccount(transactions, to, data)),
   );
 }

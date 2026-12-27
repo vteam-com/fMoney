@@ -558,7 +558,7 @@ void main() {
     final Transaction payment = addCardBills(<Account>[card], checking);
     await pumpTestApp(tester, services, BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()));
 
-    expect(find.text('Uncategorized transactions that were transfers before'), findsOneWidget);
+    expect(find.text('Transactions that were transfers before'), findsOneWidget);
     await tester.tap(find.text('VISA CLASSIC BILL → Card'));
     await tester.pumpAndSettle();
     expect(find.textContaining('No matching transaction in Card'), findsOneWidget);
@@ -571,6 +571,42 @@ void main() {
   });
 
   for (final double width in <double>[500, 1000]) {
+    testWidgets('a missed transfer filed in a category shows the one it will take, and converts, $width wide', (
+      WidgetTester tester,
+    ) async {
+      final Account checking = createTestAccount();
+      final Account card = createTestAccount('Card')..fieldType.value = AccountType.credit;
+      final Transaction payment = addCardBills(<Account>[card], checking)
+        ..fieldCategoryId.value = createTestCategory('Insurance').uniqueId;
+      final Category savings = createTestCategory('Savings');
+      for (final Transaction t in Data().transactions.iterableList().where((Transaction t) => t.isTransfer)) {
+        t.fieldCategoryId.value = savings.uniqueId;
+      }
+      await pumpTestApp(
+        tester,
+        services,
+        Center(
+          child: SizedBox(
+            width: width,
+            child: BookkeepingSuggestionsPanel(group: SuggestionGroup.transfers, data: Data()),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('VISA CLASSIC BILL → Card'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Insurance → Savings'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      // An icon button on a narrow card, whose tooltip is the caption
+      final Finder wideButton = find.widgetWithText(MyButton, 'Convert to transfer…');
+      await tester.tap(
+        wideButton.evaluate().isEmpty ? find.byTooltip('Convert to transfer…') : wideButton,
+      );
+      await tester.pumpAndSettle();
+      expect(payment.relatedAccount, card);
+      expect(payment.category, savings);
+    });
+
     testWidgets('a missed transfer shows the transaction it will be linked to, $width wide', (
       WidgetTester tester,
     ) async {

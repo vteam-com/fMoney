@@ -146,7 +146,8 @@ final Map<String, String> _problems = <String, String>{
       'Categories typed neither income nor expense: income and expense reports skip them.',
   _assistantKinds[SuggestionKind.danglingTransfer]!: 'Transfers whose other side is missing or points elsewhere.',
   _assistantKinds[SuggestionKind.usualTransfer]!:
-      'Uncategorized transactions whose payee or memo was usually recorded as a transfer to another account '
+      'Transactions whose payee or memo was usually recorded as a transfer to another account, some filed in a '
+      'category since, with the same payee and amount '
       '(accounts): the money is missing from that account. A subject naming one account is the one they go to, '
       'told by matching amounts, card statements and the dates of earlier transfers; one naming several could not be '
       'told. Fix: '

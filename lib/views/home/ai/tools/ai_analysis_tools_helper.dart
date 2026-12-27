@@ -20,6 +20,7 @@ import 'package:money/views/home/ai/tools/ai_bookkeeping_errors_tool_helper.dart
 import 'package:money/views/home/ai/tools/ai_data_tools_helper.dart';
 import 'package:money/views/home/ai/tools/ai_event_gaps_tool_helper.dart';
 import 'package:money/views/home/ai/tools/ai_found_transactions_model.dart';
+import 'package:money/views/home/ai/tools/ai_missed_transfers_tool_helper.dart';
 import 'package:money/views/home/ai/tools/ai_related_transactions_tool_helper.dart';
 import 'package:money/views/home/ai/tools/ai_tool_args_helper.dart';
 import 'package:money/views/home/ai/tools/ai_tool_model.dart';
@@ -53,8 +54,8 @@ const int _defaultBudgetYears = 3;
 const int _maxBudgetCategories = 30;
 
 /// Returns the read-only tools that run the app's own analyses: transfer matching, similar payees,
-/// budget, rental profit and loss, related transactions and bookkeeping errors (remembered in [found]), reconciled
-/// balances, statement gaps and event gaps, over [data].
+/// budget, rental profit and loss, related transactions, missed transfers and bookkeeping errors (remembered in
+/// [found]), reconciled balances, statement gaps and event gaps, over [data].
 List<AiTool> aiAnalysisTools(Data data, [AiFoundTransactions? found]) => <AiTool>[
   AiTool(
     name: 'find_transfer_matches',
@@ -95,6 +96,7 @@ List<AiTool> aiAnalysisTools(Data data, [AiFoundTransactions? found]) => <AiTool
     run: (Map<String, dynamic> args) async => _rentalPnl(args, data),
   ),
   aiRelatedTransactionsTool(data, found),
+  aiMissedTransfersTool(data, found),
   AiTool(
     name: 'reconciled_balance',
     description:

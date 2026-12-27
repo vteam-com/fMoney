@@ -62,7 +62,7 @@ List<BookkeepingSuggestion> findBookkeepingSuggestions(DataAbstract data) {
   );
   return <BookkeepingSuggestion>[
     ...duplicates,
-    ...findWealthMovements(live, data, excludedIds: pairedIds),
+    ...findWealthMovements(live, data, excludedIds: <int>{...pairedIds, ..._idsOf(usualTransfers)}),
     ...transfers,
     ...cardPayments,
     ...findCardBalanceTransfers(live, data),
@@ -481,14 +481,27 @@ Transaction? findOtherSideOf(Transaction t, Account account, DataAbstract data) 
 
 /// Turns each of [transactions] into a transfer to [account], as pending edits recorded in [data]: linked to the
 /// other side [account] already holds ([findOtherSideOf]), else to one added there. Returns how many were moved (those
-/// already transfers or already in [account] are skipped). Nothing is saved.
+/// already transfers or already in [account] are skipped). Each takes the category its earlier transfers had
+/// ([usualTransferCategoryIdOf]), and so does its other side unless it already has one. Nothing is saved.
 int moveTransactionsToAccount(List<Transaction> transactions, Account account, DataAbstract data) {
+  // Told before any is moved, so those moved first do not count as earlier transfers
+  final List<Transaction> live = data.getTransactions().toList();
+  final Map<Transaction, int?> categoryIds = <Transaction, int?>{
+    for (final Transaction t in transactions) t: usualTransferCategoryIdOf(t, account, live),
+  };
   int moved = 0;
   for (final Transaction t in transactions) {
     if (t.isTransfer || t.fieldAccountId.value == account.uniqueId) {
       continue;
     }
     final Transaction? other = findOtherSideOf(t, account, data);
+    final int? categoryId = categoryIds[t];
+    if (categoryId != null) {
+      Transaction.changeCategory(t, categoryId, rebalance: false);
+      if (other != null && !other.isSplit && other.fieldCategoryId.value == unsetId) {
+        Transaction.changeCategory(other, categoryId, rebalance: false);
+      }
+    }
     if (other == null || !data.convertDisconnectedTransactionsToTransfer(transaction: t, relatedTransaction: other)) {
       t.recordEdit(() => data.makeTransferLinkage(transactionSource: t, destinationAccount: account));
     }

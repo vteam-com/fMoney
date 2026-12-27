@@ -599,8 +599,8 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
     return subject == null ? (title: Text(summary), subtitle: null) : (title: subject, subtitle: summary);
   }
 
-  /// For a missed transfer [t] whose account is told, the row showing both sides of the transfer to make: [t], then
-  /// the transaction of the other account it will be linked to, or that one will be added there; null otherwise.
+  /// For a missed transfer [t] whose account is told, the row showing both sides of the transfer to make: [t], with the
+  /// category it will take when that changes, then the transaction of the other account it will be linked to, or that one will be added there; null otherwise.
   ({String title, List<_DetailLine> lines})? _otherSideOf(Transaction t) {
     final Account? account = suggestion.suggestedAccount;
     if (suggestion.kind != SuggestionKind.usualTransfer || account == null) {
@@ -608,10 +608,14 @@ class _BookkeepingSuggestionCardState extends State<BookkeepingSuggestionCard> w
     }
     final Transaction? other = findOtherSideOf(t, account, widget.data);
     final Color color = getColorTheme(context).primary;
+    final int? categoryId = usualTransferCategoryIdOf(t, account, widget.data.getTransactions());
+    final String category = categoryId == null || categoryId == t.fieldCategoryId.value
+        ? t.categoryName
+        : '${t.categoryName}$_typeArrow${widget.data.getCategoryNameFromId(categoryId)}'.trim();
     return (
       title: t.getPayeeOrTransferCaption(),
       lines: <_DetailLine>[
-        (icon: null, color: null, text: t.accountName),
+        (icon: null, color: null, text: joinCardDetails(<String>[t.accountName, category])),
         if (other == null)
           (
             icon: CupertinoIcons.plus_circle,

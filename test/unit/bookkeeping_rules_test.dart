@@ -605,6 +605,75 @@ void main() {
       expect(findUsualTransfers(Data().getTransactions().toList()).single.transactions, <Transaction>[unknown]);
     });
 
+    test('flags payments filed in a category since, when they repeat the payee and amount of transfers', () {
+      const String insurer = 'Insurer';
+      final Account checking = account('Checking');
+      final Account other = account('Other');
+      final Account policy = account('Policy', AccountType.asset);
+      final Category insurance = category('Insurance', CategoryType.expense);
+      addTransfers(checking, policy, insurer, 3);
+
+      /// Adds a payment of [amount] from [from] in month [month] of 2024, filed under insurance.
+      Transaction addFiled(Account from, int month, {String payee = insurer, double amount = -100}) =>
+          createTestTransaction(from, payee, category: insurance, amount: amount, date: DateTime(2024, month, 5));
+
+      // More of them than transfers, as when the link was forgotten for years
+      final List<Transaction> missed = <Transaction>[
+        for (int month = 1; month <= 5; month++) addFiled(checking, month),
+        // Not categorized yet: the same payment
+        addPayment(checking, insurer, DateTime(2024, 6, 5)),
+      ];
+      // Another amount, another account, or only the memo in common: the category is trusted
+      addFiled(checking, 7, amount: -505);
+      addFiled(other, 7);
+      addFiled(checking, 7, payee: 'Shop').fieldMemo.value = insurer;
+      addFiled(checking, 7, payee: '').fieldMemo.value = insurer;
+
+      final BookkeepingSuggestion suggestion = findBookkeepingSuggestions(
+        Data(),
+      ).singleWhere((BookkeepingSuggestion s) => s.kind == SuggestionKind.usualTransfer);
+      expect(suggestion.transactions, missed);
+      expect(suggestion.suggestedAccount, policy);
+
+      expect(moveTransactionsToAccount(suggestion.transactions, policy, Data()), missed.length);
+      expect(findUsualTransfers(Data().getTransactions().toList()), isEmpty);
+    });
+
+    test('gives a converted payment, and its other side, the category its earlier transfers had', () {
+      const String insurer = 'Insurer';
+      final Account checking = account('Checking');
+      final Account policy = account('Policy', AccountType.asset);
+      final Category insurance = category('Insurance', CategoryType.expense);
+      final Category savings = category('Savings', CategoryType.expense);
+
+      /// Adds a payment to the insurer in month [month] of [year], filed under [filed].
+      Transaction addFiled(int year, int month, Category? filed) =>
+          createTestTransaction(checking, insurer, category: filed, amount: -100, date: DateTime(year, month, 5))
+            ..fieldMemo.value = insurer;
+
+      for (int month = 1; month <= 3; month++) {
+        Data().makeTransferLinkage(transactionSource: addFiled(2023, month, savings), destinationAccount: policy);
+      }
+      // One earlier transfer filed otherwise does not outweigh the others
+      Data().makeTransferLinkage(transactionSource: addFiled(2023, 4, insurance), destinationAccount: policy);
+      // More payments than earlier transfers: those converted first do not change the category of the next
+      final List<Transaction> missed = <Transaction>[
+        for (int month = 1; month <= 6; month++) addFiled(2024, month, insurance),
+      ];
+      // The policy already holds the other side of the first, without a category
+      final Transaction received = createTestTransaction(policy, 'Deposit', amount: 100, date: DateTime(2024, 1, 5));
+      // Another payee has no earlier transfer: it keeps its category
+      final Transaction other = createTestTransaction(checking, 'Shop', category: insurance, amount: -7);
+
+      expect(moveTransactionsToAccount(<Transaction>[...missed, other], policy, Data()), missed.length + 1);
+      expect(missed.first.fieldTransfer.value, received.uniqueId);
+      for (final Transaction t in missed) {
+        expect(t.category, savings);
+        expect(Data().transactions.get(t.fieldTransfer.value)!.category, savings);
+      }
+      expect(other.category, insurance);
+    });
+
     test('is reported once, as a transfer, even when the payee also has a usual category', () {
       final Account checking = account('Checking');
       final Account card = account('Card', AccountType.credit);
@@ -630,7 +699,7 @@ void main() {
       for (int day = 1; day <= 3; day++) {
         createTestTransaction(checking, 'Market', category: groceries, amount: -20, date: DateTime(2024, 2, day));
       }
-      addPayment(checking, 'Market', DateTime(2024, 8, 5));
+      addPayment(checking, 'Market', DateTime(2024, 8, 5), amount: -60);
       // Only ever transferred to an account in another currency
       addTransfers(checking, euroCard, 'Euro bill', 3);
       addPayment(checking, 'Euro bill', DateTime(2024, 8, 5));

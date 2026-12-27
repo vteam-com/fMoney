@@ -10,12 +10,16 @@ import 'package:money/shared/domain/bookkeeping_shared_helper.dart';
 import 'package:money/shared/domain/bookkeeping_suggestion_model.dart';
 import 'package:money/shared/domain/card_statement_helper.dart';
 import 'package:money/shared/domain/data_abstract_interface.dart';
+import 'package:money/shared/domain/potential_transfer_match_service.dart';
 import 'package:money/shared/domain/suggestion_kind_model.dart';
 import 'package:money/shared/domain/suggestion_severity_model.dart';
 import 'package:money/shared/domain/transaction_entity.dart';
 import 'package:money/shared/domain/transfer_conflicts_helper.dart';
 
 const double _zero = 0.0;
+
+/// Decimals of an amount compared to the cent.
+const int _amountDecimals = 2;
 
 /// Fewest transfers recorded with one payee or memo before its uncategorized transactions look like missed transfers.
 const int usualTransferMinCount = 3;
@@ -30,7 +34,7 @@ const int _statementMaxDays = 45;
 /// fits is too likely a coincidence.
 const int _splitStatementMinDays = 14;
 
-/// An uncategorized payment [t] whose payee or memo [text] was usually recorded as one of [transfers], to the
+/// A payment [t] whose payee or memo [text] was usually recorded as one of [transfers], to the
 /// [ranked] accounts (most used first), with the [account] the evidence tells it goes to, if any.
 typedef _FlaggedPayment = ({
   Transaction t,
@@ -40,10 +44,13 @@ typedef _FlaggedPayment = ({
   Account? account,
 });
 
-/// Finds the uncategorized regular transactions of [live] whose payee or memo was usually recorded as a transfer: at
-/// least [usualTransferMinCount] times, and more often than in a category. The payee tells first: when it was mostly
-/// categorized, the memo is not looked at, as a bank gives many payees the same one. Only transfers to another account in the
-/// same currency count; transactions with no such account are skipped, and so are those in [excludedIds].
+/// Finds the regular transactions of [live] whose payee or memo was usually recorded as a transfer: at least
+/// [usualTransferMinCount] times, and more often than in a category. The payee tells first: when it was mostly
+/// categorized, the memo is not looked at, as a bank gives many payees the same one. Only transfers to another account
+/// in the same currency count; transactions with no such account are skipped, and so are those in [excludedIds].
+///
+/// A category given, or a payee mostly categorized, takes stronger evidence to doubt: the transaction must repeat the
+/// payee and the exact amount of that many transfers of its own account, as a monthly payment does.
 ///
 /// The records of the accounts must leave room for the transfer ([TransferConflicts]): a transaction that copies a
 /// transfer already recorded with one of the accounts is skipped, and an account whose records rule the transaction
@@ -92,13 +99,33 @@ List<BookkeepingSuggestion> findUsualTransfers(List<Transaction> live, {Set<int>
     return null;
   }
 
+  /// Returns the payee of [t] with the transfers of its account that had it and the same amount, to another account in
+  /// [t]'s currency, or null when there are fewer than [usualTransferMinCount].
+  ({String text, List<Transaction> transfers})? repeatedTransfersOf(Transaction t) {
+    if (t.payeeName.trim().isEmpty) {
+      return null;
+    }
+    final String payee = bookkeepingTextsOf(t).first;
+    final List<Transaction> transfers = (transfersByText[payee] ?? const <Transaction>[])
+        .where(
+          (Transaction x) =>
+              x.fieldAccountId.value == t.fieldAccountId.value &&
+              x.relatedAccount!.uniqueId != t.fieldAccountId.value &&
+              x.relatedAccount!.fieldCurrency.value == t.currency &&
+              isConsideredZero(x.amount - t.amount),
+        )
+        .toList();
+    return transfers.length >= usualTransferMinCount ? (text: payee, transfers: transfers) : null;
+  }
+
   // The flagged transactions, each with what its payee or memo was transferred to, and the account the evidence tells
   final List<_FlaggedPayment> flagged = <_FlaggedPayment>[];
   for (final Transaction t in live) {
-    if (t.isTransfer || t.isSplit || excludedIds.contains(t.uniqueId) || t.fieldCategoryId.value != unsetId) {
+    if (t.isTransfer || t.isSplit || excludedIds.contains(t.uniqueId)) {
       continue;
     }
-    final ({String text, List<Transaction> transfers})? usual = usualTransfersOf(t);
+    final ({String text, List<Transaction> transfers})? usual =
+        (t.fieldCategoryId.value == unsetId ? usualTransfersOf(t) : null) ?? repeatedTransfersOf(t);
     if (usual == null) {
       continue;
     }
@@ -195,6 +222,64 @@ List<BookkeepingSuggestion> findUsualTransfers(List<Transaction> live, {Set<int>
         suggestedAccount: group.account,
       ),
   ];
+}
+
+/// Finds the regular transactions of [live], categorized or not, that look like missed transfers with [account], oldest
+/// first: from one account, at least [usualTransferMinCount] transfers with [account] had the same amount and the same
+/// payee or memo. Only those of [amount], compared without its sign, when given.
+///
+/// Unlike [findUsualTransfers], which must also tell the account, the account is known here, so the memo is enough even
+/// for a payment filed in a category. Those the records leave no room for ([TransferConflicts]) are skipped.
+List<Transaction> findMissedTransfersWith(Account account, List<Transaction> live, {double? amount}) {
+  /// Returns what identifies the recurring payment [t] is one of: its account, signed amount and payee or memo.
+  Iterable<(int, String, String)> keysOf(Transaction t) => bookkeepingTextsOf(
+    t,
+  ).map((String text) => (t.fieldAccountId.value, t.amount.toStringAsFixed(_amountDecimals), text));
+
+  final Map<(int, String, String), int> transferCounts = countBy(
+    live.where((Transaction t) => t.relatedAccount?.uniqueId == account.uniqueId).expand(keysOf),
+    ((int, String, String) key) => key,
+  );
+  final TransferConflicts records = TransferConflicts(live);
+  return sortOldestFirst(
+    live
+        .where(
+          (Transaction t) =>
+              t.fieldDateTime.value != null &&
+              t.fieldAccountId.value != account.uniqueId &&
+              t.currency == account.getAccountCurrencyAsText() &&
+              isTransferMatchEligible(t, includeClosedAccounts: true) &&
+              (amount == null || isConsideredZero(t.amount.abs() - amount.abs())) &&
+              keysOf(t).any(((int, String, String) key) => (transferCounts[key] ?? 0) >= usualTransferMinCount) &&
+              !records.isRuledOut(t, account) &&
+              records.copiedTransferOf(t, account) == null,
+        )
+        .toList(),
+  );
+}
+
+/// Returns the id of the category to give [t] when it becomes a transfer with [account]: the one most of the earlier
+/// transfers of [live] had, those between the same two accounts with the same payee or memo. Returns null, to keep the
+/// category of [t], when fewer than [usualTransferMinCount] of them have one, or when [t] is split.
+int? usualTransferCategoryIdOf(Transaction t, Account account, Iterable<Transaction> live) {
+  if (t.isSplit) {
+    return null;
+  }
+  final Set<String> texts = bookkeepingTextsOf(t).toSet();
+  final List<Transaction> earlier = live
+      .where(
+        (Transaction x) =>
+            x.fieldAccountId.value == t.fieldAccountId.value &&
+            x.relatedAccount?.uniqueId == account.uniqueId &&
+            x.fieldCategoryId.value != unsetId &&
+            bookkeepingTextsOf(x).any(texts.contains),
+      )
+      .toList();
+  if (earlier.length < usualTransferMinCount) {
+    return null;
+  }
+  final Map<int, int> counts = countBy(earlier, (Transaction x) => x.fieldCategoryId.value);
+  return counts.keys.reduce((int a, int b) => counts[b]! > counts[a]! ? b : a);
 }
 
 /// Returns which of [accounts], those the transfers of the same payee or memo went to, [t] goes to by evidence, or

@@ -607,10 +607,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get assistantUsualTransferExplanation =>
-      'Estas transações não têm categoria, mas o mesmo pagador ou memo era registrado antes como uma transferência para esta conta. Registradas como transferências, mantêm corretos os saldos das duas contas. Se ia para mais de uma conta, escolha a certa para cada transação.';
+      'O mesmo pagador ou memo era registrado antes como uma transferência para esta conta, mas estas transações não. As que já têm categoria também repetem o valor das transferências anteriores. Registradas como transferências, mantêm corretos os saldos das duas contas. Se ia para mais de uma conta, escolha a certa para cada transação.';
 
   @override
-  String get assistantUsualTransferSummary => 'Transações não categorizadas que antes eram transferências';
+  String get assistantUsualTransferSummary => 'Transações que antes eram transferências';
 
   @override
   String get assistantWealthMovementExplanation =>

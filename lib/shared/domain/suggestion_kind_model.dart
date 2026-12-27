@@ -20,7 +20,8 @@ enum SuggestionKind {
   /// Transfers whose other side is missing or points elsewhere.
   danglingTransfer(SuggestionGroup.transfers),
 
-  /// Uncategorized regular transactions whose payee or memo was usually recorded as a transfer to another account.
+  /// Regular transactions whose payee or memo was usually recorded as a transfer to another account; those with a
+  /// category also repeat the amount of those transfers.
   usualTransfer(SuggestionGroup.transfers),
 
   /// Transfers of a payee or memo paid to two accounts the same day, recorded both to one: one belongs to the other.
